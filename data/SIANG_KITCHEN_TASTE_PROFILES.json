@@ -1540,6 +1540,116 @@
         "pudding",
         "strawberry"
       ]
+    },
+    {
+      "no": "CH-001",
+      "name": "小小觀察者・聞止水",
+      "like": "奶香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "milk",
+        "pudding",
+        "redbean"
+      ]
+    },
+    {
+      "no": "CH-002",
+      "name": "無盡提問者・徐汀云",
+      "like": "濃甜",
+      "dislike": "怪味",
+      "secret_combo": [
+        "caramel",
+        "pudding",
+        "redbean"
+      ]
+    },
+    {
+      "no": "CH-003",
+      "name": "庭院研究員・游未遲",
+      "like": "滑順",
+      "dislike": "刺激",
+      "secret_combo": [
+        "caramel",
+        "gear",
+        "pudding"
+      ]
+    },
+    {
+      "no": "CH-004",
+      "name": "巷口小隊長・杜今朝",
+      "like": "菇香",
+      "dislike": "清涼",
+      "secret_combo": [
+        "gear",
+        "mushroom",
+        "redbean"
+      ]
+    },
+    {
+      "no": "CH-005",
+      "name": "規則辯護人・程不言",
+      "like": "濃甜",
+      "dislike": "怪味",
+      "secret_combo": [
+        "caramel",
+        "milk",
+        "redbean"
+      ]
+    },
+    {
+      "no": "CH-006",
+      "name": "種子收藏家・林晏洄",
+      "like": "果香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "matcha",
+        "sakura",
+        "strawberry"
+      ]
+    },
+    {
+      "no": "CH-007",
+      "name": "陽光小狗・簡牧陽",
+      "like": "酥脆",
+      "dislike": "清涼",
+      "secret_combo": [
+        "caramel",
+        "gear",
+        "rainbow"
+      ]
+    },
+    {
+      "no": "CH-008",
+      "name": "白日夢收藏家・小小湘",
+      "like": "滑順",
+      "dislike": "果香",
+      "secret_combo": [
+        "cloud",
+        "pudding",
+        "sakura"
+      ]
+    },
+    {
+      "no": "CH-009",
+      "name": "口袋補給員・小ㄊㄧ",
+      "like": "酥脆",
+      "dislike": "清涼",
+      "secret_combo": [
+        "gear",
+        "mushroom",
+        "pudding"
+      ]
+    },
+    {
+      "no": "CH-010",
+      "name": "今日計畫長・小ㄅㄅ",
+      "like": "果香",
+      "dislike": "怪味",
+      "secret_combo": [
+        "milk",
+        "rainbow",
+        "strawberry"
+      ]
     }
   ]
 }

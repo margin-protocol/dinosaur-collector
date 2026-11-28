@@ -16,11 +16,13 @@ const m=await p.evaluate(async()=>{const e=await import('/js/eggs.js'),r=await i
   moLast:keys.at(-1).startsWith('MO-')&&keys.indexOf('MO-001')>keys.indexOf('116'),same:e.sameOrigin('wen-zhishui').map(c=>c.no),pool:Object.values(e.EGGS).some(g=>g.id!=='mohen'&&g.pool?.['MO-001']),
   lineBride:r.residentLine('MO-001',{residents:['117']},()=>0.1),lineLong:r.residentLine('MO-001',{idleMs:r.LONG_IDLE_MS},()=>0.9),lineMax:r.residentLine('MO-001',{level:5},()=>0.999),none:r.residentLine('001')};});
 assert.deepEqual([m.label117,m.label001,m.labelMo],['MO-002','No.001','MO-001']);assert.deepEqual([m.w117,m.wMo,m.w001],['mo','mo','origin']);
-assert(m.moLast,'異世排在最後');assert.deepEqual(m.same,['MO-001']);assert(!m.pool,'聞止水只在墨痕蛋（活動卡池）');
+assert(m.moLast,'異世排在最後');assert.deepEqual(m.same,['CH-001','MO-001']); // 11/28 棲川往昔 CH-001 是聞止水小時候（同源）
+assert(!m.pool,'聞止水只在墨痕蛋（活動卡池）');
 assert.match(m.lineBride,/嫁衣|海棠|夫人/);assert.match(m.lineLong,/睡著|守著/);assert.equal(m.lineMax,'「今日不做護衛。做你的妻子。」');assert.equal(m.none,null);
 // 圖鑑：預設創始，只列創始居民
 await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='dex';});await p.waitForTimeout(300);
-assert.equal(await p.locator('.dex-realm').count(),2);assert.equal(await p.locator('.dex-realm[aria-selected="true"]').textContent(),'創始2/115');
+assert.equal(await p.locator('.dex-realm').count(),3); // 11/28 創始｜原典｜異世
+assert.equal(await p.locator('.dex-realm[aria-selected="true"]').textContent(),'創始2/115');
 assert.equal(await p.locator('#dex-worlds').isVisible(),false);assert.equal(await p.locator('[data-dex-no="117"]').count(),0);assert.match(await p.textContent('#dex-count'),/2 \/ 115/);
 // 異世 → 墨痕江湖：MO-001、MO-002 照顯示編號排
 await p.locator('.dex-realm').nth(1).click();await p.waitForTimeout(200);

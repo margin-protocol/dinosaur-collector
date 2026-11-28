@@ -132,4 +132,15 @@ export const TASTES = {
   'MO-004': { like: '清涼', dislike: '酥脆', secret: ["matcha", "redbean"] }, // 天機閣主・徐汀云：最愛茶香點心（抹茶＋蜜紅豆）；喜歡清淡（清涼）、不喜歡油膩（酥脆）
   'MO-006': { like: '菇香', dislike: '刺激', secret: ["moon", "mushroom", "tangyuan"] }, // 無訟先生・程不言：最愛清蒸魚（月光露＋蘑菇＋湯圓）；喜歡鹹香（菇香）、不喜歡辣（刺激）
   'MO-007': { like: '菇香', dislike: '酥脆', secret: ["bamboo", "mushroom"] }, // 山野隱士・林晏洄：最愛山筍清湯（雨後竹筍＋魔法蘑菇）；喜歡蔬菜（菇香）、不喜歡酥炸（酥脆）
+  // 原典・棲川往昔（湘 11/28，皮寶文案）：CH-001～010。原稿 /mnt 專案資料夾 between-pages/qichuan-ch/，沒接的文案在 docs/SIANG_CH_QICHUAN.md
+  'CH-001': { like: '奶香', dislike: '刺激', secret: ["milk", "pudding", "redbean"] }, // 口味方向：雞蛋布丁、牛奶、奶油餅乾、清淡家常料理。
+  'CH-002': { like: '濃甜', dislike: '怪味', secret: ["caramel", "pudding", "redbean"] }, // 口味方向：焦糖布丁、雞蛋三明治、鮮奶、奶油吐司。
+  'CH-003': { like: '滑順', dislike: '刺激', secret: ["caramel", "gear", "pudding"] }, // 口味方向：蒸蛋、奶油餅乾、巧克力牛奶、飯糰，以及不需要剝殼或挑刺的食物。
+  'CH-004': { like: '菇香', dislike: '清涼', secret: ["gear", "mushroom", "redbean"] }, // 口味方向：炸雞腿、咖哩飯、玉米濃湯、飯糰。
+  'CH-005': { like: '濃甜', dislike: '怪味', secret: ["caramel", "milk", "redbean"] }, // 口味方向：牛奶糖、奶油餅乾、焗烤通心粉、蜂蜜鬆餅。
+  'CH-006': { like: '果香', dislike: '刺激', secret: ["matcha", "sakura", "strawberry"] }, // 口味方向：西瓜、地瓜、玉米濃湯、蜂蜜吐司、蔬菜燉飯。
+  'CH-007': { like: '酥脆', dislike: '清涼', secret: ["caramel", "gear", "rainbow"] }, // 口味方向：蜂蜜鬆餅、雞塊、巧克力牛奶、蛋包飯、動物造型餅乾。
+  'CH-008': { like: '滑順', dislike: '果香', secret: ["cloud", "pudding", "sakura"] }, // 口味方向：雞蛋布丁、巧克力牛奶、鹽烤雞腿、奶油鬆餅、造型餅乾。
+  'CH-009': { like: '酥脆', dislike: '清涼', secret: ["gear", "mushroom", "pudding"] }, // 口味方向：洋芋片、巧克力餅乾、雞腿便當、奶油餐包、布丁。
+  'CH-010': { like: '果香', dislike: '怪味', secret: ["milk", "rainbow", "strawberry"] }, // 口味方向：水果拼盤、奶油義大利麵、雞蛋三明治、優格、巧克力蛋糕。
 };

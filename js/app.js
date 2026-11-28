@@ -12,7 +12,7 @@ import { savePreset, ensureTeamBonds, effectText, teamBond } from './team-bonds.
 import { featureIcon } from './ui-icons.js';
 import { setupThemes, THEME_KEY } from './themes.js';
 import { createTutorial, startTutorial } from './tutorial.js';
-import { EGGS, SHELF_MAX, CHARACTERS, SERIES, DUPLICATE_FOSSILS, rollFor, isRandomEgg, isHigh, activePool, JOIN_WHEN_OWNED, NEW_FACE_TIMES, DUP_PITY, SR_PITY, COUNTY_CHARACTER, characterSources, loadWithFallback, eggLayerSources, WORLDS, worldOf, worldLabel, noLabel } from './eggs.js';
+import { EGGS, SHELF_MAX, CHARACTERS, SERIES, DUPLICATE_FOSSILS, rollFor, isRandomEgg, isHigh, activePool, JOIN_WHEN_OWNED, NEW_FACE_TIMES, DUP_PITY, SR_PITY, COUNTY_CHARACTER, characterSources, loadWithFallback, eggLayerSources, WORLDS, REALMS, pronoun, worldOf, worldLabel, noLabel } from './eggs.js';
 import { createIncubator, createEggView, stageOf, restart, reducedMotion } from './egg-view.js';
 import { loadState, updateState, resetState, newEgg, onSave } from './state.js';
 import { WISH_STAMPS_PER_EGG } from './wish-egg.js';
@@ -1018,15 +1018,19 @@ function renderDexWorlds(current) {
   const others = Object.keys(WORLDS).filter((id) => id !== 'origin' && tally(id)[1]);
   const pick = (id) => { try { localStorage.setItem(DEX_WORLD_KEY, id); } catch {} renderDex(); };
   const tab = (cls, selected, onClick) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(selected)); b.addEventListener('click', onClick); return b; };
-  // 第一層：創始｜異世（湘 11/25 選兩層）
+  // 第一層：創始｜原典｜異世（湘 11/25 選兩層、11/28 加原典）；沒有居民的那層不顯示
+  const realmOf = (id) => WORLDS[id]?.realm || '';
   const realms = $('dex-realms'); realms.hidden = !others.length;
-  const inOther = current !== 'origin';
-  const sum = others.reduce((a, id) => { const [g, n] = tally(id); return [a[0] + g, a[1] + n]; }, [0, 0]);
+  const cur = realmOf(current);
   const realm = (label, [g, n], sel, go) => { const b = tab('dex-realm', sel, go); b.append(label, Object.assign(document.createElement('small'), { textContent: `${g}/${n}` })); return b; };
-  realms.replaceChildren(realm('創始', tally('origin'), !inOther, () => pick('origin')), realm('異世', sum, inOther, () => pick(inOther ? current : others[0])));
-  // 第二層：異世裡的各個世界，多了可以左右滑
-  const box = $('dex-worlds'); box.hidden = !inOther;
-  box.replaceChildren(...(inOther ? others : []).map((id) => {
+  realms.replaceChildren(realm('創始', tally('origin'), !cur, () => pick('origin')), ...REALMS.map((name) => {
+    const ids = others.filter((id) => realmOf(id) === name); if (!ids.length) return '';
+    const sum = ids.reduce((a, id) => { const [g, n] = tally(id); return [a[0] + g, a[1] + n]; }, [0, 0]);
+    return realm(name, sum, cur === name, () => pick(cur === name ? current : ids[0]));
+  }));
+  // 第二層：這一層裡的各個世界，多了可以左右滑
+  const box = $('dex-worlds'); box.hidden = !cur; box.dataset.realm = cur;
+  box.replaceChildren(...(cur ? others.filter((id) => realmOf(id) === cur) : []).map((id) => {
     const w = WORLDS[id], [g, n] = tally(id);
     const b = tab(`dex-world dex-world--${id}`, id === current, () => pick(id)); b.dataset.dexWorld = id;
     b.append(Object.assign(document.createElement('span'), { className: 'dex-world__seal', textContent: w.seal || w.name[0] }), Object.assign(document.createElement('b'), { textContent: w.name }), Object.assign(document.createElement('small'), { textContent: `${g}/${n}` }));
@@ -1138,7 +1142,7 @@ function renderResidents() {
     const no = selected[i];
     const slot = document.createElement('button'); slot.type = 'button'; slot.className = `residents-slot${no ? '' : ' is-empty'}`;
     if (no) {
-      slot.dataset.current = no; slot.setAttribute('aria-label', `${CHARACTERS[no].name}，點一下讓她休息`);
+      slot.dataset.current = no; slot.setAttribute('aria-label', `${CHARACTERS[no].name}，點一下讓${pronoun(no)}休息`);
       slot.classList.toggle('is-shiny', bondInfo(state, no, today).max);
       const img = document.createElement('img'); img.alt = ''; loadWithFallback(img, characterSources(CHARACTERS[no].image));
       slot.append(img, Object.assign(document.createElement('span'), { textContent: CHARACTERS[no].name }), Object.assign(document.createElement('i'), { textContent: away.has(no) ? away.get(no) : '×', className: 'residents-slot__x' }));
@@ -1372,6 +1376,7 @@ function meetingStory(current) {
 }
 function storyText(c, entry, now = new Date()) {
   const st = entry?.story;
+  const ta = pronoun(c.no);
   if (!st) return '';
   const when = new Date(entry.at);
   const date = `${when.getFullYear()} 年 ${when.getMonth() + 1} 月 ${when.getDate()} 日`;
@@ -1379,7 +1384,7 @@ function storyText(c, entry, now = new Date()) {
   const midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const metDay = Math.max(1, Math.round((midnight(now) - midnight(when)) / 864e5) + 1);
   const met = metDay === 1 ? '今天是你們相遇的第一天。' : `今天是你們相遇的第 ${metDay} 天。`;
-  if (st.from === 'badge') return `${date}，你用 ${st.cost} 枚討伐徽章，把她迎進了隊伍。${met}`;
+  if (st.from === 'badge') return `${date}，你用 ${st.cost} 枚討伐徽章，把${ta}迎進了隊伍。${met}`;
   // 蛋陪伴：從拿到蛋到破殼（滿 24 小時才算 1 天）
   const days = st.since && !Number.isNaN(Date.parse(st.since)) ? Math.max(0, Math.floor((Date.parse(entry.at) - Date.parse(st.since)) / 864e5)) : null;
   const source = st.county ? `在${st.county}探索時收到的縣市蛋`
@@ -1394,7 +1399,7 @@ function storyText(c, entry, now = new Date()) {
     : st.from && HOLIDAYS.some(h => st.from.startsWith(h.id)) ? `${HOLIDAYS.find(h => st.from.startsWith(h.id)).name}收到的紀念蛋`
     : EGGS[st.egg]?.name || '一顆蛋';
   const mood = [st.night && '深夜裡', st.rain && '下著雨的日子'].filter(Boolean).join('、');
-  return `${date}${mood ? `，${mood}` : ''}，她從${source}裡孵出來。${days !== null ? `這顆蛋陪了你${days ? ` ${days} 天` : '不到一天'}才破殼，` : ''}是你孵化的第 ${st.nth} 顆蛋${st.wishes ? `；那天你完成了 ${st.wishes} 個願望` : ''}。${met}`;
+  return `${date}${mood ? `，${mood}` : ''}，${ta}從${source}裡孵出來。${days !== null ? `這顆蛋陪了你${days ? ` ${days} 天` : '不到一天'}才破殼，` : ''}是你孵化的第 ${st.nth} 顆蛋${st.wishes ? `；那天你完成了 ${st.wishes} 個願望` : ''}。${met}`;
 }
 
 async function hatch(expected) {
@@ -2354,12 +2359,12 @@ function openDexDetail(no) {
   const img = $('dex-detail-img');
   img.className = `dex-detail__img${owned ? '' : ' is-locked'}${owned && c.cheshire ? ' is-cheshire' : ''}`; img.alt = owned ? c.name : '尚未收集的小湘'; // is-cheshire：柴郡貓小湘慢慢隱身只剩笑容（純視覺）
   loadWithFallback(img, characterSources(c.image));
-  $('dex-photo').hidden = !owned; $('dex-photo').dataset.no = no;
+  $('dex-photo').hidden = !owned; $('dex-photo').dataset.no = no; $('dex-photo').textContent = `📷 跟${pronoun(no)}合照`; $('dex-story-anim').textContent = `▶ 看${pronoun(no)}的故事動畫`;
   $('dex-story-anim').hidden = !(owned && no === TAIWAN_NO); // 台灣小湘故事動畫（湘 11/28）
   $('dex-detail-no').textContent = `${noLabel(c.no)} · ${owned ? c.rarity : '?'} · ${worldOf(c) === 'origin' ? (SERIES[c.series]?.name || '') : worldLabel(worldOf(c))}`;
   const stars = owned ? state.dex[no]?.dup || 0 : 0;
   $('dex-detail-stars').hidden = !owned;
-  $('dex-detail-stars').replaceChildren(Object.assign(document.createElement('b'), { textContent: starText(stars) }), Object.assign(document.createElement('span'), { textContent: stars >= battle.MAX_STARS ? `星級 ${stars} / ${battle.MAX_STARS} · 已滿星！討伐戰力 +${stars * 10}%，再遇見她會變成 2 顆 ${c.rarity} 星光糖` : `星級 ${stars} / ${battle.MAX_STARS} · 再孵到她一次或餵星光糖 +1 星${stars ? `（目前討伐戰力 +${stars * 10}%）` : '（每星討伐戰力 +10%）'}` }));
+  $('dex-detail-stars').replaceChildren(Object.assign(document.createElement('b'), { textContent: starText(stars) }), Object.assign(document.createElement('span'), { textContent: stars >= battle.MAX_STARS ? `星級 ${stars} / ${battle.MAX_STARS} · 已滿星！討伐戰力 +${stars * 10}%，再遇見${pronoun(c.no)}會變成 2 顆 ${c.rarity} 星光糖` : `星級 ${stars} / ${battle.MAX_STARS} · 再孵到${pronoun(c.no)}一次或餵星光糖 +1 星${stars ? `（目前討伐戰力 +${stars * 10}%）` : '（每星討伐戰力 +10%）'}` }));
   renderDexCandy(no, owned); renderSeriesCandy(no, owned);
   $('dex-detail-name').textContent = owned ? c.name : '???';
   $('dex-detail-line').textContent = owned ? c.line : '';
@@ -2368,9 +2373,12 @@ function openDexDetail(no) {
   $('dex-detail-origin').hidden = !(owned && c.origin);
   if (owned && c.origin) {
     $('dex-origin-eyebrow').textContent = `居民檔案 / ${c.no}`;
+    // 原典・棲川往昔的小朋友（湘 11/28）：原典身分＝長大以後、異世身分＝現在
+    const young = worldOf(c) === 'ch', dt = (id, t) => { const el = $(id).previousElementSibling; if (el) el.textContent = t; };
+    dt('dex-origin-role', young ? '長大以後' : '原典身分'); dt('dex-origin-series', '所屬系列'); dt('dex-origin-now', young ? '現在' : '異世身分');
     $('dex-origin-world').textContent = c.origin.world || '—';
-    $('dex-origin-role').textContent = c.origin.role || '—';
-    $('dex-origin-series').textContent = worldLabel(worldOf(c));
+    $('dex-origin-role').textContent = c.origin.role || (young ? '還是秘密' : '—');
+    $('dex-origin-series').textContent = young ? (SERIES[c.series]?.name || '') : worldLabel(worldOf(c));
     $('dex-origin-now').textContent = c.worldRole || '—';
     $('dex-origin-quote').textContent = c.quote || '';
     $('dex-origin-quote').hidden = !c.quote;
@@ -3696,7 +3704,7 @@ function showErrandResult(r, replay = false) {
   $('errand-result-card').replaceChildren(tripCard(r));
   $('errand-result-eyebrow').textContent = replay ? new Date(r.at).toLocaleDateString('zh-TW') : 'WELCOME BACK';
   $('errand-result-title').textContent = r.place ? `${r.names}從${PLACES[r.place].name}回來了` : `${r.names}的${HOME_TASKS[r.task].name}完成了`;
-  $('errand-result-line').textContent = r.line ? `「${r.line}」${r.place && r.boost ? '她好像特別喜歡那裡。' : ''}` : '';
+  $('errand-result-line').textContent = r.line ? `「${r.line}」${r.place && r.boost ? `${r.nos?.length > 1 ? '大家' : pronoun(r.nos?.[0])}好像特別喜歡那裡。` : ''}` : '';
   $('errand-result-story').hidden = !r.story;
   if (r.story) { $('errand-story-title').textContent = `📖 ${r.story.title}${r.storyFirst ? '（新故事！）' : ''}`; setParas($('errand-story-text'), r.story.text); }
   $('errand-result-gains').replaceChildren(...(r.gains || []).map(g => Object.assign(document.createElement('li'), { textContent: g })));
@@ -4011,7 +4019,7 @@ function renderTaste(no, owned) {
     tagRow('🤢 討厭', n.dislike, n.dislikes),
     row('💖 最愛', v => v.append(n.secret ? tasteChip(n.secret.name, 'is-on') : Object.assign(document.createElement('span'), { className: 'dex-taste__unknown', textContent: '？＋？（吃到才知道）' }))),
   );
-  $('taste-hint').textContent = !n.tries ? '在小湘廚房餵她吃東西，就會慢慢知道她的口味。'
+  $('taste-hint').textContent = !n.tries ? `在小湘廚房餵${pronoun(no)}吃東西，就會慢慢知道${pronoun(no)}的口味。`
     : n.like && n.dislike ? '' : (!n.like && n.likes.length <= 4) || (!n.dislike && n.dislikes.length <= 4) ? '再餵一道只有其中一種口味的料理，就知道是哪個了。' : '多餵幾道不一樣的料理，範圍會越來越小。';
 }
 let bondQueue = [];
@@ -4060,7 +4068,7 @@ function bondCapNotice(no) {
   const key = `${todayKey()}:${no}`;
   if (bondCapTold.has(key) || !state.dex[no]) return;
   bondCapTold.add(key);
-  toast(`${CHARACTERS[no].name}今天跟你已經很親了（好感度今天滿了）。換別的小湘入住，或帶她出門吧！`);
+  toast(`${CHARACTERS[no].name}今天跟你已經很親了（好感度今天滿了）。換別的小湘入住，或帶${pronoun(no)}出門吧！`);
 }
 // 一鍵摸摸（湘 11/25）：等於把首頁每位入住小湘點到今天的上限——打招呼、摸頭能量、好感都照原本規則，不會超過每天上限
 function syncBondAll(ids = room.residents()) {

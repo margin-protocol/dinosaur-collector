@@ -8,7 +8,7 @@ import { SIANG_API } from './cloud.js';
 import { CHARACTERS } from './eggs.js';
 import { PLACES, HOME_TASKS } from './errands.js';
 import { ENEMIES } from './battle.js';
-import { isMoVoice, MO_PUSH } from './world-voice.js';
+import { isMoVoice, voiceOf, MO_PUSH, CH_PUSH } from './world-voice.js';
 
 export const TIMER_PREFS_KEY = 'siang-collector:timer-push:v1';
 export const MERGE_MS = 10 * 60e3;
@@ -59,14 +59,15 @@ export function quietShift(at) {
 }
 
 function single(ev) {
-  const mo = isMoVoice(ev.nos[0]); // 異世居民帶頭時用江湖口吻（world-voice.js）
+  const mo = isMoVoice(ev.nos[0]); // 異世居民帶頭時用江湖口吻、棲川往昔的小朋友用小朋友口吻（world-voice.js）
+  const P = voiceOf(ev.nos[0]) === 'ch' ? CH_PUSH : MO_PUSH;
   if (ev.kind === 'battle') {
     const lead = nameOf(ev.nos[0]);
-    return { title: `${ev.team}打完了 ⚔️`, body: `${lead}：${pick(mo ? MO_PUSH.battle : BATTLE_LINES, ev.id)}` };
+    return { title: `${ev.team}打完了 ⚔️`, body: `${lead}：${pick(mo ? P.battle : BATTLE_LINES, ev.id)}` };
   }
   const who = ev.nos.length > 1 ? `${nameOf(ev.nos[0])}${ev.nos.some(isMoVoice) ? '一行人' : '她們'}` : nameOf(ev.nos[0]);
-  if (ev.task) return { title: `${who}忙完了`, body: pick(mo ? MO_PUSH.help : HELP_LINES, ev.id)(ev.task) };
-  return { title: `${who}回來囉`, body: pick(mo ? MO_PUSH.home : HOME_LINES, ev.id)(ev.where || '外面') };
+  if (ev.task) return { title: `${who}忙完了`, body: pick(mo ? P.help : HELP_LINES, ev.id)(ev.task) };
+  return { title: `${who}回來囉`, body: pick(mo ? P.home : HOME_LINES, ev.id)(ev.where || '外面') };
 }
 function merged(group, quiet) {
   const homes = group.filter((e) => e.kind === 'home'); const fights = group.filter((e) => e.kind === 'battle');

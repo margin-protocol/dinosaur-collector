@@ -37,6 +37,8 @@ export const EGGS = {
       '115': 2, '116': 0.6, // 十五年友情・法律ㄊㄧ雙人組（湘 11/21）：SR 律師ㄊㄧ比照摯友 SR、SSR 檢察官ㄊㄧ比照柴郡貓
       '120': 0.3, // UR 法官ㄊㄧ（湘 11/27，摯友系列），比照白虎小湘
       '121': 2, // SR 摯友小湘（泱泱ver）（湘 11/27）
+      // 原典・棲川往昔（湘 11/28 選普通蛋＋暗號蛋照慣例）：SR 2、SSR 0.6
+      'CH-001': 0.6, 'CH-002': 0.6, 'CH-003': 2, 'CH-004': 2, 'CH-005': 2, 'CH-006': 2, 'CH-007': 2, 'CH-008': 0.6, 'CH-009': 2, 'CH-010': 2,
     },
     // 正式三層素材：assets/eggs/ordinary/{shell,glow,cracks}.webp
   },
@@ -98,6 +100,8 @@ export const EGGS = {
       '115': 4, '116': 1.5, // 法律ㄊㄧ雙人組
       '120': 0.75, // UR 法官ㄊㄧ
       '121': 4, // SR 摯友小湘（泱泱ver）
+      // 原典・棲川往昔（湘 11/28）：SR 4、SSR 1.5
+      'CH-001': 1.5, 'CH-002': 1.5, 'CH-003': 4, 'CH-004': 4, 'CH-005': 4, 'CH-006': 4, 'CH-007': 4, 'CH-008': 1.5, 'CH-009': 4, 'CH-010': 4,
     },
     // 正式三層素材：assets/eggs/cipher/{shell,glow,cracks}.webp
   },
@@ -330,7 +334,7 @@ const CHARACTER_TABLE = {
   '115': { no: '115', name: '小湘 × 律師ㄊㄧ', rarity: 'SR', line: "「異議！！！！！我才沒有偷吃啦！！！！……ㄊㄧ！！你快幫我辯護！！！」", image: 'siang-115-lawyer-ti', series: 'friends' },
   '116': { no: '116', name: '小湘 × 檢察官ㄊㄧ', rarity: 'SSR', line: "「ㄊㄧ！！！我有重大發現！！！！……欸？你說要先保全證據？好啦！！！」", image: 'siang-116-prosecutor-ti', series: 'friends' },
   // 法官ㄊㄧ（湘 11/27 交付文案＋立繪）：律師、檢察官之後的第三隻ㄊㄧ，這次是ㄊㄧ本人（沒有小湘同框）。UR 摯友系列，普通 0.3／暗號 0.75（＋星光蛋）。原稿「熊貓」一律寫「ㄊㄧ」。沒接的文案：docs/SIANG_120_JUDGE_TI.md
-  '120': { no: '120', name: '法官ㄊㄧ', rarity: 'UR', line: "「法律之前人人平等，小湘的黑歷史另案審理。」", image: 'siang-120-judge-ti', series: 'friends' },
+  '120': { no: '120', name: '法官ㄊㄧ', rarity: 'UR', line: "「法律之前人人平等，小湘的黑歷史另案審理。」", image: 'siang-120-judge-ti', series: 'friends', he: true },
   // 摯友小湘（泱泱ver）（湘 11/27 交付文案＋立繪）：甜甜的女孩子友情，Achio 是共同好友。SR 摯友系列，普通 2／暗號 4（＋星光蛋）。沒接的文案：docs/SIANG_121_FRIEND_YANGYANG.md
   '121': { no: '121', name: '摯友小湘（泱泱ver）', rarity: 'SR', line: "「世界上有很多值得收藏的東西，而認識你，是其中一件。」", image: 'siang-121-friend-yangyang', series: 'friends' },
   // 海棠新娘小湘（湘 11/25 交付文案＋立繪）：SSR，新開「花嫁」系列；普通蛋＋暗號蛋（＋星光蛋）。「嘿嘿」照湘要求只留 3 處（初見、Lv.5、隱藏最愛）。之後 2.0 會和聞止水有跨世界羈絆，這裡先不做。台詞：docs/SIANG_117_HAITANG_BRIDE.md
@@ -340,13 +344,13 @@ const CHARACTER_TABLE = {
     // 原典（湘 11/25）：origin.id 相同＝同一位角色在不同世界的版本（之後的「同源居民收藏成就」用）
     origin: { id: 'wen-zhishui', world: '棲川市', role: '紀實攝影師' }, worldRole: '墨衣護衛', quote: '縱使世道更迭、姓名散落於不同書頁，有些人仍會一次又一次，走向同一個人。' },
   // 墨痕江湖上卷卡池（湘 11/25 定稿，六位 MO 男角都是「他」）。文案：docs/event-001/residents/
-  'MO-005': { no: 'MO-005', name: '靖安司捕頭・杜今朝', rarity: 'SR', line: '「靖安司，杜今朝。有事報案，沒事也可以坐下喝杯茶。」', image: 'mo-005-du-jinzhao', series: 'mohen', worldRole: '靖安司捕頭' },
-  'MO-008': { no: 'MO-008', name: '巧匠公子・簡牧陽', rarity: 'SR', line: '「我叫簡牧陽！有什麼壞掉的，交給我！」', image: 'mo-008-jian-muyang', series: 'mohen', worldRole: '巧匠公子' },
+  'MO-005': { no: 'MO-005', name: '靖安司捕頭・杜今朝', rarity: 'SR', line: '「靖安司，杜今朝。有事報案，沒事也可以坐下喝杯茶。」', image: 'mo-005-du-jinzhao', series: 'mohen', worldRole: '靖安司捕頭', he: true },
+  'MO-008': { no: 'MO-008', name: '巧匠公子・簡牧陽', rarity: 'SR', line: '「我叫簡牧陽！有什麼壞掉的，交給我！」', image: 'mo-008-jian-muyang', series: 'mohen', worldRole: '巧匠公子', he: true },
   // 墨痕江湖下卷卡池（湘 11/25 定稿）：11/29 12:00 下卷開放才出現在墨痕蛋（poolFrom）
-  'MO-003': { no: 'MO-003', name: '白衣仵作・游未遲', rarity: 'SR', line: '「游未遲，仵作。放心，我今天不想上班。」', image: 'mo-003-you-weichi', series: 'mohen', worldRole: '白衣仵作', poolFrom: '2026-11-29T12:00:00+08:00' },
-  'MO-004': { no: 'MO-004', name: '天機閣主・徐汀云', rarity: 'SSR', line: '「天機閣，徐汀云。你想知道什麼？先說好，價錢另議。」', image: 'mo-004-xu-tingyun', series: 'mohen', worldRole: '天機閣主', poolFrom: '2026-11-29T12:00:00+08:00' },
-  'MO-006': { no: 'MO-006', name: '無訟先生・程不言', rarity: 'SSR', line: '「程不言，替人說話的。名字是反著取的。」', image: 'mo-006-cheng-buyan', series: 'mohen', worldRole: '無訟先生', poolFrom: '2026-11-29T12:00:00+08:00' },
-  'MO-007': { no: 'MO-007', name: '山野隱士・林晏洄', rarity: 'SR', line: '「林晏洄。山裡住慣了，說話慢，你別急。」', image: 'mo-007-lin-yanhui', series: 'mohen', worldRole: '山野隱士', poolFrom: '2026-11-29T12:00:00+08:00' },
+  'MO-003': { no: 'MO-003', name: '白衣仵作・游未遲', rarity: 'SR', line: '「游未遲，仵作。放心，我今天不想上班。」', image: 'mo-003-you-weichi', series: 'mohen', worldRole: '白衣仵作', poolFrom: '2026-11-29T12:00:00+08:00', he: true },
+  'MO-004': { no: 'MO-004', name: '天機閣主・徐汀云', rarity: 'SSR', line: '「天機閣，徐汀云。你想知道什麼？先說好，價錢另議。」', image: 'mo-004-xu-tingyun', series: 'mohen', worldRole: '天機閣主', poolFrom: '2026-11-29T12:00:00+08:00', he: true },
+  'MO-006': { no: 'MO-006', name: '無訟先生・程不言', rarity: 'SSR', line: '「程不言，替人說話的。名字是反著取的。」', image: 'mo-006-cheng-buyan', series: 'mohen', worldRole: '無訟先生', poolFrom: '2026-11-29T12:00:00+08:00', he: true },
+  'MO-007': { no: 'MO-007', name: '山野隱士・林晏洄', rarity: 'SR', line: '「林晏洄。山裡住慣了，說話慢，你別急。」', image: 'mo-007-lin-yanhui', series: 'mohen', worldRole: '山野隱士', poolFrom: '2026-11-29T12:00:00+08:00', he: true },
   // 頁邊江湖三寶（湘 11/26 定稿，活動限定隱藏收藏，不進任何蛋池；墨點／修門／研究室配方送紀念蛋（js/studio-jh.js）。原稿 docs/event-001/residents/MO-009-011-studio.md）
   'MO-009': { no: 'MO-009', name: '江湖百曉・皮寶', rarity: 'SSR', line: '「我只是稍微潤飾了一下事實！真的！」', image: 'mo-009-jianghu-pibao', series: 'studio', worldRole: '江湖百曉', quote: '天下秘聞三千卷，十卷有九卷是自己寫的。', special: true },
   'MO-010': { no: 'MO-010', name: '千機巧匠・德寶', rarity: 'SSR', line: '「可以做。但今日的內力已經用完了。」', image: 'mo-010-qianji-debao', series: 'studio', worldRole: '千機巧匠', quote: '可解天下千重機關，唯獨解不完掌櫃的需求。', special: true },
@@ -357,6 +361,18 @@ const CHARACTER_TABLE = {
   // 島嶼守望・小湘（湘 11/27 畫）：系列支線「島嶼不歸檔」五關全通的獎勵，不進任何蛋池。文案暫稿（德寶），皮寶可改。
   '118': { no: '118', name: '島嶼守望・小湘', rarity: 'SSR', line: '「這裡不是誰遺失的一頁。這裡是我們自己寫成的故事。」', image: 'siang-118-island-watch', series: 'county', sidePreview: '2026-12-05T12:00:00+08:00' },
   '119': { no: '119', name: '萬物共生・小湘', rarity: 'SSR', line: '「你不必可愛、不必聽話，也不必為誰帶來快樂。能夠好好活著，就已經很好了。」', image: 'siang-119-all-life', series: 'animals', sidePreview: true },
+  // 原典・棲川往昔「尚未長大的我們」（湘 11/28，皮寶文案、湘交立繪）：棲川市大家 7～10 歲的樣子。origin.id 跟墨痕江湖的大人版同一個（同源居民）。
+  // 稀有度照文案：聞止水／徐汀云／小小湘 SSR，其他 SR。小泰毅、小皓佑照湘規定顯示成小ㄊㄧ、小ㄅㄅ。
+  'CH-001': { no: 'CH-001', name: '小小觀察者・聞止水', rarity: 'SSR', line: "「……你可以站在那裡嗎？今天的光很好。」", image: 'ch-001-wen-zhishui', series: 'qichuan', origin: { id: 'wen-zhishui', world: '棲川市', role: '紀實攝影師' }, worldRole: '8 歲・小小觀察者' },
+  'CH-002': { no: 'CH-002', name: '無盡提問者・徐汀云', rarity: 'SSR', line: "「你好。我可以先問你三個問題嗎？」", image: 'ch-002-xu-tingyun', series: 'qichuan', origin: { id: 'xu-tingyun', world: '棲川市', role: '犯罪與人類行為學者' }, worldRole: '9 歲・無盡提問者', he: true },
+  'CH-003': { no: 'CH-003', name: '庭院研究員・游未遲', rarity: 'SR', line: "「你擋到我的陽光了……算了，剛好可以乘涼。」", image: 'ch-003-you-weichi', series: 'qichuan', origin: { id: 'you-weichi', world: '棲川市', role: '法醫' }, worldRole: '8 歲・庭院研究員', he: true },
+  'CH-004': { no: 'CH-004', name: '巷口小隊長・杜今朝', rarity: 'SR', line: "「我是這裡的巡邏隊長！有什麼事情都可以來找我。」", image: 'ch-004-du-jinzhao', series: 'qichuan', origin: { id: 'du-jinzhao', world: '棲川市', role: '刑警' }, worldRole: '10 歲・巷口小隊長', he: true },
+  'CH-005': { no: 'CH-005', name: '規則辯護人・程不言', rarity: 'SR', line: "「你好。先說好，遊戲規則不能玩到一半才改喔。」", image: 'ch-005-cheng-buyan', series: 'qichuan', origin: { id: 'cheng-buyan', world: '棲川市', role: '刑事辯護律師' }, worldRole: '9 歲・規則辯護人', he: true },
+  'CH-006': { no: 'CH-006', name: '種子收藏家・林晏洄', rarity: 'SR', line: "「你看！這是我昨天種下去的種子。要一起等它長大嗎？」", image: 'ch-006-lin-yanhui', series: 'qichuan', origin: { id: 'lin-yanhui', world: '棲川市', role: '環境顧問' }, worldRole: '8 歲・種子收藏家', he: true },
+  'CH-007': { no: 'CH-007', name: '陽光小狗・簡牧陽', rarity: 'SR', line: "「你好呀！你叫什麼名字？我們可以當好朋友嗎？」", image: 'ch-007-jian-muyang', series: 'qichuan', origin: { id: 'jian-muyang', world: '棲川市' }, worldRole: '7 歲・陽光小狗', he: true },
+  'CH-008': { no: 'CH-008', name: '白日夢收藏家・小小湘', rarity: 'SSR', line: "「欸欸！你要不要來我的世界玩？我剛剛才畫好的！」", image: 'ch-008-xiang', series: 'qichuan', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '7 歲・白日夢收藏家' },
+  'CH-009': { no: 'CH-009', name: '口袋補給員・小ㄊㄧ', rarity: 'SR', line: "「……你好。你要吃餅乾嗎？我有多帶。」", image: 'ch-009-ti', series: 'qichuan', origin: { id: 'ti', world: '棲川市' }, worldRole: '8 歲・口袋補給員', he: true },
+  'CH-010': { no: 'CH-010', name: '今日計畫長・小ㄅㄅ', rarity: 'SR', line: "「你好呀！你今天有空嗎？我看看能不能把你排進遊戲時間。」", image: 'ch-010-bb', series: 'qichuan', origin: { id: 'bb', world: '棲川市', role: '生物老師' }, worldRole: '8 歲・今日計畫長', he: true },
   '090': { no: '090', name: '再接再厲小湘', rarity: 'SR', line: "「沒關係啦……我本來就沒有很想讀……嗚嗚嗚可是我真的很想讀嘛！！」", image: 'siang-090-rejected', series: 'memorial', special: true },
   // 未完待續小湘（湘 11/19）：研究所小湘＋再接再厲小湘的隱藏配方。台詞：data/characters/recipe-088-dialogue.json（皮寶暫編 088，實際 091）
   '091': { no: '091', name: '未完待續小湘', rarity: 'SSR', line: "「考上了也好，沒考上也好……嘿嘿，我的故事又還沒寫完！」", image: 'siang-091-to-be-continued', series: 'recipe', special: true },
@@ -399,6 +415,7 @@ export const SERIES = {
   bride: { name: '花嫁系列', short: '花嫁' },
   mohen: { name: '墨痕江湖', short: '墨痕', world: 'mo' },
   studio: { name: '頁邊江湖', short: '頁邊', world: 'mo' }, // 活動限定・頁邊江湖系列（三寶，湘 11/26）
+  qichuan: { name: '棲川往昔', short: '往昔', world: 'ch', theme: '尚未長大的我們' }, // 原典・棲川市（湘 11/28）：墨痕居民 7～10 歲的童年版，CH-001～
 };
 
 // 頁間居民 2.0（湘 11/25）：小湘們是「創始系列」，其他世界的居民統稱「異世」，每個世界自己一套編號（MO-001…）。
@@ -406,13 +423,19 @@ export const SERIES = {
 export const WORLDS = {
   origin: { name: '創始系列', short: '創始', realm: '' },
   mo: { name: '墨痕江湖', short: '墨痕', realm: '異世', code: 'MO', seal: '墨' },
+  ch: { name: '棲川市', short: '棲川', realm: '原典', code: 'CH', seal: '棲' }, // 湘 11/28：原典＝大家原本的世界，圖鑑第一層「創始｜原典｜異世」
 };
+// 圖鑑第一層的順序（創始一定在最前面）
+export const REALMS = ['原典', '異世'];
 export const worldOf = (c) => (c && (c.world || SERIES[c.series]?.world)) || 'origin';
 export const worldLabel = (id) => { const w = WORLDS[id] || WORLDS.origin; return w.realm ? `${w.realm}・${w.name}` : w.name; };
 // 同源居民：同一個 origin.id 的所有版本
 export const sameOrigin = (id) => Object.values(CHARACTERS).filter((c) => c.origin?.id === id);
 // label：角色在別的世界的顯示編號（No.117 海棠新娘小湘已上線，存檔 key 不換，顯示成 MO-002）
 export const noLabel = (no) => { const l = CHARACTERS[no]?.label; if (l) return l; return /^\d+$/.test(String(no)) ? `No.${no}` : String(no); };
+
+// 代名詞（湘 11/29「修修」）：男生角色在 CHARACTER_TABLE 寫 he: true，介面就說「他」
+export const pronoun = (no) => (CHARACTERS[no]?.he ? '他' : '她');
 
 // 縣市 → 縣市小湘編號
 export const COUNTY_CHARACTER = Object.fromEntries(Object.values(CHARACTERS).filter((c) => c.county).map((c) => [c.county, c.no]));

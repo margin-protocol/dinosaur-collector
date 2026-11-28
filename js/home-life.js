@@ -1,5 +1,5 @@
 // 首頁的生活感：跟著真實天氣、時間、節日變化的場景，以及入住小湘之間的對話
-import { isMoVoice, MO_CHATS, MO_RAIN_CHATS, MO_NIGHT_CHATS, CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS } from './world-voice.js';
+import { isMoVoice, voiceOf, CH_CHATS, CH_RAIN_CHATS, CH_NIGHT_CHATS, CH_CROSS_CHATS, CH_MO_CHATS, MO_CHATS, MO_RAIN_CHATS, MO_NIGHT_CHATS, CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS } from './world-voice.js';
 
 const reduceMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -70,10 +70,15 @@ export function chatPick(ids, ctx = {}, rand = Math.random) {
   let a = talkers[Math.floor(rand() * talkers.length)];
   let b = talkers.filter((n) => n !== a)[Math.floor(rand() * (talkers.length - 1))];
   const moA = isMoVoice(a), moB = isMoVoice(b);
+  const vA = voiceOf(a), vB = voiceOf(b);
   let kind = 'origin';
-  if (moA && moB) kind = 'mo';
+  // 棲川往昔的小朋友（湘 11/28）：兩位小朋友 ch；小朋友＋小湘 chcross（小朋友先開口）；小朋友＋江湖大人 chmo（小朋友先開口）
+  if (vA === 'ch' || vB === 'ch') {
+    if (vA !== 'ch') [a, b] = [b, a];
+    kind = vA === 'ch' && vB === 'ch' ? 'ch' : (vA === 'mo' || vB === 'mo') ? 'chmo' : 'chcross';
+  } else if (moA && moB) kind = 'mo';
   else if (moA || moB) { kind = 'cross'; if (!moA) [a, b] = [b, a]; }
-  const sets = { origin: [CHATS, RAIN_CHATS, NIGHT_CHATS], mo: [MO_CHATS, MO_RAIN_CHATS, MO_NIGHT_CHATS], cross: [CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS] }[kind];
+  const sets = { origin: [CHATS, RAIN_CHATS, NIGHT_CHATS], mo: [MO_CHATS, MO_RAIN_CHATS, MO_NIGHT_CHATS], cross: [CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS], ch: [CH_CHATS, CH_RAIN_CHATS, CH_NIGHT_CHATS], chcross: [CH_CROSS_CHATS, CH_RAIN_CHATS, CH_NIGHT_CHATS], chmo: [CH_MO_CHATS, [], []] }[kind];
   const pool = [...sets[0], ...(ctx.rain ? sets[1] : []), ...(ctx.night ? sets[2] : [])];
   return { a, b, kind, pool };
 }
