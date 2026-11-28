@@ -371,7 +371,7 @@ const CHARACTER_TABLE = {
   'CH-006': { no: 'CH-006', name: '種子收藏家・林晏洄', rarity: 'SR', line: "「你看！這是我昨天種下去的種子。要一起等它長大嗎？」", image: 'ch-006-lin-yanhui', series: 'qichuan', origin: { id: 'lin-yanhui', world: '棲川市', role: '環境顧問' }, worldRole: '8 歲・種子收藏家', he: true },
   'CH-007': { no: 'CH-007', name: '陽光小狗・簡牧陽', rarity: 'SR', line: "「你好呀！你叫什麼名字？我們可以當好朋友嗎？」", image: 'ch-007-jian-muyang', series: 'qichuan', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '7 歲・陽光小狗', he: true },
   'CH-008': { no: 'CH-008', name: '白日夢收藏家・小小湘', rarity: 'SSR', line: "「欸欸！你要不要來我的世界玩？我剛剛才畫好的！」", image: 'ch-008-xiang', series: 'qichuan', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '7 歲・白日夢收藏家' },
-  'CH-009': { no: 'CH-009', name: '口袋補給員・小ㄊㄧ', rarity: 'SR', line: "「……你好。你要吃餅乾嗎？我有多帶。」", image: 'ch-009-ti', series: 'qichuan', origin: { id: 'ti', world: '棲川市' }, worldRole: '8 歲・口袋補給員', he: true },
+  'CH-009': { no: 'CH-009', name: '口袋補給員・小ㄊㄧ', rarity: 'SR', line: "「……你好。你要吃餅乾嗎？我有多帶。」", image: 'ch-009-ti', series: 'qichuan', origin: { id: 'ti', world: '棲川市', role: '公務員' }, worldRole: '8 歲・口袋補給員', he: true },
   'CH-010': { no: 'CH-010', name: '今日計畫長・小ㄅㄅ', rarity: 'SR', line: "「你好呀！你今天有空嗎？我看看能不能把你排進遊戲時間。」", image: 'ch-010-bb', series: 'qichuan', origin: { id: 'bb', world: '棲川市', role: '生物老師' }, worldRole: '8 歲・今日計畫長', he: true },
   '090': { no: '090', name: '再接再厲小湘', rarity: 'SR', line: "「沒關係啦……我本來就沒有很想讀……嗚嗚嗚可是我真的很想讀嘛！！」", image: 'siang-090-rejected', series: 'memorial', special: true },
   // 未完待續小湘（湘 11/19）：研究所小湘＋再接再厲小湘的隱藏配方。台詞：data/characters/recipe-088-dialogue.json（皮寶暫編 088，實際 091）
