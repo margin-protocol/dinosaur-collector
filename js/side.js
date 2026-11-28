@@ -42,7 +42,7 @@ export const SKILL_INFO = {
 };
 // 動物小湘分類（萬物不標價的技能、成就用）
 export const ANIMAL_CATS = ['044', '095']; // 貓咪小湘、Koda 小湘（Koda 是虎斑貓）
-export const ANIMAL_DOGS = ['048'];
+export const ANIMAL_DOGS = ['048', '122']; // 狗狗小湘、柴犬小湘
 export const ANIMAL_REPTILES = ['051', '052', '096']; // 恐龍、守宮、爬爬（恐龍算不算等湘確認）
 
 export const SIDE_LINES = {

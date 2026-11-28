@@ -1650,6 +1650,39 @@
         "rainbow",
         "strawberry"
       ]
+    },
+    {
+      "no": "122",
+      "name": "柴犬小湘",
+      "like": "滑順",
+      "dislike": "果香",
+      "secret_combo": [
+        "gear",
+        "pudding",
+        "redbean"
+      ]
+    },
+    {
+      "no": "123",
+      "name": "章魚小湘",
+      "like": "奶香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "milk",
+        "pudding",
+        "rainbow"
+      ]
+    },
+    {
+      "no": "124",
+      "name": "蝦子小湘",
+      "like": "酥脆",
+      "dislike": "果香",
+      "secret_combo": [
+        "cloud",
+        "gear",
+        "pudding"
+      ]
     }
   ]
 }

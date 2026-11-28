@@ -39,6 +39,9 @@ export const EGGS = {
       '121': 2, // SR 摯友小湘（泱泱ver）（湘 11/27）
       // 原典・棲川往昔（湘 11/28 選普通蛋＋暗號蛋照慣例）：SR 2、SSR 0.6
       'CH-001': 0.6, 'CH-002': 0.6, 'CH-003': 2, 'CH-004': 2, 'CH-005': 2, 'CH-006': 2, 'CH-007': 2, 'CH-008': 0.6, 'CH-009': 2, 'CH-010': 2,
+      '122': 5, // R 柴犬小湘（湘 11/28，動物）
+      '123': 5, // R 章魚小湘（湘 11/29，動物）
+      '124': 5, // R 蝦子小湘（湘 11/29，動物）
     },
     // 正式三層素材：assets/eggs/ordinary/{shell,glow,cracks}.webp
   },
@@ -58,6 +61,9 @@ export const EGGS = {
       '045': 6, '046': 6, '047': 6, '050': 6, '054': 6, // R 動物
       '049': 5, '052': 5, '055': 5, // SR 動物
       '051': 2, '095': 2, '096': 2, // SSR 恐龍小湘
+      '122': 6, // R 柴犬小湘
+      '123': 6, // R 章魚小湘
+      '124': 6, // R 蝦子小湘
     },
     // 正式三層素材：assets/eggs/wish/{shell,glow,cracks}.webp
   },
@@ -102,6 +108,9 @@ export const EGGS = {
       '121': 4, // SR 摯友小湘（泱泱ver）
       // 原典・棲川往昔（湘 11/28）：SR 4、SSR 1.5
       'CH-001': 1.5, 'CH-002': 1.5, 'CH-003': 4, 'CH-004': 4, 'CH-005': 4, 'CH-006': 4, 'CH-007': 4, 'CH-008': 1.5, 'CH-009': 4, 'CH-010': 4,
+      '122': 8, // R 柴犬小湘
+      '123': 8, // R 章魚小湘
+      '124': 8, // R 蝦子小湘
     },
     // 正式三層素材：assets/eggs/cipher/{shell,glow,cracks}.webp
   },
@@ -373,6 +382,12 @@ const CHARACTER_TABLE = {
   'CH-008': { no: 'CH-008', name: '白日夢收藏家・小小湘', rarity: 'SSR', line: "「欸欸！你要不要來我的世界玩？我剛剛才畫好的！」", image: 'ch-008-xiang', series: 'qichuan', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '7 歲・白日夢收藏家' },
   'CH-009': { no: 'CH-009', name: '口袋補給員・小ㄊㄧ', rarity: 'SR', line: "「……你好。你要吃餅乾嗎？我有多帶。」", image: 'ch-009-ti', series: 'qichuan', origin: { id: 'ti', world: '棲川市', role: '公務員' }, worldRole: '8 歲・口袋補給員', he: true },
   'CH-010': { no: 'CH-010', name: '今日計畫長・小ㄅㄅ', rarity: 'SR', line: "「你好呀！你今天有空嗎？我看看能不能把你排進遊戲時間。」", image: 'ch-010-bb', series: 'qichuan', origin: { id: 'bb', world: '棲川市', role: '生物老師' }, worldRole: '8 歲・今日計畫長', he: true },
+  // 柴犬小湘（湘 11/28 交付文案＋立繪）：R 動物小湘，日常動物造型、不綁童年系列。普通 5／願望 6／暗號 8（比照 R 動物）。沒接的文案：docs/SIANG_122_SHIBA.md
+  '122': { no: '122', name: '柴犬小湘', rarity: 'R', line: '「恭喜你獲得一隻超級可愛的小柴犬！不接受退貨喔♡」', image: 'siang-122-shiba', series: 'animals' },
+  // 章魚小湘（湘 11/29 交付文案＋立繪）：R 動物小湘，海洋系、黏人。普通 5／願望 6／暗號 8。卡片台詞用湘最喜歡的「三顆心臟都在想你」。沒接的文案：docs/SIANG_123_OCTOPUS.md
+  '123': { no: '123', name: '章魚小湘', rarity: 'R', line: '「你去哪裡了嘛……三顆心臟都在想你。」', image: 'siang-123-octopus', series: 'animals' },
+  // 蝦子小湘（湘 11/29 交付文案＋立繪）：R 動物小湘，單純可愛、無厘頭的日常路線。普通 5／願望 6／暗號 8。卡片台詞用專屬角色標語。沒接的文案：docs/SIANG_124_SHRIMP.md
+  '124': { no: '124', name: '蝦子小湘', rarity: 'R', line: '「人生偶爾需要一點蝦鬧，畢竟不是每一天都要活得很有道理。」', image: 'siang-124-shrimp', series: 'animals' },
   '090': { no: '090', name: '再接再厲小湘', rarity: 'SR', line: "「沒關係啦……我本來就沒有很想讀……嗚嗚嗚可是我真的很想讀嘛！！」", image: 'siang-090-rejected', series: 'memorial', special: true },
   // 未完待續小湘（湘 11/19）：研究所小湘＋再接再厲小湘的隱藏配方。台詞：data/characters/recipe-088-dialogue.json（皮寶暫編 088，實際 091）
   '091': { no: '091', name: '未完待續小湘', rarity: 'SSR', line: "「考上了也好，沒考上也好……嘿嘿，我的故事又還沒寫完！」", image: 'siang-091-to-be-continued', series: 'recipe', special: true },

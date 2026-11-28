@@ -112,6 +112,9 @@ export const TASTES = {
   '119': { like: '菇香', dislike: '刺激', secret: ["mushroom", "moon", "milk"] }, // 萬物共生・小湘：森林早餐＝魔法蘑菇＋月光露（晨露）＋牛奶
   '120': { like: '清涼', dislike: '刺激', secret: ["matcha", "moon", "mushroom"] }, // 法官ㄊㄧ：竹筍清湯＝抹茶粉（筍的清綠香）＋月光露（清湯）＋魔法蘑菇（鮮味）；雨後竹筍是墨痕江湖活動食材，創始系列不能用
   '121': { like: '滑順', dislike: '怪味', secret: ["caramel", "pudding", "strawberry"] }, // 摯友小湘（泱泱ver）：櫻桃焦糖布丁＝焦糖（焦糖醬）＋布丁粉（布丁）＋草莓（頂端的紅櫻桃）；立繪抱著布丁娃娃
+  '122': { like: '滑順', dislike: '果香', secret: ["gear", "pudding", "redbean"] }, // 柴犬小湘：雞蛋布丁＝布丁粉、肉球餅乾＝齒輪餅乾、地瓜＝蜜紅豆（焦糖＋齒輪＋布丁跟 CH-003 撞了）；不喜歡番茄、酸味
+  '123': { like: '奶香', dislike: '刺激', secret: ["milk", "pudding", "rainbow"] }, // 章魚小湘：雞蛋布丁＝布丁粉、鮮奶／奶油濃湯＝牛奶、彩虹果凍＝軟綿綿的海底果凍
+  '124': { like: '酥脆', dislike: '果香', secret: ["cloud", "gear", "pudding"] }, // 蝦子小湘：布丁＝布丁粉、蝦味先＝齒輪餅乾（酥脆）、奶油吐司＝雲朵棉花糖（軟綿綿）；不喜歡番茄、酸味
   '109': { like: '酥脆', dislike: '怪味', secret: ["caramel", "gear", "mushroom"] }, // 白虎小湘：金穗豐收飯＝焦糖（金黃）＋齒輪餅乾（烘烤穀物）＋魔法蘑菇（濃郁香氣）
   '110': { like: '濃甜', dislike: '刺激', secret: ["caramel", "cloud", "moon"] }, // 禿小湘：月見糰子＝焦糖（蜜）＋雲朵棉花糖（白白軟軟的糰子）＋月光露（賞月）
   '111': { like: '菇香', dislike: '怪味', secret: ["gear", "milk", "mushroom"] }, // 番頭新造小湘：暖心味噌飯糰＝齒輪餅乾（烤過的米香）＋牛奶（溫暖）＋魔法蘑菇（味噌般的鹹香）

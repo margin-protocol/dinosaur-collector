@@ -79,6 +79,27 @@ export const EXTRA_LINES = {
     victory: "贏了！快快快，幫我跟大家拍一張！這一頁要好好存起來！",
     defeat: "沒關係，燈還亮著就好。我們回去吃碗熱的，明天再一起出發！",
   },
+  // No.124 蝦子小湘：docs/SIANG_124_SHRIMP.md（湘 11/29）
+  '124': {
+    hatch: "蝦囉～！今天也要一起蝦混嗎？",
+    dispatch: "蝦兵小湘，出動！",
+    victory: "蝦蝦大獲全勝！今天加菜！",
+    defeat: "完蛋了……變成一隻熟蝦了。",
+  },
+  // No.123 章魚小湘：docs/SIANG_123_OCTOPUS.md（湘 11/29）
+  '123': {
+    hatch: "你好呀！要加入章魚抱抱俱樂部嗎？",
+    dispatch: "章魚小湘，八爪出擊！",
+    victory: "嘿嘿！獎勵是八個抱抱！",
+    defeat: "嗚……我要噴墨汁逃跑了！",
+  },
+  // No.122 柴犬小湘：docs/SIANG_122_SHIBA.md（湘 11/28）
+  '122': {
+    hatch: "汪！欸嘿，被我可愛到了吧！",
+    dispatch: "柴犬突擊隊！出發——！",
+    victory: "汪汪汪！我是不是超級厲害！",
+    defeat: "嗚嗚嗚……柴犬也是需要安慰的！",
+  },
   // No.121 摯友小湘（泱泱ver）：docs/SIANG_121_FRIEND_YANGYANG.md（湘 11/27）
   '121': {
     hatch: "嘿嘿！今天也要跟泱泱一起當可愛的女孩子♡",
