@@ -1694,6 +1694,17 @@
         "pudding",
         "strawberry"
       ]
+    },
+    {
+      "no": "126",
+      "name": "葡萄小湘",
+      "like": "果香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "cloud",
+        "rainbow",
+        "strawberry"
+      ]
     }
   ]
 }

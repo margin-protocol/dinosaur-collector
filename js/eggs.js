@@ -43,6 +43,7 @@ export const EGGS = {
       '123': 5, // R 章魚小湘（湘 11/29，動物）
       '124': 5, // R 蝦子小湘（湘 11/29，動物）
       '125': 8, // N 蘋果小湘（湘 11/29，日常）
+      '126': 8, // N 葡萄小湘（湘 11/29，日常）
     },
     // 正式三層素材：assets/eggs/ordinary/{shell,glow,cracks}.webp
   },
@@ -113,6 +114,7 @@ export const EGGS = {
       '123': 8, // R 章魚小湘
       '124': 8, // R 蝦子小湘
       '125': 6, // N 蘋果小湘
+      '126': 6, // N 葡萄小湘
     },
     // 正式三層素材：assets/eggs/cipher/{shell,glow,cracks}.webp
   },
@@ -392,6 +394,8 @@ const CHARACTER_TABLE = {
   '124': { no: '124', name: '蝦子小湘', rarity: 'R', line: '「人生偶爾需要一點蝦鬧，畢竟不是每一天都要活得很有道理。」', image: 'siang-124-shrimp', series: 'animals' },
   // 蘋果小湘（湘 11/29 交付文案＋立繪）：N 日常系列，短短甜甜的篇幅（湘：N 卡文本量比較少）。普通 8／暗號 6。沒接的文案：docs/SIANG_125_APPLE.md
   '125': { no: '125', name: '蘋果小湘', rarity: 'N', line: '「咚！一顆小湘從蘋果樹上掉下來啦！」', image: 'siang-125-apple', series: 'daily' },
+  // 葡萄小湘（湘 11/29 交付文案＋立繪）：N 日常系列，短短甜甜的篇幅。普通 8／暗號 6。羈絆故事是德寶補的。沒接的文案：docs/SIANG_126_GRAPE.md
+  '126': { no: '126', name: '葡萄小湘', rarity: 'N', line: '「一顆給我，一顆給你……再一顆給我！」', image: 'siang-126-grape', series: 'daily' },
   '090': { no: '090', name: '再接再厲小湘', rarity: 'SR', line: "「沒關係啦……我本來就沒有很想讀……嗚嗚嗚可是我真的很想讀嘛！！」", image: 'siang-090-rejected', series: 'memorial', special: true },
   // 未完待續小湘（湘 11/19）：研究所小湘＋再接再厲小湘的隱藏配方。台詞：data/characters/recipe-088-dialogue.json（皮寶暫編 088，實際 091）
   '091': { no: '091', name: '未完待續小湘', rarity: 'SSR', line: "「考上了也好，沒考上也好……嘿嘿，我的故事又還沒寫完！」", image: 'siang-091-to-be-continued', series: 'recipe', special: true },
