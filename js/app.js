@@ -3,6 +3,7 @@ import { renderBattleLog } from './battle-log.js';
 import { createBattleTheater } from './battle-theater.js';
 import { createEpilogueTheater } from './chapter-epilogue.js';
 import { buildStories } from './event-theater.js';
+import { SIANG_100_THEATER } from './siang-100-theater.js'; // No.100 一萬天小湘好感 Lv.5 劇場（湘 11/29）
 const EVENT_THEATER_SKIN = 'b'; // 活動劇情劇場外觀（湘選；a 劇場／b 水墨卷軸／c 說書頭像）
 buildStories(EVENT_THEATER_SKIN);
 import { buildSideStories } from './side-theater.js';
@@ -2046,7 +2047,7 @@ const photoBooth = createPhotoBooth({ dialog: $('photo-dialog'), getState: () =>
 } });
 $('open-photo').addEventListener('click', () => { $('function-center').close(); photoBooth.open(); });
 $('dex-photo').addEventListener('click', () => { const no = $('dex-photo').dataset.no; $('dex-detail').close(); photoBooth.open(no); });
-$('dex-story-anim').addEventListener('click', async () => { $('dex-detail').close(); await playTaiwanStory({ text: INTROS[TAIWAN_NO] }); openDexDetail(TAIWAN_NO); });
+$('dex-story-anim').addEventListener('click', async () => { $('dex-detail').close(); if ($('dex-story-anim').dataset.no === '100') { epilogue.play(SIANG_100_THEATER); return; } await playTaiwanStory({ text: INTROS[TAIWAN_NO] }); openDexDetail(TAIWAN_NO); });
 
 /* ---------- 焦點框：手指點不畫、鍵盤才畫 ---------- */
 document.addEventListener('pointerdown', () => { document.documentElement.dataset.input = 'pointer'; }, { capture: true, passive: true });
@@ -2398,6 +2399,9 @@ function openDexDetail(no) {
   loadWithFallback(img, characterSources(c.image));
   $('dex-photo').hidden = !owned; $('dex-photo').dataset.no = no; $('dex-photo').textContent = `📷 跟${pronoun(no)}合照`; $('dex-story-anim').textContent = `▶ 看${pronoun(no)}的故事動畫`;
   $('dex-story-anim').hidden = !(owned && no === TAIWAN_NO); // 台灣小湘故事動畫（湘 11/28）
+  // 一萬天小湘：好感 Lv.5 才出現劇場按鈕（湘 11/29）
+  const td = owned && no === '100'; $('dex-story-anim').dataset.no = no;
+  if (td) { const lv5 = bondInfo(state, no, todayKey()).level >= 5; $('dex-story-anim').hidden = !lv5; $('dex-story-anim').textContent = '▶ 看 Lv.5 劇場《第 10000 天的蛋糕》'; }
   $('dex-detail-no').textContent = `${noLabel(c.no)} · ${owned ? c.rarity : '?'} · ${worldOf(c) === 'origin' ? (SERIES[c.series]?.name || '') : worldLabel(worldOf(c))}`;
   const stars = owned ? state.dex[no]?.dup || 0 : 0;
   $('dex-detail-stars').hidden = !owned;
