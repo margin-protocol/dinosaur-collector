@@ -93,29 +93,42 @@ export function startChats(room, getContext, { every = 18000 } = {}) {
 }
 
 // 點心：從托盤拖到小湘身上
-export function attachSnackDrag(button, { canDrag, onDrop, onTap }) {
-  let ghost = null; let start = null; let dragging = false;
-  const move = (e) => {
+// Android：長按會叫出選字／圖片選單、系統手勢會中途搶走手指（pointercancel），
+// 所以 touchstart 先擋掉預設動作；被打斷時用最後的位置判斷，不再默默沒反應。
+export function attachSnackDrag(button, { canDrag, onDrop, onTap, onBlocked = () => {} }) {
+  let ghost = null; let start = null; let dragging = false; let last = null; let touching = false;
+  const reset = () => { start = null; dragging = false; last = null; ghost?.remove(); ghost = null; button.classList.remove('is-holding'); };
+  const begin = (x, y) => { start = { x, y }; last = { x, y }; dragging = false; button.classList.add('is-holding'); };
+  const move = (x, y) => {
     if (!start) return;
-    if (!dragging && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) {
-      if (!canDrag()) { start = null; return; }
+    last = { x, y };
+    if (!dragging && Math.hypot(x - start.x, y - start.y) > 8) {
+      if (!canDrag()) { reset(); onBlocked(); return; }
       dragging = true;
       ghost = document.createElement('div'); ghost.className = 'snack-ghost'; ghost.textContent = button.dataset.snack || '🍮';
       document.body.append(ghost);
     }
-    if (ghost) { ghost.style.left = `${e.clientX}px`; ghost.style.top = `${e.clientY}px`; }
+    if (ghost) { ghost.style.left = `${x}px`; ghost.style.top = `${y}px`; }
   };
-  const end = (e) => {
+  const finish = (x, y) => {
     if (!start) return;
     const wasDrag = dragging;
-    start = null; dragging = false;
-    ghost?.remove(); ghost = null;
+    reset();
     if (!wasDrag) { onTap(); return; }
-    const target = document.elementsFromPoint(e.clientX, e.clientY).map((el) => el.closest?.('.resident-slot')).find(Boolean);
+    const target = document.elementsFromPoint(x, y).map((el) => el.closest?.('.resident-slot')).find(Boolean);
     onDrop(target?.dataset.character || null);
   };
-  button.addEventListener('pointerdown', (e) => { start = { x: e.clientX, y: e.clientY }; button.setPointerCapture?.(e.pointerId); e.preventDefault(); });
-  button.addEventListener('pointermove', move);
-  button.addEventListener('pointerup', end);
-  button.addEventListener('pointercancel', () => { start = null; dragging = false; ghost?.remove(); ghost = null; });
+  button.addEventListener('pointerdown', (e) => { begin(e.clientX, e.clientY); try { button.setPointerCapture?.(e.pointerId); } catch {} e.preventDefault(); });
+  button.addEventListener('pointermove', (e) => move(e.clientX, e.clientY));
+  button.addEventListener('pointerup', (e) => finish(e.clientX, e.clientY));
+  // 手機把手勢搶走：拖到一半就用最後位置餵；還沒拖就當作點一下（至少會跳提示）
+  button.addEventListener('pointercancel', () => { if (!start) return; if (touching) return; if (dragging && last) finish(last.x, last.y); else reset(); });
+  // 觸控備援：pointer 事件被取消後，touch 事件還會繼續送
+  button.addEventListener('touchstart', (e) => { touching = true; e.preventDefault(); const t = e.touches[0]; if (!start && t) begin(t.clientX, t.clientY); }, { passive: false });
+  button.addEventListener('touchmove', (e) => { e.preventDefault(); const t = e.touches[0]; if (t) move(t.clientX, t.clientY); }, { passive: false });
+  const touchEnd = (e) => { touching = false; const t = e.changedTouches[0]; if (start) finish(t ? t.clientX : last?.x ?? 0, t ? t.clientY : last?.y ?? 0); };
+  button.addEventListener('touchend', touchEnd);
+  button.addEventListener('touchcancel', () => { touching = false; if (start && dragging && last) finish(last.x, last.y); else reset(); });
+  button.addEventListener('contextmenu', (e) => e.preventDefault());
+  button.addEventListener('dragstart', (e) => e.preventDefault());
 }

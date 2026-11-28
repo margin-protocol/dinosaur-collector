@@ -1482,3 +1482,8 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .errand-siangs.boost-b .errand-siang__boost { display:none; }
 .errand-siangs.boost-b .errand-siang__tags { display:block; }
 .errand-siangs.boost-c .battle-siangs__head { display:block; }
+
+/* 布丁拖曳：Android 長按不要叫出選字／圖片選單（11/29） */
+.room-snack { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
+.room-snack > * { pointer-events:none; }
+.room-snack.is-holding { transform:scale(1.12); transition:transform .12s ease; }

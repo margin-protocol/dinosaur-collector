@@ -3390,6 +3390,7 @@ startChats(room, () => homeAmbience());
 attachSnackDrag($('snack'), {
   canDrag: () => snacksLeft(state, todayKey()) > 0 && room.residents().length > 0,
   onTap: () => toast(snacksLeft(state, todayKey()) > 0 ? '按住布丁，拖到小湘身上餵她吃吧！' : '今天的布丁吃完了，明天再來～'),
+  onBlocked: () => toast(snacksLeft(state, todayKey()) > 0 ? '家裡現在沒有人可以餵，先安排居民入住吧～' : '今天的布丁吃完了，明天再來～'),
   onDrop: async (no) => {
     if (!no) { toast('要把布丁放到小湘身上喔。'); return; }
     const t = await updateState(current => { const energy = feedSnack(current, todayKey()); return { energy, bond: energy ? gainBond(current, no, 'snack', todayKey()) : null }; });
