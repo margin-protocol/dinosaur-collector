@@ -1,7 +1,7 @@
 import { TEAM_BONDS, teamBond, discoverBond, effectText, countBondRuns } from './team-bonds.js';
 import { teamSkills } from './skills.js';
 import { EVENT_DEFS, ensureEvents, parseStageKey, eventEnemy, stageLock, eventNow, progressOf, recordEventRun, keepsakePower } from './events.js';
-import { sideOn, ensureSide, parseSideKey, sideEnemy, stageLock as sideStageLock, lineSeriesBonus, skillEffect, skillLines, recordSideRun } from './side.js';
+import { sideOn, ensureSide, parseSideKey, sideEnemy, stageLock as sideStageLock, lineSeriesBonus, skillEffect, skillLines, recordSideRun, SIDE_LINES, ANIMAL_REPTILES } from './side.js';
 import { teamFood, useFood, dropsFor, addIngredients, ingredientText, buffText, INGREDIENTS, isEventRecipe } from './kitchen.js';
 // 討伐：派 1～3 位小湘去打敵人（像皮克敏那樣派遣，回來看戰報）。
 // 設計原則（皮寶 11/17）：剋制只影響效率與評分、不是通關必要條件；只有原味小湘也能打完入門關；
@@ -259,6 +259,32 @@ export function teamPower(state, nos, enemyId) {
   // 料理多加了幾點戰力（拿掉料理那一層算一次，差多少就是料理的功勞）
   const foodPower = food?.kind === 'power' ? Math.round((total - Math.round((raw - rumorOut) * mult / (1 + foodV) * 10) / 10) * 10) / 10 : 0;
   return { members, raw: Math.round(raw * 10) / 10, total, sameSeries: sameSeries && !sideSkill?.noSeries, weakHit, heroParty: heroParty && !sideSkill?.noBond, bond, food, foodPower, skills, keepsakes, sideSkill, sideBonus, titlePower };
+}
+
+// 選隊排序（湘 11/28）：這位居民在「這一關」帶來的加成，只看跟關卡有關的（剋制、支線主場／破解技能、活動信物／代幣）
+// 不改任何數值，只是把 teamPower／tokenDrop 裡跟這位有關的部分拆出來給選人格子排序、標小標用
+// 回傳 { score, tags:[{ k, t }] }；score＝戰力加成百分比合計（破解技能算 10），代幣加成只拿來排同分
+export function stageBoosts(state, no, enemyId) {
+  const c = CHARACTERS[no]; const e = enemyFor(state, enemyId); const out = { score: 0, pct: 0, token: 0, tags: [] };
+  if (!c || !e) return out;
+  // k 種類、s 短名（格子上）、t 完整說明、p 戰力加成百分比（0＝不是直接加戰力）
+  const add = (k, s, t, p, w = p) => { out.tags.push({ k, s, t, p }); out.score += w; out.pct += p; };
+  if (e.weak?.includes(c.series)) add('weak', '剋制', `剋制 +${Math.round(WEAK_BONUS * 100)}%（一隊有一位就算）`, Math.round(WEAK_BONUS * 100));
+  if (e.side) {
+    const line = SIDE_LINES[e.side]; const b = line?.countyBonus || line?.seriesBonus;
+    if (b && c.series === line.series) add('home', '主場', `主場 +${Math.round(b.per * 100)}%（每位，最多 +${Math.round(b.cap * 100)}%）`, Math.round(b.per * 100));
+    const lv = levelOf(state.affection?.[no]?.pts || 0);
+    if (e.skill === 'selective' && ANIMAL_REPTILES.includes(no)) add('counter', '破解', '能破解將軍技能', 0, 10);
+    if (e.skill === 'rumor' && (lv >= 5 || state.kitchen?.buffs?.[no])) add('counter', '不怕謠言', '好感 Lv.5 或吃過料理，不會被謠言帶走', 0, 10);
+  }
+  if (e.event) {
+    const def = EVENT_DEFS[e.event]; const owned = state.events?.[def?.id]?.keepsakes || {};
+    for (const k of def?.keepsakes?.list || []) if (k.perk?.kind === 'power' && k.perk.who === no && owned[k.id]) add('keepsake', '信物', `信物「${k.name}」+${Math.round(k.perk.value * 100)}%`, Math.round(k.perk.value * 100));
+    const tb = def?.tokenBonus; const tk = tb ? (tb.by?.[no] ?? (worldNo(no) === def.world ? tb.world : 0)) : 0;
+    const tn = def?.token?.name || '代幣';
+    if (tk) { out.token = tk; out.tags.push({ k: 'token', s: tn, t: `${tn}掉落 +${Math.round(tk * 100)}%`, p: 0 }); }
+  }
+  return out;
 }
 
 // 預估：勝率與評語

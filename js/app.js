@@ -4941,6 +4941,7 @@ function placeUrl(key) { return new URL(`assets/places/${key}.webp`, document.ba
 // 章節自己有 scene 圖就用它（第 3 章玩具星球），不然借用同名的出門地點圖（第 1 章便利商店、第 2 章山上）
 function sceneOf(ch) { return ch?.scene ? new URL(ch.scene, document.baseURI).href : ch && PLACES[ch.bg] ? placeUrl(ch.bg) : null; }
 function chapterScene(id) { return sceneOf(battle.CHAPTERS.find(c => c.stages.includes(id))); }
+const BOOST_STYLE = 'c'; // 選隊加成樣式（湘 11/28）：a 角落金牌、b 下方小標、c 分區＋金牌
 function renderBattleStage() {
   const id = battleEnemy; const e = battle.enemyFor(state, id);
   if (!e) { battleEnemy = null; renderBattle(); return; }
@@ -4990,13 +4991,29 @@ function renderBattleStage() {
   const owned = Object.keys(CHARACTERS).filter(no => state.dex[no]);
   // 可以出戰的排前面（照戰力），休息、忙碌的放後面，進關卡就能直接挑還在家的
   const offRank = no => busy.has(no) ? 2 : battle.restLeft(state, no, now) > 0 ? 1 : 0;
-  owned.sort((a, b2) => offRank(a) - offRank(b2) || battle.siangPower(state, b2).power - battle.siangPower(state, a).power);
-  $('battle-siangs').replaceChildren(...owned.map(no => {
+  // 湘 11/28：同樣能出戰的，這一關有加成的排前面（加成高的先），再照戰力
+  const boosts = Object.fromEntries(owned.map(no => [no, battle.stageBoosts(state, no, id)]));
+  owned.sort((a, b2) => offRank(a) - offRank(b2) || boosts[b2].score - boosts[a].score || boosts[b2].token - boosts[a].token || battle.siangPower(state, b2).power - battle.siangPower(state, a).power);
+  const boostHead = (t, cls) => Object.assign(el('p', `battle-siangs__head ${cls}`, t), { ariaHidden: 'true' });
+  const firstPlain = owned.findIndex(no => offRank(no) > 0 || !boosts[no].tags.length);
+  $('battle-siangs').classList.remove('boost-a', 'boost-b', 'boost-c'); $('battle-siangs').classList.add(`boost-${BOOST_STYLE}`);
+  $('battle-siangs').replaceChildren(...owned.flatMap((no, i) => {
+    const heads = [];
+    if (i === 0 && boosts[no].tags.length && offRank(no) === 0) heads.push(boostHead('✦ 這一關有加成', 'is-boost'));
+    if (i === firstPlain && i > 0) heads.push(boostHead('其他居民', 'is-plain'));
+    return [...heads, siangCell(no)];
+  }));
+  function siangCell(no) {
     const p = battle.siangPower(state, no); const rest = battle.restLeft(state, no, now); const off = busy.has(no) || rest > 0;
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'errand-siang'; btn.dataset.siang = no; btn.disabled = off;
     btn.setAttribute('aria-pressed', String(battlePicked.includes(no)));
     btn.append(siangImg(no), Object.assign(document.createElement('span'), { textContent: off ? (rest > 0 ? `休息 ${battle.fmtMinutes(rest)}` : '忙碌中') : `戰力 ${p.power}` }));
-    if (e.weak.includes(CHARACTERS[no].series)) btn.append(Object.assign(document.createElement('i'), { className: 'star', textContent: '✦' }));
+    const bo = boosts[no];
+    if (bo.tags.length) { // 這一關的加成：角落小牌（總加成）＋格子下面一排小標
+      btn.classList.add('has-boost'); btn.title = bo.tags.map(t => t.t).join('\n');
+      btn.append(el('b', 'errand-siang__boost', bo.pct ? `+${bo.pct}%` : bo.tags[0].s));
+      btn.append(el('small', 'errand-siang__tags', bo.tags.map(t => t.s).join('・')));
+    }
     const meal = state.kitchen?.buffs?.[no]; // 吃過料理、下一場有加成
     if (meal) btn.append(Object.assign(document.createElement('em'), { className: 'errand-siang__food', textContent: kitchen.buffShort(meal) }));
     btn.addEventListener('click', () => {
@@ -5004,14 +5021,14 @@ function renderBattleStage() {
       renderBattleStage();
     });
     return btn;
-  }));
+  }
   const fc = battlePicked.length ? battle.forecast(state, battlePicked, id) : null;
   $('battle-forecast').innerHTML = '';
   if (fc) {
     const bonus = [fc.weakHit && '剋制 +30%', fc.sameSeries && '同系列 +15%', !fc.bond && fc.heroParty && '勇者小隊 +50%', fc.bond && (fc.bond.id==='general'||state.teamBonds?.unlocked[fc.bond.id] ? effectText(fc.bond) : '未知的 LV5 默契'), fc.food && `🍳 ${CHARACTERS[fc.food.no].name}的料理：${kitchen.buffText(fc.food)}${fc.foodPower ? `（+${fc.foodPower}）` : ''}`, fc.keepsakes?.list.length && `信物 +${Math.round(fc.keepsakes.power * 100)}%（${fc.keepsakes.list.map(k => k.name).join('、')}）`, fc.sideBonus?.n && `🏝️ 主場 +${Math.round(fc.sideBonus.power * 100)}%`, fc.titlePower && `🎖️ 稱號 +${Math.round(fc.titlePower * 100)}%`, fc.sideSkill && e.skill && sideSkillShort(e.skill, fc.sideSkill)].filter(Boolean).join(' · ');
     $('battle-forecast').innerHTML = `<b></b><span></span>`;
     $('battle-forecast').querySelector('b').textContent = `隊伍戰力 ${fc.total} vs ${e.power} · ${fc.label}`;
-    $('battle-forecast').querySelector('span').textContent = bonus || '沒有加成（帶 ✦ 的小湘有剋制效果）';
+    $('battle-forecast').querySelector('span').textContent = bonus || '沒有加成（排在最前面、有小標的居民有加成）';
     $('battle-forecast').dataset.level = fc.ratio >= 1.2 ? 'good' : fc.ratio >= 1 ? 'ok' : 'risk';
   }
   const free = battle.available(state, now, busy);

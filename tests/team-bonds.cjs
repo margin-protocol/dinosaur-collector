@@ -17,7 +17,7 @@ const row=p.locator(`${st} .team-glance__row`).first();assert.equal(await row.lo
 const acts=await row.locator('.team-preset__actions button').evaluateAll(bs=>bs.map(b=>({t:b.textContent,top:Math.round(b.getBoundingClientRect().top),h:b.getBoundingClientRect().height})));assert.deepEqual(acts.map(a=>a.t),['選用','覆寫','清除']);assert(acts.every(a=>a.top===acts[0].top&&a.h<=40),'buttons in one compact row');
 // 覆寫只換成員、保留自訂隊名（11/28 bug：會變回「隊伍 1」）
 const before=JSON.parse(await p.evaluate(()=>localStorage.getItem('siang-collector:v1'))).teamBonds.presets[0].nos;
-await p.locator('#battle-siangs button[aria-pressed="true"]').first().click();await p.locator('#battle-siangs button[aria-pressed="false"]').first().click();
+{const off=await p.locator('#battle-siangs button[aria-pressed="true"]').first().getAttribute('data-siang');await p.locator('#battle-siangs button[aria-pressed="true"]').first().click();await p.locator(`#battle-siangs button[aria-pressed="false"]:not([data-siang="${off}"]):not(:disabled)`).first().click();} // 11/28 加成排序後，取消的那位可能就是第一個沒選的
 const picked=await p.locator('#battle-siangs button[aria-pressed="true"]').evaluateAll(bs=>bs.map(b=>b.dataset.siang||b.dataset.no));
 await p.locator(`${st} .team-glance__row`).first().getByRole('button',{name:'覆寫此隊'}).click();
 await p.waitForFunction(b=>{const x=JSON.parse(localStorage.getItem('siang-collector:v1')).teamBonds.presets[0];return x&&x.nos.join()!==b.join();},before);

@@ -1473,3 +1473,12 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .side-pv video { display:block; width:100%; max-height:78vh; aspect-ratio:9/16; object-fit:contain; border-radius:14px; background:#000; }
 .side-pv .close-button { position:absolute; right:-4px; top:-44px; color:#fff; }
 .side-pv__note { margin:10px 0 0; text-align:center; color:#f6ece2; font-size:13px; letter-spacing:.04em; }
+/* 選隊加成（湘 11/28）：這一關有加成的居民排前面。A 角落金牌／B 下方小標／C 分區＋金牌，由 #battle-siangs 的 boost-* 決定 */
+.errand-siang__boost { position:absolute; top:3px; left:3px; z-index:1; padding:1px 5px; border-radius:999px; background:var(--t-accent,#ffd36b); color:var(--t-bg,#1d1a22); font:700 10px/1.35 var(--font-body); letter-spacing:.01em; box-shadow:0 1px 3px #0003; pointer-events:none; }
+.errand-siang__tags { display:none; font-size:10px; line-height:1.25; padding:1px 4px; border-radius:6px; color:var(--t-accent,#ffd36b); box-shadow:inset 0 0 0 1px var(--t-accent,#ffd36b); max-width:100%; overflow-wrap:anywhere; text-align:center; }
+.battle-siangs__head { display:none; grid-column:1/-1; margin:2px 2px -2px; font:600 11.5px/1.3 var(--font-body); color:var(--t-muted,#ffffffa0); }
+.battle-siangs__head.is-boost { color:var(--t-accent,#ffd36b); }
+.battle-siangs__head.is-plain { margin-top:6px; padding-top:8px; border-top:1px dashed var(--t-line,#ffffff24); }
+.errand-siangs.boost-b .errand-siang__boost { display:none; }
+.errand-siangs.boost-b .errand-siang__tags { display:block; }
+.errand-siangs.boost-c .battle-siangs__head { display:block; }
