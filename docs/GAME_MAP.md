@@ -49,6 +49,7 @@
 
 - **存檔**：存在本機 localStorage `siang-collector:v1`（state.js）。寫入一律用 `updateState(s => …)`，它有跨分頁的鎖，避免同一份獎勵被領兩次。舊存檔靠 `hydrateProgression` 和各系統的 `ensureXxx(state)` 補齊欄位，**新增欄位時一定要想好舊存檔沒有這欄會怎樣**。
 - **編號**：居民的存檔 key 一旦上線就不換，改顯示名稱或換系列都不能動它（已經是數字 key、後來歸到異世的居民，用 `label` 顯示就好）。No.100 保留。`CHARACTERS` 是照編號排的 Proxy；其他用編號當 key 的物件（蛋池、`state.dex`）列舉時要自己排序。
+- **世界與口吻**（11/28）：圖鑑第一層「創始｜原典｜異世」來自 eggs.js `WORLDS[].realm`＋`REALMS`；原典・棲川市（`ch`，CH-001～）是棲川往昔的小朋友，異世・墨痕江湖（`mo`）。不是創始的居民都用 world-voice.js 說話（`isMoVoice`），`voiceOf` 分江湖 `mo`／小朋友 `ch`。男生居民在 CHARACTER_TABLE 寫 `he: true`，介面用 `pronoun(no)` 說「他」。
 - **換版**：sw.js 採快取優先，打開遊戲只用 HEAD 檢查 changelog.json 判斷有沒有新版，所以**每次推送都要在 changelog.json 最上面加一筆**。只有測試服看得到的更新加上 `"test": true`。
 - **測試服**：網址加 `?test`（test-boot.js、test-server.js），存檔跟正式服分開，第一次打開會拿到一份全滿的存檔。
 - **後台**：server/worker.js（Cloudflare Worker＋D1）負責雲端備份（要邀請碼）、回家和討伐的手機通知（push.js、push-timers.js）、全服信箱、審核室和營運看板（review.js、ops.js、ops-ui.js、cloud.js）。邀請碼和 token 只存在玩家自己的裝置上。
@@ -68,7 +69,7 @@
 
 | 改動 | 連帶影響（先查這些檔案） | 最小驗收 |
 |---|---|---|
-| 上新角色 | 照 NEW_RESIDENT.md 的 12 個檔填；異世居民還要填 world-voice.js（tests/residents-all.mjs 沒填會擋） | 還沒收集時不劇透；照指定方式拿得到；孵化後圖鑑和至少一個互動頁的圖文正確；異世居民不要寫成小湘的口吻 |
+| 上新角色 | 照 NEW_RESIDENT.md 的 12 個檔填；原典／異世居民還要填 world-voice.js（tests/residents-all.mjs 沒填會擋）；男生加 `he: true` | 還沒收集時不劇透；照指定方式拿得到；孵化後圖鑑和至少一個互動頁的圖文正確；異世居民不要寫成小湘的口吻 |
 | 改取得方式或系列 | eggs.js 的蛋池、`JOIN_WHEN_OWNED`、星光蛋；fossils.js 的指定居民；achievements.js；recipes.js；換系列還要查 battle.js 的系列加成、剋制和篩選 | 新玩家拿得到；舊玩家的收藏、好感、隊伍都還對得上；角色沒有混進別的蛋池 |
 | 開活動 | events.js 的 `EVENT_DEFS`（排程、章節、關卡、商店、代幣）→ event-theater.js → gifts.js（墨玉）→ ops.js 的 `timeline` | 用測試存檔走開放前、開放當下、討伐結束、商店結束四個時間點；舊紀錄都還在；獎勵只能領一次；剩下的代幣換成能量（`settleLeftovers`） |
 | 開支線 | side.js 的 `SIDE_LINES`、`WEEKLY_ORDER`、`SIDE_OPEN_AT` → side-story.js → titles.js 的支線稱號 | 跟活動進度分開存；每週一換線之後進度還在 |
