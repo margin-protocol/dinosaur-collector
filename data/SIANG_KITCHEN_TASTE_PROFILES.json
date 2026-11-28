@@ -1683,6 +1683,17 @@
         "gear",
         "pudding"
       ]
+    },
+    {
+      "no": "125",
+      "name": "蘋果小湘",
+      "like": "果香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "gear",
+        "pudding",
+        "strawberry"
+      ]
     }
   ]
 }

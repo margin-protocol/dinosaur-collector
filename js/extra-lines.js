@@ -79,6 +79,13 @@ export const EXTRA_LINES = {
     victory: "贏了！快快快，幫我跟大家拍一張！這一頁要好好存起來！",
     defeat: "沒關係，燈還亮著就好。我們回去吃碗熱的，明天再一起出發！",
   },
+  // No.125 蘋果小湘：docs/SIANG_125_APPLE.md（湘 11/29）
+  '125': {
+    hatch: "你好呀！要吃一顆蘋果嗎？",
+    dispatch: "蘋果小湘，出發！",
+    victory: "耶！獎勵自己一顆蘋果！",
+    defeat: "嗚……變成蘋果泥了。",
+  },
   // No.124 蝦子小湘：docs/SIANG_124_SHRIMP.md（湘 11/29）
   '124': {
     hatch: "蝦囉～！今天也要一起蝦混嗎？",

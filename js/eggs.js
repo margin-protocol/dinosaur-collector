@@ -42,6 +42,7 @@ export const EGGS = {
       '122': 5, // R 柴犬小湘（湘 11/28，動物）
       '123': 5, // R 章魚小湘（湘 11/29，動物）
       '124': 5, // R 蝦子小湘（湘 11/29，動物）
+      '125': 8, // N 蘋果小湘（湘 11/29，日常）
     },
     // 正式三層素材：assets/eggs/ordinary/{shell,glow,cracks}.webp
   },
@@ -111,6 +112,7 @@ export const EGGS = {
       '122': 8, // R 柴犬小湘
       '123': 8, // R 章魚小湘
       '124': 8, // R 蝦子小湘
+      '125': 6, // N 蘋果小湘
     },
     // 正式三層素材：assets/eggs/cipher/{shell,glow,cracks}.webp
   },
@@ -388,6 +390,8 @@ const CHARACTER_TABLE = {
   '123': { no: '123', name: '章魚小湘', rarity: 'R', line: '「你去哪裡了嘛……三顆心臟都在想你。」', image: 'siang-123-octopus', series: 'animals' },
   // 蝦子小湘（湘 11/29 交付文案＋立繪）：R 動物小湘，單純可愛、無厘頭的日常路線。普通 5／願望 6／暗號 8。卡片台詞用專屬角色標語。沒接的文案：docs/SIANG_124_SHRIMP.md
   '124': { no: '124', name: '蝦子小湘', rarity: 'R', line: '「人生偶爾需要一點蝦鬧，畢竟不是每一天都要活得很有道理。」', image: 'siang-124-shrimp', series: 'animals' },
+  // 蘋果小湘（湘 11/29 交付文案＋立繪）：N 日常系列，短短甜甜的篇幅（湘：N 卡文本量比較少）。普通 8／暗號 6。沒接的文案：docs/SIANG_125_APPLE.md
+  '125': { no: '125', name: '蘋果小湘', rarity: 'N', line: '「咚！一顆小湘從蘋果樹上掉下來啦！」', image: 'siang-125-apple', series: 'daily' },
   '090': { no: '090', name: '再接再厲小湘', rarity: 'SR', line: "「沒關係啦……我本來就沒有很想讀……嗚嗚嗚可是我真的很想讀嘛！！」", image: 'siang-090-rejected', series: 'memorial', special: true },
   // 未完待續小湘（湘 11/19）：研究所小湘＋再接再厲小湘的隱藏配方。台詞：data/characters/recipe-088-dialogue.json（皮寶暫編 088，實際 091）
   '091': { no: '091', name: '未完待續小湘', rarity: 'SSR', line: "「考上了也好，沒考上也好……嘿嘿，我的故事又還沒寫完！」", image: 'siang-091-to-be-continued', series: 'recipe', special: true },
