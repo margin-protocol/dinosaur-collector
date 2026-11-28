@@ -38,7 +38,7 @@ for (const [no, c] of Object.entries(CHARACTERS)) {
   const miss = [];
   const need = (ok, slot) => { if (!ok) miss.push(slot); };
   // 基本資料
-  need(no !== '100', '編號 100 要留給特殊小湘');
+  // No.100 一萬天小湘（湘 11/29 定的特殊小湘）
   need(c.no === no, 'no 跟 key 不一樣');
   need(filled(c.name), '名字');
   need(RARITIES.includes(c.rarity), `稀有度（${c.rarity}）`);

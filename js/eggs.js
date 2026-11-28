@@ -134,7 +134,7 @@ export const EGGS = {
     warmthNeeded: 100,
     hatches: null,
     stocked: true, // 見面時掃描湘的約會 QR Code 取得
-    pool: { '014': 20, '042': 20, '083': 20, '084': 20, '107': 20 }, // 約會小湘、蝰蝰♡、蝰蝰睡著版、換我睡著版、府城燈籠（湘 11/20：機率都一樣）
+    pool: { '014': 20, '042': 20, '083': 20, '084': 20, '107': 20, '100': 20 }, // 約會小湘、蝰蝰♡、蝰蝰睡著版、換我睡著版、府城燈籠、一萬天（湘 11/20：機率都一樣）
     // 正式三層素材：assets/eggs/date/{shell,glow,cracks}.webp
   },
   county: {
@@ -347,6 +347,7 @@ const CHARACTER_TABLE = {
   // 府城燈籠小湘（湘 11/21 交付文案＋立繪）：約會蛋，五位機率一樣。台詞：docs/DATE_SIANG_107_FUCHENG_LANTERN.md
   '107': { no: '107', name: '府城燈籠小湘', rarity: 'SSR', line: "「欸欸！你看這盞燈籠！是我親手畫的耶！……嘿嘿，雖然畫得有一點歪，可是我把想送給你的祝福都畫進去了喔♡」", image: 'siang-107-fucheng-lantern', series: 'date', special: true },
   // 柴郡貓小湘（湘 11/21 交付文案＋立繪）：湘 11/21 改歸摯友系列，取得比照摯友小湘＝普通蛋＋暗號蛋（＋星光蛋、有花紋的蛋較容易），SSR 權重同恐龍小湘。隱身只是圖鑑與許願畫面的視覺效果（cheshire: true），不影響戰鬥數值。台詞：docs/SIANG_108_CHESHIRE.md
+  '100': { no: '100', name: '一萬天小湘', rarity: 'UR', line: "「蝰蝰一直問我今天會不會回去……原來今天，是我的第一萬天呀♡」", image: 'siang-100-ten-thousand-days', series: 'memorial', special: true }, // 湘的第 10000 天：2026/11/29
   '108': { no: '108', name: '柴郡貓小湘', rarity: 'SSR', line: "「你迷路了嗎？真有趣。可是……你怎麼知道，自己原本走的那條路就是對的呢？♡」", image: 'siang-108-cheshire', series: 'friends', cheshire: true },
   // 白虎小湘（湘 11/21 交付文案＋立繪；原稿系列「四象神獸」，湘說先放摯友）：UR，普通蛋＋暗號蛋（＋星光蛋）。不加戰鬥數值。台詞：docs/SIANG_109_WHITE_TIGER.md
   '109': { no: '109', name: '白虎小湘', rarity: 'UR', line: "「本座掌管金戈與秋收，庇佑勝利與豐饒！……什麼？你問我會不會替你加油？哼！本座才不做那種事！……加、加油啦！！」", image: 'siang-109-white-tiger', series: 'friends' },

@@ -1276,6 +1276,17 @@
       ]
     },
     {
+      "no": "100",
+      "name": "一萬天小湘",
+      "like": "濃甜",
+      "dislike": "怪味",
+      "secret_combo": [
+        "caramel",
+        "milk",
+        "strawberry"
+      ]
+    },
+    {
       "no": "108",
       "name": "柴郡貓小湘",
       "like": "果香",
