@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFilter
 CANVAS, FEET, TOP_MIN, SIDE_MIN = 1024, 940, 40, 24
 
 
-def remove_white(img, tol=18, black=False):
+def remove_white(img, tol=18, black=False, holes=0):
     """把跟四邊相連、接近白色（black=True 時是黑色）的像素變透明，邊緣 7px 內做底色反混色（117 的做法）。"""
     rgb = img.convert('RGB')
     w, h = rgb.size
@@ -25,14 +25,17 @@ def remove_white(img, tol=18, black=False):
     for xy in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]:
         if mask.getpixel(xy) == 255:
             ImageDraw.floodfill(mask, xy, 128)
-    if black:  # 黑底圖：被角色圍起來的大塊純黑（道具縫隙、窗框裡）也是背景；小於 600px 的當成線稿留著
+    # 黑底圖：被角色圍起來的大塊純黑（道具縫隙、窗框裡）也是背景；小於 600px 的當成線稿留著
+    # 白底圖加 --holes N：被圍起來、超過 N px 的純白（手臂和法杖中間）也去掉（湘 11/29：游未遲杖子旁邊的白塊）
+    min_hole = 600 if black else holes
+    if min_hole:
         mp = mask.load()
         for y in range(0, h, 3):
             for x in range(0, w, 3):
                 if mp[x, y] == 255:
                     ImageDraw.floodfill(mask, (x, y), 64)
                     n = mask.histogram()[64]
-                    ImageDraw.floodfill(mask, (x, y), 128 if n >= 600 else 200)
+                    ImageDraw.floodfill(mask, (x, y), 128 if n >= min_hole else 200)
     bg = mask.point(lambda v: 255 if v == 128 else 0)  # 跟邊框相連的底色
     alpha = bg.point(lambda v: 0 if v else 255).filter(ImageFilter.GaussianBlur(1.2))
     out = rgb.convert('RGBA')
@@ -84,6 +87,7 @@ if __name__ == '__main__':
     ap.add_argument('out')
     ap.add_argument('--white', action='store_true', help='原圖是白底，自動去掉跟邊框相連的白色')
     ap.add_argument('--black', action='store_true', help='原圖是黑底（例如 JPG 匯出的透明圖），自動去掉跟邊框相連的黑色')
+    ap.add_argument('--holes', type=int, default=0, help='白底圖：被角色圍起來、超過這麼多 px 的純白也去掉（建議 400）')
     ap.add_argument('--preview', help='另外輸出棋盤格底預覽（粉紅線是腳底 y=940）')
     a = ap.parse_args()
     src = Image.open(a.src)
@@ -92,7 +96,7 @@ if __name__ == '__main__':
     if a.black:
         src = remove_white(src, tol=10, black=True)
     elif a.white or src.mode not in ('RGBA', 'LA', 'P'):
-        src = remove_white(src)
+        src = remove_white(src, holes=a.holes)
     out = layout(src)
     out.save(a.out, 'WEBP', quality=88, method=6)
     if a.preview:

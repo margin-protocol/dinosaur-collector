@@ -42,23 +42,23 @@ export const SERIES_CLASS = {
 // 封面八位：職業卡（DI）和墨痕版（MO）都穿上自己的職業、劇場裡會說封面台詞；棲川往昔的童年版（CH）不算（德寶 11/29 建議）。
 // 小湘：任何一位創始系列的小湘、海棠新娘（117）、吟遊詩人小湘都算。
 export const COVER = {
-  聞止水: { cls: 'ranger', nos: ['DI-002', 'MO-001'], art: 'di-002-wen-zhishui-ranger' },
-  徐汀云: { cls: 'wizard', nos: ['DI-003', 'MO-004'], art: 'di-003-xu-tingyun-wizard' },
-  游未遲: { cls: 'necromancer', nos: ['DI-004', 'MO-003'], art: 'di-004-you-weichi-necromancer' },
-  杜今朝: { cls: 'paladin', nos: ['DI-005', 'MO-005'], art: 'di-005-du-jinzhao-paladin' },
-  程不言: { cls: 'warlock', nos: ['DI-006', 'MO-006'], art: 'di-006-cheng-buyan-warlock' },
-  林晏洄: { cls: 'druid', nos: ['DI-007', 'MO-007'], art: 'di-007-lin-yanhui-druid' },
-  簡牧陽: { cls: 'artificer', nos: ['DI-008', 'MO-008'], art: 'di-008-jian-muyang-artificer' },
-  小湘: { cls: 'bard', nos: ['DI-009', '117'], origin: true, art: 'di-009-siang-bard' },
+  聞止水: { cls: 'ranger', nos: ['DI-002', 'MO-001'], art: 'di-002-wen-zhishui-ranger-v2' },
+  徐汀云: { cls: 'wizard', nos: ['DI-003', 'MO-004'], art: 'di-003-xu-tingyun-wizard-v2' },
+  游未遲: { cls: 'necromancer', nos: ['DI-004', 'MO-003'], art: 'di-004-you-weichi-necromancer-v2' },
+  杜今朝: { cls: 'paladin', nos: ['DI-005', 'MO-005'], art: 'di-005-du-jinzhao-paladin-v2' },
+  程不言: { cls: 'warlock', nos: ['DI-006', 'MO-006'], art: 'di-006-cheng-buyan-warlock-v2' },
+  林晏洄: { cls: 'druid', nos: ['DI-007', 'MO-007'], art: 'di-007-lin-yanhui-druid-v2' },
+  簡牧陽: { cls: 'artificer', nos: ['DI-008', 'MO-008'], art: 'di-008-jian-muyang-artificer-v2' },
+  小湘: { cls: 'bard', nos: ['DI-009', '117'], origin: true, art: 'di-009-siang-bard-v2' },
 };
 
 // 劇場裡有立繪的副本人物（湘 11/29 畫）
 export const NPCS = {
-  伊萊恩: { art: 'npc-elaine', title: '首席醫師' },
-  雷格: { art: 'npc-reg', title: '屠龍者' },
-  薇拉: { art: 'npc-vera', title: '龍族學者' },
-  赫爾迦: { art: 'npc-helga', title: '末代巨龍' },
-  咕嚕金: { art: 'npc-goblin-gulujin', title: '哥布林' },
+  伊萊恩: { art: 'npc-elaine-v2', title: '首席醫師' },
+  雷格: { art: 'npc-reg-v2', title: '屠龍者' },
+  薇拉: { art: 'npc-vera-v2', title: '龍族學者' },
+  赫爾迦: { art: 'npc-helga-v2', title: '末代巨龍' },
+  咕嚕金: { art: 'npc-goblin-gulujin-v2', title: '哥布林' },
   小龍: { char: 'DI-001' },
   幼龍: { char: 'DI-001' },
 };

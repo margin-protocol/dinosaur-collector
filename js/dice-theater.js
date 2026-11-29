@@ -18,7 +18,7 @@ function actorsFor(team = []) {
   }
   for (const [name, n] of Object.entries(NPCS)) {
     const ch = n.char && CHARACTERS[n.char];
-    out[keyOf(name)] = { name, src: ch ? characterSources(ch.image) : n.char ? ['assets/characters/di-001-dragonling.webp'] : [`assets/storybooks/dice/${n.art}.webp`] };
+    out[keyOf(name)] = { name, src: ch ? characterSources(ch.image) : n.char ? ['assets/characters/di-001-dragonling-v2.webp'] : [`assets/storybooks/dice/${n.art}.webp`] };
   }
   return out;
 }

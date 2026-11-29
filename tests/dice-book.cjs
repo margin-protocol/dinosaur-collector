@@ -29,7 +29,7 @@ if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}-cover.png`});
 // 翻開書：第一次會先播開場
 await p.click('[data-act="start"]');await p.waitForTimeout(300);
 assert.ok(await p.evaluate(()=>document.getElementById('chapter-epilogue').open),'開場劇場');
-if(process.env.SHOT){for(let k=0;k<12;k++){await p.click('.epi__stage',{position:{x:180,y:300}});await p.waitForTimeout(120);}await p.waitForTimeout(1500);await p.screenshot({path:`${process.env.SHOT}-theater.png`});}
+if(process.env.SHOT){for(let k=0;k<(+process.env.LINES||12);k++){await p.click('.epi__stage',{position:{x:180,y:300}});await p.waitForTimeout(120);}await p.waitForTimeout(1500);await p.screenshot({path:`${process.env.SHOT}-theater.png`});}
 await p.evaluate(()=>document.getElementById('chapter-epilogue').close());await p.waitForTimeout(200);
 assert.match(await p.textContent('#dice-root'),/選三位同行者/);
 // 選三位：封面的聞止水（墨痕版）、程不言（墨痕版）＋一位創始小湘
