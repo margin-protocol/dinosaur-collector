@@ -3899,6 +3899,7 @@ $('errand-go').addEventListener('click', async () => {
 $('home-errand').addEventListener('click', openErrands);
 $('open-battle').addEventListener('click', () => { $('function-center').close(); openErrands(); showErrandTab('battle'); });
 $('open-errands').addEventListener('click', () => { $('function-center').close(); openErrands(); });
+$('open-kitchen').addEventListener('click', () => { $('function-center').close(); openErrands(); showErrandTab('kitchen'); });
 $('close-errands').addEventListener('click', () => $('errand-dialog').close());
 $('errand-dialog').addEventListener('close', syncRoomActivity);
 $('errand-result-ok').addEventListener('click', () => $('errand-result').close());
@@ -5654,7 +5655,7 @@ function showTip(id, host, where = 'prepend') {
   if (where === 'before') host.before(card); else host.prepend(card);
 }
 function applyGates() {
-  const GATE_ELEMENTS = { errand: ['home-errand', 'open-errands'], wheel: ['home-wheel', 'open-wheel'], battle: ['open-battle', 'tab-battle'], archive: ['open-archive', 'open-archive-battle'] }; // 放在函式裡：renderAll 在檔案尾端之前就會跑
+  const GATE_ELEMENTS = { errand: ['home-errand', 'open-errands'], wheel: ['home-wheel', 'open-wheel'], battle: ['open-battle', 'tab-battle', 'open-kitchen'], archive: ['open-archive', 'open-archive-battle'] }; // 放在函式裡：renderAll 在檔案尾端之前就會跑
   for (const [id, els] of Object.entries(GATE_ELEMENTS)) {
     if (guide.isUnlocked(state, id)) continue;
     for (const el of els) { const node = document.getElementById(el); if (node) node.hidden = true; }
