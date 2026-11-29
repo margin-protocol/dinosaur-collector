@@ -37,7 +37,7 @@
 | 主線討伐 | 組隊、派遣、收戰報、特訓、連戰到天亮 | battle.js、team-ui.js、skills.js、team-bonds.js、battle-log.js、battle-theater.js | battle（夜戰券 `nightDay`＋`nightTix`） |
 | 系列支線 | 常駐支線＋每週輪換支線（12/5 開放） | side.js、side-story.js、side-theater.js | side |
 | 異世活動 | 活動關卡、劇情、信物、墨玉閣、封存 | events.js、event-theater.js、event-mo-story.js、mo-ssr-fx.js | events、clock |
-| 骰命之書（跑團副本，測試服） | 選三位同行者、擲骰過遭遇、E13 孵化小龍、收八頁命運書頁 | dice.js（規則）、dice-data.js（文字）、dice-theater.js（劇場）、dice-ui.js（畫面）、css/dice.css；入口 `#open-dice`、畫面 `#dice-root`；稱號在 titles.js `special:dice-witness` | dice（`run` 進行中那一趟、`pages` 翻過的頁、`runs`、`hatched`、`team`、之後內測用 `beta`） |
+| 骰命之書（跑團副本，測試服） | 選三位同行者、擲骰過遭遇、E13 孵化小龍、收八頁命運書頁 | dice.js（規則）、dice-data.js（文字）、dice-theater.js（劇場）、dice-ui.js（畫面）、css/dice.css；入口 `#open-dice`、畫面 `#dice-root`；稱號在 titles.js `special:dice-witness` | dice（`run` 進行中那一趟、`pages` 翻過的頁、`runs`、`hatched`、`team`、內測資格 `beta`＝兌換碼獎勵 `{type:'beta',feature:'dice'}`，eggs.js 載入時讀它決定 DI 居民在不在） |
 | 頁邊茶肆 | 墨點、扶門、三寶紀念蛋（11/29 12:00 起才出現） | studio-jh.js | studioJh |
 | 研究室 | 找線索、選兩位搭檔、調配倒數、領紀念蛋 | lab.js（規則）、recipes.js（配方資料）、research.js（畫面）、research-notes.js | research、recipes、lab、lab2、labSlots |
 | 成就／稱號 | 成就領獎；稱號櫃只能戴一個，戴著才有加成 | achievements.js、titles.js | achievements、title |

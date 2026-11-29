@@ -10,6 +10,14 @@ const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.messag
 // 正式服：沒有入口
 await p.goto('http://127.0.0.1:8000/');await p.waitForTimeout(600);
 assert.equal(await p.evaluate(()=>document.getElementById('open-dice').hidden),true,'正式服看不到骰命之書');
+// 正式服內測：存檔有 dice.beta → 入口出現、DI 居民和骰命蛋池在，但 DI 不進普通蛋
+await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('siang-collector:v1'));s.dice={beta:true,pages:{},runs:0,team:[]};localStorage.setItem('siang-collector:v1',JSON.stringify(s));});
+await p.reload();await p.waitForTimeout(800);if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');
+assert.equal(await p.evaluate(()=>document.getElementById('open-dice').hidden),false,'內測存檔看得到入口');
+const beta=await p.evaluate(async()=>{const m=await import('./js/eggs.js');return{di:Boolean(m.CHARACTERS['DI-002']),dragon:Boolean(m.CHARACTERS['DI-001']),pool:Object.keys(m.EGGS.dice.pool).length,ord:Boolean(m.EGGS.ordinary.pool['DI-002'])};});
+assert.deepEqual(beta,{di:true,dragon:true,pool:8,ord:false});
+await p.evaluate(()=>document.getElementById('open-dice').click());await p.waitForTimeout(300);
+assert.match(await p.textContent('#dice-root'),/骰命之書《以龍之名》/);
 // 測試服
 await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(900);
 if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');

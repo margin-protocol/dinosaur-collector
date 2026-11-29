@@ -1232,6 +1232,7 @@ function renderAll() {
 
 function showView(name, options = {}) {
   if (!VIEWS.includes(name) || (name === 'dice' && !diceOn(state))) name = 'home';
+  if (name === 'dice' && diceBetaPending()) { location.hash = '#dice'; location.reload(); return; }
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
   for (const view of document.querySelectorAll('.view')) view.hidden = view.dataset.view !== name;
   for (const item of document.querySelectorAll('.nav__item')) {
@@ -2596,6 +2597,7 @@ function giftChip(r) {
   else if (r.type === 'candy') { icon.textContent = '🍬'; name = `${r.rarity} 星光糖`; }
   else if (r.type === 'egg') { icon.classList.add('is-egg'); img(`assets/eggs/${r.egg}/shell.webp`); n = r.count || 1; name = EGGS[r.egg]?.name || '蛋'; }
   else if (r.type === 'character') { icon.classList.add('is-egg'); img('assets/eggs/cipher/shell.webp'); n = 1; name = `暗號蛋・${CHARACTERS[r.no]?.name || '小湘'}`; }
+  else if (r.type === 'beta') { icon.classList.add('is-egg'); img('assets/eggs/dice/shell.webp'); n = 1; name = '骰命之書內測'; }
   chip.append(icon, Object.assign(document.createElement('b'), { textContent: `×${n}` }), Object.assign(document.createElement('small'), { textContent: name }));
   return chip;
 }
@@ -3419,11 +3421,14 @@ async function redeemGiftCode(hash) {
   });
   state = transaction.state; renderAll();
   if (!transaction.result) return '這組兌換碼已經領過了。';
-  return `兌換成功！獲得${giftText(gifts)}。${gifts.some(rewardIsEgg) ? '\n到培育室的「選擇蛋」把它拿出來吧。' : ''}`;
+  return `兌換成功！獲得${giftText(gifts)}。${gifts.some(rewardIsEgg) ? '\n到培育室的「選擇蛋」把它拿出來吧。' : ''}${gifts.some(r => r.type === 'beta') ? '\n關掉這個視窗後遊戲會重新整理一次，之後到選單「冒險」就能翻開骰命之書。' : ''}`;
 }
 $('open-code').addEventListener('click', () => { $('function-center').close(); $('code-input').value = ''; $('code-status').textContent = ''; $('code-dialog').showModal(); syncRoomActivity(); });
 $('close-code').addEventListener('click', () => $('code-dialog').close());
 $('code-dialog').addEventListener('close', syncRoomActivity);
+// 骰命之書內測（湘 11/29）：剛拿到資格的存檔要重新載入一次，DI 居民和骰命蛋才會出現（eggs.js 載入時讀 state.dice.beta）
+function diceBetaPending() { return Boolean(state?.dice?.beta) && !CHARACTERS['DI-002']; }
+$('code-dialog').addEventListener('close', () => { if (diceBetaPending()) location.reload(); });
 $('code-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   $('code-submit').disabled = true; $('code-status').textContent = '確認中…';

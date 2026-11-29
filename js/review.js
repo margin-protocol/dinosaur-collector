@@ -415,6 +415,8 @@ function buildGiftFields(box, prefix) {
     `<label>星光糖<span class="gift-duo"><select id="${prefix}-candy-r" aria-label="星光糖稀有度">${['N', 'R', 'SR', 'SSR', 'UR'].map((r) => `<option>${r}</option>`).join('')}</select><input id="${prefix}-candy" type="number" min="1" max="50" inputmode="numeric" placeholder="顆" aria-label="星光糖顆數"></span></label>`,
     `<label class="gift-wide">蛋<span class="gift-duo"><select id="${prefix}-egg">${GIFT_EGG_OPTIONS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select><input id="${prefix}-egg-n" type="number" min="1" max="20" inputmode="numeric" placeholder="1 顆" aria-label="幾顆蛋"></span></label>`,
     `<label class="gift-wide">指定居民的暗號蛋<select id="${prefix}-char"><option value="">不送</option></select></label>`,
+    // 骰命之書內測（湘 11/29）：勾了＝兌換的人可以先玩骰命之書。用兌換碼的「名額」控制幾個人
+    `<label class="gift-wide gift-check"><input id="${prefix}-beta" type="checkbox"> 骰命之書內測資格</label>`,
   ].join(''));
   $(`${prefix}-char`).append(...Object.values(CHARACTERS).map((c) => Object.assign(document.createElement('option'), { value: c.no, textContent: `${noLabel(c.no)} ${c.name}` })));
 }
@@ -427,10 +429,11 @@ function giftsFrom(prefix) {
   if (n('candy')) out.push({ type: 'candy', rarity: $(`${prefix}-candy-r`).value, amount: Math.min(50, n('candy')) });
   if ($(`${prefix}-egg`).value) out.push({ type: 'egg', egg: $(`${prefix}-egg`).value, ...(n('egg-n') > 1 ? { count: Math.min(20, n('egg-n')) } : {}) });
   if ($(`${prefix}-char`).value) out.push({ type: 'character', no: $(`${prefix}-char`).value });
+  if ($(`${prefix}-beta`)?.checked) out.push({ type: 'beta', feature: 'dice' });
   return out;
 }
 const giftsText = (list) => (list?.length ? list.map((r) => describeReward(r, CHARACTERS, EGGS)).join('、') : '');
-function clearGifts(prefix) { for (const el of $(`${prefix}-gifts`).querySelectorAll('input, select')) el.value = el.tagName === 'SELECT' && el.id.endsWith('-candy-r') ? 'N' : ''; }
+function clearGifts(prefix) { for (const el of $(`${prefix}-gifts`).querySelectorAll('input, select')) { if (el.type === 'checkbox') { el.checked = false; continue; } el.value = el.tagName === 'SELECT' && el.id.endsWith('-candy-r') ? 'N' : ''; } }
 const dayEnd = (v) => (v ? new Date(`${v}T23:59:59+08:00`).toISOString() : null);
 const fmtDay = (iso) => new Date(iso).toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei' });
 const expired = (p) => Boolean(p?.expires && Date.now() > Date.parse(p.expires));

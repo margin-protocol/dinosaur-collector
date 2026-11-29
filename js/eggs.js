@@ -430,15 +430,18 @@ const CHARACTER_TABLE = {
 // 一律照編號由小到大列出，以後新增 117、118… 也不用再處理。
 // 支線還沒正式開前，sidePreview 的居民只在測試服（?test）存在，正式版圖鑑看不到。
 // sidePreview 是日期字串＝那個時間（跟著支線開放）之後才出現；true＝只有測試服。載入時用手機時間判斷（只影響圖鑑顯示，拿到她要打完整條支線）
-if (!globalThis.__SIANG_TEST__) for (const [no, c] of Object.entries(CHARACTER_TABLE)) if (c.sidePreview === true || (typeof c.sidePreview === 'string' && Date.now() < Date.parse(c.sidePreview))) delete CHARACTER_TABLE[no];
+// 骰命之書內測（湘 11/29）：兌換到「內測資格」的存檔（state.dice.beta）也看得到 DI 居民，只限這份存檔
+const DICE_BETA = !globalThis.__SIANG_TEST__ && (() => { try { return Boolean(JSON.parse(globalThis.localStorage?.getItem('siang-collector:v1') || 'null')?.dice?.beta); } catch { return false; } })();
+if (!globalThis.__SIANG_TEST__) for (const [no, c] of Object.entries(CHARACTER_TABLE)) if ((c.sidePreview === true && !(DICE_BETA && c.series === 'dice')) || (typeof c.sidePreview === 'string' && Date.now() < Date.parse(c.sidePreview))) delete CHARACTER_TABLE[no];
 const byNo = (a, b) => (typeof a === 'string' && typeof b === 'string' ? Number(a) - Number(b) || a.localeCompare(b) : 0);
 export const CHARACTERS = new Proxy(CHARACTER_TABLE, {
   ownKeys: (t) => Reflect.ownKeys(t).sort(byNo),
 });
 // 骰命之書封面八位（湘 11/29）：副本開放那天起也進普通蛋＋暗號蛋（照稀有度慣例：SR 2／4、SSR 0.6／1.5，會自動進星光蛋）。
-// 現在只有測試服有這八位，正式服這段什麼都不做；骰命蛋的池子也只留存在的居民。
+// 現在只有測試服和內測存檔有這八位，正式服一般玩家這段什麼都不做；骰命蛋的池子也只留存在的居民。
 for (const no of Object.keys(EGGS.dice.pool)) if (!CHARACTER_TABLE[no]) delete EGGS.dice.pool[no];
-for (const no of Object.keys(EGGS.dice.pool)) {
+// 內測玩家只有骰命蛋拿得到這八位；普通蛋＋暗號蛋要等全服開放（測試服先進池看效果）
+if (!DICE_BETA) for (const no of Object.keys(EGGS.dice.pool)) {
   const ssr = CHARACTER_TABLE[no].rarity === 'SSR';
   EGGS.ordinary.pool[no] = ssr ? 0.6 : 2; EGGS.cipher.pool[no] = ssr ? 1.5 : 4;
 }

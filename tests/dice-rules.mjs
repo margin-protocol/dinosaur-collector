@@ -67,3 +67,14 @@ dice.ensureDice(messy); assert.deepEqual(messy.dice.pages, { '02': 5 }); assert.
 globalThis.__SIANG_TEST__ = false;
 assert.equal(dice.diceOn({}), false); assert.equal(dice.diceOn({ dice: { beta: true } }), true);
 console.log('dice-rules ok');
+
+// 內測資格（湘 11/29）：兌換碼獎勵 { type: 'beta', feature: 'dice' }
+const G = await import('../js/gifts.js');
+assert.equal(G.validReward({ type: 'beta', feature: 'dice' }, CHARACTERS), true);
+assert.equal(G.validReward({ type: 'beta', feature: 'other' }, CHARACTERS), false);
+const bs = { dice: { pages: { '02': 1 }, runs: 2 } };
+G.applyReward(bs, { type: 'beta', feature: 'dice' }, 'giftcode');
+assert.deepEqual(bs.dice, { pages: { '02': 1 }, runs: 2, beta: true }, '原本的進度留著');
+assert.equal(G.describeReward({ type: 'beta', feature: 'dice' }, CHARACTERS, {}), '骰命之書內測資格');
+assert.equal(dice.diceOn(bs), true);
+console.log('dice-beta reward ok');

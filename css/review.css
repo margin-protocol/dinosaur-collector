@@ -199,3 +199,5 @@ body.has-batch .review { padding-bottom: 150px; }
 .ops-acts .ops-link:nth-last-child(2) { margin-left: auto; }
 .list .ops-steps li { padding: 16px 2px 0; border: 0; border-radius: 0; background: none; font-size: 11px; }
 .list .ops-steps li small { display: block; margin-top: 1px; font: 10.5px/1.3 var(--font-mono); color: var(--silver); overflow-wrap: anywhere; }
+.gift-grid .gift-check { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.gift-grid .gift-check input { width: 20px; height: 20px; flex: none; }
