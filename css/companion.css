@@ -1548,31 +1548,3 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .shop-bouquet-who img { filter:none; opacity:1; }
 .shop-bouquet-who b { font:500 11px var(--font-display); }
 .shop-bouquet-who small { font-size:10px; color:var(--t-muted,#d6cadc); }
-
-/* ---------- 首頁一頁看完（湘 11/29 選 A＋B）：標題壓一行、房間右側欄直排＋廚房、活動卡輪播、頁尾變薄 ---------- */
-body[data-view="home"] .app { min-height:100svh; }
-.view--home { grid-template-rows:auto minmax(310px,1fr) auto auto; padding-top:12px; padding-bottom:0; min-height:0; }
-.view--home .home-eyebrow { display:none; }
-.view--home .home-heading { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:10px; }
-.view--home .home-title-row { grid-column:1 / -1; }
-.view--home .home-heading h1 { font-size:25px; line-height:1.3; margin:0; }
-.view--home #home-subtitle { grid-column:1; min-width:0; font-size:11.5px; }
-.view--home .today-pill { grid-column:2; margin-top:0; padding:4px 10px 4px 9px; font-size:12.5px; }
-.view--home .today-pill[hidden] { display:none; }
-.view--home .companion-room { min-height:310px; }
-.room-side { position:absolute; z-index:6; right:0; top:4px; display:flex; flex-direction:column; align-items:flex-start; }
-.companion-room .room-side > :is(.residents-entry,.room-letter) { position:relative; top:auto; right:auto; min-height:40px; }
-.companion-room .room-side > .residents-entry { margin-bottom:2px; }
-.companion-room .room-side > [hidden] { display:none; }
-.home-events { position:relative; margin-top:2px; border-radius:14px; overflow:hidden; }
-.home-events__track { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; }
-.home-events__track::-webkit-scrollbar { display:none; }
-.home-events__track > .home-event--c { flex:0 0 100%; margin:0; min-height:62px; scroll-snap-align:start; }
-.home-events.is-multi .home-events__track > .home-event--c { padding-bottom:14px; }
-.home-events__dots { position:absolute; left:50%; bottom:5px; transform:translateX(-50%); display:flex; gap:5px; z-index:2; pointer-events:none; }
-.home-events:not(.is-multi) .home-events__dots { display:none; }
-.home-events__dots i { width:6px; height:6px; border-radius:9px; background:#2f222655; transition:width .2s; }
-.home-events__dots i.on { width:14px; background:#8a2620; }
-.view--home .home-actions { padding-top:8px; gap:12px; }
-.view--home .wish-entry { min-height:46px; }
-body[data-view="home"] .game-footer { padding:6px 0 calc(var(--safe-bottom) + 6px); min-height:0; }

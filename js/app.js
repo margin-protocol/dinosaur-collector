@@ -3649,7 +3649,6 @@ function tripCard(entry) {
 function renderErrandBadge() {
   const owned = Object.keys(state.dex || {}).length;
   $('home-errand').hidden = !owned;
-  $('home-kitchen').hidden = !owned || !guide.isUnlocked(state, 'battle'); // 首頁右側欄的廚房（湘 11/29），跟討伐一起解鎖
   const battlesBack = (state.battle?.active || []).filter(a => battle.isBack(a)).length;
   const back = returned(state).length + battlesBack;
   $('errand-badge').hidden = !back; $('errand-badge').textContent = back;
@@ -4064,7 +4063,6 @@ $('wheel-spin').addEventListener('click', async () => {
 $('open-wheel').addEventListener('click', () => { $('function-center').close(); openWheel(); });
 $('home-wheel').addEventListener('click', openWheel);
 $('home-dice').addEventListener('click', () => showView('dice'));
-$('home-kitchen').addEventListener('click', () => { openErrands(); showErrandTab('kitchen'); });
 // 首頁的活動鍵（湘 11/25）：活動開跑後（討伐中、墨玉閣還開著）直接點進討伐頁的活動區；名字用活動名
 // 位置：湘 11/25 選 C＝培育／今日願望上方的寬卡片
 function openEventHub(id) {
@@ -4074,9 +4072,6 @@ function openEventHub(id) {
 function renderHomeEvent() {
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }; // renderAll 很早就會跑，不能用檔尾的 el
   document.querySelectorAll('.home-event').forEach(n => n.remove());
-  try { renderHomeEventCards(el); } finally { syncHomeEvents(); }
-}
-function renderHomeEventCards(el) {
   if (!state.seenIntro || !guide.isUnlocked(state, 'battle')) return;
   const nowMs = events.eventNow(structuredClone({ clock: state.clock })); const list = events.activeEvents(state, nowMs);
   homeSidePv(el, nowMs);
@@ -4088,29 +4083,9 @@ function renderHomeEventCards(el) {
   const seal = el('i', 'home-event__seal', '墨'); seal.setAttribute('aria-hidden', 'true');
   const sub = soon ? '活動預告' : sch.state === 'shop' ? '墨玉閣開放中' : '活動進行中';
   const txt = el('span', 'home-event__text'); txt.append(el('small', null, `${name} · ${sub}`), el('b', null, def.subtitle));
-  if (soon) { btn.classList.add('is-soon'); txt.append(el('small', 'home-event__when', `${new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(sch.startMs)} 開始`)); } btn.append(seal, txt, el('span', 'home-event__go', '⟶')); $('home-events-track').append(btn);
+  if (soon) { btn.classList.add('is-soon'); txt.append(el('small', 'home-event__when', `${new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(sch.startMs)} 開始`)); } btn.append(seal, txt, el('span', 'home-event__go', '⟶')); document.querySelector('.view--home .home-actions').before(btn);
   btn.addEventListener('click', () => openEventHub(def.id));
 }
-// 首頁活動卡輪播（湘 11/29 選 A＋B：首頁一頁看完，活動卡收成一格左右滑）
-function syncHomeEvents() {
-  const box = $('home-events'), track = $('home-events-track'), dots = $('home-events-dots');
-  const cards = [...track.children]; box.hidden = !cards.length; box.classList.toggle('is-multi', cards.length > 1);
-  dots.replaceChildren(...cards.map(() => document.createElement('i')));
-  markHomeEventDot();
-}
-function markHomeEventDot() {
-  const track = $('home-events-track'); const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
-  [...$('home-events-dots').children].forEach((d, k) => d.classList.toggle('on', k === i));
-  return i;
-}
-$('home-events-track').addEventListener('scroll', () => requestAnimationFrame(markHomeEventDot), { passive: true });
-var homeEventsTouched = false;
-for (const ev of ['pointerdown', 'touchstart', 'wheel']) $('home-events-track').addEventListener(ev, () => { homeEventsTouched = true; }, { passive: true });
-setInterval(() => { // 自己輪播；玩家滑過就停，減少動態時不動
-  const track = $('home-events-track'); const n = track.children.length;
-  if (homeEventsTouched || n < 2 || document.hidden || track.offsetParent === null || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const next = (markHomeEventDot() + 1) % n; track.scrollTo({ left: next * track.clientWidth, behavior: 'smooth' });
-}, 6000);
 // 島嶼不歸檔預告片（湘 11/28：12/5 中午開放，先播宣傳影片給玩家看；影片壓小放 assets/video）
 function sidePvConf() { return { src: 'assets/video/island-pv.mp4', poster: 'assets/video/island-pv-poster.jpg', line: 'island' }; } // 函式（renderAll 很早就跑，const 還沒初始化）
 function homeSidePv(el, nowMs) {
@@ -4124,7 +4099,7 @@ function homeSidePv(el, nowMs) {
   const txt = el('span', 'home-event__text'); txt.append(el('small', null, open ? '系列支線 · 開放了' : '系列支線 · 預告片'), el('b', null, line.name));
   txt.append(el('small', 'home-event__when', open ? '到討伐頁就能出發' : `${new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric' }).format(side.SIDE_OPEN_MS)} 中午 12:00 開放`));
   btn.append(seal, txt, el('span', 'home-event__go', '看預告'));
-  $('home-events-track').append(btn);
+  document.querySelector('.view--home .home-actions').before(btn);
   btn.addEventListener('click', () => openSidePv(open));
 }
 function openSidePv(open) {
@@ -5680,7 +5655,7 @@ function showTip(id, host, where = 'prepend') {
   if (where === 'before') host.before(card); else host.prepend(card);
 }
 function applyGates() {
-  const GATE_ELEMENTS = { errand: ['home-errand', 'open-errands'], wheel: ['home-wheel', 'open-wheel'], battle: ['open-battle', 'tab-battle', 'open-kitchen', 'home-kitchen'], archive: ['open-archive', 'open-archive-battle'] }; // 放在函式裡：renderAll 在檔案尾端之前就會跑
+  const GATE_ELEMENTS = { errand: ['home-errand', 'open-errands'], wheel: ['home-wheel', 'open-wheel'], battle: ['open-battle', 'tab-battle', 'open-kitchen'], archive: ['open-archive', 'open-archive-battle'] }; // 放在函式裡：renderAll 在檔案尾端之前就會跑
   for (const [id, els] of Object.entries(GATE_ELEMENTS)) {
     if (guide.isUnlocked(state, id)) continue;
     for (const el of els) { const node = document.getElementById(el); if (node) node.hidden = true; }
