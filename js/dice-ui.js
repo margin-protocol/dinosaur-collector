@@ -2,9 +2,9 @@
 // 規則在 dice.js，文字在 dice-data.js，劇場在 dice-theater.js。存檔一律走 update(fn)（app.js 的 updateState）。
 // 擲骰結果先存檔再演出：重開遊戲會回到結果畫面，不能重擲。
 import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
-import { BOOK, ABILITIES, CLASSES, COVER, ENCOUNTERS, LAYERS, HATCH, FINAL, PAGES, PAGE_ORDER, ITEMS, WITNESS_TITLE, MAP, BAG, BAG_SIZE, SKILLS, FOES, ROOMS, MYSTERY, SCENES } from './dice-data.js';
+import { BOOK, ABILITIES, CLASSES, COVER, ENCOUNTERS, LAYERS, HATCH, FINAL, PAGES, PAGE_ORDER, ITEMS, WITNESS_TITLE, MAP, BAG, BAG_SIZE, SKILLS, FOES, ROOMS, MYSTERY, SCENES, DAILY, DAILY_FOSSILS, SIDES } from './dice-data.js';
 import * as dice from './dice.js';
-import { openingStory, encounterStory, hatchStory, pageStory, libraryStory, noticeStory, interludeFor, interludeStory } from './dice-theater.js';
+import { openingStory, encounterStory, hatchStory, pageStory, libraryStory, noticeStory, interludeFor, interludeStory, sideStory } from './dice-theater.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const chance = (mod, dc, adv = 0) => { const p = Math.max(0, Math.min(20, 21 - (dc - mod))) / 20; return adv > 0 ? 1 - (1 - p) ** 2 : adv < 0 ? p * p : p; };
@@ -44,13 +44,20 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       <section class="dice-panel dice-panel--start">
         ${r ? `<p class="dice-lead">書還翻在<b>${r.at === 'E13' ? '最後一格' : esc(ENCOUNTERS[r.at].title)}</b>。同行：${r.team.map(nameOf).map(esc).join('、')}</p><button type="button" class="dice-primary" data-act="resume">繼續翻頁</button>`
         : `<p class="dice-lead">選三位同行者，帶${'零一二三四五六七八九'[BOOK.candles]}盞燭火走進地城。每個遭遇選一種做法、擲一顆二十面骰，加上能力加值，大於等於「難度」就成功。失敗會熄掉一盞燭火，全部熄了，這本書就會先闔上。路上可以自己選岔路、進小房間找道具，每位職業還有一招，一趟能用一次。</p><button type="button" class="dice-primary" data-act="start">${d().runs ? '再翻一次' : '翻開書'}</button>`}
+        ${dailyHtml()}
         <div class="dice-row"><button type="button" class="dice-text" data-act="opening">重看開場</button>${Number.isFinite(d().notice) ? '<button type="button" class="dice-text" data-act="notice">重看公會告示</button>' : ''}${all ? '<button type="button" class="dice-text" data-act="library">夜晚的圖書館</button>' : ''}</div>
       </section>
+      ${sidesHtml()}
       <section class="dice-panel dice-panel--pages"><h2>命運書頁 <span>${seen.length}／${PAGE_ORDER.length}</span></h2>
         <div class="dice-pages">${pages}</div>
         <p class="dice-note">${all ? `已拿到稱號「${WITNESS_TITLE.name}」。` : `每一頁第一次翻到：化石 ${dice.PAGE_FOSSILS}＋骰命蛋 1 顆。八頁收齊：稱號「${WITNESS_TITLE.name}」＋圖書館劇場。`}之後每走完一趟有 ${pct(dice.EGG_CHANCE)} 機率再拿一顆骰命蛋。</p>
         <p class="dice-note">走到最後一格的那一刻，會遇見<b>初生之翼・小龍</b>${d().hatched ? '（已相遇）' : ''}。走過 ${d().runs || 0} 趟。</p>
       </section>`;
+  }
+
+  function dailyHtml() {
+    const g = dice.dailyOf(); const done = d().daily?.day === dice.dayKey() && d().daily.done;
+    return `<div class="dice-daily${done ? ' is-done' : ''}"><img src="${ic(done ? 'mark-stamp' : 'mark-paw')}" alt=""><div><small>今日委託${done ? '・已完成' : `・完成送化石 ${DAILY_FOSSILS}`}</small><b>${esc(g.title)}</b><span>${esc(g.desc)}</span></div></div>`;
   }
 
   // ── 選同行者 ──
@@ -84,11 +91,11 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     const nodes = MAP.map((k, i) => {
       let done = false; let img = 'mark-fog'; let label = '還沒探索';
       if (k === 'enc' || k === 'boss') { done = ei < r.route.length; const id = r.route[ei]; ei += 1; if (k === 'boss') { img = 'room-boss'; label = '首領'; } if (done) { img = 'mark-stamp'; label = ENCOUNTERS[id]?.title || ''; } }
-      else if (k === 'room') { done = ri < (r.rooms || []).length; const t = r.rooms?.[ri]; ri += 1; if (done) { img = ROOMS[t]?.img || 'mark-stamp'; label = ROOMS[t]?.name || ''; } }
+      else if (k === 'room') { done = ri < (r.rooms || []).length; const t = r.rooms?.[ri]; ri += 1; if (done) { img = ROOMS[t]?.img || 'room-mystery'; label = ROOMS[t]?.name || '神秘的門'; } }
       else { img = 'mark-stamp'; label = '終局'; done = r.at === 'E13' && !!r.end; }
       if (!done && cur < 0) cur = i;
       const now = i === cur;
-      if (now) { if (r.stop?.kind === 'room') { img = r.stop.type ? ROOMS[r.stop.type].img : 'room-mystery'; label = '小房間'; } else if (r.stop?.kind === 'fork') { img = 'mark-paw'; label = '岔路'; } else if (r.at === 'E13') { img = 'room-boss'; label = '終局'; } else { const e = ENCOUNTERS[r.at]; img = e.foe !== '無' ? 'room-fight' : 'mark-paw'; label = e.title; if (r.at === 'E12') img = 'room-boss'; } }
+      if (now) { if (r.stop?.kind === 'room') { img = r.stop.type ? (ROOMS[r.stop.type]?.img || 'room-mystery') : 'room-mystery'; label = '小房間'; } else if (r.stop?.kind === 'fork') { img = 'mark-paw'; label = '岔路'; } else if (r.at === 'E13') { img = 'room-boss'; label = '終局'; } else { const e = ENCOUNTERS[r.at]; img = e.foe !== '無' ? 'room-fight' : 'mark-paw'; label = e.title; if (r.at === 'E12') img = 'room-boss'; } }
       return `<li class="${done ? 'is-done' : ''}${now ? ' is-now' : ''}${k === 'room' ? ' is-room' : ''}" title="${esc(label)}"><img src="${ic(done && k !== 'room' ? 'mark-stamp' : img)}" alt="${esc(label)}"></li>`;
     }).join('');
     return `<ol class="dice-map" aria-label="地圖：第 ${Math.max(1, cur + 1)}／${MAP.length} 步">${nodes}</ol>`;
@@ -106,7 +113,8 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     let detail = '';
     if (sel?.startsWith('i:')) { const k = bag[Number(sel.slice(2))]; if (k) { const it = BAG[k]; const can = canUseItem(r, k, where); detail = `<div class="dice-detail"><img src="${ic(it.img)}" alt=""><div><b>${esc(it.name)}</b><p>${esc(it.desc)}</p>${can ? `<button type="button" class="dice-mini" data-use="i:${k}">${k === 'charm' ? '帶上' : '使用'}</button>` : `<small>${it.use ? '現在不能用' : '會自動發動'}</small>`}</div></div>`; } }
     if (sel?.startsWith('s:')) { const k = sel.slice(2); const sk = SKILLS[k]; const can = canUseSkill(r, k, where); detail = `<div class="dice-detail"><div><b>${CLASSES[k].name}・${esc(sk.name)}</b><p>${esc(sk.desc)}</p>${can ? `<button type="button" class="dice-mini" data-use="s:${k}">使用</button>` : `<small>${k === 'ranger' ? '到岔路才能用' : '現在不能用'}</small>`}<small>這趟只能用一次。</small></div></div>`; }
-    return `<div class="dice-kit"><div class="dice-bag"><span>背包</span>${slots}</div>${skills || necro ? `<div class="dice-skills">${skills}${necro}</div>` : ''}${arm ? `<p class="dice-armed">下一次擲骰：${arm}</p>` : ''}${detail}${note ? `<p class="dice-armed">${esc(note)}</p>` : ''}</div>`;
+    const hints = (r.hints || []).filter((k) => !(r.sideDone || []).some((x) => x.key === k)).map((k) => dice.sidePart(r, k)?.chat?.hint).filter(Boolean);
+    return `<div class="dice-kit"><div class="dice-bag"><span>背包</span>${slots}</div>${hints.length ? `<p class="dice-armed">記下的情報：${hints.map(esc).join('、')}</p>` : ''}${skills || necro ? `<div class="dice-skills">${skills}${necro}</div>` : ''}${arm ? `<p class="dice-armed">下一次擲骰：${arm}</p>` : ''}${detail}${note ? `<p class="dice-armed">${esc(note)}</p>` : ''}</div>`;
   }
   function armedText(r) {
     const a = r.armed || {};
@@ -155,6 +163,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
         <div class="dice-enc__scene" style="${sceneBg(e.scene)}"><small>${LAYERS[e.layer]}・${e.type}${e.foe !== '無' ? `・${esc(e.foe)}` : ''}</small><h1>${esc(e.title)}</h1></div>
         <p class="dice-enc__open">${esc(e.open)}</p>
         ${e.openLine ? coverSay([e.openLine]) : ''}${coverSay(say)}
+        ${dice.chatsHere(r).map((k) => `<button type="button" class="dice-chat" data-chat="${k}">💬 跟${esc(SIDES[k].npc)}聊兩句<small>不擲骰，也不用掉這一格的行動</small></button>`).join('')}
         <div class="dice-opts">${opts}</div>
         <button type="button" class="dice-text" data-act="theater">重看這一格的小劇場</button>
       </article>`;
@@ -212,8 +221,19 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       return `${hud(r, 'fork')}<article class="dice-mapcard" style="background-image:url('assets/scene/dice/map.webp')"><h1>岔路</h1><p>地圖在這裡分成兩條路。要走哪一扇門？</p>${r.scout ? '' : '<p class="dice-mapnote">門後是什麼，只看得出大概。隊上有遊俠的話，可以用「鷹眼偵查」看清楚。</p>'}<div class="dice-doors">${doors}</div></article>`;
     }
     if (!st.type) {
-      const doors = st.doors.map((k, i) => `<button type="button" class="dice-door is-room" data-door="${i}"><img src="${ic(ROOMS[k].img)}" alt=""><b>${esc(ROOMS[k].name)}</b><small>${esc(ROOMS[k].door)}</small></button>`).join('');
+      const doors = st.doors.map((k, i) => {
+        const sk = dice.sideDoorKey(k);
+        if (sk) { const p = dice.sidePart(r, sk); return `<button type="button" class="dice-door is-room is-side" data-door="${i}"><img src="${ic('room-mystery')}" alt=""><b>一扇陌生的門</b><small>${esc(k.endsWith(':door') ? p?.door : p?.vague)}</small></button>`; }
+        return `<button type="button" class="dice-door is-room" data-door="${i}"><img src="${ic(ROOMS[k].img)}" alt=""><b>${esc(ROOMS[k].name)}</b><small>${esc(ROOMS[k].door)}</small></button>`;
+      }).join('');
       return `${hud(r, 'room')}<article class="dice-mapcard" style="background-image:url('assets/scene/dice/map.webp')"><h1>小房間</h1><p>走廊盡頭有兩扇小門。進一扇就好。</p><div class="dice-doors">${doors}</div></article>`;
+    }
+    if (st.type === 'side') {
+      const sd = SIDES[st.side]; const p = sd.parts[st.part] || {};
+      const body = st.done ? `${st.done.roll ? rollBox(st.done.roll) : ''}${st.done.text ? `<p class="dice-enc__open">${esc(st.done.text)}</p>` : '<p class="dice-enc__open">你們把這段話記在心裡，繼續往前走。</p>'}
+          <div class="dice-row"><button type="button" class="dice-primary" data-act="leave">離開</button><button type="button" class="dice-text" data-act="side-replay">重看這段過往</button></div>`
+        : `<div class="dice-opts"><button type="button" class="dice-opt" data-room="roll"><b>${esc(p.roll.label)}</b><span>${ABILITIES[p.roll.ab]}・難度 ${p.roll.dc}　失敗也能繼續，下次還能看下一段</span></button></div>`;
+      return `${hud(r)}<article class="dice-enc dice-room"><div class="dice-room__head">${NPCS_ART(sd.npc)}<div><small>${esc(sd.npc)}的過往・${'一二三四五'[st.part]}</small><h1>${esc(p.title || sd.title)}</h1></div></div>${body}</article>`;
     }
     const R = ROOMS[st.type]; const M = st.sub ? MYSTERY[st.sub] : null;
     const img = M ? M.img : R.img; const title = M ? `${R.name}：${M.name}` : R.name;
@@ -234,6 +254,19 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     return `${hud(r, st.done || st.offer ? '' : 'room')}<article class="dice-enc dice-room"><div class="dice-room__head"><img src="${ic(img)}" alt=""><div><small>小房間</small><h1>${esc(title)}</h1></div></div>${body}</article>`;
   }
 
+  function NPCS_ART(name) { const a = { 雷格: 'npc-reg-v3', 薇拉: 'npc-vera-v3', 伊萊恩: 'npc-elaine-v3', 咕嚕金: 'npc-goblin-gulujin-v3' }[name]; return a ? `<img class="is-npc" src="assets/storybooks/dice/${a}.webp" alt="">` : `<img src="${ic('room-mystery')}" alt="">`; }
+
+  // 封面：人物的過往（有寫好的支線才顯示）
+  function sidesHtml() {
+    const list = Object.entries(SIDES).filter(([, x]) => x.parts.length);
+    if (!list.length) return '';
+    const got = d().sides || {};
+    return `<section class="dice-panel"><h2>人物的過往</h2><div class="dice-sides">${list.map(([k, x]) => {
+      const n = Math.min(got[k] || 0, x.parts.length); const all = n >= x.parts.length;
+      return `<div class="dice-side${all ? ' is-done' : ''}">${NPCS_ART(x.npc)}<div><b>${esc(x.npc)}・${esc(x.title)}</b><small>${'●'.repeat(n)}${'○'.repeat(x.parts.length - n)}${all && x.keepsake ? `　信物：${esc(x.keepsake.name)}` : ''}</small>${all && x.ach ? `<small class="is-ach">支線成就：${esc(x.ach.name)}</small>` : ''}${all && x.epilogue ? `<button type="button" class="dice-text" data-side-epi="${k}">重看後日談</button>` : ''}</div></div>`;
+    }).join('')}</div><p class="dice-note">在路上跟他們聊聊，也許會發現一扇陌生的門。</p></section>`;
+  }
+
   // ── E13 ──
   function finalHtml(r) {
     const open = dice.finalChoices(r); const locked = dice.lockedChoices(r);
@@ -252,7 +285,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
 
   function endHtml() {
     const x = lastResult; const pg = PAGES[x.page];
-    const gains = [x.fossils ? `化石 ＋${x.fossils}` : '', x.eggs ? '骰命蛋 ＋1（到培育的蛋架收）' : '', x.allNow ? `稱號「${WITNESS_TITLE.name}」` : ''].filter(Boolean);
+    const gains = [...(x.sides || []).map((sx) => `${SIDES[sx.key].npc}的過往：第 ${sx.part + 1} 段${sx.complete ? '（全部看完！）' : ''}`), x.daily ? `今日委託「${DAILY.find((g) => g.id === x.daily).title}」完成！` : '', x.fossils ? `化石 ＋${x.fossils}` : '', x.eggs ? '骰命蛋 ＋1（到培育的蛋架收）' : '', x.allNow ? `稱號「${WITNESS_TITLE.name}」` : ''].filter(Boolean);
     const scene = x.page === '05' ? 'town' : x.page === '06' ? 'ruins' : x.page === '04' || x.page === '07' ? 'lab' : 'lair'; // 跟這一頁的劇場同一張場景（湘 11/29）
     return `<article class="dice-endcard" style="background-image:linear-gradient(180deg, rgba(24,14,14,.62), rgba(24,14,14,.9)),url('assets/scene/dice/${scene}.webp')"><small>命運書頁・${pg.num}${x.first ? '・第一次翻到' : ''}</small><h1>《${esc(pg.title)}》</h1><p class="dice-cover__quote">${esc(pg.sub)}</p>
       <dl><dt>得到</dt><dd>${esc(pg.gain)}</dd><dt>失去</dt><dd>${esc(pg.loss)}</dd></dl>
@@ -312,7 +345,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
   async function finish() {
     const r = run(); if (!r?.end) return;
     const t = await save((s) => {
-      const out = dice.finishRun(s);
+      const out = dice.finishRun(s, Math.random, Date.now(), CHARACTERS);
       if (!out) return null;
       s.fossils = (s.fossils || 0) + out.fossils;
       if (out.eggs) s.gifts.eggs.push({ egg: 'dice', from: `dice-page-${out.page}`, at: new Date().toISOString() });
@@ -321,6 +354,10 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     if (!t?.result) return render();
     lastResult = t.result; mode = 'end'; render();
     await theater(pageStory(lastResult.page, lastResult.team, lastResult.flags));
+    for (const x of lastResult.sides || []) {
+      const sd = SIDES[x.key];
+      if (x.complete) { if (sd.epilogue) await theater(sideStory(x.key, 0, null, 'epilogue')); toast(`🎁 ${sd.npc}的過往全部看完了！${sd.keepsake ? `拿到信物「${sd.keepsake.name}」。` : ''}`); }
+    }
     if (lastResult.allNow) { await theater(libraryStory()); toast(`🏅 八頁收齊！拿到稱號「${WITNESS_TITLE.name}」，可以到稱號櫃戴上。`); }
     render();
   }
@@ -347,8 +384,23 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     if (b.dataset.door) {
       const i = Number(b.dataset.door); sel = null; note = '';
       await save((s) => { const r = dice.ensureDice(s).run; if (r?.stop) dice.chooseDoor(r, i); });
+      const r = run();
+      if (r?.stop?.type === 'side') { // 進門才知道是誰：播過往，沒有擲骰就直接看完
+        render(); await theater(sideStory(r.stop.side, r.stop.part, r, 'past'));
+        if (!SIDES[r.stop.side].parts[r.stop.part]?.roll) await save((s) => { const rr = dice.ensureDice(s).run; if (rr?.stop?.type === 'side') dice.roomAct(rr, 'go', CHARACTERS); });
+        return render();
+      }
       return afterStep();
     }
+    if (b.dataset.chat) {
+      const k = b.dataset.chat;
+      await save((s) => { const r = dice.ensureDice(s).run; if (r) dice.chatWith(r, k); });
+      const r = run(); const part = r.sideNext?.[k] || 0;
+      await theater(sideStory(k, part, r, 'chat'));
+      return render();
+    }
+    if (b.dataset.sideEpi) { await theater(sideStory(b.dataset.sideEpi, 0, null, 'epilogue')); return; }
+    if (act === 'side-replay') { const r = run(); if (r?.stop?.type === 'side') await theater(sideStory(r.stop.side, r.stop.part, r, 'past')); return; }
     if (b.dataset.room) {
       const k = b.dataset.room; delete root.dataset.rolled; sel = null; note = '';
       await save((s) => { const r = dice.ensureDice(s).run; if (r?.stop) dice.roomAct(r, k, CHARACTERS); });
@@ -384,7 +436,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     }
     if (act === 'go') {
       if (pick.length !== dice.TEAM_SIZE) return;
-      await save((s) => { const dd = dice.ensureDice(s); if (!dd.run) dd.run = dice.newRun(pick); dd.team = [...pick]; });
+      await save((s) => { const dd = dice.ensureDice(s); if (!dd.run) dd.run = dice.newRun(pick, Math.random, Date.now(), { ...(dd.sides || {}) }); dd.team = [...pick]; });
       mode = 'run'; return afterStep();
     }
     if (act === 'next') {

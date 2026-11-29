@@ -108,3 +108,48 @@ assert.deepEqual(bs.dice, { pages: { '02': 1 }, runs: 2, beta: true }, '原本�
 assert.equal(G.describeReward({ type: 'beta', feature: 'dice' }, CHARACTERS, {}), '骰命之書內測資格');
 assert.equal(dice.diceOn(bs), true);
 console.log('dice-beta reward ok');
+
+// 今日委託（湘 11/29）：每天一個，當天第一次達成送化石 30
+{
+  const day = Date.parse('2026-11-30T02:00:00Z');
+  const g = dice.dailyOf(day); assert.ok(D.DAILY.includes(g)); assert.equal(dice.dailyOf(day + 3600e3), g, '同一天同一個委託');
+  assert.equal(dice.dayKey(Date.parse('2026-11-29T16:30:00Z')), '2026-11-30', '用台灣日期');
+  const mk = () => { const r = dice.newRun(['DI-007', 'DI-009', 'DI-005']); r.end = '02'; r.rooms = ['chest', 'shop']; r.clues = ['a', 'b', 'c']; r.skills = ['bard', 'druid']; r.fullBag = true; return r; };
+  for (const goal of D.DAILY) assert.equal(dice.dailyMet(goal, mk(), CHARACTERS), true, `委託 ${goal.id} 判斷得到`);
+  const st = { dice: { run: mk(), pages: { '02': 1 }, runs: 1 } };
+  const o1 = dice.finishRun(st, () => 0.99, day, CHARACTERS); assert.equal(o1.daily, g.id); assert.equal(o1.fossils, D.DAILY_FOSSILS);
+  st.dice.run = mk(); const o2 = dice.finishRun(st, () => 0.99, day, CHARACTERS); assert.equal(o2.daily, null, '同一天只送一次'); assert.equal(o2.fossils, 0);
+  st.dice.run = mk(); const o3 = dice.finishRun(st, () => 0.99, day + 86400e3, CHARACTERS); assert.equal(o3.daily, dice.dailyOf(day + 86400e3).id, '隔天可以再拿');
+  const lost = mk(); lost.lost = 1; assert.equal(dice.dailyMet({ id: 'nocandle' }, lost, CHARACTERS), false);
+  console.log('dice-daily ok');
+}
+
+// NPC 的過往（支線，湘 11/29）：聊天拿情報 → 小房間冒出神秘的門 → 看完記進存檔，三段看完算完成
+{
+  D.SIDES.reg.parts = [0, 1, 2].map((i) => ({ title: `段${i}`, chat: { at: ['E04'], lines: '雷格：「北邊。」', hint: `情報${i}` }, where: ['middle', 'deep'], door: `門${i}`, vague: `模糊${i}`, theater: '（過往）', ...(i === 1 ? { roll: { label: '扶他', ab: 'str', dc: 10, ok: '好', fail: '不好' } } : {}) }));
+  const r = dice.newRun(['DI-002', 'DI-006', 'DI-005'], Math.random, Date.now(), { reg: 0 });
+  r.at = 'E04'; r.route = ['E01', 'E02'];
+  assert.deepEqual(dice.chatsHere(r), ['reg']); assert.equal(dice.chatWith(r, 'reg').chat.hint, '情報0'); assert.deepEqual(dice.chatsHere(r), [], '一趟聊一次');
+  r.route.push('E04', 'E05'); r.queue = ['room']; dice.proceed(r, () => 0.3);
+  const i = r.stop.doors.findIndex((x) => dice.sideDoorKey(x) === 'reg'); assert.ok(i >= 0, '有情報：神秘的門出現'); assert.ok(r.stop.doors[i].endsWith(':door'));
+  dice.chooseDoor(r, i); assert.equal(r.stop.type, 'side'); dice.roomAct(r, 'go', CHARACTERS); dice.leaveRoom(r, () => 0.3);
+  assert.deepEqual(r.sideDone, [{ key: 'reg', part: 0, ok: true }]); assert.deepEqual(r.rooms.slice(-1), ['side']);
+  // 沒聊過：入口後的房間不在 where 裡，不會出現
+  const r2 = dice.newRun(['DI-002', 'DI-006', 'DI-005']); r2.route = ['E01', 'E02']; r2.queue = ['room']; dice.proceed(r2, () => 0.01);
+  assert.ok(!r2.stop.doors.some((x) => dice.sideDoorKey(x)), 'where 不含入口');
+  // 沒聊過但運氣好（5%）：模糊版
+  const r3 = dice.newRun(['DI-002', 'DI-006', 'DI-005']); r3.route = ['E01', 'E02', 'E04', 'E05']; r3.queue = ['room']; dice.proceed(r3, () => 0.01);
+  assert.ok(r3.stop.doors.some((x) => x === 'side:reg:vague'));
+  // 存檔：只記這趟看的那一段；三段看完 complete
+  const st = { dice: { run: { ...r, end: '02' }, pages: {}, runs: 0 } };
+  const o = dice.finishRun(st, () => 0.99, Date.now(), CHARACTERS); assert.deepEqual(o.sides, [{ key: 'reg', part: 0, complete: false }]); assert.equal(st.dice.sides.reg, 1);
+  st.dice.run = { ...dice.newRun(['DI-002', 'DI-006', 'DI-005']), end: '02', sideDone: [{ key: 'reg', part: 0, ok: true }] };
+  assert.deepEqual(dice.finishRun(st, () => 0.99, Date.now(), CHARACTERS).sides, [], '看過的段落不重複算');
+  st.dice.sides.reg = 2; st.dice.run = { ...dice.newRun(['DI-002', 'DI-006', 'DI-005']), end: '01', sideDone: [{ key: 'reg', part: 2, ok: false }] };
+  assert.deepEqual(dice.finishRun(st, () => 0.99, Date.now(), CHARACTERS).sides, [{ key: 'reg', part: 2, complete: true }], '燭火熄了也算看過');
+  // 有擲骰的段落：要擲才算看完
+  const r4 = dice.newRun(['DI-002', 'DI-006', 'DI-005'], Math.random, Date.now(), { reg: 1 }); r4.route = ['E01', 'E02', 'E04', 'E05']; r4.stop = { kind: 'room', type: 'side', side: 'reg', part: 1 };
+  assert.equal(dice.roomAct(r4, 'go', CHARACTERS), null); dice.roomAct(r4, 'roll', CHARACTERS, () => 0.999); assert.equal(r4.stop.done.roll.ok, true); assert.equal(r4.stop.done.text, '好');
+  D.SIDES.reg.parts = [];
+  console.log('dice-sides ok');
+}

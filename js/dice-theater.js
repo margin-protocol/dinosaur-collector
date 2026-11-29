@@ -3,7 +3,7 @@
 // 立繪：封面角色＝隊上那一版（墨痕版就穿墨痕裝），不在隊上就用職業卡；副本人物用湘畫的 NPC 圖；其他人只顯示名字。
 import { registerStory } from './chapter-epilogue.js';
 import { CHARACTERS, characterSources } from './eggs.js';
-import { OPENING, ENCOUNTERS, HATCH, PAGES, PAGE_EXTRA, LIBRARY, COVER, NPCS, SCENES, BOOK, NOTICE, INTERLUDES } from './dice-data.js';
+import { OPENING, ENCOUNTERS, HATCH, PAGES, PAGE_EXTRA, LIBRARY, COVER, NPCS, SCENES, BOOK, NOTICE, INTERLUDES, SIDES } from './dice-data.js';
 import { coverFilter, isFoundingSiang } from './dice.js';
 
 const SCENE_SRC = { ...Object.fromEntries(Object.keys(SCENES).map((k) => [`dice:${k}`, `assets/scene/dice/${k}.webp`])), 'dice:home': 'assets/scene/home-bg.webp' }; // home＝圖書館（首頁背景）
@@ -121,4 +121,18 @@ export function libraryStory() {
   const beats = [{ card: '八張命運書頁', sub: '沒有人說服所有人。' }, ...stageLines(linesOf(LIBRARY), { bgKey: 'dice:home', act: '夜晚的圖書館', actors })];
   registerStory('dice:library', { ...base, title: '夜晚的圖書館', subtitle: '八頁收齊', endTitle: '《以龍之名》・圖書館', endNote: '這段劇情在骰命之書的封面隨時可以重看。', closeLabel: '闔上書', beats }, { actors, bg: SCENE_SRC });
   return 'dice:library';
+}
+
+// NPC 的過往（支線，湘 11/29）：kind＝chat（聊兩句）／past（神秘的門後的過往）／epilogue（三段看完的後日談）
+// 【記下：事】開頭的行，這趟有記下那件事才播
+const flagged = (text, flags = []) => linesOf(text || '').flatMap((l) => { const m = l.match(/^【記下：(.+?)】(.*)$/); return m ? (flags.includes(m[1]) ? [m[2]] : []) : [l]; });
+export function sideStory(key, part, run, kind = 'past', met = null) {
+  const sd = SIDES[key]; const p = sd.parts[part] || {}; const team = run?.team || []; const actors = actorsFor(team);
+  const text = kind === 'chat' ? p.chat?.lines : kind === 'epilogue' ? sd.epilogue : p.theater;
+  const lines = [...flagged(text, run?.flags), ...(kind === 'past' ? said(coverFilter(p.stage || [], team, CHARACTERS)) : [])];
+  const scene = p.scene || 'ruins';
+  const title = kind === 'epilogue' ? `${sd.npc}・後日談` : kind === 'chat' ? `跟${sd.npc}聊兩句` : p.title || sd.title;
+  const beats = [...(kind === 'past' ? [{ card: `${sd.npc}的過往・${'一二三四五'[part] || part + 1}`, sub: p.title || '' }] : []), ...stageLines(lines.length ? lines : ['（……）'], { bgKey: `dice:${scene}`, act: title, actors, met })];
+  registerStory('dice:side', { ...base, title, subtitle: `支線・${sd.title}`, endTitle: `《${title}》`, endNote: kind === 'chat' && p.chat?.hint ? `記下了：${p.chat.hint}` : '繼續往前走。', closeLabel: '繼續', beats }, { actors, bg: SCENE_SRC });
+  return 'dice:side';
 }

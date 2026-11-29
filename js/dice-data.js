@@ -818,3 +818,36 @@ export const MYSTERY = {
   cache: { name: '前人的背包', img: 'room-chest', open: '（牆角躺著一個被遺落的背包，主人已經不知去向。）', acts: [{ id: 'take', label: '翻翻看' }, { id: 'leave', label: '留給下一個人' }],
     take: '裡面還有能用的東西。', leave: '你們把背包靠回牆角。' },
 };
+
+// 今日委託（湘 11/29 說可）：每天一個小目標，走完一趟時檢查，當天第一次達成送化石。文案德寶寫，湘可以直接改
+export const DAILY_FOSSILS = 30;
+export const DAILY = [
+  { id: 'chest', title: '撬開一個寶箱', desc: '這一趟進一次寶箱房，把箱子打開。' },
+  { id: 'nocandle', title: '燭火一盞都不熄', desc: '從出發到翻到書頁，一盞燭火都沒有熄過。' },
+  { id: 'egg', title: '走到龍蛋身邊', desc: '撐過首領，走到最後一格。' },
+  { id: 'clues', title: '收集三條線索', desc: '這一趟拿到三條以上的線索或道具。' },
+  { id: 'skills', title: '大家一起出招', desc: '這一趟用掉兩個以上的職業招式。' },
+  { id: 'shop', title: '光顧咕嚕金', desc: '這一趟去一次咕嚕金的攤位。' },
+  { id: 'druid', title: '帶一位德魯伊', desc: '隊上帶一位德魯伊走完一趟。', cls: 'druid' },
+  { id: 'bard', title: '帶一位吟遊詩人', desc: '隊上帶一位吟遊詩人走完一趟。', cls: 'bard' },
+  { id: 'bag', title: '背包塞滿', desc: '這一趟裡，背包有一刻三格都是滿的。' },
+];
+
+// ── NPC 的過往（支線，湘 11/29）：先跟 NPC 聊天拿到小情報 → 之後小房間選門時冒出一扇神秘的門 → 進去才知道是誰的過往 ──
+// 進度跨趟累積：state.dice.sides[npc]＝看完幾段。三段看完：信物＋後日談＋支線成就。文案皮寶寫（製作清單「支線｜NPC 的過往」）。
+// 每段格式：
+//   title：段落標題
+//   chat：{ at: ['E04'], lines: `雷格：「……」`, hint: '獵人小屋' }  在哪幾格可以聊、聊天內容、拿到的小情報（顯示在背包下面）
+//   where：['entrance','middle','deep']  神秘的門可能出現的小房間位置（入口後／中層第二格後／首領前）
+//   door：有情報時門上那一句；vague：沒聊過天、很少很少遇到時的模糊版
+//   theater：過往小劇場（同其他劇場寫法；【記下：事】開頭的行，這趟有記下那件事才播）
+//   roll：可以不寫。{ label, ab, dc, ok, fail }，失敗不會卡關
+//   stage：[['封面角色', '台詞']]，有帶到才播
+// 整條：keepsake { name, desc }、epilogue（後日談劇場）、ach { name, desc }
+export const SIDES = {
+  reg: { npc: '雷格', title: '劍柄上的圍巾', parts: [] },
+  vera: { npc: '薇拉', title: '被撕破的告示', parts: [] },
+  elaine: { npc: '伊萊恩', title: '四十七個孩子', parts: [] },
+  goblin: { npc: '咕嚕金', title: '八分之一的龍族血統', parts: [] },
+};
+export const SIDE_VAGUE_CHANCE = 0.05; // 沒聊過天也可能遇到（門上只有模糊的一句）

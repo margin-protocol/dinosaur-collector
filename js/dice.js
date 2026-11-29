@@ -5,7 +5,7 @@
 // 擲骰結果先存檔再演出（重開遊戲不能重擲）。
 // 燭火 3 盞（湘 11/29 試過 5 盞太多又改回 3）：失敗 −1、最多 3 盞；燭火用完就翻到第一頁（不進 E13）。
 // 存檔 state.dice = { run, pages:{ '01': 時間 }, runs, hatched, team, lib }（沒玩過就沒有這個欄位）
-import { BOOK, CLASSES, SERIES_CLASS, COVER, ENCOUNTERS, MIDDLE, DEEP, FINAL, PAGES, PAGE_ORDER, MAX_FLAGS, CLUES, ITEMS, BAG, BAG_SIZE, BAG_LOOT, SKILLS, ROOMS, MYSTERY } from './dice-data.js';
+import { BOOK, CLASSES, SERIES_CLASS, COVER, ENCOUNTERS, MIDDLE, DEEP, FINAL, PAGES, PAGE_ORDER, MAX_FLAGS, CLUES, ITEMS, BAG, BAG_SIZE, BAG_LOOT, SKILLS, ROOMS, MYSTERY, DAILY, DAILY_FOSSILS, SIDES, SIDE_VAGUE_CHANCE } from './dice-data.js';
 
 export const TEAM_SIZE = 3;
 export const PAGE_FOSSILS = 50; // 每頁第一次翻到：化石 50＋骰命蛋 1 顆
@@ -28,7 +28,9 @@ export function ensureDice(state) {
     pages, runs: Number.isSafeInteger(d.runs) ? d.runs : 0, team,
     ...(Number.isFinite(d.hatched) ? { hatched: d.hatched } : {}),
     ...(Number.isFinite(d.lib) ? { lib: d.lib } : {}),
-    ...(Number.isFinite(d.notice) ? { notice: d.notice } : {}), // 看過「公會的三張告示」的時間
+    ...(Number.isFinite(d.notice) ? { notice: d.notice } : {}),
+    ...(d.sides && typeof d.sides === 'object' ? { sides: Object.fromEntries(Object.entries(d.sides).filter(([k, v]) => SIDES[k] && Number.isSafeInteger(v) && v > 0)) } : {}), // NPC 支線看完幾段
+    ...(d.daily && typeof d.daily.day === 'string' ? { daily: { day: d.daily.day, done: Boolean(d.daily.done) } } : {}), // 今日委託：哪一天完成了 // 看過「公會的三張告示」的時間
     ...(d.beta ? { beta: true } : {}),
   };
   return state.dice;
@@ -36,7 +38,8 @@ export function ensureDice(state) {
 
 // 擴充前開始的那一趟：補上新欄位
 function fixRun(r) {
-  for (const [k, v] of [['bag', []], ['skills', []], ['rooms', []], ['queue', []], ['met', []]]) if (!Array.isArray(r[k])) r[k] = v;
+  for (const [k, v] of [['bag', []], ['skills', []], ['rooms', []], ['queue', []], ['met', []], ['chats', []], ['hints', []], ['sideDone', []]]) if (!Array.isArray(r[k])) r[k] = v;
+  if (!r.sideNext || typeof r.sideNext !== 'object') r.sideNext = {};
   if (!r.armed || typeof r.armed !== 'object') r.armed = {};
   if (r.stop === undefined) r.stop = null;
   return r;
@@ -74,9 +77,10 @@ export const coverFilter = (pairs = [], team, chars) => pairs.filter(([who]) => 
 
 const shuffle = (arr, rng) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-export function newRun(team, rng = Math.random, now = Date.now()) {
+// sideNext：出發時每位 NPC 下一段是第幾段（從存檔 state.dice.sides 算）
+export function newRun(team, rng = Math.random, now = Date.now(), sideNext = {}) {
   // met：這趟介紹過的 NPC（名字卡只跳一次）；bag：背包；skills：用過的職業招式；armed：下一次擲骰的加成；rooms：走過的小房間；scout：鷹眼偵查用過
-  return { team: [...team], at: 'E01', candles: BOOK.candles, route: [], clues: [], items: [], flags: [], stance: null, pending: null, removed: [], met: [], bag: [], skills: [], armed: {}, rooms: [], queue: [], stop: null, scout: false, start: now };
+  return { team: [...team], at: 'E01', candles: BOOK.candles, route: [], clues: [], items: [], flags: [], stance: null, pending: null, removed: [], met: [], bag: [], skills: [], armed: {}, rooms: [], queue: [], stop: null, scout: false, sideNext: { ...sideNext }, chats: [], hints: [], sideDone: [], start: now };
 }
 
 export const has = (run, name) => run.clues.includes(name) || run.items.includes(name);
@@ -99,13 +103,14 @@ function candle(run, v, log, ward = false) {
   if (v < 0 && bagHas(run, 'lantern')) { bagUse(run, 'lantern'); log.push(['used', 'lantern']); return; }
   const before = run.candles; run.candles = Math.max(0, Math.min(BOOK.candles, run.candles + v));
   if (run.candles !== before) log.push(['candle', run.candles - before]);
+  if (run.candles < before) run.lost = (run.lost || 0) + (before - run.candles); // 今日委託「燭火一盞都不熄」
 }
 export const bagHas = (run, k) => (run.bag || []).includes(k);
 function bagUse(run, k) { const i = run.bag.indexOf(k); if (i >= 0) run.bag.splice(i, 1); }
 function bagGain(run, k, log) {
   run.bag = run.bag || [];
   if (run.bag.length >= BAG_SIZE) { log.push(['bagfull', k]); return false; }
-  run.bag.push(k); log.push(['bag', k]); return true;
+  run.bag.push(k); log.push(['bag', k]); if (run.bag.length >= BAG_SIZE) run.fullBag = true; return true;
 }
 const pickOf = (arr, rng) => arr[Math.floor(rng() * arr.length)];
 
@@ -203,7 +208,10 @@ export function proceed(run, rng = Math.random) {
       const pool = Object.keys(ROOMS).filter((k) => k !== 'camp');
       const a = pickOf(s === 'camp' ? pool : [...pool, 'camp'], rng);
       const b = s === 'camp' ? 'camp' : pickOf([...pool, 'camp'].filter((k) => k !== a), rng);
-      run.stop = { kind: 'room', doors: rng() < 0.5 ? [a, b] : [b, a] }; return run;
+      const doors = rng() < 0.5 ? [a, b] : [b, a];
+      const side = sideDoorFor(run, rng);
+      if (side) doors[doors[0] === 'camp' && s === 'camp' ? 1 : 0] = side; // 首領前的營火留著
+      run.stop = { kind: 'room', doors }; return run;
     }
     if (s === 'fork-mid') { const left = shuffle(MIDDLE.filter((x) => !run.route.includes(x)), rng); run.stop = { kind: 'fork', doors: left.slice(0, 2) }; return run; }
     if (s === 'fork-deep') { run.stop = { kind: 'fork', doors: shuffle(DEEP, rng) }; return run; }
@@ -211,6 +219,28 @@ export function proceed(run, rng = Math.random) {
   }
   return run;
 }
+
+// ── NPC 支線 ──
+export const sidePart = (run, key) => SIDES[key]?.parts[run.sideNext?.[key] || 0] || null;
+const roomStage = (run) => { const last = run.route[run.route.length - 1]; return MIDDLE.includes(last) ? 'middle' : DEEP.includes(last) ? 'deep' : 'entrance'; };
+// 這一格可以聊天的 NPC（下一段的 chat.at 有這一格、這趟還沒聊過）
+export function chatsHere(run) {
+  return Object.keys(SIDES).filter((k) => { const p = sidePart(run, k); return p?.chat?.at?.includes(run.at) && !run.chats.includes(k); });
+}
+export function chatWith(run, key) {
+  if (!chatsHere(run).includes(key)) return null;
+  run.chats.push(key); if (!run.hints.includes(key)) run.hints.push(key);
+  return sidePart(run, key);
+}
+function sideDoorFor(run, rng) {
+  const stage = roomStage(run); const seen = new Set((run.sideDone || []).map((x) => x.key));
+  const open = Object.keys(SIDES).filter((k) => { const p = sidePart(run, k); return p && !seen.has(k) && (p.where || ['entrance', 'middle', 'deep']).includes(stage); });
+  const known = open.filter((k) => run.hints.includes(k));
+  if (known.length) return `side:${known[0]}:door`;
+  if (open.length && rng() < SIDE_VAGUE_CHANCE) return `side:${pickOf(open, rng)}:vague`;
+  return null;
+}
+export const sideDoorKey = (d) => (String(d).startsWith('side:') ? String(d).split(':')[1] : null);
 
 // 看完結果：前往下一步。燭火用完 → run.end＝'01'
 export function advance(run, rng = Math.random) {
@@ -227,6 +257,7 @@ export function chooseDoor(run, i, rng = Math.random) {
   const st = run.stop; if (!st || st.type) return null;
   const pick = st.doors[i]; if (!pick) return null;
   if (st.kind === 'fork') { run.stop = null; run.at = pick; return proceed(run, rng); }
+  if (sideDoorKey(pick)) { const key = sideDoorKey(pick); run.stop = { kind: 'room', type: 'side', side: key, part: run.sideNext?.[key] || 0 }; return run; }
   const room = { kind: 'room', type: pick };
   if (pick === 'mystery') room.sub = pickOf(Object.keys(MYSTERY), rng);
   run.stop = room; return run;
@@ -235,7 +266,14 @@ export function chooseDoor(run, i, rng = Math.random) {
 // 小房間裡的動作。結果記在 run.stop.done，按「繼續」才 leaveRoom
 export function roomAct(run, act, chars, rng = Math.random) {
   const st = run.stop; if (!st || st.kind !== 'room' || !st.type || st.done) return null;
-  const R = ROOMS[st.type]; const M = st.sub ? MYSTERY[st.sub] : null; const log = []; let text = ''; let roll = null;
+ const R = ROOMS[st.type]; const M = st.sub ? MYSTERY[st.sub] : null; const log = []; let text = ''; let roll = null;
+  const doRoll0 = (ab, dc) => { const { no, mod } = bestRoller(run.team, ab, chars); const r = rollDie(run, rng); const total = r.die + mod + r.bonus; return { by: no, mod, dc, ...r, total, ok: total >= dc, crit: r.die === 20, fumble: r.die === 1 }; };
+  if (st.type === 'side') {
+    const p = SIDES[st.side]?.parts[st.part]; if (!p) return null;
+    if (p.roll && act === 'roll') { roll = doRoll0(p.roll.ab, p.roll.dc); text = roll.ok ? p.roll.ok : p.roll.fail; }
+    else if (p.roll) return null;
+    st.done = { text, log, roll }; return run;
+  }
   const doRoll = (ab, dc) => { const { no, mod } = bestRoller(run.team, ab, chars); const r = rollDie(run, rng); const total = r.die + mod + r.bonus; roll = { by: no, mod, dc, ...r, total, ok: total >= dc, crit: r.die === 20, fumble: r.die === 1 }; return roll; };
   if (st.type === 'chest') {
     if (act === 'open') { const r = doRoll('dex', 12); if (r.ok) { text = R.ok; bagGain(run, pickOf(BAG_LOOT, rng), log); if (r.crit) { text += R.crit; bagGain(run, pickOf(BAG_LOOT, rng), log); } } else text = R.fail; }
@@ -260,7 +298,8 @@ export function roomAct(run, act, chars, rng = Math.random) {
 }
 export function leaveRoom(run, rng = Math.random) {
   const st = run.stop; if (!st?.done) return run;
-  run.rooms = [...(run.rooms || []), st.type];
+  run.rooms = [...(run.rooms || []), st.type === 'side' ? 'side' : st.type];
+  if (st.type === 'side') run.sideDone = [...(run.sideDone || []), { key: st.side, part: st.part, ok: st.done.roll ? st.done.roll.ok : true }];
   if (run.candles <= 0) { run.stop = null; run.queue = []; run.at = 'E13'; run.end = '01'; return run; }
   return proceed(run, rng);
 }
@@ -308,14 +347,44 @@ export function chooseFinal(run, page, chars, rng = Math.random) {
   return { page, ok, ...run.finalRoll };
 }
 
+// 今日委託：用台灣日期挑，同一天大家同一個
+export const dayKey = (now = Date.now()) => new Date(now).toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' });
+export function dailyOf(now = Date.now()) {
+  const k = dayKey(now); let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return DAILY[h % DAILY.length];
+}
+export function dailyMet(goal, run, chars) {
+  switch (goal.id) {
+    case 'chest': return (run.rooms || []).includes('chest');
+    case 'nocandle': return !run.lost && run.end !== '01';
+    case 'egg': return run.end && run.end !== '01';
+    case 'clues': return run.clues.length + run.items.length >= 3;
+    case 'skills': return (run.skills || []).length >= 2;
+    case 'shop': return (run.rooms || []).includes('shop');
+    case 'bag': return Boolean(run.fullBag);
+    default: return goal.cls ? run.team.some((no) => classOf(no, chars) === goal.cls) : false;
+  }
+}
+
 // 翻到結局：記頁、發獎勵。回傳這次拿到什麼（畫面用）。gifts：要放進 state.gifts.eggs 的蛋
-export function finishRun(state, rng = Math.random, now = Date.now()) {
+export function finishRun(state, rng = Math.random, now = Date.now(), chars = null) {
   const d = ensureDice(state); const run = d.run; if (!run?.end) return null;
+  const goal = dailyOf(now); const today = dayKey(now);
+  const dailyNow = Boolean(chars) && !(d.daily?.day === today && d.daily.done) && dailyMet(goal, run, chars);
+  if (dailyNow) d.daily = { day: today, done: true };
   const page = run.end; const first = !d.pages[page];
-  const out = { page, first, fossils: 0, eggs: 0, all: false, flags: [...run.flags], stance: run.stance, team: [...run.team] };
-  if (first) { d.pages[page] = now; out.fossils = PAGE_FOSSILS; out.eggs = 1; }
+  const out = { page, first, fossils: 0, eggs: 0, all: false, flags: [...run.flags], stance: run.stance, team: [...run.team], daily: dailyNow ? goal.id : null };
+  if (dailyNow) out.fossils += DAILY_FOSSILS;
+  if (first) { d.pages[page] = now; out.fossils += PAGE_FOSSILS; out.eggs = 1; }
   else if (rng() < EGG_CHANCE) out.eggs = 1;
   d.runs += 1; d.team = [...run.team];
+  // 支線：這趟看完的段落記進存檔；整條看完 → 信物＋後日談＋支線成就（畫面看 out.sides）
+  out.sides = [];
+  for (const x of run.sideDone || []) {
+    const now2 = d.sides?.[x.key] || 0; if (x.part !== now2) continue;
+    d.sides = { ...(d.sides || {}), [x.key]: now2 + 1 };
+    out.sides.push({ key: x.key, part: x.part, complete: now2 + 1 >= SIDES[x.key].parts.length });
+  }
   out.all = PAGE_ORDER.every((p) => d.pages[p]);
   out.allNow = out.all && first;
   delete d.run;

@@ -198,3 +198,25 @@
 .dice-room__head small { font-family: var(--font-mono); font-size: 12px; color: var(--d-gold); letter-spacing: .08em; }
 .dice-room__head h1 { font-size: 20px; }
 @media (prefers-reduced-motion: reduce) { .dice-hp i { animation: none; } }
+/* 今日委託（湘 11/29） */
+.dice-daily { display: flex; gap: 10px; align-items: center; text-align: left; background: rgba(0,0,0,.32); border: 1px dashed var(--d-gold); border-radius: 12px; padding: 10px 12px; }
+.dice-daily img { width: 40px; height: 40px; object-fit: contain; flex: none; }
+.dice-daily > div { display: grid; gap: 1px; }
+.dice-daily small { font: 500 11px var(--font-mono); color: var(--d-gold); letter-spacing: .06em; }
+.dice-daily b { font-size: 15px; }
+.dice-daily span { font-size: 12px; color: var(--d-muted); }
+.dice-daily.is-done { border-style: solid; }
+.dice-daily.is-done b { color: var(--d-ok); }
+/* NPC 的過往（支線，湘 11/29） */
+.dice-chat { text-align: left; min-height: 52px; border-radius: 12px; border: 1px dashed var(--d-gold); background: rgba(233,180,92,.08); color: var(--d-ink); padding: 10px 14px; display: grid; gap: 2px; font: 700 15px var(--font-display); cursor: pointer; }
+.dice-chat small { font: 400 12px var(--font-display); color: var(--d-muted); }
+.dice-door.is-side { border-style: dashed; background: rgba(240,228,250,.85); }
+.dice-room__head img.is-npc { object-fit: cover; object-position: top; border-radius: 50%; background: #3a2826; }
+.dice-sides { display: grid; gap: 8px; }
+.dice-side { display: flex; gap: 10px; align-items: center; }
+.dice-side img { width: 48px; height: 48px; flex: none; object-fit: cover; object-position: top; border-radius: 50%; background: #3a2826; }
+.dice-side > div { display: grid; gap: 2px; justify-items: start; }
+.dice-side b { font-size: 14px; }
+.dice-side small { font-size: 12px; color: var(--d-gold); letter-spacing: .1em; }
+.dice-side small.is-ach { color: var(--d-muted); letter-spacing: 0; }
+.dice-side .dice-text { min-height: 32px; padding: 0; }
