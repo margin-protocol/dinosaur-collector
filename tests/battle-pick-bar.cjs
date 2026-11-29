@@ -25,9 +25,10 @@ const rec=await ids();assert.equal(rec[0],'MO-001');assert.equal(await p.locator
 assert.ok(await p.locator('#battle-siangs.size-sm').count());
 // 依戰力
 await p.click('#battle-pick-bar [data-pick="power"]');await p.waitForTimeout(150);
-const pw=await p.$$eval('#battle-siangs .errand-siang span',ss=>ss.map(s=>+s.textContent.replace(/[^\d.]/g,'')));
+const pw=await p.$$eval('#battle-siangs .errand-siang > span',ss=>ss.map(s=>+s.textContent.replace(/[^\d.]/g,'')));
 assert.deepEqual(pw,[...pw].sort((a,b)=>b-a),'戰力高到低');assert.equal(await p.locator('#battle-siangs .battle-siangs__head').count(),0);
 assert.ok(await p.locator('#battle-siangs [data-siang="MO-001"] .errand-siang__boost').count(),'加成金牌還在');
+assert.equal(await p.locator('#battle-siangs [data-siang="MO-001"] .errand-siang__name').textContent(),'聞止水','頭像下面有名字');assert.equal(await p.locator('#battle-siangs [data-siang="036"] .errand-siang__name').textContent(),'把拔');
 // 依系列
 await p.click('#battle-pick-bar [data-pick="series"]');await p.waitForTimeout(150);
 const heads=await p.$$eval('#battle-siangs .is-series',h=>h.map(x=>x.textContent));assert.ok(heads.length>=3);assert.match(heads[0],/日常系列 · \d+/);
@@ -49,7 +50,7 @@ if(process.env.SHOT){
   const shot=async name=>{await p.evaluate(()=>{const g=document.getElementById('battle-pick-bar');g.scrollIntoView({block:'start'});window.scrollBy(0,-60);document.getElementById('battle-siangs').scrollTop=0;});await p.waitForTimeout(250);
     const a=await p.locator('#battle-pick-bar').boundingBox(),g=await p.locator('#battle-siangs').boundingBox();
     await p.screenshot({path:`${process.env.SHOT}/${name}-${W}.png`,clip:{x:0,y:Math.max(0,a.y-50),width:W,height:Math.min(844,g.y+g.height-a.y+70)}});};
-  for(const [st,shots] of [['a',[['boost','sm'],['series','lg']]],['b',[['power','lg']]],['c',[['boost','xl']]]]){
+  for(const [st,shots] of [['a',[['series','sm'],['series','lg'],['boost','sm']]],['c',[['series','xl']]]]){
     for(const [sort,size] of shots){await p.evaluate(({st,sort,size})=>{localStorage.setItem('siang-collector:pick-style-preview',st);localStorage.setItem('siang-collector:battle-pick:v1',JSON.stringify({sort,size}));},{st,sort,size});
       await p.reload();await p.waitForTimeout(300);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
       await p.evaluate(async()=>{const E=await import('/js/events.js');E.EVENT_DEFS.mo.start=localStorage.getItem('siang-collector:event-start-test');});
