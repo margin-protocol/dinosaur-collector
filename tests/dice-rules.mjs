@@ -165,6 +165,11 @@ console.log('dice-beta reward ok');
   const r2 = dice.newRun(['DI-002', 'DI-006', 'DI-005']); r2.at = 'E02'; assert.ok(dice.chatsHere(r2).includes('goblin'), 'E02 市集也聊得到');
   assert.ok(D.ENCOUNTERS.E10.options.some((o) => o.okFx.some((f) => f[0] === 'flag' && f[1] === '保護受傷的龍')), 'E10 能記下保護受傷的龍');
   for (const k of ['reg', 'vera', 'elaine', 'goblin']) assert.ok(JSON.stringify(D.SIDES[k]).includes('【記下：保護受傷的龍】'), k);
+  // 搭話要擲骰：沒過 → 不給情報、這趟不能再試；過了 → 有情報
+  const r3 = dice.newRun(['DI-002', 'DI-006', 'DI-005']); r3.at = 'E02';
+  const no = dice.chatRoll(r3, 'goblin', CHARACTERS, () => 0); assert.equal(no.ok, false); assert.equal(no.fumble, true); assert.ok(!r3.hints.includes('goblin')); assert.ok(!dice.chatsHere(r3).includes('goblin'), '一趟一次');
+  const r5 = dice.newRun(['DI-002', 'DI-006', 'DI-005']); r5.at = 'E02';
+  const yes = dice.chatRoll(r5, 'goblin', CHARACTERS, () => 0.99); assert.equal(yes.ok, true); assert.ok(r5.hints.includes('goblin')); assert.equal(yes.here, 'E02');
   console.log('dice-goblin ok');
 }
 

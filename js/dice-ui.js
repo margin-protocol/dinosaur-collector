@@ -163,8 +163,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
         <div class="dice-enc__scene" style="${sceneBg(e.scene)}"><small>${LAYERS[e.layer]}・${e.type}${e.foe !== '無' ? `・${esc(e.foe)}` : ''}</small><h1>${esc(e.title)}</h1></div>
         <p class="dice-enc__open">${esc(e.open)}</p>
         ${e.openLine ? coverSay([e.openLine]) : ''}${coverSay(say)}
-        ${chatBtns(r)}
-        <div class="dice-opts">${opts}</div>
+        <div class="dice-opts">${opts}</div>${chatOpts(r)}
         <button type="button" class="dice-text" data-act="theater">重看這一格的小劇場</button>
       </article>`;
   }
@@ -253,10 +252,17 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       }).join('');
       body = `<p class="dice-enc__open">${esc(M ? M.open : R.open)}</p><div class="dice-opts">${acts}</div>`;
     }
-    return `${hud(r, st.done || st.offer ? '' : 'room')}<article class="dice-enc dice-room"><div class="dice-room__head"><img src="${ic(img)}" alt=""><div><small>小房間</small><h1>${esc(title)}</h1></div></div>${chatBtns(r)}${body}</article>`;
+    return `${hud(r, st.done || st.offer ? '' : 'room')}<article class="dice-enc dice-room"><div class="dice-room__head"><img src="${ic(img)}" alt=""><div><small>小房間</small><h1>${esc(title)}</h1></div></div>${body}${chatOpts(r)}</article>`;
   }
 
-  function chatBtns(r) { return dice.chatsHere(r).map((k) => `<button type="button" class="dice-chat" data-chat="${k}">💬 跟${esc(SIDES[k].npc)}聊兩句<small>不擲骰，也不用掉${r.stop ? '這個房間' : '這一格'}的行動</small></button>`).join(''); }
+  // 搭話（湘 11/29）：排在選項最後，要擲魅力；沒過就不理你。結果留在畫面上
+  function chatOpts(r) {
+    const here = r.stop ? r.stop.type : r.at; const lc = r.lastChat && r.lastChat.here === here ? r.lastChat : null;
+    const res = lc ? `<div class="dice-chatres">${rollBox(lc)}${lc.ok ? '' : `<p class="dice-enc__open">${esc([].concat(SIDES[lc.key].chatNo || `${SIDES[lc.key].npc}沒有理你們。`)[lc.die % [].concat(SIDES[lc.key].chatNo || 1).length])}</p>`}${lc.ok ? `<button type="button" class="dice-text" data-chat-replay="${lc.key}">重看剛才的對話</button>` : ''}</div>` : '';
+    const opts = dice.chatsHere(r).map((k) => { const sd = SIDES[k]; const dc = sd.chatDc || 10; const rl = dice.bestRoller(r.team, 'cha', CHARACTERS);
+      return `<button type="button" class="dice-opt is-chat" data-chat="${k}"><b>💬 跟${esc(sd.npc)}搭話</b><small>${esc(sd.npc)}就在附近</small><span>魅力・難度 ${dc}　由${esc(nameOf(rl.no))}擲（＋${rl.mod}）・成功率 ${pct(chance(rl.mod, dc))}　不扣燭火，搭完回到這裡繼續選</span></button>`; }).join('');
+    return res || opts ? `${res}${opts ? `<div class="dice-opts">${opts}</div>` : ''}` : '';
+  }
 
   function NPCS_ART(name) { const a = { 雷格: 'npc-reg-v3', 薇拉: 'npc-vera-v3', 伊萊恩: 'npc-elaine-v3', 咕嚕金: 'npc-goblin-gulujin-v3' }[name]; return a ? `<img class="is-npc" src="assets/storybooks/dice/${a}.webp" alt="">` : `<img src="${ic('room-mystery')}" alt="">`; }
 
@@ -398,10 +404,17 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     }
     if (b.dataset.chat) {
       const k = b.dataset.chat;
-      await save((s) => { const r = dice.ensureDice(s).run; if (r) dice.chatWith(r, k); });
-      const r = run(); const part = r.sideNext?.[k] || 0;
-      await theater(sideStory(k, part, r, 'chat'));
-      return render();
+      const lc = await save((s) => { const r = dice.ensureDice(s).run; return r ? dice.chatRoll(r, k, CHARACTERS) : null; });
+      delete root.dataset.rolled; render();
+      root.querySelector('.dice-chatres')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      if (!lc?.result?.ok) return; // update() 回傳 { result }
+      await new Promise((res) => setTimeout(res, 1100));
+      const r = run(); await theater(sideStory(k, r.sideNext?.[k] || 0, r, 'chat'));
+      return;
+    }
+    if (b.dataset.chatReplay) {
+      const k = b.dataset.chatReplay; const r = run(); await theater(sideStory(k, r.sideNext?.[k] || 0, r, 'chat'));
+      return;
     }
     if (b.dataset.sideEpi) { await theater(sideStory(b.dataset.sideEpi, 0, null, 'epilogue')); return; }
     if (act === 'side-replay') { const r = run(); if (r?.stop?.type === 'side') await theater(sideStory(r.stop.side, r.stop.part, r, 'past')); return; }

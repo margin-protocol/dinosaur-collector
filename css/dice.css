@@ -55,7 +55,7 @@
 .dice-hudbox { padding: 10px 12px; gap: 10px; }
 .dice-team span { color: var(--d-ink); }
 
-.dice-enc__scene { min-height: 120px; margin: -16px -16px 0; padding: 16px; border-radius: 16px 16px 0 0; display: grid; align-content: end; gap: 2px;
+.dice-enc__scene { position: relative; min-height: 120px; margin: -16px -16px 0; padding: 16px; border-radius: 16px 16px 0 0; display: grid; align-content: end; gap: 2px;
   background: #3a2626 center/cover no-repeat; }
 .dice-enc__scene small { text-shadow: 0 1px 4px rgba(0,0,0,.9); }
 .dice-enc__scene h1 { font-size: 22px; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
@@ -193,7 +193,7 @@
 .dice-door small.is-foe { color: #a8343a; }
 .dice-doors.is-3 .dice-door { min-height: 150px; padding: 10px 4px; }
 .dice-doors.is-3 .dice-door img { width: 60px; height: 60px; }
-.dice-room__head { display: flex; align-items: center; gap: 12px; }
+.dice-room__head { position: relative; display: flex; align-items: center; gap: 12px; }
 .dice-room__head img { width: 72px; height: 72px; object-fit: contain; flex: none; filter: drop-shadow(0 0 10px rgba(233,180,92,.35)); }
 .dice-room__head small { font-family: var(--font-mono); font-size: 12px; color: var(--d-gold); letter-spacing: .08em; }
 .dice-room__head h1 { font-size: 20px; }
@@ -235,3 +235,8 @@
 /* 支線房間的擲骰選項：看得出要點（湘 11/29：只看到卡片會不知道要怎麼辦） */
 .dice-opt.is-go { border-color: var(--d-gold); box-shadow: 0 0 0 1px rgba(233,180,92,.25), 0 0 14px rgba(233,180,92,.18); }
 .dice-opt__tap { justify-self: end; margin-top: 4px; font: 700 13px var(--font-display); font-style: normal; color: #2a160e; background: var(--d-gold); border-radius: 999px; padding: 4px 12px; }
+
+
+/* 搭話（湘 11/29：要擲骰，沒過就不理你） */
+.dice-opt.is-chat { border-style: dashed; border-color: var(--d-gold); background: rgba(233,180,92,.06); }
+.dice-chatres { display: grid; gap: 8px; justify-items: center; padding-top: 4px; }

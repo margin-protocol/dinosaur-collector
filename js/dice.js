@@ -230,6 +230,16 @@ export function chatsHere(run) {
   const here = run.stop ? (run.stop.kind === 'room' && run.stop.type) || null : run.at; // 小房間裡用房間種類（咕嚕金的攤位＝shop）
   return Object.keys(SIDES).filter((k) => { const p = sidePart(run, k); return here && p?.chat?.at?.includes(here) && !run.chats.includes(k); });
 }
+// 搭話要擲骰（湘 11/29：沒過 NPC 就不理你）：魅力對 SIDES[k].chatDc，不扣燭火、不用掉這一格；一趟每位只能試一次
+export function chatRoll(run, key, chars, rng = Math.random) {
+  if (!chatsHere(run).includes(key)) return null;
+  const sd = SIDES[key]; const dc = sd.chatDc || 10; const { no, mod } = bestRoller(run.team, 'cha', chars);
+  const die = 1 + Math.floor(rng() * 20); const total = die + mod; const ok = die === 20 || (die !== 1 && total >= dc);
+  const here = run.stop ? run.stop.type : run.at;
+  if (ok) chatWith(run, key); else run.chats.push(key);
+  run.lastChat = { key, here, die, mod, total, dc, ok, by: no, crit: die === 20, fumble: die === 1 };
+  return run.lastChat;
+}
 export function chatWith(run, key) {
   if (!chatsHere(run).includes(key)) return null;
   run.chats.push(key); if (!run.hints.includes(key)) run.hints.push(key);
@@ -248,7 +258,7 @@ export const sideDoorKey = (d) => (String(d).startsWith('side:') ? String(d).spl
 // 看完結果：前往下一步。燭火用完 → run.end＝'01'
 export function advance(run, rng = Math.random) {
   const p = run.pending; if (!p || p.wait) return run;
-  run.route.push(p.enc); run.pending = null;
+  run.route.push(p.enc); run.pending = null; run.lastChat = null;
   if (p.next === 'END') { run.at = 'E13'; run.end = '01'; return run; }
   if (p.enc === 'E01') { run.at = p.goto || (ENCOUNTERS[p.next] ? p.next : 'E02'); return run; } // 擴充前存的結果 next 是下一格編號
   run.queue = stepsAfter(run, p.enc);
@@ -258,7 +268,7 @@ export function advance(run, rng = Math.random) {
 // 岔路選門
 export function chooseDoor(run, i, rng = Math.random) {
   const st = run.stop; if (!st || st.type) return null;
-  const pick = st.doors[i]; if (!pick) return null;
+  const pick = st.doors[i]; if (!pick) return null; run.lastChat = null;
   if (st.kind === 'fork') { run.stop = null; run.at = pick; return proceed(run, rng); }
   if (sideDoorKey(pick)) { const key = sideDoorKey(pick); run.stop = { kind: 'room', type: 'side', side: key, part: run.sideNext?.[key] || 0 }; return run; }
   const room = { kind: 'room', type: pick };
