@@ -225,3 +225,9 @@
 .dice-keep b { font-size: 13px; color: var(--d-gold); }
 .dice-side .dice-keep small { color: var(--d-muted); letter-spacing: 0; font-size: 11.5px; line-height: 1.45; }
 .dice-side .dice-text { min-height: 32px; padding: 0; }
+
+/* 亮色主題：直接貼在頁面底色上的字（標題、說明、篩選鈕）改深色（湘 11/29：字太淡） */
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="yanyu"]) .dice-book > .dice-head h1,
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="yanyu"]) .dice-book > :is(p, .dice-note) { color: var(--t-text); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="yanyu"]) .dice-book > .dice-head .dice-text { color: var(--t-accent); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="yanyu"]) .dice-book > .dice-chips .dice-chip:not([aria-pressed="true"]) { color: var(--t-text); border-color: var(--t-accent); background: var(--t-raised, transparent); }
