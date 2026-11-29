@@ -72,13 +72,13 @@
   --t-bg:#f3ead8; --t-panel:#fbf6ec; --t-raised:#efe2c9; --t-selected:#e2d0ae;
   --t-line:#a88d63; --t-text:#2f3a3a; --t-muted:#4f5b57; --t-accent:#a83a2b;
   --t-button:#e8d6b4; --t-button-end:#dcc49a; --t-light:#f0e2c6; --t-ink:#2f3a3a;
-  --t-mode:light; --t-cta-end:#e6d0a8; --t-scene:#f7efdfb0; --t-page:#fbf6ecf0;
+  --t-mode:light; --t-cta-end:#e6d0a8; --t-scene:#f7efdfd6; --t-page:#fbf6ecf4;
 }
 :root[data-theme="dragon"], [data-palette="dragon"] {
   --t-bg:#1d1210; --t-panel:#2a1a16; --t-raised:#3a2420; --t-selected:#52302a;
   --t-line:#9a6a4a; --t-text:#fbefe2; --t-muted:#e3cbb4; --t-accent:#e8b45a;
   --t-button:#7a3328; --t-button-end:#52221b; --t-light:#f5dcc0; --t-ink:#3b1e18;
-  --t-scene:#1d121088; --t-page:#1d1210ee;
+  --t-scene:#1d1210c4; --t-page:#1d1210f2;
 }
 :root[data-theme] {
   color-scheme:var(--t-mode); --bg-deep:var(--t-bg); --bg-panel:var(--t-panel); --line:var(--t-line);
@@ -104,6 +104,8 @@ body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var
 :root[data-theme="dragon"] body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var(--t-scene)),url('../assets/scene/dice/lair.webp'); }
 [data-palette="dragon"] :is(.theme-choice__preview,.shop-theme__pv) { background:url('../assets/scene/dragon-thumb.webp') center 45% / cover; }
 :is([data-palette="island"],[data-palette="dragon"]) .shop-theme__pv i { display:none; }
+/* 背景圖比較花：字加一圈底色光暈，看得清楚（湘 11/29） */
+:root:is([data-theme="island"],[data-theme="dragon"]) :is(.topbar,.home-heading,.companion-room) :is(h1,h2,p,span,small,b,.resident-name,.bubble__text,.room-empty) { text-shadow:0 0 2px var(--t-bg),0 0 6px var(--t-bg),0 0 10px var(--t-bg); }
 .theme-choice.is-locked { opacity:.72; }
 .theme-choice.is-locked .theme-choice__preview { filter:grayscale(.6); }
 /* Preserve the original art and semantic target colours: no filters on characters, eggs or wish gems. */
