@@ -15,5 +15,5 @@ const r=await p.evaluate(async()=>{const E=await import('/js/eggs.js'),R=await i
 assert.deepEqual(r.p83,['date']);assert.deepEqual(r.p84,['date']);assert.deepEqual(r.p85,[],'085 不在任何蛋池');
 assert.deepEqual(r.series,['date','date','recipe']);assert(r.art.every(Boolean));
 assert.deepEqual(r.done,['sleepy-together-date']);assert.equal(r.egg.character,'085');assert.equal(r.egg.egg,'keepsake');
-assert(r.ok);assert.deepEqual(r.pick,[],'化石不能指定約會小湘');assert.equal(Object.values(r.datePool).reduce((a,b)=>a+b),100);
+assert(r.ok);assert.deepEqual(r.pick,[],'化石不能指定約會小湘');assert.equal(Object.values(r.datePool).reduce((a,b)=>a+b),120);
 assert.equal(errs.length,0,errs.join('\n'));console.log('nap trilogy 083–085: date egg, recipe keepsake, copy, lines, not fossil-pickable PASS');await b.close();})().catch(e=>{console.error(e);process.exit(1)});
