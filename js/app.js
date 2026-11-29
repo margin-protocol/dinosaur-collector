@@ -5019,18 +5019,10 @@ function placeUrl(key) { return new URL(`assets/places/${key}.webp`, document.ba
 function sceneOf(ch) { return ch?.scene ? new URL(ch.scene, document.baseURI).href : ch && PLACES[ch.bg] ? placeUrl(ch.bg) : null; }
 function chapterScene(id) { return sceneOf(battle.CHAPTERS.find(c => c.stages.includes(id))); }
 const BOOST_STYLE = 'c'; // 選隊加成樣式（湘 11/28）：a 角落金牌、b 下方小標、c 分區＋金牌
-// 選隊頭像大小＋排序（玩家 11/29：頭像太小、想依系列或戰力排），記在這台裝置上
+// 選隊排序（玩家 11/29：想依系列或戰力排），記在這台裝置上；頭像下面寫短名字
 const PICK_KEY = 'siang-collector:battle-pick:v1';
-const PICK_BAR_STYLE = (() => { try { return localStorage.getItem('siang-collector:pick-style-preview') || 'a'; } catch { return 'a'; } })(); // a 一排兩個膠囊（小／大）、b 排序膠囊＋「🔍 放大」鈕、c 兩排（排序／頭像 小中大）
 const PICK_SORTS = [['boost', '推薦'], ['series', '系列'], ['power', '戰力']];
-const PICK_SIZES = { a: [['sm', '小'], ['lg', '大']], b: null, c: [['sm', '小'], ['lg', '中'], ['xl', '大']] };
-function readPick() { try { const v = JSON.parse(localStorage.getItem(PICK_KEY) || '{}'); return { sort: PICK_SORTS.some(([k]) => k === v.sort) ? v.sort : 'boost', size: ['sm', 'lg', 'xl'].includes(v.size) ? v.size : 'sm' }; } catch { return { sort: 'boost', size: 'sm' }; } }
-function savePick(patch) { const v = { ...readPick(), ...patch }; try { localStorage.setItem(PICK_KEY, JSON.stringify(v)); } catch {} return v; }
-function pickSeg(label, items, cur, onPick) {
-  const seg = el('div', 'train-groups__seg pick-bar__seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', label);
-  for (const [k, t] of items) { const b = el('button', null, t); b.type = 'button'; b.dataset.pick = k; b.setAttribute('aria-pressed', String(cur === k)); b.addEventListener('click', () => onPick(k)); seg.append(b); }
-  return seg;
-}
+function readPickSort() { try { const v = JSON.parse(localStorage.getItem(PICK_KEY) || '{}').sort; return PICK_SORTS.some(([k]) => k === v) ? v : 'boost'; } catch { return 'boost'; } }
 // 選隊格子的短名字（湘 11/29）：摯友小湘（把拔ver）→把拔、墨衣護衛・聞止水→聞止水、小湘 × 律師ㄊㄧ→律師ㄊㄧ
 function pickName(no) {
   const n = CHARACTERS[no].name; const ver = n.match(/（(.+?)\s*ver）/i); if (ver) return ver[1];
@@ -5038,21 +5030,13 @@ function pickName(no) {
   if (x.includes('・')) { const [a, ...rest] = x.split('・'); x = a.includes('小湘') ? a : rest.join('・'); }
   return x.replace(/小湘.*/, '') || x;
 }
-function renderPickBar(bar, style, rerender) {
-  const v = readPick(); const sizes = PICK_SIZES[style];
-  let size = v.size; if (sizes && !sizes.some(([k]) => k === size)) size = size === 'xl' ? 'lg' : 'sm'; if (!sizes && size === 'xl') size = 'lg';
-  bar.className = `pick-bar pick-bar--${style}`;
-  const sortSeg = pickSeg('排序方式', PICK_SORTS, v.sort, k => { savePick({ sort: k }); rerender(); });
-  if (style === 'c') {
-    const row = (t, seg) => { const r = el('div', 'pick-bar__row'); r.append(el('span', 'pick-bar__label', t), seg); return r; };
-    bar.replaceChildren(row('排序', sortSeg), row('頭像', pickSeg('頭像大小', sizes, size, k => { savePick({ size: k }); rerender(); })));
-  } else if (style === 'b') {
-    const zoom = el('button', 'pick-bar__zoom', size === 'sm' ? '🔍 放大' : '🔍 縮小'); zoom.type = 'button'; zoom.dataset.pick = 'zoom';
-    zoom.setAttribute('aria-pressed', String(size !== 'sm')); zoom.setAttribute('aria-label', '放大頭像');
-    zoom.addEventListener('click', () => { savePick({ size: size === 'sm' ? 'lg' : 'sm' }); rerender(); });
-    bar.replaceChildren(sortSeg, zoom);
-  } else bar.replaceChildren(sortSeg, pickSeg('頭像大小', sizes, size, k => { savePick({ size: k }); rerender(); }));
-  return { sort: v.sort, size };
+function renderPickBar(bar, rerender) {
+  const cur = readPickSort();
+  const seg = el('div', 'train-groups__seg pick-bar__seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', '排序方式');
+  for (const [k, t] of PICK_SORTS) { const btn = el('button', null, t); btn.type = 'button'; btn.dataset.pick = k; btn.setAttribute('aria-pressed', String(cur === k));
+    btn.addEventListener('click', () => { try { localStorage.setItem(PICK_KEY, JSON.stringify({ sort: k })); } catch {} rerender(); }); seg.append(btn); }
+  bar.replaceChildren(el('span', 'pick-bar__label', '排序'), seg);
+  return cur;
 }
 function renderBattleStage() {
   const id = battleEnemy; const e = battle.enemyFor(state, id);
@@ -5107,13 +5091,13 @@ function renderBattleStage() {
   const boosts = Object.fromEntries(owned.map(no => [no, battle.stageBoosts(state, no, id)]));
   owned.sort((a, b2) => offRank(a) - offRank(b2) || boosts[b2].score - boosts[a].score || boosts[b2].token - boosts[a].token || battle.siangPower(state, b2).power - battle.siangPower(state, a).power);
   const boostHead = (t, cls) => Object.assign(el('p', `battle-siangs__head ${cls}`, t), { ariaHidden: 'true' });
-  const pick = renderPickBar($('battle-pick-bar'), PICK_BAR_STYLE, renderBattleStage);
+  const sort = renderPickBar($('battle-pick-bar'), renderBattleStage);
   const grid = $('battle-siangs');
-  grid.classList.remove('boost-a', 'boost-b', 'boost-c', 'size-sm', 'size-lg', 'size-xl'); grid.classList.add(`boost-${BOOST_STYLE}`, `size-${pick.size}`);
-  if (pick.sort === 'power') { // 依戰力：能出戰的照戰力，休息／忙碌的放後面
+  grid.classList.remove('boost-a', 'boost-b', 'boost-c'); grid.classList.add(`boost-${BOOST_STYLE}`);
+  if (sort === 'power') { // 依戰力：能出戰的照戰力，休息／忙碌的放後面
     owned.sort((a, b2) => offRank(a) - offRank(b2) || battle.siangPower(state, b2).power - battle.siangPower(state, a).power);
     grid.replaceChildren(...owned.map(siangCell));
-  } else if (pick.sort === 'series') { // 依系列：系列小標題，組內維持推薦順序（能出戰→加成→戰力）
+  } else if (sort === 'series') { // 依系列：系列小標題，組內維持推薦順序（能出戰→加成→戰力）
     const order = [...Object.keys(SERIES), ''];
     const sid = no => SERIES[CHARACTERS[no].series] ? CHARACTERS[no].series : '';
     grid.replaceChildren(...order.flatMap(sr => { const items = owned.filter(no => sid(no) === sr); if (!items.length) return [];
