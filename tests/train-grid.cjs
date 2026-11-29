@@ -23,7 +23,11 @@ assert(!(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth)),
 // 收合會記住
 await p.click('#team-presets-glance summary');await p.waitForTimeout(300);assert.equal(await p.evaluate(()=>localStorage.getItem('siang-collector:preset-glance:v1')),'closed');
 // 特訓格子：預設依系列，系列照 SERIES 順序；組內戰力高到低
+if(await p.locator('#chapter-epilogue[open]').count())await p.evaluate(()=>document.getElementById('chapter-epilogue').close());
 await p.click('#open-train');await p.waitForSelector('#train-list .train-tile');
+// 切換鈕要套遊戲樣式（Android 預設灰框 11/29）：膠囊外框、按鈕沒邊框、選中的有底色
+const seg=await p.evaluate(()=>{const s=document.querySelector('.train-groups__seg');const bs=[...s.querySelectorAll('button')].map(b=>getComputedStyle(b));return{radius:parseFloat(getComputedStyle(s).borderTopLeftRadius),bw:bs.map(c=>c.borderTopWidth),app:bs.map(c=>c.appearance),bg:bs.map(c=>c.backgroundColor)};});
+assert(seg.radius>=16);assert.deepEqual(seg.bw,['0px','0px']);assert.deepEqual(seg.app,['none','none']);assert.notEqual(seg.bg[0],seg.bg[1]);assert.equal(seg.bg[1],'rgba(0, 0, 0, 0)');
 const order=await p.evaluate(async()=>Object.values((await import('/js/eggs.js')).SERIES).map(s=>s.name));
 const labels=await p.$$eval('#train-list .train-grid__label',ls=>ls.map(l=>l.textContent.split(' · ')[0]));
 const idx=labels.map(l=>order.indexOf(l));assert(idx.every(i=>i>=0));assert.deepEqual(idx,[...idx].sort((a,b)=>a-b));
