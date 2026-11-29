@@ -163,6 +163,8 @@ console.log('dice-beta reward ok');
   dice.chooseDoor(r, 0); assert.deepEqual(dice.chatsHere(r), ['goblin']); dice.chatWith(r, 'goblin'); assert.deepEqual(dice.chatsHere(r), []);
   assert.ok(r.hints.includes('goblin'));
   const r2 = dice.newRun(['DI-002', 'DI-006', 'DI-005']); r2.at = 'E02'; assert.ok(dice.chatsHere(r2).includes('goblin'), 'E02 市集也聊得到');
+  assert.ok(D.ENCOUNTERS.E10.options.some((o) => o.okFx.some((f) => f[0] === 'flag' && f[1] === '保護受傷的龍')), 'E10 能記下保護受傷的龍');
+  for (const k of ['reg', 'vera', 'elaine', 'goblin']) assert.ok(JSON.stringify(D.SIDES[k]).includes('【記下：保護受傷的龍】'), k);
   console.log('dice-goblin ok');
 }
 
