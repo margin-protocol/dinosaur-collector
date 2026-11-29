@@ -1,7 +1,7 @@
 // 異世・骰命之書《以龍之名》的規則（湘 11/29）：純函式，不碰畫面。文字在 dice-data.js。
 // 一趟：E01 → E02／E03（看 E01 的結果）→ 中層隨機 3 個（E04～E09）→ 深層 E10／E11 隨機 1 個 → E12 首領 → E13 孵化＋最終抉擇。
 // 中層、深層在出發時就先抽好存起來；擲骰結果先存檔再演出（重開遊戲不能重擲）。
-// 燭火 5 盞（湘 11/29 從 3 改 5）：失敗 −1、最多 5 盞；燭火用完就翻到第一頁（不進 E13）。
+// 燭火 3 盞（湘 11/29 試過 5 盞太多又改回 3）：失敗 −1、最多 3 盞；燭火用完就翻到第一頁（不進 E13）。
 // 存檔 state.dice = { run, pages:{ '01': 時間 }, runs, hatched, team, lib }（沒玩過就沒有這個欄位）
 import { BOOK, CLASSES, SERIES_CLASS, COVER, ENCOUNTERS, MIDDLE, DEEP, FINAL, PAGES, PAGE_ORDER, MAX_FLAGS, CLUES, ITEMS } from './dice-data.js';
 
