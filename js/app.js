@@ -3661,7 +3661,7 @@ function albumNodes(album) {
     btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', `${name}的 ${g.list.length} 趟旅行`);
     const card = tripCard({ ...g.list[0], story: g.list.some(e => e.story) });
     card.append(mkEl('span', 'trip-card__count', `×${g.list.length}`)); btn.append(card);
-    btn.addEventListener('click', () => { albumOpen = open ? null : g.place; renderErrands(); });
+    btn.addEventListener('click', () => { albumOpen = open ? null : g.place; renderErrands(); if (albumOpen) revealBelow(document.querySelector('.errand-album__more')); });
     nodes.push(btn);
     if (open) {
       const more = mkEl('div', 'errand-album__more');
@@ -3701,6 +3701,7 @@ async function doToss(county, count) {
 $('card-box-summary').addEventListener('click', () => {
   const open = $('card-box-summary').getAttribute('aria-expanded') !== 'true';
   $('card-box-summary').setAttribute('aria-expanded', String(open)); $('card-box-grid').hidden = !open;
+  if (open) revealBelow($('card-box-grid'), $('card-box-summary'));
 });
 function renderCardBox() {
   const er = state.errands; const got = Object.keys(er.cards || {});
@@ -4179,7 +4180,7 @@ function tickLeftover() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { tickHomeBond(); tickLeftover(); } });
 
 // ── 討伐
-let battleEnemy = null; let battlePicked = [];
+let battleEnemy = null; let battlePicked = []; let lastBattleView = null;
 const enemyArt = (id, cls = '') => {
   const e = battle.enemyFor(state, id) || battle.ENEMIES[id];
   const box = document.createElement('div'); box.className = `enemy-art ${cls}${e?.trait?.shiny ? ' is-shiny' : ''}`;
@@ -4230,7 +4231,7 @@ function renderKitchen() {
     if (d.art) { const img = document.createElement('img'); img.src = d.art; img.alt = ''; img.className = 'kitchen-meal__art'; btn.querySelector('span').append(img); } else btn.querySelector('span').textContent = d.dark ? '🫕' : d.recipe ? '🍽️' : '🥣';
     btn.querySelector('b').textContent = `${d.name} × ${n}`;
     btn.querySelector('small').textContent = d.effect ? `${d.type}｜吃了：${kitchen.buffText(d.effect)}` : d.type;
-    btn.addEventListener('click', () => { kitchenMeal = kitchenMeal === d.id ? null : d.id; kitchenResult = null; renderKitchen(); });
+    btn.addEventListener('click', () => { kitchenMeal = kitchenMeal === d.id ? null : d.id; kitchenResult = null; renderKitchen(); if (kitchenMeal) revealBelow($('kitchen-feed')); });
     return btn;
   }) : [Object.assign(document.createElement('p'), { className: 'residents-intro', textContent: '還沒有料理，先挑食材開煮吧。' })]));
   // 選好料理 → 選小湘
@@ -4262,10 +4263,10 @@ function renderKitchen() {
       const part = owned.filter(no => CHARACTERS[no].series === sid).map(tile); if (!part.length) continue;
       const grid = el('div', 'kitchen-feed__grid'); grid.append(...part.map(t => t.btn));
       const open = !feedFolded.includes(sid);
-      const head = el('button', 'kitchen-feed__series'); head.type = 'button'; head.setAttribute('aria-expanded', String(open));
+      const head = el('button', 'kitchen-feed__series'); head.type = 'button'; head.dataset.series = sid; head.setAttribute('aria-expanded', String(open));
       const likes = part.filter(t => t.like).length;
       head.append(el('span', null, `${SERIES[sid].name} · ${part.length}`), ...(likes ? [el('em', null, `😋 ${likes}`)] : []), el('i', null, open ? '收起 ▾' : '展開 ▸'));
-      head.addEventListener('click', () => { feedFolded = open ? [...feedFolded, sid] : feedFolded.filter(x => x !== sid); try { localStorage.setItem(FEED_FOLD_KEY, JSON.stringify(feedFolded)); } catch {} renderKitchen(); });
+      head.addEventListener('click', () => { feedFolded = open ? [...feedFolded, sid] : feedFolded.filter(x => x !== sid); try { localStorage.setItem(FEED_FOLD_KEY, JSON.stringify(feedFolded)); } catch {} renderKitchen(); if (!open) { const h = () => document.querySelector(`.kitchen-feed__series[data-series="${sid}"]`); revealBelow(() => h()?.nextElementSibling, h); } });
       out.push(head); if (open) out.push(grid);
     }
     $('kitchen-siangs').replaceChildren(...out);
@@ -4388,7 +4389,7 @@ function syncCookbook() {
   $('cookbook-caret').textContent = cookbookOpen ? '收起 ▾' : '打開 ▸';
 }
 syncCookbook();
-$('cookbook-toggle').addEventListener('click', () => { cookbookOpen = !cookbookOpen; try { localStorage.setItem(COOKBOOK_KEY, cookbookOpen ? 'open' : 'closed'); } catch {} syncCookbook(); });
+$('cookbook-toggle').addEventListener('click', () => { cookbookOpen = !cookbookOpen; try { localStorage.setItem(COOKBOOK_KEY, cookbookOpen ? 'open' : 'closed'); } catch {} syncCookbook(); if (cookbookOpen) revealBelow($('cookbook-body'), $('cookbook-toggle')); });
 $('cookbook-prev').addEventListener('click', () => { cookbookPage -= 1; renderCookbook(); });
 $('cookbook-next').addEventListener('click', () => { cookbookPage += 1; renderCookbook(); });
 $('kitchen-cook').addEventListener('click', async () => {
@@ -4515,7 +4516,18 @@ function renderBattle() {
     }
   }
   if (inStage) renderBattleStage();
+  // 點關卡後畫面換成關卡內容，捲回關卡最上面，不然常停在半路看不到敵人（湘 11/29）
+  const view = inStage ? `stage:${battleEnemy}` : inTrain ? 'train' : 'map';
+  if (view !== lastBattleView && inStage && $('errand-dialog').open) smoothInto($('battle-stage'));
+  lastBattleView = view;
 }
+function smoothInto(node, block = 'start') { requestAnimationFrame(() => node?.scrollIntoView({ block, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })); }
+// 點了內容長在下面：已經看得到就不動，太下面（或看不到）才捲過去
+function revealBelow(target, anchor) { requestAnimationFrame(() => {
+  const pick = x => (typeof x === 'function' ? x() : x); const node = pick(target); if (!node || node.hidden) return;
+  const r = node.getBoundingClientRect(); const box = node.closest('dialog')?.getBoundingClientRect() || { top: 0, bottom: innerHeight };
+  if (r.top > box.top + (box.bottom - box.top) * 0.6 || r.bottom < box.top) (pick(anchor) || node).scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}); }
 // ── 稱號櫃＋圖鑑系列徽章（湘 11/27 A＋B）
 const BADGE_ICON = { county: '🗺️', animals: '🐾', weather: '☁️', holiday: '🎄', friends: '💌', recipe: '🍰', tsukimi: '🌙' };
 function openTitleSheet() {
@@ -4670,10 +4682,10 @@ const foldSaved = () => { try { return JSON.parse(localStorage.getItem(FOLD_KEY)
 function foldable(head, body, key, { summary = '', done = false, minis = null } = {}) {
   const bodies = [].concat(body); const saved = foldSaved();
   const closed = key in saved ? Boolean(saved[key]) : done;
-  const title = head.textContent; head.textContent = ''; head.classList.add('fold-head');
+  const title = head.textContent; head.textContent = ''; head.classList.add('fold-head'); head.dataset.fold = key;
   const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'fold-head__btn'; btn.setAttribute('aria-expanded', String(!closed));
   btn.append(el('span', 'fold-head__title', title), el('span', 'fold-head__sum', summary), el('i', 'fold-head__caret', closed ? '▸' : '▾'));
-  btn.addEventListener('click', () => { const next = foldSaved(); next[key] = !closed; try { localStorage.setItem(FOLD_KEY, JSON.stringify(next)); } catch {} renderBattle(); });
+  btn.addEventListener('click', () => { const next = foldSaved(); next[key] = !closed; try { localStorage.setItem(FOLD_KEY, JSON.stringify(next)); } catch {} renderBattle(); if (closed) { const h = () => document.querySelector(`.fold-head[data-fold="${CSS.escape(key)}"]`); revealBelow(() => h()?.nextElementSibling, h); } });
   head.append(btn);
   for (const b of bodies) b.hidden = closed;
   if (closed && minis?.length) head.classList.add('has-minis');
@@ -4960,7 +4972,7 @@ function siangRoster() {
   const sum = el('span', 'siang-roster__sum');
   sum.append(el('em', 'is-ready', `可出戰 ${n.ready}`), el('em', 'is-rest', `休息 ${n.rest}`), el('em', 'is-busy', `忙碌 ${n.busy}`));
   head.append(title, el('i', 'siang-roster__caret', rosterOpen ? '收起 ▾' : '展開 ▸'), sum);
-  head.addEventListener('click', () => { rosterOpen = !rosterOpen; try { localStorage.setItem(ROSTER_KEY, rosterOpen ? 'open' : 'closed'); } catch {} $('siang-roster').replaceWith(siangRoster()); });
+  head.addEventListener('click', () => { rosterOpen = !rosterOpen; try { localStorage.setItem(ROSTER_KEY, rosterOpen ? 'open' : 'closed'); } catch {} $('siang-roster').replaceWith(siangRoster()); if (rosterOpen) revealBelow($('siang-roster').querySelector('.siang-roster__head')?.nextElementSibling, $('siang-roster')); });
   sec.append(head);
   if (!rosterOpen) return sec;
   const body = document.createElement('div'); body.className = 'siang-roster__body';
@@ -5326,7 +5338,7 @@ async function redeemHeroFor(no) {
   renderAll(); renderHeroShop(); renderTrain(); buzz([20, 40, 30]);
   toast(`獲得${CHARACTERS[no].name}專屬蛋，到培育室迎接她吧！`);
 }
-$('open-train').addEventListener('click', () => { battleEnemy = null; $('battle-train').hidden = false; $('train-status').textContent = ''; $('hero-status').textContent = ''; renderBattle(); renderHeroShop(); renderTrain(); });
+$('open-train').addEventListener('click', () => { battleEnemy = null; $('battle-train').hidden = false; $('train-status').textContent = ''; $('hero-status').textContent = ''; renderBattle(); renderHeroShop(); renderTrain(); smoothInto($('battle-train')); }); // 內容出現在下面，自動捲過去才知道切換了（湘 11/29）
 $('train-back').addEventListener('click', () => { $('battle-train').hidden = true; renderBattle(); });
 $('errand-dialog').addEventListener('close', () => { battleEnemy = null; $('battle-train').hidden = true; showErrandTab('errand'); });
 setInterval(() => { if (!document.hidden && !$('battle-pane').hidden && $('errand-dialog').open && !battleEnemy) renderBattle(); }, 30 * 1000);

@@ -1492,3 +1492,4 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .room-snack { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
 .room-snack > * { pointer-events:none; }
 .room-snack.is-holding { transform:scale(1.12); transition:transform .12s ease; }
+.battle-train,.battle-stage,.kitchen-feed,.errand-album__more,.fold-head,.siang-roster,.kitchen-feed__series,#card-box-summary,#cookbook-toggle { scroll-margin-top:12px; }
