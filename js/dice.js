@@ -5,7 +5,7 @@
 // 擲骰結果先存檔再演出（重開遊戲不能重擲）。
 // 燭火 3 盞（湘 11/29 試過 5 盞太多又改回 3）：失敗 −1、最多 3 盞；燭火用完就翻到第一頁（不進 E13）。
 // 存檔 state.dice = { run, pages:{ '01': 時間 }, runs, hatched, team, lib }（沒玩過就沒有這個欄位）
-import { BOOK, CLASSES, SERIES_CLASS, COVER, ENCOUNTERS, MIDDLE, DEEP, FINAL, PAGES, PAGE_ORDER, MAX_FLAGS, CLUES, ITEMS, BAG, BAG_SIZE, BAG_LOOT, SKILLS, ROOMS, MYSTERY, DAILY, DAILY_FOSSILS, SIDES, SIDE_VAGUE_CHANCE } from './dice-data.js';
+import { BOOK, CLASSES, SERIES_CLASS, COVER, ENCOUNTERS, MIDDLE, DEEP, FINAL, PAGES, PAGE_ORDER, MAX_FLAGS, CLUES, ITEMS, BAG, BAG_SIZE, BAG_LOOT, SKILLS, ROOMS, MYSTERY, DAILY, DAILY_FOSSILS, SIDES, SIDE_VAGUE_CHANCE, FOES } from './dice-data.js';
 
 export const TEAM_SIZE = 3;
 export const PAGE_FOSSILS = 50; // 每頁第一次翻到：化石 50＋骰命蛋 1 顆
@@ -162,9 +162,24 @@ export function choose(run, idx, chars, rng = Math.random) {
   else { const r = rollDie(run, rng); const total = r.die + mod + r.bonus; p = { ...r, total, ok: total >= dc }; }
   run.pending = { enc: run.at, opt: idx, by: no, mod, dc, ...p, crit: p.die === 20, fumble: p.die === 1, log: [], next: null };
   if (p.pact) { const log = []; candle(run, -1, log); run.pending.pactLog = log; }
+  if (hitCheck(run)) return run.pending;
+  if (!p.ok && wounded(run)) return settle(run, true); // 打中過：牠帶傷逃走，不熄燭火
   if (!p.ok && failSaves(run, opt, chars).length) { run.pending.wait = true; return run.pending; }
   return settle(run);
 }
+// 打怪要打好幾下（湘 11/29「試試」）：小怪 2 下、首領 3 下；擲出 20 一擊擊退；代價契約直接擊退
+export const foeHits = (enc) => { const f = FOES[ENCOUNTERS[enc]?.foe]; return f ? (f.boss ? 3 : 2) : 1; };
+export const foeHp = (run, enc = run.at) => { const n = run.hit?.enc === enc ? run.hit.n : 0; return Math.round(100 * (1 - n / foeHits(enc))); };
+const wounded = (run) => run.hit?.enc === run.pending?.enc && run.hit.n > 0;
+function hitCheck(run) {
+  const p = run.pending; if (!p.ok || p.crit || p.pact) return false;
+  const need = foeHits(p.enc); const n = (run.hit?.enc === p.enc ? run.hit.n : 0) + 1;
+  if (n >= need) return false;
+  p.hpFrom = foeHp(run, p.enc); run.hit = { enc: p.enc, n }; p.hp = foeHp(run, p.enc); p.partial = true; p.wait = false; p.log = [...(p.pactLog || [])]; delete p.pactLog;
+  return true;
+}
+// 打中但還沒倒：回到同一格再選一次
+export function again(run) { if (run.pending?.partial) run.pending = null; return run; }
 // 失敗時能用的：羽毛重擲、亡者替身（這次會熄燭火才有意義）
 export function failSaves(run, opt, chars) {
   opt = opt || ENCOUNTERS[run.pending?.enc]?.options[run.pending?.opt];
@@ -174,7 +189,7 @@ export function failSaves(run, opt, chars) {
   return out;
 }
 function settle(run, ward = false) {
-  const p = run.pending; const opt = ENCOUNTERS[p.enc].options[p.opt];
+  const p = run.pending; if (!p.ok && wounded(run)) p.fled = true; const opt = ENCOUNTERS[p.enc].options[p.opt];
   const { log, goto } = apply(run, p.ok ? opt.okFx : opt.failFx, ward);
   p.log = [...(p.pactLog || []), ...log]; delete p.pactLog; p.wait = false; p.goto = goto;
   p.next = run.candles <= 0 ? 'END' : 'GO';
@@ -186,6 +201,7 @@ export function resolveFail(run, how, chars, rng = Math.random) {
   if (how === 'feather' && bagHas(run, 'feather')) {
     bagUse(run, 'feather'); const die = d20(rng); const total = die + p.mod + (p.bonus || 0);
     Object.assign(p, { first: p.die, die, dice: null, total, ok: total >= p.dc, crit: die === 20, fumble: die === 1, reroll: true });
+    if (hitCheck(run)) return p;
     if (!p.ok && failSaves(run, null, chars).length) return p;
     return settle(run);
   }
@@ -258,7 +274,8 @@ export const sideDoorKey = (d) => (String(d).startsWith('side:') ? String(d).spl
 // 看完結果：前往下一步。燭火用完 → run.end＝'01'
 export function advance(run, rng = Math.random) {
   const p = run.pending; if (!p || p.wait) return run;
-  run.route.push(p.enc); run.pending = null; run.lastChat = null;
+  if (p.partial) return run;
+  run.route.push(p.enc); run.pending = null; run.lastChat = null; run.hit = null;
   if (p.next === 'END') { run.at = 'E13'; run.end = '01'; return run; }
   if (p.enc === 'E01') { run.at = p.goto || (ENCOUNTERS[p.next] ? p.next : 'E02'); return run; } // 擴充前存的結果 next 是下一格編號
   run.queue = stepsAfter(run, p.enc);

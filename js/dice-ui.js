@@ -158,7 +158,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       const how = a.pact ? '代價契約：直接成功，熄一盞燭火' : `由${esc(nameOf(no))}擲（＋${mod + bonus}）${a.adv > 0 ? '・優勢' : ''}・成功率 ${pct(chance(mod + bonus, dc, a.adv || 0))}`;
       return `<button type="button" class="dice-opt" data-opt="${i}"><b>${esc(o.label)}</b><small>適合：${esc(o.cls)}</small><span>${ABILITIES[o.ab]}・難度 ${dc}${dc !== o.dc ? `（原本 ${o.dc}）` : ''}　${how}</span></button>`;
     }).join('');
-    return `${hud(r, 'enc')}${foeCard(e.foe, 100)}
+    return `${hud(r, 'enc')}${foeCard(e.foe, dice.foeHp(r), dice.foeHp(r), true)}
       <article class="dice-enc">
         <div class="dice-enc__scene" style="${sceneBg(e.scene)}"><small>${LAYERS[e.layer]}・${e.type}${e.foe !== '無' ? `・${esc(e.foe)}` : ''}</small><h1>${esc(e.title)}</h1></div>
         <p class="dice-enc__open">${esc(e.open)}</p>
@@ -169,9 +169,9 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
   }
 
   // 怪物卡＋血條（不顯示數字，湘 11/29 照建議）。hp：0～100
-  function foeCard(name, hp, from = 100) {
+  function foeCard(name, hp, from = 100, r0 = false) { // r0：打中還沒倒
     if (!name || name === '無' || !FOES[name]) return '';
-    return `<div class="dice-foe${FOES[name].boss ? ' is-boss' : ''}${hp <= 0 ? ' is-down' : ''}"><img src="${foeImg(name)}" alt=""><div><b>${esc(name)}</b><span class="dice-hp" role="img" aria-label="${hp <= 0 ? '擊退了' : hp >= 100 ? '血量全滿' : '還站著'}"><i style="--hp-from:${from}%;--hp:${hp}%"></i></span><small>${hp <= 0 ? '擊退了！' : hp >= 100 ? '' : '牠還站著，你們先退開了。'}</small></div></div>`;
+    return `<div class="dice-foe${FOES[name].boss ? ' is-boss' : ''}${hp <= 0 ? ' is-down' : ''}"><img src="${foeImg(name)}" alt=""><div><b>${esc(name)}</b><span class="dice-hp" role="img" aria-label="${hp <= 0 ? '擊退了' : hp >= 100 ? '血量全滿' : '還站著'}"><i style="--hp-from:${from}%;--hp:${hp}%"></i></span><small>${hp <= 0 ? '擊退了！' : hp >= 100 ? '' : r0 ? '受傷了，還站著。' : '牠還站著，你們先退開了。'}</small></div></div>`;
   }
   function fxText(log) {
     return log.map(([k, v]) => k === 'candle' ? `<li class="is-${v > 0 ? 'up' : 'down'}">燭火 ${v > 0 ? '＋' : '−'}${Math.abs(v)}</li>`
@@ -194,16 +194,22 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     const p = r.pending; const e = ENCOUNTERS[p.enc]; const o = e.options[p.opt];
     if (p.wait) {
       const saves = dice.failSaves(r, o, CHARACTERS);
-      return `${hud(r)}${foeCard(e.foe, 100)}<article class="dice-enc"><div class="dice-enc__scene"><small>${esc(o.label)}</small><h1>${esc(e.title)}</h1></div>
+      return `${hud(r)}${foeCard(e.foe, dice.foeHp(r), dice.foeHp(r), true)}<article class="dice-enc"><div class="dice-enc__scene"><small>${esc(o.label)}</small><h1>${esc(e.title)}</h1></div>
         ${rollBox(p)}<p class="dice-enc__open">骰子停在 ${p.die}。還有機會挽回：</p>
         <div class="dice-opts">${saves.includes('feather') ? `<button type="button" class="dice-opt is-save" data-save="feather"><b><img src="${ic('item-feather')}" alt="">用命運羽毛重擲</b><small>羽毛會用掉，重擲不吃優勢。</small></button>` : ''}
         ${saves.includes('necromancer') ? `<button type="button" class="dice-opt is-save" data-save="necromancer"><b>死靈法師・亡者替身</b><small>還是失敗，但這次燭火不會熄。這趟只能用一次。</small></button>` : ''}
         <button type="button" class="dice-opt" data-save="accept"><b>接受失敗</b></button></div></article>`;
     }
+    if (p.partial) {
+      return `${hud(r)}${foeCard(e.foe, p.hp, p.hpFrom, true)}<article class="dice-enc"><div class="dice-enc__scene"><small>${esc(o.label)}</small><h1>${esc(e.title)}</h1></div>
+        ${rollBox(p)}<p class="dice-enc__open">打中了！${esc(e.foe)}晃了一下，還站著。</p><p class="dice-note">再選一次做法，打倒牠才拿得到這一格的收穫。擲出 20 可以一擊擊退。</p>
+        <ul class="dice-fx">${fxText(p.log)}</ul>
+        <button type="button" class="dice-primary" data-act="again">繼續打</button></article>`;
+    }
     const extra = p.crit ? e.crit : p.fumble ? e.fumble : '';
-    const hp = p.ok ? 0 : p.fumble ? 85 : 55;
-    return `${hud(r)}${foeCard(e.foe, hp)}<article class="dice-enc"><div class="dice-enc__scene"><small>${esc(o.label)}</small><h1>${esc(e.title)}</h1></div>
-      ${rollBox(p)}<p class="dice-enc__open">${esc(p.ok ? o.ok : o.fail)}</p>${extra ? `<p class="dice-extra">${esc(extra)}</p>` : ''}
+    const now = dice.foeHp(r, p.enc); const hp = p.ok ? 0 : p.fled ? now : p.fumble ? 85 : 55;
+    return `${hud(r)}${foeCard(e.foe, hp, p.ok || p.fled ? now : 100)}<article class="dice-enc"><div class="dice-enc__scene"><small>${esc(o.label)}</small><h1>${esc(e.title)}</h1></div>
+      ${rollBox(p)}<p class="dice-enc__open">${p.fled ? `${esc(e.foe)}帶著傷退進暗處，你們沒能追上。至少這次沒有人受傷。` : esc(p.ok ? o.ok : o.fail)}</p>${extra ? `<p class="dice-extra">${esc(extra)}</p>` : ''}
       <ul class="dice-fx">${fxText(p.log)}</ul>
       <button type="button" class="dice-primary" data-act="next">${p.next === 'END' ? '最後一盞燭火熄滅了' : p.enc === 'E12' ? '走向龍蛋' : '往前走'}</button></article>`;
   }
@@ -455,6 +461,11 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       if (pick.length !== dice.TEAM_SIZE) return;
       await save((s) => { const dd = dice.ensureDice(s); if (!dd.run) dd.run = dice.newRun(pick, Math.random, Date.now(), { ...(dd.sides || {}) }, { ...(dd.hints || {}) }); dd.team = [...pick]; });
       mode = 'run'; return afterStep();
+    }
+    if (act === 'again') {
+      sel = null; note = ''; delete root.dataset.rolled;
+      await save((s) => { const r = dice.ensureDice(s).run; if (r) dice.again(r); });
+      return render();
     }
     if (act === 'next') {
       sel = null; note = '';

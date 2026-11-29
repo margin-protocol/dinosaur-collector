@@ -67,6 +67,7 @@ for(let i=0;i<60;i++){
   if(await p.locator('[data-door]').count()){await shot(await p.locator('.dice-door.is-room').count()?'room-doors':'fork');await p.locator('[data-door]').first().click();continue;}
   if(await p.locator('[data-room]').count()){await shot('room');await p.locator('[data-room]').first().click();continue;}
   if(await p.locator('.dice-foe').count())await shot('foe');
+  if(await p.locator('[data-act="again"]').count()){await p.click('[data-act="again"]');await p.waitForTimeout(200);continue;}
   if(await p.locator('[data-act="next"]').count()){await p.click('[data-act="next"]');continue;}
   if(await p.locator('[data-final]').count()){if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}-final.png`,fullPage:true});await p.locator('button[data-final]').first().click();continue;}
   await p.click('[data-opt="0"]');

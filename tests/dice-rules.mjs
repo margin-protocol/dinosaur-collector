@@ -173,6 +173,23 @@ console.log('dice-beta reward ok');
   console.log('dice-goblin ok');
 }
 
+// 打怪要打好幾下：小怪 2 下、首領 3 下、20 一擊；打中過再失敗＝牠逃走、不熄燭火
+{
+  const T = ['DI-002', 'DI-006', 'DI-005'];
+  assert.equal(dice.foeHits('E03'), 2); assert.equal(dice.foeHits('E12'), 3); assert.equal(dice.foeHits('E02'), 1);
+  const r = dice.newRun(T); r.at = 'E03'; r.route = ['E01', 'E02'];
+  const p1 = dice.choose(r, 0, CHARACTERS, () => 0.9); assert.equal(p1.partial, true); assert.equal(p1.hp, 50); assert.equal(dice.foeHp(r), 50);
+  dice.advance(r); assert.equal(r.at, 'E03', '打中還沒倒不能往前走'); dice.again(r); assert.equal(r.pending, null);
+  const c0 = r.candles; const p2 = dice.choose(r, 0, CHARACTERS, () => 0.01); assert.equal(p2.ok, false); assert.equal(p2.fled, true); assert.equal(r.candles, c0, '逃走不熄燭火');
+  dice.advance(r); assert.equal(r.hit, null);
+  const r2 = dice.newRun(T); r2.at = 'E03'; r2.route = ['E01', 'E02'];
+  assert.equal(dice.choose(r2, 0, CHARACTERS, () => 0.99).partial, undefined, '20 一擊擊退');
+  const r3 = dice.newRun(T); r3.at = 'E03'; r3.route = ['E01', 'E02'];
+  dice.choose(r3, 0, CHARACTERS, () => 0.9); dice.again(r3); const k = dice.choose(r3, 0, CHARACTERS, () => 0.9); assert.equal(k.ok, true); assert.ok(!k.partial); assert.equal(k.next, 'GO');
+  const r4 = dice.newRun(T); r4.at = 'E05'; assert.ok(!dice.choose(r4, 2, CHARACTERS, () => 0.9).partial, '沒有怪的格子照舊');
+  console.log('dice-hits ok');
+}
+
 // 情報跨趟保存（伊萊恩第三段在首領前才聊得到，門在下一趟）
 {
   const realEl = D.SIDES.elaine.parts;
