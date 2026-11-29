@@ -13,9 +13,11 @@
 .epi__stage::after { content:""; position:absolute; inset:0; z-index:1; pointer-events:none; background:radial-gradient(120% 90% at 50% 40%,transparent 60%,#1a0f0c55); }
 
 .epi__cast { position:absolute; inset:0; z-index:2; pointer-events:none; }
-.epi__actor { position:absolute; bottom:23%; width:52%; transform-origin:50% 92%; transition:opacity .4s,transform .45s,filter .35s,left .45s,right .45s; }
-.epi__actor img { display:block; width:100%; filter:drop-shadow(0 6px 6px #0005); }
-.epi__actor.is-out { opacity:0; transform:translateY(5%); }
+/* 湘 11/29：iPhone 上立繪只畫出一塊、旁邊殘影——外層 filter（is-dim）套內層 drop-shadow 是 Safari 疊圖層的地雷。
+   濾鏡全收在 img 一條；下台的立繪淡出後 visibility:hidden，不再佔圖層記憶體。 */
+.epi__actor { position:absolute; bottom:23%; width:52%; transform-origin:50% 92%; transition:opacity .4s,transform .45s,left .45s,right .45s,visibility 0s; }
+.epi__actor img { --dim:brightness(1) saturate(1); display:block; width:100%; filter:var(--dim) drop-shadow(0 6px 6px #0005); transition:filter .35s; }
+.epi__actor.is-out { opacity:0; transform:translateY(5%); visibility:hidden; transition:opacity .4s,transform .45s,left .45s,right .45s,visibility 0s .45s; }
 .epi__actor.is-L { left:-3%; }
 .epi__actor.is-R { right:-3%; width:54%; }
 .epi__actor.is-C { left:50%; width:60%; transform:translateX(-50%); }
@@ -24,7 +26,7 @@
 .epi__actor.is-T3 { right:-1%; width:38%; }
 .epi__actor.is-P { right:10%; width:46%; bottom:12%; }
 .epi__actor[data-key="dino"].is-L { left:6%; width:42%; bottom:24%; }
-.epi__actor.is-dim { filter:brightness(.62) saturate(.8); }
+.epi__actor.is-dim img { --dim:brightness(.62) saturate(.8); }
 .epi__actor.is-on:not(.is-C) { transform:translateY(-2%) scale(1.04); }
 .is-pulled .epi__actor[data-key="kingCry"].is-R { right:14%; transform:rotate(-7deg); }
 
@@ -190,7 +192,7 @@
 .epi__stage[data-skin="b"] .epi__count, .epi__stage[data-skin="b"] .epi__hint { color:#7a6352; }
 .epi__stage[data-skin="b"] .epi__chip { border-radius:3px; background:#1d1714cc; color:#f3ead9; letter-spacing:.2em; }
 .epi__stage[data-skin="b"] .epi__act { top:16%; left:auto; right:9%; width:auto; writing-mode:vertical-rl; font-size:26px; letter-spacing:.3em; color:#f7efe2; text-shadow:0 0 14px #000a, 0 2px 4px #000c; }
-.epi__stage[data-skin="b"] .epi__actor img { filter:drop-shadow(0 0 1px #f3ead9) drop-shadow(0 8px 8px #0006); }
+.epi__stage[data-skin="b"] .epi__actor img { filter:var(--dim) drop-shadow(0 0 1px #f3ead9) drop-shadow(0 8px 8px #0006); }
 .epi__stage[data-skin="b"] .epi__card { background:#f3ead9; color:#2b211c; }
 .epi__stage[data-skin="b"] .epi__card small { color:#7a5a46; }
 /* C 說書：不站立繪，背景整張慢慢推近；講話的人頭像放進對話框 */
