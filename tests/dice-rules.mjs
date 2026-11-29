@@ -29,10 +29,11 @@ const run = dice.newRun(['DI-002', 'DI-006', 'DI-005'], seq([0.1, 0.5, 0.9, 0.3,
 assert.equal(run.plan.mid.length, 3); assert.ok(D.DEEP.includes(run.plan.deep));
 const win = () => 0.999, lose = () => 0;
 dice.choose(run, 2, CHARACTERS, win); // E01 C 成功：燭火 +1（已滿不加）、去 E03
-assert.equal(run.candles, 3); assert.equal(run.pending.next, 'E03');
+assert.equal(run.candles, 5); assert.equal(run.pending.next, 'E03');
 assert.equal(dice.choose(run, 0, CHARACTERS, lose), run.pending, '有結果還沒看完不能再擲');
 dice.advance(run); assert.equal(run.at, 'E03');
-dice.choose(run, 0, CHARACTERS, lose); assert.equal(run.candles, 2); assert.equal(run.pending.fumble, true); dice.advance(run);
+dice.choose(run, 0, CHARACTERS, lose); assert.equal(run.candles, 4); assert.equal(run.pending.fumble, true); dice.advance(run);
+run.candles = 2;
 assert.equal(run.at, run.plan.mid[0]);
 dice.choose(run, 0, CHARACTERS, lose); dice.advance(run);
 dice.choose(run, 0, CHARACTERS, lose); assert.equal(run.pending.next, 'END'); dice.advance(run);

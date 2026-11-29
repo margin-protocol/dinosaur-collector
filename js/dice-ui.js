@@ -42,7 +42,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       </header>
       <section class="dice-panel">
         ${r ? `<p class="dice-lead">書還翻在<b>${r.at === 'E13' ? '最後一格' : esc(ENCOUNTERS[r.at].title)}</b>。同行：${r.team.map(nameOf).map(esc).join('、')}</p><button type="button" class="dice-primary" data-act="resume">繼續翻頁</button>`
-        : `<p class="dice-lead">選三位同行者，帶三盞燭火走進地城。每個遭遇選一種做法、擲一顆二十面骰，加上能力加值，大於等於「難度」就成功。失敗會熄掉一盞燭火，三盞都熄了，這本書就會先闔上。</p><button type="button" class="dice-primary" data-act="start">${d().runs ? '再翻一次' : '翻開書'}</button>`}
+        : `<p class="dice-lead">選三位同行者，帶${'零一二三四五六七八九'[BOOK.candles]}盞燭火走進地城。每個遭遇選一種做法、擲一顆二十面骰，加上能力加值，大於等於「難度」就成功。失敗會熄掉一盞燭火，全部熄了，這本書就會先闔上。</p><button type="button" class="dice-primary" data-act="start">${d().runs ? '再翻一次' : '翻開書'}</button>`}
         <div class="dice-row"><button type="button" class="dice-text" data-act="opening">重看開場</button>${all ? '<button type="button" class="dice-text" data-act="library">夜晚的圖書館</button>' : ''}</div>
       </section>
       <section class="dice-panel"><h2>命運書頁 <span>${seen.length}／${PAGE_ORDER.length}</span></h2>
@@ -72,7 +72,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     return `<header class="dice-head"><button type="button" class="dice-text" data-act="cover">← 封面</button><h1>選三位同行者</h1></header>
       <p class="dice-note">所有居民都能上，照系列拿職業；出門中、討伐中的也能帶。封面八位（職業卡、墨痕版）會在劇場裡說專屬台詞。</p>
       <div class="dice-slots">${slots}</div>
-      <button type="button" class="dice-primary" data-act="go" ${pick.length === dice.TEAM_SIZE ? '' : 'disabled'}>${pick.length === dice.TEAM_SIZE ? '帶著三盞燭火出發' : `還差 ${dice.TEAM_SIZE - pick.length} 位`}</button>
+      <button type="button" class="dice-primary" data-act="go" ${pick.length === dice.TEAM_SIZE ? '' : 'disabled'}>${pick.length === dice.TEAM_SIZE ? `帶著${'零一二三四五六七八九'[BOOK.candles]}盞燭火出發` : `還差 ${dice.TEAM_SIZE - pick.length} 位`}</button>
       <div class="dice-chips" role="group" aria-label="依職業篩選">${chips}</div>
       <div class="dice-roster">${cards}</div>`;
   }
