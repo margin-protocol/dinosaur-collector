@@ -265,7 +265,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     const got = d().sides || {};
     return `<section class="dice-panel"><h2>人物的過往</h2><div class="dice-sides">${list.map(([k, x]) => {
       const n = Math.min(got[k] || 0, x.parts.length); const all = n >= x.parts.length;
-      return `<div class="dice-side${all ? ' is-done' : ''}">${NPCS_ART(x.npc)}<div><b>${esc(x.npc)}・${esc(x.title)}</b><small>${'●'.repeat(n)}${'○'.repeat(x.parts.length - n)}${all && x.keepsake ? `　信物：${esc(x.keepsake.name)}` : ''}</small>${all && x.ach ? `<small class="is-ach">支線成就：${esc(x.ach.name)}</small>` : ''}${all && x.epilogue ? `<button type="button" class="dice-text" data-side-epi="${k}">重看後日談</button>` : ''}</div></div>`;
+      return `<div class="dice-side${all ? ' is-done' : ''}">${NPCS_ART(x.npc)}<div><b>${esc(x.npc)}・${esc(x.title)}</b><small>${'●'.repeat(n)}${'○'.repeat(x.parts.length - n)}</small>${all && x.keepsake ? `<span class="dice-keep">${x.keepsake.img ? `<img src="${ic(x.keepsake.img)}" alt="">` : ''}<span><b>信物：${esc(x.keepsake.name)}</b><small>${esc(x.keepsake.desc)}</small></span></span>` : ''}${all && x.ach ? `<small class="is-ach">支線成就：${esc(x.ach.name)}</small>` : ''}${all && x.epilogue ? `<button type="button" class="dice-text" data-side-epi="${k}">重看後日談</button>` : ''}</div></div>`;
     }).join('')}</div><p class="dice-note">在路上跟他們聊聊，也許會發現一扇陌生的門。</p></section>`;
   }
 
