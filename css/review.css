@@ -133,6 +133,10 @@ body.has-batch .review { padding-bottom: 150px; }
 .gift-grid input, .gift-grid select, .gift-pair input { width: 100%; min-width: 0; box-sizing: border-box; }
 .gift-duo { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 6px; }
 .gift-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+/* iPhone Safari：date 輸入框有自己的最小寬度，會撐破格子跟隔壁疊在一起（湘 11/29） */
+.gift-pair label { min-width: 0; grid-template-columns: minmax(0, 1fr); overflow: hidden; padding: 2px; margin: -2px; }
+input[type=date] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; box-sizing: border-box; text-align: left; }
+input[type=date]::-webkit-date-and-time-value { text-align: left; }
 .gift-preview { margin: 0; min-height: 18px; font-size: 13px; color: var(--sakura-accent, #f4c6db); }
 .gift-preview:empty { display: none; }
 .all-locked { margin-top: 18px; }
