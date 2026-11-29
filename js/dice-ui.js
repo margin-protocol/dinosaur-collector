@@ -79,8 +79,8 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
 
   function hud(r) {
     const step = Math.min(STEPS, r.route.length + 1);
-    return `<div class="dice-hud"><button type="button" class="dice-text" data-act="cover" aria-label="回到骰命之書封面">封面</button>${candles(r.candles)}<span>${r.at === 'E13' ? '終局' : `第 ${step}／${STEPS} 格`}</span><span>線索 ${r.clues.length}${r.items.length ? `・道具 ${r.items.length}` : ''}</span></div>
-      <div class="dice-team">${r.team.map((no) => `<span><img data-no="${esc(no)}" alt="">${esc(nameOf(no))}<small>${clsName(no)}</small></span>`).join('')}</div>`;
+    return `<div class="dice-panel dice-hudbox"><div class="dice-hud"><button type="button" class="dice-text" data-act="cover" aria-label="回到骰命之書封面">封面</button>${candles(r.candles)}<span>${r.at === 'E13' ? '終局' : `第 ${step}／${STEPS} 格`}</span><span>線索 ${r.clues.length}${r.items.length ? `・道具 ${r.items.length}` : ''}</span></div>
+      <div class="dice-team">${r.team.map((no) => `<span><img data-no="${esc(no)}" alt="">${esc(nameOf(no))}<small>${clsName(no)}</small></span>`).join('')}</div></div>`;
   }
   const coverSay = (pairs) => pairs.map(([who, t]) => `<p class="dice-say"><b>${esc(who)}</b>「${esc(t)}」</p>`).join('');
 
@@ -137,7 +137,8 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
   function endHtml() {
     const x = lastResult; const pg = PAGES[x.page];
     const gains = [x.fossils ? `化石 ＋${x.fossils}` : '', x.eggs ? '骰命蛋 ＋1（到培育的蛋架收）' : '', x.allNow ? `稱號「${WITNESS_TITLE.name}」` : ''].filter(Boolean);
-    return `<article class="dice-endcard"><small>命運書頁・${pg.num}${x.first ? '・第一次翻到' : ''}</small><h1>《${esc(pg.title)}》</h1><p class="dice-cover__quote">${esc(pg.sub)}</p>
+    const scene = x.page === '05' ? 'town' : x.page === '06' ? 'ruins' : x.page === '04' || x.page === '07' ? 'lab' : 'lair'; // 跟這一頁的劇場同一張場景（湘 11/29）
+    return `<article class="dice-endcard" style="background-image:linear-gradient(180deg, rgba(24,14,14,.62), rgba(24,14,14,.9)),url('assets/scene/dice/${scene}.webp')"><small>命運書頁・${pg.num}${x.first ? '・第一次翻到' : ''}</small><h1>《${esc(pg.title)}》</h1><p class="dice-cover__quote">${esc(pg.sub)}</p>
       <dl><dt>得到</dt><dd>${esc(pg.gain)}</dd><dt>失去</dt><dd>${esc(pg.loss)}</dd></dl>
       <p class="dice-ach">結局成就：${esc(pg.ach)}</p>
       ${gains.length ? `<ul class="dice-fx">${gains.map((g) => `<li class="is-up">${esc(g)}</li>`).join('')}</ul>` : '<p class="dice-note">這一頁之前翻過了，這次沒有多拿到骰命蛋。</p>'}
