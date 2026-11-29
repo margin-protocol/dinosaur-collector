@@ -6,7 +6,7 @@ const key='siang-collector:v1';const save=()=>p.evaluate(k=>JSON.parse(localStor
 await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
 // hatch the origin egg → offer appears
 await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.egg.warmth=999;localStorage.setItem(k,JSON.stringify(s));},key);await p.reload();
-await p.evaluate(()=>location.hash='incubate');await p.waitForTimeout(400);await p.click('#cultivate');await p.locator('#reveal').waitFor();await p.waitForTimeout(300);await p.click('#reveal-ok');
+await p.evaluate(()=>location.hash='incubate');await p.waitForTimeout(400);await p.click('#cultivate');await p.locator('#reveal').waitFor();await p.waitForTimeout(300);await p.click('#reveal-ok');await p.evaluate(()=>location.hash='home');
 let s=await save();assert.equal(s.eggOffer.length,3);assert.equal(s.egg.id,'ordinary');
 await p.evaluate(()=>location.hash='incubate');await p.locator('#egg-offer[open]').waitFor();assert.equal(await p.locator('.offer-egg').count(),3);
 // feeding is blocked until picked

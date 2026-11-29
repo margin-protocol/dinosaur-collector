@@ -1513,8 +1513,10 @@ function showReveal(c, duplicate, candy = 0) {
   $('reveal-bonus').hidden = !duplicate;
   const stars = state.dex[c.no]?.dup || 0;
   $('reveal-bonus').textContent = `再次相遇的禮物 · 化石碎片 +${DUPLICATE_FOSSILS}${duplicate ? ` · ${stars >= battle.MAX_STARS ? `星級已滿 ${starText(stars)}` : `星級 +1 → ${starText(stars)}`}${candy ? ` · 🍬 ${c.rarity} 星光糖 +${candy}（現在 ${candyCount(state, c.rarity)} 顆）` : ''}` : ''}`;
-  $('reveal-ok').textContent = duplicate ? '收下化石' : '一起回家';
-  $('reveal').dataset.next = 'home';
+  // 第一次相遇（新手引導）才回首頁看她入住；之後孵完留在原本的畫面，可以接著孵下一顆（湘 11/29）
+  const firstMeet = state.hatched <= 1;
+  $('reveal-ok').textContent = duplicate ? '收下化石' : firstMeet ? '一起回家' : '太好了';
+  $('reveal').dataset.next = firstMeet ? 'home' : (document.body.dataset.view || 'incubate');
   $('reveal').showModal();
   syncRoomActivity();
   buzz([40, 60, 80]);
@@ -1864,7 +1866,8 @@ $('reveal-ok').addEventListener('click', () => {
   $('reveal').close();
   showView($('reveal').dataset.next);
   if ($('reveal').dataset.kind === 'gift') { $('reveal').dataset.kind = ''; return; } // 非酋小湘這類直接加入收藏的，不是蛋孵出來的
-  toast(state.egg.warmth > 0 ? '暫放的蛋回到培養架上了，繼續加油！' : state.eggOffer ? '小恐龍找到三顆新蛋，到培育室挑一顆吧！' : '新的蛋已送達培育室。');
+  const here = $('reveal').dataset.next === 'incubate';
+  toast(state.egg.warmth > 0 ? '暫放的蛋回到培養架上了，繼續加油！' : state.eggOffer ? (here ? '小恐龍找到三顆新蛋，點「選擇蛋」挑一顆吧！' : '小恐龍找到三顆新蛋，到培育室挑一顆吧！') : (here ? '新的蛋放上培養架了。' : '新的蛋已送達培育室。'));
 });
 $('reset-btn').addEventListener('click', () => {
   state = resetState();
@@ -3012,7 +3015,7 @@ async function syncPostcardReplies() {
 /* ---------- 挑蛋（三選一）、調皮的蛋 ---------- */
 function showEggOffer() {
   const offer = state.eggOffer;
-  if (!offer || $('egg-offer').open || popupBusy()) return;
+  if (!offer || $('egg-offer').open || popupBusy() || document.body.dataset.view !== 'incubate') return; // 已經離開培育室就不跳
   $('egg-offer-list').replaceChildren(...offer.map((o, i) => {
     const f = FLAVORS[o.flavor];
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = `offer-egg${o.shiny ? ' is-shiny' : ''}${o.naughty ? ' is-naughty' : ''}`; btn.dataset.offer = String(i);
