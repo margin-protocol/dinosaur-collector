@@ -351,6 +351,9 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 /* 首頁的轉盤入口 */
 .room-wheel { top:206px; }
 .room-gift:not([hidden]) ~ .room-wheel { top:252px; }
+/* 骰命之書捷徑（湘 11/29）：轉盤下面一格 */
+.room-dice { top:252px; }
+.room-gift:not([hidden]) ~ .room-dice { top:298px; }
 .room-wheel.is-spent { opacity:.55; }
 
 /* 小湘好感度 */

@@ -1207,6 +1207,7 @@ function renderMaxBondResidents() {
 }
 function renderAll() {
   if ($('open-dice')) $('open-dice').hidden = !diceOn(state);
+  if ($('home-dice')) $('home-dice').hidden = !diceOn(state);
   renderHomeEvent();
   if ($('checkin-badge')) $('checkin-badge').hidden = !state.seenIntro || checkedToday(state);
   if (document.getElementById('missions-badge')) renderMissionsBadge();
@@ -3959,6 +3960,7 @@ $('wheel-spin').addEventListener('click', async () => {
 });
 $('open-wheel').addEventListener('click', () => { $('function-center').close(); openWheel(); });
 $('home-wheel').addEventListener('click', openWheel);
+$('home-dice').addEventListener('click', () => showView('dice'));
 // 首頁的活動鍵（湘 11/25）：活動開跑後（討伐中、墨玉閣還開著）直接點進討伐頁的活動區；名字用活動名
 // 位置：湘 11/25 選 C＝培育／今日願望上方的寬卡片
 function openEventHub(id) {

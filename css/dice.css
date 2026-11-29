@@ -3,8 +3,8 @@
 .dice-book {
   --d-ink: #f4e6d0; --d-muted: #cdb89a; --d-gold: #e9b45c; --d-red: #a8343a; --d-ok: #8fd0a4; --d-bad: #f19a8e;
   --d-panel: #23171a; --d-panel2: #2e1e20; --d-line: #5a3b33;
-  /* 主要按鈕（湘 11/29 說原本的金色很醜）：酒紅燭焰 */
-  --d-btn-bg: linear-gradient(180deg, #b3424a, #7d1f2a); --d-btn-ink: #fbead0; --d-btn-line: #e0a65a; --d-btn-glow: 0 0 0 1px rgba(0,0,0,.35) inset, 0 4px 14px rgba(125,31,42,.45); --d-btn-shadow: 0 1px 0 rgba(0,0,0,.35);
+  /* 主要按鈕（湘 11/29 選 B 深墨描金） */
+  --d-btn-bg: linear-gradient(180deg, #3a2622, #24161a); --d-btn-ink: #f3c97c; --d-btn-line: #e9b45c; --d-btn-glow: 0 0 12px rgba(233,180,92,.35); --d-btn-shadow: none;
   display: grid; gap: 14px; color: var(--d-ink); font-family: var(--font-display);
   max-width: 560px; margin: 0 auto; padding: 0 16px;
 }
