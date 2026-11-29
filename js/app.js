@@ -1402,7 +1402,21 @@ function storyText(c, entry, now = new Date()) {
   return `${date}${mood ? `，${mood}` : ''}，${ta}從${source}裡孵出來。${days !== null ? `這顆蛋陪了你${days ? ` ${days} 天` : '不到一天'}才破殼，` : ''}是你孵化的第 ${st.nth} 顆蛋${st.wishes ? `；那天你完成了 ${st.wishes} 個願望` : ''}。${met}`;
 }
 
+// 孵化（抽卡）演出：分析→出貨演出→相遇畫面，整段都算「忙」。好感度升級、收到新蛋、其他自動跳的視窗
+// 先排隊，等相遇畫面關掉才依序出來，不要蓋住出貨畫面（湘 11/29 回報）
+function setHatchShow(on) { if (on) document.documentElement.dataset.hatchShow = '1'; else delete document.documentElement.dataset.hatchShow; }
+function popupBusy() { return Boolean(document.querySelector('dialog[open]') || document.querySelector('.hfx, .mo-fx, .lfx, .twx') || document.documentElement.dataset.hatchShow); }
+
 async function hatch(expected) {
+  setHatchShow(true);
+  try { await hatchShow(expected); } catch (e) { setHatchShow(false); throw e; }
+  if (!$('reveal').open) { setHatchShow(false); afterHatchShow(); }
+}
+// 相遇畫面關掉：解除忙碌，排隊中的好感度升級馬上接著出來（收到新蛋的小卡會等它關掉再出來）
+function afterHatchShow() { showNextBondUp(); }
+$('reveal').addEventListener('close', () => { if (!document.documentElement.dataset.hatchShow) return; setHatchShow(false); afterHatchShow(); });
+
+async function hatchShow(expected) {
   buzz([30, 50, 30, 50, 60]);
   await runAnalysis();
   const eggId = state.egg.id;
@@ -2026,7 +2040,7 @@ const DEVTEAM_GIFT = {
 // 非酋三部曲：重複次數達標就自動加入收藏，用相遇畫面介紹她（不在其他視窗開著的時候跳）
 let unluckyBusy = false;
 function checkUnlucky() {
-  if (unluckyBusy || !state.seenIntro || !unluckyDue(state).length || document.querySelector('dialog[open]')) return;
+  if (unluckyBusy || !state.seenIntro || !unluckyDue(state).length || popupBusy()) return;
   unluckyBusy = true;
   void updateState(current => grantUnlucky(current)).then(t => {
     state = t.state; unluckyBusy = false;
@@ -2042,7 +2056,7 @@ function checkUnlucky() {
 function checkDevteam() {
   if (devteamBusy || !state.seenIntro) return;
   const ctx = { residents: residentsFor(state.dex), today: todayKey() };
-  const due = devteam.devteamDue(state, ctx), ev = devteam.eventDue(state, ctx) && !document.querySelector('dialog[open]');
+  const due = devteam.devteamDue(state, ctx), ev = devteam.eventDue(state, ctx) && !popupBusy();
   if (!due && !ev) return;
   devteamBusy = true;
   void updateState(current => ({ tick: due ? devteam.tickDevteam(current, ctx) : { eggs: [], day: null }, show: ev ? devteam.rollEvent(current, ctx.today) : false })).then(t => {
@@ -2267,7 +2281,7 @@ function voteDayDue(s, now = new Date()) {
 function showVoteDay() {
   if (navigator.webdriver && !window.__testVoteDay) return; // 自動化測試不跳
   const v = voteDayDue(state); if (!v || $('vote-day').open) return;
-  if (!state.seenIntro || document.querySelector('dialog[open]')) return; // 有別的視窗開著，等下一輪再看
+  if (!state.seenIntro || popupBusy()) return; // 有別的視窗開著，等下一輪再看
   loadWithFallback($('vote-day-img'), characterSources(CHARACTERS[v.no].image));
   $('vote-day-text').textContent = '你去投票了嗎？還沒的話記得要去喔♡ 投票到下午 4 點，記得帶身分證、印章和投票通知單！';
   $('vote-day-note').textContent = '有投票資格的人才需要喔。投票所在哪裡，可以到中選會網站查詢。要投給誰，由你自己決定。';
@@ -2709,7 +2723,7 @@ function announceBroadcast(fresh) {
   if (MAIL_STYLE === 'c') {
     bcQueue.push(...fresh);
     // 開場、教學或別的彈窗開著時先等一下，不要疊在上面
-    const tryPop = (n = 0) => { if ($('bc-pop').open) return; if (document.querySelector('dialog[open]') && n < 40) { setTimeout(() => tryPop(n + 1), 1500); return; } nextBroadcastPop(); };
+    const tryPop = (n = 0) => { if ($('bc-pop').open) return; if (popupBusy() && n < 40) { setTimeout(() => tryPop(n + 1), 1500); return; } nextBroadcastPop(); };
     tryPop(); return;
   }
   const gifts = fresh.some(m => m.gifts);
@@ -2991,7 +3005,7 @@ async function syncPostcardReplies() {
 /* ---------- 挑蛋（三選一）、調皮的蛋 ---------- */
 function showEggOffer() {
   const offer = state.eggOffer;
-  if (!offer || $('egg-offer').open || document.querySelector('dialog[open]')) return;
+  if (!offer || $('egg-offer').open || popupBusy()) return;
   $('egg-offer-list').replaceChildren(...offer.map((o, i) => {
     const f = FLAVORS[o.flavor];
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = `offer-egg${o.shiny ? ' is-shiny' : ''}${o.naughty ? ' is-naughty' : ''}`; btn.dataset.offer = String(i);
@@ -3489,7 +3503,7 @@ $('install-dialog').addEventListener('cancel', () => install.snooze());
 let installTries = 0;
 function maybeOfferInstall() {
   if (!install.canPrompt() || install.isInstalled() || install.snoozed()) return;
-  if (!state.seenIntro || document.querySelector('dialog[open]')) { if (installTries++ < 24) setTimeout(maybeOfferInstall, 5000); return; }
+  if (!state.seenIntro || popupBusy()) { if (installTries++ < 24) setTimeout(maybeOfferInstall, 5000); return; }
   openInstall(true);
 }
 install.onChange(type => {
@@ -3795,7 +3809,7 @@ async function showWhatsNew(tries = 0) {
   const fresh = unseen(list, { returning: isReturning() });
   $('updates-new').hidden = !fresh.length;
   if (!fresh.length) return;
-  if (!state.seenIntro || document.querySelector('dialog[open]')) { if (tries < 30) setTimeout(() => void showWhatsNew(tries + 1), 4000); return; }
+  if (!state.seenIntro || popupBusy()) { if (tries < 30) setTimeout(() => void showWhatsNew(tries + 1), 4000); return; }
   $('whats-new-title').textContent = '更新了什麼';
   fillWhatsNew(fresh);
   $('whats-new').showModal();
@@ -4043,7 +4057,8 @@ function queueBondUps(list) {
 }
 function showNextBondUp(tries = 0) {
   if (!bondQueue.length || $('bond-up').open) return;
-  if (document.querySelector('dialog[open]')) { if (tries < 40) setTimeout(() => showNextBondUp(tries + 1), 1500); return; }
+  if (document.documentElement.dataset.hatchShow) return; // 孵化演出中：相遇畫面關掉時會再叫一次
+  if (popupBusy()) { if (tries < 40) setTimeout(() => showNextBondUp(tries + 1), 1500); return; }
   const { no, level, reward, unlock, text } = bondQueue.shift();
   const c = CHARACTERS[no];
   loadWithFallback($('bond-up-img'), characterSources(c.image)); $('bond-up-img').alt = c.name;
@@ -5492,7 +5507,7 @@ async function checkUnlocks() {
 }
 function showNextUnlock(tries = 0) {
   if (!unlockQueue.length || $('unlock-dialog').open) return;
-  if (document.querySelector('dialog[open]')) { if (tries < 40) setTimeout(() => showNextUnlock(tries + 1), 1500); return; }
+  if (popupBusy()) { if (tries < 40) setTimeout(() => showNextUnlock(tries + 1), 1500); return; }
   const id = unlockQueue.shift(); const f = guide.FEATURES[id];
   $('unlock-icon').replaceChildren(featureIcon(f.icon)); $('unlock-title').textContent = `新功能：${f.name}`; $('unlock-tip').textContent = f.tip;
   $('unlock-dialog').dataset.feature = id; $('unlock-dialog').showModal(); syncRoomActivity(); buzz([15, 30, 15]);

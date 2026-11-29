@@ -51,7 +51,7 @@ let arrivedAt = 0;
 function watchDialogs() {
   if (typeof MutationObserver !== 'function') return;
   new MutationObserver((records) => {
-    if (!queue.length || Date.now() - arrivedAt > 1500) return;
+    if (!queue.length || Date.now() - arrivedAt > 1500 || hatching()) return; // 孵化演出的視窗不會講收到蛋，照樣跳小卡
     if (records.some((r) => r.target.tagName === 'DIALOG' && r.target.id !== 'egg-arrive' && r.target.open)) for (const e of queue) e.quiet = true;
   }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
 }
@@ -86,7 +86,7 @@ function onStateSaved(s) {
   write(NEW_KEY, [...newEggs(), ...list].slice(-40));
   paintBadges();
   // 收到的當下已經有視窗開著（探索附近、全服信、化石交換、戰報…那些自己會講收到什麼）：只亮首頁小蛋，不再跳小卡
-  const quiet = busy();
+  const quiet = !hatching() && busy();
   queue.push(...list.map((e) => ({ ...e, quiet })));
   arrivedAt = Date.now();
   clearTimeout(timer);
@@ -94,7 +94,9 @@ function onStateSaved(s) {
 }
 
 // 有其他視窗開著（禮物信、章節完成、孵化演出…）就等它關掉再出來，不要疊在一起
-const busy = () => Boolean(document.querySelector('dialog[open]:not(#egg-arrive)') || document.querySelector('.hfx, .mo-fx, .lfx, .twx'));
+const hatching = () => Boolean(document.documentElement.dataset.hatchShow);
+// 孵化演出（分析→出貨→相遇畫面）整段都算：html[data-hatch-show]，app.js 在相遇畫面關掉時拿掉
+const busy = () => Boolean(document.querySelector('dialog[open]:not(#egg-arrive)') || document.querySelector('.hfx, .mo-fx, .lfx, .twx') || hatching());
 function flush() {
   if (!queue.length) return;
   if (busy() || document.hidden) { timer = setTimeout(flush, 800); return; }

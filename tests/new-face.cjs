@@ -29,7 +29,8 @@ await p.reload();await p.evaluate(()=>{location.hash='incubate';document.querySe
 await p.click('#cultivate');await p.locator('#reveal').waitFor();await p.waitForTimeout(300);
 const s=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);assert.ok(Number.isInteger(s.dupStreak)&&Number.isInteger(s.srStreak),'記下連續重複與沒出 SR 次數');
 // 機率表
-await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='incubate';});await p.waitForTimeout(300);
+await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='incubate';});await p.waitForTimeout(600);
+await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));await p.waitForTimeout(300); // 重複孵到的好感度升級，會在相遇畫面關掉後才出來
 await p.click('#open-eggs');await p.click('[data-cat="ordinary"]');await p.click('[data-odds="ordinary"]');await p.locator('#egg-odds[open]').waitFor();
 const odds=await p.textContent('#egg-odds-body');assert.match(odds,/SSR/);assert.match(odds,/原味小湘/);assert.match(odds,/？？？（No\.\d+）/);assert.match(odds,/沒出 SR 以上/);
 const sum=await p.evaluate(()=>[...document.querySelectorAll('.egg-odds__rarity span')].map(s=>parseFloat(s.textContent.match(/基本 ([\d.]+)%/)[1])).reduce((a,b)=>a+b));assert.ok(Math.abs(sum-100)<1.5,'稀有度加總約 100% '+sum);
