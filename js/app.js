@@ -5021,6 +5021,13 @@ function pickSeg(label, items, cur, onPick) {
   for (const [k, t] of items) { const b = el('button', null, t); b.type = 'button'; b.dataset.pick = k; b.setAttribute('aria-pressed', String(cur === k)); b.addEventListener('click', () => onPick(k)); seg.append(b); }
   return seg;
 }
+// 選隊格子的短名字（湘 11/29）：摯友小湘（把拔ver）→把拔、墨衣護衛・聞止水→聞止水、小湘 × 律師ㄊㄧ→律師ㄊㄧ
+function pickName(no) {
+  const n = CHARACTERS[no].name; const ver = n.match(/（(.+?)\s*ver）/i); if (ver) return ver[1];
+  let x = n.includes(' × ') ? n.split(' × ').pop() : n;
+  if (x.includes('・')) { const [a, ...rest] = x.split('・'); x = a.includes('小湘') ? a : rest.join('・'); }
+  return x.replace(/小湘.*/, '') || x;
+}
 function renderPickBar(bar, style, rerender) {
   const v = readPick(); const sizes = PICK_SIZES[style];
   let size = v.size; if (sizes && !sizes.some(([k]) => k === size)) size = size === 'xl' ? 'lg' : 'sm'; if (!sizes && size === 'xl') size = 'lg';
@@ -5114,7 +5121,7 @@ function renderBattleStage() {
     const p = battle.siangPower(state, no); const rest = battle.restLeft(state, no, now); const off = busy.has(no) || rest > 0;
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'errand-siang'; btn.dataset.siang = no; btn.disabled = off;
     btn.setAttribute('aria-pressed', String(battlePicked.includes(no)));
-    btn.append(siangImg(no), Object.assign(document.createElement('span'), { textContent: off ? (rest > 0 ? `休息 ${battle.fmtMinutes(rest)}` : '忙碌中') : `戰力 ${p.power}` }));
+    btn.append(siangImg(no), el('b', 'errand-siang__name', pickName(no)), Object.assign(document.createElement('span'), { textContent: off ? (rest > 0 ? `休息 ${battle.fmtMinutes(rest)}` : '忙碌中') : `戰力 ${p.power}` }));
     const bo = boosts[no];
     if (bo.tags.length) { // 這一關的加成：角落小牌（總加成）＋格子下面一排小標
       btn.classList.add('has-boost'); btn.title = bo.tags.map(t => t.t).join('\n');
