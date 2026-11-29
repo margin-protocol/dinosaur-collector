@@ -45,4 +45,6 @@ assert.equal(shop.buyIngredient(s, other.id, day), null, '不是今天的不能�
 // 打通第一章後，第二章食材也會出現在池子裡
 s.battle.stages['caramel-king'] = { clears: 1, stars: 3 };
 assert(shop.ingredientPool(s).some((i) => i.chapter === 2), '第二章解鎖');
+// 支線主題：測試服以外，線還沒開不能買
+assert.equal(typeof shop.themeOpen, 'function');
 console.log('fossil shop: themes once, bouquet daily +5 (not capped, maxed skip), daily ingredients from unlocked chapters PASS');

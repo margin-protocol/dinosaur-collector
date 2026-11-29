@@ -32,11 +32,11 @@ export function applyTheme(id) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.color);
   return theme;
 }
-export function setupThemes({ onOpen = () => {}, owned = () => new Set(), shopOn = false } = {}) {
+export function setupThemes({ onOpen = () => {}, owned = () => new Set(), visible = () => true } = {}) {
   const $ = id => document.getElementById(id);
   const dialog = $('theme-dialog');
   const choices = $('theme-choices');
-  choices.replaceChildren(...THEMES.filter(theme => !theme.shop || shopOn).map(theme => {
+  choices.replaceChildren(...THEMES.map(theme => {
     const button = document.createElement('button'); button.type = 'button'; button.className = 'theme-choice'; button.dataset.palette = theme.id;
     const art = document.createElement('span'); art.className = 'theme-choice__preview'; art.setAttribute('aria-hidden', 'true');
     art.innerHTML = '<i></i><i></i><i></i><span>SIANG</span>';
@@ -50,6 +50,7 @@ export function setupThemes({ onOpen = () => {}, owned = () => new Set(), shopOn
     const theme = applyTheme(selected);
     const have = owned();
     for (const button of choices.children) {
+      button.hidden = !visible(THEMES.find(t => t.id === button.dataset.palette));
       const active = button.dataset.palette === theme.id;
       const lock = THEMES.find(t => t.id === button.dataset.palette)?.locked; const locked = Boolean(lock) && !have.has(button.dataset.palette);
       button.classList.toggle('is-locked', locked); button.setAttribute('aria-disabled', String(locked));

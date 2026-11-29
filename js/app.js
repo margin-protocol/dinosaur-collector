@@ -3179,7 +3179,7 @@ function endTryOn() { if (!tryOn) return; tryOn = null; applyTheme(readTheme());
 function renderShop() {
   if (!shop.shopOn) return;
   const today = todayKey(); const now = readTheme();
-  $('shop-themes').replaceChildren(...shop.SHOP_THEMES.map(id => {
+  $('shop-themes').replaceChildren(...shop.openThemes(state).map(id => {
     const t = THEMES.find(x => x.id === id); const owned = shop.ownsShopTheme(state, id);
     const b = el('button', 'shop-theme'); b.type = 'button'; b.dataset.shopTheme = id; b.dataset.palette = id;
     b.classList.toggle('is-trying', tryOn === id); b.setAttribute('aria-pressed', String(tryOn === id));
@@ -3554,7 +3554,7 @@ attachSnackDrag($('snack'), {
   },
 });
 
-setupThemes({ onOpen: syncRoomActivity, owned: () => new Set([...events.ownedThemes(state), ...(state.shop?.themes || [])]), shopOn: shop.shopOn });
+setupThemes({ onOpen: syncRoomActivity, owned: () => new Set([...events.ownedThemes(state), ...(state.shop?.themes || [])]), visible: t => !t.shop || shop.themeOpen(state, t.id) || (state.shop?.themes || []).includes(t.id) });
 const notifyUI = setupNotify({ getState: loadState, onOpen: syncRoomActivity });
 for (const id of ['home-errand', 'open-errands']) $(id).querySelector('svg')?.replaceWith(featureIcon('errand'));
 renderAll();

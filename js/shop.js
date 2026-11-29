@@ -4,9 +4,13 @@ import { CHARACTERS } from './eggs.js';
 import { LEVELS, gain } from './affection.js';
 import { INGREDIENTS, ensureKitchen } from './kitchen.js';
 import { CHAPTERS, unlocked } from './battle.js';
-import { IS_TEST } from './test-server.js';
+import { sideOn } from './side.js';
+import { diceOn } from './dice.js';
 
-export const shopOn = IS_TEST; // 先在測試服開（網址加 ?test），湘試過再開正式服
+export const shopOn = true; // 湘 11/29 晚上：小舖開正式服
+// 支線主題跟著那條線一起開（湘 11/29）：島嶼不歸檔 12/5 中午、以龍之名等骰命之書正式開；測試服全部看得到
+export const themeOpen = (state, id) => (id === 'island' ? sideOn() : id === 'dragon' ? diceOn(state) : SHOP_THEMES.includes(id));
+export const openThemes = (state) => SHOP_THEMES.filter((id) => themeOpen(state, id));
 
 export const SHOP_THEMES = ['amber', 'seasalt', 'yozakura', 'island', 'dragon']; // themes.js 裡 shop: true 的主題
 export const THEME_PRICE = 200;
@@ -30,7 +34,7 @@ const shopToday = (state, today) => { const s = ensureShop(state); if (s.day !==
 
 export const ownsShopTheme = (state, id) => Boolean(state.shop?.themes?.includes(id));
 export function buyTheme(state, id) {
-  if (!SHOP_THEMES.includes(id)) return null;
+  if (!SHOP_THEMES.includes(id) || !themeOpen(state, id)) return null;
   const s = ensureShop(state);
   if (s.themes.includes(id) || (state.fossils || 0) < THEME_PRICE) return null;
   state.fossils -= THEME_PRICE; s.themes.push(id);

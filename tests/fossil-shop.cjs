@@ -3,9 +3,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,serviceWorkers:'block'});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const close=()=>p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close()});
-// 正式服：沒有分頁、沒有小舖
+// 正式服（11/29 晚上開）：有分頁；島嶼不歸檔 12/5、以龍之名等骰命之書開才出現
 await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok').catch(()=>{});await p.waitForTimeout(400);await close();
-await p.click('#chip-fossil');assert(await p.locator('#fossil-tabs').isHidden(),'正式服沒有分頁');assert(await p.locator('#fossil-shop').isHidden());assert(await p.locator('#candy-jar').isVisible(),'正式服糖罐照舊');
+await p.click('#chip-fossil');assert(await p.locator('#fossil-tabs').isVisible(),'正式服也有分頁');await p.click('[data-fossil-tab="shop"]');
+const prodThemes=await p.locator('[data-shop-theme]').evaluateAll(l=>l.map(b=>b.dataset.shopTheme));assert.deepEqual(prodThemes,['amber','seasalt','yozakura'],'支線主題等線開了才出現');
+await p.evaluate(()=>document.getElementById('open-themes').click());await p.waitForTimeout(200);assert(await p.locator('#theme-choices [data-palette="island"]').isHidden(),'主題配色也先藏起來');assert(await p.locator('#theme-choices [data-palette="amber"]').isVisible());await close();
 // 測試服
 await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(1500);await p.click('#intro-ok').catch(()=>{});
 await p.evaluate(()=>{const k='siang-test:siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.affection['001'].pts=20;s.fossils=1000;delete s.shop;localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-test:siang-collector:theme:v1','lilac');});
@@ -35,4 +37,4 @@ const ing=await p.locator('[data-shop-ing]').first().getAttribute('data-shop-ing
 for(let n=0;n<5;n++){await p.locator(`[data-shop-ing="${ing}"]`).click();await p.waitForTimeout(80);}
 assert(await p.locator(`[data-shop-ing="${ing}"]`).isDisabled(),'5 份買完');
 const s2=await p.evaluate(()=>JSON.parse(localStorage.getItem('siang-test:siang-collector:v1')));assert.equal(s2.fossils,800-10-20);
-assert.equal(errs.length,0,errs.join('\n'));console.log('fossil shop UI: prod hidden, tabs, try-on reverts, buy persists, bouquet, ingredients PASS');await b.close();})();
+assert.equal(errs.length,0,errs.join('\n'));console.log('fossil shop UI: prod open w/o side themes, tabs, try-on reverts, buy persists, bouquet, ingredients PASS');await b.close();})();
