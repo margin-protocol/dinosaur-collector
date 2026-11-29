@@ -352,8 +352,6 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .room-wheel { top:206px; }
 .room-gift:not([hidden]) ~ .room-wheel { top:252px; }
 /* 骰命之書捷徑（湘 11/29）：轉盤下面一格 */
-.room-dice { top:252px; }
-.room-gift:not([hidden]) ~ .room-dice { top:298px; }
 .room-wheel.is-spent { opacity:.55; }
 
 /* 小湘好感度 */
@@ -860,6 +858,8 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 /* 布丁搬走後，右邊一排往上補 */
 .room-errand { top:114px; } .room-gift:not([hidden]) ~ .room-errand { top:160px; }
 .room-wheel { top:160px; } .room-gift:not([hidden]) ~ .room-wheel { top:206px; }
+/* 骰命之書捷徑（湘 11/29）：緊貼在轉盤下面一格 */
+.room-dice { top:206px; } .room-gift:not([hidden]) ~ .room-dice { top:252px; }
 /* 多句的字一行一行排（setParas）：故事段落之間留一點空，短評／提示每句一行（11/20） */
 .para { display:block; }
 :is(.battle-story,.errand-story p) .para + .para { margin-top:.55em; }
