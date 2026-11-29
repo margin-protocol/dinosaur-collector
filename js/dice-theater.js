@@ -3,7 +3,7 @@
 // 立繪：封面角色＝隊上那一版（墨痕版就穿墨痕裝），不在隊上就用職業卡；副本人物用湘畫的 NPC 圖；其他人只顯示名字。
 import { registerStory } from './chapter-epilogue.js';
 import { CHARACTERS, characterSources } from './eggs.js';
-import { OPENING, ENCOUNTERS, HATCH, PAGES, PAGE_EXTRA, LIBRARY, COVER, NPCS, SCENES, BOOK } from './dice-data.js';
+import { OPENING, ENCOUNTERS, HATCH, PAGES, PAGE_EXTRA, LIBRARY, COVER, NPCS, SCENES, BOOK, NOTICE, INTERLUDES } from './dice-data.js';
 import { coverFilter, isFoundingSiang } from './dice.js';
 
 const SCENE_SRC = { ...Object.fromEntries(Object.keys(SCENES).map((k) => [`dice:${k}`, `assets/scene/dice/${k}.webp`])), 'dice:home': 'assets/scene/home-bg.webp' }; // home＝圖書館（首頁背景）
@@ -18,7 +18,7 @@ function actorsFor(team = []) {
   }
   for (const [name, n] of Object.entries(NPCS)) {
     const ch = n.char && CHARACTERS[n.char];
-    out[keyOf(name)] = { name, src: ch ? characterSources(ch.image) : n.char ? ['assets/characters/di-001-dragonling-v3.webp'] : [`assets/storybooks/dice/${n.art}.webp`] };
+    out[keyOf(name)] = { name, src: ch ? characterSources(ch.image) : n.char ? ['assets/characters/di-001-dragonling-v3.webp'] : n.art ? [`assets/storybooks/dice/${n.art}.webp`] : [] };
   }
   return out;
 }
@@ -31,10 +31,14 @@ export function parseLine(line) {
 }
 
 // 兩個站位 L／R：最近講話的兩位一左一右，新角色換掉比較久沒講話的那位
-function stageLines(lines, { bgKey, act, actors }) {
+// met：這趟已經介紹過的 NPC。有給的話，NPC 第一次講話前先跳名字卡（湘 11/29 擴寫）
+function stageLines(lines, { bgKey, act, actors, met = null }) {
   const slots = { L: null, R: null }; const lastSpoke = {}; let n = 0;
-  return lines.map((line, i) => {
+  return lines.flatMap((line, i) => {
     const p = parseLine(line); const who = p.name ? keyOf(p.name) : null;
+    const npc = p.name && NPCS[p.name]?.intro && met && !met.includes(p.name) ? NPCS[p.name] : null;
+    if (npc) met.push(p.name);
+    const card = npc ? [{ card: `${p.name}・${npc.title}`, sub: npc.intro, over: true, ...(npc.art ? { img: `assets/storybooks/dice/${npc.art}.webp` } : {}) }] : [];
     if (who && !actors[who]) actors[who] = { name: p.name, src: [] };
     if (who && actors[who].src.length && !Object.values(slots).includes(who)) {
       const side = !slots.L ? 'L' : !slots.R ? 'R' : (lastSpoke[slots.L] || 0) <= (lastSpoke[slots.R] || 0) ? 'L' : 'R';
@@ -42,7 +46,8 @@ function stageLines(lines, { bgKey, act, actors }) {
     }
     if (who) lastSpoke[who] = ++n;
     const cast = Object.entries(slots).filter(([, k]) => k).map(([side, k]) => [k, side]);
-    return { ...(i === 0 ? { bg: bgKey, act, newAct: true, cam: [50, 50, 1], tone: '' } : {}), cast, ...(who ? { who } : {}), text: p.text };
+    const beat = { ...(i === 0 ? { bg: bgKey, act, newAct: true, cam: [50, 50, 1], tone: '' } : {}), cast, ...(who ? { who } : {}), text: p.text };
+    return i === 0 ? [beat, ...card] : [...card, beat]; // 第一句要先定背景，名字卡才不會蓋在空白舞台上
   });
 }
 const linesOf = (text) => text.split('\n').map((l) => l.trim()).filter(Boolean);
@@ -58,20 +63,39 @@ export function openingStory(team) {
   return 'dice:opening';
 }
 
-export function encounterStory(id, team) {
+export function encounterStory(id, team, met = null) {
   const e = ENCOUNTERS[id]; const actors = actorsFor(team);
   const lines = [...linesOf(e.theater), ...said(coverFilter(e.stage, team, CHARACTERS))];
-  const beats = stageLines(lines, { bgKey: `dice:${e.scene}`, act: e.title, actors });
+  const beats = stageLines(lines, { bgKey: `dice:${e.scene}`, act: e.title, actors, met });
   registerStory('dice:enc', { ...base, title: e.title, subtitle: `${id}・${e.type}`, endTitle: `《${e.title}》`, endNote: e.open, closeLabel: '面對它', beats }, { actors, bg: SCENE_SRC });
   return 'dice:enc';
 }
 
-export function hatchStory(team, stance) {
+export function hatchStory(team, stance, met = null) {
   const actors = actorsFor(team);
   const text = HATCH.theater.replace('{stance}', HATCH.stance[stance] || HATCH.stance.protector);
-  const beats = stageLines(linesOf(text), { bgKey: 'dice:lair', act: '孵化', actors });
+  const beats = stageLines(linesOf(text), { bgKey: 'dice:lair', act: '孵化', actors, met });
   registerStory('dice:hatch', { ...base, title: '孵化', subtitle: 'E13・終局', endTitle: '《以龍之名》・孵化', endNote: '空白書頁在等你們寫下去。', closeLabel: '做出選擇', beats }, { actors, bg: SCENE_SRC });
   return 'dice:hatch';
+}
+
+// 公會的三張告示（第一趟 E01 之後）
+export function noticeStory(team, met = null) {
+  const actors = actorsFor(team);
+  const beats = stageLines([...linesOf(NOTICE.theater), ...said(coverFilter(NOTICE.stage, team, CHARACTERS))], { bgKey: `dice:${NOTICE.scene}`, act: NOTICE.title, actors, met });
+  registerStory('dice:notice', { ...base, title: NOTICE.title, subtitle: '入口層', endTitle: `《${NOTICE.title}》`, endNote: '三份委託，三個人。你們之後還會再見到他們。', closeLabel: '繼續', beats }, { actors, bg: SCENE_SRC });
+  return 'dice:notice';
+}
+
+// 換層的過場：from 層 → to 層。run 用來判斷 ifRoute／ifFlag
+export function interludeFor(fromLayer, toLayer) { return Object.keys(INTERLUDES).find((k) => INTERLUDES[k].from === fromLayer && INTERLUDES[k].to === toLayer) || null; }
+export function interludeStory(key, run, met = null) {
+  const it = INTERLUDES[key]; const team = run.team; const actors = actorsFor(team);
+  const lines = [...linesOf(it.theater), ...(it.flagLines || []).filter((x) => (run.flags || []).includes(x.ifFlag)).map((x) => x.line),
+    ...said(coverFilter([...it.stage, ...(it.extra || []).filter((x) => (run.route || []).includes(x.ifRoute)).map((x) => [x.who, x.text])], team, CHARACTERS))];
+  const beats = stageLines(lines, { bgKey: `dice:${it.scene}`, act: it.title, actors, met });
+  registerStory('dice:interlude', { ...base, title: it.title, subtitle: '過場', endTitle: `《${it.title}》`, endNote: '翻到下一頁。', closeLabel: '繼續', beats }, { actors, bg: SCENE_SRC });
+  return 'dice:interlude';
 }
 
 // 命運書頁：當下 →「N 年後」字卡 → 多年以後。記下的事會在這頁多一句（PAGE_EXTRA）

@@ -4,7 +4,7 @@
 import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
 import { BOOK, ABILITIES, CLASSES, COVER, ENCOUNTERS, LAYERS, HATCH, FINAL, PAGES, PAGE_ORDER, ITEMS, WITNESS_TITLE } from './dice-data.js';
 import * as dice from './dice.js';
-import { openingStory, encounterStory, hatchStory, pageStory, libraryStory } from './dice-theater.js';
+import { openingStory, encounterStory, hatchStory, pageStory, libraryStory, noticeStory, interludeFor, interludeStory } from './dice-theater.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const chance = (mod, dc) => Math.max(0, Math.min(20, 21 - (dc - mod))) / 20;
@@ -43,7 +43,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       <section class="dice-panel dice-panel--start">
         ${r ? `<p class="dice-lead">書還翻在<b>${r.at === 'E13' ? '最後一格' : esc(ENCOUNTERS[r.at].title)}</b>。同行：${r.team.map(nameOf).map(esc).join('、')}</p><button type="button" class="dice-primary" data-act="resume">繼續翻頁</button>`
         : `<p class="dice-lead">選三位同行者，帶${'零一二三四五六七八九'[BOOK.candles]}盞燭火走進地城。每個遭遇選一種做法、擲一顆二十面骰，加上能力加值，大於等於「難度」就成功。失敗會熄掉一盞燭火，全部熄了，這本書就會先闔上。</p><button type="button" class="dice-primary" data-act="start">${d().runs ? '再翻一次' : '翻開書'}</button>`}
-        <div class="dice-row"><button type="button" class="dice-text" data-act="opening">重看開場</button>${all ? '<button type="button" class="dice-text" data-act="library">夜晚的圖書館</button>' : ''}</div>
+        <div class="dice-row"><button type="button" class="dice-text" data-act="opening">重看開場</button>${Number.isFinite(d().notice) ? '<button type="button" class="dice-text" data-act="notice">重看公會告示</button>' : ''}${all ? '<button type="button" class="dice-text" data-act="library">夜晚的圖書館</button>' : ''}</div>
       </section>
       <section class="dice-panel dice-panel--pages"><h2>命運書頁 <span>${seen.length}／${PAGE_ORDER.length}</span></h2>
         <div class="dice-pages">${pages}</div>
@@ -178,7 +178,16 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       return render();
     }
     render();
-    await theater(encounterStory(r.at, r.team));
+    // 湘 11/29 擴寫：第一趟 E01 之後播「公會的三張告示」；換層時先播過場。NPC 第一次講話跳名字卡（記在 run.met）
+    const last = r.route[r.route.length - 1];
+    const layerOf = (id) => ENCOUNTERS[id]?.layer;
+    const firstNotice = last === 'E01' && !Number.isFinite(d().notice);
+    const inter = last ? interludeFor(layerOf(last), layerOf(r.at)) : null;
+    const build = (met) => [firstNotice && (() => noticeStory(r.team, met)), inter && (() => interludeStory(inter, r, met)), () => encounterStory(r.at, r.team, met)].filter(Boolean);
+    const after = [...(r.met || [])]; build(after).forEach((f) => f()); // 先算出播完會介紹到誰，存檔（中途離開也不會再跳一次）
+    await save((s) => { const dd = dice.ensureDice(s); if (firstNotice) dd.notice = Date.now(); if (dd.run) dd.run.met = after; });
+    const met = [...(r.met || [])];
+    for (const f of build(met)) await theater(f()); // 每段播之前才登記，名字卡依序只跳一次
     render();
   }
 
@@ -242,6 +251,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     if (act === 'cover') { mode = 'cover'; lastResult = null; return render(); }
     if (act === 'opening') { await theater(openingStory(d().team || [])); return; }
     if (act === 'library') { await theater(libraryStory()); return; }
+    if (act === 'notice') { await theater(noticeStory(d().team || [])); return; }
     if (act === 'theater') { await theater(encounterStory(run().at, run().team)); return; }
     if (act === 'hatch') { await theater(hatchStory(run().team, run().stance)); return; }
   });

@@ -26,6 +26,7 @@ export function ensureDice(state) {
     pages, runs: Number.isSafeInteger(d.runs) ? d.runs : 0, team,
     ...(Number.isFinite(d.hatched) ? { hatched: d.hatched } : {}),
     ...(Number.isFinite(d.lib) ? { lib: d.lib } : {}),
+    ...(Number.isFinite(d.notice) ? { notice: d.notice } : {}), // 看過「公會的三張告示」的時間
     ...(d.beta ? { beta: true } : {}),
   };
   return state.dice;
@@ -64,7 +65,7 @@ export const coverFilter = (pairs = [], team, chars) => pairs.filter(([who]) => 
 const shuffle = (arr, rng) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 export function newRun(team, rng = Math.random, now = Date.now()) {
-  return { team: [...team], at: 'E01', candles: BOOK.candles, plan: { mid: shuffle(MIDDLE, rng).slice(0, 3), deep: DEEP[Math.floor(rng() * DEEP.length)] }, route: [], clues: [], items: [], flags: [], stance: null, pending: null, removed: [], start: now };
+  return { team: [...team], at: 'E01', candles: BOOK.candles, plan: { mid: shuffle(MIDDLE, rng).slice(0, 3), deep: DEEP[Math.floor(rng() * DEEP.length)] }, route: [], clues: [], items: [], flags: [], stance: null, pending: null, removed: [], met: [], start: now }; // met：這趟介紹過的 NPC（名字卡只跳一次）
 }
 
 export const has = (run, name) => run.clues.includes(name) || run.items.includes(name);
