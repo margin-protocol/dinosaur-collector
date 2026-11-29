@@ -36,7 +36,7 @@
   --t-button:#f1cbd9; --t-button-end:#eab9cd; --t-light:#f8dfe8; --t-ink:#4e3040;
   --t-mode:light; --t-cta-end:#f0c7d7; --t-scene:#fff0f5e3; --t-page:#fff8faf5;
 }
-:root[data-theme="daylight"], [data-palette="daylight"] {
+:root[data-theme="daylight"],[data-theme="seasalt"], [data-palette="daylight"] {
   --t-bg:#eef6fc; --t-panel:#f8fcff; --t-raised:#dfedf8; --t-selected:#c9dfef;
   --t-line:#789bb8; --t-text:#293e52; --t-muted:#4f6a81; --t-accent:#36638b;
   --t-button:#cce1f1; --t-button-end:#b7d2e8; --t-light:#deedf8; --t-ink:#293e52;
@@ -47,6 +47,25 @@
   --t-line:#879a90; --t-text:#28352f; --t-muted:#475a52; --t-accent:#8c3a33;
   --t-button:#d6e0d9; --t-button-end:#c4d2c9; --t-light:#e4ebe6; --t-ink:#28352f;
   --t-mode:light; --t-cta-end:#d0dcd4; --t-scene:#f3f5f0a8; --t-page:#f7f8f4ee;
+}
+/* 化石小舖主題（湘 11/29）：琥珀書房、夜櫻燈火（深色）、海鹽晨霧（淺色，跟 daylight 同一組淺色規則） */
+:root[data-theme="amber"], [data-palette="amber"] {
+  --t-bg:#1e1712; --t-panel:#2b211a; --t-raised:#3a2c21; --t-selected:#4d3a2a;
+  --t-line:#8a6a4c; --t-text:#fbf1e4; --t-muted:#e0cdb5; --t-accent:#e8b878;
+  --t-button:#6e5036; --t-button-end:#4a3624; --t-light:#f3e0c4; --t-ink:#3a2a1e;
+  --t-scene:#2a1a0e78; --t-page:#1e1712ed;
+}
+:root[data-theme="yozakura"], [data-palette="yozakura"] {
+  --t-bg:#1c1220; --t-panel:#2a1a2c; --t-raised:#39233a; --t-selected:#4f2f4c;
+  --t-line:#9a6690; --t-text:#fff0f6; --t-muted:#e8c6d8; --t-accent:#f29ab8;
+  --t-button:#7a3f63; --t-button-end:#532c45; --t-light:#fadbe8; --t-ink:#4a2440;
+  --t-scene:#2a0f2270; --t-page:#1c1220ed;
+}
+:root[data-theme="seasalt"], [data-palette="seasalt"] {
+  --t-bg:#e9f1f2; --t-panel:#f6fafa; --t-raised:#dce8ea; --t-selected:#c4d9dc;
+  --t-line:#7fa0a6; --t-text:#24393d; --t-muted:#4b6569; --t-accent:#2f6f7c;
+  --t-button:#cfe2e4; --t-button-end:#b9d4d8; --t-light:#dbeaec; --t-ink:#24393d;
+  --t-mode:light; --t-cta-end:#c7dfe2; --t-scene:#eef6f7e3; --t-page:#f6fafaf5;
 }
 :root[data-theme] {
   color-scheme:var(--t-mode); --bg-deep:var(--t-bg); --bg-panel:var(--t-panel); --line:var(--t-line);
@@ -122,16 +141,16 @@ body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var
 @media(prefers-reduced-motion:reduce) { .theme-choice { transition:none; } }
 
 /* Keep stage labels legible over the softly lit room, including nighttime ambience. */
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="yanyu"]) .companion-room.is-night::before { background:radial-gradient(ellipse 60% 55% at 50% 48%,#d9e8f322,transparent 75%); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="yanyu"]) :is(.room-empty,.resident-name,.bubble__text,.wish-dialogue p) { text-shadow:none; }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="yanyu"]) :is(.ach-tile.is-ready,.bingo-cell.is-line) { background:var(--t-selected); color:var(--t-text); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="yanyu"]) .ach-tile.is-ready small { color:var(--t-accent); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="yanyu"]) :is(.room-gift,.letter-new,.incubation-omen) { color:var(--t-accent); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="yanyu"]) .topbar__brand { color:var(--t-text); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="yanyu"]) .companion-room.is-night::before { background:radial-gradient(ellipse 60% 55% at 50% 48%,#d9e8f322,transparent 75%); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="yanyu"]) :is(.room-empty,.resident-name,.bubble__text,.wish-dialogue p) { text-shadow:none; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="yanyu"]) :is(.ach-tile.is-ready,.bingo-cell.is-line) { background:var(--t-selected); color:var(--t-text); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="yanyu"]) .ach-tile.is-ready small { color:var(--t-accent); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="yanyu"]) :is(.room-gift,.letter-new,.incubation-omen) { color:var(--t-accent); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="yanyu"]) .topbar__brand { color:var(--t-text); }
 
 .online { color:var(--t-muted); }
 .resident-dex { background:var(--t-panel); color:var(--t-text); border-color:var(--t-line); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="yanyu"]) .pips i.is-on { background:var(--t-accent); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="yanyu"]) .pips i.is-on { background:var(--t-accent); }
 /* Give the document its own canvas so the room keeps painting on tall screens. */
 html { background:var(--t-bg); }
 .egg-select-entry { background:var(--t-raised); color:var(--t-text); border-color:var(--t-line); }
@@ -155,6 +174,6 @@ html { background:var(--t-bg); }
   --font-mono: var(--font-serif-mix);
 }
 body, button, input, select, textarea { font-variant-numeric: lining-nums tabular-nums; }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="yanyu"]) .letter-item .letter-star { color:#c0841a; }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="yanyu"]) .letter-empty { color:var(--t-muted); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="yanyu"]) .letter-tabs small { background:#00000012; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="yanyu"]) .letter-item .letter-star { color:#c0841a; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="yanyu"]) .letter-empty { color:var(--t-muted); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="yanyu"]) .letter-tabs small { background:#00000012; }

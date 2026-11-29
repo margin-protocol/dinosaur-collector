@@ -10,7 +10,8 @@ buildSideStories();
 import { renderAtlas, renderTeamTools, presetActions } from './team-ui.js';
 import { savePreset, ensureTeamBonds, effectText, teamBond } from './team-bonds.js';
 import { featureIcon } from './ui-icons.js';
-import { setupThemes, THEME_KEY } from './themes.js';
+import { setupThemes, THEME_KEY, THEMES, applyTheme, saveTheme, readTheme } from './themes.js';
+import * as shop from './shop.js';
 import { createTutorial, startTutorial } from './tutorial.js';
 import { EGGS, SHELF_MAX, CHARACTERS, SERIES, DUPLICATE_FOSSILS, rollFor, isRandomEgg, isHigh, activePool, JOIN_WHEN_OWNED, NEW_FACE_TIMES, DUP_PITY, SR_PITY, COUNTY_CHARACTER, characterSources, loadWithFallback, eggLayerSources, WORLDS, REALMS, pronoun, worldOf, worldLabel, noLabel } from './eggs.js';
 import { createIncubator, createEggView, stageOf, restart, reducedMotion } from './egg-view.js';
@@ -3102,8 +3103,8 @@ function openFossils() {
     const cost = document.createElement('span'); cost.textContent = o.from ? `${o.cost} 化石起` : `${o.cost} 化石`;
     btn.append(text, cost); return btn;
   }));
-  renderNightShop(); renderCandyJar();
-  $('fossil-pick').hidden = true;
+  renderNightShop(); renderCandyJar(); renderShop();
+  $('fossil-pick').hidden = true; showFossilTab();
   if (!$('fossil-dialog').open) { $('fossil-status').textContent = ''; $('fossil-dialog').showModal(); syncRoomActivity(); }
 }
 async function doExchange(offerId, no) {
@@ -3154,7 +3155,92 @@ $('candy-jar-rows').addEventListener('click', async event => {
 });
 $('chip-fossil').addEventListener('click', openFossils);
 $('close-fossil').addEventListener('click', () => $('fossil-dialog').close());
-$('fossil-dialog').addEventListener('close', syncRoomActivity);
+$('fossil-dialog').addEventListener('close', () => { endTryOn(); syncRoomActivity(); });
+// 化石小舖（湘 11/29 選 B：交換所分頁「換蛋｜糖罐｜小舖」）。測試服先開
+let fossilTab = 'eggs'; let tryOn = null; let bouquetOpen = false;
+function showFossilTab() {
+  const on = shop.shopOn; $('fossil-tabs').hidden = !on;
+  for (const b of $('fossil-tabs').children) b.setAttribute('aria-selected', String(b.dataset.fossilTab === fossilTab));
+  for (const pane of $('fossil-dialog').querySelectorAll('[data-fossil-pane]')) {
+    if (pane.id === 'fossil-pick') { if (on && fossilTab !== 'eggs') pane.hidden = true; continue; }
+    pane.hidden = on ? pane.dataset.fossilPane !== fossilTab : pane.dataset.fossilPane === 'shop';
+  }
+}
+$('fossil-tabs').addEventListener('click', event => {
+  const b = event.target.closest('[data-fossil-tab]'); if (!b) return;
+  if (fossilTab === 'shop' && b.dataset.fossilTab !== 'shop') endTryOn();
+  fossilTab = b.dataset.fossilTab; $('fossil-status').textContent = ''; showFossilTab();
+});
+function endTryOn() { if (!tryOn) return; tryOn = null; applyTheme(readTheme()); $('shop-tryon').hidden = true; renderShop(); }
+function renderShop() {
+  if (!shop.shopOn) return;
+  const today = todayKey(); const now = readTheme();
+  $('shop-themes').replaceChildren(...shop.SHOP_THEMES.map(id => {
+    const t = THEMES.find(x => x.id === id); const owned = shop.ownsShopTheme(state, id);
+    const b = el('button', 'shop-theme'); b.type = 'button'; b.dataset.shopTheme = id; b.dataset.palette = id;
+    b.classList.toggle('is-trying', tryOn === id); b.setAttribute('aria-pressed', String(tryOn === id));
+    const pv = el('span', 'shop-theme__pv'); pv.setAttribute('aria-hidden', 'true'); pv.append(el('i'), el('i'));
+    b.append(pv, el('b', null, t.name), el('small', null, owned ? (now === id ? '✓ 使用中' : '已擁有・點了套用') : tryOn === id ? '試穿中' : `🦴 ${shop.THEME_PRICE}`));
+    return b;
+  }));
+  if (tryOn) {
+    const t = THEMES.find(x => x.id === tryOn); $('shop-tryon').hidden = false;
+    $('shop-tryon-text').textContent = `試穿中：${t.name}。整個畫面先換成這個顏色，關掉小舖就會換回來。`;
+    Object.assign($('shop-tryon-buy'), { textContent: state.fossils < shop.THEME_PRICE ? `還差 ${shop.THEME_PRICE - state.fossils} 化石` : `${shop.THEME_PRICE} 化石買下`, disabled: state.fossils < shop.THEME_PRICE });
+  } else $('shop-tryon').hidden = true;
+  const sendable = Object.keys(state.dex || {}).filter(no => shop.canBouquet(state, no, today));
+  $('shop-bouquet-note').textContent = `送一位居民，好感 +${BOND_GAIN.gift}。每位每天 1 束${sendable.length ? `，今天還能送 ${sendable.length} 位` : '，今天大家都收到了'}。`;
+  Object.assign($('shop-bouquet'), { textContent: `${shop.BOUQUET.cost} 化石`, disabled: false }); // 湘 11/23：灰掉卻不知道為什麼 → 都能點開名單，看是誰、為什麼不能送
+  $('shop-bouquet-pick').hidden = !bouquetOpen;
+  if (bouquetOpen) {
+    const home = residentsFor(state.dex);
+    const nos = Object.keys(state.dex || {}).filter(no => CHARACTERS[no]).sort((a, b) => (home.includes(b) - home.includes(a)) || (shop.canBouquet(state, b, today) - shop.canBouquet(state, a, today)) || a.localeCompare(b));
+    $('shop-bouquet-list').replaceChildren(...nos.map(no => {
+      const c = CHARACTERS[no]; const info = bondInfo(state, no, today); const b = el('button', 'fossil-pick shop-bouquet-who'); b.type = 'button'; b.dataset.bouquet = no;
+      b.disabled = !shop.canBouquet(state, no, today) || state.fossils < shop.BOUQUET.cost;
+      const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; loadWithFallback(img, characterSources(c.image));
+      b.append(img, el('b', null, c.name), el('small', null, info.max ? '好感滿級' : shop.bouquetSent(state, no, today) ? '今天送過了' : `好感 Lv.${info.level}${home.includes(no) ? '・入住中' : ''}`));
+      return b;
+    }));
+  }
+  const ings = shop.todaysIngredients(state, today); const k = state.kitchen || {};
+  $('shop-ings').replaceChildren(...ings.map(i => {
+    const left = shop.ingredientLeft(state, i.id, today); const row = el('div', 'shop-card');
+    const ic = el('span', 'shop-card__ic', i.icon); ic.setAttribute('aria-hidden', 'true');
+    const text = el('div'); text.append(el('b', null, i.name), el('small', null, `今日食材・廚房有 ${k.ingredients?.[i.id] || 0} 份・還能買 ${left} 份`));
+    const buy = el('button', 'shop-buy', left ? `${shop.ING_SHOP.price} 化石` : '今天買完了'); buy.type = 'button'; buy.dataset.shopIng = i.id; buy.disabled = !left || state.fossils < shop.ING_SHOP.price;
+    row.append(ic, text, buy); return row;
+  }));
+  $('shop-ings-note').textContent = `每天換 ${shop.ING_SHOP.kinds} 種，每種限買 ${shop.ING_SHOP.perKind} 份。只賣已經解鎖章節的食材。`;
+}
+async function shopDo(fn, ok, fail) {
+  const t = await updateState(current => fn(current));
+  state = t.state; renderAll();
+  $('fossil-status').textContent = t.result ? ok(t.result) : fail;
+  if (t.result) restart($('chip-fossil'), 'is-bump');
+  renderShop(); return t.result;
+}
+$('shop-themes').addEventListener('click', event => {
+  const b = event.target.closest('[data-shop-theme]'); if (!b) return; const id = b.dataset.shopTheme; const t = THEMES.find(x => x.id === id);
+  if (shop.ownsShopTheme(state, id)) { tryOn = null; saveTheme(id); $('fossil-status').textContent = `已換成${t.name}。`; renderShop(); return; }
+  if (tryOn === id) { endTryOn(); return; }
+  tryOn = id; applyTheme(id); $('fossil-status').textContent = ''; renderShop();
+});
+$('shop-tryon-cancel').addEventListener('click', () => { endTryOn(); $('fossil-status').textContent = '換回原本的顏色了。'; });
+$('shop-tryon-buy').addEventListener('click', async () => {
+  const id = tryOn; if (!id) return; const name = THEMES.find(x => x.id === id).name;
+  const r = await shopDo(current => shop.buyTheme(current, id), () => `買下「${name}」了！已經換上，之後也能在「主題配色」切換。`, '化石不夠喔。');
+  if (r) { tryOn = null; saveTheme(id); renderShop(); }
+});
+$('shop-bouquet').addEventListener('click', () => { bouquetOpen = !bouquetOpen; renderShop(); if (bouquetOpen) $('shop-bouquet-pick').scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' }); });
+$('shop-bouquet-list').addEventListener('click', async event => {
+  const b = event.target.closest('[data-bouquet]'); if (!b || b.disabled) return; const no = b.dataset.bouquet; const name = CHARACTERS[no].name;
+  await shopDo(current => shop.sendBouquet(current, no, todayKey()), r => `${name}收下花束了！好感 +${r.added}${r.up.length ? `，升到 Lv.${r.level}` : ''}♡`, '化石不夠，或她今天已經收過了。');
+});
+$('shop-ings').addEventListener('click', async event => {
+  const b = event.target.closest('[data-shop-ing]'); if (!b || b.disabled) return; const i = kitchen.ING[b.dataset.shopIng];
+  await shopDo(current => shop.buyIngredient(current, i.id, todayKey()), r => `買到 1 份${i.name}！（廚房有 ${r.have} 份）`, '化石不夠，或今天這種買完了。');
+});
 $('fossil-offers').addEventListener('click', event => {
   const btn = event.target.closest('[data-offer]'); if (!btn || btn.disabled) return;
   if (btn.dataset.offer !== 'pick') { void doExchange(btn.dataset.offer); return; }
@@ -3464,7 +3550,7 @@ attachSnackDrag($('snack'), {
   },
 });
 
-setupThemes({ onOpen: syncRoomActivity, owned: () => events.ownedThemes(state) });
+setupThemes({ onOpen: syncRoomActivity, owned: () => new Set([...events.ownedThemes(state), ...(state.shop?.themes || [])]), shopOn: shop.shopOn });
 const notifyUI = setupNotify({ getState: loadState, onOpen: syncRoomActivity });
 for (const id of ['home-errand', 'open-errands']) $(id).querySelector('svg')?.replaceWith(featureIcon('errand'));
 renderAll();

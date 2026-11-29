@@ -8,11 +8,21 @@ export const THEMES = [
   { id: 'blue', name: '靜夜藍', caption: '把每個心願，留給星空', color: '#111b2b' },
   { id: 'rose', name: '玫瑰暮色', caption: '一點暖意，慢慢靠近你', color: '#24191f' },
   // 活動限定：要在墨玉閣換到才能用（owned 由 app 傳進來）
+  // 化石小舖（湘 11/29）：200 化石買一次永久可以用，小舖可以先試穿
+  { id: 'amber', name: '琥珀書房', caption: '燈下翻頁，時間慢慢走', color: '#1e1712', locked: '化石小舖・200 化石', shop: true },
+  { id: 'seasalt', name: '海鹽晨霧', caption: '風裡有一點海的味道', color: '#e9f1f2', locked: '化石小舖・200 化石', shop: true },
+  { id: 'yozakura', name: '夜櫻燈火', caption: '花開在夜裡，也很好看', color: '#1c1220', locked: '化石小舖・200 化石', shop: true },
   { id: 'yanyu', name: '煙雨渡口', caption: '江湖有盡，書頁無涯', color: '#eceee9', locked: '墨痕江湖・墨玉閣兌換' },
 ];
 export const validTheme = id => THEMES.some(theme => theme.id === id) ? id : 'lilac';
 export function readTheme() {
   try { return validTheme(localStorage.getItem(THEME_KEY)); } catch { return 'lilac'; }
+}
+// 直接換成某個主題並記住（化石小舖買下、套用時用）
+export function saveTheme(id) {
+  const theme = applyTheme(id);
+  try { localStorage.setItem(THEME_KEY, theme.id); } catch { /* 存不了就只套用這次 */ }
+  return theme;
 }
 export function applyTheme(id) {
   const theme = THEMES.find(theme => theme.id === validTheme(id));
@@ -20,11 +30,11 @@ export function applyTheme(id) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.color);
   return theme;
 }
-export function setupThemes({ onOpen = () => {}, owned = () => new Set() } = {}) {
+export function setupThemes({ onOpen = () => {}, owned = () => new Set(), shopOn = false } = {}) {
   const $ = id => document.getElementById(id);
   const dialog = $('theme-dialog');
   const choices = $('theme-choices');
-  choices.replaceChildren(...THEMES.map(theme => {
+  choices.replaceChildren(...THEMES.filter(theme => !theme.shop || shopOn).map(theme => {
     const button = document.createElement('button'); button.type = 'button'; button.className = 'theme-choice'; button.dataset.palette = theme.id;
     const art = document.createElement('span'); art.className = 'theme-choice__preview'; art.setAttribute('aria-hidden', 'true');
     art.innerHTML = '<i></i><i></i><i></i><span>SIANG</span>';
@@ -54,7 +64,7 @@ export function setupThemes({ onOpen = () => {}, owned = () => new Set() } = {})
     try { localStorage.setItem(THEME_KEY, id); render(`已換成${THEMES.find(t => t.id === id).name}，下次回來也會記得。`); }
     catch { render('已套用；目前無法儲存配色，下次開啟可能需要再選一次。'); }
   });
-  $('open-themes').addEventListener('click', () => { $('function-center').close(); render(); dialog.showModal(); onOpen(); });
+  $('open-themes').addEventListener('click', () => { $('function-center').close(); selected = readTheme(); render(); dialog.showModal(); onOpen(); });
   $('close-themes').addEventListener('click', () => dialog.close());
   $('theme-done').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => { if (!document.querySelector('dialog[open]')) $('open-center').focus({ preventScroll: true }); });
