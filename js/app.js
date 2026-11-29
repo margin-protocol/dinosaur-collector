@@ -52,6 +52,8 @@ import { createRoom, residentsFor, saveResidents, welcomeResident, ROOM_KEY, ROO
 import { WISH_REWARD, PASS_RATIO, WISH_POOL, todayKey, analyzePhoto, photoStats, judge, actProgress, quizReply, isPhotoWish, inWindow, wishById } from './wishes.js';
 import { createMissions } from './missions.js';
 import { createResearch } from './research.js';
+import { createDiceBook } from './dice-ui.js';
+import { diceOn } from './dice.js';
 import { studyPair } from './research-notes.js';
 import { DAILY_XP, GROWTH_XP, GROWTH_ENERGY, XP_PER_LEVEL, playerLevel, rankTitle, ensureDaily, completeDaily, growthGoals, goalProgress, claimGrowth, describeChapterReward, todaysWishList, swapTodayWish } from './progression.js';
 import * as install from './install.js';
@@ -137,7 +139,8 @@ let toastTimer = 0;
 let sayTimer = 0;
 let bubbleTimer = 0;
 let sayOverride = null; // 小恐龍暫時要說的話（提醒、歡呼），幾秒後回到平常的提示
-const VIEWS = ['home', 'incubate', 'wish', 'dex', 'research'];
+const VIEWS = ['home', 'incubate', 'wish', 'dex', 'research', 'dice'];
+let diceBook = null; // 骰命之書（湘 11/29，測試服），劇場建好之後才掛上
 const STAGE_NAMES = ['', '蛋有動靜了', '蛋殼裂開了', '就快出來了', '可以破殼了'];
 
 const incubator = createIncubator();
@@ -588,7 +591,7 @@ function renderGrowth() {
 }
 
 // 存在 gifts.eggs 裡的蛋（暗號、紀念、約會、星光、墨痕）
-const GIFT_EGGS = ['cipher', 'keepsake', 'date', 'star', 'mohen'];
+const GIFT_EGGS = ['cipher', 'keepsake', 'date', 'star', 'mohen', 'dice']; // dice：骰命蛋（命運書頁送，湘 11/29）
 // 從蛋庫取出的蛋（願望蛋、縣市蛋）
 function eggStock(s, id) {
   if (id === 'wish') return s.wishEgg?.stock || 0;
@@ -648,7 +651,7 @@ function canChooseEgg(current, id) {
 // 選擇蛋：先選六個分類（普通、願望、天氣、縣市、暗號、紀念），再選那一類裡的蛋
 const EGG_CATEGORIES = ['ordinary', 'wish', 'weather', 'county', 'cipher', 'keepsake', 'date', 'star'];
 // 異世活動的蛋：有排活動、或手上／架上有這種蛋才顯示分類
-const eggCategories = () => EGG_CATEGORIES.concat(['mohen'].filter(id => eggStock(state, id) || state.egg.id === id || state.shelf.some(x => x.id === id) || events.activeEvents(state, Date.now()).some(x => x.def.world === EGGS[id].world)));
+const eggCategories = () => EGG_CATEGORIES.concat(['mohen', 'dice'].filter(id => eggStock(state, id) || state.egg.id === id || state.shelf.some(x => x.id === id) || events.activeEvents(state, Date.now()).some(x => x.def.world === EGGS[id].world)));
 let eggCategory = null;
 const eggArt = (egg, pct = 0) => { const art = document.createElement('div'); art.className = 'egg-choice__art'; art.setAttribute('aria-hidden', 'true'); const v = createEggView(egg); v.setProgress(pct); art.append(v.el); return art; };
 const swapLabel = () => sideTarget !== null ? (pickBlocked() ? '暫放架滿了，先孵完一顆' : state.shelf[sideTarget] ? '換進這一格副架' : '放進這一格副架') : shelfFull(state) ? '暫放架滿了，先孵完一顆' : state.egg.warmth > 0 ? '換這顆（目前的蛋會暫放）' : '選擇這顆蛋';
@@ -830,7 +833,7 @@ function renderEggChoices() {
   else if (['keepsake', 'date'].includes(eggCategory) && state.gifts.eggs.some(g => g.egg === eggCategory)) fresh = [...(mainHere(eggCategory) ? [eggCard(egg)] : []), ...giftCards(eggCategory)];
   else fresh = [eggCard(egg)];
   if (!fresh.length) fresh = [eggCard(egg)];
-  const detailText = { ordinary: '隨時都能培育的蛋，隨機遇見各種小湘。', wish: '三個願望全部完成的日子各得一枚願望印記，集滿 3 枚換一顆。', weather: '每天第一次感應到天氣時取得（需允許定位），每天最多一顆、最多存 2 顆。孵化時，當天的天氣會讓對應的天氣小湘更容易出現：晴天、陰天、下雨、打雷、起霧、大風、下雪、冰雹；雨後放晴有彩虹、黃昏有夕陽；感應過 4 種天氣後，天氣觀測師也會來。', county: '每天第一次按「探索附近」都會收到一顆蛋，大多是當地的縣市蛋（固定孵出當地的小湘），偶爾是願望蛋或天氣蛋。第一次到新縣市一定是縣市蛋。', cipher: '輸入湘給的暗號、完成她的委託時取得。', keepsake: '節日、小湘生日、走遍臺灣或徽章兌換時收到，固定孵出蛋裡指定的小湘。', mohen: '異世活動「墨痕江湖」的活動卡池：在墨玉閣用墨玉兌換，會遇見墨痕江湖的居民。', date: '見面時掃描湘的約會 QR Code 取得，會遇見約會小湘或蝰蝰♡。', star: '月簽到同一個月累積 28 天就會收到，裡面一定是 SR 以上的小湘。' }[eggCategory];
+  const detailText = { ordinary: '隨時都能培育的蛋，隨機遇見各種小湘。', wish: '三個願望全部完成的日子各得一枚願望印記，集滿 3 枚換一顆。', weather: '每天第一次感應到天氣時取得（需允許定位），每天最多一顆、最多存 2 顆。孵化時，當天的天氣會讓對應的天氣小湘更容易出現：晴天、陰天、下雨、打雷、起霧、大風、下雪、冰雹；雨後放晴有彩虹、黃昏有夕陽；感應過 4 種天氣後，天氣觀測師也會來。', county: '每天第一次按「探索附近」都會收到一顆蛋，大多是當地的縣市蛋（固定孵出當地的小湘），偶爾是願望蛋或天氣蛋。第一次到新縣市一定是縣市蛋。', cipher: '輸入湘給的暗號、完成她的委託時取得。', keepsake: '節日、小湘生日、走遍臺灣或徽章兌換時收到，固定孵出蛋裡指定的小湘。', mohen: '異世活動「墨痕江湖」的活動卡池：在墨玉閣用墨玉兌換，會遇見墨痕江湖的居民。', dice: '異世副本「骰命之書」：第一次翻到某一頁命運書頁時收到，之後每走完一趟也有機會拿到。會遇見穿上職業裝的封面八位。', date: '見面時掃描湘的約會 QR Code 取得，會遇見約會小湘或蝰蝰♡。', star: '月簽到同一個月累積 28 天就會收到，裡面一定是 SR 以上的小湘。' }[eggCategory];
   $('egg-picker-note').textContent = detailText;
   const odds = egg.pool ? Object.assign(document.createElement('button'), { type: 'button', className: 'egg-odds-link', textContent: '📊 看這種蛋的機率表' }) : null;
   if (odds) odds.dataset.odds = egg.id;
@@ -897,6 +900,7 @@ function eggCard(egg) {
         : egg.id === 'cipher' ? `持有 ${stock} 顆（輸入湘給的暗號、完成她的委託時取得）`
         : egg.id === 'star' ? `持有 ${stock} 顆（月簽到滿 28 天取得，一定是 SR 以上）`
         : egg.id === 'mohen' ? `持有 ${stock} 顆（墨痕江湖活動期間，在墨玉閣用墨玉兌換）`
+        : egg.id === 'dice' ? `持有 ${stock} 顆（骰命之書：第一次翻到命運書頁時收到）`
         : egg.id === 'date' ? (stock ? `持有 ${stock} 顆：${state.gifts.eggs.filter(e => e.egg === 'date').map(e => CHARACTERS[e.character]?.name || '隨機').join('、')}` : '見面時掃描湘的約會 QR Code 取得')
         : egg.id === 'keepsake' ? (stock ? `持有 ${stock} 顆：${state.gifts.eggs.filter(e => e.egg === 'keepsake').map(e => CHARACTERS[e.character]?.name).join('、')}` : '節日、小湘生日、走遍臺灣時會收到')
         : stock ? `另外還有 ${stock} 顆，列在下面，可以自己選` : '到新的縣市按「探索」，那裡的小湘就會想出現';
@@ -1202,6 +1206,7 @@ function renderMaxBondResidents() {
   });
 }
 function renderAll() {
+  if ($('open-dice')) $('open-dice').hidden = !diceOn(state);
   renderHomeEvent();
   if ($('checkin-badge')) $('checkin-badge').hidden = !state.seenIntro || checkedToday(state);
   if (document.getElementById('missions-badge')) renderMissionsBadge();
@@ -1226,7 +1231,7 @@ function renderAll() {
 }
 
 function showView(name, options = {}) {
-  if (!VIEWS.includes(name)) name = 'home';
+  if (!VIEWS.includes(name) || (name === 'dice' && !diceOn(state))) name = 'home';
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
   for (const view of document.querySelectorAll('.view')) view.hidden = view.dataset.view !== name;
   for (const item of document.querySelectorAll('.nav__item')) {
@@ -1236,13 +1241,14 @@ function showView(name, options = {}) {
   if ($('function-center').open) $('function-center').close();
   $('back-home').hidden = name === 'home';
   if (['wish', 'incubate', 'dex'].includes(name)) setTimeout(() => showTip(name, document.querySelector(`.view[data-view="${name}"]`)), 50);
-  $('location-label').textContent = { home: '書頁之間 / HOME', incubate: '培育 / INCUBATION', wish: '願望 / WISHES', dex: '圖鑑 / COLLECTION', research: '研究 / RESEARCH' }[name];
+  $('location-label').textContent = { home: '書頁之間 / HOME', incubate: '培育 / INCUBATION', wish: '願望 / WISHES', dex: '圖鑑 / COLLECTION', research: '研究 / RESEARCH', dice: '骰命之書 / DICE' }[name];
   const nextHash = name === 'home' ? '#home' : `#${name}`;
   if (location.hash !== nextHash) history[options.replace ? 'replaceState' : 'pushState'](null, '', nextHash);
   $('header').hidden = !TITLES[name];
   $('page-title').textContent = TITLES[name] || '';
   document.body.dataset.view = name;
   if (name === 'research') research.update();
+  if (name === 'dice') diceBook?.update();
   if (name === 'incubate') setTimeout(showEggOffer, 60);
   window.scrollTo(0, 0);
   syncRoomActivity();
@@ -2325,6 +2331,7 @@ function howToGet(c) {
     return state.dex[c.no] ? '開發團隊限定：達成條件後收到紀念蛋' : `開發團隊限定：${p}`;
   }
   if (c.series === 'date') return '見面時掃描湘的約會 QR Code，取得約會蛋來孵';
+  if (c.no === 'DI-001') return '異世副本「骰命之書」：走到最後一格、小龍孵化的那一刻相遇';
   if (c.no === '117' || c.no === 'MO-001' || EGGS.mohen.pool[c.no]) return c.no === 'MO-001' ? '異世活動「墨痕江湖」：墨痕蛋（活動卡池），或在墨玉閣用 500 墨玉直接兌換' : '異世活動「墨痕江湖」：墨痕蛋（活動卡池）';
   const eggs = Object.values(EGGS).filter(e => (e.mix ? e.pool[c.no] : activePool(e)?.[c.no])).map(e => e.name);
   return eggs.length ? `${eggs.join('、')}可能孵出` : '特殊方式取得';
@@ -5128,6 +5135,13 @@ async function goBattle(night) {
 const battleTheater = createBattleTheater({root:$('battle-theater'),details:$('battle-result-details'),dialog:$('battle-result'),replay:$('battle-replay'),onActivity:syncRoomActivity});
 // 章節尾聲劇場：第一次打倒章節 Boss，收下戰報後自動播；故事檔案館可以重看（只演出，不動存檔）
 const epilogue = createEpilogueTheater({dialog:$('chapter-epilogue'),onActivity:syncRoomActivity});
+// 骰命之書（湘 11/29）：劇場借尾聲劇場的舞台播，關掉劇場就回副本畫面
+diceBook = createDiceBook({
+  root: $('dice-root'), getState: () => state, toast,
+  update: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
+  playTheater: (id, done) => { if (!epilogue.play(id)) return done(); $('chapter-epilogue').addEventListener('close', () => done(), { once: true }); },
+});
+if (document.body.dataset.view === 'dice') diceBook.update();
 let pendingEpilogue = null; let pendingKeepsake = null;
 $('battle-result').addEventListener('close', () => { const id = pendingEpilogue; pendingEpilogue = null; const ks = pendingKeepsake; pendingKeepsake = null; if (id) epilogue.play(id); else if (ks && events.EVENT_DEFS[ks.event]) showKeepsakeReveal(events.EVENT_DEFS[ks.event], ks.id, ks.complete); });
 function epilogueButton(id, label, before) { const btn = el('button', 'epilogue-cta', label); btn.type = 'button'; btn.addEventListener('click', () => { before?.(); epilogue.play(id); }); return btn; }

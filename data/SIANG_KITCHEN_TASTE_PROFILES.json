@@ -1705,6 +1705,104 @@
         "rainbow",
         "strawberry"
       ]
+    },
+    {
+      "no": "DI-001",
+      "name": "初生之翼・小龍",
+      "like": "濃甜",
+      "dislike": "刺激",
+      "secret_combo": [
+        "caramel",
+        "redbean",
+        "sakura"
+      ]
+    },
+    {
+      "no": "DI-002",
+      "name": "遊俠・聞止水",
+      "like": "滑順",
+      "dislike": "刺激",
+      "secret_combo": [
+        "matcha",
+        "moon",
+        "pudding"
+      ]
+    },
+    {
+      "no": "DI-003",
+      "name": "法師・徐汀云",
+      "like": "濃甜",
+      "dislike": "怪味",
+      "secret_combo": [
+        "caramel",
+        "matcha",
+        "pudding"
+      ]
+    },
+    {
+      "no": "DI-004",
+      "name": "死靈法師・游未遲",
+      "like": "菇香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "milk",
+        "mushroom",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "DI-005",
+      "name": "聖騎士・杜今朝",
+      "like": "酥脆",
+      "dislike": "濃甜",
+      "secret_combo": [
+        "gear",
+        "redbean"
+      ]
+    },
+    {
+      "no": "DI-006",
+      "name": "契約術士・程不言",
+      "like": "果香",
+      "dislike": "怪味",
+      "secret_combo": [
+        "moon",
+        "sakura",
+        "strawberry"
+      ]
+    },
+    {
+      "no": "DI-007",
+      "name": "德魯伊・林晏洄",
+      "like": "菇香",
+      "dislike": "濃甜",
+      "secret_combo": [
+        "matcha",
+        "mushroom",
+        "sakura"
+      ]
+    },
+    {
+      "no": "DI-008",
+      "name": "奇械師・簡牧陽",
+      "like": "奶香",
+      "dislike": "怪味",
+      "secret_combo": [
+        "gear",
+        "milk",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "DI-009",
+      "name": "吟遊詩人・小湘",
+      "like": "濃甜",
+      "dislike": "刺激",
+      "secret_combo": [
+        "pudding",
+        "sakura",
+        "strawberry"
+      ]
     }
   ]
 }

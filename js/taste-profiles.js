@@ -148,4 +148,14 @@ export const TASTES = {
   'CH-008': { like: '滑順', dislike: '果香', secret: ["cloud", "pudding", "sakura"] }, // 口味方向：雞蛋布丁、巧克力牛奶、鹽烤雞腿、奶油鬆餅、造型餅乾。
   'CH-009': { like: '酥脆', dislike: '清涼', secret: ["gear", "mushroom", "pudding"] }, // 口味方向：洋芋片、巧克力餅乾、雞腿便當、奶油餐包、布丁。
   'CH-010': { like: '果香', dislike: '怪味', secret: ["milk", "rainbow", "strawberry"] }, // 口味方向：水果拼盤、奶油義大利麵、雞蛋三明治、優格、巧克力蛋糕。
+  // 異世・骰命之書《以龍之名》（湘 11/29，皮寶文案、湘交立繪）：DI-001 通關 SSR 小龍＋封面八位職業卡 DI-002～009。原稿 /mnt 專案資料夾 dice-book/copy/
+  'DI-001': { like: '濃甜', dislike: '刺激', secret: ["caramel", "redbean", "sakura"] }, // 會噴火卻怕辣；最愛甜甜的焦糖、紅豆和櫻花蜜
+  'DI-002': { like: '滑順', dislike: '刺激', secret: ["matcha", "moon", "pudding"] }, // 野外也帶得走的布丁，配一點清涼的月光露和抹茶
+  'DI-003': { like: '濃甜', dislike: '怪味', secret: ["caramel", "matcha", "pudding"] }, // 保留焦糖布丁的偏好，再配一點抹茶的苦
+  'DI-004': { like: '菇香', dislike: '刺激', secret: ["milk", "mushroom", "tangyuan"] }, // 研究結束後慢慢喝的菌菇奶油濃湯，加幾顆湯圓
+  'DI-005': { like: '酥脆', dislike: '濃甜', secret: ["gear", "redbean"] }, // 烤得酥脆的麵包夾一點紅豆，簡單紮實
+  'DI-006': { like: '果香', dislike: '怪味', secret: ["moon", "sakura", "strawberry"] }, // 風味乾淨、層次分明的果香，像一杯淡淡的果茶
+  'DI-007': { like: '菇香', dislike: '濃甜', secret: ["matcha", "mushroom", "sakura"] }, // 菌菇、野菜與保留原味的料理；討厭口味湘 11/29 定為濃甜（原稿刺激，避免跟游未遲一樣）
+  'DI-008': { like: '奶香', dislike: '怪味', secret: ["gear", "milk", "tangyuan"] }, // 奶油餅乾、牛奶甜點，可以帶進工坊隨手吃的東西
+  'DI-009': { like: '濃甜', dislike: '刺激', secret: ["pudding", "sakura", "strawberry"] }, // 旅途中收集各地的布丁，最愛草莓櫻花布丁
 };

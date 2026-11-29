@@ -7,6 +7,8 @@ import { CHARACTERS, SERIES } from './eggs.js';
 import { ACHIEVEMENTS } from './achievements.js';
 import { candyOf } from './candy.js';
 import { guguOn, pagesOwned, GUGU_PAGES, GUGU_BOOK } from './gugu.js';
+import { diceOn, pagesSeen } from './dice.js';
+import { WITNESS_TITLE, PAGE_ORDER } from './dice-data.js';
 
 const ACH_GROUP = { 孵化: '孵化', 收藏: '收藏', 願望: '願望', 旅行: '旅行', 陪伴: '陪伴', 廚房: '廚房', 討伐: '討伐', 隱藏: '隱藏' };
 export const TITLE_GROUPS = ['限定', '孵化', '收藏', '願望', '旅行', '陪伴', '廚房', '討伐', '隱藏', '活動', '系列支線', '特別'];
@@ -65,6 +67,8 @@ export function ownedTitles(state) {
   if (sideOn()) for (const [id, line] of Object.entries(SIDE_LINES)) if (line.title) out.push({ key: `side:${id}`, name: line.title, group: '系列支線', owned: Boolean(state.side?.lines?.[id]?.titleAt), how: `「${line.name}」全部三星` });
   // 咕咕禁書收齊的限定稱號（湘 11/28）
   if (guguOn()) out.push({ key: 'special:gugu-accomplice', name: GUGU_BOOK.title_reward.name, group: '限定', owned: pagesOwned(state).length >= GUGU_PAGES.length, how: `${GUGU_BOOK.title_reward.text}（收齊 ${GUGU_PAGES.length} 頁《咕咕禁書》）` });
+  // 骰命之書（湘 11/29）：八頁命運書頁收齊
+  if (diceOn(state)) out.push({ key: 'special:dice-witness', name: WITNESS_TITLE.name, group: '限定', owned: pagesSeen(state).length >= PAGE_ORDER.length, how: `${WITNESS_TITLE.text}（翻遍《骰命之書》${PAGE_ORDER.length} 頁命運書頁）` });
   const got = new Set(state.title?.got || []);
   for (const m of TITLE_MILESTONES) if (m.title) out.push({ key: `special:${m.title}`, name: SPECIAL[m.title], group: '特別', owned: got.has(m.n), how: `收集 ${m.n} 個稱號` });
   return out;
