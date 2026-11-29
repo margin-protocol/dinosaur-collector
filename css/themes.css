@@ -36,7 +36,7 @@
   --t-button:#f1cbd9; --t-button-end:#eab9cd; --t-light:#f8dfe8; --t-ink:#4e3040;
   --t-mode:light; --t-cta-end:#f0c7d7; --t-scene:#fff0f5e3; --t-page:#fff8faf5;
 }
-:root[data-theme="daylight"],[data-theme="seasalt"], [data-palette="daylight"] {
+:root[data-theme="daylight"], [data-palette="daylight"] {
   --t-bg:#eef6fc; --t-panel:#f8fcff; --t-raised:#dfedf8; --t-selected:#c9dfef;
   --t-line:#789bb8; --t-text:#293e52; --t-muted:#4f6a81; --t-accent:#36638b;
   --t-button:#cce1f1; --t-button-end:#b7d2e8; --t-light:#deedf8; --t-ink:#293e52;
@@ -67,6 +67,19 @@
   --t-button:#cfe2e4; --t-button-end:#b9d4d8; --t-light:#dbeaec; --t-ink:#24393d;
   --t-mode:light; --t-cta-end:#c7dfe2; --t-scene:#eef6f7e3; --t-page:#f6fafaf5;
 }
+/* 支線主題（湘 11/29）：島嶼不歸檔（淺色，背景島嶼瞭望台）、以龍之名（深色，背景龍穴） */
+:root[data-theme="island"], [data-palette="island"] {
+  --t-bg:#f3ead8; --t-panel:#fbf6ec; --t-raised:#efe2c9; --t-selected:#e2d0ae;
+  --t-line:#a88d63; --t-text:#2f3a3a; --t-muted:#4f5b57; --t-accent:#a83a2b;
+  --t-button:#e8d6b4; --t-button-end:#dcc49a; --t-light:#f0e2c6; --t-ink:#2f3a3a;
+  --t-mode:light; --t-cta-end:#e6d0a8; --t-scene:#f7efdfb0; --t-page:#fbf6ecf0;
+}
+:root[data-theme="dragon"], [data-palette="dragon"] {
+  --t-bg:#1d1210; --t-panel:#2a1a16; --t-raised:#3a2420; --t-selected:#52302a;
+  --t-line:#9a6a4a; --t-text:#fbefe2; --t-muted:#e3cbb4; --t-accent:#e8b45a;
+  --t-button:#7a3328; --t-button-end:#52221b; --t-light:#f5dcc0; --t-ink:#3b1e18;
+  --t-scene:#1d121088; --t-page:#1d1210ee;
+}
 :root[data-theme] {
   color-scheme:var(--t-mode); --bg-deep:var(--t-bg); --bg-panel:var(--t-panel); --line:var(--t-line);
   --ivory:var(--t-text); --pearl:var(--t-muted); --silver:var(--t-muted);
@@ -81,6 +94,16 @@ body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var
 :root[data-theme="yanyu"] body:not([data-view="home"]) { background-image:linear-gradient(var(--t-page),var(--t-page)),url('../assets/scene/yanyu-bg.webp'); }
 :root[data-theme="yanyu"] body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var(--t-scene)),url('../assets/scene/yanyu-bg.webp'); }
 [data-palette="yanyu"] .theme-choice__preview { background:url('../assets/scene/yanyu-thumb.webp') center 40% / cover; }
+/* 支線主題背景：沿用支線場景圖 */
+:root[data-theme="island"] body { background:linear-gradient(var(--t-scene),var(--t-scene)),url('../assets/scene/side/island-lookout.webp') center / cover no-repeat var(--t-bg); background-attachment:fixed; }
+:root[data-theme="island"] body:not([data-view="home"]) { background-image:linear-gradient(var(--t-page),var(--t-page)),url('../assets/scene/side/island-lookout.webp'); }
+:root[data-theme="island"] body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var(--t-scene)),url('../assets/scene/side/island-lookout.webp'); }
+[data-palette="island"] :is(.theme-choice__preview,.shop-theme__pv) { background:url('../assets/scene/island-thumb.webp') center 45% / cover; }
+:root[data-theme="dragon"] body { background:linear-gradient(var(--t-scene),var(--t-scene)),url('../assets/scene/dice/lair.webp') center / cover no-repeat var(--t-bg); background-attachment:fixed; }
+:root[data-theme="dragon"] body:not([data-view="home"]) { background-image:linear-gradient(var(--t-page),var(--t-page)),url('../assets/scene/dice/lair.webp'); }
+:root[data-theme="dragon"] body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var(--t-scene)),url('../assets/scene/dice/lair.webp'); }
+[data-palette="dragon"] :is(.theme-choice__preview,.shop-theme__pv) { background:url('../assets/scene/dragon-thumb.webp') center 45% / cover; }
+:is([data-palette="island"],[data-palette="dragon"]) .shop-theme__pv i { display:none; }
 .theme-choice.is-locked { opacity:.72; }
 .theme-choice.is-locked .theme-choice__preview { filter:grayscale(.6); }
 /* Preserve the original art and semantic target colours: no filters on characters, eggs or wish gems. */
@@ -141,16 +164,16 @@ body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var
 @media(prefers-reduced-motion:reduce) { .theme-choice { transition:none; } }
 
 /* Keep stage labels legible over the softly lit room, including nighttime ambience. */
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="yanyu"]) .companion-room.is-night::before { background:radial-gradient(ellipse 60% 55% at 50% 48%,#d9e8f322,transparent 75%); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="yanyu"]) :is(.room-empty,.resident-name,.bubble__text,.wish-dialogue p) { text-shadow:none; }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="yanyu"]) :is(.ach-tile.is-ready,.bingo-cell.is-line) { background:var(--t-selected); color:var(--t-text); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="yanyu"]) .ach-tile.is-ready small { color:var(--t-accent); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="yanyu"]) :is(.room-gift,.letter-new,.incubation-omen) { color:var(--t-accent); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="yanyu"]) .topbar__brand { color:var(--t-text); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) .companion-room.is-night::before { background:radial-gradient(ellipse 60% 55% at 50% 48%,#d9e8f322,transparent 75%); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) :is(.room-empty,.resident-name,.bubble__text,.wish-dialogue p) { text-shadow:none; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) :is(.ach-tile.is-ready,.bingo-cell.is-line) { background:var(--t-selected); color:var(--t-text); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) .ach-tile.is-ready small { color:var(--t-accent); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) :is(.room-gift,.letter-new,.incubation-omen) { color:var(--t-accent); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) .topbar__brand { color:var(--t-text); }
 
 .online { color:var(--t-muted); }
 .resident-dex { background:var(--t-panel); color:var(--t-text); border-color:var(--t-line); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="yanyu"]) .pips i.is-on { background:var(--t-accent); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) .pips i.is-on { background:var(--t-accent); }
 /* Give the document its own canvas so the room keeps painting on tall screens. */
 html { background:var(--t-bg); }
 .egg-select-entry { background:var(--t-raised); color:var(--t-text); border-color:var(--t-line); }
@@ -174,6 +197,6 @@ html { background:var(--t-bg); }
   --font-mono: var(--font-serif-mix);
 }
 body, button, input, select, textarea { font-variant-numeric: lining-nums tabular-nums; }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="yanyu"]) .letter-item .letter-star { color:#c0841a; }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="yanyu"]) .letter-empty { color:var(--t-muted); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="yanyu"]) .letter-tabs small { background:#00000012; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) .letter-item .letter-star { color:#c0841a; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) .letter-empty { color:var(--t-muted); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) .letter-tabs small { background:#00000012; }

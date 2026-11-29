@@ -80,9 +80,9 @@
 @keyframes eggRing { 0% { transform: scale(.9); opacity: .8; } 100% { transform: scale(1.2); opacity: 0; } }
 
 /* 淺色主題 */
-:root[data-theme="cream"] .egg-bubble, :root[data-theme="sakura"] .egg-bubble, :root[data-theme="daylight"] .egg-bubble, :root[data-theme="seasalt"] .egg-bubble { background: radial-gradient(circle at 50% 40%, #fff8f0, #f6dcc6); }
-:root[data-theme="cream"] .egg-bubble small, :root[data-theme="sakura"] .egg-bubble small, :root[data-theme="daylight"] .egg-bubble small, :root[data-theme="seasalt"] .egg-bubble small { color: var(--t-text); text-shadow: 0 1px 2px #fff; }
-:root[data-theme="cream"] .egg-banner__text small, :root[data-theme="sakura"] .egg-banner__text small, :root[data-theme="daylight"] .egg-banner__text small, :root[data-theme="seasalt"] .egg-banner__text small { color: #b4602c; }
+:root[data-theme="cream"] .egg-bubble, :root[data-theme="sakura"] .egg-bubble, :root[data-theme="daylight"] .egg-bubble, :root[data-theme="seasalt"] .egg-bubble, :root[data-theme="island"] .egg-bubble { background: radial-gradient(circle at 50% 40%, #fff8f0, #f6dcc6); }
+:root[data-theme="cream"] .egg-bubble small, :root[data-theme="sakura"] .egg-bubble small, :root[data-theme="daylight"] .egg-bubble small, :root[data-theme="seasalt"] .egg-bubble small, :root[data-theme="island"] .egg-bubble small { color: var(--t-text); text-shadow: 0 1px 2px #fff; }
+:root[data-theme="cream"] .egg-banner__text small, :root[data-theme="sakura"] .egg-banner__text small, :root[data-theme="daylight"] .egg-banner__text small, :root[data-theme="seasalt"] .egg-banner__text small, :root[data-theme="island"] .egg-banner__text small { color: #b4602c; }
 
 @media (prefers-reduced-motion: reduce) {
   .egg-arrive.is-in .egg-arrive__shell, .egg-arrive.is-in .egg-arrive__halo, .egg-arrive.is-in .egg-arrive__spark, .egg-banner.is-on .egg-banner__art img, .egg-bubble img, .egg-bubble::after, .egg-bubble.is-pop, .egg-new-dot.is-pill { animation: none; }

@@ -12,6 +12,8 @@ export const THEMES = [
   { id: 'amber', name: '琥珀書房', caption: '燈下翻頁，時間慢慢走', color: '#1e1712', locked: '化石小舖・200 化石', shop: true },
   { id: 'seasalt', name: '海鹽晨霧', caption: '風裡有一點海的味道', color: '#e9f1f2', locked: '化石小舖・200 化石', shop: true },
   { id: 'yozakura', name: '夜櫻燈火', caption: '花開在夜裡，也很好看', color: '#1c1220', locked: '化石小舖・200 化石', shop: true },
+  { id: 'island', name: '島嶼不歸檔', caption: '名字是自己的，島也是', color: '#f3ead8', locked: '化石小舖・200 化石', shop: true },
+  { id: 'dragon', name: '以龍之名', caption: '翻開骰命之書，龍在等你', color: '#1d1210', locked: '化石小舖・200 化石', shop: true },
   { id: 'yanyu', name: '煙雨渡口', caption: '江湖有盡，書頁無涯', color: '#eceee9', locked: '墨痕江湖・墨玉閣兌換' },
 ];
 export const validTheme = id => THEMES.some(theme => theme.id === id) ? id : 'lilac';

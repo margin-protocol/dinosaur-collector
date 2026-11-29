@@ -13,7 +13,7 @@ await p.reload();await p.waitForTimeout(1500);await close();
 await p.click('#chip-fossil');assert(await p.locator('#fossil-tabs').isVisible());
 assert(await p.locator('#candy-jar').isHidden(),'換蛋頁不顯示糖罐');
 await p.click('[data-fossil-tab="candy"]');assert(await p.locator('#candy-jar').isVisible());assert(await p.locator('#fossil-offers').isHidden());
-await p.click('[data-fossil-tab="shop"]');assert(await p.locator('#fossil-shop').isVisible());assert.equal(await p.locator('.shop-theme').count(),3);
+await p.click('[data-fossil-tab="shop"]');assert(await p.locator('#fossil-shop').isVisible());assert.equal(await p.locator('.shop-theme').count(),5);
 // 試穿：整個畫面換色，關掉交換所換回
 await p.click('[data-shop-theme="seasalt"]');assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),'seasalt');assert(await p.locator('#shop-tryon').isVisible());
 await p.click('#shop-tryon-cancel');assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),'lilac','不要了換回');

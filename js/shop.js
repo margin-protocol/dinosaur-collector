@@ -8,7 +8,7 @@ import { IS_TEST } from './test-server.js';
 
 export const shopOn = IS_TEST; // 先在測試服開（網址加 ?test），湘試過再開正式服
 
-export const SHOP_THEMES = ['amber', 'seasalt', 'yozakura']; // themes.js 裡 shop: true 的主題
+export const SHOP_THEMES = ['amber', 'seasalt', 'yozakura', 'island', 'dragon']; // themes.js 裡 shop: true 的主題
 export const THEME_PRICE = 200;
 export const BOUQUET = { cost: 10, bond: 5 }; // 好感 +5 寫在 affection.js GAIN.gift
 export const ING_SHOP = { kinds: 3, perKind: 5, price: 4 };
