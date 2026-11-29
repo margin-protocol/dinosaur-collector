@@ -29,6 +29,7 @@ export function ensureDice(state) {
     ...(Number.isFinite(d.hatched) ? { hatched: d.hatched } : {}),
     ...(Number.isFinite(d.lib) ? { lib: d.lib } : {}),
     ...(Number.isFinite(d.notice) ? { notice: d.notice } : {}),
+    ...(d.hints && typeof d.hints === 'object' ? { hints: Object.fromEntries(Object.entries(d.hints).filter(([k, v]) => SIDES[k] && Number.isSafeInteger(v) && v >= 0)) } : {}), // 聊到還沒用的情報：{ npc: 第幾段 }
     ...(d.sides && typeof d.sides === 'object' ? { sides: Object.fromEntries(Object.entries(d.sides).filter(([k, v]) => SIDES[k] && Number.isSafeInteger(v) && v > 0)) } : {}), // NPC 支線看完幾段
     ...(d.daily && typeof d.daily.day === 'string' ? { daily: { day: d.daily.day, done: Boolean(d.daily.done) } } : {}), // 今日委託：哪一天完成了 // 看過「公會的三張告示」的時間
     ...(d.beta ? { beta: true } : {}),
@@ -78,9 +79,10 @@ export const coverFilter = (pairs = [], team, chars) => pairs.filter(([who]) => 
 const shuffle = (arr, rng) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 // sideNext：出發時每位 NPC 下一段是第幾段（從存檔 state.dice.sides 算）
-export function newRun(team, rng = Math.random, now = Date.now(), sideNext = {}) {
+export function newRun(team, rng = Math.random, now = Date.now(), sideNext = {}, hints = {}) {
+  const known = Object.keys(hints).filter((k) => SIDES[k] && hints[k] === (sideNext[k] || 0)); // 上一趟聊到、還沒進門的情報（跨趟保存）
   // met：這趟介紹過的 NPC（名字卡只跳一次）；bag：背包；skills：用過的職業招式；armed：下一次擲骰的加成；rooms：走過的小房間；scout：鷹眼偵查用過
-  return { team: [...team], at: 'E01', candles: BOOK.candles, route: [], clues: [], items: [], flags: [], stance: null, pending: null, removed: [], met: [], bag: [], skills: [], armed: {}, rooms: [], queue: [], stop: null, scout: false, sideNext: { ...sideNext }, chats: [], hints: [], sideDone: [], start: now };
+  return { team: [...team], at: 'E01', candles: BOOK.candles, route: [], clues: [], items: [], flags: [], stance: null, pending: null, removed: [], met: [], bag: [], skills: [], armed: {}, rooms: [], queue: [], stop: null, scout: false, sideNext: { ...sideNext }, chats: [], hints: known, sideDone: [], start: now };
 }
 
 export const has = (run, name) => run.clues.includes(name) || run.items.includes(name);
@@ -385,6 +387,10 @@ export function finishRun(state, rng = Math.random, now = Date.now(), chars = nu
     d.sides = { ...(d.sides || {}), [x.key]: now2 + 1 };
     out.sides.push({ key: x.key, part: x.part, complete: now2 + 1 >= SIDES[x.key].parts.length });
   }
+  // 情報跨趟保存：這趟聊到、還沒進門的，下一趟還有效（例如在首領前才聊到的）
+  const hints = {};
+  for (const k of run.hints || []) { const part = run.sideNext?.[k] || 0; if ((d.sides?.[k] || 0) === part) hints[k] = part; }
+  if (Object.keys(hints).length) d.hints = hints; else delete d.hints;
   out.all = PAGE_ORDER.every((p) => d.pages[p]);
   out.allNow = out.all && first;
   delete d.run;

@@ -436,7 +436,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     }
     if (act === 'go') {
       if (pick.length !== dice.TEAM_SIZE) return;
-      await save((s) => { const dd = dice.ensureDice(s); if (!dd.run) dd.run = dice.newRun(pick, Math.random, Date.now(), { ...(dd.sides || {}) }); dd.team = [...pick]; });
+      await save((s) => { const dd = dice.ensureDice(s); if (!dd.run) dd.run = dice.newRun(pick, Math.random, Date.now(), { ...(dd.sides || {}) }, { ...(dd.hints || {}) }); dd.team = [...pick]; });
       mode = 'run'; return afterStep();
     }
     if (act === 'next') {

@@ -126,6 +126,7 @@ console.log('dice-beta reward ok');
 
 // NPC 的過往（支線，湘 11/29）：聊天拿情報 → 小房間冒出神秘的門 → 看完記進存檔，三段看完算完成
 {
+  const realReg = D.SIDES.reg.parts;
   D.SIDES.reg.parts = [0, 1, 2].map((i) => ({ title: `段${i}`, chat: { at: ['E04'], lines: '雷格：「北邊。」', hint: `情報${i}` }, where: ['middle', 'deep'], door: `門${i}`, vague: `模糊${i}`, theater: '（過往）', ...(i === 1 ? { roll: { label: '扶他', ab: 'str', dc: 10, ok: '好', fail: '不好' } } : {}) }));
   const r = dice.newRun(['DI-002', 'DI-006', 'DI-005'], Math.random, Date.now(), { reg: 0 });
   r.at = 'E04'; r.route = ['E01', 'E02'];
@@ -136,7 +137,7 @@ console.log('dice-beta reward ok');
   assert.deepEqual(r.sideDone, [{ key: 'reg', part: 0, ok: true }]); assert.deepEqual(r.rooms.slice(-1), ['side']);
   // 沒聊過：入口後的房間不在 where 裡，不會出現
   const r2 = dice.newRun(['DI-002', 'DI-006', 'DI-005']); r2.route = ['E01', 'E02']; r2.queue = ['room']; dice.proceed(r2, () => 0.01);
-  assert.ok(!r2.stop.doors.some((x) => dice.sideDoorKey(x)), 'where 不含入口');
+  assert.ok(!r2.stop.doors.some((x) => dice.sideDoorKey(x) === 'reg'), 'where 不含入口');
   // 沒聊過但運氣好（5%）：模糊版
   const r3 = dice.newRun(['DI-002', 'DI-006', 'DI-005']); r3.route = ['E01', 'E02', 'E04', 'E05']; r3.queue = ['room']; dice.proceed(r3, () => 0.01);
   assert.ok(r3.stop.doors.some((x) => x === 'side:reg:vague'));
@@ -150,6 +151,23 @@ console.log('dice-beta reward ok');
   // 有擲骰的段落：要擲才算看完
   const r4 = dice.newRun(['DI-002', 'DI-006', 'DI-005'], Math.random, Date.now(), { reg: 1 }); r4.route = ['E01', 'E02', 'E04', 'E05']; r4.stop = { kind: 'room', type: 'side', side: 'reg', part: 1 };
   assert.equal(dice.roomAct(r4, 'go', CHARACTERS), null); dice.roomAct(r4, 'roll', CHARACTERS, () => 0.999); assert.equal(r4.stop.done.roll.ok, true); assert.equal(r4.stop.done.text, '好');
-  D.SIDES.reg.parts = [];
+  D.SIDES.reg.parts = realReg;
   console.log('dice-sides ok');
+}
+
+// 情報跨趟保存（伊萊恩第三段在首領前才聊得到，門在下一趟）
+{
+  const realEl = D.SIDES.elaine.parts;
+  D.SIDES.elaine.parts = [{ title: 'x', chat: { at: ['E12'], lines: '伊萊恩：「嗯。」', hint: 'h' }, where: ['deep'], door: 'd', vague: 'v', theater: '（x）' }];
+  const st = { dice: { pages: {}, runs: 0 } };
+  const r = dice.newRun(['DI-002', 'DI-006', 'DI-005'], Math.random, Date.now(), {}, {}); r.at = 'E12'; dice.chatWith(r, 'elaine'); r.end = '02';
+  st.dice.run = r; dice.finishRun(st, () => 0.99, Date.now(), CHARACTERS); assert.deepEqual(st.dice.hints, { elaine: 0 });
+  dice.ensureDice(st); assert.deepEqual(st.dice.hints, { elaine: 0 }, '存檔留著');
+  const r2 = dice.newRun(['DI-002', 'DI-006', 'DI-005'], Math.random, Date.now(), st.dice.sides || {}, st.dice.hints); assert.deepEqual(r2.hints, ['elaine']);
+  r2.route = ['E01', 'E02', 'E04', 'E05', 'E06', 'E10']; r2.queue = ['camp']; dice.proceed(r2, () => 0.3);
+  assert.ok(r2.stop.doors.includes('side:elaine:door'), '下一趟首領前的房間出現'); assert.ok(r2.stop.doors.includes('camp'));
+  dice.chooseDoor(r2, r2.stop.doors.indexOf('side:elaine:door')); dice.roomAct(r2, 'go', CHARACTERS); dice.leaveRoom(r2); r2.end = '01';
+  st.dice.run = r2; dice.finishRun(st, () => 0.99, Date.now(), CHARACTERS); assert.equal(st.dice.hints, undefined, '用掉了'); assert.equal(st.dice.sides.elaine, 1);
+  D.SIDES.elaine.parts = realEl;
+  console.log('dice-hints ok');
 }
