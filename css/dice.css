@@ -231,3 +231,7 @@
 :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="yanyu"]) .dice-book > :is(p, .dice-note) { color: var(--t-text); }
 :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="yanyu"]) .dice-book > .dice-head .dice-text { color: var(--t-accent); }
 :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="yanyu"]) .dice-book > .dice-chips .dice-chip:not([aria-pressed="true"]) { color: var(--t-text); border-color: var(--t-accent); background: var(--t-raised, transparent); }
+
+/* 支線房間的擲骰選項：看得出要點（湘 11/29：只看到卡片會不知道要怎麼辦） */
+.dice-opt.is-go { border-color: var(--d-gold); box-shadow: 0 0 0 1px rgba(233,180,92,.25), 0 0 14px rgba(233,180,92,.18); }
+.dice-opt__tap { justify-self: end; margin-top: 4px; font: 700 13px var(--font-display); font-style: normal; color: #2a160e; background: var(--d-gold); border-radius: 999px; padding: 4px 12px; }

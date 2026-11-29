@@ -232,7 +232,9 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       const sd = SIDES[st.side]; const p = sd.parts[st.part] || {};
       const body = st.done ? `${st.done.roll ? rollBox(st.done.roll) : ''}${st.done.text ? `<p class="dice-enc__open">${esc(st.done.text)}</p>` : '<p class="dice-enc__open">你們把這段話記在心裡，繼續往前走。</p>'}
           <div class="dice-row"><button type="button" class="dice-primary" data-act="leave">離開</button><button type="button" class="dice-text" data-act="side-replay">重看這段過往</button></div>`
-        : `<div class="dice-opts"><button type="button" class="dice-opt" data-room="roll"><b>${esc(p.roll.label)}</b><span>${ABILITIES[p.roll.ab]}・難度 ${p.roll.dc}　失敗也能繼續，下次還能看下一段</span></button></div>`;
+        : (() => { const rl = dice.bestRoller(r.team, p.roll.ab, CHARACTERS); const a = r.armed || {}; const bonus = a.charm ? 2 : 0;
+          return `<p class="dice-enc__open">看完了${esc(sd.npc)}的過往。點下面的選項擲一次骰子，擲完就能離開；成功或失敗都算看完這一段。</p>
+          <div class="dice-opts"><button type="button" class="dice-opt is-go" data-room="roll"><b>🎲 ${esc(p.roll.label)}</b><span>${ABILITIES[p.roll.ab]}・難度 ${p.roll.dc}　由${esc(nameOf(rl.no))}擲（＋${rl.mod + bonus}）${a.adv > 0 ? '・優勢' : ''}・成功率 ${pct(chance(rl.mod + bonus, p.roll.dc, a.adv || 0))}</span><em class="dice-opt__tap">點這裡擲骰</em></button></div>`; })();
       return `${hud(r)}<article class="dice-enc dice-room"><div class="dice-room__head">${NPCS_ART(sd.npc)}<div><small>${esc(sd.npc)}的過往・${'一二三四五'[st.part]}</small><h1>${esc(p.title || sd.title)}</h1></div></div>${body}</article>`;
     }
     const R = ROOMS[st.type]; const M = st.sub ? MYSTERY[st.sub] : null;
