@@ -130,8 +130,8 @@ export function sideStory(key, part, run, kind = 'past', met = null) {
   const sd = SIDES[key]; const p = sd.parts[part] || {}; const team = run?.team || []; const actors = actorsFor(team);
   const text = kind === 'chat' ? p.chat?.lines : kind === 'epilogue' ? sd.epilogue : p.theater;
   const lines = [...flagged(text, run?.flags), ...(kind === 'past' ? said(coverFilter(p.stage || [], team, CHARACTERS)) : [])];
-  const scene = p.scene || 'ruins';
-  const title = kind === 'epilogue' ? `${sd.npc}・後日談` : kind === 'chat' ? `跟${sd.npc}聊兩句` : p.title || sd.title;
+  const scene = kind === 'chat' && ENCOUNTERS[run?.at] ? ENCOUNTERS[run.at].scene : p.scene || 'ruins'; // 聊天在哪一格就用那一格的場景
+  const title = kind === 'epilogue' ? (sd.epiTitle ? `${sd.npc}・後日談《${sd.epiTitle}》` : `${sd.npc}・後日談`) : kind === 'chat' ? `跟${sd.npc}聊兩句` : p.title || sd.title;
   const beats = [...(kind === 'past' ? [{ card: `${sd.npc}的過往・${'一二三四五'[part] || part + 1}`, sub: p.title || '' }] : []), ...stageLines(lines.length ? lines : ['（……）'], { bgKey: `dice:${scene}`, act: title, actors, met })];
   registerStory('dice:side', { ...base, title, subtitle: `支線・${sd.title}`, endTitle: `《${title}》`, endNote: kind === 'chat' && p.chat?.hint ? `記下了：${p.chat.hint}` : '繼續往前走。', closeLabel: '繼續', beats }, { actors, bg: SCENE_SRC });
   return 'dice:side';
