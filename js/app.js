@@ -488,6 +488,16 @@ function renderPlayer() {
     chip.addEventListener('click', openTitleSheet);
     if (titles.milestones(state).some(m => m.ready)) { const dot = document.createElement('i'); dot.className = 'title-chip__dot'; chip.append(dot); }
     $('player-rank').replaceChildren(`Lv.${level} ${rankTitle(level)}`, chip);
+    // 首頁標題旁也放一顆（湘 11/29 選 A）：點一下直接打開稱號櫃換
+    const home = $('home-title');
+    if (home) {
+      home.className = `home-title${worn ? '' : ' is-empty'}`; home.hidden = !worn && !any; // 還沒拿到任何稱號的新玩家先不放，首頁不擠
+      home.setAttribute('aria-label', worn ? `目前稱號：${worn.name}，點一下更換` : '打開稱號櫃');
+      const star = document.createElement('i'); star.setAttribute('aria-hidden', 'true'); star.textContent = '✦';
+      home.replaceChildren(star, worn ? worn.name : any ? '戴稱號' : '稱號櫃');
+      if (chip.querySelector('.title-chip__dot')) { const dot = document.createElement('i'); dot.className = 'title-chip__dot'; home.append(dot); }
+      if (!home.dataset.bound) { home.dataset.bound = '1'; home.addEventListener('click', openTitleSheet); }
+    }
   }
   $('player-xp').textContent = `${xp} / ${XP_PER_LEVEL} XP`;
   $('xp-fill').style.width = `${xp / XP_PER_LEVEL * 100}%`;
