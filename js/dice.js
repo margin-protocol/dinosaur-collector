@@ -227,7 +227,8 @@ export const sidePart = (run, key) => SIDES[key]?.parts[run.sideNext?.[key] || 0
 const roomStage = (run) => { const last = run.route[run.route.length - 1]; return MIDDLE.includes(last) ? 'middle' : DEEP.includes(last) ? 'deep' : 'entrance'; };
 // 這一格可以聊天的 NPC（下一段的 chat.at 有這一格、這趟還沒聊過）
 export function chatsHere(run) {
-  return Object.keys(SIDES).filter((k) => { const p = sidePart(run, k); return p?.chat?.at?.includes(run.at) && !run.chats.includes(k); });
+  const here = run.stop ? (run.stop.kind === 'room' && run.stop.type) || null : run.at; // 小房間裡用房間種類（咕嚕金的攤位＝shop）
+  return Object.keys(SIDES).filter((k) => { const p = sidePart(run, k); return here && p?.chat?.at?.includes(here) && !run.chats.includes(k); });
 }
 export function chatWith(run, key) {
   if (!chatsHere(run).includes(key)) return null;

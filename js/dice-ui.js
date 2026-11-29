@@ -163,7 +163,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
         <div class="dice-enc__scene" style="${sceneBg(e.scene)}"><small>${LAYERS[e.layer]}・${e.type}${e.foe !== '無' ? `・${esc(e.foe)}` : ''}</small><h1>${esc(e.title)}</h1></div>
         <p class="dice-enc__open">${esc(e.open)}</p>
         ${e.openLine ? coverSay([e.openLine]) : ''}${coverSay(say)}
-        ${dice.chatsHere(r).map((k) => `<button type="button" class="dice-chat" data-chat="${k}">💬 跟${esc(SIDES[k].npc)}聊兩句<small>不擲骰，也不用掉這一格的行動</small></button>`).join('')}
+        ${chatBtns(r)}
         <div class="dice-opts">${opts}</div>
         <button type="button" class="dice-text" data-act="theater">重看這一格的小劇場</button>
       </article>`;
@@ -251,8 +251,10 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       }).join('');
       body = `<p class="dice-enc__open">${esc(M ? M.open : R.open)}</p><div class="dice-opts">${acts}</div>`;
     }
-    return `${hud(r, st.done || st.offer ? '' : 'room')}<article class="dice-enc dice-room"><div class="dice-room__head"><img src="${ic(img)}" alt=""><div><small>小房間</small><h1>${esc(title)}</h1></div></div>${body}</article>`;
+    return `${hud(r, st.done || st.offer ? '' : 'room')}<article class="dice-enc dice-room"><div class="dice-room__head"><img src="${ic(img)}" alt=""><div><small>小房間</small><h1>${esc(title)}</h1></div></div>${chatBtns(r)}${body}</article>`;
   }
+
+  function chatBtns(r) { return dice.chatsHere(r).map((k) => `<button type="button" class="dice-chat" data-chat="${k}">💬 跟${esc(SIDES[k].npc)}聊兩句<small>不擲骰，也不用掉${r.stop ? '這個房間' : '這一格'}的行動</small></button>`).join(''); }
 
   function NPCS_ART(name) { const a = { 雷格: 'npc-reg-v3', 薇拉: 'npc-vera-v3', 伊萊恩: 'npc-elaine-v3', 咕嚕金: 'npc-goblin-gulujin-v3' }[name]; return a ? `<img class="is-npc" src="assets/storybooks/dice/${a}.webp" alt="">` : `<img src="${ic('room-mystery')}" alt="">`; }
 

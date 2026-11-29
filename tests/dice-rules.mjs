@@ -155,6 +155,17 @@ console.log('dice-beta reward ok');
   console.log('dice-sides ok');
 }
 
+// 咕嚕金：在他的攤位（小房間）裡也能聊
+{
+  const r = dice.newRun(['DI-002', 'DI-006', 'DI-005']); r.at = 'E05'; r.route = ['E01', 'E02', 'E04', 'E05'];
+  assert.ok(!dice.chatsHere(r).includes('goblin'), 'E05 沒有咕嚕金');
+  r.stop = { kind: 'room', doors: ['shop', 'chest'] }; assert.ok(!dice.chatsHere(r).includes('goblin'), '還在選門');
+  dice.chooseDoor(r, 0); assert.deepEqual(dice.chatsHere(r), ['goblin']); dice.chatWith(r, 'goblin'); assert.deepEqual(dice.chatsHere(r), []);
+  assert.ok(r.hints.includes('goblin'));
+  const r2 = dice.newRun(['DI-002', 'DI-006', 'DI-005']); r2.at = 'E02'; assert.ok(dice.chatsHere(r2).includes('goblin'), 'E02 市集也聊得到');
+  console.log('dice-goblin ok');
+}
+
 // 情報跨趟保存（伊萊恩第三段在首領前才聊得到，門在下一趟）
 {
   const realEl = D.SIDES.elaine.parts;
