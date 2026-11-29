@@ -2,14 +2,15 @@
 // 規則在 dice.js，文字在 dice-data.js，劇場在 dice-theater.js。存檔一律走 update(fn)（app.js 的 updateState）。
 // 擲骰結果先存檔再演出：重開遊戲會回到結果畫面，不能重擲。
 import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
-import { BOOK, ABILITIES, CLASSES, COVER, ENCOUNTERS, LAYERS, HATCH, FINAL, PAGES, PAGE_ORDER, ITEMS, WITNESS_TITLE } from './dice-data.js';
+import { BOOK, ABILITIES, CLASSES, COVER, ENCOUNTERS, LAYERS, HATCH, FINAL, PAGES, PAGE_ORDER, ITEMS, WITNESS_TITLE, MAP, BAG, BAG_SIZE, SKILLS, FOES, ROOMS, MYSTERY, SCENES } from './dice-data.js';
 import * as dice from './dice.js';
 import { openingStory, encounterStory, hatchStory, pageStory, libraryStory, noticeStory, interludeFor, interludeStory } from './dice-theater.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const chance = (mod, dc) => Math.max(0, Math.min(20, 21 - (dc - mod))) / 20;
+const chance = (mod, dc, adv = 0) => { const p = Math.max(0, Math.min(20, 21 - (dc - mod))) / 20; return adv > 0 ? 1 - (1 - p) ** 2 : adv < 0 ? p * p : p; };
+const ic = (k) => `assets/storybooks/dice/icons/${k}.webp`; // 湘 11/29 畫的圖示
+const foeImg = (name) => FOES[name] ? `assets/storybooks/dice/${FOES[name].art}.webp` : '';
 const pct = (p) => `${Math.round(p * 100)}%`;
-const STEPS = 7; // E01、入口、中層 3、深層、首領
 const candles = (n) => `<span class="dice-candles" aria-label="燭火 ${n} 盞">${Array.from({ length: BOOK.candles }, (_, i) => `<i class="${i < n ? 'is-lit' : ''}"></i>`).join('')}</span>`;
 // 場景圖直接寫在 style（放在 CSS 變數裡的相對網址會被當成 css/ 底下的路徑）
 const sceneBg = (k) => `background-image:linear-gradient(180deg, rgba(20,12,12,.4), rgba(20,12,12,.9)),url('assets/scene/dice/${k}.webp')`;
@@ -17,7 +18,7 @@ const nameOf = (no) => CHARACTERS[no]?.name || no;
 const clsName = (no) => CLASSES[dice.classOf(no, CHARACTERS)].name;
 
 export function createDiceBook({ root, getState, update, playTheater, toast = () => {} }) {
-  let mode = null; let pick = []; let filter = 'all'; let busy = false; let lastResult = null; let finalNote = '';
+  let mode = null; let pick = []; let filter = 'all'; let busy = false; let lastResult = null; let finalNote = ''; let sel = null; let note = '';
 
   const st = () => getState();
   const d = () => st().dice || {};
@@ -42,7 +43,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       </header>
       <section class="dice-panel dice-panel--start">
         ${r ? `<p class="dice-lead">書還翻在<b>${r.at === 'E13' ? '最後一格' : esc(ENCOUNTERS[r.at].title)}</b>。同行：${r.team.map(nameOf).map(esc).join('、')}</p><button type="button" class="dice-primary" data-act="resume">繼續翻頁</button>`
-        : `<p class="dice-lead">選三位同行者，帶${'零一二三四五六七八九'[BOOK.candles]}盞燭火走進地城。每個遭遇選一種做法、擲一顆二十面骰，加上能力加值，大於等於「難度」就成功。失敗會熄掉一盞燭火，全部熄了，這本書就會先闔上。</p><button type="button" class="dice-primary" data-act="start">${d().runs ? '再翻一次' : '翻開書'}</button>`}
+        : `<p class="dice-lead">選三位同行者，帶${'零一二三四五六七八九'[BOOK.candles]}盞燭火走進地城。每個遭遇選一種做法、擲一顆二十面骰，加上能力加值，大於等於「難度」就成功。失敗會熄掉一盞燭火，全部熄了，這本書就會先闔上。路上可以自己選岔路、進小房間找道具，每位職業還有一招，一趟能用一次。</p><button type="button" class="dice-primary" data-act="start">${d().runs ? '再翻一次' : '翻開書'}</button>`}
         <div class="dice-row"><button type="button" class="dice-text" data-act="opening">重看開場</button>${Number.isFinite(d().notice) ? '<button type="button" class="dice-text" data-act="notice">重看公會告示</button>' : ''}${all ? '<button type="button" class="dice-text" data-act="library">夜晚的圖書館</button>' : ''}</div>
       </section>
       <section class="dice-panel dice-panel--pages"><h2>命運書頁 <span>${seen.length}／${PAGE_ORDER.length}</span></h2>
@@ -77,10 +78,62 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       <div class="dice-roster">${cards}</div>`;
   }
 
-  function hud(r) {
-    const step = Math.min(STEPS, r.route.length + 1);
-    return `<div class="dice-panel dice-hudbox"><div class="dice-hud"><button type="button" class="dice-text" data-act="cover" aria-label="回到骰命之書封面">封面</button>${candles(r.candles)}<span>${r.at === 'E13' ? '終局' : `第 ${step}／${STEPS} 格`}</span><span>線索 ${r.clues.length}${r.items.length ? `・道具 ${r.items.length}` : ''}</span></div>
-      <div class="dice-team">${r.team.map((no) => `<span><img data-no="${esc(no)}" alt="">${esc(nameOf(no))}<small>${clsName(no)}</small></span>`).join('')}</div></div>`;
+  // 地圖：一趟 11 步。走過的蓋金色勾印章、現在這步發光、還沒走的蓋霧（湘 11/29 的圖）
+  function mapStrip(r) {
+    let ei = 0; let ri = 0; let cur = -1;
+    const nodes = MAP.map((k, i) => {
+      let done = false; let img = 'mark-fog'; let label = '還沒探索';
+      if (k === 'enc' || k === 'boss') { done = ei < r.route.length; const id = r.route[ei]; ei += 1; if (k === 'boss') { img = 'room-boss'; label = '首領'; } if (done) { img = 'mark-stamp'; label = ENCOUNTERS[id]?.title || ''; } }
+      else if (k === 'room') { done = ri < (r.rooms || []).length; const t = r.rooms?.[ri]; ri += 1; if (done) { img = ROOMS[t]?.img || 'mark-stamp'; label = ROOMS[t]?.name || ''; } }
+      else { img = 'mark-stamp'; label = '終局'; done = r.at === 'E13' && !!r.end; }
+      if (!done && cur < 0) cur = i;
+      const now = i === cur;
+      if (now) { if (r.stop?.kind === 'room') { img = r.stop.type ? ROOMS[r.stop.type].img : 'room-mystery'; label = '小房間'; } else if (r.stop?.kind === 'fork') { img = 'mark-paw'; label = '岔路'; } else if (r.at === 'E13') { img = 'room-boss'; label = '終局'; } else { const e = ENCOUNTERS[r.at]; img = e.foe !== '無' ? 'room-fight' : 'mark-paw'; label = e.title; if (r.at === 'E12') img = 'room-boss'; } }
+      return `<li class="${done ? 'is-done' : ''}${now ? ' is-now' : ''}${k === 'room' ? ' is-room' : ''}" title="${esc(label)}"><img src="${ic(done && k !== 'room' ? 'mark-stamp' : img)}" alt="${esc(label)}"></li>`;
+    }).join('');
+    return `<ol class="dice-map" aria-label="地圖：第 ${Math.max(1, cur + 1)}／${MAP.length} 步">${nodes}</ol>`;
+  }
+
+  // 背包＋招式：點一下看說明，再按「使用」
+  function kitHtml(r, where) {
+    const bag = r.bag || [];
+    const slots = Array.from({ length: BAG_SIZE }, (_, i) => { const k = bag[i]; return k ? `<button type="button" class="dice-slotitem${sel === 'i:' + i ? ' is-sel' : ''}" data-sel="i:${i}" aria-label="${esc(BAG[k].name)}"><img src="${ic(BAG[k].img)}" alt=""></button>` : '<span class="dice-slotitem is-empty" aria-hidden="true"></span>'; }).join('');
+    const ready = dice.skillsReady(r, CHARACTERS).filter((k) => k !== 'necromancer');
+    const used = (r.skills || []);
+    const skills = Object.keys(SKILLS).filter((k) => ready.includes(k) || used.includes(k)).map((k) => `<button type="button" class="dice-skill${sel === 's:' + k ? ' is-sel' : ''}${used.includes(k) ? ' is-used' : ''}" data-sel="s:${k}" ${used.includes(k) ? 'disabled' : ''}>${CLASSES[k].name}・${SKILLS[k].name}</button>`).join('');
+    const necro = dice.skillsReady(r, CHARACTERS).includes('necromancer') ? `<span class="dice-skill is-passive">死靈法師・${SKILLS.necromancer.name}（失敗時）</span>` : '';
+    const arm = armedText(r);
+    let detail = '';
+    if (sel?.startsWith('i:')) { const k = bag[Number(sel.slice(2))]; if (k) { const it = BAG[k]; const can = canUseItem(r, k, where); detail = `<div class="dice-detail"><img src="${ic(it.img)}" alt=""><div><b>${esc(it.name)}</b><p>${esc(it.desc)}</p>${can ? `<button type="button" class="dice-mini" data-use="i:${k}">${k === 'charm' ? '帶上' : '使用'}</button>` : `<small>${it.use ? '現在不能用' : '會自動發動'}</small>`}</div></div>`; } }
+    if (sel?.startsWith('s:')) { const k = sel.slice(2); const sk = SKILLS[k]; const can = canUseSkill(r, k, where); detail = `<div class="dice-detail"><div><b>${CLASSES[k].name}・${esc(sk.name)}</b><p>${esc(sk.desc)}</p>${can ? `<button type="button" class="dice-mini" data-use="s:${k}">使用</button>` : `<small>${k === 'ranger' ? '到岔路才能用' : '現在不能用'}</small>`}<small>這趟只能用一次。</small></div></div>`; }
+    return `<div class="dice-kit"><div class="dice-bag"><span>背包</span>${slots}</div>${skills || necro ? `<div class="dice-skills">${skills}${necro}</div>` : ''}${arm ? `<p class="dice-armed">下一次擲骰：${arm}</p>` : ''}${detail}${note ? `<p class="dice-armed">${esc(note)}</p>` : ''}</div>`;
+  }
+  function armedText(r) {
+    const a = r.armed || {};
+    return [a.adv > 0 && '優勢（擲兩顆取大）', a.adv < 0 && '劣勢', a.charm && '幸運護符＋2', a.wizard && '法術解析（難度 −3）', a.paladin && '聖騎士出手', a.pact && '代價契約（直接成功）'].filter(Boolean).join('・');
+  }
+  function canUseItem(r, k, where) {
+    if (r.pending) return false;
+    if (k === 'charm') return !r.armed?.charm;
+    if (k === 'potion') return r.candles < BOOK.candles;
+    return k === 'tomato';
+  }
+  function canUseSkill(r, k, where) {
+    if (r.pending || !dice.skillsReady(r, CHARACTERS).includes(k)) return false;
+    const w = SKILLS[k].when;
+    if (k === 'ranger') return where === 'fork';
+    if (w === 'enc') return where === 'enc' && (k !== 'warlock' || r.candles >= 2) && !r.armed?.[k === 'warlock' ? 'pact' : k];
+    if (k === 'druid') return r.candles < BOOK.candles;
+    if (k === 'artificer') return (r.bag || []).length < BAG_SIZE;
+    if (k === 'bard') return !(r.armed?.adv > 0);
+    return false;
+  }
+
+  function hud(r, where = '') {
+    return `<div class="dice-panel dice-hudbox"><div class="dice-hud"><button type="button" class="dice-text" data-act="cover" aria-label="回到骰命之書封面">封面</button>${candles(r.candles)}<span>線索 ${r.clues.length}${r.items.length ? `・道具 ${r.items.length}` : ''}</span></div>
+      ${mapStrip(r)}
+      <div class="dice-team">${r.team.map((no) => `<span><img data-no="${esc(no)}" alt="">${esc(nameOf(no))}<small>${clsName(no)}</small></span>`).join('')}</div>
+      ${where ? kitHtml(r, where) : ''}</div>`;
   }
   const coverSay = (pairs) => pairs.map(([who, t]) => `<p class="dice-say"><b>${esc(who)}</b>「${esc(t)}」</p>`).join('');
 
@@ -88,11 +141,16 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
   function encounterHtml(r) {
     const e = ENCOUNTERS[r.at];
     const say = [...dice.coverFilter(e.cover, r.team, CHARACTERS), ...(e.coverAlways || [])];
+    const a = r.armed || {};
+    const pal = a.paladin && r.team.find((n) => dice.classOf(n, CHARACTERS) === 'paladin');
     const opts = e.options.map((o, i) => {
-      const { no, mod } = dice.bestRoller(r.team, o.ab, CHARACTERS);
-      return `<button type="button" class="dice-opt" data-opt="${i}"><b>${esc(o.label)}</b><small>適合：${esc(o.cls)}</small><span>${ABILITIES[o.ab]}・難度 ${o.dc}　由${esc(nameOf(no))}擲（＋${mod}）・成功率 ${pct(chance(mod, o.dc))}</span></button>`;
+      let { no, mod } = dice.bestRoller(r.team, o.ab, CHARACTERS);
+      if (pal) { const m = 4 + (['SSR', 'UR'].includes(CHARACTERS[pal]?.rarity) ? 1 : 0); if (m > mod) { no = pal; mod = m; } }
+      const dc = Math.max(2, o.dc - (a.wizard ? 3 : 0)); const bonus = a.charm ? 2 : 0;
+      const how = a.pact ? '代價契約：直接成功，熄一盞燭火' : `由${esc(nameOf(no))}擲（＋${mod + bonus}）${a.adv > 0 ? '・優勢' : ''}・成功率 ${pct(chance(mod + bonus, dc, a.adv || 0))}`;
+      return `<button type="button" class="dice-opt" data-opt="${i}"><b>${esc(o.label)}</b><small>適合：${esc(o.cls)}</small><span>${ABILITIES[o.ab]}・難度 ${dc}${dc !== o.dc ? `（原本 ${o.dc}）` : ''}　${how}</span></button>`;
     }).join('');
-    return `${hud(r)}
+    return `${hud(r, 'enc')}${foeCard(e.foe, 100)}
       <article class="dice-enc">
         <div class="dice-enc__scene" style="${sceneBg(e.scene)}"><small>${LAYERS[e.layer]}・${e.type}${e.foe !== '無' ? `・${esc(e.foe)}` : ''}</small><h1>${esc(e.title)}</h1></div>
         <p class="dice-enc__open">${esc(e.open)}</p>
@@ -102,27 +160,85 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       </article>`;
   }
 
+  // 怪物卡＋血條（不顯示數字，湘 11/29 照建議）。hp：0～100
+  function foeCard(name, hp, from = 100) {
+    if (!name || name === '無' || !FOES[name]) return '';
+    return `<div class="dice-foe${FOES[name].boss ? ' is-boss' : ''}${hp <= 0 ? ' is-down' : ''}"><img src="${foeImg(name)}" alt=""><div><b>${esc(name)}</b><span class="dice-hp" role="img" aria-label="${hp <= 0 ? '擊退了' : hp >= 100 ? '血量全滿' : '還站著'}"><i style="--hp-from:${from}%;--hp:${hp}%"></i></span><small>${hp <= 0 ? '擊退了！' : hp >= 100 ? '' : '牠還站著，你們先退開了。'}</small></div></div>`;
+  }
   function fxText(log) {
     return log.map(([k, v]) => k === 'candle' ? `<li class="is-${v > 0 ? 'up' : 'down'}">燭火 ${v > 0 ? '＋' : '−'}${Math.abs(v)}</li>`
-      : k === 'clue' ? `<li>線索：${esc(v)}</li>` : k === 'item' ? `<li>道具：${esc(v)}<small>${esc(ITEMS[v] || '')}</small></li>` : `<li class="is-flag">記下：${esc(v)}</li>`).join('');
+      : k === 'clue' ? `<li>線索：${esc(v)}</li>` : k === 'item' ? `<li>道具：${esc(v)}<small>${esc(ITEMS[v] || '')}</small></li>`
+      : k === 'bag' ? `<li class="is-up is-icon"><img src="${ic(BAG[v].img)}" alt="">放進背包：${esc(BAG[v].name)}</li>`
+      : k === 'bagfull' ? `<li class="is-flag is-icon"><img src="${ic(BAG[v].img)}" alt="">背包滿了，${esc(BAG[v].name)}只好留下</li>`
+      : k === 'used' ? `<li class="is-up is-icon"><img src="${ic(BAG[v].img)}" alt="">${esc(BAG[v].name)}${v === 'lantern' ? '擋下了熄滅的燭火' : '派上用場了'}</li>`
+      : k === 'ward' ? '<li class="is-up">亡者替身：這次燭火沒有熄</li>'
+      : k === 'adv' ? `<li class="is-up is-icon"><img src="${ic('dice-adv')}" alt="">下一次擲骰取優勢</li>`
+      : k === 'tomato' ? `<li class="is-flag">${v === 'lucky' ? '居然有點用？下一次擲骰取優勢' : '酸酸甜甜的，沒有任何效果'}</li>`
+      : `<li class="is-flag">記下：${esc(v)}</li>`).join('');
   }
   function rollBox(p) {
-    return `<div class="dice-roll${p.ok ? ' is-ok' : ' is-fail'}"><span class="dice-d20" data-die="${p.die}">${p.die}</span><p>${p.die}＋${p.mod}＝<b>${p.total}</b>　難度 ${p.dc}</p><strong>${p.crit ? '大成功！' : p.fumble ? '大失敗……' : p.ok ? '成功' : '失敗'}</strong><small>${esc(nameOf(p.by))}擲骰</small></div>`;
+    if (p.pact) return `<div class="dice-roll is-ok"><span class="dice-d20 is-pact">契</span><p>代價契約：付出一盞燭火</p><strong>成功</strong><small>契約術士的契約成立了</small></div>`;
+    const two = p.dice ? `<span class="dice-two"><img src="${ic(p.adv > 0 ? 'dice-adv' : 'dice-dis')}" alt="">${p.adv > 0 ? '優勢' : '劣勢'}：擲出 ${p.dice.join('、')}，取${p.adv > 0 ? '大' : '小'}的</span>` : '';
+    const re = p.reroll ? `<span class="dice-two"><img src="${ic('item-feather')}" alt="">命運羽毛：第一次擲出 ${p.first}，重擲</span>` : '';
+    return `<div class="dice-roll${p.ok ? ' is-ok' : ' is-fail'}"><span class="dice-d20" data-die="${p.die}">${p.die}</span>${two}${re}<p>${p.die}＋${p.mod}${p.bonus ? '＋2（護符）' : ''}＝<b>${p.total}</b>　難度 ${p.dc}</p><strong>${p.crit ? '大成功！' : p.fumble ? '大失敗……' : p.ok ? '成功' : '失敗'}</strong><small>${esc(nameOf(p.by))}擲骰</small></div>`;
   }
   function resultHtml(r) {
     const p = r.pending; const e = ENCOUNTERS[p.enc]; const o = e.options[p.opt];
+    if (p.wait) {
+      const saves = dice.failSaves(r, o, CHARACTERS);
+      return `${hud(r)}${foeCard(e.foe, 100)}<article class="dice-enc"><div class="dice-enc__scene"><small>${esc(o.label)}</small><h1>${esc(e.title)}</h1></div>
+        ${rollBox(p)}<p class="dice-enc__open">骰子停在 ${p.die}。還有機會挽回：</p>
+        <div class="dice-opts">${saves.includes('feather') ? `<button type="button" class="dice-opt is-save" data-save="feather"><b><img src="${ic('item-feather')}" alt="">用命運羽毛重擲</b><small>羽毛會用掉，重擲不吃優勢。</small></button>` : ''}
+        ${saves.includes('necromancer') ? `<button type="button" class="dice-opt is-save" data-save="necromancer"><b>死靈法師・亡者替身</b><small>還是失敗，但這次燭火不會熄。這趟只能用一次。</small></button>` : ''}
+        <button type="button" class="dice-opt" data-save="accept"><b>接受失敗</b></button></div></article>`;
+    }
     const extra = p.crit ? e.crit : p.fumble ? e.fumble : '';
-    return `${hud(r)}<article class="dice-enc"><div class="dice-enc__scene"><small>${esc(o.label)}</small><h1>${esc(e.title)}</h1></div>
+    const hp = p.ok ? 0 : p.fumble ? 85 : 55;
+    return `${hud(r)}${foeCard(e.foe, hp)}<article class="dice-enc"><div class="dice-enc__scene"><small>${esc(o.label)}</small><h1>${esc(e.title)}</h1></div>
       ${rollBox(p)}<p class="dice-enc__open">${esc(p.ok ? o.ok : o.fail)}</p>${extra ? `<p class="dice-extra">${esc(extra)}</p>` : ''}
       <ul class="dice-fx">${fxText(p.log)}</ul>
-      <button type="button" class="dice-primary" data-act="next">${p.next === 'END' ? '最後一盞燭火熄滅了' : p.next === 'E13' ? '走向龍蛋' : '翻到下一頁'}</button></article>`;
+      <button type="button" class="dice-primary" data-act="next">${p.next === 'END' ? '最後一盞燭火熄滅了' : p.enc === 'E12' ? '走向龍蛋' : '往前走'}</button></article>`;
+  }
+
+  // ── 岔路、小房間 ──
+  function stopHtml(r) {
+    const st = r.stop;
+    if (st.kind === 'fork') {
+      const doors = st.doors.map((id, i) => {
+        const e = ENCOUNTERS[id]; const foe = e.foe !== '無' && FOES[e.foe];
+        return `<button type="button" class="dice-door" data-door="${i}">${foe ? `<img src="${foeImg(e.foe)}" alt="">` : `<span class="dice-door__glyph" aria-hidden="true" style="background-image:url('assets/scene/dice/${e.scene}.webp')"></span>`}
+          <b>${r.scout ? esc(e.title) : `${i ? '右' : '左'}邊的門`}</b><small>${LAYERS[e.layer]}・${esc(e.type)}・${SCENES[e.scene]}</small>${foe ? `<small class="is-foe">有${esc(e.foe)}的氣息</small>` : ''}</button>`;
+      }).join('');
+      return `${hud(r, 'fork')}<article class="dice-mapcard" style="background-image:url('assets/scene/dice/map.webp')"><h1>岔路</h1><p>地圖在這裡分成兩條路。要走哪一扇門？</p>${r.scout ? '' : '<p class="dice-mapnote">門後是什麼，只看得出大概。隊上有遊俠的話，可以用「鷹眼偵查」看清楚。</p>'}<div class="dice-doors">${doors}</div></article>`;
+    }
+    if (!st.type) {
+      const doors = st.doors.map((k, i) => `<button type="button" class="dice-door is-room" data-door="${i}"><img src="${ic(ROOMS[k].img)}" alt=""><b>${esc(ROOMS[k].name)}</b><small>${esc(ROOMS[k].door)}</small></button>`).join('');
+      return `${hud(r, 'room')}<article class="dice-mapcard" style="background-image:url('assets/scene/dice/map.webp')"><h1>小房間</h1><p>走廊盡頭有兩扇小門。進一扇就好。</p><div class="dice-doors">${doors}</div></article>`;
+    }
+    const R = ROOMS[st.type]; const M = st.sub ? MYSTERY[st.sub] : null;
+    const img = M ? M.img : R.img; const title = M ? `${R.name}：${M.name}` : R.name;
+    let body;
+    if (st.done) {
+      body = `${st.done.roll ? rollBox(st.done.roll) : ''}<p class="dice-enc__open">${esc(st.done.text)}</p><ul class="dice-fx">${fxText(st.done.log)}</ul>
+        <button type="button" class="dice-primary" data-act="leave">${r.candles <= 0 ? '最後一盞燭火熄滅了' : '離開房間'}</button>`;
+    } else if (st.offer) {
+      body = `${st.roll ? rollBox(st.roll) : ''}<p class="dice-enc__open">${esc(st.say)}</p><div class="dice-doors is-3">${st.offer.map((k) => `<button type="button" class="dice-door is-room" data-room="${k}"><img src="${ic(BAG[k].img)}" alt=""><b>${esc(BAG[k].name)}</b><small>${esc(BAG[k].desc)}</small></button>`).join('')}</div>`;
+    } else {
+      const acts = (M ? M.acts : R.acts).map((x) => {
+        if (st.sub === 'trap' && dice.bagHas(r, 'rope')) return `<button type="button" class="dice-opt" data-room="escape"><b>${esc(x.label)}</b><span>背包裡有麻繩：自動脫困</span></button>`;
+        const roll = x.ab && dice.bestRoller(r.team, x.ab, CHARACTERS); const a = r.armed || {}; const bonus = a.charm ? 2 : 0;
+        return `<button type="button" class="dice-opt" data-room="${x.id}"><b>${esc(x.label)}</b>${roll ? `<span>${ABILITIES[x.ab]}・難度 ${x.dc}　由${esc(nameOf(roll.no))}擲（＋${roll.mod + bonus}）${a.adv > 0 ? '・優勢' : ''}・成功率 ${pct(chance(roll.mod + bonus, x.dc, a.adv || 0))}</span>` : ''}</button>`;
+      }).join('');
+      body = `<p class="dice-enc__open">${esc(M ? M.open : R.open)}</p><div class="dice-opts">${acts}</div>`;
+    }
+    return `${hud(r, st.done || st.offer ? '' : 'room')}<article class="dice-enc dice-room"><div class="dice-room__head"><img src="${ic(img)}" alt=""><div><small>小房間</small><h1>${esc(title)}</h1></div></div>${body}</article>`;
   }
 
   // ── E13 ──
   function finalHtml(r) {
     const open = dice.finalChoices(r); const locked = dice.lockedChoices(r);
     const fr = r.finalRoll && !r.finalRoll.ok ? r.finalRoll : null;
-    return `${hud(r)}<article class="dice-enc"><div class="dice-enc__scene" style="${sceneBg('lair')}"><small>E13・終局</small><h1>${FINAL.prompt}</h1></div>
+    return `${hud(r, 'final')}<article class="dice-enc"><div class="dice-enc__scene" style="${sceneBg('lair')}"><small>E13・終局</small><h1>${FINAL.prompt}</h1></div>
       <p class="dice-enc__open">${esc(HATCH.open)}</p>
       ${fr ? `${rollBox(fr)}<p class="dice-extra">${esc(FINAL.choices.find((c) => c.page === fr.page).roll.fail)}</p>` : ''}${finalNote ? `<p class="dice-extra">${esc(finalNote)}</p>` : ''}
       <div class="dice-opts">${open.map((c) => {
@@ -153,11 +269,12 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     else if (mode === 'end' && lastResult) html = endHtml();
     else if (!r || mode === 'cover') html = coverHtml();
     else if (r.pending) html = resultHtml(r);
+    else if (r.stop) html = stopHtml(r);
     else if (r.at === 'E13') html = finalHtml(r);
     else html = encounterHtml(r);
     root.innerHTML = `<div class="dice-book" data-mode="${mode}">${html}</div>`;
     fillPortraits();
-    const die = root.querySelector('.dice-d20');
+    const die = root.querySelector('.dice-d20[data-die]');
     if (die && !root.dataset.rolled && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       root.dataset.rolled = '1'; const end = die.dataset.die; let n = 0;
       const t = setInterval(() => { die.textContent = String(1 + Math.floor(Math.random() * 20)); if (++n > 10) { clearInterval(t); die.textContent = end; die.classList.add('is-land'); } }, 60);
@@ -170,6 +287,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
   async function afterStep() {
     const r = run(); if (!r) return render();
     if (r.end) return finish();
+    if (r.stop) return render(); // 岔路、小房間：不播劇場
     if (r.at === 'E13') {
       const t = await save((s) => { const got = dice.hatchGift(s); if (got) s.gifts.eggs.push({ egg: 'dice', character: 'DI-001', from: 'dice-hatch', at: new Date().toISOString() }); return got; });
       render();
@@ -219,9 +337,35 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       else toast('已經選滿三位了，先點上面的位置換人。');
       return render();
     }
+    if (b.dataset.sel) { sel = sel === b.dataset.sel ? null : b.dataset.sel; note = ''; return render(); }
+    if (b.dataset.use) {
+      const [t, k] = b.dataset.use.split(':'); let out = null;
+      await save((s) => { const r = dice.ensureDice(s).run; if (!r) return; out = t === 'i' ? dice.useItem(r, k) : dice.useSkill(r, k, CHARACTERS); });
+      sel = null; note = out ? (t === 'i' ? `用了${BAG[k].name}。` : `${CLASSES[k].name}用了「${SKILLS[k].name}」。`) : '現在不能用。';
+      return render();
+    }
+    if (b.dataset.door) {
+      const i = Number(b.dataset.door); sel = null; note = '';
+      await save((s) => { const r = dice.ensureDice(s).run; if (r?.stop) dice.chooseDoor(r, i); });
+      return afterStep();
+    }
+    if (b.dataset.room) {
+      const k = b.dataset.room; delete root.dataset.rolled; sel = null; note = '';
+      await save((s) => { const r = dice.ensureDice(s).run; if (r?.stop) dice.roomAct(r, k, CHARACTERS); });
+      return render();
+    }
+    if (b.dataset.save) {
+      const how = b.dataset.save; delete root.dataset.rolled;
+      await save((s) => { const r = dice.ensureDice(s).run; if (r?.pending?.wait) dice.resolveFail(r, how, CHARACTERS); });
+      return render();
+    }
+    if (act === 'leave') {
+      await save((s) => { const r = dice.ensureDice(s).run; if (r?.stop?.done) dice.leaveRoom(r); });
+      return afterStep();
+    }
     if (b.dataset.unpick) { pick = pick.filter((x) => x !== b.dataset.unpick); return render(); }
     if (b.dataset.opt) {
-      const i = Number(b.dataset.opt);
+      const i = Number(b.dataset.opt); sel = null; note = '';
       delete root.dataset.rolled;
       await save((s) => { const r = dice.ensureDice(s).run; if (r && !r.pending) dice.choose(r, i, CHARACTERS); });
       return render();
@@ -244,6 +388,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       mode = 'run'; return afterStep();
     }
     if (act === 'next') {
+      sel = null; note = '';
       await save((s) => { const r = dice.ensureDice(s).run; if (r) dice.advance(r); });
       return afterStep();
     }

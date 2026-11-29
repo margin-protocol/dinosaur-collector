@@ -129,3 +129,72 @@
 .dice-page:nth-child(6):not(.is-seen) { background-image: linear-gradient(180deg, rgba(20,12,12,.55), rgba(20,12,12,.8)), url('../assets/scene/dice/ruins.webp'); background-position: 30% center; }
 .dice-page:nth-child(7):not(.is-seen) { background-image: linear-gradient(180deg, rgba(20,12,12,.55), rgba(20,12,12,.8)), url('../assets/scene/dice/lab.webp'); background-position: 60% center; }
 .dice-page:nth-child(8):not(.is-seen) { background-image: linear-gradient(180deg, rgba(20,12,12,.55), rgba(20,12,12,.8)), url('../assets/scene/dice/lair.webp'); background-position: 50% center; }
+
+/* 地城擴充（湘 11/29）：地圖列、背包、招式、怪物血條、岔路、小房間。圖示是湘畫的 */
+.dice-map { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; justify-content: space-between; gap: 0; min-width: 0; }
+.dice-map li { flex: 1 1 0; min-width: 0; display: grid; place-items: center; position: relative; }
+.dice-map li + li::before { content: ""; position: absolute; left: -50%; right: 50%; top: 50%; border-top: 2px dashed rgba(233,180,92,.35); z-index: 0; }
+.dice-map img { width: 22px; height: 22px; object-fit: contain; position: relative; z-index: 1; opacity: .55; }
+.dice-map li.is-room img { width: 19px; height: 19px; }
+.dice-map li.is-done img { opacity: 1; }
+.dice-map li.is-done::before { border-top-style: solid; border-color: var(--d-gold); }
+.dice-map li.is-now img { opacity: 1; width: 28px; height: 28px; filter: drop-shadow(0 0 6px rgba(255,200,110,.9)); }
+.dice-kit { display: grid; gap: 8px; border-top: 1px solid var(--d-line); padding-top: 10px; }
+.dice-bag { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--d-muted); }
+.dice-slotitem { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--d-line); background: rgba(0,0,0,.25); display: grid; place-items: center; padding: 3px; cursor: pointer; }
+.dice-slotitem img { width: 100%; height: 100%; object-fit: contain; }
+.dice-slotitem.is-empty { border-style: dashed; cursor: default; }
+.dice-slotitem.is-sel, .dice-skill.is-sel { border-color: var(--d-gold); box-shadow: 0 0 0 2px rgba(233,180,92,.4); }
+.dice-skills { display: flex; flex-wrap: wrap; gap: 6px; }
+.dice-skill { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--d-line); background: rgba(0,0,0,.2); color: var(--d-ink); font: 500 12px var(--font-display); cursor: pointer; display: inline-flex; align-items: center; }
+.dice-skill.is-used { opacity: .4; text-decoration: line-through; cursor: default; }
+.dice-skill.is-passive { color: var(--d-muted); border-style: dashed; cursor: default; }
+.dice-armed { font-size: 12px; color: var(--d-gold); }
+.dice-detail { display: flex; gap: 10px; align-items: flex-start; background: rgba(0,0,0,.28); border: 1px solid var(--d-line); border-radius: 12px; padding: 10px; }
+.dice-detail img { width: 52px; height: 52px; object-fit: contain; flex: none; }
+.dice-detail > div { display: grid; gap: 4px; }
+.dice-detail b { font-size: 14px; }
+.dice-detail p { font-size: 13px; color: var(--d-muted); }
+.dice-detail small { font-size: 11px; color: var(--d-muted); }
+.dice-mini { justify-self: start; min-height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--d-btn-line); background: var(--d-btn-bg); color: var(--d-btn-ink); font: 700 13px var(--font-display); cursor: pointer; }
+
+.dice-foe { display: flex; align-items: center; gap: 12px; background: linear-gradient(180deg, var(--d-panel2), var(--d-panel)); border: 1px solid var(--d-line); border-radius: 16px; padding: 10px 14px; }
+.dice-foe img { width: 92px; height: 92px; object-fit: contain; flex: none; filter: drop-shadow(0 4px 10px rgba(0,0,0,.5)); transition: opacity .6s, filter .6s; }
+.dice-foe.is-boss img { width: 110px; height: 110px; object-fit: cover; object-position: top; border-radius: 12px; }
+.dice-foe > div { flex: 1; display: grid; gap: 6px; min-width: 0; }
+.dice-foe b { font-size: 15px; }
+.dice-foe small { font-size: 12px; color: var(--d-muted); }
+.dice-hp { display: block; height: 10px; border-radius: 99px; background: #3a2422; border: 1px solid #6b3b33; overflow: hidden; }
+.dice-hp i { display: block; height: 100%; width: var(--hp); background: linear-gradient(90deg, #8e2a2f, #d0503f); animation: dice-hp .9s .5s ease-out both; }
+@keyframes dice-hp { from { width: var(--hp-from); } to { width: var(--hp); } }
+.dice-foe.is-down img { opacity: .45; filter: grayscale(.6); }
+
+.dice-two { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--d-gold); }
+.dice-two img { width: 28px; height: 28px; object-fit: contain; }
+.dice-d20.is-pact { font-size: 26px; background: linear-gradient(160deg, #e4a3a3, #8e2a2f); color: #fff3e6; }
+.dice-opt.is-save b { display: flex; align-items: center; gap: 8px; }
+.dice-opt.is-save b img { width: 28px; height: 28px; object-fit: contain; }
+.dice-fx li.is-icon { display: flex; align-items: center; gap: 6px; }
+.dice-fx li.is-icon img { width: 22px; height: 22px; object-fit: contain; }
+
+/* 岔路、小房間：攤開的羊皮紙地圖（湘畫的 map.webp），字用深墨色 */
+.dice-mapcard { border-radius: 16px; padding: 22px 18px 20px; display: grid; gap: 10px; background: #e9d6b0 center/cover no-repeat; color: #3b2414; border: 1px solid #b98a4a; box-shadow: 0 10px 28px rgba(0,0,0,.28); text-align: center; }
+.dice-mapcard h1 { font-size: 22px; color: #6a2a22; }
+.dice-mapcard p { font-size: 14px; justify-self: center; background: rgba(255,248,232,.82); border-radius: 10px; padding: 4px 10px; }
+.dice-mapnote { font-size: 12px !important; color: #6a4a32; }
+.dice-doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
+.dice-doors.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dice-door { min-height: 168px; border-radius: 14px 14px 10px 10px; border: 2px solid #8a5a32; background: rgba(255,248,232,.82); color: #3b2414; display: grid; justify-items: center; align-content: start; gap: 4px; padding: 12px 8px; font-family: var(--font-display); cursor: pointer; box-shadow: 0 4px 12px rgba(80,40,10,.18); }
+.dice-door:hover, .dice-door:focus-visible { border-color: #c0392b; transform: translateY(-1px); }
+.dice-door img { width: 84px; height: 84px; object-fit: contain; }
+.dice-door__glyph { width: 84px; height: 84px; border-radius: 50%; background: #3a2626 center/cover no-repeat; border: 2px solid #b98a4a; box-shadow: inset 0 0 0 3px rgba(255,248,232,.6); } /* 沒有怪物的門：露出那一格的場景 */
+.dice-door b { font-size: 15px; line-height: 1.35; }
+.dice-door small { font-size: 12px; color: #6a4a32; line-height: 1.45; }
+.dice-door small.is-foe { color: #a8343a; }
+.dice-doors.is-3 .dice-door { min-height: 150px; padding: 10px 4px; }
+.dice-doors.is-3 .dice-door img { width: 60px; height: 60px; }
+.dice-room__head { display: flex; align-items: center; gap: 12px; }
+.dice-room__head img { width: 72px; height: 72px; object-fit: contain; flex: none; filter: drop-shadow(0 0 10px rgba(233,180,92,.35)); }
+.dice-room__head small { font-family: var(--font-mono); font-size: 12px; color: var(--d-gold); letter-spacing: .08em; }
+.dice-room__head h1 { font-size: 20px; }
+@media (prefers-reduced-motion: reduce) { .dice-hp i { animation: none; } }

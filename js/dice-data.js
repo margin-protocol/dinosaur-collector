@@ -754,3 +754,67 @@ export const DRAGON_PAGE_LINES = {
   '08': '陛下是什麼？可以吃嗎？',
   all: '今天可以只當一隻小龍嗎？',
 };
+
+// ── 地城擴充（湘 11/29「可，其他照建議」）：地圖選路、小房間、背包、優勢骰、職業招式、怪物血條 ──
+// 地圖一趟 11 步：E01 → 入口 → 小房間 → 中層（選門）×2 → 小房間 → 中層（選門）→ 深層（選門）→ 營火小房間 → 首領 → 終局
+export const MAP = ['enc', 'enc', 'room', 'enc', 'enc', 'room', 'enc', 'enc', 'room', 'boss', 'final'];
+export const BAG_SIZE = 3; // 背包 3 格（湘 11/29 照建議）
+
+// 背包道具（圖示湘 11/29 畫，assets/storybooks/dice/icons/）。use：arm＝點了下次擲骰生效、drink＝點了馬上用；沒寫 use 的是自動觸發
+export const BAG = {
+  feather: { name: '命運羽毛', img: 'item-feather', desc: '擲骰失敗時，可以重擲一次。' },
+  charm: { name: '幸運護符', img: 'item-charm', desc: '點一下帶上，下一次擲骰＋2。', use: 'arm' },
+  lantern: { name: '燭火燈罩', img: 'item-lantern', desc: '下一次要熄燭火時，自動擋下來。' },
+  potion: { name: '龍血藥劑', img: 'item-potion', desc: '點一下喝掉，點亮一盞燭火。', use: 'drink' },
+  rope: { name: '麻繩', img: 'item-rope', desc: '遇到陷阱時自動脫困。' },
+  tomato: { name: '咕嚕金的番茄汁', img: 'item-tomato', desc: '沒有用，但很好喝。', use: 'drink' },
+};
+export const BAG_LOOT = ['feather', 'charm', 'lantern', 'potion', 'rope']; // 寶箱、神秘房會開出的（番茄汁只有咕嚕金給）
+
+// 八職業招式：隊上有這個職業，這趟就能用一次（同職業兩位也只有一次）。when：在哪個畫面能按
+export const SKILLS = {
+  ranger: { name: '鷹眼偵查', when: 'fork', desc: '岔路上看見每扇門後面是哪一格，這趟都看得到。' },
+  wizard: { name: '法術解析', when: 'enc', desc: '看穿這一格的機關：每個做法的難度 −3。' },
+  necromancer: { name: '亡者替身', when: 'fail', desc: '擲骰失敗時使用：這次不熄燭火。' },
+  paladin: { name: '挺身而出', when: 'enc', desc: '這一格由聖騎士出手，不管哪種能力都算主能力（＋4）。' },
+  warlock: { name: '代價契約', when: 'enc', desc: '付一盞燭火，選的做法直接成功。燭火要剩兩盞以上。' },
+  druid: { name: '自然回復', when: 'any', desc: '點亮一盞燭火。' },
+  artificer: { name: '臨時發明', when: 'any', desc: '馬上做出一個道具放進背包。' },
+  bard: { name: '鼓舞之歌', when: 'any', desc: '下一次擲骰取優勢（擲兩顆，取大的）。' },
+};
+
+// 怪物血條：有 foe 的遭遇顯示怪物卡＋血條（不顯示數字，湘 11/29 照建議）。art：assets/storybooks/dice/ 底下的檔名（湘 11/29 畫）
+export const FOES = {
+  噬魔獸: { art: 'foe-devourer' },
+  守衛魔像: { art: 'foe-golem' },
+  村莊亡魂: { art: 'foe-ghost' },
+  岩脊獸: { art: 'foe-ridgeback' },
+  穴居魔物: { art: 'foe-cave' },
+  '末代巨龍・赫爾迦': { art: 'npc-helga-v3', boss: true },
+};
+
+// 小房間（文案德寶寫，湘可以直接改字）
+export const ROOMS = {
+  chest: { name: '寶箱', img: 'room-chest', door: '門縫裡透出一點金光。',
+    open: '（房間正中央放著一個上鎖的舊木箱，鎖孔裡塞滿了灰。）',
+    acts: [{ id: 'open', label: '撬開鎖', ab: 'dex', dc: 12 }, { id: 'leave', label: '不碰它，繼續走' }],
+    ok: '「喀」的一聲，鎖開了。', crit: '箱子底下還有一層暗格！', fail: '鎖芯斷在裡面，箱子再也打不開了。', leave: '你們決定不冒這個險。' },
+  camp: { name: '營火', img: 'room-camp', door: '門後傳來柴火的劈啪聲。',
+    open: '（一處避風的岩洞，前一批冒險者留下的柴火還沒燒完。）',
+    acts: [{ id: 'rest', label: '休息一下（點亮一盞燭火）' }, { id: 'train', label: '整理裝備（下一次擲骰取優勢）' }],
+    rest: '大家輪流守夜，睡了很久以來第一個好覺。', restFull: '燭火都還亮著。大家精神很好，下一次擲骰取優勢。', train: '你們把繩結重新綁過、刀刃重新磨過，心裡踏實多了。' },
+  shop: { name: '咕嚕金的攤位', img: 'room-shop', door: '門上貼著一張歪歪的海報：「大特價」。',
+    open: '咕嚕金：「哎呀，這不是老顧客嗎！今天全部免費試用，只限一樣！」',
+    acts: [{ id: 'haggle', label: '跟他殺價，讓他拿出好貨', ab: 'cha', dc: 13 }, { id: 'take', label: '隨便拿一樣' }],
+    ok: '咕嚕金：「好啦好啦，被你看穿了。這三樣是真貨，自己挑！」', fail: '咕嚕金：「殺價？那就只剩這個了。」他塞給你們一瓶紅色的東西。', take: '咕嚕金：「好眼光！這可是今天的招牌！」' },
+  mystery: { name: '神秘的門', img: 'room-mystery', door: '門上什麼都沒寫，門縫裡飄出一縷煙。' },
+};
+// 神秘的門後面三選一（進門才知道）
+export const MYSTERY = {
+  trap: { name: '陷阱', img: 'room-trap', open: '（腳下的石板一沉，牆上的孔洞開始冒出尖刺。）', acts: [{ id: 'escape', label: '趕快跳開', ab: 'dex', dc: 12 }],
+    ok: '你們在最後一刻滾到了安全的地方。', fail: '有人被尖刺劃傷，慌亂中，一盞燭火被打翻了。', rope: '有人甩出麻繩勾住橫樑，大家盪了過去。麻繩斷在半空。' },
+  shrine: { name: '小祭壇', img: 'room-mystery', open: '（一座被藤蔓蓋住的小祭壇，上面刻著一頭展翅的龍。）', acts: [{ id: 'pray', label: '在祭壇前停一下' }, { id: 'leave', label: '直接離開' }],
+    pray: '祭壇亮起微弱的光。下一次擲骰取優勢。', leave: '你們沒有打擾它。' },
+  cache: { name: '前人的背包', img: 'room-chest', open: '（牆角躺著一個被遺落的背包，主人已經不知去向。）', acts: [{ id: 'take', label: '翻翻看' }, { id: 'leave', label: '留給下一個人' }],
+    take: '裡面還有能用的東西。', leave: '你們把背包靠回牆角。' },
+};

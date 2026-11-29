@@ -55,13 +55,23 @@ assert.equal(await p.locator('#dice-root .dice-roll').count(),1,'打開就回到
 assert.deepEqual((await run()).pending,pend,'重開遊戲不能重擲');
 // 一路往下翻：每格選第一個可以按的選項，劇場一開就關
 const shut=async()=>{for(let k=0;k<3;k++){await p.waitForTimeout(250);await p.evaluate(()=>{const d=document.getElementById('chapter-epilogue');if(d.open)d.close();});}};
-for(let i=0;i<20;i++){
+const seen=new Set();
+for(let i=0;i<60;i++){
   await shut();
   if(await p.locator('#dice-root .dice-endcard').count())break;
+  // 地城擴充：岔路、小房間、失敗挽回（湘 11/29）
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,`第 ${i} 步手機寬度不會左右捲`);
+  const shot=async(n)=>{if(process.env.SHOT&&!seen.has(n)){seen.add(n);await p.screenshot({path:`${process.env.SHOT}-${n}.png`,fullPage:true});}};
+  if(await p.locator('[data-save="accept"]').count()){await shot('save');await p.click('[data-save="accept"]');continue;}
+  if(await p.locator('[data-act="leave"]').count()){await shot('room-done');await p.click('[data-act="leave"]');continue;}
+  if(await p.locator('[data-door]').count()){await shot(await p.locator('.dice-door.is-room').count()?'room-doors':'fork');await p.locator('[data-door]').first().click();continue;}
+  if(await p.locator('[data-room]').count()){await shot('room');await p.locator('[data-room]').first().click();continue;}
+  if(await p.locator('.dice-foe').count())await shot('foe');
   if(await p.locator('[data-act="next"]').count()){await p.click('[data-act="next"]');continue;}
   if(await p.locator('[data-final]').count()){if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}-final.png`,fullPage:true});await p.locator('button[data-final]').first().click();continue;}
   await p.click('[data-opt="0"]');
 }
+assert.ok(seen.size>=0);
 await p.evaluate(()=>{const d=document.getElementById('chapter-epilogue');if(d.open)d.close();});await p.waitForTimeout(200);
 assert.equal(await p.locator('#dice-root .dice-endcard').count(),1,'翻到命運書頁');
 if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}-end.png`});

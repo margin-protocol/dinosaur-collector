@@ -23,21 +23,51 @@ assert.equal(dice.coverPresent('小湘', ['001'], CHARACTERS), true);
 assert.equal(dice.coverPresent('杜今朝', ['CH-005'], CHARACTERS), false);
 assert.equal(dice.coverPresent('杜今朝', ['MO-005'], CHARACTERS), true);
 
-// 一趟：路線、燭火、上限
+// 一趟：路線、燭火、上限（地城擴充 11/29：岔路、小房間）
 const seq = (vals) => { let i = 0; return () => vals[i++ % vals.length]; };
-const run = dice.newRun(['DI-002', 'DI-006', 'DI-005'], seq([0.1, 0.5, 0.9, 0.3, 0.7, 0.2]));
-assert.equal(run.plan.mid.length, 3); assert.ok(D.DEEP.includes(run.plan.deep));
+const run = dice.newRun(['DI-002', 'DI-006', 'DI-005']);
 const win = () => 0.999, lose = () => 0;
 dice.choose(run, 2, CHARACTERS, win); // E01 C 成功：燭火 +1（已滿不加）、去 E03
-assert.equal(run.candles, 3); assert.equal(run.pending.next, 'E03');
+assert.equal(run.candles, 3); assert.equal(run.pending.next, 'GO'); assert.equal(run.pending.goto, 'E03');
 assert.equal(dice.choose(run, 0, CHARACTERS, lose), run.pending, '有結果還沒看完不能再擲');
-dice.advance(run); assert.equal(run.at, 'E03');
-dice.choose(run, 0, CHARACTERS, lose); assert.equal(run.candles, 2); assert.equal(run.pending.fumble, true); dice.advance(run);
-run.candles = 2;
-assert.equal(run.at, run.plan.mid[0]);
-dice.choose(run, 0, CHARACTERS, lose); dice.advance(run);
-dice.choose(run, 0, CHARACTERS, lose); assert.equal(run.pending.next, 'END'); dice.advance(run);
+dice.advance(run); assert.equal(run.at, 'E03'); assert.equal(run.stop, null);
+dice.choose(run, 0, CHARACTERS, lose); assert.equal(run.candles, 2); assert.equal(run.pending.fumble, true); dice.advance(run, seq([0.1, 0.6, 0.3]));
+assert.equal(run.stop.kind, 'room', 'E03 之後是小房間'); assert.equal(run.stop.doors.length, 2); assert.notEqual(run.stop.doors[0], run.stop.doors[1]);
+// 小房間：營火休息點亮一盞
+run.stop = { kind: 'room', doors: ['camp', 'chest'] }; dice.chooseDoor(run, 0);
+dice.roomAct(run, 'rest', CHARACTERS); assert.equal(run.candles, 3); dice.leaveRoom(run, seq([0.2, 0.7]));
+assert.equal(run.stop.kind, 'fork'); assert.equal(run.stop.doors.length, 2); assert.ok(run.stop.doors.every((x) => D.MIDDLE.includes(x)));
+const door = run.stop.doors[1]; dice.chooseDoor(run, 1); assert.equal(run.at, door, '選哪扇門就去哪一格'); assert.equal(run.stop, null);
+// 背包：燈罩擋一次燭火、羽毛失敗可以重擲、滿 3 格就拿不下
+run.bag = ['lantern', 'feather'];
+const p1 = dice.choose(run, 0, CHARACTERS, lose); assert.equal(p1.wait, true, '有羽毛：先停下來問');
+dice.resolveFail(run, 'feather', CHARACTERS, win); assert.equal(run.pending.ok, true); assert.equal(run.pending.reroll, true); assert.deepEqual(run.bag, ['lantern']);
+dice.advance(run);
+assert.equal(run.stop.kind, 'fork'); dice.chooseDoor(run, 0);
+dice.choose(run, 0, CHARACTERS, lose); assert.equal(run.candles, 3, '燈罩擋下來'); assert.deepEqual(run.bag, []);
+dice.advance(run); assert.equal(run.stop.kind, 'room', '中層第二格之後是小房間');
+// 優勢骰：營火整理裝備 → 下一次擲兩顆取大
+run.stop = { kind: 'room', doors: ['camp', 'shop'] }; dice.chooseDoor(run, 0); dice.roomAct(run, 'train', CHARACTERS);
+assert.equal(run.armed.adv, 1); dice.leaveRoom(run); dice.chooseDoor(run, 0);
+const p2 = dice.choose(run, 0, CHARACTERS, seq([0, 0.999])); assert.deepEqual(p2.dice, [1, 20]); assert.equal(p2.die, 20); assert.deepEqual(run.armed, {});
+dice.advance(run); assert.equal(run.stop.kind, 'fork'); assert.deepEqual([...run.stop.doors].sort(), D.DEEP);
+// 招式：聖騎士挺身而出、契約術士付一盞直接成功、每趟一次
+dice.chooseDoor(run, 0);
+assert.deepEqual(dice.skillsReady(run, CHARACTERS).sort(), ['paladin', 'ranger', 'warlock']);
+assert.ok(dice.useSkill(run, 'warlock', CHARACTERS)); const c0 = run.candles;
+const p3 = dice.choose(run, 0, CHARACTERS, lose); assert.equal(p3.ok, true); assert.equal(p3.pact, true); assert.equal(run.candles, c0 - 1);
+assert.equal(dice.useSkill(run, 'warlock', CHARACTERS), null, '一趟只能用一次');
+dice.advance(run); assert.equal(run.stop.kind, 'room'); assert.ok(run.stop.doors.includes('camp'), '首領前一定有營火');
+dice.chooseDoor(run, run.stop.doors.indexOf('camp')); dice.roomAct(run, 'rest', CHARACTERS); dice.leaveRoom(run); assert.equal(run.at, 'E12');
+assert.ok(dice.useSkill(run, 'paladin', CHARACTERS)); run.candles = 1;
+const p4 = dice.choose(run, 0, CHARACTERS, lose); assert.equal(p4.by, 'DI-005', '聖騎士出手');
+assert.equal(run.pending.next, 'END'); dice.advance(run);
 assert.equal(run.at, 'E13'); assert.equal(run.end, '01', '燭火用完翻到第一頁');
+assert.deepEqual(run.rooms, ['camp', 'camp', 'camp']);
+// 舊存檔（擴充前）補欄位不會壞
+const old = { dice: { run: { team: ['DI-002', 'DI-003', 'DI-004'], at: 'E05', candles: 2, route: ['E01', 'E02'], clues: [], items: [], flags: [], removed: [] }, pages: {} } };
+dice.ensureDice(old); assert.deepEqual(old.dice.run.bag, []); assert.equal(old.dice.run.stop, null);
+dice.choose(old.dice.run, 0, CHARACTERS, win); dice.advance(old.dice.run); assert.equal(old.dice.run.stop.kind, 'fork');
 
 // 第八頁：擲骰失敗選項消失、不扣燭火
 const r2 = dice.newRun(['DI-006', 'DI-009', 'DI-004']);
