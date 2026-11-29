@@ -3065,7 +3065,7 @@ function openFossils() {
     const cost = document.createElement('span'); cost.textContent = o.from ? `${o.cost} 化石起` : `${o.cost} 化石`;
     btn.append(text, cost); return btn;
   }));
-  renderCandyJar();
+  renderNightShop(); renderCandyJar();
   $('fossil-pick').hidden = true;
   if (!$('fossil-dialog').open) { $('fossil-status').textContent = ''; $('fossil-dialog').showModal(); syncRoomActivity(); }
 }
@@ -3077,6 +3077,20 @@ async function doExchange(offerId, no) {
   $('fossil-status').textContent = offerId === 'lab' ? '第二個研究欄位開好了！到「研究」就能同時調配兩組配方。' : offerId === 'slot' ? `蛋架擴充到 ${state.cradle.slots} 格！到培育室就能看到副架：換蛋時，正在孵的那顆會放上去繼續保溫。` : offerId === 'energy' ? `換到 ${FOSSIL_ENERGY} 能量了！` : offerId === 'pick' ? `用 ${t.result.cost} 化石換到一顆暗號蛋，裡面是${CHARACTERS[no].name}！到「選擇蛋」把它拿出來吧。` : `換到${t.result.name}了！到「選擇蛋」把它拿出來吧。`;
   openFossils();
 }
+// 夜戰券（湘 11/29 選 C）：每天中午補 1 張、最多存 3 張，也能用 500 化石買
+function renderNightShop() {
+  const have = battle.nightTickets(state); const max = battle.NIGHT.maxTickets; const full = have >= max;
+  $('night-shop-have').textContent = `持有 ${have} / ${max} 張`;
+  Object.assign($('night-shop-buy'), { textContent: full ? `已經存滿 ${max} 張了` : `${battle.NIGHT.price} 化石買 1 張`, disabled: full || state.fossils < battle.NIGHT.price });
+  $('night-shop-note').textContent = `討伐時打開「🌙 連戰到天亮」會用掉 1 張。每天中午 12 點補 1 張，最多存 ${max} 張`;
+}
+$('night-shop-buy').addEventListener('click', async () => {
+  const t = await updateState(current => battle.buyNightTicket(current));
+  state = t.state; renderAll();
+  $('fossil-status').textContent = t.result ? `買到 1 張夜戰券！（現在 ${t.result.tickets} 張）` : '化石不夠，或夜戰券已經存滿了。';
+  if (t.result) restart($('chip-fossil'), 'is-bump');
+  openFossils();
+});
 // 星光糖罐（湘 11/26）：每種糖持有幾顆、3 顆合成高一階、用化石買（每種每週 3 顆）
 function renderCandyJar() {
   $('candy-jar-note').textContent = `已經 ★5 的居民再遇見，會變成 2 顆同稀有度的糖，可以在圖鑑餵給同稀有度的居民升星。${MERGE_CANDY} 顆可以合成 1 顆高一階。`;
@@ -5064,7 +5078,7 @@ function renderBattleNight(id, e, fc, full) {
   if (!ns.ok && battleNight === id) battleNight = null;
   const on = battleNight === id;
   const runs = fc ? battle.nightRuns(fc.minutes) : null;
-  const note = ns.ok ? `🎫 用 1 張夜戰券・8 小時自動打${runs ? `約 ${runs} 場` : '好幾場'}・獎勵 5 折・回來休息 2 小時` : ns.reason;
+  const note = ns.ok ? `🎫 用 1 張夜戰券（剩 ${battle.nightTickets(state)} 張）・8 小時自動打${runs ? `約 ${runs} 場` : '好幾場'}・獎勵 5 折・回來休息 2 小時` : ns.reason;
   box.hidden = false; box.classList.toggle('is-on', on); box.classList.toggle('is-off', !ns.ok); box.replaceChildren();
   const toggle = (v) => { battleNight = v ? id : null; renderBattleStage(); };
   {

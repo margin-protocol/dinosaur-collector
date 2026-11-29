@@ -28,13 +28,13 @@
 | 定位與天氣探索 | 探索附近、天氣蛋、縣市打卡 | geo.js、weather.js、travel.js | weather、travel |
 | 蛋與孵化 | 選蛋、蛋架、培育、孵化、保底 | eggs.js、egg-view.js、hatch-fx.js、energy.js | egg、shelf、cradle、eggOffer、energy、hatched |
 | 重複相遇 | 每次 +化石；星級 +1 到 ★5；★5 之後才給同稀有度的星光糖 | eggs.js（DUPLICATE_FOSSILS）、candy.js | dex[no].dup、fossils、candy、candyBuy |
-| 化石交換所 | 換能量、指定居民、開第二個研究欄位 | fossils.js | fossils、labSlots |
+| 化石交換所 | 換能量、指定居民、開第二個研究欄位、買夜戰券（500，最多存 3 張） | fossils.js、battle.js `buyNightTicket` | fossils、labSlots |
 | 圖鑑 | 收藏、介紹、未收集時的神秘線索 | eggs.js、intros.js、bond-art.js | dex |
 | 入住與好感 | 摸頭、點她、餵布丁（每位每天上限 15 點）、升好感、羈絆故事 | room.js、home-life.js、affection.js、bond-copy.js、extra-lines.js、resident-lines.js | affection |
 | 三寶同住彩蛋 | 開發團隊三位都入住才會觸發 | devteam.js、devteam-lines.js | devteam |
 | 出門 | 跑腿、在家幫忙、遠行帶回縣市蛋（每天一顆）、叫回 | errands.js、errand-copy.js | errands |
 | 廚房 | 用食材煮菜、餵食、口味筆記、料理加成 | kitchen.js、kitchen-lines.js、taste-profiles.js、data/SIANG_KITCHEN_TASTE_PROFILES.json | kitchen |
-| 主線討伐 | 組隊、派遣、收戰報、特訓、連戰到天亮 | battle.js、team-ui.js、skills.js、team-bonds.js、battle-log.js、battle-theater.js | battle |
+| 主線討伐 | 組隊、派遣、收戰報、特訓、連戰到天亮 | battle.js、team-ui.js、skills.js、team-bonds.js、battle-log.js、battle-theater.js | battle（夜戰券 `nightDay`＋`nightTix`） |
 | 系列支線 | 常駐支線＋每週輪換支線（12/5 開放） | side.js、side-story.js、side-theater.js | side |
 | 異世活動 | 活動關卡、劇情、信物、墨玉閣、封存 | events.js、event-theater.js、event-mo-story.js、mo-ssr-fx.js | events、clock |
 | 頁邊茶肆 | 墨點、扶門、三寶紀念蛋（11/29 12:00 起才出現） | studio-jh.js | studioJh |

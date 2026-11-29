@@ -131,10 +131,29 @@ export const TEAM_MAX = 3;
 export const REST_MINUTES = 60; // 打完要休息
 // 連戰到天亮（湘 11/28 選 A）：打贏過的主線／活動關卡，自動重複打 8 小時；每場獎勵 5 折、用一張夜戰券、回來休息 2 小時
 // 首勝、信物、劇情、三星禮物只算第一場；野外和系列副本不能連戰
-export const NIGHT = { hours: 8, mult: 0.5, rest: 120, maxRuns: 16, refillHour: 12 };
-// 🌙 夜戰券：每天中午 12 點（本地時間）補到 1 張、不累積。用「中午換日」的日期記，睡前跨過半夜不會多一張
+export const NIGHT = { hours: 8, mult: 0.5, rest: 120, maxRuns: 16, refillHour: 12, maxTickets: 3, price: 500 };
+// 🌙 夜戰券（湘 11/29 選 C）：每天中午 12 點（本地時間）補 1 張，最多存 3 張；也能在化石交換所用 500 化石買（一樣最多 3 張）
+// 用「中午換日」的日期記，睡前跨過半夜不會多一張。存檔：nightDay＝最後一次記帳的日期、nightTix＝那天記帳後剩幾張
+// （11/29 前的舊存檔只有 nightDay＝用掉的那天，等於那天剩 0 張）
 export const nightDayKey = (now = new Date()) => todayKey(new Date(now.getTime() - NIGHT.refillHour * 3600e3));
-export const nightTickets = (state, now = new Date()) => (state.battle?.nightDay === nightDayKey(now) ? 0 : 1);
+const dayNo = (key) => { const [y, m, d] = String(key).split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+export function nightTickets(state, now = new Date()) {
+  const b = state.battle || {};
+  if (!isStr(b.nightDay)) return 1; // 沒用過：先有 1 張
+  const held = Number.isSafeInteger(b.nightTix) ? b.nightTix : 0;
+  const days = Math.max(0, dayNo(nightDayKey(now)) - dayNo(b.nightDay)) || 0;
+  return Math.max(0, Math.min(NIGHT.maxTickets, held + days));
+}
+const setNightTickets = (state, n, now) => { state.battle.nightDay = nightDayKey(now); state.battle.nightTix = n; };
+// 化石交換所：500 化石換 1 張夜戰券（已經 3 張就不能再買）
+export function buyNightTicket(state, now = new Date()) {
+  ensureBattle(state);
+  const have = nightTickets(state, now);
+  if (have >= NIGHT.maxTickets || (state.fossils || 0) < NIGHT.price) return null;
+  state.fossils -= NIGHT.price;
+  setNightTickets(state, have + 1, now);
+  return { tickets: have + 1, price: NIGHT.price };
+}
 export const FOOD_SPEED_CAP = 0.25; // LV5 羈絆＋料理＋居民技能的減時合計上限（湘 11/25：技能也算進來，剋制另外算）
 export const SPEED_CAP = FOOD_SPEED_CAP;
 // 世界代碼：沒寫的都是創始系列
@@ -174,7 +193,7 @@ export function ensureBattle(state) {
     wildWins: Number.isSafeInteger(old.wildWins) ? old.wildWins : 0,
     pages: Array.isArray(old.pages) ? old.pages.filter(isStr) : [], // 預留：收集到的特殊書頁 id
     ...(old.gugu && typeof old.gugu === 'object' ? { gugu: { floor: old.gugu.floor | 0, dry: old.gugu.dry | 0 } } : {}), // 咕咕書架層數＋禁書保底（沒打過就不寫進存檔）
-    ...(isStr(old.nightDay) ? { nightDay: old.nightDay } : {}), // 連戰到天亮：最後一次用的本地日期（沒用過就不寫進存檔）
+    ...(isStr(old.nightDay) ? { nightDay: old.nightDay, ...(Number.isSafeInteger(old.nightTix) && old.nightTix >= 0 ? { nightTix: Math.min(NIGHT.maxTickets, old.nightTix) } : {}) } : {}), // 連戰到天亮：夜戰券記帳日期＋剩幾張（沒用過、沒買過就不寫進存檔）
   };
   ensureWild(state);
   return state.battle;
@@ -382,7 +401,7 @@ export function nightStatus(state, enemyId, now = new Date()) {
   const ev = enemy.event ? parseStageKey(enemyId) : null;
   const clears = ev ? progressOf(state, ev.eventId).stages[ev.stageId]?.clears : state.battle?.stages?.[enemyId]?.clears;
   if (!clears) return { ok: false, reason: '先打贏這關一次才能連戰' };
-  if (!nightTickets(state, now)) return { ok: false, used: true, reason: '夜戰券用完了，中午 12 點補 1 張' };
+  if (!nightTickets(state, now)) return { ok: false, used: true, reason: '夜戰券用完了，中午 12 點補 1 張，也能到化石交換所買' };
   return { ok: true };
 }
 export const nightRuns = (minutes) => Math.max(1, Math.min(NIGHT.maxRuns, Math.floor(NIGHT.hours * 60 / Math.max(1, minutes))));
@@ -447,7 +466,7 @@ export function startBattle(state, enemyId, nos, { now = new Date(), rand = Math
     }
     for (const k of ['badges', 'energy', 'fossils']) loot[k] = Math.round(sum[k] * NIGHT.mult);
     nightInfo = { runs, wins, mult: NIGHT.mult };
-    state.battle.nightDay = nightDayKey(now);
+    setNightTickets(state, nightTickets(state, now) - 1, now);
   }
   const report = { win, score, stars, ratio: Math.round(f.ratio * 100) / 100, power: f.total, enemyPower: enemy.power, weakHit: f.weakHit, sameSeries: f.sameSeries, heroParty: f.heroParty, bond: f.bond?.id || null, discovered: discovered?.id || null, log, advice, loot, prevBest: prev.best, prevLast: prev.last, tries: prev.tries, ...(enemy.floor ? { floor: enemy.floor } : {}), ...(f.sideSkill?.lootHalf ? { lootHalf: true } : {}), ...(nightInfo ? { night: nightInfo } : {}) };
   if (nightInfo) log.push(`🌙 連戰到天亮｜一路打了 ${nightInfo.runs} 場、贏了 ${nightInfo.wins} 場，獎勵合計打 5 折帶回來`);

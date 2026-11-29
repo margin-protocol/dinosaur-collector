@@ -1,4 +1,4 @@
-// node --test tests/night-battle.mjs — 連戰到天亮：8 小時、5 折、一天一次、回來休息 2 小時（湘 11/28 選 A）
+// node --test tests/night-battle.mjs — 連戰到天亮：8 小時、5 折、夜戰券最多存 3 張、回來休息 2 小時（湘 11/28 選 A）
 import test from 'node:test';
 import assert from 'node:assert/strict';
 process.env.TZ = 'Asia/Taipei'; // 夜戰券照本地時間中午換日
@@ -64,4 +64,27 @@ test('every night win counts toward battle wins (achievements); first-clear stuf
   const r3 = B.startBattle(u, 'mochi', ['001', '002', '003'], { now, rand: () => 0 });
   B.collectBattle(u, r3.id, new Date(now.getTime() + 3 * 3600e3));
   assert.equal(u.battle.wins, 4); assert.equal(u.battle.total, 1);
+});
+test('tickets stack to 3 (noon refill) and can be bought for 500 fossils', () => {
+  const s = base(); s.battle.stages.mochi = { stars: 1, best: 1, last: 1, clears: 1, tries: 1 };
+  assert.equal(B.nightTickets(s, now), 1, '沒用過先有 1 張');
+  // 舊存檔：只有 nightDay＝那天用掉了
+  s.battle.nightDay = '2026-11-25'; B.ensureBattle(s);
+  assert.equal(B.nightTickets(s, new Date('2026-11-25T20:00:00+08:00')), 0);
+  assert.equal(B.nightTickets(s, new Date('2026-11-26T12:00:00+08:00')), 1);
+  assert.equal(B.nightTickets(s, new Date('2026-11-27T12:00:00+08:00')), 2);
+  assert.equal(B.nightTickets(s, now), 3, '最多存 3 張');
+  assert.equal(B.nightTickets(s, new Date('2026-12-05T12:00:00+08:00')), 3);
+  // 用一張剩 2，隔天中午回到 3
+  const r = B.startBattle(s, 'mochi', ['001'], { now, night: true, rand: () => 0 });
+  assert.equal(typeof r, 'object', String(r));
+  assert.equal(B.nightTickets(s, now), 2); assert.equal(s.battle.nightTix, 2);
+  assert.equal(B.nightTickets(s, new Date('2026-11-29T12:00:00+08:00')), 3);
+  B.ensureBattle(s); assert.equal(s.battle.nightTix, 2, '存檔整理不會弄丟張數');
+  // 買券：500 化石、滿 3 張不能買
+  s.fossils = 600;
+  const got = B.buyNightTicket(s, now); assert.deepEqual(got, { tickets: 3, price: 500 }); assert.equal(s.fossils, 100);
+  s.fossils = 5000; assert.equal(B.buyNightTicket(s, now), null, '滿 3 張不能買'); assert.equal(s.fossils, 5000);
+  const t = base(); t.fossils = 499; assert.equal(B.buyNightTicket(t, now), null, '化石不夠');
+  t.fossils = 1000; assert.equal(B.buyNightTicket(t, now).tickets, 2, '沒用過也能買（1 → 2）'); assert.equal(t.fossils, 500);
 });
