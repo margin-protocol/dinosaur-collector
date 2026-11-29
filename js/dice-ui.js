@@ -40,12 +40,12 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
         <img class="dice-cover__egg" src="assets/eggs/dice/shell.webp" alt="">
         <small>異世 ${BOOK.code}・跑團副本</small><h1>${BOOK.name}《${BOOK.title}》</h1><p class="dice-cover__quote">${esc(BOOK.quote)}</p>
       </header>
-      <section class="dice-panel">
+      <section class="dice-panel dice-panel--start">
         ${r ? `<p class="dice-lead">書還翻在<b>${r.at === 'E13' ? '最後一格' : esc(ENCOUNTERS[r.at].title)}</b>。同行：${r.team.map(nameOf).map(esc).join('、')}</p><button type="button" class="dice-primary" data-act="resume">繼續翻頁</button>`
         : `<p class="dice-lead">選三位同行者，帶${'零一二三四五六七八九'[BOOK.candles]}盞燭火走進地城。每個遭遇選一種做法、擲一顆二十面骰，加上能力加值，大於等於「難度」就成功。失敗會熄掉一盞燭火，全部熄了，這本書就會先闔上。</p><button type="button" class="dice-primary" data-act="start">${d().runs ? '再翻一次' : '翻開書'}</button>`}
         <div class="dice-row"><button type="button" class="dice-text" data-act="opening">重看開場</button>${all ? '<button type="button" class="dice-text" data-act="library">夜晚的圖書館</button>' : ''}</div>
       </section>
-      <section class="dice-panel"><h2>命運書頁 <span>${seen.length}／${PAGE_ORDER.length}</span></h2>
+      <section class="dice-panel dice-panel--pages"><h2>命運書頁 <span>${seen.length}／${PAGE_ORDER.length}</span></h2>
         <div class="dice-pages">${pages}</div>
         <p class="dice-note">${all ? `已拿到稱號「${WITNESS_TITLE.name}」。` : `每一頁第一次翻到：化石 ${dice.PAGE_FOSSILS}＋骰命蛋 1 顆。八頁收齊：稱號「${WITNESS_TITLE.name}」＋圖書館劇場。`}之後每走完一趟有 ${pct(dice.EGG_CHANCE)} 機率再拿一顆骰命蛋。</p>
         <p class="dice-note">走到最後一格的那一刻，會遇見<b>初生之翼・小龍</b>${d().hatched ? '（已相遇）' : ''}。走過 ${d().runs || 0} 趟。</p>
