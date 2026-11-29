@@ -1497,3 +1497,22 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .room-snack > * { pointer-events:none; }
 .room-snack.is-holding { transform:scale(1.12); transition:transform .12s ease; }
 .battle-train,.battle-stage,.kitchen-feed,.errand-album__more,.fold-head,.siang-roster,.kitchen-feed__series,#card-box-summary,#cookbook-toggle { scroll-margin-top:12px; }
+
+/* 選隊頭像大小＋排序（玩家 11/29）：膠囊沿用特訓 .train-groups__seg，size-* 由 #battle-siangs 決定 */
+.pick-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 8px; margin:2px 0 8px; }
+.pick-bar:empty { display:none; }
+.pick-bar__seg button { min-width:0; padding:0 12px; }
+.pick-bar--a .pick-bar__seg:last-child button { padding:0 14px; }
+.pick-bar__zoom { -webkit-appearance:none; appearance:none; min-height:40px; padding:0 14px; margin:0; border:1px solid var(--t-line); border-radius:999px; background:none; color:var(--t-muted); font:13px var(--font-display); letter-spacing:.06em; line-height:1; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.pick-bar__zoom[aria-pressed="true"] { background:var(--t-light); color:var(--t-ink); border-color:transparent; }
+.pick-bar__zoom:focus-visible { outline:2px solid var(--t-accent); outline-offset:1px; }
+.pick-bar--c { flex-direction:column; align-items:stretch; gap:6px; }
+.pick-bar__row { display:flex; align-items:center; gap:10px; }
+.pick-bar__label { min-width:2.5em; font:12px var(--font-body); color:var(--t-muted); letter-spacing:.06em; }
+.battle-siangs__head.is-series { display:block; margin-top:6px; color:var(--t-muted,#ffffffa0); }
+.battle-siangs__head.is-series:first-child { margin-top:0; }
+.errand-siangs.size-lg { grid-template-columns:repeat(3,minmax(0,1fr)); max-height:min(56vh,440px); font-size:12px; }
+.errand-siangs.size-lg .errand-siang img { width:84px; height:84px; }
+.errand-siangs.size-xl { grid-template-columns:repeat(2,minmax(0,1fr)); max-height:min(60vh,480px); }
+.errand-siangs.size-xl .errand-siang { font-size:12.5px; }
+.errand-siangs.size-xl .errand-siang img { width:120px; height:120px; }
