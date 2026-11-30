@@ -2092,19 +2092,22 @@ function checkDevteam() {
 }
 function showDevteamEvent() {
   const list = $('devteam-event-lines'); list.replaceChildren(); let i = 0;
+  // 湘 11/30：每多一句就把台詞區捲到最底，最新那句一定看得到
+  const toBottom = () => requestAnimationFrame(() => list.scrollTo({ top: list.scrollHeight, behavior: reducedMotion() ? 'auto' : 'smooth' }));
   const next = () => {
     if (i < DEVTEAM_EVENT.lines.length) {
       const [who, text] = DEVTEAM_EVENT.lines[i++];
       const p = document.createElement('p'); p.className = who === '系統' ? 'devteam-line is-system' : 'devteam-line';
       if (who !== '系統') p.append(Object.assign(document.createElement('b'), { textContent: who }));
-      p.append(document.createTextNode(text)); list.append(p); p.scrollIntoView({ block: 'nearest' });
+      p.append(document.createTextNode(text)); list.append(p); toBottom();
       $('devteam-event-next').textContent = i < DEVTEAM_EVENT.lines.length ? '繼續 ›' : '……然後呢？';
     } else if (i === DEVTEAM_EVENT.lines.length) {
-      i++; list.append(Object.assign(document.createElement('p'), { className: 'devteam-caption', textContent: DEVTEAM_EVENT.caption }));
+      i++; list.append(Object.assign(document.createElement('p'), { className: 'devteam-caption', textContent: DEVTEAM_EVENT.caption })); toBottom();
       $('devteam-event-next').textContent = '關掉，讓她們睡覺';
     } else $('devteam-event').close();
   };
   $('devteam-event-next').onclick = next;
+  $('devteam-event-close').onclick = () => $('devteam-event').close();
   $('devteam-event').showModal(); next();
 }
 

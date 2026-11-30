@@ -610,8 +610,13 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .dex-detail__photo { margin:8px auto 0; display:block; }
 
 /* ---------- 開發團隊：茶水間彩蛋 ---------- */
-.devteam-event { width:min(100vw - 24px, 440px); max-height:86vh; overflow:auto; text-align:center; }
-.devteam-event__lines { display:grid; gap:8px; margin:12px 0 14px; text-align:left; }
+.devteam-event { width:min(100vw - 24px, 440px); max-height:86vh; max-height:86dvh; overflow:hidden; text-align:center; }
+/* 湘 11/30：台詞區自己捲、繼續鈕固定在底部；按繼續會自動捲到最新一句，右上角 ✕ 可以直接關 */
+.devteam-event[open] { display:flex; flex-direction:column; }
+.devteam-event > :not(.devteam-event__lines) { flex:none; }
+.devteam-event > small, .devteam-event > h2 { padding-inline:40px; }
+.devteam-event__close { position:absolute; top:10px; right:10px; z-index:2; }
+.devteam-event__lines { display:grid; align-content:start; gap:8px; margin:12px -6px 14px; padding:0 6px; text-align:left; flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
 .devteam-line { margin:0; padding:8px 12px; border-radius:12px; background:#ffffff10; font:13px/1.7 var(--font-display); animation:devteam-in .25s ease-out; }
 .devteam-line b { display:block; font-size:11px; color:#ffd9a8; font-weight:400; letter-spacing:.04em; }
 .devteam-line.is-system { background:none; text-align:center; color:var(--pearl); font-size:11px; letter-spacing:.08em; }
