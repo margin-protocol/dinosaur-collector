@@ -95,7 +95,7 @@ const messy = { dice: { pages: { '02': 5, '99': 3, '03': 'x' }, runs: 'a', team:
 dice.ensureDice(messy); assert.deepEqual(messy.dice.pages, { '02': 5 }); assert.equal(messy.dice.runs, 0); assert.deepEqual(messy.dice.team, ['a']);
 // 正式服沒開
 globalThis.__SIANG_TEST__ = false;
-assert.equal(dice.diceOn({}), false); assert.equal(dice.diceOn({ dice: { beta: true } }), true);
+assert.equal(dice.diceOn({}, Date.parse('2026-11-30T23:59:00+08:00')), false); assert.equal(dice.diceOn({}, Date.parse(dice.DICE_OPEN_AT)), true, '12/1 正式開放'); assert.equal(dice.diceOn({ dice: { beta: true } }), true);
 console.log('dice-rules ok');
 
 // 內測資格（湘 11/29）：兌換碼獎勵 { type: 'beta', feature: 'dice' }

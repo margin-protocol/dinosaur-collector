@@ -10,8 +10,8 @@ import { BOOK, CLASSES, SERIES_CLASS, COVER, ENCOUNTERS, MIDDLE, DEEP, FINAL, PA
 export const TEAM_SIZE = 3;
 export const PAGE_FOSSILS = 50; // 每頁第一次翻到：化石 50＋骰命蛋 1 顆
 export const EGG_CHANCE = 0.2; // 之後每走完一趟 20% 再拿一顆骰命蛋
-// 正式開放時間（之後湘定）。測試服、內測資格不受限
-export const DICE_OPEN_AT = null;
+// 正式開放時間（湘 11/30 推上正式服）。測試服、內測資格不受限；跟 js/eggs.js DICE_OPEN 同一個時間
+export const DICE_OPEN_AT = '2026-12-01T00:00:00+08:00';
 
 export function diceOn(state, now = Date.now()) {
   if (globalThis.__SIANG_TEST__) return true;

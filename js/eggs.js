@@ -208,6 +208,7 @@ export function rollHatch(egg) {
   return entries[0][0];
 }
 
+export const DICE_OPEN = '2026-12-01T00:00:00+08:00'; // 跟 js/dice.js DICE_OPEN_AT 同一個時間
 const CHARACTER_TABLE = {
   '001': {
     no: '001',
@@ -411,16 +412,16 @@ const CHARACTER_TABLE = {
   // 葡萄小湘（湘 11/29 交付文案＋立繪）：N 日常系列，短短甜甜的篇幅。普通 8／暗號 6。羈絆故事是德寶補的。沒接的文案：docs/SIANG_126_GRAPE.md
   '126': { no: '126', name: '葡萄小湘', rarity: 'N', line: '「一顆給我，一顆給你……再一顆給我！」', image: 'siang-126-grape', series: 'daily' },
   // 異世・骰命之書《以龍之名》（湘 11/29，皮寶文案、湘畫）：DI-001 初生之翼・小龍＝走到 E13 孵化那一刻送（不進任何蛋池）；DI-002～009 封面八位職業卡。
-  // 副本還沒開放：sidePreview: true＝只在測試服存在。開放／內測時改這裡（見 js/dice.js DICE_OPEN_AT）。文案原稿 /mnt 專案資料夾 dice-book/copy/
-  'DI-001': { no: 'DI-001', name: '初生之翼・小龍', rarity: 'SSR', line: "「我剛剛出生，可以先抱抱我嗎？」", image: 'di-001-dragonling-v3', series: 'dice', worldRole: '古龍族・剛出生', quote: "牠出生以前，世界就已經替牠決定了無數種用途。牠出生以後，第一件想做的事情，只是活著。", special: true, sidePreview: true },
-  'DI-002': { no: 'DI-002', name: '遊俠・聞止水', rarity: 'SSR', line: "「跟著我的腳印走。我確認過了，安全。」", image: 'di-002-wen-zhishui-ranger-v3', series: 'dice', origin: { id: 'wen-zhishui', world: '棲川市', role: '紀實攝影師' }, worldRole: '遊俠', quote: "她習慣觀察世界，而不是急著介入世界。", sidePreview: true },
-  'DI-003': { no: 'DI-003', name: '法師・徐汀云', rarity: 'SSR', line: "「魔法並不違背理性，只是我們還不知道它的規則。」", image: 'di-003-xu-tingyun-wizard-v3', series: 'dice', origin: { id: 'xu-tingyun', world: '棲川市', role: '犯罪與人類行為學者' }, worldRole: '法師', quote: "他依然相信理性。只是後來，他的每一份計畫裡，都多了一個需要認真考量的人。", he: true, sidePreview: true },
-  'DI-004': { no: 'DI-004', name: '死靈法師・游未遲', rarity: 'SSR', line: "「別急著死，我今天不想加班。」", image: 'di-004-you-weichi-necromancer-v3', series: 'dice', origin: { id: 'you-weichi', world: '棲川市', role: '法醫' }, worldRole: '死靈法師', quote: "他研究了那麼久的死亡，卻有一個始終不希望取得的研究樣本。", he: true, sidePreview: true },
-  'DI-005': { no: 'DI-005', name: '聖騎士・杜今朝', rarity: 'SR', line: "「我不保證所有人都能平安，但我不會丟下任何人。」", image: 'di-005-du-jinzhao-paladin-v3', series: 'dice', origin: { id: 'du-jinzhao', world: '棲川市', role: '刑警' }, worldRole: '聖騎士', quote: "一個習慣保護別人的人，終於也學會了接受別人的保護。", he: true, sidePreview: true },
-  'DI-006': { no: 'DI-006', name: '契約術士・程不言', rarity: 'SSR', line: "「在你簽下名字之前，先確認自己有拒絕的權利。」", image: 'di-006-cheng-buyan-warlock-v3', series: 'dice', origin: { id: 'cheng-buyan', world: '棲川市', role: '刑事辯護律師' }, worldRole: '契約術士', quote: "他希望你留下。而你隨時可以離開。這才是他所認可的約定。", he: true, sidePreview: true },
-  'DI-007': { no: 'DI-007', name: '德魯伊・林晏洄', rarity: 'SR', line: "「牠們不會開口求救，不代表牠們不想活下去。」", image: 'di-007-lin-yanhui-druid-v3', series: 'dice', origin: { id: 'lin-yanhui', world: '棲川市', role: '環境顧問' }, worldRole: '德魯伊', quote: "他希望有一天，這個世界不必再有「最後一條龍」。", he: true, sidePreview: true },
-  'DI-008': { no: 'DI-008', name: '奇械師・簡牧陽', rarity: 'SR', line: "「我有個超棒的點子！欸、等等，先幫我抱一下龍！」", image: 'di-008-jian-muyang-artificer-v3', series: 'dice', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '奇械師', quote: "他未必知道這個問題有多難。但他已經跑回工坊，開始畫第一張設計圖了。", he: true, sidePreview: true },
-  'DI-009': { no: 'DI-009', name: '吟遊詩人・小湘', rarity: 'SR', line: "「找到你啦！從今天開始，我們一起寫新的故事吧♡」", image: 'di-009-siang-bard-v3', series: 'dice', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '吟遊詩人', quote: "如果沒有人替牠們唱歌，那就讓我來唱吧。", sidePreview: true },
+  // 骰命之書 2026-12-01 00:00 正式開放（湘 11/30「推上去」）：sidePreview＝DICE_OPEN，時間到正式服就看得到。開放／內測時改這裡（見 js/dice.js DICE_OPEN_AT）。文案原稿 /mnt 專案資料夾 dice-book/copy/
+  'DI-001': { no: 'DI-001', name: '初生之翼・小龍', rarity: 'SSR', line: "「我剛剛出生，可以先抱抱我嗎？」", image: 'di-001-dragonling-v3', series: 'dice', worldRole: '古龍族・剛出生', quote: "牠出生以前，世界就已經替牠決定了無數種用途。牠出生以後，第一件想做的事情，只是活著。", special: true, sidePreview: DICE_OPEN },
+  'DI-002': { no: 'DI-002', name: '遊俠・聞止水', rarity: 'SSR', line: "「跟著我的腳印走。我確認過了，安全。」", image: 'di-002-wen-zhishui-ranger-v3', series: 'dice', origin: { id: 'wen-zhishui', world: '棲川市', role: '紀實攝影師' }, worldRole: '遊俠', quote: "她習慣觀察世界，而不是急著介入世界。", sidePreview: DICE_OPEN },
+  'DI-003': { no: 'DI-003', name: '法師・徐汀云', rarity: 'SSR', line: "「魔法並不違背理性，只是我們還不知道它的規則。」", image: 'di-003-xu-tingyun-wizard-v3', series: 'dice', origin: { id: 'xu-tingyun', world: '棲川市', role: '犯罪與人類行為學者' }, worldRole: '法師', quote: "他依然相信理性。只是後來，他的每一份計畫裡，都多了一個需要認真考量的人。", he: true, sidePreview: DICE_OPEN },
+  'DI-004': { no: 'DI-004', name: '死靈法師・游未遲', rarity: 'SSR', line: "「別急著死，我今天不想加班。」", image: 'di-004-you-weichi-necromancer-v3', series: 'dice', origin: { id: 'you-weichi', world: '棲川市', role: '法醫' }, worldRole: '死靈法師', quote: "他研究了那麼久的死亡，卻有一個始終不希望取得的研究樣本。", he: true, sidePreview: DICE_OPEN },
+  'DI-005': { no: 'DI-005', name: '聖騎士・杜今朝', rarity: 'SR', line: "「我不保證所有人都能平安，但我不會丟下任何人。」", image: 'di-005-du-jinzhao-paladin-v3', series: 'dice', origin: { id: 'du-jinzhao', world: '棲川市', role: '刑警' }, worldRole: '聖騎士', quote: "一個習慣保護別人的人，終於也學會了接受別人的保護。", he: true, sidePreview: DICE_OPEN },
+  'DI-006': { no: 'DI-006', name: '契約術士・程不言', rarity: 'SSR', line: "「在你簽下名字之前，先確認自己有拒絕的權利。」", image: 'di-006-cheng-buyan-warlock-v3', series: 'dice', origin: { id: 'cheng-buyan', world: '棲川市', role: '刑事辯護律師' }, worldRole: '契約術士', quote: "他希望你留下。而你隨時可以離開。這才是他所認可的約定。", he: true, sidePreview: DICE_OPEN },
+  'DI-007': { no: 'DI-007', name: '德魯伊・林晏洄', rarity: 'SR', line: "「牠們不會開口求救，不代表牠們不想活下去。」", image: 'di-007-lin-yanhui-druid-v3', series: 'dice', origin: { id: 'lin-yanhui', world: '棲川市', role: '環境顧問' }, worldRole: '德魯伊', quote: "他希望有一天，這個世界不必再有「最後一條龍」。", he: true, sidePreview: DICE_OPEN },
+  'DI-008': { no: 'DI-008', name: '奇械師・簡牧陽', rarity: 'SR', line: "「我有個超棒的點子！欸、等等，先幫我抱一下龍！」", image: 'di-008-jian-muyang-artificer-v3', series: 'dice', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '奇械師', quote: "他未必知道這個問題有多難。但他已經跑回工坊，開始畫第一張設計圖了。", he: true, sidePreview: DICE_OPEN },
+  'DI-009': { no: 'DI-009', name: '吟遊詩人・小湘', rarity: 'SR', line: "「找到你啦！從今天開始，我們一起寫新的故事吧♡」", image: 'di-009-siang-bard-v3', series: 'dice', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '吟遊詩人', quote: "如果沒有人替牠們唱歌，那就讓我來唱吧。", sidePreview: DICE_OPEN },
   '090': { no: '090', name: '再接再厲小湘', rarity: 'SR', line: "「沒關係啦……我本來就沒有很想讀……嗚嗚嗚可是我真的很想讀嘛！！」", image: 'siang-090-rejected', series: 'memorial', special: true },
   // 未完待續小湘（湘 11/19）：研究所小湘＋再接再厲小湘的隱藏配方。台詞：data/characters/recipe-088-dialogue.json（皮寶暫編 088，實際 091）
   '091': { no: '091', name: '未完待續小湘', rarity: 'SSR', line: "「考上了也好，沒考上也好……嘿嘿，我的故事又還沒寫完！」", image: 'siang-091-to-be-continued', series: 'recipe', special: true },
@@ -442,7 +443,7 @@ export const CHARACTERS = new Proxy(CHARACTER_TABLE, {
 // 現在只有測試服和內測存檔有這八位，正式服一般玩家這段什麼都不做；骰命蛋的池子也只留存在的居民。
 for (const no of Object.keys(EGGS.dice.pool)) if (!CHARACTER_TABLE[no]) delete EGGS.dice.pool[no];
 // 內測玩家只有骰命蛋拿得到這八位；普通蛋＋暗號蛋要等全服開放（測試服先進池看效果）
-if (!DICE_BETA) for (const no of Object.keys(EGGS.dice.pool)) {
+if (!DICE_BETA || Date.now() >= Date.parse(DICE_OPEN)) for (const no of Object.keys(EGGS.dice.pool)) {
   const ssr = CHARACTER_TABLE[no].rarity === 'SSR';
   EGGS.ordinary.pool[no] = ssr ? 0.6 : 2; EGGS.cipher.pool[no] = ssr ? 1.5 : 4;
 }

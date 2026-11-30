@@ -3,10 +3,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,serviceWorkers:'block'});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const close=()=>p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close()});
-// 正式服（11/29 晚上開）：有分頁；島嶼不歸檔 12/5、以龍之名等骰命之書開才出現
+// 正式服（11/29 晚上開）：有分頁；島嶼不歸檔 12/5、以龍之名跟骰命之書 12/1 一起開
 await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok').catch(()=>{});await p.waitForTimeout(400);await close();
 await p.click('#chip-fossil');assert(await p.locator('#fossil-tabs').isVisible(),'正式服也有分頁');await p.click('[data-fossil-tab="shop"]');
-const prodThemes=await p.locator('[data-shop-theme]').evaluateAll(l=>l.map(b=>b.dataset.shopTheme));assert.deepEqual(prodThemes,['amber','seasalt','yozakura'],'支線主題等線開了才出現');
+const prodThemes=await p.locator('[data-shop-theme]').evaluateAll(l=>l.map(b=>b.dataset.shopTheme));assert.deepEqual(prodThemes,['amber','seasalt','yozakura','dragon'],'島嶼等 12/5，以龍之名 12/1 跟骰命一起開');
 await p.evaluate(()=>document.getElementById('open-themes').click());await p.waitForTimeout(200);assert(await p.locator('#theme-choices [data-palette="island"]').isHidden(),'主題配色也先藏起來');assert(await p.locator('#theme-choices [data-palette="amber"]').isVisible());await close();
 // 測試服
 await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(1500);await p.click('#intro-ok').catch(()=>{});
