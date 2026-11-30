@@ -187,6 +187,15 @@ console.log('dice-beta reward ok');
   const r3 = dice.newRun(T); r3.at = 'E03'; r3.route = ['E01', 'E02'];
   dice.choose(r3, 0, CHARACTERS, () => 0.9); dice.again(r3); const k = dice.choose(r3, 0, CHARACTERS, () => 0.9); assert.equal(k.ok, true); assert.ok(!k.partial); assert.equal(k.next, 'GO');
   const r4 = dice.newRun(T); r4.at = 'E05'; assert.ok(!dice.choose(r4, 2, CHARACTERS, () => 0.9).partial, '沒有怪的格子照舊');
+  // 非攻擊選項成功：照劇情結算（湘 11/30 回報：悄悄離開被算成打中）
+  const r6 = dice.newRun(T); r6.at = 'E10'; r6.route = ['E01', 'E02', 'E04', 'E05', 'E06', 'E07'];
+  const sneak = D.ENCOUNTERS.E10.options.findIndex((o) => o.label === '悄悄離開魔物巢穴');
+  const c6 = r6.candles; const q = dice.choose(r6, sneak, CHARACTERS, () => 0.9); assert.ok(!q.partial); assert.equal(q.next, 'GO'); assert.ok(r6.items.includes('吞王之牙'));
+  const r7 = dice.newRun(T); r7.at = 'E12'; r7.route = ['E01', 'E02', 'E04', 'E05', 'E06', 'E10', 'E11'];
+  const talk = D.ENCOUNTERS.E12.options.findIndex((o) => o.label === '說服赫爾迦停止戰鬥'); assert.ok(!dice.choose(r7, talk, CHARACTERS, () => 0.95).partial, '說服不扣血');
+  const r8 = dice.newRun(T); r8.at = 'E12'; r8.route = ['E01', 'E02', 'E04', 'E05', 'E06', 'E10', 'E11'];
+  const atk = D.ENCOUNTERS.E12.options.findIndex((o) => o.label === '正面迎擊赫爾迦'); assert.equal(dice.choose(r8, atk, CHARACTERS, () => 0.9).partial, true, '正面迎擊要打三下');
+  assert.deepEqual(Object.entries(D.ENCOUNTERS).flatMap(([k, e]) => e.options.filter((o) => o.hit).map((o) => k)), ['E03', 'E06', 'E12'], '只有三個攻擊選項');
   console.log('dice-hits ok');
 }
 

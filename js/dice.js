@@ -167,12 +167,12 @@ export function choose(run, idx, chars, rng = Math.random) {
   if (!p.ok && failSaves(run, opt, chars).length) { run.pending.wait = true; return run.pending; }
   return settle(run);
 }
-// 打怪要打好幾下（湘 11/29「試試」）：小怪 2 下、首領 3 下；擲出 20 一擊擊退；代價契約直接擊退
+// 打怪要打好幾下（湘 11/29「試試」）：只限攻擊選項（hit: true），小怪 2 下、首領 3 下；擲出 20 一擊擊退；代價契約直接擊退
 export const foeHits = (enc) => { const f = FOES[ENCOUNTERS[enc]?.foe]; return f ? (f.boss ? 3 : 2) : 1; };
 export const foeHp = (run, enc = run.at) => { const n = run.hit?.enc === enc ? run.hit.n : 0; return Math.round(100 * (1 - n / foeHits(enc))); };
 const wounded = (run) => run.hit?.enc === run.pending?.enc && run.hit.n > 0;
 function hitCheck(run) {
-  const p = run.pending; if (!p.ok || p.crit || p.pact) return false;
+  const p = run.pending; if (!p.ok || p.crit || p.pact || !ENCOUNTERS[p.enc]?.options[p.opt]?.hit) return false; // 只有攻擊選項（hit: true）要打好幾下
   const need = foeHits(p.enc); const n = (run.hit?.enc === p.enc ? run.hit.n : 0) + 1;
   if (n >= need) return false;
   p.hpFrom = foeHp(run, p.enc); run.hit = { enc: p.enc, n }; p.hp = foeHp(run, p.enc); p.partial = true; p.wait = false; p.log = [...(p.pactLog || [])]; delete p.pactLog;
