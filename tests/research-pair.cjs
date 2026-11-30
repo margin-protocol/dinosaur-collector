@@ -13,6 +13,9 @@ await p.goto('http://127.0.0.1:8000/#research');await p.reload();await p.locator
 await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
 const note=async i=>{await p.locator(`[data-note="${i}"]`).click();return p.evaluate(()=>{const n=document.querySelector('.research-notebook');return {pair:n.dataset.pair,state:n.querySelector('.research-note-state').textContent,text:n.querySelector('.research-pair').hidden?'':n.querySelector('.research-pair').textContent,imgs:n.querySelectorAll('.research-pair img').length,over:[...n.querySelectorAll('.research-pair *')].some(e=>{const r=e.getBoundingClientRect(),q=n.getBoundingClientRect();return r.width&&(r.left<q.left-1||r.right>q.right+1);})};});};
 let r=await note(0);assert.equal(r.pair,'found');assert.match(r.state,/已找到配方/);assert.match(r.text,/草莓小湘[\s\S]*甜點小湘/);assert.match(r.text,/3 天/);assert.equal(r.over,false,'fits');
+// 紀念蛋在圓框正中間（玩家回報 Android 歪掉）：蛋的中心（圖上約 51%,43%）對準圓心
+const egg=await p.evaluate(()=>{const f=document.querySelector('.research-pair .is-egg'),i=f.querySelector('img'),a=f.getBoundingClientRect(),b=i.getBoundingClientRect();return {dx:b.left+b.width*.514-(a.left+a.width/2),dy:b.top+b.height*.433-(a.top+a.height/2),t:getComputedStyle(i).transform};});
+assert(Math.abs(egg.dx)<1.5&&Math.abs(egg.dy)<1.5,'egg centered '+JSON.stringify(egg));assert.equal(egg.t,'none');
 r=await note(1);assert.equal(r.pair,'done');assert.match(r.text,/園丁小湘[\s\S]*雨傘小湘/);assert.match(r.text,/雨中花園小湘/);
 r=await note(2);assert.equal(r.pair,'brewing');assert.match(r.text,/書頁小湘[\s\S]*星塵小湘/);assert.match(r.text,/調配中/);
 r=await note(3);assert.equal(r.pair,'');assert.equal(r.text,'');assert.match(await p.locator('[data-clue]').first().textContent(),/○/,'unfound stays riddle');
