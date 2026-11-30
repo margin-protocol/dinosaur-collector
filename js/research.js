@@ -20,19 +20,46 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
       </div>
       <p class="research-pair-status" role="status"></p>
       <div class="research-note-tabs" role="group" aria-label="選擇研究筆記">${RECIPES.map((r, i) => `<button type="button" data-note="${i}" aria-pressed="${i === 0}">NOTE ${String(i + 1).padStart(2, '0')} · ${r.note.title}</button>`).join('')}</div>
-      <section class="research-notebook" aria-labelledby="research-note-title"><div class="research-note-meta"><span data-note-no>NOTE 01</span><span class="research-note-state">等待靈感</span></div><h2 id="research-note-title">甜甜的相遇</h2><p class="research-poem">一位喜歡紅色，一位總把點心留給你。<br>兩份小小的偏愛，會不會有新的味道？</p><ul class="research-clues"><li data-clue="002">尋找喜歡甜甜紅色的夥伴</li><li data-clue="005">尋找熟悉點心香氣的夥伴</li></ul></section>
+      <section class="research-notebook" aria-labelledby="research-note-title"><div class="research-note-meta"><span data-note-no>NOTE 01</span><span class="research-note-state">等待靈感</span></div><h2 id="research-note-title">甜甜的相遇</h2><p class="research-poem">一位喜歡紅色，一位總把點心留給你。<br>兩份小小的偏愛，會不會有新的味道？</p><div class="research-pair" hidden></div><ul class="research-clues"><li data-clue="002">尋找喜歡甜甜紅色的夥伴</li><li data-clue="005">尋找熟悉點心香氣的夥伴</li></ul></section>
       <button type="button" class="research-primary" data-preview disabled>先選好兩位搭檔</button>
       <p class="research-disclaimer">${onStudy ? "研究不消耗能量或蛋。找到配方後，把兩位小湘放進研究室調配，時間到就會送來紀念蛋。" : "這是獨立示範，不消耗能量或蛋，也不發放角色。"}</p>
       <section class="research-history" ${onStudy ? "" : "hidden"}><h2>研究紀錄 <span class="research-history-count"></span></h2><p class="research-history-intro">每一組搭檔都能留下線索；同一組重新研究不會重複新增紀錄。</p><ol class="research-history-list"></ol></section>
     </div>
     <dialog class="sheet residents-dialog research-picker" aria-labelledby="research-picker-title"><div class="drawer-heading"><div><small>CHOOSE A RESEARCH PARTNER</small><h2 id="research-picker-title">邀請一位夥伴</h2></div><button type="button" class="close-button" data-close-picker aria-label="關閉搭檔選擇">×</button></div><p class="research-picker-copy">只列出你已收集的小湘，同一位只能選一次。</p><div class="research-picker-tools"><input class="presenter-search research-search" type="search" placeholder="找小湘：名字、編號或稀有度" autocomplete="off" enterkeyhint="search" aria-label="搜尋小湘"></div><div class="research-partner-list"></div><button class="research-text-button" type="button" data-clear>清除此位置</button></dialog>
-    <dialog class="sheet research-result" aria-labelledby="research-result-title"><span class="research-preview-tag">${onStudy ? "研究記錄" : "研究結果預覽"}</span><img class="research-result-image" alt=""><p class="research-result-eyebrow"></p><h2 id="research-result-title"></h2><p class="research-result-copy"></p><p class="research-result-safe">${onStudy ? "研究筆記已保存。找到配方的話，把兩位放進研究室調配，時間到才會送來紀念蛋。" : "這是示範結果，收藏與遊戲進度不會改變。"}</p><button type="button" class="research-primary research-brew" data-brew hidden></button><p class="research-brew-status" role="status"></p><button type="button" class="research-primary" data-close-result>回到研究筆記</button></dialog>`;
+    <dialog class="sheet research-result" aria-labelledby="research-result-title"><span class="research-preview-tag">${onStudy ? "研究記錄" : "研究結果預覽"}</span><img class="research-result-image" alt=""><p class="research-result-eyebrow"></p><div class="research-result-pair" hidden></div><h2 id="research-result-title"></h2><p class="research-result-copy"></p><p class="research-result-safe">${onStudy ? "研究筆記已保存。找到配方的話，把兩位放進研究室調配，時間到才會送來紀念蛋。" : "這是示範結果，收藏與遊戲進度不會改變。"}</p><button type="button" class="research-primary research-brew" data-brew hidden></button><p class="research-brew-status" role="status"></p><button type="button" class="research-primary" data-close-result>回到研究筆記</button></dialog>`;
   const find = selector => root.querySelector(selector);
   const picker = find('.research-picker'), result = find('.research-result');
   let slots = [null, null], editing = 0, noteIndex = 0, studying = false;
   function portrait(image, character) {
     image.alt = character.name;
     loadWithFallback(image, characterSources(character.image).map(asset));
+  }
+  // 研究出來的配方直接顯示是誰跟誰（湘 11/30）：找到過、調配中或完成的配方，筆記上換成兩位搭檔
+  function pairState(state, recipe) {
+    if (!recipe) return null;
+    if (state.recipes?.[recipe.id]?.done) return 'done';
+    if (labStatusFor(state, recipe.id)) return 'brewing';
+    const trials = Array.isArray(state.research?.trials) ? state.research.trials : [];
+    return trials.some(t => t?.recipe === recipe.id) ? 'found' : null;
+  }
+  const PAIR_LABEL = { found: '已找到配方', brewing: '調配中', done: '配方完成' };
+  function face(character, cls = 'research-pair__face') {
+    const box = document.createElement('span'); box.className = cls;
+    const img = new Image(); img.decoding = 'async'; portrait(img, character); box.append(img); return box;
+  }
+  const short = c => c?.name || '小湘';
+  function pairView(state, recipe, kind) {
+    const host = document.createElement('div'); host.className = 'research-pair__in'; host.dataset.state = kind;
+    const [a, b] = recipe.members.map(no => CHARACTERS[no]);
+    const target = CHARACTERS[recipe.target], owned = kind === 'done' || state.dex?.[recipe.target];
+    const st = labStatusFor(state, recipe.id);
+    const status = kind === 'brewing' && st ? `調配中 · 還要 ${fmtLeft(st.left)}` : kind === 'done' ? `孵出了${short(target)}` : `放進研究室調配 ${recipe.days} 天`;
+    const cell = (c, name, extra = '') => { const d = document.createElement('div'); d.className = `research-pair__cell${extra}`; if (c) d.append(face(c)); else { const e = document.createElement('span'); e.className = 'research-pair__face is-egg'; const i = new Image(); i.src = asset('assets/eggs/keepsake/shell.webp'); i.alt = ''; e.append(i); d.append(e); } const n = document.createElement('b'); n.textContent = name; d.append(n); return d; };
+    const op = t => { const o = document.createElement('i'); o.className = 'research-pair__op'; o.textContent = t; return o; };
+    const row = document.createElement('div'); row.className = 'research-pair__formula';
+    row.append(cell(a, short(a)), op('＋'), cell(b, short(b)), op('→'), owned && target ? cell(target, short(target), ' is-result') : cell(null, '？', ' is-result'));
+    const p = document.createElement('p'); p.className = 'research-pair__status'; p.textContent = status;
+    host.append(row, p); return host;
   }
   // 研究室：每個研究欄位一張卡（湘 11/25 選 A：上下兩張卡）。第二格沒開時，有在調配就多一張虛線卡可以花化石開
   function labCard(st, i) {
@@ -116,6 +143,15 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
       clue.classList.toggle('is-found', found);
       clue.textContent = (found ? '✓ ' : '○ ') + (found ? discovered[i] : unknown[i]);
     });
+    const kind = pairState(getState(), note), pairBox = find('.research-pair');
+    root.querySelector('.research-notebook').dataset.pair = kind || '';
+    if (kind) {
+      find('.research-note-state').textContent = PAIR_LABEL[kind];
+      const view = pairView(getState(), note, kind);
+      pairBox.replaceChildren(view); pairBox.hidden = false;
+      find('.research-clues').hidden = true;
+    } else { pairBox.hidden = true; pairBox.replaceChildren(); find('.research-clues').hidden = false; }
+    root.querySelectorAll('[data-note]').forEach(button => button.classList.toggle('is-paired', Boolean(pairState(getState(), RECIPES[Number(button.dataset.note)]))));
     find('[data-preview]').disabled = locked || studying || !slots.every(Boolean);
     find('[data-preview]').textContent = studying ? '記錄研究中……' : slots.every(Boolean) ? (onStudy ? '開始組合研究 ⟶' : '查看研究結果預覽 ⟶') : '先選好兩位搭檔';
     if (onStudy) renderHistory();
@@ -170,7 +206,17 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
         : '這組搭檔暫時沒有指向已知配方。';
     }
     setBrew(recipe, discovered);
+    resultPair(recipe);
     if (!result.open) result.showModal();
+  }
+  // 研究結果視窗：找到配方時，在標題上面放兩位搭檔的頭像和名字
+  function resultPair(recipe) {
+    const box = find('.research-result-pair'); box.replaceChildren(); box.hidden = !recipe; if (!recipe) return;
+    recipe.members.forEach((no, i) => {
+      const c = CHARACTERS[no]; if (i) { const x = document.createElement('i'); x.textContent = '×'; box.append(x); }
+      const w = document.createElement('span'); w.className = 'research-result-pair__who'; w.append(face(c, 'research-result-pair__face'));
+      const n = document.createElement('b'); n.textContent = short(c); w.append(n); box.append(w);
+    });
   }
   // 邀請搭檔：搜尋＋依系列分組的四欄格子，系列可收合並記住（11/28 湘選 C：原本一位一大列，一百多位要一直滑）
   const FOLD_KEY = 'siang-collector:research-fold:v1';
@@ -284,6 +330,7 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
             if (outcome.repeat) find('.research-result-copy').textContent += ' 這組搭檔已經研究過了。';
           }
           setBrew(recipe, discovered);
+          resultPair(recipe);
           if (!result.open) result.showModal();
         } catch (error) {
           studying = false; update();
@@ -300,7 +347,7 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
       else { image.src = asset('assets/eggs/ordinary/shell.webp'); image.alt = '尚未發現新配方的蛋'; }
       find('.research-result-eyebrow').textContent = matched ? 'A POSSIBLE RECIPE' : 'A LITTLE MORE INSPIRATION';
       find('#research-result-title').textContent = matched ? CHARACTERS[demoRecipe.target].name : '還差一點靈感';
-      setBrew(null);
+      setBrew(null); resultPair(null);
       find('.research-result-copy').textContent = matched ? `${demoRecipe.note.found.join('')}這組搭檔似乎找到了新的可能。` : '這組搭檔暫時沒有對上這則線索，換位夥伴再一起看看。';
       result.showModal();
     }

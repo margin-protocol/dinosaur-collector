@@ -102,3 +102,26 @@ body[data-view="research"] .game-footer { min-height:70px; padding-top:8px; padd
 .research-series em { font-style:normal; font-size:12px; color:var(--t-accent, #c4a4d1); }
 .research-series i { font-style:normal; font-size:11px; color:var(--t-muted, var(--silver)); }
 @media(max-width:374px) { .research-partner-grid { gap:5px; } .research-partner { font-size:10.5px; } }
+
+/* 研究出來的配方直接顯示是誰跟誰（湘 11/30） */
+.research-pair { margin:0 0 4px; }
+.research-pair__face { display:block; width:52px; height:52px; border-radius:50%; overflow:hidden; background:radial-gradient(circle at 50% 35%,#5a4563,#2c2735); border:1px solid #d4b2cc88; flex:none; }
+.research-pair__face img { width:100%; height:100%; object-fit:cover; object-position:50% 18%; transform:scale(1.5); transform-origin:50% 22%; }
+.research-pair__face.is-egg img { object-fit:contain; transform:scale(1.9); transform-origin:50% 50%; object-position:50% 50%; }
+.research-pair__status { color:var(--silver); font:11px/1.6 var(--font-display); }
+.research-note-tabs button.is-paired::before { content:'✓ '; color:#e6c3dc; }
+/* 配方公式：A ＋ B → 成果（湘選 C） */
+.research-pair__in { padding:14px 8px 10px; border:1px solid #c9a6c255; border-radius:14px; background:#2b2733aa; text-align:center; }
+.research-pair__formula { display:grid; grid-template-columns:1fr auto 1fr auto 1fr; align-items:start; gap:4px; }
+.research-pair__cell { display:grid; justify-items:center; gap:6px; min-width:0; }
+.research-pair__cell b { font:400 11px/1.4 var(--font-display); color:var(--ivory); overflow-wrap:anywhere; }
+.research-pair__cell.is-result .research-pair__face { border-color:#e8cf95; box-shadow:0 0 12px #e8cf9555; }
+.research-pair__op { padding-top:16px; font:normal 14px var(--font-body); color:#cfb0d6; }
+.research-pair__in .research-pair__status { margin:10px 0 0; }
+/* 研究結果視窗 */
+.research-result-pair { display:flex; justify-content:center; align-items:center; gap:10px; margin:12px 0 0; }
+.research-result-pair > i { font:normal 14px var(--font-body); color:#cfb0d6; }
+.research-result-pair__who { display:grid; justify-items:center; gap:4px; min-width:0; max-width:120px; }
+.research-result-pair__who b { font:400 12px/1.4 var(--font-display); color:var(--ivory); text-align:center; }
+.research-result-pair__face { display:block; width:46px; height:46px; border-radius:50%; overflow:hidden; background:radial-gradient(circle at 50% 35%,#5a4563,#2c2735); border:1px solid #d4b2cc88; }
+.research-result-pair__face img { width:100%; height:100%; object-fit:cover; object-position:50% 18%; transform:scale(1.5); transform-origin:50% 22%; }
