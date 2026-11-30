@@ -1,0 +1,20 @@
+// 化石交換所：500 化石換約會蛋、每週限 2 顆（湘 11/30）
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
+const c=await b.newContext({viewport:{width:360,height:780},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const key='siang-collector:v1';const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.hatched=3;s.dex={'001':{at:'x'}};s.fossils=1600;localStorage.setItem(k,JSON.stringify(s));},key);await p.reload();await p.waitForTimeout(1200);await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close()});
+await p.click('#chip-fossil');await p.locator('#fossil-dialog[open]').waitFor();
+const btn=p.locator('[data-offer="date"]');assert.match(await btn.textContent(),/約會蛋.*本週還能買 2 顆.*500 化石/);
+const before=(await save()).gifts.eggs.length;
+await btn.click();await p.waitForTimeout(300);let s=await save();assert.equal(s.fossils,1100);assert.equal(s.gifts.eggs.length,before+1);assert.equal(s.gifts.eggs.at(-1).egg,'date');assert.equal(s.dateBuy.n,1);
+assert.match(await p.locator('#fossil-status').textContent(),/約會蛋/);
+assert.match(await btn.textContent(),/本週還能買 1 顆/);
+await btn.click();await p.waitForTimeout(300);s=await save();assert.equal(s.fossils,600);assert.equal(s.dateBuy.n,2);
+assert(await btn.isDisabled(),'本週買滿 2 顆要停用');assert.match(await btn.textContent(),/本週買完了/);
+if(process.env.SHOT) await p.screenshot({path:process.env.SHOT});
+const r=await p.evaluate(async(k)=>{const {exchange,dateLeft}=await import('/js/fossils.js');const s=JSON.parse(localStorage.getItem(k));const third=exchange(s,'date');s.dateBuy.week='2020-01-06';const left=dateLeft(s);s.fossils=499;const poor=exchange(s,'date');s.fossils=500;const ok=exchange(s,'date');return [third,left,poor,Boolean(ok),s.dateBuy.n];},key);
+assert.deepEqual(r,[null,2,null,true,1]);
+assert.equal(errs.length,0,errs.join('\n'));
+console.log('fossil-date-egg: 500 fossils, weekly 2, guards PASS');await b.close();})().catch(e=>{console.error(e);process.exit(1)});

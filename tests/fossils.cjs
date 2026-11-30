@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
 await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
-await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.hatched=3;s.dex={'001':{at:'x'},'002':{at:'x'}};s.fossils=58;s.energy=0;localStorage.setItem(k,JSON.stringify(s));},key);await p.reload();await p.waitForTimeout(400);
+await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.hatched=3;s.dex={'001':{at:'x'},'002':{at:'x'}};s.fossils=58;s.energy=0;localStorage.setItem(k,JSON.stringify(s));},key);await p.reload();await p.waitForTimeout(1200);await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close()});
 await p.click('#chip-fossil');await p.locator('#fossil-dialog[open]').waitFor();
 await p.click('[data-offer="energy"]');await p.waitForTimeout(300);let s=await save();assert.equal(s.fossils,55);assert.equal(s.energy,15);
 await p.click('[data-offer="wish"]');await p.waitForTimeout(300);s=await save();assert.equal(s.fossils,45);assert.equal(s.wishEgg.stock,1);

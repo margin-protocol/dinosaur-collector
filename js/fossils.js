@@ -1,10 +1,12 @@
 // 化石交換所：抽到重複的小湘會得到化石碎片，可以在這裡換東西
 import { labSlots, LAB_SLOT_COST } from './lab.js';
+import { weekKey } from './candy.js';
 export const FOSSIL_ENERGY = 15; // 3 化石換多少能量
 export const FOSSIL_OFFERS = [
   { id: 'energy', name: '15 能量', cost: 3, desc: '馬上可以拿去孵蛋' }, // 湘 11/20：從 30 調成 15，化石留著換蛋比較划算
   { id: 'wish', name: '一顆願望蛋', cost: 10, desc: '比較容易遇到稀有的小湘' },
   { id: 'cipher', name: '一顆暗號蛋', cost: 15, desc: '隨機小湘，摯友和動物也在裡面' },
+  { id: 'date', name: '一顆約會蛋', cost: 500, desc: '一定是 SSR 以上的約會小湘', weekly: 2 }, // 湘 11/30：999 → 500、每週限 2 顆（星期一換週）
   { id: 'pick', name: '指定一位小湘', cost: 30, desc: '從還沒遇見、蛋裡可以孵出的小湘中選一位；越稀有越貴', from: true },
 ];
 
@@ -37,6 +39,11 @@ export function labOffer(state) {
   return { id: 'lab', name: '第二個研究欄位', cost: LAB_SLOT_COST, desc: '研究室可以同時調配兩組配方，紀念蛋來得更快' };
 }
 
+// 約會蛋每週限購（state.dateBuy = { week, n }）
+export const DATE_WEEKLY = 2;
+export const dateBoughtThisWeek = (state, now = new Date()) => (state.dateBuy?.week === weekKey(now) ? Math.max(0, state.dateBuy.n | 0) : 0);
+export const dateLeft = (state, now = new Date()) => Math.max(0, DATE_WEEKLY - dateBoughtThisWeek(state, now));
+
 export const offersFor = (state) => [...FOSSIL_OFFERS, ...(slotOffer(state) ? [slotOffer(state)] : []), ...(labOffer(state) ? [labOffer(state)] : [])];
 export function exchange(state, offerId, { eggs, chars, no } = {}) {
   const offer = offersFor(state).find((o) => o.id === offerId);
@@ -44,11 +51,13 @@ export function exchange(state, offerId, { eggs, chars, no } = {}) {
   if (offerId === 'pick' && !pickable(state, eggs, chars).includes(no)) return null;
   const cost = offerId === 'pick' ? pickCost(chars, no) : offer.cost;
   if ((state.fossils || 0) < cost) return null;
+  if (offerId === 'date' && dateLeft(state) <= 0) return null;
   state.fossils -= cost;
   if (offerId === 'energy') state.energy += FOSSIL_ENERGY;
   else if (offerId === 'wish') state.wishEgg.stock += 1;
   else if (offerId === 'lab') state.labSlots = labSlots(state) + 1;
   else if (offerId === 'slot') state.cradle = { slots: (state.cradle?.slots || 1) + 1 };
+  else if (offerId === 'date') { state.dateBuy = { week: weekKey(), n: dateBoughtThisWeek(state) + 1 }; state.gifts.eggs.push({ egg: 'date', from: 'fossil', at: new Date().toISOString() }); }
   else if (offerId === 'cipher') state.gifts.eggs.push({ egg: 'cipher', from: 'fossil', at: new Date().toISOString() });
   else state.gifts.eggs.push({ egg: 'cipher', character: no, from: 'fossil', at: new Date().toISOString() });
   return { ...offer, cost };
