@@ -56,6 +56,8 @@ import { createMissions } from './missions.js';
 import { createResearch } from './research.js';
 import { createDiceBook } from './dice-ui.js';
 import { diceOn, repairHatchGift } from './dice.js';
+import { createQhBook } from './qh-ui.js';
+import { qhOn } from './qh.js';
 import { studyPair } from './research-notes.js';
 import { DAILY_XP, GROWTH_XP, GROWTH_ENERGY, XP_PER_LEVEL, playerLevel, rankTitle, ensureDaily, completeDaily, growthGoals, goalProgress, claimGrowth, describeChapterReward, todaysWishList, swapTodayWish } from './progression.js';
 import * as install from './install.js';
@@ -141,7 +143,8 @@ let toastTimer = 0;
 let sayTimer = 0;
 let bubbleTimer = 0;
 let sayOverride = null; // 小恐龍暫時要說的話（提醒、歡呼），幾秒後回到平常的提示
-const VIEWS = ['home', 'incubate', 'wish', 'dex', 'research', 'dice'];
+const VIEWS = ['home', 'incubate', 'wish', 'dex', 'research', 'dice', 'qh'];
+let qhBook = null; // 權衡之書《千金之重》（湘 12/1，測試服）
 let diceBook = null; // 骰命之書（湘 11/29，測試服），劇場建好之後才掛上
 const STAGE_NAMES = ['', '蛋有動靜了', '蛋殼裂開了', '就快出來了', '可以破殼了'];
 
@@ -1220,6 +1223,7 @@ function renderMaxBondResidents() {
 function renderAll() {
   if ($('open-dice')) $('open-dice').hidden = !diceOn(state);
   if ($('home-dice')) $('home-dice').hidden = !diceOn(state);
+  if ($('open-qh')) $('open-qh').hidden = !qhOn();
   renderHomeEvent();
   if ($('checkin-badge')) $('checkin-badge').hidden = !state.seenIntro || checkedToday(state);
   if (document.getElementById('missions-badge')) renderMissionsBadge();
@@ -1244,7 +1248,7 @@ function renderAll() {
 }
 
 function showView(name, options = {}) {
-  if (!VIEWS.includes(name) || (name === 'dice' && !diceOn(state))) name = 'home';
+  if (!VIEWS.includes(name) || (name === 'dice' && !diceOn(state)) || (name === 'qh' && !qhOn())) name = 'home';
   if (name === 'dice' && diceBetaPending()) { location.hash = '#dice'; location.reload(); return; }
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
   for (const view of document.querySelectorAll('.view')) view.hidden = view.dataset.view !== name;
@@ -1255,7 +1259,7 @@ function showView(name, options = {}) {
   if ($('function-center').open) $('function-center').close();
   $('back-home').hidden = name === 'home';
   if (['wish', 'incubate', 'dex'].includes(name)) setTimeout(() => showTip(name, document.querySelector(`.view[data-view="${name}"]`)), 50);
-  $('location-label').textContent = { home: '書頁之間 / HOME', incubate: '培育 / INCUBATION', wish: '願望 / WISHES', dex: '圖鑑 / COLLECTION', research: '研究 / RESEARCH', dice: '骰命之書 / DICE' }[name];
+  $('location-label').textContent = { home: '書頁之間 / HOME', incubate: '培育 / INCUBATION', wish: '願望 / WISHES', dex: '圖鑑 / COLLECTION', research: '研究 / RESEARCH', dice: '骰命之書 / DICE', qh: '權衡之書 / QH' }[name];
   const nextHash = name === 'home' ? '#home' : `#${name}`;
   if (location.hash !== nextHash) history[options.replace ? 'replaceState' : 'pushState'](null, '', nextHash);
   $('header').hidden = !TITLES[name];
@@ -1263,6 +1267,7 @@ function showView(name, options = {}) {
   document.body.dataset.view = name;
   if (name === 'research') research.update();
   if (name === 'dice') diceBook?.update();
+  if (name === 'qh') qhBook?.update();
   if (name === 'incubate') setTimeout(showEggOffer, 60);
   window.scrollTo(0, 0);
   syncRoomActivity();
@@ -5306,6 +5311,11 @@ diceBook = createDiceBook({
   playTheater: (id, done) => { if (!epilogue.play(id)) return done(); $('chapter-epilogue').addEventListener('close', () => done(), { once: true }); },
 });
 if (document.body.dataset.view === 'dice') diceBook.update();
+qhBook = createQhBook({
+  root: $('qh-root'), getState: () => state, toast,
+  update: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
+});
+if (document.body.dataset.view === 'qh') qhBook.update();
 let pendingEpilogue = null; let pendingKeepsake = null;
 $('battle-result').addEventListener('close', () => { const id = pendingEpilogue; pendingEpilogue = null; const ks = pendingKeepsake; pendingKeepsake = null; if (id) epilogue.play(id); else if (ks && events.EVENT_DEFS[ks.event]) showKeepsakeReveal(events.EVENT_DEFS[ks.event], ks.id, ks.complete); });
 function epilogueButton(id, label, before) { const btn = el('button', 'epilogue-cta', label); btn.type = 'button'; btn.addEventListener('click', () => { before?.(); epilogue.play(id); }); return btn; }

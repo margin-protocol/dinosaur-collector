@@ -38,6 +38,7 @@
 <link rel="stylesheet" href="css/lab-fx.css">
 <link rel="stylesheet" href="css/research.css">
 <link rel="stylesheet" href="css/dice.css">
+<link rel="stylesheet" href="css/qh.css">
 <link rel="stylesheet" href="css/tutorial.css">
 <link rel="stylesheet" href="css/egg-arrive.css">
 <link rel="stylesheet" href="css/themes.css">
@@ -195,6 +196,7 @@
 
   <main class="view view--research" data-view="research" id="research-root" hidden></main>
   <main class="view view--dice" data-view="dice" id="dice-root" hidden></main>
+  <main class="view view--qh" data-view="qh" id="qh-root" hidden></main>
 
   <footer class="game-footer"><span id="location-label">書頁之間 / HOME</span><button class="center-button" id="open-center" type="button" aria-haspopup="dialog" aria-controls="function-center"><svg class="journal-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7a2.5 2.5 0 0 1-2.5-2.5V6A2.5 2.5 0 0 1 7 3.5Z"/><path d="M8 3.5v17M11.5 8h4.5M11.5 11.5H15M4.5 17.5H8"/></svg><span>研究者手記</span></button></footer>
 </div>
@@ -224,6 +226,9 @@
 <button class="nav__item" type="button" data-view="dice" id="open-dice" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20.5 7.5v9L12 21.5 3.5 16.5v-9zM12 2.5 7.5 12h9zM7.5 12 12 21.5 16.5 12M3.5 7.5 7.5 12M20.5 7.5 16.5 12"/></svg><span>骰命之書</span>
     <small class="nav__sub">異世跑團副本・測試中</small></button>
+<button class="nav__item" type="button" data-view="qh" id="open-qh" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 21h10M4 7h16M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/></svg><span>權衡之書</span>
+    <small class="nav__sub">異世決策副本・測試中</small></button>
 <button class="nav__item" type="button" id="open-battle">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg><span>討伐</span>
     <small class="nav__sub">組隊打怪、野外巡邏</small></button>
