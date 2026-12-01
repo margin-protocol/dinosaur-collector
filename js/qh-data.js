@@ -361,3 +361,7 @@ export const NPCS = { 聞董事長: { art: 'npc-chairman' }, 財務長: { art: '
 export const artOf = (art, head = false) => `assets/storybooks/qh/${art}${head ? '-head' : ''}.webp`;
 export const sceneOf = (k) => `assets/scene/qh/${k}.webp`;
 export const SCENES = { board: '董事會議室', factory: '工廠', river: '河岸', office: '夜晚的董事長辦公室' };
+
+// 執衡之人・小湘的特殊入住台詞（皮寶 12/1）：從玩家翻過的終局隨機一句，蓋在「初次見面」那一行，不換初見台詞。END07 皮寶還沒寫；八頁收齊用 all。
+export const QH_UR_END_LINES = {"END01": "我們賺了好多錢，可是有些東西，好像再也買不回來了。", "END02": "嗚……我沒能守住公司，但還是想記得那些陪我努力過的人。", "END03": "公司還在呢，希望大家的生活也有一起變好。", "END04": "現在不用坐在那張椅子上了，我還是可以做自己相信的事吧？", "END05": "今天大家都有地方可以回去，光是想到這件事就好開心。", "END06": "希望很多很多年以後，還有人能在那條河邊散步。", "END08": "說出真相真的好可怕，但我不想再假裝自己沒有看見了。"};
+export const QH_UR_ALL_LINE = "原來我可以成為這麼多種不同的大人啊……謝謝你陪每一個我走到了最後。";

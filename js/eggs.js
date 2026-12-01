@@ -175,6 +175,19 @@ export const EGGS = {
     pool: { 'DI-002': 1, 'DI-003': 1, 'DI-004': 1, 'DI-006': 1, 'DI-005': 2, 'DI-007': 2, 'DI-008': 2, 'DI-009': 2 },
     mix: { from: 'ordinary', share: 0.3, pity: 10 },
   },
+  // 權衡蛋（湘 12/1）：權衡之書七位顧問卡的蛋。每頁終局第一次翻到送 1 顆、之後每走完一趟 20%（js/qh.js）。
+  // 七位合計 30%，另外 70% 照普通蛋池；連 9 顆沒出，第 10 顆一定出（跟骰命蛋一樣）。SSR 1 份、SR 2 份。
+  qh: {
+    id: 'qh',
+    name: '權衡蛋',
+    code: 'QH',
+    warmthNeeded: 150,
+    hatches: null,
+    stocked: true,
+    world: 'qh',
+    pool: { 'QH-002': 1, 'QH-003': 1, 'QH-006': 1, 'QH-004': 2, 'QH-005': 2, 'QH-007': 2, 'QH-008': 2 },
+    mix: { from: 'ordinary', share: 0.3, pity: 10 },
+  },
   star: {
     id: 'star',
     name: '星光蛋',
@@ -424,6 +437,16 @@ const CHARACTER_TABLE = {
   'DI-007': { no: 'DI-007', name: '德魯伊・林晏洄', rarity: 'SR', line: "「牠們不會開口求救，不代表牠們不想活下去。」", image: 'di-007-lin-yanhui-druid-v3', series: 'dice', origin: { id: 'lin-yanhui', world: '棲川市', role: '環境顧問' }, worldRole: '德魯伊', quote: "他希望有一天，這個世界不必再有「最後一條龍」。", he: true, sidePreview: DICE_OPEN },
   'DI-008': { no: 'DI-008', name: '奇械師・簡牧陽', rarity: 'SR', line: "「我有個超棒的點子！欸、等等，先幫我抱一下龍！」", image: 'di-008-jian-muyang-artificer-v3', series: 'dice', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '奇械師', quote: "他未必知道這個問題有多難。但他已經跑回工坊，開始畫第一張設計圖了。", he: true, sidePreview: DICE_OPEN },
   'DI-009': { no: 'DI-009', name: '吟遊詩人・小湘', rarity: 'SR', line: "「找到你啦！從今天開始，我們一起寫新的故事吧♡」", image: 'di-009-siang-bard-v3', series: 'dice', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '吟遊詩人', quote: "如果沒有人替牠們唱歌，那就讓我來唱吧。", sidePreview: DICE_OPEN },
+  // 異世・權衡之書《千金之重》（湘 12/1，皮寶文案、湘畫）：QH-001 執衡之人・小湘＝走到最後一票（E12）送（不進任何蛋池）；QH-002～008 七位顧問＝權衡蛋。
+  // 還沒定開放日：sidePreview true＝只有測試服。文案原稿 /mnt 專案資料夾 weight-of-power/copy/cards.md
+  'QH-001': { no: 'QH-001', name: '執衡之人・小湘', rarity: 'UR', line: "「這次，我想在簽名之前，再多聽一個人的故事。」", image: 'qh-001-siang-arbiter', series: 'qh', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '代理董事長', quote: "願我們在擁有決定他人命運的權力之後，依然記得自己也是一個普通人。", special: true, sidePreview: true },
+  'QH-002': { no: 'QH-002', name: '人間觀察者・聞止水', rarity: 'SSR', line: "「決定之前，先聽聽那些不在這間會議室裡的人。」", image: 'qh-002-wen-zhishui-observer', series: 'qh', origin: { id: 'wen-zhishui', world: '棲川市', role: '紀實攝影師' }, worldRole: '人間觀察者', quote: "人可以被統計，但不應該只剩下統計。", sidePreview: true },
+  'QH-003': { no: 'QH-003', name: '風險分析顧問・徐汀云', rarity: 'SSR', line: "「在你簽字之前，我建議先看看十年後的結果。」", image: 'qh-003-xu-tingyun-risk', series: 'qh', origin: { id: 'xu-tingyun', world: '棲川市', role: '犯罪與人類行為學者' }, worldRole: '風險分析顧問', quote: "理性不是消除所有不確定性，而是在不確定之中，仍然知道自己為什麼做出選擇。", he: true, sidePreview: true },
+  'QH-004': { no: 'QH-004', name: '生命成本顧問・游未遲', rarity: 'SR', line: "「報表可以重新製作，人的生命不行。請記住這一點。」", image: 'qh-004-you-weichi-life', series: 'qh', origin: { id: 'you-weichi', world: '棲川市', role: '法醫' }, worldRole: '生命成本顧問', quote: "成本不會憑空消失。它只是從一張報表，轉移到了另一個人的身上。", he: true, sidePreview: true },
+  'QH-005': { no: 'QH-005', name: '危機調查顧問・杜今朝', rarity: 'SR', line: "「有人不希望你知道真相。正好，我不太喜歡這種人。」", image: 'qh-005-du-jinzhao-inquiry', series: 'qh', origin: { id: 'du-jinzhao', world: '棲川市', role: '刑警' }, worldRole: '危機調查顧問', quote: "真相不一定能讓所有人得到幸福，但被掩蓋的真相，往往會讓無辜的人替別人承擔代價。", he: true, sidePreview: true },
+  'QH-006': { no: 'QH-006', name: '法律與治理顧問・程不言', rarity: 'SSR', line: "「簽名之前，請確認你願意承擔的不只是契約上的責任。」", image: 'qh-006-cheng-buyan-governance', series: 'qh', origin: { id: 'cheng-buyan', world: '棲川市', role: '刑事辯護律師' }, worldRole: '法律與治理顧問', quote: "好的制度，不是讓善良的人擁有更多權力，而是讓不夠善良的人，也無法輕易傷害別人。", he: true, sidePreview: true },
+  'QH-007': { no: 'QH-007', name: '永續發展顧問・林晏洄', rarity: 'SR', line: "「別擔心，大自然很有耐心。只是不太擅長原諒。」", image: 'qh-007-lin-yanhui-future', series: 'qh', origin: { id: 'lin-yanhui', world: '棲川市', role: '環境顧問' }, worldRole: '永續發展顧問', quote: "我們沒有向下一代借用這個世界的權利，卻總是擅自替他們簽署借據。", he: true, sidePreview: true },
+  'QH-008': { no: 'QH-008', name: '員工關係代表・簡牧陽', rarity: 'SR', line: "「太好了！這次，大家的聲音也能進到會議室了吧？」", image: 'qh-008-jian-muyang-people', series: 'qh', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '員工關係代表', quote: "工作是為了讓大家能夠生活，不是讓大家除了工作以外，什麼都沒有。", he: true, sidePreview: true },
   '090': { no: '090', name: '再接再厲小湘', rarity: 'SR', line: "「沒關係啦……我本來就沒有很想讀……嗚嗚嗚可是我真的很想讀嘛！！」", image: 'siang-090-rejected', series: 'memorial', special: true },
   // 未完待續小湘（湘 11/19）：研究所小湘＋再接再厲小湘的隱藏配方。台詞：data/characters/recipe-088-dialogue.json（皮寶暫編 088，實際 091）
   '091': { no: '091', name: '未完待續小湘', rarity: 'SSR', line: "「考上了也好，沒考上也好……嘿嘿，我的故事又還沒寫完！」", image: 'siang-091-to-be-continued', series: 'recipe', special: true },
@@ -453,6 +476,9 @@ export const CHARACTERS = new Proxy(CHARACTER_TABLE, {
 // 骰命之書封面八位（湘 11/29）：副本開放那天起也進普通蛋＋暗號蛋（照稀有度慣例：SR 2／4、SSR 0.6／1.5，會自動進星光蛋）。
 // 現在只有測試服和內測存檔有這八位，正式服一般玩家這段什麼都不做；骰命蛋的池子也只留存在的居民。
 for (const no of Object.keys(EGGS.dice.pool)) if (!CHARACTER_TABLE[no]) delete EGGS.dice.pool[no];
+// 權衡之書七位顧問（湘 12/1）：還沒開放，只有測試服有；有的話也照慣例進普通蛋＋暗號蛋（SR 2／4、SSR 0.6／1.5）
+for (const no of Object.keys(EGGS.qh.pool)) if (!CHARACTER_TABLE[no]) delete EGGS.qh.pool[no];
+for (const no of Object.keys(EGGS.qh.pool)) { const ssr = CHARACTER_TABLE[no].rarity === 'SSR'; EGGS.ordinary.pool[no] = ssr ? 0.6 : 2; EGGS.cipher.pool[no] = ssr ? 1.5 : 4; }
 // 內測玩家只有骰命蛋拿得到這八位；普通蛋＋暗號蛋要等全服開放（測試服先進池看效果）
 if (!DICE_BETA || Date.now() >= Date.parse(DICE_OPEN)) for (const no of Object.keys(EGGS.dice.pool)) {
   const ssr = CHARACTER_TABLE[no].rarity === 'SSR';
@@ -486,6 +512,7 @@ export const SERIES = {
   mohen: { name: '墨痕江湖', short: '墨痕', world: 'mo' },
   studio: { name: '頁邊江湖', short: '頁邊', world: 'mo' }, // 活動限定・頁邊江湖系列（三寶，湘 11/26）
   qichuan: { name: '棲川往昔', short: '往昔', world: 'ch', theme: '尚未長大的我們' }, // 原典・棲川市（湘 11/28）：墨痕居民 7～10 歲的童年版，CH-001～
+  qh: { name: '權衡系列', short: '權衡', world: 'qh', theme: '千金之重' }, // 異世・權衡之書（湘 12/1）：QH-001～008
   dice: { name: '骰命之書', short: '骰命', world: 'di', theme: '以龍之名' }, // 異世・骰命之書（湘 11/29）：DI-001～
 };
 
@@ -496,6 +523,7 @@ export const WORLDS = {
   mo: { name: '墨痕江湖', short: '墨痕', realm: '異世', code: 'MO', seal: '墨' },
   ch: { name: '棲川市', short: '棲川', realm: '原典', code: 'CH', seal: '棲' }, // 湘 11/28：原典＝大家原本的世界，圖鑑第一層「創始｜原典｜異世」
   di: { name: '骰命之書', short: '骰命', realm: '異世', code: 'DI', seal: '骰' }, // 湘 11/29：《以龍之名》跑團副本的世界
+  qh: { name: '權衡之書', short: '權衡', realm: '異世', code: 'QH', seal: '衡' }, // 湘 12/1：《千金之重》企業決策副本的世界
 };
 // 圖鑑第一層的順序（創始一定在最前面）
 export const REALMS = ['原典', '異世'];

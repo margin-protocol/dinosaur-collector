@@ -59,7 +59,7 @@ import { createResearch } from './research.js';
 import { createDiceBook } from './dice-ui.js';
 import { diceOn, repairHatchGift } from './dice.js';
 import { createQhBook } from './qh-ui.js';
-import { qhOn } from './qh.js';
+import { qhOn, urLine as qhUrLine } from './qh.js';
 import { studyPair } from './research-notes.js';
 import { DAILY_XP, GROWTH_XP, GROWTH_ENERGY, XP_PER_LEVEL, playerLevel, rankTitle, ensureDaily, completeDaily, growthGoals, goalProgress, claimGrowth, describeChapterReward, todaysWishList, swapTodayWish } from './progression.js';
 import * as install from './install.js';
@@ -608,7 +608,7 @@ function renderGrowth() {
 }
 
 // 存在 gifts.eggs 裡的蛋（暗號、紀念、約會、星光、墨痕）
-const GIFT_EGGS = ['cipher', 'keepsake', 'date', 'star', 'mohen', 'dice']; // dice：骰命蛋（命運書頁送，湘 11/29）
+const GIFT_EGGS = ['cipher', 'keepsake', 'date', 'star', 'mohen', 'dice', 'qh']; // dice：骰命蛋（命運書頁送，湘 11/29）
 // 從蛋庫取出的蛋（願望蛋、縣市蛋）
 function eggStock(s, id) {
   if (id === 'wish') return s.wishEgg?.stock || 0;
@@ -668,7 +668,7 @@ function canChooseEgg(current, id) {
 // 選擇蛋：先選六個分類（普通、願望、天氣、縣市、暗號、紀念），再選那一類裡的蛋
 const EGG_CATEGORIES = ['ordinary', 'wish', 'weather', 'county', 'cipher', 'keepsake', 'date', 'star'];
 // 異世活動的蛋：有排活動、或手上／架上有這種蛋才顯示分類
-const eggCategories = () => EGG_CATEGORIES.concat(['mohen', 'dice'].filter(id => eggStock(state, id) || state.egg.id === id || state.shelf.some(x => x.id === id) || events.activeEvents(state, Date.now()).some(x => x.def.world === EGGS[id].world)));
+const eggCategories = () => EGG_CATEGORIES.concat(['mohen', 'dice', 'qh'].filter(id => eggStock(state, id) || state.egg.id === id || state.shelf.some(x => x.id === id) || events.activeEvents(state, Date.now()).some(x => x.def.world === EGGS[id].world)));
 let eggCategory = null;
 const eggArt = (egg, pct = 0) => { const art = document.createElement('div'); art.className = 'egg-choice__art'; art.setAttribute('aria-hidden', 'true'); const v = createEggView(egg); v.setProgress(pct); art.append(v.el); return art; };
 const swapLabel = () => sideTarget !== null ? (pickBlocked() ? '暫放架滿了，先孵完一顆' : state.shelf[sideTarget] ? '換進這一格副架' : '放進這一格副架') : shelfFull(state) ? '暫放架滿了，先孵完一顆' : state.egg.warmth > 0 ? '換這顆（目前的蛋會暫放）' : '選擇這顆蛋';
@@ -918,6 +918,7 @@ function eggCard(egg) {
         : egg.id === 'star' ? `持有 ${stock} 顆（月簽到滿 28 天取得，一定是 SR 以上）`
         : egg.id === 'mohen' ? `持有 ${stock} 顆（墨痕江湖活動期間，在墨玉閣用墨玉兌換）`
         : egg.id === 'dice' ? `持有 ${stock} 顆（骰命之書：第一次翻到命運書頁時收到）`
+        : egg.id === 'qh' ? `持有 ${stock} 顆（權衡之書：第一次翻到終局時收到）`
         : egg.id === 'date' ? (stock ? `持有 ${stock} 顆：${state.gifts.eggs.filter(e => e.egg === 'date').map(e => CHARACTERS[e.character]?.name || '隨機').join('、')}` : '見面時掃描湘的約會 QR Code，或到化石交換所用 500 化石換')
         : egg.id === 'keepsake' ? (stock ? `持有 ${stock} 顆：${state.gifts.eggs.filter(e => e.egg === 'keepsake').map(e => CHARACTERS[e.character]?.name).join('、')}` : '節日、小湘生日、走遍臺灣時會收到')
         : stock ? `另外還有 ${stock} 顆，列在下面，可以自己選` : '到新的縣市按「探索」，那裡的小湘就會想出現';
@@ -1530,6 +1531,7 @@ function showReveal(c, duplicate, candy = 0) {
   $('reveal').dataset.duplicate = String(duplicate);
   $('reveal-en').textContent = duplicate ? 'HELLO AGAIN' : 'A NEW COMPANION';
   $('reveal-greeting').textContent = duplicate ? '是你呀，我們又見面了。' : '初次見面，請多指教。';
+  if (c.no === 'QH-001') { const g = qhUrLine(state); if (g) $('reveal-greeting').textContent = g; } // 執衡之人・小湘：帶著翻過的終局入住（皮寶 12/1）
   $('reveal-no').textContent = `${noLabel(c.no)} ｜ ${c.rarity}`;
   $('reveal-name').textContent = c.name;
   const hatchLine = WEATHER_LINES[c.no]?.hatch || RECIPE_LINES[c.no]?.hatch || FRIEND_LINES[c.no]?.hatch || NAP_LINES[c.no]?.hatch || DEVTEAM_LINES[c.no]?.hatch || EXTRA_LINES[c.no]?.hatch;
@@ -2401,6 +2403,7 @@ function howToGet(c) {
   if (c.series === 'date') return '見面時掃描湘的約會 QR Code，或到化石交換所用化石換約會蛋來孵';
   if (c.no === ribbon.RIBBON_NO) return '世界愛滋日（12/1）紀念：不必孵化、不必抽卡，隨時都能在這裡免費領取。關懷沒有期限。';
   if (c.no === 'DI-001') return '異世副本「骰命之書」：走到最後一格、小龍孵化的那一刻相遇';
+  if (c.no === 'QH-001') return '異世副本「權衡之書」：走到董事會的最後一票時相遇';
   if (c.no === '117' || c.no === 'MO-001' || EGGS.mohen.pool[c.no]) return c.no === 'MO-001' ? '異世活動「墨痕江湖」：墨痕蛋（活動卡池），或在墨玉閣用 500 墨玉直接兌換' : '異世活動「墨痕江湖」：墨痕蛋（活動卡池）';
   const eggs = Object.values(EGGS).filter(e => (e.mix ? e.pool[c.no] : activePool(e)?.[c.no])).map(e => e.name);
   return eggs.length ? `${eggs.join('、')}可能孵出` : '特殊方式取得';

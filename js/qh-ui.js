@@ -106,7 +106,7 @@ export function createQhBook({ root, getState, update, playTheater = (id, done) 
         <h2>三十年後</h2><div class="qh-lines">${e.later.map((l) => `<p>${esc(l)}</p>`).join('')}</div>
         ${r?.e13?.length ? `<h2>那些後來才發生的事</h2><div class="qh-lines qh-lines--e13">${r.e13.map((x) => `<p>${esc(x.text)}<small>${x.from}${x.known ? '・你當時就看見了' : ''}</small></p>`).join('')}</div>` : ''}
       </section>
-      ${r ? `<section class="qh-panel">${teamHtml(r)}${metersHtml(r)}${r.ur ? `<img class="qh-ur__art" src="${artOf(UR.art)}" alt="${UR.name}"><p class="qh-ur">你走到了最後一票。<b>${UR.name}</b>${q().ur ? '' : '（UR）會在這裡入住；收藏卡還在準備，測試服先記下來。'}</p><p class="qh-note">${esc(UR.hatch)}</p>` : `<p class="qh-note">代理期間提前結束，這一趟沒有走到最後一票。</p>`}</section>
+      ${r ? `<section class="qh-panel">${teamHtml(r)}${metersHtml(r)}${r.ur ? `<img class="qh-ur__art" src="${artOf(UR.art)}" alt="${UR.name}"><p class="qh-ur">你走到了最後一票。<b>${UR.name}</b>${q().ur ? '' : '（UR）在一顆權衡蛋裡等你，收下這一頁就會送到孵蛋室。'}</p><p class="qh-note">${esc(UR.hatch)}</p>` : `<p class="qh-note">代理期間提前結束，這一趟沒有走到最後一票。</p>`}</section>
         <button type="button" class="qh-primary" data-act="finish">收下這一頁</button>` : '<button type="button" class="qh-primary" data-act="close">闔上</button>'}`;
   }
 
@@ -143,7 +143,7 @@ export function createQhBook({ root, getState, update, playTheater = (id, done) 
     else if (act === 'sign') { const k = sel; sel = null; await mutate((r) => qh.decide(r, k)); }
     else if (act === 'letter') await mutate((r) => qh.toLetter(r));
     else if (act === 'next') { await mutate((r) => qh.advance(r)); top(); return playEvent(); }
-    else if (act === 'finish') { let out = null; await save((s) => { out = qh.finishRun(s); }); if (out) toast(out.first ? `翻到新的一頁：END ${ENDS[out.end].num}《${ENDS[out.end].title}》` : '信收進了「沒有寄出的信」。'); }
+    else if (act === 'finish') { let out = null; await save((s) => { out = qh.finishRun(s); }); if (out) toast([out.first ? `翻到新的一頁：END ${ENDS[out.end].num}《${ENDS[out.end].title}》` : '信收進了「沒有寄出的信」。', out.fossils ? `化石 +${out.fossils}` : '', out.eggs ? '權衡蛋 +1' : '', out.urGift ? `${UR.name}的權衡蛋送到孵蛋室了` : ''].filter(Boolean).join('　')); }
     else return;
     render(); top();
   });

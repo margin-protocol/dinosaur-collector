@@ -1825,6 +1825,91 @@
         "sakura",
         "strawberry"
       ]
+    },
+    {
+      "no": "QH-001",
+      "name": "執衡之人・小湘",
+      "like": "滑順",
+      "dislike": "怪味",
+      "secret_combo": [
+        "milk",
+        "pudding",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "QH-002",
+      "name": "人間觀察者・聞止水",
+      "like": "菇香",
+      "dislike": "濃甜",
+      "secret_combo": [
+        "matcha",
+        "mushroom",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "QH-003",
+      "name": "風險分析顧問・徐汀云",
+      "like": "奶香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "caramel",
+        "milk"
+      ]
+    },
+    {
+      "no": "QH-004",
+      "name": "生命成本顧問・游未遲",
+      "like": "清涼",
+      "dislike": "怪味",
+      "secret_combo": [
+        "matcha",
+        "moon",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "QH-005",
+      "name": "危機調查顧問・杜今朝",
+      "like": "刺激",
+      "dislike": "濃甜",
+      "secret_combo": [
+        "lightning",
+        "mushroom"
+      ]
+    },
+    {
+      "no": "QH-006",
+      "name": "法律與治理顧問・程不言",
+      "like": "清涼",
+      "dislike": "濃甜",
+      "secret_combo": [
+        "matcha",
+        "mushroom"
+      ]
+    },
+    {
+      "no": "QH-007",
+      "name": "永續發展顧問・林晏洄",
+      "like": "菇香",
+      "dislike": "怪味",
+      "secret_combo": [
+        "moon",
+        "mushroom",
+        "strawberry"
+      ]
+    },
+    {
+      "no": "QH-008",
+      "name": "員工關係代表・簡牧陽",
+      "like": "濃甜",
+      "dislike": "清涼",
+      "secret_combo": [
+        "gear",
+        "redbean",
+        "tangyuan"
+      ]
     }
   ]
 }

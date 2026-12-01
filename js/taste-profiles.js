@@ -160,4 +160,12 @@ export const TASTES = {
   'DI-007': { like: '菇香', dislike: '濃甜', secret: ["matcha", "mushroom", "sakura"] }, // 菌菇、野菜與保留原味的料理；討厭口味湘 11/29 定為濃甜（原稿刺激，避免跟游未遲一樣）
   'DI-008': { like: '奶香', dislike: '怪味', secret: ["gear", "milk", "tangyuan"] }, // 奶油餅乾、牛奶甜點，可以帶進工坊隨手吃的東西
   'DI-009': { like: '濃甜', dislike: '刺激', secret: ["pudding", "sakura", "strawberry"] }, // 旅途中收集各地的布丁，最愛草莓櫻花布丁
+  'QH-001': { like: '滑順', dislike: '怪味', secret: ["milk", "pudding", "tangyuan"] }, // 滑順的布丁和湯圓；皮寶依十二種口味定「滑順／怪味」
+  'QH-002': { like: '菇香', dislike: '濃甜', secret: ["matcha", "mushroom", "tangyuan"] }, // 清淡、有鮮味的湯；討厭過甜（皮寶：清淡、鮮味／過甜、重辣）
+  'QH-003': { like: '奶香', dislike: '刺激', secret: ["caramel", "milk"] }, // 焦糖布丁；討厭重辣（皮寶：甜味、奶香／重辣、過鹹）
+  'QH-004': { like: '清涼', dislike: '怪味', secret: ["matcha", "moon", "tangyuan"] }, // 清淡、沒有負擔的料理（皮寶：清淡、鮮味／油膩、重鹹）
+  'QH-005': { like: '刺激', dislike: '濃甜', secret: ["lightning", "mushroom"] }, // 鹹香帶點辣，宵夜型（皮寶：鹹香、辛辣／過甜、酸味）
+  'QH-006': { like: '清涼', dislike: '濃甜', secret: ["matcha", "mushroom"] }, // 鮮味與微苦，像一杯濃茶（皮寶：鮮味、苦味／過甜、油膩）
+  'QH-007': { like: '菇香', dislike: '怪味', secret: ["moon", "mushroom", "strawberry"] }, // 自己種的香草和菌菇，清淡帶鮮（皮寶：鮮味、清淡／油膩、過鹹）
+  'QH-008': { like: '濃甜', dislike: '清涼', secret: ["gear", "redbean", "tangyuan"] }, // 甜甜鹹鹹的點心，最好能分給大家（皮寶：甜味、鹹香／苦味、酸味）
 };

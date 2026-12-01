@@ -5,8 +5,8 @@
 // 提早退場（皮寶 12/1）：資金歸零 → END02、股東支持歸零 → END04（同時歸零先算 END02）。還沒到的中途延遲後果不執行，排在 E13 的照樣揭露。
 // E12 的方案直接走到終局、不改數值；E13 的延遲後果只當作歷史敘事，不改數值、不重新判定終局。
 // UR 執衡之人・小湘：抵達 E12（進場的延遲後果沒有讓你提早退場）就算拿到；END02、END04 不送。
-// 存檔 state.qh = { run, runs, letters:{ E02A: 時間 }, ends:{ END01: 時間 }, ur: 時間 }（沒玩過就沒有這個欄位）
-import { BOOK, METERS, METER_ORDER, ADVISORS, TEAM_SIZE, EVENTS, ROUTE, ENDS } from './qh-data.js';
+// 存檔 state.qh = { run, runs, letters:{ E02A: 時間 }, ends:{ END01: 時間 }, ur: 時間, urGift: 時間（UR 的蛋送過了）}（沒玩過就沒有這個欄位）
+import { BOOK, METERS, METER_ORDER, ADVISORS, TEAM_SIZE, EVENTS, ROUTE, ENDS, END_ORDER, QH_UR_END_LINES, QH_UR_ALL_LINE } from './qh-data.js';
 
 export { TEAM_SIZE };
 
@@ -23,6 +23,7 @@ export function ensureQh(state) {
     letters: stamps(q.letters, (k) => /^E\d\d[A-F]$/.test(k)),
     ends: stamps(q.ends, (k) => Boolean(ENDS[k])),
     ...(Number.isFinite(q.ur) ? { ur: q.ur } : {}),
+    ...(Number.isFinite(q.urGift) ? { urGift: q.urGift } : {}),
   };
   return state.qh;
 }
@@ -136,14 +137,34 @@ export function nowLines(run) {
   return lines;
 }
 
-export function finishRun(state, now = Date.now()) {
+// 收下這一頁：記信、記終局、發獎勵（照骰命之書：每頁第一次翻到化石 50＋權衡蛋 1 顆，之後每走完一趟 20% 一顆）
+// UR 執衡之人・小湘：第一次走到最後一票，送一顆一定孵出她的權衡蛋（urGift 記過就不再送；12/1 前就走到的測試存檔，下一趟收頁時補）
+export const PAGE_FOSSILS = 50;
+export const EGG_CHANCE = 0.2;
+export function finishRun(state, now = Date.now(), rng = Math.random) {
   const q = ensureQh(state); const run = q.run; if (!run || run.step !== 'end' || !run.end) return null;
   for (const m of run.mail) if (!q.letters[m.id]) q.letters[m.id] = now;
   const first = !q.ends[run.end]; if (first) q.ends[run.end] = now;
   const urNow = run.ur && !q.ur; if (urNow) q.ur = now;
+  const out = { end: run.end, first, ur: urNow, letters: run.mail.length, fossils: first ? PAGE_FOSSILS : 0, eggs: first || rng() < EGG_CHANCE ? 1 : 0, urGift: false };
+  if (q.ur && !q.urGift) { q.urGift = now; out.urGift = true; }
+  const at = new Date(now).toISOString();
+  if (state.gifts && Array.isArray(state.gifts.eggs)) {
+    if (out.urGift) state.gifts.eggs.push({ egg: 'qh', character: 'QH-001', from: 'qh-ur', at });
+    if (out.eggs) state.gifts.eggs.push({ egg: 'qh', from: `qh-${run.end}`, at });
+  }
+  state.fossils = (state.fossils || 0) + out.fossils;
   q.runs += 1; delete q.run;
-  return { end: run.end, first, ur: urNow, letters: run.mail.length };
+  return out;
 }
 
 export const advisorName = (k) => ADVISORS[k]?.name || k;
 export const allLetterIds = () => ROUTE.flatMap((at) => Object.keys(EVENTS[at].options).map((k) => `${at}${k}`));
+
+// 執衡之人・小湘入住時的一句（皮寶 12/1）：八頁收齊說收齊那句；不然從翻過、有寫台詞的終局隨機一句；都沒有就不換
+export function urLine(state, rng = Math.random) {
+  const ends = Object.keys(state?.qh?.ends || {});
+  if (END_ORDER.every((k) => ends.includes(k))) return `「${QH_UR_ALL_LINE}」`;
+  const pool = ends.map((k) => QH_UR_END_LINES[k]).filter(Boolean);
+  return pool.length ? `「${pool[Math.floor(rng() * pool.length)]}」` : null;
+}

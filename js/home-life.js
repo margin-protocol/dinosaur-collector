@@ -1,5 +1,5 @@
 // 首頁的生活感：跟著真實天氣、時間、節日變化的場景，以及入住小湘之間的對話
-import { isMoVoice, voiceOf, CH_CHATS, CH_RAIN_CHATS, CH_NIGHT_CHATS, CH_CROSS_CHATS, CH_MO_CHATS, MO_CHATS, MO_RAIN_CHATS, MO_NIGHT_CHATS, CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS, DI_CHATS, DI_RAIN_CHATS, DI_NIGHT_CHATS, DI_CROSS_CHATS, DI_MO_CHATS, CH_DI_CHATS } from './world-voice.js';
+import { QH_CHATS, QH_RAIN_CHATS, QH_NIGHT_CHATS, QH_CROSS_CHATS, isMoVoice, voiceOf, CH_CHATS, CH_RAIN_CHATS, CH_NIGHT_CHATS, CH_CROSS_CHATS, CH_MO_CHATS, MO_CHATS, MO_RAIN_CHATS, MO_NIGHT_CHATS, CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS, DI_CHATS, DI_RAIN_CHATS, DI_NIGHT_CHATS, DI_CROSS_CHATS, DI_MO_CHATS, CH_DI_CHATS } from './world-voice.js';
 
 const reduceMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -76,13 +76,16 @@ export function chatPick(ids, ctx = {}, rand = Math.random) {
   if (vA === 'ch' || vB === 'ch') {
     if (vA !== 'ch') [a, b] = [b, a];
     kind = vA === 'ch' && vB === 'ch' ? 'ch' : (vA === 'di' || vB === 'di') ? 'chdi' : (vA === 'mo' || vB === 'mo') ? 'chmo' : 'chcross';
+  } else if (vA === 'qh' || vB === 'qh') { // 權衡之書的顧問先開口（12/1）
+    if (vA !== 'qh') [a, b] = [b, a];
+    kind = (vA === 'qh' ? vB : vA) === null ? 'qhcross' : 'qh'; // 跟小湘聊 qhcross；跟其他異世的大人聊一般話題
   } else if (vA === 'di' || vB === 'di') { // 骰命之書的冒險者先開口（12/1）
     if (vA !== 'di') [a, b] = [b, a];
     const other = vA === 'di' ? vB : vA;
     kind = other === 'di' ? 'di' : other === 'mo' ? 'dimo' : 'dicross';
   } else if (moA && moB) kind = 'mo';
   else if (moA || moB) { kind = 'cross'; if (!moA) [a, b] = [b, a]; }
-  const sets = { origin: [CHATS, RAIN_CHATS, NIGHT_CHATS], mo: [MO_CHATS, MO_RAIN_CHATS, MO_NIGHT_CHATS], cross: [CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS], ch: [CH_CHATS, CH_RAIN_CHATS, CH_NIGHT_CHATS], chcross: [CH_CROSS_CHATS, CH_RAIN_CHATS, CH_NIGHT_CHATS], chmo: [CH_MO_CHATS, [], []], chdi: [CH_DI_CHATS, [], []], di: [DI_CHATS, DI_RAIN_CHATS, DI_NIGHT_CHATS], dicross: [DI_CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS], dimo: [DI_MO_CHATS, DI_RAIN_CHATS, DI_NIGHT_CHATS] }[kind];
+  const sets = { origin: [CHATS, RAIN_CHATS, NIGHT_CHATS], mo: [MO_CHATS, MO_RAIN_CHATS, MO_NIGHT_CHATS], cross: [CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS], ch: [CH_CHATS, CH_RAIN_CHATS, CH_NIGHT_CHATS], chcross: [CH_CROSS_CHATS, CH_RAIN_CHATS, CH_NIGHT_CHATS], chmo: [CH_MO_CHATS, [], []], chdi: [CH_DI_CHATS, [], []], di: [DI_CHATS, DI_RAIN_CHATS, DI_NIGHT_CHATS], dicross: [DI_CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS], dimo: [DI_MO_CHATS, DI_RAIN_CHATS, DI_NIGHT_CHATS], qh: [QH_CHATS, QH_RAIN_CHATS, QH_NIGHT_CHATS], qhcross: [QH_CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS] }[kind];
   const pool = [...sets[0], ...(ctx.rain ? sets[1] : []), ...(ctx.night ? sets[2] : [])];
   return { a, b, kind, pool };
 }
