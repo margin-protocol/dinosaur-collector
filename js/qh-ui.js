@@ -1,8 +1,7 @@
 // 權衡之書《千金之重》的畫面（湘 12/1，測試服）：封面（終局與來信收藏）→ 開場劇場 → 選三位顧問 → DAY 01 →
 // 七個事件（抵達時發生的後果、小劇場、回音、調查、簽署、結果、來信）→ E13 三十年後（終局頁）。
 // 規則在 qh.js，文字在 qh-data.js，劇場在 qh-theater.js。存檔一律走 update(fn)（app.js 的 updateState），每一步先存檔再顯示。
-import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
-import { BOOK, METERS, METER_ORDER, ADVISORS, ADVISOR_ORDER, OPENING, EVENTS, ENDS, END_ORDER, UR } from './qh-data.js';
+import { BOOK, METERS, METER_ORDER, ADVISORS, ADVISOR_ORDER, OPENING, EVENTS, ENDS, END_ORDER, UR, artOf, sceneOf } from './qh-data.js';
 import * as qh from './qh.js';
 import { openingStory, eventStory } from './qh-theater.js';
 
@@ -22,9 +21,6 @@ export function createQhBook({ root, getState, update, playTheater = (id, done) 
   async function save(fn) { if (busy) return null; busy = true; try { return await update(fn); } finally { busy = false; } }
   const mutate = (fn) => save((s) => { const r = qh.ensureQh(s).run; if (r) return fn(r, s); });
 
-  function fillPortraits() {
-    for (const img of root.querySelectorAll('img[data-no]')) { const ch = CHARACTERS[img.dataset.no]; if (ch) loadWithFallback(img, characterSources(ch.image)); }
-  }
 
   function metersHtml(r, delta = {}) {
     const known = qh.pendingKnown(r).length;
@@ -34,18 +30,17 @@ export function createQhBook({ root, getState, update, playTheater = (id, done) 
     }).join('')}</div>
     <p class="qh-hidden">未揭露的長期影響：<b>${qh.pendingCount(r)}</b> 項${known ? `（你看見了其中 ${known} 項）` : ''}</p>`;
   }
-  const teamHtml = (r) => `<div class="qh-team">${r.team.map((k) => `<span><img data-no="${ADVISORS[k].no}" alt="">${esc(ADVISORS[k].name)}</span>`).join('')}</div>`;
+  const teamHtml = (r) => `<div class="qh-team">${r.team.map((k) => `<span><img src="${artOf(ADVISORS[k].art, true)}" alt="">${esc(ADVISORS[k].name)}</span>`).join('')}</div>`;
 
   // ── 封面 ──
   function coverHtml() {
     const ends = q().ends || {}; const got = Object.keys(q().letters || {}).length; const all = qh.allLetterIds();
-    return `<header class="qh-cover"><small>異世 ${BOOK.code}・${esc(BOOK.en)}</small><h1>${BOOK.name}《${BOOK.title}》</h1><p class="qh-quote">${esc(BOOK.quote)}</p></header>
+    return `<header class="qh-cover"><img class="qh-cover__egg" src="assets/eggs/qh/shell.webp" alt=""><small>異世 ${BOOK.code}・${esc(BOOK.en)}</small><h1>${BOOK.name}《${BOOK.title}》</h1><p class="qh-quote">${esc(BOOK.quote)}</p></header>
       <section class="qh-panel">
         <p>聞董事長暫時離開了。接下來三十天，由你代理聞氏集團的決策。</p>
         <p class="qh-note">選三位顧問同行。每次會議前有 ${BOOK.time} 小時可以調查：調閱資料、訪談、問顧問。看得越清楚，越知道一個決定會影響誰。這裡沒有道德值，也沒有標準答案。</p>
         <button type="button" class="qh-primary" data-act="pick">接下代理董事長</button>
         ${q().runs ? '<button type="button" class="qh-text" data-act="opening">重看開場</button>' : ''}
-        <p class="qh-note">測試服：皮寶 12/1 第一版文案。顧問立繪先借墨痕版，場景圖還沒畫。</p>
       </section>
       <section class="qh-panel"><h2>三十年後 <span>${Object.keys(ends).length}／${END_ORDER.length}</span></h2>
         <div class="qh-ends">${END_ORDER.map((k) => { const e = ENDS[k]; const on = ends[k]; return `<button type="button" class="qh-endslot${on ? ' is-on' : ''}" ${on ? `data-end="${k}"` : 'disabled'} aria-label="${on ? `重看 END${e.num}《${esc(e.title)}》` : `END${e.num}：還沒走到`}"><b>${e.num}</b><span>${on ? esc(e.title) : '・・・'}</span></button>`; }).join('')}</div>
@@ -56,12 +51,12 @@ export function createQhBook({ root, getState, update, playTheater = (id, done) 
 
   function pickHtml() {
     return `<section class="qh-panel"><h2>選三位顧問 <span>${pick.length}／${qh.TEAM_SIZE}</span></h2><p class="qh-note">每位顧問帶來的資訊不一樣，但沒有人掌握完整的真相。</p>
-      <div class="qh-advisors">${ADVISOR_ORDER.map((k) => { const a = ADVISORS[k]; const on = pick.includes(k); return `<button type="button" class="qh-adv${on ? ' is-on' : ''}" data-adv="${k}" aria-pressed="${on}"><img data-no="${a.no}" alt=""><span><small>${esc(a.role)}</small><b>${esc(a.name)}</b><em>${esc(a.does)}</em></span></button>`; }).join('')}</div>
+      <div class="qh-advisors">${ADVISOR_ORDER.map((k) => { const a = ADVISORS[k]; const on = pick.includes(k); return `<button type="button" class="qh-adv${on ? ' is-on' : ''}" data-adv="${k}" aria-pressed="${on}"><img src="${artOf(a.art, true)}" alt="" loading="lazy"><span><small>${esc(a.role)}</small><b>${esc(a.name)}</b><em>${esc(a.does)}</em></span></button>`; }).join('')}</div>
       <div class="qh-row"><button type="button" class="qh-text" data-act="back">返回</button><button type="button" class="qh-primary" data-act="start" ${pick.length === qh.TEAM_SIZE ? '' : 'disabled'}>就是你們了</button></div></section>`;
   }
 
   function briefHtml(r) {
-    return `<section class="qh-card"><small>${day(OPENING.day)}</small><h1>${esc(OPENING.title)}</h1>${para(OPENING.text)}<blockquote>聞董事長留下的話<br>${esc(OPENING.note)}</blockquote>${teamHtml(r)}
+    return `<section class="qh-card"><div class="qh-scene" style="background-image:url('${sceneOf(OPENING.scene)}')" role="img" aria-label="董事會議室"></div><small>${day(OPENING.day)}</small><h1>${esc(OPENING.title)}</h1>${para(OPENING.text)}<blockquote>聞董事長留下的話<br>${esc(OPENING.note)}</blockquote>${teamHtml(r)}
       ${metersHtml(r)}<button type="button" class="qh-primary" data-act="begin">前往 ${day(EVENTS.E02.day).slice(0, 6)}</button></section>`;
   }
 
@@ -72,12 +67,12 @@ export function createQhBook({ root, getState, update, playTheater = (id, done) 
     if (sel && !opts.some((o) => o.key === sel)) sel = null;
     const found = r.looked.map((k) => looks.find((l) => l.key === k)).filter(Boolean);
     return `${arriveHtml(r)}
-      <section class="qh-card"><small>${day(ev.day)}｜${r.at}・${esc(ev.sceneName)}</small><h1>${esc(ev.title)}</h1>${para(ev.intro)}
+      <section class="qh-card"><div class="qh-scene" style="background-image:url('${sceneOf(ev.scene)}')" role="img" aria-label="${esc(ev.sceneName)}"></div><small>${day(ev.day)}｜${r.at}・${esc(ev.sceneName)}</small><h1>${esc(ev.title)}</h1>${para(ev.intro)}
         ${echoes.length ? `<div class="qh-echoes">${echoes.map((e) => `<p>${esc(e.text)}</p>`).join('')}</div>` : ''}
         <blockquote>聞董事長留下的備註<br>${esc(ev.note)}</blockquote></section>
       <section class="qh-panel">${metersHtml(r)}</section>
       <section class="qh-panel"><h2>調查 <span class="qh-clock" aria-label="還有 ${r.time} 小時">${Array.from({ length: BOOK.time }, (_, i) => `<i class="${i < r.time ? 'is-on' : ''}"></i>`).join('')} 還有 ${r.time} 小時</span></h2>
-        <div class="qh-looks">${looks.map((l) => { const done = r.looked.includes(l.key); return `<button type="button" class="qh-look${done ? ' is-done' : ''}" data-look="${l.key}" ${done || r.time <= 0 ? 'disabled' : ''}>${l.by ? `<img data-no="${ADVISORS[l.by].no}" alt="">` : '<i class="qh-look__dot" aria-hidden="true"></i>'}<span>${esc(l.label)}</span>${done ? '<em>已調查</em>' : ''}</button>`; }).join('')}</div>
+        <div class="qh-looks">${looks.map((l) => { const done = r.looked.includes(l.key); return `<button type="button" class="qh-look${done ? ' is-done' : ''}" data-look="${l.key}" ${done || r.time <= 0 ? 'disabled' : ''}>${l.by ? `<img src="${artOf(ADVISORS[l.by].art, true)}" alt="">` : '<i class="qh-look__dot" aria-hidden="true"></i>'}<span>${esc(l.label)}</span>${done ? '<em>已調查</em>' : ''}</button>`; }).join('')}</div>
         ${found.length ? `<div class="qh-found">${found.map((l) => `<div><small>${l.by ? esc(ADVISORS[l.by].name) : '你'}</small><p>${esc(l.text)}</p></div>`).join('')}</div>` : ''}
         ${r.time <= 0 ? '<p class="qh-note">時間到了，董事會在等你。</p>' : ''}</section>
       <section class="qh-panel"><h2>${ev.final ? '最後一票' : '方案'}</h2>
@@ -111,7 +106,7 @@ export function createQhBook({ root, getState, update, playTheater = (id, done) 
         <h2>三十年後</h2><div class="qh-lines">${e.later.map((l) => `<p>${esc(l)}</p>`).join('')}</div>
         ${r?.e13?.length ? `<h2>那些後來才發生的事</h2><div class="qh-lines qh-lines--e13">${r.e13.map((x) => `<p>${esc(x.text)}<small>${x.from}${x.known ? '・你當時就看見了' : ''}</small></p>`).join('')}</div>` : ''}
       </section>
-      ${r ? `<section class="qh-panel">${teamHtml(r)}${metersHtml(r)}${r.ur ? `<p class="qh-ur">你走到了最後一票。<b>${UR.name}</b>${q().ur ? '' : '（UR）會在這裡入住；圖還在畫，測試服先記下來。'}</p><p class="qh-note">${esc(UR.hatch)}</p>` : `<p class="qh-note">代理期間提前結束，這一趟沒有走到最後一票。</p>`}</section>
+      ${r ? `<section class="qh-panel">${teamHtml(r)}${metersHtml(r)}${r.ur ? `<img class="qh-ur__art" src="${artOf(UR.art)}" alt="${UR.name}"><p class="qh-ur">你走到了最後一票。<b>${UR.name}</b>${q().ur ? '' : '（UR）會在這裡入住；收藏卡還在準備，測試服先記下來。'}</p><p class="qh-note">${esc(UR.hatch)}</p>` : `<p class="qh-note">代理期間提前結束，這一趟沒有走到最後一票。</p>`}</section>
         <button type="button" class="qh-primary" data-act="finish">收下這一頁</button>` : '<button type="button" class="qh-primary" data-act="close">闔上</button>'}`;
   }
 
@@ -126,7 +121,6 @@ export function createQhBook({ root, getState, update, playTheater = (id, done) 
     else if (r.step === 'letter') html = letterHtml(qh.lastLetter(r), false);
     else html = endHtml(r.end, r);
     root.innerHTML = `<div class="qh-book">${html}</div>`;
-    fillPortraits();
   }
 
   const top = () => window.scrollTo(0, 0);

@@ -123,3 +123,9 @@
 .qh-lines--e13 small { font-size: 11px; color: var(--q-gold); }
 .qh-ur { font-size: 14px; }
 .qh-ur b { color: var(--q-gold); }
+
+/* 湘 12/1 的圖：封面權衡蛋、事件場景、信紙、UR */
+.qh-cover__egg { width: 92px; height: 92px; object-fit: contain; filter: drop-shadow(0 6px 16px rgba(217,181,106,.35)); }
+.qh-scene { margin: -16px -16px 4px; aspect-ratio: 4 / 3; max-height: 220px; width: calc(100% + 32px); background: #0e1420 center / cover no-repeat; border-radius: 14px 14px 0 0; mask-image: linear-gradient(180deg, #000 70%, transparent); -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); }
+.qh-letter { background: #f6f0e2 url('../assets/storybooks/qh/letter.webp') center / 100% 100% no-repeat; padding: 44px 34px 64px; }
+.qh-ur__art { width: min(240px, 70%); justify-self: center; margin: 0 auto; display: block; filter: drop-shadow(0 8px 20px rgba(217,181,106,.3)); }

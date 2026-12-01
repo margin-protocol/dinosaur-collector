@@ -18,13 +18,13 @@ export const METER_ORDER = ['fund', 'trust', 'share', 'rep', 'family'];
 
 // 七位顧問（湘 12/1：固定七位，每趟選三位）。art：還沒有現代職場裝立繪前，先借墨痕版的圖。
 export const ADVISORS = {
-  wen: { name: '聞止水', role: '人間觀察者', no: 'MO-001', line: '「你看到的是三百個職位。我看到的是三百個人。」', does: '帶回決策影響的普通人故事' },
-  xu: { name: '徐汀云', role: '風險分析顧問', no: 'MO-004', he: true, line: '「沒有證據顯示風險存在，不代表風險不存在。」', does: '制度性風險、長期影響與盲點' },
-  you: { name: '游未遲', role: '生命成本顧問', no: 'MO-003', he: true, line: '「報表上的死亡率只有百分之零點一。但死掉的人不會只死百分之零點一。」', does: '職業傷害、公共衛生與人身代價' },
-  du: { name: '杜今朝', role: '危機調查顧問', no: 'MO-005', he: true, line: '「他處理了事情，還是處理了知道事情的人？」', does: '內部舞弊、事故責任與被隱瞞的證據' },
-  cheng: { name: '程不言', role: '法律與治理顧問', no: 'MO-006', he: true, line: '「合法是最低標準，不是免除責任的理由。」', does: '法律風險、契約責任與公司治理' },
-  lin: { name: '林晏洄', role: '永續發展顧問', no: 'MO-007', he: true, line: '「有些債務不會出現在你的資產負債表上，因為要還的人還沒有出生。」', does: '環境外部成本與世代影響' },
-  jian: { name: '簡牧陽', role: '員工關係代表', no: 'MO-008', he: true, line: '「我知道公司有公司的難處，可是大家也有自己的生活啊。」', does: '基層員工、家庭生計與勞動條件' },
+  wen: { art: 'adv-wen', name: '聞止水', role: '人間觀察者', no: 'MO-001', line: '「你看到的是三百個職位。我看到的是三百個人。」', does: '帶回決策影響的普通人故事' },
+  xu: { art: 'adv-xu', name: '徐汀云', role: '風險分析顧問', no: 'MO-004', he: true, line: '「沒有證據顯示風險存在，不代表風險不存在。」', does: '制度性風險、長期影響與盲點' },
+  you: { art: 'adv-you', name: '游未遲', role: '生命成本顧問', no: 'MO-003', he: true, line: '「報表上的死亡率只有百分之零點一。但死掉的人不會只死百分之零點一。」', does: '職業傷害、公共衛生與人身代價' },
+  du: { art: 'adv-du', name: '杜今朝', role: '危機調查顧問', no: 'MO-005', he: true, line: '「他處理了事情，還是處理了知道事情的人？」', does: '內部舞弊、事故責任與被隱瞞的證據' },
+  cheng: { art: 'adv-cheng', name: '程不言', role: '法律與治理顧問', no: 'MO-006', he: true, line: '「合法是最低標準，不是免除責任的理由。」', does: '法律風險、契約責任與公司治理' },
+  lin: { art: 'adv-lin', name: '林晏洄', role: '永續發展顧問', no: 'MO-007', he: true, line: '「有些債務不會出現在你的資產負債表上，因為要還的人還沒有出生。」', does: '環境外部成本與世代影響' },
+  jian: { art: 'adv-jian', name: '簡牧陽', role: '員工關係代表', no: 'MO-008', he: true, line: '「我知道公司有公司的難處，可是大家也有自己的生活啊。」', does: '基層員工、家庭生計與勞動條件' },
 };
 export const ADVISOR_ORDER = ['wen', 'xu', 'you', 'du', 'cheng', 'lin', 'jian'];
 export const TEAM_SIZE = 3;
@@ -348,7 +348,7 @@ export const END_ORDER = ['END01', 'END02', 'END03', 'END04', 'END05', 'END06', 
 
 // UR 執衡之人・小湘（QH-001）：抵達 E12 就送（不看終局）。圖還沒畫，先記在存檔，圖來了再補發。
 export const UR = {
-  no: 'QH-001', name: '執衡之人・小湘',
+  no: 'QH-001', name: '執衡之人・小湘', art: 'ur',
   first: '「這張椅子比我想像的重。不是木頭的重量，是那些還沒見過的人。」',
   hatch: '「這次，我想在簽名之前，再多聽一個人的故事。」',
   story: '她曾坐在長桌盡頭，以為只要想得夠仔細，就能找到不傷害任何人的方法。後來她明白，決策不會因為簽名而結束。她留下每一份來信，也留下讓後來的人修正她的空間。',
@@ -356,5 +356,8 @@ export const UR = {
 };
 
 // 劇場裡的副本人物（還沒有立繪，先只顯示名字）
-export const NPCS = { 聞董事長: {}, 財務長: {}, 二叔: {} };
+export const NPCS = { 聞董事長: { art: 'npc-chairman' }, 財務長: { art: 'npc-cfo' }, 二叔: { art: 'npc-uncle' } };
+// 湘 12/1 畫的圖：立繪 assets/storybooks/qh/<art>.webp（頭像 <art>-head.webp）、場景 assets/scene/qh/<k>.webp、信紙 letter.webp、權衡蛋 assets/eggs/qh/shell.webp
+export const artOf = (art, head = false) => `assets/storybooks/qh/${art}${head ? '-head' : ''}.webp`;
+export const sceneOf = (k) => `assets/scene/qh/${k}.webp`;
 export const SCENES = { board: '董事會議室', factory: '工廠', river: '河岸', office: '夜晚的董事長辦公室' };

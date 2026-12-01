@@ -1,18 +1,18 @@
 // 權衡之書的劇場：把 qh-data.js 的小劇場轉成尾聲劇場（chapter-epilogue.js）的劇本。只演出，不讀寫存檔。
 // 顧問的台詞：有給 team 的時候，只播隊上那三位的（沒帶到就跳過）；開場還沒選人，七位都播。
-// 立繪：顧問先借墨痕版；聞董事長、財務長還沒有圖，只顯示名字。場景還沒畫，先用首頁背景。
+// 立繪、場景：湘 12/1 畫的權衡之書版（qh-data.js 的 artOf／sceneOf）。
 import { registerStory } from './chapter-epilogue.js';
-import { CHARACTERS, characterSources } from './eggs.js';
-import { BOOK, OPENING, EVENTS, ADVISORS, SCENES } from './qh-data.js';
+import { BOOK, OPENING, EVENTS, ADVISORS, SCENES, NPCS, artOf, sceneOf } from './qh-data.js';
 import { parseLine } from './dice-theater.js';
 
-const BG = Object.fromEntries(Object.keys(SCENES).map((k) => [`qh:${k}`, 'assets/scene/home-bg.webp'])); // 湘畫好場景後換成 assets/scene/qh/<k>.webp
+const BG = Object.fromEntries(Object.keys(SCENES).map((k) => [`qh:${k}`, sceneOf(k)]));
 const keyOf = (name) => `qh_${name}`;
 const advisorByName = Object.fromEntries(Object.entries(ADVISORS).map(([k, a]) => [a.name, k]));
 
 function actors() {
   const out = {};
-  for (const a of Object.values(ADVISORS)) { const ch = CHARACTERS[a.no]; out[keyOf(a.name)] = { name: a.name, src: ch ? characterSources(ch.image) : [] }; }
+  for (const a of Object.values(ADVISORS)) out[keyOf(a.name)] = { name: a.name, src: [artOf(a.art)] };
+  for (const [name, n] of Object.entries(NPCS)) out[keyOf(name)] = { name, src: [artOf(n.art)] };
   return out;
 }
 
