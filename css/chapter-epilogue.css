@@ -210,3 +210,15 @@
 .epi__stage[data-skin="b"] .epi__end-card small, .epi__stage[data-skin="b"] .epi__end-card p { color:#6a5546; }
 .epi__stage[data-skin="b"] .epi__end-row .btn { border-radius:4px; border-color:#8c6b4f88; color:#2b211c; background:transparent; }
 .epi__stage[data-skin="b"] .epi__end-row .btn[data-a="close"] { background:#a4302a; border-color:#a4302a; color:#fbefe0; }
+/* 紙條（世界愛滋日故事牆，湘 12/1）：整張紙攤在舞台上，背景淡淡留著 */
+.epi__paper { position:absolute; z-index:6; inset:0; display:grid; place-items:center; padding:46px 16px 34px; background:rgba(25,14,12,.5); opacity:0; pointer-events:none; transition:opacity .45s; }
+.epi__stage[data-kind="note"] .epi__paper { opacity:1; pointer-events:auto; }
+.epi__stage[data-kind="note"] .epi__box { opacity:0; pointer-events:none; }
+.epi__paper-card { position:relative; width:min(100%,380px); max-height:100%; overflow:auto; padding:22px 20px 18px; border-radius:6px; background:#fffaf1; color:#3d2b2c; text-align:left;
+  background-image:repeating-linear-gradient(transparent 0 27px,rgba(196,42,67,.08) 27px 28px); box-shadow:0 14px 30px rgba(0,0,0,.4); transform:rotate(-.6deg); font-family:var(--font-display); }
+.epi__paper-card::before { content:''; position:absolute; top:-6px; left:50%; width:62px; height:16px; margin-left:-31px; background:rgba(196,42,67,.55); transform:rotate(2deg); border-radius:2px; }
+.epi__paper-title { display:block; margin-bottom:8px; font:600 11px var(--font-body); letter-spacing:.16em; color:#c42a43; }
+.epi__paper-body p { margin:0 0 .55em; font-size:14px; line-height:1.85; }
+.epi__paper-body p.is-quote { font-weight:600; }
+.epi__paper-by { display:block; margin-top:10px; text-align:right; font-weight:500; font-size:14px; color:#6b4b47; }
+.epi__paper-hint { position:absolute; right:22px; bottom:12px; font-size:11px; color:#f1cfb5; }

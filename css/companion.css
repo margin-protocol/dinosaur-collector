@@ -1653,3 +1653,4 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .ribbon-table__scene + .ribbon-table__head { position:relative; margin-top:-52px; }
 .ribbon-table .close-button.ribbon-table__close { z-index:2; color:#fff; background:rgba(40,20,20,.35); border-radius:50%; width:34px; height:34px; font-size:20px; line-height:1; }
 .ribbon-keepsake__art img { display:block; width:150px; height:150px; margin:0 auto 8px; object-fit:contain; filter:drop-shadow(0 6px 10px rgba(150,30,40,.28)); }
+.ribbon-table .btn.ribbon-theater-btn { margin:14px auto 0; width:100%; background:#3d2b2c; color:#fff3e8; border-color:#3d2b2c; }

@@ -47,7 +47,12 @@ assert.match(await p.locator('#ribbon-facts').textContent(),/U=U/);
 s=await save();assert.equal(s.ribbon.read.length,8);assert.ok(s.ribbon.keepsake,'keepsake saved');
 assert.ok(await noScroll(),'no sideways scroll after keepsake');
 if(SHOT){await p.evaluate(()=>{const d=document.getElementById('ribbon-table');d.scrollTop=d.scrollHeight;});await p.waitForTimeout(200);await p.locator('#ribbon-table').screenshot({path:`${SHOT}/keepsake-${width}.png`});}
-await p.click('#ribbon-close');await p.waitForTimeout(200);
+// 棲川市劇場《故事牆上的七張紙條》：信物下面的按鈕 → 劇場，翻到第一張紙條
+await p.click('#ribbon-theater');await p.locator('#chapter-epilogue[open]').waitFor({timeout:4000});
+for(let i=0;i<60&&(await p.locator('.epi__stage').getAttribute('data-kind'))!=='note';i++){await p.locator('.epi__stage').click({position:{x:40,y:200}});await p.waitForTimeout(80);}
+assert.equal(await p.locator('.epi__stage').getAttribute('data-kind'),'note');assert.match(await p.locator('.epi__paper-title').textContent(),/徐汀云的紙條/);
+if(SHOT){await p.waitForTimeout(500);await p.locator('.epi__stage').screenshot({path:`${SHOT}/theater-note-${width}.png`});}
+await p.evaluate(()=>document.getElementById('chapter-epilogue').close());await p.waitForTimeout(200);
 assert.ok(await p.locator('#ribbon-badge').isHidden(),'badge gone');
 // 重新整理不會再送一次
 await fresh();assert.ok(await p.locator('#reveal[open]').count()===0||!(await p.locator('#reveal-en').textContent()).includes('AIDS'));

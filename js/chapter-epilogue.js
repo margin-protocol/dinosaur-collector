@@ -333,6 +333,7 @@ export function resolveBeats(ep) {
   let cur = { bg: 'hall', cam: [50, 50, 1], cast: [], tone: '', act: '' }, pulled = false;
   return ep.beats.map((b) => {
     if (b.card) return { ...b, kind: 'card' };
+    if (b.note) return { ...cur, kind: 'note', note: b.note, who: null, text: [b.note.title, ...b.note.lines, b.note.by].filter(Boolean).join('\n'), fx: {}, hold: 0 }; // 紙條：整張攤開在舞台上（世界愛滋日故事牆，湘 12/1）
     pulled = b.prop === 'cards' && (pulled || b.fx?.kingCry === 'pulled');
     cur = { ...cur, ...Object.fromEntries(['bg', 'cam', 'cast', 'tone', 'act'].filter((k) => k in b).map((k) => [k, b[k]])) };
     return { ...cur, kind: b.stamp ? 'stamp' : 'line', who: b.who || null, text: b.text || '', fx: b.fx || {}, prop: b.prop || null, sign: b.sign || null, screen: b.screen || null, flash: b.flash || null, pulled, pan: b.pan || null, voice: Boolean(b.voice), shake: Boolean(b.shake), hold: b.hold || 0, stamp: b.stamp || null, newAct: 'act' in b };
@@ -354,6 +355,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     <div class="epi__box" role="status" aria-live="polite"><img class="epi__face" alt="" hidden><span class="epi__name"></span><p class="epi__text"></p><span class="epi__count"></span><span class="epi__hint">點一下 ▼</span></div>
     <div class="epi__card"><img class="epi__card-img" alt="" hidden><b></b><small></small></div>
     <div class="epi__stamp"></div>
+    <div class="epi__paper" aria-live="polite"><div class="epi__paper-card"><small class="epi__paper-title"></small><div class="epi__paper-body"></div><b class="epi__paper-by"></b></div><span class="epi__hint epi__paper-hint">點一下 ▼</span></div>
     <div class="epi__log" hidden><button type="button" class="epi__btn epi__close" data-a="log-close">關閉</button><h3 id="epilogue-log-title">對話紀錄</h3><div class="epi__log-list"></div></div>
     <div class="epi__end" hidden><div class="epi__end-card"><small></small><h2 id="epilogue-title"></h2><p>這段故事收進「咕咕的故事檔案館」的討伐故事，隨時可以重看。</p><div class="epi__unlock"></div><div class="epi__end-row"><button type="button" class="btn epi__sequel" data-a="sequel" hidden></button><button type="button" class="btn btn--quiet" data-a="again">再看一次</button><button type="button" class="btn" data-a="close">收下</button></div></div></div>
   </div>`;
@@ -397,6 +399,14 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
       full = ''; return finishLine(1800);
     }
     if (!bg.src.endsWith(BG[b.bg])) bg.src = BG[b.bg];
+    if (b.kind === 'note') {
+      q('.epi__paper-title').textContent = b.note.title || ''; q('.epi__paper-by').textContent = b.note.by || '';
+      q('.epi__paper-body').replaceChildren(...b.note.lines.map((t) => el('p', t.startsWith('「') && b.note.quote ? 'is-quote' : '', t)));
+      q('.epi__paper-card').scrollTop = 0; stage.dataset.tone = b.tone || ''; setCam(b.cam, 0);
+      q('.epi__chip').textContent = b.act || ep.title;
+      for (const a of Object.values(actors)) a.node.className = 'epi__actor is-out';
+      full = b.text; return finishLine(1500);
+    }
     stage.dataset.tone = b.tone || '';
     const camMs = !prev || prev.kind === 'card' || prev.bg !== b.bg ? 0 : 1600;
     setCam(b.cam, camMs);

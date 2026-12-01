@@ -77,7 +77,7 @@ export const TABLE_STYLE = 'a';
 const RIBBON_SVG = '<svg viewBox="0 0 48 64" aria-hidden="true"><path class="rb-band" d="M24 6c-6 0-10 4.5-10 10.5 0 5.6 4 11.5 10 18.5 6-7 10-12.9 10-18.5C34 10.5 30 6 24 6z"/><path class="rb-band" d="M18.5 29 7 56l8.5-2.5L20 61l10.5-29M29.5 29 41 56l-8.5-2.5L28 61 17.5 32"/><path class="rb-shine" d="M19.5 13.5c1.2-2.4 3-3.5 5-3.5"/></svg>';
 export const ribbonSvg = () => RIBBON_SVG;
 
-export function initRibbonTable({ getState, commit, onClose }) {
+export function initRibbonTable({ getState, commit, onClose, onTheater }) {
   const dlg = document.getElementById('ribbon-table');
   if (!dlg) return { open() {} };
   const $q = (s) => dlg.querySelector(s);
@@ -143,6 +143,7 @@ export function initRibbonTable({ getState, commit, onClose }) {
       dlg.querySelector('#ribbon-keepsake')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
+    if (e.target.closest('#ribbon-theater')) { dlg.close(); onTheater?.(); return; } // 棲川市《故事牆上的七張紙條》（湘 12/1）
     if (e.target.closest('#ribbon-close')) dlg.close();
   });
   dlg.addEventListener('close', () => onClose?.());

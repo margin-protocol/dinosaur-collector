@@ -30,3 +30,8 @@
 - 立繪原圖 /mnt/project-files/between-pages/siang-127-red-ribbon/original.png（白底，去背後在深色底檢查過頭髮縫、椅子縫、帽子）
 - 餐桌場景 assets/scene/ribbon-day/table.webp（原圖 table-scene-original.png）
 - 隱藏最愛：牛奶＋蜜紅豆＋白玉湯圓（大家圍著一起吃的紅豆牛奶湯圓）
+
+## 劇場《棲川市｜故事牆上的七張紙條》（湘 12/1 劇本）
+- js/ribbon-theater.js（registerStory 'ribbon-day:wall'，158 句），從餐桌信物下面的按鈕播。
+- 湘的一張故事牆 CG 切成每人特寫：assets/storybooks/ribbon-day/。CG 裡：左上眼鏡捧書＝徐汀云、紅捲髮眼鏡＝程不言、圍巾拿紙條＝游未遲、貼紙條（臉上 OK 繃）＝杜今朝、紫髮捧花＝林晏洄、貝雷帽＝夏湘、皮衣相機＝聞止水、護目鏡布丁畫＝簡牧陽。
+- 劇場引擎多了紙條 beat：{ note: { title, lines, by, quote } }。

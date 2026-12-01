@@ -3,6 +3,7 @@ import { renderBattleLog } from './battle-log.js';
 import { createBattleTheater } from './battle-theater.js';
 import { createEpilogueTheater } from './chapter-epilogue.js';
 import { buildStories } from './event-theater.js';
+import { RIBBON_THEATER } from './ribbon-theater.js';
 import * as ribbon from './ribbon-day.js'; // 世界愛滋日紀念《與你同席》（湘 12/1）
 import { SIANG_100_THEATER } from './siang-100-theater.js'; // No.100 一萬天小湘好感 Lv.5 劇場（湘 11/29）
 const EVENT_THEATER_SKIN = 'b'; // 活動劇情劇場外觀（湘選；a 劇場／b 水墨卷軸／c 說書頭像）
@@ -2116,6 +2117,7 @@ const ribbonTable = ribbon.initRibbonTable({
   getState: () => state,
   commit: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
   onClose: () => syncRoomActivity(),
+  onTheater: () => epilogue.play(RIBBON_THEATER),
 });
 function checkDevteam() {
   if (devteamBusy || !state.seenIntro) return;
