@@ -54,6 +54,6 @@ export function eventStory(at, team) {
   const ev = EVENTS[at]; if (!ev?.theater) return null;
   const acts = actors();
   const lines = linesFor(ev.theater, team); if (!lines.length) return null;
-  registerStory('qh:event', { ...base, title: ev.title, subtitle: `${at}・DAY ${String(ev.day).padStart(2, '0')}`, endTitle: `《${ev.title}》`, endNote: ev.intro, closeLabel: '開始調查', beats: stage(lines, `qh:${ev.scene}`, ev.title, acts) }, { actors: acts, bg: BG });
+  registerStory('qh:event', { ...base, title: ev.title, subtitle: `${at}・DAY ${String(ev.day).padStart(2, '0')}`, endTitle: `《${ev.title}》`, endNote: ev.intro, closeLabel: '看看現在的情況', beats: stage(lines, `qh:${ev.scene}`, ev.title, acts) }, { actors: acts, bg: BG });
   return 'qh:event';
 }

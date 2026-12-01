@@ -129,3 +129,31 @@
 .qh-scene { margin: -16px -16px 4px; aspect-ratio: 4 / 3; max-height: 220px; width: calc(100% + 32px); background: #0e1420 center / cover no-repeat; border-radius: 14px 14px 0 0; mask-image: linear-gradient(180deg, #000 70%, transparent); -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); }
 .qh-letter { background: #f6f0e2 url('../assets/storybooks/qh/letter.webp') center / 100% 100% no-repeat; padding: 44px 34px 64px; }
 .qh-ur__art { width: min(240px, 70%); justify-self: center; margin: 0 auto; display: block; filter: drop-shadow(0 8px 20px rgba(217,181,106,.3)); }
+
+/* 事件分三步（湘 12/1 選 A）：① 了解情況 → ② 調查 → ③ 董事會 */
+.qh-steps { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 12px; color: var(--q-muted); }
+.qh-steps span.is-on { color: var(--q-gold); font-weight: 700; }
+.qh-steps i { font-style: normal; opacity: .5; }
+.qh-sit { display: grid; gap: 10px; margin: 0; }
+.qh-sit div { display: grid; grid-template-columns: 5.2em 1fr; gap: 8px; }
+.qh-sit dt { color: var(--q-gold); font-size: 12px; padding-top: 3px; }
+.qh-sit dd { margin: 0; font-size: 14.5px; line-height: 1.7; }
+.qh-echoes small { font-size: 11px; color: var(--q-up); }
+.qh-voices { display: grid; gap: 10px; }
+.qh-voices div { display: grid; grid-template-columns: 36px 1fr; gap: 10px; align-items: start; }
+.qh-voices img, .qh-voices div > i { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; background: rgba(255,255,255,.06); }
+.qh-voices p { font-size: 14px; line-height: 1.7; }
+.qh-voices small { display: block; font-size: 11px; color: var(--q-gold); }
+.qh-look { align-items: flex-start; padding: 10px 12px 10px 8px; }
+.qh-look span { display: grid; gap: 4px; }
+.qh-look span small { font-size: 11.5px; color: var(--q-muted); font-weight: 400; }
+.qh-look span p { font-size: 13.5px; line-height: 1.65; font-weight: 400; }
+.qh-look.is-done { opacity: 1; border-color: rgba(217,181,106,.45); background: rgba(217,181,106,.07); }
+.qh-look:disabled:not(.is-done) { opacity: .5; }
+.qh-look .qh-tag { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; background: var(--q-gold); color: #10131c; font-size: 11px; font-weight: 600; vertical-align: 1px; }
+.qh-look .qh-link { color: var(--q-gold); }
+.qh-fx { color: var(--q-muted) !important; }
+.qh-fx i { font-style: normal; }
+.qh-fx .is-up { color: var(--q-up); } .qh-fx .is-down { color: var(--q-down, #f19a8e); }
+.qh-fx { display: flex !important; flex-wrap: wrap; gap: 2px 12px; }
+.qh-opt .qh-fx span { display: inline; white-space: nowrap; }
