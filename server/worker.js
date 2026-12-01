@@ -27,6 +27,9 @@
 //   GET  /giftcode/<雜湊>               → 全服兌換碼（不用邀請碼）
 //   POST /giftcode/<雜湊>/claim         → 兌換一次（+1；碼有設名額時，額滿就拒絕）
 //   GET  /admin/claims                  → 審核員看每封信、每組碼被領了幾次
+//   POST /guest                         → 沒有邀請碼的玩家第一次寄照片時拿一組訪客碼 GUEST-…（見下面 guestRoute）
+//   GET  /missions                      → 給所有人的委託（不用邀請碼，shared/missions/）
+//   GET  /admin/guests                  → 審核員看寄過照片的訪客
 //   Cron Trigger 每分鐘（* * * * *）→ runTimers 推出到期的提醒
 //
 // 手機通知（Web Push，湘 11/21）：審核員把審核結果、紙條、照片回覆、新委託寫進某位玩家的空間時，
@@ -40,7 +43,7 @@ const CORS = {
   'Access-Control-Max-Age': '86400',
 };
 const MAX_BYTES = 1_900_000; // D1 一列最多約 2MB；遊戲上傳的照片壓到 1280px，遠小於這個
-const SHARED_READ = ['codes/'];
+const SHARED_READ = ['codes/', 'missions/']; // 自己空間找不到時，再找「給所有玩家」的 shared/…
 let schemaReady = false;
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -69,6 +72,8 @@ export async function ensureSchema(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS new_players (day TEXT, site TEXT, n INTEGER, PRIMARY KEY (day, site))'),
     db.prepare('CREATE INDEX IF NOT EXISTS timers_endpoint ON timers (endpoint)'),
     db.prepare('CREATE TABLE IF NOT EXISTS claims (k TEXT PRIMARY KEY, n INTEGER)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS guests (id TEXT PRIMARY KEY, token_hash TEXT UNIQUE, created TEXT, posted TEXT, revoked INTEGER DEFAULT 0)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS guest_quota (k TEXT PRIMARY KEY, n INTEGER)'),
   ]);
 }
 
@@ -78,6 +83,10 @@ async function whoIs(request, db) {
   const hash = await sha256(token);
   const admin = await db.prepare('SELECT v FROM meta WHERE k = ?').bind('admin_hash').first();
   if (admin && admin.v === hash) return { role: 'admin' };
+  if (token.startsWith('GUEST-')) {
+    const g = await db.prepare('SELECT id FROM guests WHERE token_hash = ? AND revoked = 0').bind(hash).first();
+    return g ? { role: 'guest', player: g.id, name: '訪客' } : null;
+  }
   const p = await db.prepare('SELECT id, name, seen FROM players WHERE token_hash = ? AND revoked = 0').bind(hash).first();
   if (!p) return null;
   const today = new Date().toISOString().slice(0, 10);
@@ -87,7 +96,7 @@ async function whoIs(request, db) {
 
 // 把請求的路徑換成資料庫裡的 key
 function scopeKey(who, request, path) {
-  if (who.role === 'player') return `p/${who.player}/${path}`;
+  if (who.role === 'player' || who.role === 'guest') return `p/${who.player}/${path}`;
   const player = request.headers.get('X-Player');
   if (player) return /^[a-z0-9]{4,16}$/.test(player) ? `p/${player}/${path}` : null;
   return path.startsWith('shared/') ? path : null;
@@ -226,10 +235,13 @@ const validEndpoint = (u) => { try { const x = new URL(u); return x.protocol ===
 export const HELLO_SITES = { 'https://margin-protocol.github.io': 'gh', 'https://betweenthepages.pages.dev': 'cf' };
 const HELLO_DAILY_MAX = 3000; // 一天一個網址最多算這麼多，免得被亂打灌爆
 export const taiwanDay = (ms = Date.now()) => new Date(ms + 8 * 3600e3).toISOString().slice(0, 10);
-async function helloRoute(request, env) {
+const gameSite = (request, env) => {
   const origin = request.headers.get('Origin') || '';
-  let site = HELLO_SITES[origin];
-  if (!site && env.HELLO_ALLOW_LOCAL && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin)) site = 'local';
+  if (HELLO_SITES[origin]) return HELLO_SITES[origin];
+  return env.HELLO_ALLOW_LOCAL && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin) ? 'local' : null;
+};
+async function helloRoute(request, env) {
+  const site = gameSite(request, env);
   if (!site) return fail(403, '不是遊戲網址');
   const day = taiwanDay();
   await env.DB.prepare('INSERT INTO new_players (day, site, n) VALUES (?, ?, 1) ON CONFLICT(day, site) DO UPDATE SET n = n + 1 WHERE n < ?').bind(day, site, HELLO_DAILY_MAX).run();
@@ -288,6 +300,65 @@ async function broadcastRoute(route, request, db) {
   return fail(405, '不支援');
 }
 
+/* ---------- 訪客寄照片（湘 12/1） ----------
+   大部分玩家沒有邀請碼。第一次寄照片（委託照片或寄給湘的明信片）時，遊戲打 POST /guest 拿一組訪客碼 GUEST-…，
+   只存在那支手機的瀏覽器（跟邀請碼一樣不進存檔），後台只存雜湊。訪客只能：
+   - 讀自己的委託、審核結果、湘的回覆、自己寄過的照片（還有給所有人的 shared/missions/）
+   - 新增 submissions/<委託>/<編號>.jpg|json、postcards/<編號>.jpg|json；不能覆蓋、不能刪、不能碰備份或其他資料夾
+   防濫用：只收遊戲網址來的、同一個網路一天最多拿 GUEST_LIMITS.perIp 組、全服一天最多 perDay 組；
+   每位訪客一天最多 photosPerDay 張照片、總共 maxFiles 個檔；照片要是真的 JPEG、不超過 jpgMax；委託照片的委託要存在。
+   IP 只拿來算次數，存的是「日期＋IP」的雜湊前 16 碼，隔天就清掉。 */
+export const GUEST_LIMITS = { perIp: 5, perDay: 500, photosPerDay: 12, maxFiles: 400, jpgMax: 1_500_000, jsonMax: 4000 };
+const GUEST_READ = ['missions', 'reviews', 'postcard-replies', 'submissions', 'postcards'];
+const GUEST_PUT = /^(?:submissions\/([\w-]{4,40})\/[a-z0-9]{6,24}|postcards\/[\w-]{6,40})\.(jpg|json)$/;
+const guestReadable = (path) => GUEST_READ.some((d) => path === d || path.startsWith(`${d}/`));
+const taiwanMidnightIso = (ms = Date.now()) => new Date(Date.parse(`${taiwanDay(ms)}T00:00:00+08:00`)).toISOString();
+async function bump(db, k, limit) {
+  const r = await db.prepare('INSERT INTO guest_quota (k, n) VALUES (?, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 WHERE n < ?').bind(k, limit).run();
+  return Boolean(r.meta?.changes);
+}
+async function guestRoute(request, env) {
+  if (!gameSite(request, env)) return fail(403, '不是遊戲網址');
+  const db = env.DB; const day = taiwanDay();
+  await db.prepare('DELETE FROM guest_quota WHERE k < ?').bind(day).run(); // 昨天以前的次數不用留
+  const ip = request.headers.get('CF-Connecting-IP') || 'local';
+  if (!(await bump(db, `${day}|all`, GUEST_LIMITS.perDay))) return fail(429, '今天寄照片的人太多了，明天再試試');
+  if (!(await bump(db, `${day}|ip|${(await sha256(`${day}|${ip}`)).slice(0, 16)}`, GUEST_LIMITS.perIp))) return fail(429, '這個網路今天已經開過很多次了，明天再試試');
+  const id = `g${randomId()}`; const token = `GUEST-${randomToken()}`;
+  await db.prepare('INSERT INTO guests (id, token_hash, created, revoked) VALUES (?, ?, ?, 0)').bind(id, await sha256(token), new Date().toISOString()).run();
+  return json({ id, token });
+}
+// 訪客上傳前的檢查；沒問題回傳 null
+async function guestPutCheck(db, who, path, bytes, type, overwrite) {
+  const m = path.match(GUEST_PUT);
+  if (!m || overwrite) return fail(403, '訪客只能寄照片');
+  if (m[2] === 'jpg') {
+    const b = new Uint8Array(bytes);
+    if (type !== 'image/jpeg' || b.length < 4 || b[0] !== 0xff || b[1] !== 0xd8 || b[2] !== 0xff) return fail(415, '只收照片');
+    if (b.length > GUEST_LIMITS.jpgMax) return fail(413, '照片太大了');
+  } else {
+    if (bytes.byteLength > GUEST_LIMITS.jsonMax) return fail(413, '檔案太大了');
+    try { const v = JSON.parse(new TextDecoder().decode(bytes)); if (!v || typeof v !== 'object' || Array.isArray(v)) throw 0; } catch { return fail(400, '格式不對'); }
+  }
+  const prefix = `p/${who.player}/`;
+  if (m[1]) {
+    const has = await db.prepare('SELECT key FROM files WHERE key IN (?, ?)').bind(`${prefix}missions/${m[1]}.json`, `shared/missions/${m[1]}.json`).first();
+    if (!has) return fail(404, '這個委託已經收回了');
+  }
+  const total = await db.prepare('SELECT COUNT(*) AS n FROM files WHERE key > ? AND key < ?').bind(prefix, `${prefix}￿`).first();
+  if ((total?.n || 0) >= GUEST_LIMITS.maxFiles) return fail(429, '寄太多照片了，請湘幫你看看');
+  if (m[2] === 'jpg') {
+    const today = await db.prepare("SELECT COUNT(*) AS n FROM files WHERE key > ? AND key < ? AND key LIKE '%.jpg' AND updated >= ?").bind(prefix, `${prefix}￿`, taiwanMidnightIso()).first();
+    if ((today?.n || 0) >= GUEST_LIMITS.photosPerDay) return fail(429, `今天已經寄了 ${GUEST_LIMITS.photosPerDay} 張，明天再寄吧`);
+  }
+  return null;
+}
+// 給所有人的委託（不用登入；遊戲驗章後才採用）
+async function publicMissions(db) {
+  const { results } = await db.prepare("SELECT body FROM files WHERE key > 'shared/missions/' AND key < 'shared/missions/￿' ORDER BY key DESC LIMIT 30").all();
+  return json({ missions: results.map(parseSigned).filter(Boolean) });
+}
+
 async function handle(request, env, ctx) {
   const db = env.DB;
   const url = new URL(request.url);
@@ -298,6 +369,8 @@ async function handle(request, env, ctx) {
   if ((route === '/timers' || route === '/timers/off') && request.method === 'POST') return timerRoute(route, request, env);
   if (route === '/hello' && request.method === 'POST') return helloRoute(request, env);
   if (route.startsWith('/broadcast') || route.startsWith('/giftcode/')) { const r = await broadcastRoute(route, request, db); if (r) return r; }
+  if (route === '/guest' && request.method === 'POST') return guestRoute(request, env);
+  if (route === '/missions' && request.method === 'GET') return publicMissions(db);
 
   if (route === '/admin/claim' && request.method === 'POST') {
     const body = await request.json().catch(() => ({}));
@@ -338,6 +411,10 @@ async function handle(request, env, ctx) {
       return json(results.map((r) => ({ ...r, revoked: Boolean(r.revoked) })));
     }
     if (route === '/admin/new-players' && request.method === 'GET') return json(await newPlayerStats(db));
+    if (route === '/admin/guests' && request.method === 'GET') {
+      const { results } = await db.prepare('SELECT id, created, posted, revoked FROM guests WHERE posted IS NOT NULL ORDER BY posted DESC LIMIT 300').all();
+      return json(results.map((r) => ({ ...r, revoked: Boolean(r.revoked) })));
+    }
     if (route === '/admin/claims' && request.method === 'GET') { const { results } = await db.prepare('SELECT k, n FROM claims').all(); return json(Object.fromEntries(results.map((r) => [r.k, r.n]))); }
     if (route === '/admin/players' && request.method === 'POST') {
       const body = await request.json().catch(() => ({}));
@@ -350,6 +427,10 @@ async function handle(request, env, ctx) {
     if (m && request.method === 'POST') {
       const [, id, action] = m;
       const p = await db.prepare('SELECT id FROM players WHERE id = ?').bind(id).first();
+      if (!p && (action === 'revoke' || action === 'restore') && await db.prepare('SELECT id FROM guests WHERE id = ?').bind(id).first()) {
+        await db.prepare('UPDATE guests SET revoked = ? WHERE id = ?').bind(action === 'revoke' ? 1 : 0, id).run();
+        return json({ ok: true });
+      }
       if (!p) return fail(404, '找不到這位玩家');
       if (action === 'reset') { const invite = `SIANG-${randomToken()}`; await db.prepare('UPDATE players SET token_hash = ?, revoked = 0 WHERE id = ?').bind(await sha256(invite), id).run(); return json({ id, invite }); }
       if (action === 'revoke') { await db.prepare('UPDATE players SET revoked = 1 WHERE id = ?').bind(id).run(); return json({ ok: true }); }
@@ -366,9 +447,12 @@ async function handle(request, env, ctx) {
     if (!validPath(path)) return fail(400, '路徑不對');
     const key = scopeKey(who, request, path);
     if (!key) return fail(403, '要先選一位玩家');
+    if (who.role === 'guest' && request.method !== 'GET' && request.method !== 'PUT') return fail(403, '訪客只能寄照片');
+    if (who.role === 'guest' && request.method === 'GET' && !guestReadable(path)) return fail(403, '訪客只能看自己寄的照片');
     if (request.method === 'GET') {
       let row = await db.prepare('SELECT body, type FROM files WHERE key = ?').bind(key).first();
-      if (!row && who.role === 'player' && SHARED_READ.some((d) => path.startsWith(d))) row = await db.prepare('SELECT body, type FROM files WHERE key = ?').bind(`shared/${path}`).first();
+      // 審核員看某位玩家時，只補「給所有人的委託」；玩家和訪客補 SHARED_READ
+      if (!row && key.startsWith('p/') && (who.role === 'admin' ? ['missions/'] : SHARED_READ).some((d) => path.startsWith(d))) row = await db.prepare('SELECT body, type FROM files WHERE key = ?').bind(`shared/${path}`).first();
       if (!row) return fail(404, '沒有這個檔案');
       return new Response(new Uint8Array(row.body), { headers: { ...CORS, 'Content-Type': row.type || 'application/octet-stream', 'Cache-Control': 'no-store' } });
     }
@@ -377,6 +461,14 @@ async function handle(request, env, ctx) {
       if (bytes.byteLength > MAX_BYTES) return fail(413, '檔案太大了');
       const type = request.headers.get('Content-Type') || 'application/octet-stream';
       const now = new Date().toISOString();
+      if (who.role === 'guest') {
+        const bad = await guestPutCheck(db, who, path, bytes, type, url.searchParams.get('overwrite') === '1');
+        if (bad) return bad;
+        const r = await db.prepare('INSERT OR IGNORE INTO files (key, body, type, size, updated) VALUES (?, ?, ?, ?, ?)').bind(key, bytes, type, bytes.byteLength, now).run();
+        if (!r.meta?.changes) return fail(409, '檔案已經存在');
+        await db.prepare('UPDATE guests SET posted = ? WHERE id = ?').bind(now, who.player).run();
+        return json({ ok: true }, 201);
+      }
       if (url.searchParams.get('overwrite') === '1') {
         await db.prepare('INSERT INTO files (key, body, type, size, updated) VALUES (?, ?, ?, ?, ?) ON CONFLICT(key) DO UPDATE SET body = excluded.body, type = excluded.type, size = excluded.size, updated = excluded.updated').bind(key, bytes, type, bytes.byteLength, now).run();
         return json({ ok: true });
@@ -397,11 +489,17 @@ async function handle(request, env, ctx) {
   if (route.startsWith('/ls/') && request.method === 'GET') {
     const dir = route.slice(4).replace(/\/+$/, '');
     if (!validPath(dir)) return fail(400, '路徑不對');
+    if (who.role === 'guest' && !guestReadable(dir)) return fail(403, '訪客只能看自己寄的照片');
     const key = scopeKey(who, request, dir);
     if (!key) return fail(403, '要先選一位玩家');
     const prefix = `${key}/`;
     const { results } = await db.prepare('SELECT key FROM files WHERE key > ? AND key < ? ORDER BY key').bind(prefix, `${prefix}￿`).all();
     const seen = new Map();
+    // 委託：玩家、訪客、審核員看某位玩家時，都把「給所有人的委託」併進來（shared: true）
+    if (dir === 'missions' && key.startsWith('p/')) {
+      const { results: shared } = await db.prepare("SELECT key FROM files WHERE key > 'shared/missions/' AND key < 'shared/missions/￿' ORDER BY key").all();
+      for (const { key: k } of shared) { const name = k.slice('shared/missions/'.length); if (!name.includes('/')) seen.set(name, { name, path: `missions/${name}`, type: 'file', shared: true }); }
+    }
     for (const { key: k } of results) {
       const rest = k.slice(prefix.length); const name = rest.split('/')[0];
       if (!seen.has(name)) seen.set(name, { name, path: `${dir}/${name}`, type: rest.includes('/') ? 'dir' : 'file' });

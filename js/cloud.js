@@ -62,6 +62,7 @@ function createSiangCloud(config) {
     async remove(path) { await call('DELETE', `/f/${enc(path)}`); },
     // 審核員專用
     async players() { return (await call('GET', '/admin/players')).json(); },
+    async guests() { return (await call('GET', '/admin/guests')).json(); },
     async newPlayers() { return (await call('GET', '/admin/new-players')).json(); },
     async claims() { return (await call('GET', '/admin/claims')).json(); },
     async addPlayer(name) { return (await call('POST', '/admin/players', { body: JSON.stringify({ name }) })).json(); },
@@ -82,6 +83,19 @@ export async function claimReviewer() {
 export async function reviewerClaimed() {
   const res = await fetch(`${apiBase()}/admin/status`, { cache: 'no-store' });
   return res.ok ? (await res.json()).claimed : null;
+}
+
+// 訪客碼（湘 12/1）：沒有邀請碼的玩家第一次寄照片時跟後台拿一組 GUEST-…，只存在這支手機，只能寄照片、看湘的回覆
+export const GUEST_KEY = 'siang-collector:guest:v1';
+export function guestConfig() { const c = cloudConfig(GUEST_KEY); return c?.kind === 'siang' && /^GUEST-/.test(c.token) ? c : null; }
+export async function ensureGuest() {
+  const have = guestConfig(); if (have) return have;
+  let res;
+  try { res = await fetch(`${apiBase()}/guest`, { method: 'POST', cache: 'no-store' }); } catch { throw new CloudError('連不上小湘雲端，請確認網路', 0); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !/^GUEST-/.test(data.token || '')) throw new CloudError(data.error || `小湘雲端回應 ${res.status}`, res.status);
+  saveCloudConfig({ kind: 'siang', token: data.token }, GUEST_KEY);
+  return guestConfig();
 }
 
 // 不用邀請碼的公開 API（全服信箱、全服兌換碼，湘 11/27）。回傳 { status, data }；連不上時 status 0

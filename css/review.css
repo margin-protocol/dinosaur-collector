@@ -82,6 +82,7 @@ details > summary { margin-top: 8px; font: 13px var(--font-body); color: var(--p
 .inbox-title { min-width: 0; flex: 1; }
 .inbox-title b { display: block; overflow-wrap: anywhere; }
 .inbox-title .who { display: inline-block; margin-bottom: 2px; padding: 0 8px; border-radius: 9px; background: var(--sakura-button); color: var(--sakura-accent); font-size: 12px; line-height: 18px; }
+.inbox-device { display: block; margin-top: 4px; opacity: .7; font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
 .review-photo.is-loading { min-height: 180px; }
 .review-photo--small { max-height: 200px; }
 .inbox .row .btn { flex: 1; min-height: 44px; font-size: 15px; }

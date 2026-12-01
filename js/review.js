@@ -65,14 +65,16 @@ function loadPlayers() {
   return { list: old ? [{ name: '玩家 1', ...old }] : [], active: null };
 }
 let players = loadPlayers(); // 舊 GitHub 玩家
-let cloudPlayers = []; // 小湘雲端玩家
+let cloudPlayers = []; // 小湘雲端玩家（含寄過東西的訪客，guest: true）
+// 訪客（湘 12/1）：沒有邀請碼、從「問題反饋」或委託寄過東西的玩家。名字用寄來的日期＋編號末四碼
+const guestName = (g) => `訪客 ${g.id.slice(-4)}${g.created ? `（${new Date(g.created).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' })}）` : ''}`;
 let reviewerToken = (() => { try { return localStorage.getItem(REVIEWER_KEY) || ''; } catch { return ''; } })();
 const savePlayers = () => localStorage.setItem(PLAYERS_KEY, JSON.stringify(players));
 // active：'cf:<玩家 id>' 或 'gh:<序號>'；舊存的數字當成 gh
 const activeKey = () => (players.active == null ? null : typeof players.active === 'number' ? `gh:${players.active}` : players.active);
 function entries() {
   return [
-    ...cloudPlayers.map(p => ({ key: `cf:${p.id}`, label: `${p.name}${p.revoked ? '（已停用）' : ''}`, config: { kind: 'siang', token: reviewerToken, player: p.id }, name: p.name, cloud: p })),
+    ...cloudPlayers.map(p => ({ key: `cf:${p.id}`, label: `${p.guest ? '👤 ' : ''}${p.name}${p.revoked ? '（已停用）' : ''}`, config: { kind: 'siang', token: reviewerToken, player: p.id }, name: p.name, cloud: p })),
     ...players.list.map((p, i) => ({ key: `gh:${i}`, label: `${p.name}（GitHub 舊）`, config: p, name: p.name })),
   ];
 }
@@ -81,7 +83,7 @@ const config = () => current()?.config || null;
 const cloud = () => { const c = config(); if (!c) throw new Error('請先到「設定」選一位玩家'); return createCloud(c); };
 const admin = () => createCloud({ kind: 'siang', token: reviewerToken });
 // 寄給所有玩家（湘 11/20）：同一份蓋章的檔案寫進每一位小湘雲端玩家的資料夾（停用的不寄）
-const everyoneStores = () => cloudPlayers.filter(p => !p.revoked).map(p => ({ name: p.name, store: createCloud({ kind: 'siang', token: reviewerToken, player: p.id }) }));
+const everyoneStores = () => cloudPlayers.filter(p => !p.revoked && !p.guest).map(p => ({ name: p.name, store: createCloud({ kind: 'siang', token: reviewerToken, player: p.id }) }));
 async function putForEveryone(path, signed, message) {
   const targets = everyoneStores();
   if (!targets.length) throw new Error('小湘雲端還沒有玩家');
@@ -102,10 +104,12 @@ function renderCloud(message = '') {
   if (cur) mk.value = cur.key;
   mk.disabled = entries().length < 2;
   $('rv-setup').hidden = Boolean(reviewerToken);
+  $('code-everyone-row').hidden = $('letter-everyone-row').hidden = $('mission-everyone-row').hidden = !reviewerToken; // 還沒有玩家時也能出題給所有人（訪客看得到）
   $('player-row').hidden = !reviewerToken && !players.list.length;
   $('player-add').hidden = !reviewerToken;
   $('rv-player-actions').hidden = !cur?.cloud;
-  $('rv-revoke').textContent = cur?.cloud?.revoked ? '恢復這位玩家' : '停用這位玩家';
+  $('rv-rename-open').hidden = $('rv-reset').hidden = Boolean(cur?.cloud?.guest);
+  $('rv-revoke').textContent = cur?.cloud?.revoked ? '恢復這位玩家' : cur?.cloud?.guest ? '封鎖這位訪客' : '停用這位玩家';
   // 舊 GitHub 表單
   const gh = cur && !cur.cloud ? cur.config : null;
   const editing = adding || !gh;
@@ -122,7 +126,10 @@ function renderCloud(message = '') {
 function switched() { void refreshCodes(); void refreshLetters(); void refreshMissions(); if ($('postcard-history').open) void refreshPostcards(); maybeRefreshInbox(); $('date-qr').hidden = true; $('rv-invite').hidden = true; }
 async function loadCloudPlayers(message) {
   if (!reviewerToken) { cloudPlayers = []; renderCloud(message); return; }
-  try { cloudPlayers = await admin().players(); renderCloud(message); maybeRefreshInbox(); void loadNewbies(); }
+  try {
+    const [list, guests] = await Promise.all([admin().players(), admin().guests().catch(() => [])]);
+    cloudPlayers = [...list, ...guests.map(g => ({ ...g, guest: true, name: guestName(g) }))];
+    renderCloud(message); maybeRefreshInbox(); void loadNewbies(); }
   catch (err) { cloudPlayers = []; renderCloud(err.status === 401 ? '審核員通行碼不對，請重新登入。' : `讀不到玩家名單：${err.message}`); if (err.status === 401) { reviewerToken = ''; localStorage.removeItem(REVIEWER_KEY); renderCloud('審核員通行碼不對，請重新登入。'); } }
 }
 /* ---------- 新玩家（湘 11/26）：每天有幾支新手機第一次打開遊戲 ---------- */
@@ -599,7 +606,8 @@ $('mission-form').addEventListener('submit', async (e) => {
     const expires = $('mission-expires').value ? new Date(`${$('mission-expires').value}T23:59:59+08:00`).toISOString() : null;
     const payload = { v: 1, type: 'mission', id, title, body: $('mission-body').value.trim(), reward: missionReward(), expires, createdAt: new Date().toISOString() };
     const signed = await signPayload(privateKey, payload);
-    if (reviewerToken && $('mission-everyone').checked) $('mission-status').textContent = everyoneText(await putForEveryone(`missions/${id}.json`, signed, 'add mission'), `「${title}」出題`);
+    // 給所有人（湘 12/1）：放 shared/missions/，有邀請碼的玩家和沒邀請碼的訪客都看得到，之後新來的玩家也看得到
+    if (reviewerToken && $('mission-everyone').checked) { await admin().putJSON(`shared/missions/${id}.json`, signed, 'add mission'); $('mission-status').textContent = `「${title}」出給所有人了！大家下次打開遊戲就會看到。`; }
     else { await cloud().putJSON(`missions/${id}.json`, signed, 'add mission'); $('mission-status').textContent = `出題了！他下次打開遊戲就會看到「${title}」。`; }
     $('mission-title').value = ''; $('mission-body').value = '';
     void refreshMissions();
@@ -616,17 +624,24 @@ async function refreshMissions() {
     const items = await Promise.all(missions.filter((f) => f.name.endsWith('.json')).map(async (f) => {
       const id = f.name.slice(0, -5);
       const [p, subs] = await Promise.all([c.getJSON(f.path).then((r) => r?.data?.payload), c.list(`submissions/${id}`)]);
-      return { id, p, subs: subs.filter((x) => x.name.endsWith('.jpg')) };
+      return { id, p, shared: Boolean(f.shared), subs: subs.filter((x) => x.name.endsWith('.jpg')) };
     }));
     items.sort((a, b) => String(b.p?.createdAt).localeCompare(String(a.p?.createdAt)));
-    const lis = items.map(({ id, p, subs }) => {
+    const lis = items.map(({ id, p, subs, shared }) => {
       const li = document.createElement('li');
       const b = document.createElement('b'); b.textContent = p?.title || id;
       const waiting = subs.filter((f) => !reviewed.has(`${id}__${f.name.slice(0, -4)}.json`)).length;
       const info = document.createElement('small'); info.textContent = `${describeReward(p?.reward || {}, CHARACTERS, EGGS)} · 提交 ${subs.length} 次${waiting ? ` · ${waiting} 張在「審核」等妳` : ''}`;
       const row = document.createElement('div'); row.className = 'row';
-      const del = Object.assign(document.createElement('button'), { className: 'btn btn--quiet', type: 'button', textContent: '撤回題目' });
-      del.addEventListener('click', async () => { del.disabled = true; await c.remove(`missions/${id}.json`, 'remove mission'); void refreshMissions(); maybeRefreshInbox(true); });
+      const del = Object.assign(document.createElement('button'), { className: 'btn btn--quiet', type: 'button', textContent: shared ? '撤回題目（所有人）' : '撤回題目' });
+      if (shared) b.textContent = `🌐 ${b.textContent}`;
+      del.addEventListener('click', async () => {
+        if (shared && !del.dataset.confirm) { del.dataset.confirm = '1'; del.textContent = '再按一次：所有人都撤回'; return; }
+        del.disabled = true;
+        if (shared) await admin().remove(`shared/missions/${id}.json`, 'remove mission');
+        await c.remove(`missions/${id}.json`, 'remove mission').catch(() => {});
+        void refreshMissions(); maybeRefreshInbox(true);
+      });
       row.append(del); li.append(b, info, row); return li;
     });
     $('mission-list').replaceChildren(...(lis.length ? lis : [Object.assign(document.createElement('li'), { textContent: '還沒有委託。' })]));
@@ -667,12 +682,13 @@ async function refreshPostcards() {
     const replies = (await c.list('postcard-replies')).filter((f) => f.name.endsWith('.json')).sort((a, b) => b.name.localeCompare(a.name)).slice(0, 20);
     const lis = await Promise.all(replies.map(async (f) => {
       const id = f.name.slice(0, -5);
-      const [meta, r, bytes] = await Promise.all([c.getJSON(`postcards/${id}.json`).then((x) => x?.data || {}), c.getJSON(f.path).then((x) => x?.data?.payload), c.getBytes(`postcards/${id}.jpg`)]);
+      const meta = await c.getJSON(`postcards/${id}.json`).then((x) => x?.data || {});
+      const [r, bytes] = await Promise.all([c.getJSON(f.path).then((x) => x?.data?.payload), meta.noPhoto ? null : c.getBytes(`postcards/${id}.jpg`)]);
       const li = document.createElement('li');
       const b = document.createElement('b'); b.textContent = meta.at ? new Date(meta.at).toLocaleString('zh-TW') : id;
       const img = document.createElement('img'); img.className = 'review-photo review-photo--small'; img.alt = '他寄來的照片';
       if (bytes) { const url = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' })); postcardUrls.push(url); img.src = url; }
-      li.append(b, img);
+      li.append(b); if (bytes) li.append(img);
       if (meta.text) { const pre = document.createElement('pre'); pre.textContent = meta.text; li.append(pre); }
       const sm = document.createElement('small'); sm.textContent = `妳回覆了：${r?.note || ''}`; li.append(sm);
       return li;
@@ -732,7 +748,7 @@ async function pendingFor(e) {
   await Promise.all(cards.filter((f) => f.name.endsWith('.json') && !replied.has(f.name)).map(async (f) => {
     const id = f.name.slice(0, -5);
     const meta = (await s.getJSON(f.path))?.data || {};
-    out.push({ kind: 'postcard', key: `${e.key}/p/${id}`, entry: e, store: s, id, photo: `postcards/${id}.jpg`, text: meta.text || '', time: timeOf('postcard', id, meta.at) });
+    out.push({ kind: 'postcard', key: `${e.key}/p/${id}`, entry: e, store: s, id, photo: meta.noPhoto ? null : `postcards/${id}.jpg`, feedback: meta.kind || '', device: String(meta.device || ''), text: meta.text || '', time: timeOf('postcard', id, meta.at) });
   }));
   return out;
 }
@@ -764,12 +780,14 @@ function inboxCard(item) {
   }
   const txt = document.createElement('div'); txt.className = 'inbox-title';
   const who = document.createElement('span'); who.className = 'who'; who.textContent = item.entry.name;
-  const b = document.createElement('b'); b.textContent = item.kind === 'mission' ? `委託：${item.title}` : '寄來的照片';
+  const b = document.createElement('b'); b.textContent = item.kind === 'mission' ? `委託：${item.title}` : { bug: '🐞 問題回報', life: '📮 分享生活' }[item.feedback] || '寄來的照片';
   const sm = document.createElement('small'); sm.textContent = [fmtTime(item.time), item.kind === 'mission' ? describeReward(item.reward || {}, CHARACTERS, EGGS) : ''].filter(Boolean).join(' · ');
   txt.append(who, b, sm); head.append(txt);
   const img = document.createElement('img'); img.className = 'review-photo is-loading'; img.alt = item.kind === 'mission' ? `${item.title} 的照片` : '他寄來的照片'; item.img = img;
-  li.append(head, img);
+  li.append(head);
+  if (item.photo) li.append(img); else img.src = 'data:,'; // 只寫字的問題回報沒有照片
   if (item.text) { const pre = document.createElement('pre'); pre.textContent = item.text; li.append(pre); }
+  if (item.device) { const d = document.createElement('small'); d.className = 'inbox-device'; d.textContent = `裝置：${item.device}`; li.append(d); }
   const note = document.createElement('textarea'); note.rows = 1; note.maxLength = 600; item.note = note;
   note.placeholder = item.kind === 'mission' ? '批註（可不填，會收進他的記憶檔案）' : '回他一句話';
   const row = document.createElement('div'); row.className = 'row';
@@ -806,7 +824,7 @@ function renderInbox() {
   renderBatch();
 }
 async function loadInboxPhotos(run) {
-  const queue = inboxItems.filter((i) => !i.img.src);
+  const queue = inboxItems.filter((i) => i.photo && !i.img.src);
   const worker = async () => {
     while (queue.length && run === inboxRun) {
       const item = queue.shift();

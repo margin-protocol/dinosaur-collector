@@ -113,8 +113,8 @@ body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var
 #reveal { background:radial-gradient(ellipse at 50% 35%,var(--t-selected),var(--t-panel) 65%); border-color:var(--t-line); }
 .hatch-scene { background:radial-gradient(ellipse at 50% 48%,var(--t-selected),var(--t-bg) 80%); }
 .hatch-scene::backdrop { background:var(--t-bg); }
-.nav__item,.letter-item,.resident-choice,.research-partner,.egg-choice,.egg-cat,.offer-egg,.commission,.memory,.fossil-offer,.fossil-pick,.ach-tile,.bingo-cell,.snap-card,.postcard-pick,.ach-info { background:var(--t-raised); border-color:var(--t-line); color:var(--t-text); }
-.nav__item[aria-current="page"],.resident-choice[aria-pressed="true"],.presenter-choice[aria-pressed="true"],.research-partner[aria-pressed="true"],.egg-cat[aria-pressed="true"],.egg-choice.is-selected,.letter-item.is-mail.is-unread,.ach-tile.is-claimed,.bingo-cell.is-done,.bingo-cell.is-line { background:var(--t-selected); border-color:var(--t-accent); color:var(--t-text); }
+.nav__item,.letter-item,.resident-choice,.research-partner,.egg-choice,.egg-cat,.offer-egg,.commission,.memory,.fossil-offer,.fossil-pick,.ach-tile,.bingo-cell,.snap-card,.postcard-pick,.postcard-kind,.ach-info { background:var(--t-raised); border-color:var(--t-line); color:var(--t-text); }
+.nav__item[aria-current="page"],.resident-choice[aria-pressed="true"],.postcard-kind[aria-pressed="true"],.presenter-choice[aria-pressed="true"],.research-partner[aria-pressed="true"],.egg-cat[aria-pressed="true"],.egg-choice.is-selected,.letter-item.is-mail.is-unread,.ach-tile.is-claimed,.bingo-cell.is-done,.bingo-cell.is-line { background:var(--t-selected); border-color:var(--t-accent); color:var(--t-text); }
 .btn,.mission-shoot,.ach__claim,.dino-task__btn { background:linear-gradient(135deg,var(--t-light),var(--t-cta-end)); color:var(--t-ink); border-color:var(--t-light); }
 .view--incubate #cultivate,#reveal-ok,.research-primary,.growth-claim,#tutorial-action { background:linear-gradient(135deg,var(--t-button),var(--t-button-end)); color:var(--t-text); border-color:var(--t-line); }
 .view--incubate #cultivate:active,.research-primary:active:not(:disabled),.growth-claim:active:not(:disabled),#tutorial-action:active { background:var(--t-selected); border-color:var(--t-accent); }
@@ -184,7 +184,7 @@ html { background:var(--t-bg); }
 /* Affection story labels follow the palette, including readable daylight themes. */
 .bond-up__unlock,.dex-bond__unlocks b { color:var(--t-accent); }
 /* Travel labels must stay readable on light palettes as well. */
-.errand-place small,.errand-trip small { color:var(--t-muted); }
+.errand-place small,.errand-trip small,.postcard-kind small { color:var(--t-muted); }
 .errand-story b,.room-errand.is-back { color:var(--t-accent); }
 .errand-story,.errand-pick { background:var(--t-raised); border-color:var(--t-line); }
 .errand-place[aria-pressed="true"],.errand-siang[aria-pressed="true"] { background:var(--t-selected); border-color:var(--t-accent); }
