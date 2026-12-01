@@ -702,7 +702,20 @@ $('postcard-history').addEventListener('toggle', () => { if ($('postcard-history
 /* ---------- 營運（湘 11/28）：用到才載入，審核室打開不會變慢 ---------- */
 let opsMod = null;
 async function openOps() {
-  if (!opsMod) { opsMod = await import('./ops-ui.js'); opsMod.initOps({ getStore: () => admin() }); }
+  if (!opsMod) {
+    opsMod = await import('./ops-ui.js');
+    opsMod.initOps({ getStore: () => admin(), players: {
+      admin: () => admin(),
+      storeFor: (id) => createCloud({ kind: 'siang', token: reviewerToken, player: id }),
+      players: () => cloudPlayers,
+      pending: () => inboxItems,
+      inboxReady: () => inboxJob,
+      refreshInbox: () => maybeRefreshInbox(true),
+      goInbox: () => { showTab('inbox'); window.scrollTo({ top: 0 }); },
+      // 寄紙條／出委託：換成這位玩家，跳到「出題」對應的卡片
+      goMake: (id, what) => { players.active = `cf:${id}`; savePlayers(); renderCloud(); switched(); showTab('make'); $(what === 'mission' ? 'sec-mission' : 'sec-letter').scrollIntoView({ block: 'start' }); },
+    } });
+  }
   if (currentTab() !== 'ops') return;
   if (reviewerToken) void opsMod.refreshOps(); else opsMod.lockOps();
 }
@@ -728,10 +741,11 @@ const selected = new Set();
 const inboxUrls = [];
 const inboxSources = () => entries().filter((e) => !e.cloud?.revoked);
 const timeOf = (kind, id, at) => { const t = at ? Date.parse(at) : kind === 'mission' ? parseInt(id.slice(0, -4), 36) : NaN; return Number.isFinite(t) ? t : 0; };
+let inboxJob = Promise.resolve(); // 營運「玩家」等收件匣整理好再算待處理數量
 function maybeRefreshInbox(force = false) {
   const sig = inboxSources().map((e) => e.key).join('|');
-  if (!force && sig === inboxSig) return;
-  inboxSig = sig; void refreshInbox();
+  if (!force && sig === inboxSig) return inboxJob;
+  inboxSig = sig; inboxJob = refreshInbox().catch(() => {}); return inboxJob;
 }
 async function pendingFor(e) {
   const s = createCloud(e.config);

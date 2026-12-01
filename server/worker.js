@@ -30,6 +30,7 @@
 //   POST /guest                         → 沒有邀請碼的玩家第一次寄照片時拿一組訪客碼 GUEST-…（見下面 guestRoute）
 //   GET  /missions                      → 給所有人的委託（不用邀請碼，shared/missions/）
 //   GET  /admin/guests                  → 審核員看寄過照片的訪客
+//   GET  /admin/player-days             → 審核員看每位邀請碼玩家近 30 天哪幾天有連上（湘 12/1 營運「玩家」；只記玩家編號＋台灣日期）
 //   Cron Trigger 每分鐘（* * * * *）→ runTimers 推出到期的提醒
 //
 // 手機通知（Web Push，湘 11/21）：審核員把審核結果、紙條、照片回覆、新委託寫進某位玩家的空間時，
@@ -74,6 +75,7 @@ export async function ensureSchema(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS claims (k TEXT PRIMARY KEY, n INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS guests (id TEXT PRIMARY KEY, token_hash TEXT UNIQUE, created TEXT, posted TEXT, revoked INTEGER DEFAULT 0)'),
     db.prepare('CREATE TABLE IF NOT EXISTS guest_quota (k TEXT PRIMARY KEY, n INTEGER)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS player_days (id TEXT, day TEXT, PRIMARY KEY (id, day))'),
   ]);
 }
 
@@ -89,8 +91,12 @@ async function whoIs(request, db) {
   }
   const p = await db.prepare('SELECT id, name, seen FROM players WHERE token_hash = ? AND revoked = 0').bind(hash).first();
   if (!p) return null;
-  const today = new Date().toISOString().slice(0, 10);
-  if (!p.seen || p.seen.slice(0, 10) !== today) await db.prepare('UPDATE players SET seen = ? WHERE id = ?').bind(new Date().toISOString(), p.id).run();
+  // 一天（台灣時間）只寫一次：更新最後上線＋記下這天有來（營運「玩家」的近 14 天格子）
+  const now = Date.now(); const today = taiwanDay(now);
+  if (!p.seen || taiwanDay(Date.parse(p.seen)) !== today) {
+    await db.prepare('UPDATE players SET seen = ? WHERE id = ?').bind(new Date(now).toISOString(), p.id).run();
+    await db.prepare('INSERT OR IGNORE INTO player_days (id, day) VALUES (?, ?)').bind(p.id, today).run();
+  }
   return { role: 'player', player: p.id, name: p.name };
 }
 
@@ -414,6 +420,14 @@ async function handle(request, env, ctx) {
     if (route === '/admin/guests' && request.method === 'GET') {
       const { results } = await db.prepare('SELECT id, created, posted, revoked FROM guests WHERE posted IS NOT NULL ORDER BY posted DESC LIMIT 300').all();
       return json(results.map((r) => ({ ...r, revoked: Boolean(r.revoked) })));
+    }
+    if (route === '/admin/player-days' && request.method === 'GET') {
+      const since = taiwanDay(Date.now() - 29 * 86400e3);
+      await db.prepare('DELETE FROM player_days WHERE day < ?').bind(taiwanDay(Date.now() - 60 * 86400e3)).run();
+      const { results } = await db.prepare('SELECT id, day FROM player_days WHERE day >= ? ORDER BY day').bind(since).all();
+      const days = {};
+      for (const r of results) (days[r.id] ||= []).push(r.day);
+      return json({ today: taiwanDay(), since, days });
     }
     if (route === '/admin/claims' && request.method === 'GET') { const { results } = await db.prepare('SELECT k, n FROM claims').all(); return json(Object.fromEntries(results.map((r) => [r.k, r.n]))); }
     if (route === '/admin/players' && request.method === 'POST') {

@@ -78,6 +78,21 @@
 
   <!-- 營運（湘 11/28）：上線看板＋Bug 清單。資料在小湘雲端 shared/ops/，只有審核員通行碼讀得到 -->
   <p class="hint all-locked" id="ops-locked" data-panel="ops-x" hidden>要先到「設定」登入審核員通行碼，才看得到營運資料。</p>
+  <div class="ops-views" id="ops-views" role="group" aria-label="營運" data-panel="ops-x" hidden>
+    <button type="button" data-ops-view="board" aria-pressed="true">上線與 Bug</button>
+    <button type="button" data-ops-view="players" aria-pressed="false">玩家</button>
+  </div>
+  <section class="card ops" id="ops-players" data-panel="ops-x" hidden>
+    <div id="pl-roster">
+      <div class="inbox-top"><h2>玩家名冊</h2><button class="btn btn--quiet btn--small" type="button" id="pl-refresh">重新整理</button></div>
+      <p class="hint">有邀請碼的玩家和寄過東西的訪客。沒邀請碼的玩家只算人數（在「設定」的新玩家）。</p>
+      <div class="chips" id="pl-filter" role="group" aria-label="篩選"></div>
+      <div class="pl-search"><input id="pl-search" type="search" maxlength="20" autocomplete="off" placeholder="搜尋名字" aria-label="搜尋名字"><select id="pl-sort" aria-label="排序"></select></div>
+      <ul class="pl-list" id="pl-list"></ul>
+    </div>
+    <div id="pl-detail" hidden></div>
+    <p class="status" id="pl-status" role="status"></p>
+  </section>
   <section class="card ops" id="sec-ops-board" data-panel="ops-x" hidden>
     <div class="inbox-top"><h2>上線看板</h2><button class="btn btn--quiet btn--small" type="button" id="ops-refresh">重新整理</button></div>
     <div class="ops-vers">

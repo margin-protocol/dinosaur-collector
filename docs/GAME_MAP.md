@@ -55,7 +55,7 @@
 - **世界與口吻**（11/28）：圖鑑第一層「創始｜原典｜異世」來自 eggs.js `WORLDS[].realm`＋`REALMS`；原典・棲川市（`ch`，CH-001～）是棲川往昔的小朋友，異世・墨痕江湖（`mo`）。不是創始的居民都用 world-voice.js 說話（`isMoVoice`），`voiceOf` 分江湖 `mo`／小朋友 `ch`。男生居民在 CHARACTER_TABLE 寫 `he: true`，介面用 `pronoun(no)` 說「他」。
 - **換版**：sw.js 採快取優先，打開遊戲只用 HEAD 檢查 changelog.json 判斷有沒有新版，所以**每次推送都要在 changelog.json 最上面加一筆**。只有測試服看得到的更新加上 `"test": true`。
 - **測試服**：網址加 `?test`（test-boot.js、test-server.js），存檔跟正式服分開，第一次打開會拿到一份全滿的存檔。
-- **後台**：server/worker.js（Cloudflare Worker＋D1）負責雲端備份（要邀請碼）、回家和討伐的手機通知（push.js、push-timers.js）、全服信箱、審核室和營運看板（review.js、ops.js、ops-ui.js、cloud.js）。邀請碼和 token 只存在玩家自己的裝置上。沒有邀請碼的玩家寄委託照片或「問題反饋」（原寄照片給湘，回報問題／分享生活）時，遊戲跟後台拿一組訪客碼 GUEST-…（localStorage `siang-collector:guest:v1`，不進存檔），只能寄照片、看湘的回覆；用訪客碼寄的委託／記憶記 `guest: true`。給所有人的委託放 `shared/missions/`（公開 GET /missions）。
+- **後台**：server/worker.js（Cloudflare Worker＋D1）負責雲端備份（要邀請碼）、回家和討伐的手機通知（push.js、push-timers.js）、全服信箱、審核室和營運看板（review.js、ops.js、ops-ui.js、cloud.js）。營運分頁另有「玩家」名冊→個人頁（player-ops.js、player-ops-ui.js，湘 12/1 選 A）：進度讀玩家的 `backups/latest.json`，上線日讀 D1 `player_days`（只記邀請碼玩家編號＋台灣日期，留 60 天，GET /admin/player-days 審核員才讀得到）；沒邀請碼的玩家看不到個人。邀請碼和 token 只存在玩家自己的裝置上。沒有邀請碼的玩家寄委託照片或「問題反饋」（原寄照片給湘，回報問題／分享生活）時，遊戲跟後台拿一組訪客碼 GUEST-…（localStorage `siang-collector:guest:v1`，不進存檔），只能寄照片、看湘的回覆；用訪客碼寄的委託／記憶記 `guest: true`。給所有人的委託放 `shared/missions/`（公開 GET /missions）。
 - **可信時間**：活動和支線開關看伺服器時間（events.js `eventNow`、side.js `sideNowMs`），不看手機時間。
 
 ## 4. 湘定好的規則（不能改，除非湘明說要改）

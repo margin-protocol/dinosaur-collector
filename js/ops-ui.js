@@ -164,7 +164,8 @@ function render() {
 export async function refreshOps() {
   if (!store) return;
   $('ops-locked').hidden = true;
-  $('sec-ops-board').hidden = false; $('ops-bugs').hidden = false;
+  showView();
+  if (view === 'players') void openPlayers();
   $('ops-status').textContent = '讀取中…';
   const versions = Promise.allSettled([readVersion(new URL('changelog.json', location.href).href), readVersion(MAIN_URL)]);
   try {
@@ -179,8 +180,41 @@ export async function refreshOps() {
   loaded = true; render();
 }
 
-export function initOps({ getStore }) {
+// 「上線與 Bug」｜「玩家」（湘 12/1 選 A）：玩家名冊在 js/player-ops-ui.js，用到才載入
+let view = (() => { try { return localStorage.getItem('siang-collector:ops-view:v1') === 'players' ? 'players' : 'board'; } catch { return 'board'; } })();
+let playersMod = null;
+let playerDeps = null;
+function showView() {
+  document.querySelectorAll('#ops-views [data-ops-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.opsView === view)));
+  $('ops-views').hidden = false;
+  $('sec-ops-board').hidden = $('ops-bugs').hidden = view !== 'board';
+  $('ops-players').hidden = view !== 'players';
+}
+async function openPlayers() {
+  if (!playersMod) { playersMod = await import('./player-ops-ui.js'); playersMod.initPlayers(playerDeps); }
+  await playerDeps.inboxReady?.();
+  await playersMod.refreshPlayers();
+}
+// 玩家個人頁的「加進 Bug 清單」：先讀最新的看板再加，免得蓋掉別人剛改的
+export async function addBugFromPlayer(draft) {
+  try {
+    const got = await store().getJSON(OPS_PATH);
+    if (got) board = cleanBoard(got.data);
+    board.bugs.unshift({ id: newId(), ...draft, fixVersion: '', fixed: false, verified: false, verifiedBy: '', verifiedAt: '', created: new Date().toISOString() });
+    board.updated = new Date().toISOString();
+    await store().putJSON(OPS_PATH, board, 'ops', { overwrite: true });
+    filter = 'todo'; render(); return true;
+  } catch { return false; }
+}
+
+export function initOps({ getStore, players }) {
   store = getStore;
+  playerDeps = players ? { ...players, addBug: addBugFromPlayer } : null;
+  if (!playerDeps) view = 'board';
+  document.querySelectorAll('#ops-views [data-ops-view]').forEach((b) => b.addEventListener('click', () => {
+    view = b.dataset.opsView; try { localStorage.setItem('siang-collector:ops-view:v1', view); } catch {}
+    showView(); if (view === 'players') void openPlayers();
+  }));
   document.querySelectorAll('#ops-filter [data-filter]').forEach((c) => c.addEventListener('click', () => { filter = c.dataset.filter; render(); }));
   $('ops-add').addEventListener('click', () => { editing = 'new'; filter = 'todo'; render(); });
   $('ops-check-form').addEventListener('submit', (e) => {
@@ -193,4 +227,4 @@ export function initOps({ getStore }) {
   $('ops-refresh').addEventListener('click', () => void refreshOps());
   setInterval(() => { if (loaded && !$('sec-ops-board').hidden) renderTimeline(); }, 60e3);
 }
-export function lockOps() { $('ops-locked').hidden = false; $('sec-ops-board').hidden = true; $('ops-bugs').hidden = true; loaded = false; }
+export function lockOps() { $('ops-locked').hidden = false; $('sec-ops-board').hidden = true; $('ops-bugs').hidden = true; $('ops-views').hidden = true; $('ops-players').hidden = true; loaded = false; }

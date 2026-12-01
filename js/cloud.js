@@ -63,6 +63,7 @@ function createSiangCloud(config) {
     // 審核員專用
     async players() { return (await call('GET', '/admin/players')).json(); },
     async guests() { return (await call('GET', '/admin/guests')).json(); },
+    async playerDays() { return (await call('GET', '/admin/player-days')).json(); },
     async newPlayers() { return (await call('GET', '/admin/new-players')).json(); },
     async claims() { return (await call('GET', '/admin/claims')).json(); },
     async addPlayer(name) { return (await call('POST', '/admin/players', { body: JSON.stringify({ name }) })).json(); },
