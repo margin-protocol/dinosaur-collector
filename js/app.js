@@ -10,7 +10,7 @@ const EVENT_THEATER_SKIN = 'b'; // 活動劇情劇場外觀（湘選；a 劇場�
 buildStories(EVENT_THEATER_SKIN);
 import { buildSideStories } from './side-theater.js';
 buildSideStories();
-import { renderAtlas, atlasSummary, renderTeamTools, presetActions } from './team-ui.js';
+import { renderAtlas, renderTeamTools, presetActions } from './team-ui.js';
 import { savePreset, ensureTeamBonds, effectText, teamBond } from './team-bonds.js';
 import { featureIcon } from './ui-icons.js';
 import { setupThemes, THEME_KEY, THEMES, applyTheme, saveTheme, readTheme } from './themes.js';
@@ -4354,15 +4354,19 @@ const enemyArt = (id, cls = '') => {
 };
 const allBusy = () => new Set([...busyNos(state), ...battle.battleNos(state), ...lab.labNos(state)]); // 研究室調配中的也不能討伐
 function showErrandTab(tab) {
-  for (const t of ['errand', 'battle', 'kitchen']) { $(`tab-${t}`).setAttribute('aria-selected', String(tab === t)); $(`${t}-pane`).hidden = tab !== t; }
-  $('errand-title').textContent = { battle: '討伐', kitchen: '小湘廚房' }[tab] || '派小湘出門';
-  $('errand-title').previousElementSibling.textContent = { battle: 'BATTLE', kitchen: 'SIANG KITCHEN' }[tab] || 'ERRANDS';
+  for (const t of ['errand', 'battle', 'kitchen', 'atlas']) { $(`tab-${t}`).setAttribute('aria-selected', String(tab === t)); $(`${t}-pane`).hidden = tab !== t; }
+  $('errand-title').textContent = { battle: '討伐', kitchen: '小湘廚房', atlas: '羈絆與插畫圖鑑' }[tab] || '派小湘出門';
+  $('errand-title').previousElementSibling.textContent = { battle: 'BATTLE', kitchen: 'SIANG KITCHEN', atlas: 'MOMENTS WE KEPT' }[tab] || 'ERRANDS';
+  if (tab === 'atlas') renderAtlasPane(); // 湘 12/1：羈絆合照＋特別插畫放在出門／討伐／廚房旁邊
   if (tab === 'battle') { renderBattle(); showTip('battle', $('battle-pane')); }
   if (tab === 'kitchen') { kitchenResult = null; kitchenMeal = null; cookbookPage = 0; renderKitchen(); }
 }
 $('tab-errand').addEventListener('click', () => showErrandTab('errand'));
 $('tab-battle').addEventListener('click', () => showErrandTab('battle'));
 $('tab-kitchen').addEventListener('click', () => showErrandTab('kitchen'));
+$('tab-atlas').addEventListener('click', () => showErrandTab('atlas'));
+$('battle-active-toggle').addEventListener('click', () => { try { localStorage.setItem(TRIPS_KEY, tripsOpen() ? '0' : '1'); } catch {} renderBattle(); });
+function renderAtlasPane() { renderAtlas($('team-bond-atlas'), state); }
 
 /* ---------- 小湘廚房（皮寶企劃，11/20）：選食材開煮 → 餵小湘 ---------- */
 // 餵食名單：依系列分組、系列可以收起來（湘 11/25 選 C），收起來的系列記在這裡
@@ -4584,7 +4588,7 @@ function battleTripRow(a, now) { // 討伐中的一隊（上方清單、關卡�
 }
 function renderBattle() {
   renderPresetGlance();
-  renderAtlas($('team-bond-atlas'),state);$('collection-entry-sum').textContent=atlasSummary(state);
+  if (!$('atlas-pane').hidden) renderAtlasPane();
   const b = state.battle; const now = Date.now();
   $('battle-badges').textContent = b.badges;
   const su = battle.slotUse(state);
@@ -4592,11 +4596,16 @@ function renderBattle() {
   { const nx = battle.nextTeamSlot(state); const hint = $('battle-slot-hint'); hint.hidden = !nx || su.used < battle.teamSlots(state); hint.textContent = nx ? `隊伍都派出去了。收集 ${nx.need} 位小湘可以開第 ${nx.slots} 隊（還差 ${nx.left} 位）。` : ''; }
   $('battle-active').classList.toggle('is-compact', b.active.length >= 4); // 4 隊以上改精簡列，手機上不把關卡地圖擠下去
   $('battle-active').replaceChildren(...b.active.map(a => battleTripRow(a, now)));
+  // 出征中收成一行（湘 12/1）：點開看每一隊；有隊伍回來就自動展開
+  { const tg = $('battle-active-toggle'); const backN = b.active.filter(a => battle.isBack(a, now)).length; const fold = b.active.length > 0;
+    const open = fold && (backN > 0 || tripsOpen()); tg.hidden = !fold;
+    if (fold) { const soon = Math.min(...b.active.map(a => Date.parse(a.until) - now)); tg.replaceChildren(el('b', null, `出征中 ${b.active.length} 隊`), el('small', null, backN ? `${backN} 隊回來了，看戰報` : `最快 ${battle.fmtMinutes(soon)}回來`), el('i', null, open ? '▾' : '▸')); tg.setAttribute('aria-expanded', String(open)); tg.classList.toggle('has-back', backN > 0); }
+    $('battle-active').hidden = fold && !open; }
   // 關卡畫面和特訓只能開一個：從戰報「再打一次」、通知等地方選了關卡就收起特訓（玩家 11/28 回報兩個疊在一起）
   if (battleEnemy) $('battle-train').hidden = true;
   const inStage = Boolean(battleEnemy); const inTrain = !$('battle-train').hidden;
   if (!inStage) $('team-presets-glance').hidden = false;
-  $('battle-map').hidden = inStage || inTrain; $('battle-stage').hidden = !inStage;
+  $('battle-map').hidden = inStage || inTrain; $('battle-stage').hidden = !inStage; $('battle-tabbar').hidden = inStage || inTrain;
   if (!inStage && !inTrain) {
     const wild = state.battle.wild?.list || [];
     const wildSec = document.createElement('section'); wildSec.className = 'battle-chapter battle-wild';
@@ -4654,13 +4663,14 @@ function renderBattle() {
     });
     // 分頁（湘 12/1）：📖 主線＝野外巡邏＋章節＋EX；🏮 活動＝異世活動；🗺️ 支線＝系列支線（12/5 島嶼開放後才出現）
     const tab = battleTab();
+    $('battle-tabbar').replaceChildren(battleTabs(tab)); // 分頁放在最上面（湘 12/1：不要被擠到下面）
     if (tab === 'event') {
       const hubs = evList.map(x => eventHub(x.def, x.sch, evNow));
       if (!hubs.length) { const empty = el('p', 'residents-intro battle-tab-empty', '現在沒有進行中的活動。下一個活動開跑時，會出現在這裡。'); hubs.push(empty); }
-      $('battle-map').replaceChildren(battleTabs(tab), siangRoster(), ...hubs); return;
+      $('battle-map').replaceChildren(siangRoster(), ...hubs); return;
     }
-    if (tab === 'side') { $('battle-map').replaceChildren(battleTabs(tab), siangRoster(), ...sideSections(evNow)); return; }
-    $('battle-map').replaceChildren(battleTabs(tab), siangRoster(), wildSec, ...chapterSecs);
+    if (tab === 'side') { $('battle-map').replaceChildren(siangRoster(), ...sideSections(evNow)); return; }
+    $('battle-map').replaceChildren(siangRoster(), wildSec, ...chapterSecs);
     // 特殊關卡（EX）：還沒解鎖時整區不出現，避免劇透
     for (const x of battle.EXTRA_STAGES) {
       if (!battle.unlocked(state, x.id)) continue;
@@ -4749,16 +4759,16 @@ function sideSkillShort(skill, eff) {
 }
 // ── 主線／副本分頁（湘 11/27 選 A）。停在哪一頁只存在這支手機
 const BATTLE_TAB_KEY = 'siang-collector:battle-tab:v1';
+const TRIPS_KEY = 'siang-collector:battle-trips-open:v1';
+const tripsOpen = () => { try { return localStorage.getItem(TRIPS_KEY) === '1'; } catch { return false; } };
 function battleTab() { let t = 'main'; try { t = localStorage.getItem(BATTLE_TAB_KEY) || 'main'; } catch {} return t === 'event' || (t === 'side' && side.sideOn()) ? t : 'main'; }
 function battleTabs(cur) {
   const bar = el('div', 'battle-tabs'); bar.setAttribute('role', 'tablist');
   const now = events.eventNow(structuredClone({ clock: state.clock }));
-  const live = events.activeEvents(state, now).some(x => x.sch.state === 'battle' || x.sch.state === 'shop');
-  const tabs = [['main', '📖 主線'], ['event', '🏮 活動'], ...(side.sideOn() ? [['side', '🗺️ 支線']] : [])];
+  const tabs = [['main', '主線'], ['event', '活動'], ...(side.sideOn() ? [['side', '支線']] : [])]; // 湘 12/1：紅點很躁、拿掉
   bar.style.setProperty('--n', tabs.length);
   for (const [id, label] of tabs) {
     const b = el('button', null, label); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.battleTab = id; b.setAttribute('aria-selected', String(cur === id));
-    if ((id === 'side' && sideNews(now)) || (id === 'event' && live && cur !== 'event')) b.append(el('i', 'battle-tabs__dot'));
     b.addEventListener('click', () => { try { localStorage.setItem(BATTLE_TAB_KEY, id); } catch {} renderBattle(); });
     bar.append(b);
   }
@@ -5750,8 +5760,6 @@ function openArchive(tab = archiveTab) {
 document.querySelectorAll('[data-archive-tab]').forEach(t => t.addEventListener('click', () => { archiveTab = t.dataset.archiveTab; renderArchive(); }));
 $('open-archive').addEventListener('click', () => { $('function-center').close(); openArchive('battle'); });
 $('open-archive-battle').addEventListener('click', () => openArchive('battle'));
-$('open-collection').addEventListener('click', () => { const d = $('collection-dialog'); if (!d.open) d.showModal(); d.scrollTop = 0; }); // 羈絆＋特別插畫收藏（湘 12/1 移出討伐頁）
-$('close-collection').addEventListener('click', () => $('collection-dialog').close());
 $('close-archive').addEventListener('click', () => $('archive').close());
 $('archive').addEventListener('close', syncRoomActivity);
 
@@ -5768,7 +5776,7 @@ function showTip(id, host, where = 'prepend') {
   if (where === 'before') host.before(card); else host.prepend(card);
 }
 function applyGates() {
-  const GATE_ELEMENTS = { errand: ['home-errand', 'open-errands'], wheel: ['home-wheel', 'open-wheel'], battle: ['open-battle', 'tab-battle', 'open-kitchen'], archive: ['open-archive', 'open-archive-battle'] }; // 放在函式裡：renderAll 在檔案尾端之前就會跑
+  const GATE_ELEMENTS = { errand: ['home-errand', 'open-errands'], wheel: ['home-wheel', 'open-wheel'], battle: ['open-battle', 'tab-battle', 'open-kitchen', 'tab-atlas'], archive: ['open-archive', 'open-archive-battle'] }; // 放在函式裡：renderAll 在檔案尾端之前就會跑
   for (const [id, els] of Object.entries(GATE_ELEMENTS)) {
     if (guide.isUnlocked(state, id)) continue;
     for (const el of els) { const node = document.getElementById(el); if (node) node.hidden = true; }
