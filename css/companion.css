@@ -1675,8 +1675,8 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .collection-pane { margin:0 0 12px; }
 .collection-pane > p:first-child { margin-top:0; }
 .cg-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:8px 0 2px; }
-.cg-thumb { padding:0; border:1px solid var(--t-line); border-radius:8px; overflow:hidden; background:var(--t-panel); aspect-ratio:4/5; }
-.cg-thumb img { display:block; width:100%; height:100%; object-fit:cover; }
+.cg-thumb { position:relative; display:block; width:100%; min-height:0; padding:0; border:1px solid var(--t-line); border-radius:8px; overflow:hidden; background:var(--t-panel); aspect-ratio:4/5; }
+.cg-thumb img { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; } /* iPhone Safari：按鈕裡的 height:100% 算不出來會變白，改絕對定位（湘 12/1 回報） */
 .cg-card .cg-grid:has(> :only-child) { grid-template-columns:1fr; }
 .cg-card .cg-grid:has(> :only-child) .cg-thumb { aspect-ratio:16/9; }
 /* 書靈咕咕書架塔（湘 12/1 選 A）：深色塔樓，各主題都一樣 */

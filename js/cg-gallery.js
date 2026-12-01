@@ -4,6 +4,7 @@ import { BOND_ART } from './bond-art.js';
 
 const S = 'assets/storybooks/';
 const ch = (dir, names) => names.map(([file, w = 1122, h = 1402]) => ({ id: `cg-${dir}-${file}`, src: `${S}${dir}/${file}.webp`, w, h }));
+// 格子用小縮圖（assets/cg-thumbs/<id>.webp，300px 寬），點開才載原圖：湘 12/1 用 4G 開圖鑑一片白
 const boss = (id) => (s) => (s.battle?.stages?.[id]?.clears ? (s.battle.stages[id].firstAt || 'cleared') : null);
 
 export const CG_GROUPS = [
@@ -21,5 +22,6 @@ export const CG_GROUPS = [
 ];
 // 放大檢視借羈絆合照的燈箱：把每張插畫登記進 BOND_ART（src／寬高自己帶）
 for (const g of CG_GROUPS) for (const it of g.items) BOND_ART[it.id] ||= { alt: it.alt || `${g.name}的插畫`, caption: it.caption || g.name, src: it.src, w: it.w, h: it.h };
+for (const g of CG_GROUPS) for (const it of g.items) it.thumb ||= `assets/cg-thumbs/${it.id}.webp`;
 export const cgCount = (s) => CG_GROUPS.reduce((n, g) => n + (g.got(s) ? g.items.length : 0), 0);
 export const CG_TOTAL = CG_GROUPS.reduce((n, g) => n + g.items.length, 0);

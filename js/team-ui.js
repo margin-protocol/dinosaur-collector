@@ -23,7 +23,7 @@ export function renderAtlas(host,state){
   // 特別插畫（湘 12/1 選 B）：主線尾聲插畫＋活動插畫，不算羈絆、沒有加成（js/cg-gallery.js）
   cgPane.append(el('p','主線故事和活動裡的特別插畫。打倒每章 Boss、看完活動劇場就會收進來，點一下放大。'));
   for(const g of CG_GROUPS){const got=g.got(state);const card=el('article',null,'team-bond-card cg-card');card.append(el('small',got?`已收藏 ${g.items.length} 張`:'尚未收藏'),el('h3',got?g.name:'未揭曉的插畫'),el('p',g.clue));
-    if(got){const grid=el('div',null,'cg-grid');for(const it of g.items){const b=el('button',null,'cg-thumb');b.type='button';b.setAttribute('aria-label',`放大${g.name}的插畫`);b.setAttribute('aria-haspopup','dialog');const img=el('img');img.dataset.src=it.src;img.alt='';img.decoding='async';b.append(img);b.onclick=()=>openBondPhoto({id:it.id,name:g.name,cast:g.cast||'',nos:[]},b);grid.append(b);}card.append(grid);}
+    if(got){const grid=el('div',null,'cg-grid');for(const it of g.items){const b=el('button',null,'cg-thumb');b.type='button';b.setAttribute('aria-label',`放大${g.name}的插畫`);b.setAttribute('aria-haspopup','dialog');const img=el('img');img.dataset.src=it.thumb||it.src;img.alt='';img.loading='eager';b.append(img);b.onclick=()=>openBondPhoto({id:it.id,name:g.name,cast:g.cast||'',nos:[]},b);grid.append(b);}card.append(grid);}
     cgPane.append(card);}
   host.replaceChildren(tabs,bondPane,cgPane);show();
 }
