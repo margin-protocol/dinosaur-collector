@@ -4,38 +4,40 @@ import * as qh from '../js/qh.js';
 import { EVENTS, ADVISORS } from '../js/qh-data.js';
 
 assert.equal(qh.newRun(['wen', 'du']), null, '要剛好三位');
-const r = qh.newRun(['wen', 'du', 'jian']);
+const r = qh.newRun(['wen', 'xu', 'jian']);
 assert.deepEqual(r.meters, { fund: 80, trust: 65, share: 75, rep: 70, family: 60 });
 qh.enterEvent(r, 'E02');
 assert.equal(r.time, 3);
-// 沒帶程不言：看不到他的調查
-assert.ok(!qh.looksOf(r).some((l) => l.by === 'cheng'));
-assert.equal(qh.look(r, 'law'), null);
-// 沒調查前：C、E 沒出現
-assert.deepEqual(qh.optionsOf(r).map((o) => o.key), ['A', 'B', 'D']);
-assert.equal(qh.hiddenOptions(r), 2);
-qh.look(r, 'list'); qh.look(r, 'forecast'); qh.look(r, 'story');
+// 沒帶聞止水以外的人：看不到別人的調查
+assert.ok(!qh.looksOf(r).some((l) => l.by && !r.team.includes(l.by)));
+assert.equal(qh.look(r, 'nope'), null);
+// 沒查工會提案前：C 沒出現
+assert.deepEqual(qh.optionsOf(r).map((o) => o.key), ['A', 'B']);
+assert.equal(qh.hiddenOptions(r), 1);
+qh.look(r, 'union'); qh.look(r, 'risk'); qh.look(r, 'photo');
 assert.equal(r.time, 0);
 assert.equal(qh.look(r, 'books'), null, '時間用完不能再查');
-assert.deepEqual(qh.optionsOf(r).map((o) => o.key), ['A', 'B', 'C', 'D', 'E']);
-// 聽過聞止水的故事：A 的小鎮後果看得見
-assert.deepEqual(qh.optionsOf(r).find((o) => o.key === 'A').seen.map((x) => x.key), ['a-town']);
+assert.deepEqual(qh.optionsOf(r).map((o) => o.key), ['A', 'B', 'C']);
+// 查過人力配置＋周邊紀錄：A 的兩條後果都看得見
+assert.deepEqual(qh.optionsOf(r).find((o) => o.key === 'A').seen.map((x) => x.key), ['a-skill', 'a-town']);
 // 簽 A
 const last = qh.decide(r, 'A');
-assert.deepEqual(last.delta, { fund: 10, trust: -15, share: 8, rep: -6 });
-assert.equal(qh.pendingCount(r), 2); assert.equal(qh.pendingKnown(r).length, 1);
+assert.deepEqual(last.delta, { fund: 12, trust: -15, share: 10, rep: -5 });
+assert.equal(qh.pendingCount(r), 2); assert.equal(qh.pendingKnown(r).length, 2);
 assert.equal(qh.decide(r, 'B'), null, '簽過不能再簽');
 assert.equal(qh.toLetter(r).from, '包裝線的阿芳');
+// 回音：只播 E09 的，E13 的留到三十年後；旗標在後果發生時才寫入
+assert.ok(!r.flags.includes('e02-layoff'));
 const echo = qh.toEcho(r);
-assert.deepEqual(echo.map((e) => [e.key, e.known]), [['a-town', true], ['a-suit', false]]);
+assert.deepEqual(echo.map((e) => [e.key, e.known]), [['a-skill', true]]);
 assert.ok(r.flags.includes('e02-layoff'));
-assert.equal(qh.pendingCount(r), 0);
+assert.equal(qh.pendingCount(r), 1);
 // 收信進存檔
 const state = { qh: { run: r } };
 qh.finishRun(state);
 assert.ok(state.qh.letters.E02A); assert.equal(state.qh.runs, 1); assert.ok(!state.qh.run);
 // 資金歸零：提早結束
-const r2 = qh.newRun(['wen', 'du', 'jian']); qh.enterEvent(r2, 'E02'); r2.meters.fund = 15; qh.decide(r2, 'B');
+const r2 = qh.newRun(['wen', 'xu', 'jian']); qh.enterEvent(r2, 'E02'); r2.meters.fund = 15; qh.decide(r2, 'B');
 assert.equal(r2.early, 'fund');
 // 資料檢查：每個 need／reveal／by 都對得上
 for (const [at, ev] of Object.entries(EVENTS)) {

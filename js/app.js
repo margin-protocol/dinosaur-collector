@@ -5368,6 +5368,7 @@ if (document.body.dataset.view === 'dice') diceBook.update();
 qhBook = createQhBook({
   root: $('qh-root'), getState: () => state, toast,
   update: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
+  playTheater: (id, done) => { if (!epilogue.play(id)) return done(); $('chapter-epilogue').addEventListener('close', () => done(), { once: true }); },
 });
 if (document.body.dataset.view === 'qh') qhBook.update();
 let pendingEpilogue = null; let pendingKeepsake = null;

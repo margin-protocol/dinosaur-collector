@@ -3,13 +3,15 @@
 import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
 import { BOOK, METERS, METER_ORDER, ADVISORS, ADVISOR_ORDER, OPENING, EVENTS, DEMO_END } from './qh-data.js';
 import * as qh from './qh.js';
+import { openingStory, eventStory } from './qh-theater.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const para = (s) => String(s || '').split('\n').map((x) => `<p>${esc(x)}</p>`).join('');
 const day = (n) => `DAY ${String(n).padStart(2, '0')} / 30`;
 const signed = (v) => (v > 0 ? `+${v}` : `${v}`);
 
-export function createQhBook({ root, getState, update, toast = () => {} }) {
+export function createQhBook({ root, getState, update, playTheater = (id, done) => done(), toast = () => {} }) {
+  const play = (id) => new Promise((res) => (id ? playTheater(id, res) : res()));
   let pick = []; let picking = false; let sel = null; let busy = false;
   const q = () => getState().qh || {};
   const run = () => q().run || null;
@@ -37,7 +39,8 @@ export function createQhBook({ root, getState, update, toast = () => {} }) {
         <p>聞董事長暫時離開了。接下來三十天，由你代理聞氏集團的決策。</p>
         <p class="qh-note">選三位顧問同行。每個事件有 ${BOOK.time} 小時可以調查：調閱資料、訪談、問顧問。看得越清楚，越知道一個決定會影響誰。這裡沒有道德值，也沒有標準答案。</p>
         <button type="button" class="qh-primary" data-act="pick">接下代理董事長</button>
-        <p class="qh-note">測試服試玩版：E01 開場＋E02《三百封資遣通知》。顧問立繪先借墨痕版。</p>
+        <p class="qh-note">測試服試玩版：E01 開場＋E02《三百封資遣通知》（皮寶 12/1 第一版文案）。顧問立繪先借墨痕版，場景圖還沒畫。</p>
+        ${q().runs ? '<button type="button" class="qh-text" data-act="opening">重看開場</button>' : ''}
       </section>
       <section class="qh-panel"><h2>沒有寄出的信 <span>${got} 封</span></h2><p class="qh-note">每一個決定，都會有人寫信給你。</p>${letterShelf()}</section>`;
   }
@@ -61,7 +64,7 @@ export function createQhBook({ root, getState, update, toast = () => {} }) {
     const ev = EVENTS[r.at]; const looks = qh.looksOf(r); const opts = qh.optionsOf(r); const hidden = qh.hiddenOptions(r);
     if (sel && !opts.some((o) => o.key === sel)) sel = null;
     const found = r.looked.map((k) => looks.find((l) => l.key === k)).filter(Boolean);
-    return `<section class="qh-card"><small>${day(ev.day)}｜${esc(ev.scene)}</small><h1>${esc(ev.title)}</h1>${para(ev.intro)}<blockquote>聞董事長留下的備註<br>${esc(ev.note)}</blockquote></section>
+    return `<section class="qh-card"><small>${day(ev.day)}｜${esc(ev.sceneName)}</small><h1>${esc(ev.title)}</h1>${para(ev.intro)}<blockquote>聞董事長留下的備註<br>${esc(ev.note)}</blockquote></section>
       <section class="qh-panel">${metersHtml(r)}</section>
       <section class="qh-panel"><h2>調查 <span class="qh-clock" aria-label="還有 ${r.time} 小時">${Array.from({ length: BOOK.time }, (_, i) => `<i class="${i < r.time ? 'is-on' : ''}"></i>`).join('')} 還有 ${r.time} 小時</span></h2>
         <div class="qh-looks">${looks.map((l) => { const done = r.looked.includes(l.key); return `<button type="button" class="qh-look${done ? ' is-done' : ''}" data-look="${l.key}" ${done || r.time <= 0 ? 'disabled' : ''}>${l.by ? `<img data-no="${ADVISORS[l.by].no}" alt="">` : '<i class="qh-look__dot" aria-hidden="true"></i>'}<span>${esc(l.label)}</span>${done ? '<em>已調查</em>' : ''}</button>`; }).join('')}</div>
@@ -91,6 +94,7 @@ export function createQhBook({ root, getState, update, toast = () => {} }) {
     return `<section class="qh-card"><small>${day(DEMO_END.day)}｜E09 最後一間工廠</small><h1>${esc(DEMO_END.title)}</h1>${para(DEMO_END.text)}</section>
       <section class="qh-panel"><h2>當時埋下的後果</h2>
         ${echo.length ? echo.map((e) => `<div class="qh-echo"><p>${esc(e.text)}</p><small>${e.known ? '你當時就看見了' : '你當時沒有看見'}・${METER_ORDER.filter((k) => e.delta[k]).map((k) => `${METERS[k].name} ${signed(e.delta[k])}`).join('、') || '數值沒有變'}</small></div>`).join('') : '<p class="qh-note">這個決定，還沒有在這裡留下痕跡。</p>'}
+        ${qh.pendingCount(r) ? `<p class="qh-note">還有 ${qh.pendingCount(r)} 項後果，要到三十年後才會知道。</p>` : ''}
         ${metersHtml(r)}</section>
       <div class="qh-row"><button type="button" class="qh-primary" data-act="finish">結束試玩</button></div>`;
   }
@@ -116,11 +120,12 @@ export function createQhBook({ root, getState, update, toast = () => {} }) {
     if (b.dataset.letter) { const o = EVENTS.E02.options[b.dataset.letter.slice(3)]; reading = o?.letter || null; render(); return window.scrollTo(0, 0); }
     if (b.dataset.look) { await mutate((r) => qh.look(r, b.dataset.look)); return render(); }
     if (b.dataset.opt) { sel = b.dataset.opt; return render(); }
-    if (act === 'pick') { picking = true; pick = []; }
+    if (act === 'pick') { if (!q().runs) await play(openingStory()); picking = true; pick = []; }
+    else if (act === 'opening') { await play(openingStory()); }
     else if (act === 'back') picking = false;
     else if (act === 'close-letter') reading = null;
     else if (act === 'start') { const team = [...pick]; await save((s) => { const qq = qh.ensureQh(s); if (!qq.run) { const r = qh.newRun(team); if (r) qq.run = r; } }); picking = false; }
-    else if (act === 'go-e02') await mutate((r) => qh.enterEvent(r, 'E02'));
+    else if (act === 'go-e02') { await mutate((r) => qh.enterEvent(r, 'E02')); render(); const r = run(); if (r) await play(eventStory('E02', r.team)); }
     else if (act === 'sign') { const k = sel; sel = null; await mutate((r) => qh.decide(r, k)); }
     else if (act === 'letter') await mutate((r) => qh.toLetter(r));
     else if (act === 'echo') await mutate((r) => qh.toEcho(r));

@@ -39,7 +39,7 @@
 | 系列支線 | 常駐支線＋每週輪換支線（12/5 開放） | side.js、side-story.js、side-theater.js | side |
 | 異世活動 | 活動關卡、劇情、信物、墨玉閣、封存 | events.js、event-theater.js、event-mo-story.js、mo-ssr-fx.js | events、clock |
 | 骰命之書（跑團副本，2026-12-01 正式開放） | 選三位同行者、擲骰過遭遇、E13 孵化小龍、收八頁命運書頁 | dice.js（規則）、dice-data.js（文字）、dice-theater.js（劇場）、dice-ui.js（畫面）、css/dice.css；入口 `#open-dice`、畫面 `#dice-root`；稱號在 titles.js `special:dice-witness` | dice（`run` 進行中那一趟、`pages` 翻過的頁、`runs`、`hatched`、`hatchFix`（12/1 補發被當隨機蛋孵掉的小龍，只補一次）、`team`、`daily` 每日委託、`sides`／`hints` 支線進度與跨趟情報、內測資格 `beta`＝兌換碼獎勵 `{type:'beta',feature:'dice'}`，eggs.js 載入時讀它決定 DI 居民在不在） |
-| 權衡之書《千金之重》（決策副本，測試服試玩，湘 12/1） | 選三位顧問、每個事件 3 小時調查（顧問專屬調查）、簽署方案、五項數值、延遲後果、來信；試玩只有 E01＋E02，簽完播 E09 回音 | qh.js（規則）、qh-data.js（文字）、qh-ui.js（畫面）、css/qh.css；入口 `#open-qh`（只有測試服 `qhOn`）、畫面 `#qh-root` | qh（`run` 進行中那一趟：team／meters／time／looked／known 看見的後果／later 還沒發生的後果／flags／mail；`letters` 收過的信 `{E02A: 時間}`、`runs`） |
+| 權衡之書《千金之重》（決策副本，測試服試玩，湘 12/1） | 選三位顧問、每個事件 3 小時調查（顧問專屬調查）、簽署方案、五項數值、延遲後果、來信；試玩只有 E01＋E02，簽完播 E09 回音 | qh.js（規則）、qh-data.js（文字）、qh-ui.js（畫面）、qh-theater.js（劇場，借尾聲劇場）、css/qh.css；入口 `#open-qh`（只有測試服 `qhOn`）、畫面 `#qh-root` | qh（`run` 進行中那一趟：team／meters／time／looked／known 看見的後果／later 還沒發生的後果／flags／mail；`letters` 收過的信 `{E02A: 時間}`、`runs`） |
 | 頁邊茶肆 | 墨點、扶門、三寶紀念蛋（11/29 12:00 起才出現） | studio-jh.js | studioJh |
 | 研究室 | 找線索、選兩位搭檔、調配倒數、領紀念蛋 | lab.js（規則）、recipes.js（配方資料）、research.js（畫面）、research-notes.js | research、recipes、lab、lab2、labSlots |
 | 成就／稱號 | 成就領獎；稱號櫃只能戴一個，戴著才有加成 | achievements.js、titles.js | achievements、title |
