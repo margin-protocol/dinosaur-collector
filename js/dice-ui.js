@@ -63,7 +63,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       <section class="dice-panel dice-panel--start">
         ${r ? `<p class="dice-lead">書還翻在<b>${r.at === 'E13' ? '最後一格' : esc(ENCOUNTERS[r.at].title)}</b>。同行：${r.team.map(nameOf).map(esc).join('、')}</p><button type="button" class="dice-primary" data-act="resume">繼續翻頁</button>`
         : !open ? `<p class="dice-lead">這個故事已經結束了。翻過的命運書頁、遇見的居民和稱號都會一直留著，可以隨時回來重看。</p>`
-        : `<p class="dice-lead">選三位同行者，帶${'零一二三四五六七八九'[BOOK.candles]}盞燭火走進地城。每個遭遇選一種做法、擲一顆二十面骰，加上能力加值，大於等於「難度」就成功。失敗會熄掉一盞燭火，全部熄了，這本書就會先闔上。路上可以自己選岔路、進小房間找道具，每位職業還有一招，一趟能用一次。</p><button type="button" class="dice-primary" data-act="start">${d().runs ? '再翻一次' : '翻開書'}</button>`}
+        : `<p class="dice-lead">選三位同行者，帶${'零一二三四五六七八九'[BOOK.candles]}盞燭火走進地城。每個遭遇選一種做法、擲一顆二十面骰，加上能力加值，大於等於「難度」就成功。失敗會熄掉一盞燭火，全部熄了，這本書就會先闔上。路上可以自己選岔路、進小房間找道具，每位職業還有一招，一趟能用一次。</p>${tixHtml()}<button type="button" class="dice-primary" data-act="start" ${Number.isFinite(dice.tixLeft(st())) && dice.tixLeft(st()) <= 0 ? 'disabled' : ''}>${d().runs ? '再翻一次' : '翻開書'}</button>`}
         ${open ? dailyHtml() : ''}
         <div class="dice-row"><button type="button" class="dice-text" data-act="opening">重看開場</button>${Number.isFinite(d().notice) ? '<button type="button" class="dice-text" data-act="notice">重看公會告示</button>' : ''}${all ? '<button type="button" class="dice-text" data-act="library">夜晚的圖書館</button>' : ''}</div>
       </section>
@@ -73,6 +73,14 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
         <p class="dice-note">${all ? `已拿到稱號「${WITNESS_TITLE.name}」。` : `每一頁第一次翻到：化石 ${dice.PAGE_FOSSILS}＋骰命蛋 1 顆。八頁收齊：稱號「${WITNESS_TITLE.name}」＋圖書館劇場。`}之後每走完一趟有 ${pct(dice.EGG_CHANCE)} 機率再拿一顆骰命蛋。</p>
         <p class="dice-note">走到最後一格的那一刻，會遇見<b>初生之翼・小龍</b>${d().hatched ? '（已相遇）' : ''}。走過 ${d().runs || 0} 趟。</p>
       </section>`;
+  }
+
+  // 冒險卷（12/1）：一天 3 張；三趟燭火都燒完會補 1 張
+  function tixHtml() {
+    const left = dice.tixLeft(st()); if (!Number.isFinite(left)) return '';
+    const bonus = dice.tixBonus(st()); const all = dice.DAILY_TIX + (bonus ? 1 : 0);
+    const marks = Array.from({ length: all }, (_, i) => `<i class="${i < left ? 'is-on' : ''}${bonus && i === all - 1 ? ' is-bonus' : ''}" aria-hidden="true"></i>`).join('');
+    return `<p class="dice-tix"><span class="dice-tix__marks">${marks}</span>今日冒險卷 ${left}／${all}${left ? '' : '・明天再來'}${bonus ? '（含補償 1 張）' : ''}</p>`;
   }
 
   function dailyHtml() {
@@ -394,6 +402,8 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       const sd = SIDES[x.key];
       if (x.complete) { if (sd.epilogue) await theater(sideStory(x.key, 0, null, 'epilogue')); toast(`🎁 ${sd.npc}的過往全部看完了！${sd.keepsake ? `拿到信物「${sd.keepsake.name}」。` : ''}`); }
     }
+    if (lastResult.tix === 'bonus') toast('🕯️ 今天三趟燭火都燒完了……補你一張冒險卷，再試一次吧！');
+    if (lastResult.tix === 'title') toast(`🎲 骰子今天真的不站你這邊……拿到稱號「${dice.UNLUCKY_TITLE.name}」，可以到稱號櫃戴上。`);
     if (lastResult.allNow) { await theater(libraryStory()); toast(`🏅 八頁收齊！拿到稱號「${WITNESS_TITLE.name}」，可以到稱號櫃戴上。`); }
     render();
   }
@@ -474,13 +484,15 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     }
     if (act === 'start') {
       if (!IS_TEST && !dice.storyOpen()) return render();
+      if (dice.tixLeft(st()) <= 0) { toast('今天的冒險卷用完了，明天再來翻開書吧。'); return render(); }
       mode = 'team'; pick = (d().team || []).filter((no) => st().dex?.[no]);
       if (!d().runs) { render(); await theater(openingStory(pick)); }
       return render();
     }
     if (act === 'go') {
       if (pick.length !== dice.TEAM_SIZE || (!IS_TEST && !dice.storyOpen())) return render();
-      await save((s) => { const dd = dice.ensureDice(s); if (!dd.run) dd.run = dice.newRun(pick, Math.random, Date.now(), { ...(dd.sides || {}) }, { ...(dd.hints || {}) }); dd.team = [...pick]; });
+      const ok = await save((s) => { const dd = dice.ensureDice(s); if (dd.run) return true; if (!dice.useTix(s)) return false; dd.run = dice.newRun(pick, Math.random, Date.now(), { ...(dd.sides || {}) }, { ...(dd.hints || {}) }); dd.team = [...pick]; return true; });
+      if (ok && !ok.result) { toast('今天的冒險卷用完了，明天再來翻開書吧。'); mode = 'cover'; return render(); }
       mode = 'run'; return afterStep();
     }
     if (act === 'again') {

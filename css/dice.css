@@ -248,3 +248,10 @@
 
 /* 開放期間（12/1：以龍之名只開到 12/31） */
 .dice-period { margin: 0; font-size: 12px; letter-spacing: .08em; color: var(--d-gold); opacity: .9; }
+
+/* 冒險卷（12/1） */
+.dice-tix { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font-size: 13px; color: var(--d-muted); }
+.dice-tix__marks { display: inline-flex; gap: 4px; }
+.dice-tix__marks i { width: 10px; height: 14px; border-radius: 2px; border: 1px solid var(--d-gold); opacity: .45; }
+.dice-tix__marks i.is-on { background: var(--d-gold); opacity: 1; }
+.dice-tix__marks i.is-bonus { border-style: dashed; }

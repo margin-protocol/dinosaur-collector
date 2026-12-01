@@ -227,3 +227,27 @@ console.log('dice-beta reward ok');
   const none = mk(); none.dice = {}; assert.equal(dice.repairHatchGift(none), false, '沒領過不補');
   console.log('dice-hatch-repair ok');
 }
+
+// 12/1 湘：冒險卷一天 3 張；三趟都燒完補 1 張；補的那趟也燒完 → 稱號
+{
+  globalThis.__SIANG_TEST__ = false;
+  const day = Date.parse('2026-12-10T10:00:00+08:00');
+  const s = { dice: {} };
+  assert.equal(dice.tixLeft(s, day), 3);
+  for (let i = 0; i < 3; i += 1) { assert.equal(dice.useTix(s, day + i), true); assert.equal(dice.tixAfter(s, '03', day + i, day + i + 1), null); }
+  assert.equal(dice.tixLeft(s, day + 10), 0); assert.equal(dice.useTix(s, day + 10), false, '用完了');
+  const s2 = { dice: {} };
+  for (let i = 0; i < 3; i += 1) dice.useTix(s2, day);
+  const r = ['01', '01', '01'].map((p) => dice.tixAfter(s2, p, day, day + 5));
+  assert.deepEqual(r, [null, null, 'bonus']); assert.equal(dice.tixLeft(s2, day + 6), 1, '補一張');
+  assert.equal(dice.useTix(s2, day + 6), true);
+  assert.equal(dice.tixAfter(s2, '01', day + 6, day + 7), 'title'); assert.ok(Number.isFinite(s2.dice.unlucky));
+  assert.equal(dice.ensureDice(s2).tix.bonus, true, 'ensureDice 留著卷');
+  // 有走到結局就不補
+  const s3 = { dice: {} }; for (let i = 0; i < 3; i += 1) dice.useTix(s3, day);
+  assert.deepEqual(['01', '03', '01'].map((p) => dice.tixAfter(s3, p, day, day + 5)), [null, null, null]);
+  // 隔天重新 3 張
+  assert.equal(dice.tixLeft(s2, day + 86400e3), 3);
+  globalThis.__SIANG_TEST__ = true;
+  console.log('dice-tix ok');
+}

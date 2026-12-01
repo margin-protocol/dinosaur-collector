@@ -38,6 +38,8 @@ export function ensureDice(state) {
     ...(d.sides && typeof d.sides === 'object' ? { sides: Object.fromEntries(Object.entries(d.sides).filter(([k, v]) => SIDES[k] && Number.isSafeInteger(v) && v > 0)) } : {}), // NPC 支線看完幾段
     ...(d.daily && typeof d.daily.day === 'string' ? { daily: { day: d.daily.day, done: Boolean(d.daily.done) } } : {}), // 今日委託：哪一天完成了 // 看過「公會的三張告示」的時間
     ...(d.beta ? { beta: true } : {}),
+    ...(d.tix && typeof d.tix.day === 'string' ? { tix: { day: d.tix.day, used: Number.isSafeInteger(d.tix.used) ? d.tix.used : 0, fails: Number.isSafeInteger(d.tix.fails) ? d.tix.fails : 0, ...(d.tix.bonus ? { bonus: true } : {}) } } : {}), // 今天的冒險卷（12/1）
+    ...(Number.isFinite(d.unlucky) ? { unlucky: d.unlucky } : {}), // 拿到「不被骰子眷顧的人」的時間
   };
   return state.dice;
 }
@@ -427,10 +429,36 @@ export function finishRun(state, rng = Math.random, now = Date.now(), chars = nu
   const hints = {};
   for (const k of run.hints || []) { const part = run.sideNext?.[k] || 0; if ((d.sides?.[k] || 0) === part) hints[k] = part; }
   if (Object.keys(hints).length) d.hints = hints; else delete d.hints;
+  out.tix = tixAfter(state, page, run.start, now);
   out.all = PAGE_ORDER.every((p) => d.pages[p]);
   out.allNow = out.all && first;
   delete d.run;
   return out;
+}
+
+// 冒險卷（湘 12/1）：一天 3 張，翻開書（出發）用 1 張。三趟都沒走到結局（燭火燒完＝第一頁）補 1 張；
+// 補的那趟還是沒走到 → 稱號「不被骰子眷顧的人」。換日照台灣時間。測試服不限
+export const DAILY_TIX = 3;
+export const UNLUCKY_TITLE = { name: '不被骰子眷顧的人', text: '一天之內四次燭火燒盡。骰子不站在你這邊，但你還是翻開了第四次。' };
+function tixOf(d, now) { const day = dayKey(now); return d.tix?.day === day ? d.tix : { day, used: 0, fails: 0 }; }
+export function tixLeft(state, now = Date.now()) {
+  if (globalThis.__SIANG_TEST__) return Infinity;
+  const t = tixOf(state.dice || {}, now); return Math.max(0, DAILY_TIX + (t.bonus ? 1 : 0) - t.used);
+}
+export const tixBonus = (state, now = Date.now()) => Boolean(tixOf(state.dice || {}, now).bonus);
+export function useTix(state, now = Date.now()) {
+  if (tixLeft(state, now) <= 0) return false; const d = state.dice || (state.dice = ensureDice(state)); // 不重建 state.dice（呼叫的人手上拿著同一個物件）
+  const t = tixOf(d, now); d.tix = { ...t, used: t.used + 1 }; return true;
+}
+// 一趟結束時算：回傳 'bonus'（補一張）、'title'（拿到稱號）或 null。只算今天出發的那幾趟
+export function tixAfter(state, page, startedAt, now = Date.now()) {
+  if (globalThis.__SIANG_TEST__) return null;
+  const d = state.dice || ensureDice(state); const t = tixOf(d, now); // 不重建 state.dice（finishRun 手上拿著同一個物件）
+  if (!Number.isFinite(startedAt) || dayKey(startedAt) !== t.day || page !== '01') return null;
+  const fails = t.fails + 1; d.tix = { ...t, fails };
+  if (!t.bonus && t.used >= DAILY_TIX && fails >= DAILY_TIX) { d.tix.bonus = true; return 'bonus'; }
+  if (t.bonus && fails >= DAILY_TIX + 1 && !d.unlucky) { d.unlucky = now; return 'title'; }
+  return null;
 }
 
 // 走到 E13 的那一刻：第一次孵化送小龍
