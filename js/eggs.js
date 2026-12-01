@@ -172,7 +172,7 @@ export const EGGS = {
     hatches: null,
     stocked: true,
     world: 'di',
-    pool: { 'DI-002': 1, 'DI-003': 1, 'DI-004': 1, 'DI-006': 1, 'DI-005': 2, 'DI-007': 2, 'DI-008': 2, 'DI-009': 2 },
+    pool: { 'DI-002': 1, 'DI-003': 1, 'DI-004': 1, 'DI-006': 1, 'DI-005': 2, 'DI-007': 2, 'DI-008': 2, 'DI-009': 2, 'DI-010': 3, 'DI-011': 3, 'DI-012': 3 }, // R 3 份（12/1）
     mix: { from: 'ordinary', share: 0.3, pity: 10 },
   },
   // 權衡蛋（湘 12/1）：權衡之書七位顧問卡的蛋。每頁終局第一次翻到送 1 顆、之後每走完一趟 20%（js/qh.js）。
@@ -447,6 +447,10 @@ const CHARACTER_TABLE = {
   'QH-006': { no: 'QH-006', name: '法律與治理顧問・程不言', rarity: 'SSR', line: "「簽名之前，請確認你願意承擔的不只是契約上的責任。」", image: 'qh-006-cheng-buyan-governance', series: 'qh', origin: { id: 'cheng-buyan', world: '棲川市', role: '刑事辯護律師' }, worldRole: '法律與治理顧問', quote: "好的制度，不是讓善良的人擁有更多權力，而是讓不夠善良的人，也無法輕易傷害別人。", he: true, sidePreview: true },
   'QH-007': { no: 'QH-007', name: '永續發展顧問・林晏洄', rarity: 'SR', line: "「別擔心，大自然很有耐心。只是不太擅長原諒。」", image: 'qh-007-lin-yanhui-future', series: 'qh', origin: { id: 'lin-yanhui', world: '棲川市', role: '環境顧問' }, worldRole: '永續發展顧問', quote: "我們沒有向下一代借用這個世界的權利，卻總是擅自替他們簽署借據。", he: true, sidePreview: true },
   'QH-008': { no: 'QH-008', name: '員工關係代表・簡牧陽', rarity: 'SR', line: "「太好了！這次，大家的聲音也能進到會議室了吧？」", image: 'qh-008-jian-muyang-people', series: 'qh', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '員工關係代表', quote: "工作是為了讓大家能夠生活，不是讓大家除了工作以外，什麼都沒有。", he: true, sidePreview: true },
+  // 骰命之書原生居民（湘 12/1，文案皮寶、湘交立繪）：DI-010 伊萊恩、DI-011 雷格、DI-012 薇拉，R 卡，時間點在故事之後
+  'DI-010': { no: 'DI-010', name: '首席醫師・伊萊恩', rarity: 'R', line: "「醫師的職責是挽救生命，而不是決定哪條生命更值得活著。」", image: 'di-010-elaine-r', series: 'dice', worldRole: '王都醫療院首席醫師', quote: "我仍然想救每一個人，只是不再認為任何生命理所當然地應該成為代價。", sidePreview: DICE_OPEN },
+  'DI-011': { no: 'DI-011', name: '屠龍者・雷格', rarity: 'R', line: "「劍還在，但不是每一次相遇都需要拔劍。」", image: 'di-011-reg-r', series: 'dice', worldRole: '艾瑟蘭最後一位屠龍者', quote: "我不必忘記那些死去的人，才能允許另一條生命活下去。", he: true, sidePreview: DICE_OPEN },
+  'DI-012': { no: 'DI-012', name: '龍族學者・薇拉', rarity: 'R', line: "「真正理解一個生命，不代表我們有權擁有它。」", image: 'di-012-vera-r', series: 'dice', worldRole: '龍族研究站研究員', quote: "最好的研究成果，或許是有一天，研究對象能自由地離開我們。", sidePreview: DICE_OPEN },
   '090': { no: '090', name: '再接再厲小湘', rarity: 'SR', line: "「沒關係啦……我本來就沒有很想讀……嗚嗚嗚可是我真的很想讀嘛！！」", image: 'siang-090-rejected', series: 'memorial', special: true },
   // 未完待續小湘（湘 11/19）：研究所小湘＋再接再厲小湘的隱藏配方。台詞：data/characters/recipe-088-dialogue.json（皮寶暫編 088，實際 091）
   '091': { no: '091', name: '未完待續小湘', rarity: 'SSR', line: "「考上了也好，沒考上也好……嘿嘿，我的故事又還沒寫完！」", image: 'siang-091-to-be-continued', series: 'recipe', special: true },
@@ -481,8 +485,8 @@ for (const no of Object.keys(EGGS.qh.pool)) if (!CHARACTER_TABLE[no]) delete EGG
 for (const no of Object.keys(EGGS.qh.pool)) { const ssr = CHARACTER_TABLE[no].rarity === 'SSR'; EGGS.ordinary.pool[no] = ssr ? 0.6 : 2; EGGS.cipher.pool[no] = ssr ? 1.5 : 4; }
 // 內測玩家只有骰命蛋拿得到這八位；普通蛋＋暗號蛋要等全服開放（測試服先進池看效果）
 if (!DICE_BETA || Date.now() >= Date.parse(DICE_OPEN)) for (const no of Object.keys(EGGS.dice.pool)) {
-  const ssr = CHARACTER_TABLE[no].rarity === 'SSR';
-  EGGS.ordinary.pool[no] = ssr ? 0.6 : 2; EGGS.cipher.pool[no] = ssr ? 1.5 : 4;
+  const [o, c] = { SSR: [0.6, 1.5], SR: [2, 4], R: [5, 8] }[CHARACTER_TABLE[no].rarity] || [2, 4]; // R 卡慣例 5／8（12/1 原生居民）
+  EGGS.ordinary.pool[no] = o; EGGS.cipher.pool[no] = c;
 }
 
 // 圖鑑系列：顯示順序就是這裡的順序

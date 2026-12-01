@@ -168,4 +168,8 @@ export const TASTES = {
   'QH-006': { like: '清涼', dislike: '濃甜', secret: ["matcha", "mushroom"] }, // 鮮味與微苦，像一杯濃茶（皮寶：鮮味、苦味／過甜、油膩）
   'QH-007': { like: '菇香', dislike: '怪味', secret: ["moon", "mushroom", "strawberry"] }, // 自己種的香草和菌菇，清淡帶鮮（皮寶：鮮味、清淡／油膩、過鹹）
   'QH-008': { like: '濃甜', dislike: '清涼', secret: ["gear", "redbean", "tangyuan"] }, // 甜甜鹹鹹的點心，最好能分給大家（皮寶：甜味、鹹香／苦味、酸味）
+  // 骰命之書原生居民（湘 12/1，文案皮寶、湘交立繪）：DI-010 伊萊恩、DI-011 雷格、DI-012 薇拉，R 卡，時間點在故事之後
+  'DI-010': { like: '清涼', dislike: '刺激', secret: ["milk", "redbean"] }, // 溫和奶香＋自然甜味的熱食（熱牛奶煮紅豆），想起和米菈的早餐，想起和米菈的早餐；稿子寫「清爽」，遊戲裡最接近的口味是清涼
+  'DI-011': { like: '菇香', dislike: '濃甜', secret: ["mushroom", "gear", "star"] }, // 帶煙燻香氣的樸實熱食（烤菇配硬餅乾，星空下營火邊的味道）；稿子寫「鹹香」，遊戲裡最接近的口味是菇香
+  'DI-012': { like: '果香', dislike: '怪味', secret: ["strawberry", "cloud", "matcha"] }, // 濃郁果香、口感柔軟的甜點配茶（草莓、雲朵棉花糖、抹茶）
 };

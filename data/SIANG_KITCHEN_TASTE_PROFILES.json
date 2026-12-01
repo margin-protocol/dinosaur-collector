@@ -1910,6 +1910,38 @@
         "redbean",
         "tangyuan"
       ]
+    },
+    {
+      "no": "DI-010",
+      "name": "首席醫師・伊萊恩",
+      "like": "清涼",
+      "dislike": "刺激",
+      "secret_combo": [
+        "milk",
+        "redbean"
+      ]
+    },
+    {
+      "no": "DI-011",
+      "name": "屠龍者・雷格",
+      "like": "菇香",
+      "dislike": "濃甜",
+      "secret_combo": [
+        "mushroom",
+        "gear",
+        "star"
+      ]
+    },
+    {
+      "no": "DI-012",
+      "name": "龍族學者・薇拉",
+      "like": "果香",
+      "dislike": "怪味",
+      "secret_combo": [
+        "strawberry",
+        "cloud",
+        "matcha"
+      ]
     }
   ]
 }

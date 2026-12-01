@@ -50,9 +50,12 @@ function fixRun(r) {
 export const isFoundingSiang = (no, chars) => /^\d+$/.test(no) && /小湘/.test(chars[no]?.name || '');
 export function coverOf(no) { return Object.entries(COVER).find(([, c]) => c.nos.includes(no))?.[0] || null; }
 
+// 書裡的原生居民（12/1 R 卡）照人設給職業：醫師→德魯伊（感知）、屠龍者→聖騎士（力量）、學者→法師（智力）
+const NATIVE_CLASS = { 'DI-010': 'druid', 'DI-011': 'paladin', 'DI-012': 'wizard' };
 export function classOf(no, chars) {
   const cover = coverOf(no);
   if (cover) return COVER[cover].cls;
+  if (NATIVE_CLASS[no]) return NATIVE_CLASS[no];
   return SERIES_CLASS[chars[no]?.series] || 'paladin';
 }
 
