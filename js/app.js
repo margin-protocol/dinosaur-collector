@@ -2111,6 +2111,7 @@ function showRibbonCard() {
   $('reveal').dataset.kind = 'gift';
   welcomeResident(c.no, state.dex); renderAll();
 }
+setInterval(() => { if (state.seenIntro) checkRibbonCard(); }, 4000); // 「有什麼新東西」之類的視窗關掉後也會補送
 const ribbonTable = ribbon.initRibbonTable({
   getState: () => state,
   commit: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },

@@ -10,10 +10,14 @@ const key='siang-collector:v1';const save=()=>p.evaluate(k=>JSON.parse(localStor
 const seed=(theme)=>p.evaluate(([k,t])=>{localStorage.setItem('siang-collector:theme:v1',t);const s=JSON.parse(localStorage.getItem(k));s.seenIntro=true;s.dex={'001':{at:'2026-11-10T00:00:00Z'},'005':{at:'2026-11-11T00:00:00Z'}};s.hatched=40;s.tutorial=null;delete s.ribbon;
   s.guide={seen:['battle','errand'],unlocked:['errand','wheel','battle','archive']};localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:residents:v1',JSON.stringify(['001','005']));},[key,theme]);
 const fresh=async()=>{await p.reload();await p.waitForTimeout(1500);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');};
+if(process.env.DBG){p.on('console',m=>{if(m.text().startsWith('DBG'))console.log(m.text())});await p.addInitScript(()=>{const c=HTMLDialogElement.prototype.close;HTMLDialogElement.prototype.close=function(...a){if(this.id==='reveal')console.log('DBG close reveal '+new Error().stack.split('\n').slice(1,5).join(' | '));return c.apply(this,a)};const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){console.log('DBG showModal '+this.id+' '+new Error().stack.split('\n').slice(1,4).join(' | '));return sm.apply(this)}});}
 await p.clock.setFixedTime(new Date('2026-12-01T10:00:00+08:00'));
 await p.goto('http://127.0.0.1:8000');await p.waitForTimeout(500);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.waitForTimeout(2500); // 第一次載入按完 intro 也會送卡：等它存完再改存檔，免得被蓋掉
 await seed(process.env.THEME||'sakura');await fresh();
 // 1. 活動期間登入：紅絲帶・小湘直接加入收藏，跳相遇畫面
+for(let i=0;i<20&&!(await p.locator('#reveal[open]').count());i++){await p.evaluate(()=>document.querySelectorAll('dialog[open]:not(#reveal)').forEach(d=>d.close()));await p.waitForTimeout(500);}
+if(process.env.DBG)console.log(await p.evaluate(()=>({open:[...document.querySelectorAll('dialog[open]')].map(d=>d.id),s:JSON.parse(localStorage.getItem('siang-collector:v1')).ribbon,seen:JSON.parse(localStorage.getItem('siang-collector:v1')).seenIntro,d127:!!JSON.parse(localStorage.getItem('siang-collector:v1')).dex['127']})));
 await p.locator('#reveal[open]').waitFor({timeout:6000});
 assert.match(await p.locator('#reveal-name').textContent(),/紅絲帶・小湘/);
 assert.match(await p.locator('#reveal-en').textContent(),/WORLD AIDS DAY/);

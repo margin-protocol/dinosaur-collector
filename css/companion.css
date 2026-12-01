@@ -1579,8 +1579,8 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .ribbon-seat__face svg { width:60%; height:60%; margin:20%; fill:none; stroke:#b89a8c; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
 .ribbon-seat__name { font-weight:500; white-space:nowrap; }
 .ribbon-seat__quote { display:none; }
-.ribbon-seat__mark { position:absolute; top:-2px; right:calc(50% - 32px); width:18px; height:22px; display:none;
-  background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 64'%3E%3Cpath fill='%23c42a43' d='M24 6c-6 0-10 4.5-10 10.5 0 5.6 4 11.5 10 18.5 6-7 10-12.9 10-18.5C34 10.5 30 6 24 6zM18.5 29 7 56l8.5-2.5L20 61l10.5-29zM29.5 29 41 56l-8.5-2.5L28 61 17.5 32z'/%3E%3Cpath fill='%23fbf5ee' d='M24 12c-3 0-5 2.2-5 5 0 2.6 1.8 5.5 5 9.2 3.2-3.7 5-6.6 5-9.2 0-2.8-2-5-5-5z'/%3E%3C/svg%3E"); }
+.ribbon-seat__mark { position:absolute; top:-4px; right:calc(50% - 34px); width:17px; height:26px; display:none;
+  background:no-repeat center/contain url("../assets/keepsakes/ribbon-day/red-ribbon-mark.webp"); filter:drop-shadow(0 1px 1px rgba(80,20,20,.35)); }
 .ribbon-seat.is-read .ribbon-seat__face { border-color:var(--rb-red); }
 .ribbon-seat.is-read .ribbon-seat__mark { display:block; }
 .ribbon-seat:not(.is-read):not(.is-empty) .ribbon-seat__face { animation:rb-wait 2.6s ease-in-out infinite; }
@@ -1652,4 +1652,4 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
   -webkit-mask-image:linear-gradient(#000 55%,transparent); mask-image:linear-gradient(#000 55%,transparent); }
 .ribbon-table__scene + .ribbon-table__head { position:relative; margin-top:-52px; }
 .ribbon-table .close-button.ribbon-table__close { z-index:2; color:#fff; background:rgba(40,20,20,.35); border-radius:50%; width:34px; height:34px; font-size:20px; line-height:1; }
-.ribbon-keepsake__art img { display:block; width:150px; height:150px; margin:0 auto 10px; border-radius:20px; object-fit:cover; box-shadow:0 6px 18px rgba(120,20,30,.28); }
+.ribbon-keepsake__art img { display:block; width:150px; height:150px; margin:0 auto 8px; object-fit:contain; filter:drop-shadow(0 6px 10px rgba(150,30,40,.28)); }
