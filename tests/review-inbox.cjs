@@ -15,7 +15,7 @@ for(const name of ['男友','朋朋']){await r.locator('#player-add').click();aw
 await r.locator('#key-generate').click();await r.waitForFunction(()=>!document.getElementById('mission-create').disabled);
 await r.locator('#tab-make').click();assert(await r.locator('#make-player').isVisible());assert(!(await r.locator('#sec-cloud').isVisible()));
 await r.locator('#mission-everyone').check();await r.locator('#mission-title').fill('今天晚餐吃什麼');await r.locator('#mission-create').click();
-await r.waitForFunction(()=>/出題給 2 位玩家/.test(document.getElementById('mission-status').textContent));
+await r.waitForFunction(()=>/出給所有人/.test(document.getElementById('mission-status').textContent));
 // 玩家上傳：男友 2 張、朋朋 1 張，朋朋另外寄一張照片
 await r.evaluate(async([api,inv])=>{
   const jpg=async(c1,c2)=>{const cv=document.createElement('canvas');cv.width=480;cv.height=360;const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,480,360);g.addColorStop(0,c1);g.addColorStop(1,c2);x.fillStyle=g;x.fillRect(0,0,480,360);x.fillStyle='#fff8';x.beginPath();x.arc(240,190,90,0,7);x.fill();return new Promise(r=>cv.toBlob(r,'image/jpeg',.8));};
@@ -30,7 +30,7 @@ await r.evaluate(async([api,inv])=>{
 await r.reload();assert.equal(await r.getAttribute('#tab-inbox','aria-selected'),'true','有印章後打開先停在審核');
 await r.waitForFunction(()=>document.querySelectorAll('#inbox-list .inbox-item').length===4);
 assert.equal(await r.textContent('#inbox-count'),'4');
-assert.match(await r.textContent('#inbox-filter'),/委託照片 3/);assert.match(await r.textContent('#inbox-filter'),/寄來的照片 1/);
+assert.match(await r.textContent('#inbox-filter'),/委託照片 3/);assert.match(await r.textContent('#inbox-filter'),/反饋與分享 1/);
 const who=await r.locator('#inbox-list .who').allTextContents();assert.deepEqual([...new Set(who)].sort(),['男友','朋朋'].sort());
 await r.waitForFunction(()=>[...document.querySelectorAll('#inbox-list .review-photo')].every(i=>i.src.startsWith('blob:')&&i.complete));
 assert.equal(await r.evaluate(()=>document.documentElement.scrollWidth),width,'no horizontal scroll');

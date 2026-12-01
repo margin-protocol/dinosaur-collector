@@ -51,7 +51,7 @@ assert.equal(shared,200,'全體暗號每位玩家都讀得到');
 await r.locator('#letter-everyone').check();await r.locator('#letter-title').fill('給大家');await r.locator('#letter-body').fill('謝謝大家陪小湘♡');await r.locator('#letter-send').click();
 await r.waitForFunction(()=>/寄給 2 位玩家/.test(document.getElementById('letter-status').textContent));
 await r.locator('#mission-everyone').check();await r.locator('#mission-title').fill('拍一朵花');await r.locator('#mission-create').click();
-await r.waitForFunction(()=>/出題給 2 位玩家/.test(document.getElementById('mission-status').textContent));
+await r.waitForFunction(()=>/出給所有人/.test(document.getElementById('mission-status').textContent));
 const fan=await g.evaluate(async([a,i1,i2])=>{const ls=async(t,d)=>(await (await fetch(`${a}/ls/${d}`,{headers:{Authorization:'Bearer '+t}})).json()).length;return [await ls(i1,'letters'),await ls(i2,'letters'),await ls(i1,'missions'),await ls(i2,'missions')];},[API,invite,invite2]);
 assert.deepEqual(fan,[1,1,1,1],'兩位玩家都收到紙條和委託');
 // 改名字

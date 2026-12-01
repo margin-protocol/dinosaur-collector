@@ -13,7 +13,8 @@ for(const id of ['snap-input','mission-input','postcard-input','dino-task-input'
 await g.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.hatched=1;s.dex={'001':{at:'x'}};localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:cloud:v1',JSON.stringify({repo:'tester/private-data',token:'good-token'}));},key);await g.reload();
 const png=Buffer.from(await g.evaluate(()=>{const cv=document.createElement('canvas');cv.width=cv.height=50;const x=cv.getContext('2d');x.fillStyle='#e9a';x.fillRect(0,0,50,50);return cv.toDataURL('image/png').split(',')[1];}),'base64');
 await g.click('#open-center');await g.click('#open-postcard');await g.locator('#postcard-dialog[open]').waitFor();
-await g.click('#postcard-send');assert.match(await g.textContent('#postcard-status'),/先選/);
+assert.equal(await g.textContent('#postcard-title'),'問題反饋');await g.click('#postcard-send');assert.match(await g.textContent('#postcard-status'),/先寫/);
+await g.click('[data-postcard-kind=life]');await g.click('#postcard-send');assert.match(await g.textContent('#postcard-status'),/先選/);
 await g.setInputFiles('#postcard-input',{name:'cat.png',mimeType:'image/png',buffer:png});await g.locator('#postcard-preview:not([hidden])').waitFor();
 await g.fill('#postcard-text','今天看到一隻好可愛的貓');await g.click('#postcard-send');await g.waitForFunction(()=>/寄出了/.test(document.querySelector('#postcard-status').textContent));
 assert.equal([...fake.files.keys()].filter(k=>k.startsWith('postcards/')).length,2);

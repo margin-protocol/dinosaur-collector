@@ -22,11 +22,11 @@
 
   <section class="card" id="sec-inbox" data-panel="inbox">
     <div class="inbox-top"><h2>待審核</h2><button class="btn btn--quiet btn--small" type="button" id="inbox-refresh">重新整理</button></div>
-    <p class="hint">所有玩家的照片都在這裡，先寄來的排前面。勾選委託照片可以一次通過或退回。</p>
+    <p class="hint">所有玩家和訪客寄來的照片、問題回報都在這裡，先寄來的排前面。勾選委託照片可以一次通過或退回。</p>
     <div class="chips" id="inbox-filter" role="group" aria-label="篩選">
       <button type="button" class="chip" data-filter="all" aria-pressed="true">全部 <span data-n="all">0</span></button>
       <button type="button" class="chip" data-filter="mission" aria-pressed="false">委託照片 <span data-n="mission">0</span></button>
-      <button type="button" class="chip" data-filter="postcard" aria-pressed="false">寄來的照片 <span data-n="postcard">0</span></button>
+      <button type="button" class="chip" data-filter="postcard" aria-pressed="false">反饋與分享 <span data-n="postcard">0</span></button>
     </div>
     <p class="status" id="inbox-status" role="status"></p>
     <ul class="list inbox" id="inbox-list"></ul>
@@ -256,7 +256,7 @@
       </select></label>
       <label id="mission-character-row" hidden>指定小湘<select id="mission-character"></select></label>
       <label>期限（可不填）<input id="mission-expires" type="date"></label>
-      <label class="check everyone-row" id="mission-everyone-row" hidden><input id="mission-everyone" type="checkbox"> 出給所有玩家（每位玩家各自拍、各自領獎；照片要切換到那位玩家審核）</label>
+      <label class="check everyone-row" id="mission-everyone-row" hidden><input id="mission-everyone" type="checkbox"> 出給所有人（有邀請碼的玩家和沒邀請碼的訪客都看得到，每人各自拍、各自領獎）</label>
       <button class="btn" type="submit" id="mission-create">蓋章並出題</button>
     </form>
     <p class="status" id="mission-status" role="status"></p>
