@@ -251,3 +251,19 @@ console.log('dice-beta reward ok');
   globalThis.__SIANG_TEST__ = true;
   console.log('dice-tix ok');
 }
+
+// 12/1 成就：擲出 20／1、燭火未熄記在 dice.feats
+{
+  const { ACHIEVEMENTS } = await import('../js/achievements.js');
+  const ids = ACHIEVEMENTS.map((a) => a.id).filter((id) => id.startsWith('di-'));
+  assert.equal(ids.length, 10);
+  const st = { dice: {}, dex: {} }; dice.ensureDice(st);
+  const r = dice.newRun(['001', '002', '003'], () => 0.99, Date.now()); r.end = '03'; r.n20 = 1; st.dice.run = r;
+  dice.finishRun(st, () => 0.99, Date.now()); assert.ok(st.dice.feats.n20 && st.dice.feats.bright && !st.dice.feats.n1);
+  const r2 = dice.newRun(['001', '002', '003'], () => 0.99, Date.now()); r2.end = '04'; r2.dim = 1; r2.n1 = 1; st.dice.run = r2;
+  dice.finishRun(st, () => 0.99, Date.now()); assert.ok(st.dice.feats.n1);
+  assert.deepEqual(Object.keys(dice.ensureDice(st).feats).sort(), ['bright', 'n1', 'n20']);
+  const val = (id) => ACHIEVEMENTS.find((a) => a.id === id).value(st);
+  assert.equal(val('di-n20'), 1); assert.equal(val('di-first'), 1); assert.equal(val('di-unlucky'), 0);
+  console.log('dice-achievements ok');
+}

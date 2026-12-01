@@ -6,6 +6,8 @@ import { MAIN_ISLAND } from './geo.js';
 import { guguOn, pagesOwned, shelfCleared, SHELF, GUGU_PAGES } from './gugu.js';
 import { sideOn, weeklyOn, stageWon, lineCleared, MAIN_COUNTY, hasFeat, lineRan } from './side.js';
 import { CHARACTERS as SIDE_CHARS } from './eggs.js';
+import { diceOn, pagesSeen } from './dice.js';
+import { SIDES as DICE_SIDES } from './dice-data.js';
 const ANIMAL_ALL = Object.keys(SIDE_CHARS).filter((no) => SIDE_CHARS[no].series === 'animals' && !SIDE_CHARS[no].sidePreview && no !== '119'); // 企劃定 14 位；通關送的 119 不算
 import { dishById, recipesFound, secretsFound } from './kitchen.js';
 import { CHAPTERS as BATTLE_CHAPTERS } from './battle.js';
@@ -139,6 +141,19 @@ export const ACHIEVEMENTS = [
     { id: 'isl-5', group: '隱藏', title: '誰跟你一家親', hint: '？？？', reveal: '擊敗歸冊大將軍・一統', goal: 1, value: (s) => (stageWon(s, 'island', 'isl-5') ? 1 : 0), reward: 50, secret: true },
     { id: 'isl-unite', group: '隱藏', title: '島嶼大團結', hint: '？？？', reveal: '本島 19 縣市的小湘都在「島嶼不歸檔」出戰過', goal: 19, value: (s) => (s.side?.countyRan || []).filter((no) => MAIN_COUNTY.includes(no)).length, reward: 100, secret: true },
     { id: 'isl-all', group: '隱藏', title: '本頁拒絕裝訂', hint: '？？？', reveal: '完成整條「島嶼不歸檔」', goal: 1, value: (s) => (lineCleared(s, 'island') ? 1 : 0), reward: 100, secret: true },
+  ] : []),
+  // 骰命之書《以龍之名》（湘 12/1 OK 德寶擬的 10 個）：入口開了才出現；擲出 20／1、燭火未熄從 12/1 起才記
+  ...(diceOn(null) ? [
+    { id: 'di-first', group: '討伐', title: '翻開骰命之書', hint: '在骰命之書走完一趟', goal: 1, value: (s) => Math.min(1, s.dice?.runs || 0), reward: 30 },
+    { id: 'di-dragon', group: '討伐', title: '初生之翼', hint: '在骰命之書遇見小龍', goal: 1, value: (s) => (Number.isFinite(s.dice?.hatched) ? 1 : 0), reward: 50 },
+    { id: 'di-half', group: '討伐', title: '半本命運', hint: '翻到 4 頁命運書頁', goal: 4, value: (s) => pagesSeen(s).length, reward: 50 },
+    { id: 'di-eight', group: '討伐', title: '見證八種明日', hint: '八頁命運書頁收齊', goal: 8, value: (s) => pagesSeen(s).length, reward: 100 },
+    { id: 'di-veteran', group: '討伐', title: '老練的冒險者', hint: '在骰命之書走過 20 趟', goal: 20, value: (s) => s.dice?.runs || 0, reward: 50 },
+    { id: 'di-n20', group: '隱藏', title: '天選之骰', hint: '？？？', reveal: '在骰命之書擲出 20', goal: 1, value: (s) => (s.dice?.feats?.n20 ? 1 : 0), reward: 30, secret: true },
+    { id: 'di-n1', group: '隱藏', title: '骰神打了個盹', hint: '？？？', reveal: '在骰命之書擲出 1', goal: 1, value: (s) => (s.dice?.feats?.n1 ? 1 : 0), reward: 30, secret: true },
+    { id: 'di-bright', group: '隱藏', title: '燭火未熄', hint: '？？？', reveal: '三盞燭火都沒熄就走到結局', goal: 1, value: (s) => (s.dice?.feats?.bright ? 1 : 0), reward: 100, secret: true },
+    { id: 'di-pasts', group: '隱藏', title: '他們的過往', hint: '？？？', reveal: '看完骰命之書四位人物的過往', goal: 4, value: (s) => Object.entries(s.dice?.sides || {}).filter(([k, v]) => DICE_SIDES[k] && v >= DICE_SIDES[k].parts.length).length, reward: 100, secret: true },
+    { id: 'di-unlucky', group: '隱藏', title: '不被骰子眷顧的人', hint: '？？？', reveal: '一天之內四趟燭火都燒完', goal: 1, value: (s) => (Number.isFinite(s.dice?.unlucky) ? 1 : 0), reward: 50, secret: true },
   ] : []),
   // 萬物不標價（皮寶 11/27 企劃）：本週支線 12/14 起
   ...(weeklyOn() ? [

@@ -39,7 +39,8 @@ export function ensureDice(state) {
     ...(d.daily && typeof d.daily.day === 'string' ? { daily: { day: d.daily.day, done: Boolean(d.daily.done) } } : {}), // 今日委託：哪一天完成了 // 看過「公會的三張告示」的時間
     ...(d.beta ? { beta: true } : {}),
     ...(d.tix && typeof d.tix.day === 'string' ? { tix: { day: d.tix.day, used: Number.isSafeInteger(d.tix.used) ? d.tix.used : 0, fails: Number.isSafeInteger(d.tix.fails) ? d.tix.fails : 0, ...(d.tix.bonus ? { bonus: true } : {}) } } : {}), // 今天的冒險卷（12/1）
-    ...(Number.isFinite(d.unlucky) ? { unlucky: d.unlucky } : {}), // 拿到「不被骰子眷顧的人」的時間
+    ...(Number.isFinite(d.unlucky) ? { unlucky: d.unlucky } : {}),
+    ...(d.feats && typeof d.feats === 'object' ? { feats: Object.fromEntries(Object.entries(d.feats).filter(([k, v]) => ['n20', 'n1', 'bright'].includes(k) && Number.isFinite(v))) } : {}), // 成就：第一次做到的時間 // 拿到「不被骰子眷顧的人」的時間
   };
   return state.dice;
 }
@@ -114,6 +115,7 @@ function candle(run, v, log, ward = false) {
   if (v < 0 && ward) { log.push(['ward', '亡者替身']); return; }
   if (v < 0 && bagHas(run, 'lantern')) { bagUse(run, 'lantern'); log.push(['used', 'lantern']); return; }
   const before = run.candles; run.candles = Math.max(0, Math.min(BOOK.candles, run.candles + v));
+  if (run.candles < before) run.dim = 1; // 這趟熄過燭火（成就「燭火未熄」）
   if (run.candles !== before) log.push(['candle', run.candles - before]);
   if (run.candles < before) run.lost = (run.lost || 0) + (before - run.candles); // 今日委託「燭火一盞都不熄」
 }
@@ -142,12 +144,14 @@ function apply(run, fx, ward = false) {
 const d20 = (rng) => 1 + Math.floor(rng() * 20);
 
 // 擲一次骰：吃掉 armed 的優勢／劣勢、幸運護符 +2。回傳 { die, dice:[兩顆時], bonus, adv }
+// 成就用（12/1）：這趟擲出過 20／1
+const markDie = (run, die) => { if (die === 20) run.n20 = 1; if (die === 1) run.n1 = 1; };
 function rollDie(run, rng) {
   const a = run.armed || {}; const adv = a.adv || 0;
   const d1 = d20(rng); const d2 = adv ? d20(rng) : null;
   const die = adv > 0 ? Math.max(d1, d2) : adv < 0 ? Math.min(d1, d2) : d1;
   const bonus = a.charm ? 2 : 0;
-  run.armed = {};
+  run.armed = {}; markDie(run, die);
   return { die, dice: adv ? [d1, d2] : null, bonus, adv };
 }
 
@@ -209,7 +213,7 @@ function settle(run, ward = false) {
 export function resolveFail(run, how, chars, rng = Math.random) {
   const p = run.pending; if (!p?.wait) return p;
   if (how === 'feather' && bagHas(run, 'feather')) {
-    bagUse(run, 'feather'); const die = d20(rng); const total = die + p.mod + (p.bonus || 0);
+    bagUse(run, 'feather'); const die = d20(rng); markDie(run, die); const total = die + p.mod + (p.bonus || 0);
     Object.assign(p, { first: p.die, die, dice: null, total, ok: total >= p.dc, crit: die === 20, fumble: die === 1, reroll: true });
     if (hitCheck(run)) return p;
     if (!p.ok && failSaves(run, null, chars).length) return p;
@@ -260,7 +264,7 @@ export function chatsHere(run) {
 export function chatRoll(run, key, chars, rng = Math.random) {
   if (!chatsHere(run).includes(key)) return null;
   const sd = SIDES[key]; const dc = sd.chatDc || 10; const { no, mod } = bestRoller(run.team, 'cha', chars);
-  const die = 1 + Math.floor(rng() * 20); const total = die + mod; const ok = die === 20 || (die !== 1 && total >= dc);
+  const die = 1 + Math.floor(rng() * 20); markDie(run, die); const total = die + mod; const ok = die === 20 || (die !== 1 && total >= dc);
   const here = run.stop ? run.stop.type : run.at;
   if (ok) chatWith(run, key); else run.chats.push(key);
   run.lastChat = { key, here, die, mod, total, dc, ok, by: no, crit: die === 20, fumble: die === 1 };
@@ -430,6 +434,10 @@ export function finishRun(state, rng = Math.random, now = Date.now(), chars = nu
   for (const k of run.hints || []) { const part = run.sideNext?.[k] || 0; if ((d.sides?.[k] || 0) === part) hints[k] = part; }
   if (Object.keys(hints).length) d.hints = hints; else delete d.hints;
   out.tix = tixAfter(state, page, run.start, now);
+  // 成就（12/1）：擲出 20／1、三盞燭火都沒熄就走到結局
+  const f = d.feats || {}; const add = (k) => { if (!f[k]) f[k] = now; };
+  if (run.n20) add('n20'); if (run.n1) add('n1'); if (page !== '01' && !run.dim) add('bright');
+  if (Object.keys(f).length) d.feats = f;
   out.all = PAGE_ORDER.every((p) => d.pages[p]);
   out.allNow = out.all && first;
   delete d.run;
