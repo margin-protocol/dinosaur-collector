@@ -5,11 +5,13 @@
 // - 玩家：Authorization: Bearer <邀請碼>。只能讀寫自己的空間 p/<玩家>/…；讀 codes/ 找不到時，會再找「給所有玩家」的 shared/codes/。
 // - 審核員：Authorization: Bearer <審核員通行碼>。帶 X-Player: <玩家 id> 操作那位玩家的空間；不帶時只能操作 shared/…。
 // - 審核員通行碼由湘第一次打開審核室時在她的手機產生（POST /admin/claim），後台只存雜湊，誰都看不到原文。
+//   設定時要附上 Worker secret ADMIN_SETUP_TOKEN（湘自己用 wrangler 設的「設定密語」），沒設這個 secret 就一律拒絕，
+//   免得後台剛部署、湘還沒設定前被別人搶先（12/1 加固）。已經設定好的通行碼不受影響。
 // 邀請碼與通行碼都只存 SHA-256 雜湊。遊戲內容（暗號、紙條、委託…）另外有湘的數位印章保護，後台被改也偽造不了。
 //
 // API
 //   GET  /me                         → { role, player, name }
-//   POST /admin/claim {hash}          → 第一次設定審核員通行碼（已設定過就拒絕）
+//   POST /admin/claim {hash, setup}   → 第一次設定審核員通行碼（setup 要等於 ADMIN_SETUP_TOKEN；已設定過就拒絕）
 //   GET  /admin/players               → [{ id, name, created, seen, revoked }]
 //   POST /admin/players {name}        → { id, name, invite }（邀請碼只回傳這一次）
 //   POST /admin/players/<id>/reset    → { invite }（換新邀請碼，舊的立刻失效）
@@ -25,7 +27,8 @@
 //   GET  /broadcast                     → 全服信箱（不用邀請碼，見下面 broadcastRoute）
 //   POST /broadcast/<id>/claim          → 有人領了這封信的禮物（+1，給湘看人數）
 //   GET  /giftcode/<雜湊>               → 全服兌換碼（不用邀請碼）
-//   POST /giftcode/<雜湊>/claim         → 兌換一次（+1；碼有設名額時，額滿就拒絕）
+//   POST /giftcode/<雜湊>/claim         → 兌換一次（+1；碼有設名額時，額滿就拒絕）。帶邀請碼／訪客碼時同一人只能領一次；
+//                                         沒帶的話同一個網路一天對同一組碼只能領 GIFT_IP_LIMIT 次（見下面 giftClaim）
 //   GET  /admin/claims                  → 審核員看每封信、每組碼被領了幾次
 //   POST /guest                         → 沒有邀請碼的玩家第一次寄照片時拿一組訪客碼 GUEST-…（見下面 guestRoute）
 //   GET  /missions                      → 給所有人的委託（不用邀請碼，shared/missions/）
@@ -44,6 +47,15 @@ const CORS = {
   'Access-Control-Max-Age': '86400',
 };
 const MAX_BYTES = 1_900_000; // D1 一列最多約 2MB；遊戲上傳的照片壓到 1280px，遠小於這個
+// 邀請碼玩家自己空間的上限（12/1 加固）。正常玩：備份最多 9 份（latest＋7 天＋進度最多那份）、每天幾張委託／問題反饋照片（每張 200～500KB），
+// 一年也才幾百個檔、一兩百 MB，所以抓很寬，只擋寫壞的程式或亂灌。審核員寫進玩家空間的不受限。
+export const PLAYER_LIMITS = { maxFiles: 5000, maxBytes: 500_000_000 };
+// 「用過了」的記號（一次性暗號 redeemed/、約會碼 used/）玩家只能新增，不能覆蓋或刪除，不然刪掉記號就能再領一次
+const ONCE_DIRS = ['redeemed/', 'used/'];
+// 回給瀏覽器的檔案類型只放行這幾種，其他一律 application/octet-stream（不讓上傳的檔案被當成網頁打開）
+const SAFE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/json'];
+export const safeType = (t) => { const base = String(t || '').split(';')[0].trim().toLowerCase(); return SAFE_TYPES.includes(base) ? base : 'application/octet-stream'; };
+const FILE_HEADERS = { 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox" };
 const SHARED_READ = ['codes/', 'missions/']; // 自己空間找不到時，再找「給所有玩家」的 shared/…
 let schemaReady = false;
 
@@ -59,6 +71,16 @@ function randomToken(bytes = 24) {
   return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 const randomId = () => randomToken(6).replace(/[-_]/g, 'x').toLowerCase();
+// 算次數用的「網路」：CF-Connecting-IP；IPv6 一支手機就有一整段 /64 可以換，所以整段算同一個
+export function netOf(request) {
+  const ip = String(request.headers.get('CF-Connecting-IP') || 'local').toLowerCase();
+  if (!ip.includes(':')) return ip;
+  const [head, tail] = ip.split('::'); const h = head ? head.split(':') : []; const t = tail ? tail.split(':') : [];
+  const full = tail === undefined ? h : [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill('0'), ...t];
+  return `${full.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, '')).join(':')}::/64`;
+}
+// guest_quota 的 key 一律用「台灣日期｜…」開頭，隔天由 cleanQuota 清掉；IP 只存「日期＋網路」雜湊的前 16 碼
+const netKey = async (request, day) => (await sha256(`${day}|${netOf(request)}`)).slice(0, 16);
 const validPath = (p) => typeof p === 'string' && p.length > 0 && p.length < 400 && !p.split('/').some((s) => !s || s === '.' || s === '..');
 
 export async function ensureSchema(db) {
@@ -76,6 +98,7 @@ export async function ensureSchema(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS guests (id TEXT PRIMARY KEY, token_hash TEXT UNIQUE, created TEXT, posted TEXT, revoked INTEGER DEFAULT 0)'),
     db.prepare('CREATE TABLE IF NOT EXISTS guest_quota (k TEXT PRIMARY KEY, n INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS player_days (id TEXT, day TEXT, PRIMARY KEY (id, day))'),
+    db.prepare('CREATE TABLE IF NOT EXISTS claim_by (k TEXT, who TEXT, at TEXT, PRIMARY KEY (k, who))'),
   ]);
 }
 
@@ -175,8 +198,32 @@ export async function sendPush(db, env, player, note) {
    key 是遊戲在這支手機產生的亂數，只存雜湊；同一個 endpoint 之後要帶同一把 key 才能改。 */
 export const TIMER_MAX = 8;
 export const TIMER_AHEAD_MS = 30 * 3600e3; // 最遠排到 30 小時後（出門最長 8 小時、晚上安靜會延到早上）
-const TIMER_HOSTS = /(^|\.)(googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/;
-export const timerEndpointOk = (u, env = {}) => { try { const x = new URL(u); return (x.protocol === 'https:' && TIMER_HOSTS.test(x.hostname)) || (Boolean(env.TIMER_ALLOW_LOCAL) && x.hostname === '127.0.0.1'); } catch { return false; } };
+// 只收各家推播服務真正會給的網址（主機＋路徑都要對），不收帳密、不收自訂連接埠
+const TIMER_SERVICES = [
+  [/^fcm\.googleapis\.com$/, /^\/(fcm\/send|wp)\/[\w:.~%-]{20,}$/], // Chrome／Android
+  [/^android\.googleapis\.com$/, /^\/gcm\/send\/[\w:.~%-]{20,}$/], // 舊版 Chrome
+  [/^web\.push\.apple\.com$/, /^\/[\w:.~%-]{20,}$/], // iPhone／Safari
+  [/^updates\.push\.services\.mozilla\.com$/, /^\/wpush\/v[12]\/[\w:.~%-]{20,}$/], // Firefox
+  [/^[\w-]+\.notify\.windows\.com$/, /^\/w\/$/], // Edge（token 在 ?token=）
+];
+export const timerEndpointOk = (u, env = {}) => {
+  try {
+    const x = new URL(u);
+    if (Boolean(env.TIMER_ALLOW_LOCAL) && x.hostname === '127.0.0.1') return true;
+    if (x.protocol !== 'https:' || x.port || x.username || x.password || x.hash) return false;
+    return TIMER_SERVICES.some(([host, path]) => host.test(x.hostname) && path.test(x.pathname));
+  } catch { return false; }
+};
+// 每個網路：一小時最多送 perNetHour 次清單、一天最多登記 newPerNetDay 支新手機（正常一支手機一天換清單幾十次）
+export const TIMER_LIMITS = { perNetHour: 300, newPerNetDay: 30 }; // 手機網路常常很多人共用一個 IP，抓寬一點
+// 推播金鑰要是真的 P-256 公鑰（65 bytes）、auth 16 bytes，亂填的就不收
+async function pushKeysOk(p256dh, auth) {
+  try {
+    const pub = unb64u(p256dh); if (pub.length !== 65 || pub[0] !== 4 || unb64u(auth).length !== 16) return false;
+    await crypto.subtle.importKey('raw', pub, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+    return true;
+  } catch { return false; }
+}
 const cleanText = (t, max) => String(t ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
 async function timerRoute(route, request, env) {
   const db = env.DB;
@@ -184,6 +231,9 @@ async function timerRoute(route, request, env) {
   const endpoint = String(body.endpoint || '');
   if (!timerEndpointOk(endpoint, env) || endpoint.length > 1000) return fail(400, '通知設定格式不對');
   if (!/^[\w-]{20,64}$/.test(body.key || '')) return fail(400, '通知設定格式不對');
+  const now = Date.now(); const day = taiwanDay(now); const net = await netKey(request, day);
+  const hour = String(new Date(now + 8 * 3600e3).getUTCHours()).padStart(2, '0');
+  if (!(await bump(db, `${day}|th${hour}|${net}`, TIMER_LIMITS.perNetHour))) return fail(429, '通知設定改太多次了，等一下再試');
   const keyHash = await sha256(body.key);
   const row = await db.prepare('SELECT key_hash FROM timer_subs WHERE endpoint = ?').bind(endpoint).first();
   if (row && row.key_hash !== keyHash) return fail(403, '這支手機的通知設定對不上，請關掉再重新開一次');
@@ -192,10 +242,9 @@ async function timerRoute(route, request, env) {
     return json({ ok: true });
   }
   const p256dh = body.keys?.p256dh; const auth = body.keys?.auth;
-  if (!/^[\w-]{80,100}$/.test(p256dh || '') || !/^[\w-]{16,32}$/.test(auth || '')) return fail(400, '通知設定格式不對');
+  if (!/^[\w-]{80,100}$/.test(p256dh || '') || !/^[\w-]{16,32}$/.test(auth || '') || !(await pushKeysOk(p256dh, auth))) return fail(400, '通知設定格式不對');
   const list = Array.isArray(body.timers) ? body.timers : [];
-  if (list.length > TIMER_MAX) return fail(400, `一次最多排 ${TIMER_MAX} 則`);
-  const now = Date.now();
+  if (list.length > TIMER_MAX) return fail(400, `一次最多排 ${TIMER_MAX} 則`); // 每次整份換掉，所以一支手機最多就 TIMER_MAX 則
   const timers = [];
   for (const t of list) {
     const at = Math.round(Number(t?.at));
@@ -204,6 +253,7 @@ async function timerRoute(route, request, env) {
     if (!title || !text) return fail(400, '通知內容是空的');
     if (at > now - 60e3) timers.push({ at, title, body: text, tag: cleanText(t.tag, 32).replace(/[^\w-]/g, '') || 'siang-home' });
   }
+  if (!row && !(await bump(db, `${day}|tn|${net}`, TIMER_LIMITS.newPerNetDay))) return fail(429, '這個網路今天開通知的手機太多了，明天再試');
   await db.batch([
     db.prepare('INSERT INTO timer_subs (endpoint, key_hash, p256dh, auth, seen) VALUES (?, ?, ?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, seen = excluded.seen').bind(endpoint, keyHash, p256dh, auth, now),
     db.prepare('DELETE FROM timers WHERE endpoint = ?').bind(endpoint),
@@ -232,7 +282,10 @@ export async function runTimers(env, now = Date.now()) {
 // 很久沒打開遊戲的手機（90 天）就從提醒名單拿掉
 export async function cleanTimerSubs(env, now = Date.now()) {
   await env.DB.prepare('DELETE FROM timer_subs WHERE seen < ? AND endpoint NOT IN (SELECT endpoint FROM timers)').bind(now - 90 * 86400e3).run();
+  await cleanQuota(env.DB, now);
 }
+// 昨天以前的次數不用留
+const cleanQuota = (db, now = Date.now()) => db.prepare('DELETE FROM guest_quota WHERE k < ?').bind(taiwanDay(now)).run();
 const validEndpoint = (u) => { try { const x = new URL(u); return x.protocol === 'https:' || (x.hostname === '127.0.0.1' && x.protocol === 'http:'); } catch { return false; } };
 
 /* ---------- 新玩家計數（湘 11/26） ---------- */
@@ -269,7 +322,11 @@ async function newPlayerStats(db) {
    存檔在玩家手機裡，所以「發給所有人」的獎勵要讓遊戲自己來問。大部分玩家沒有邀請碼，這兩個都不用登入就能讀。
    內容是湘在審核室蓋過章的 JSON（審核員 PUT /f/shared/broadcast/<id>.json、/f/shared/giftcodes/<雜湊>.json），
    遊戲驗章後才採用，所以後台被亂寫也發不出假獎勵。「每份存檔只能領一次」記在玩家的存檔裡；
-   後台只記一個匿名的人數（claims 表），兌換碼有設名額（payload.limit）時用它擋額滿。 */
+   後台只記一個匿名的人數（claims 表），兌換碼有設名額（payload.limit）時用它擋額滿。
+   領兌換碼（12/1 加固，免得一支程式把有名額的碼領光）：
+   - 帶邀請碼或訪客碼：claim_by 記「哪組碼、哪個人」，同一人第二次領回 409 { claimed: true }（後台只記玩家編號，不記內容）
+   - 沒帶（大部分玩家沒有邀請碼，也還沒寄過照片）：不硬發訪客碼（訪客碼全服一天有上限，公布兌換碼那天會被擠爆），
+     改成同一個網路一天對同一組碼最多 GIFT_IP_LIMIT 次；有名額的碼超過就 429，沒名額的碼照樣給領、只是不再 +1 人數。 */
 export const BROADCAST_MAX = 30;
 const parseSigned = (row) => { try { return JSON.parse(new TextDecoder().decode(new Uint8Array(row.body))); } catch { return null; } };
 async function claimCount(db, k) { return (await db.prepare('SELECT n FROM claims WHERE k = ?').bind(k).first())?.n || 0; }
@@ -280,6 +337,27 @@ async function addClaim(db, k, limit = 0) {
   }
   await db.prepare('INSERT INTO claims (k, n) VALUES (?, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1').bind(k).run();
   return claimCount(db, k);
+}
+export const GIFT_IP_LIMIT = 3;
+async function giftClaim(request, db, hash, signed) {
+  const k = `gc:${hash}`;
+  const limit = Math.max(0, Math.floor(Number(signed?.payload?.limit) || 0));
+  const who = await whoIs(request, db);
+  if (who) {
+    const id = who.role === 'admin' ? 'admin' : `${who.role}:${who.player}`;
+    const mine = await db.prepare('INSERT OR IGNORE INTO claim_by (k, who, at) VALUES (?, ?, ?)').bind(k, id, new Date().toISOString()).run();
+    if (!mine.meta?.changes) return json({ error: '這組兌換碼已經領過了', claimed: true }, 409);
+    const n = await addClaim(db, k, limit);
+    if (n < 0) { await db.prepare('DELETE FROM claim_by WHERE k = ? AND who = ?').bind(k, id).run(); return fail(409, '這組兌換碼已經被領完了'); }
+    return json({ ok: true, n });
+  }
+  const day = taiwanDay();
+  if (!(await bump(db, `${day}|gc|${hash.slice(0, 16)}|${await netKey(request, day)}`, GIFT_IP_LIMIT))) {
+    if (limit > 0) return fail(429, '這個網路今天已經領過好幾次這組碼了，明天再試試');
+    return json({ ok: true, n: await claimCount(db, k) });
+  }
+  const n = await addClaim(db, k, limit);
+  return n < 0 ? fail(409, '這組兌換碼已經被領完了') : json({ ok: true, n });
 }
 async function broadcastRoute(route, request, db) {
   if (route === '/broadcast' && request.method === 'GET') {
@@ -298,11 +376,7 @@ async function broadcastRoute(route, request, db) {
   if (!row) return fail(404, '沒有這組兌換碼');
   const signed = parseSigned(row);
   if (!m[2] && request.method === 'GET') return json({ signed, n: await claimCount(db, `gc:${m[1]}`) });
-  if (m[2] && request.method === 'POST') {
-    const limit = Math.max(0, Math.floor(Number(signed?.payload?.limit) || 0));
-    const n = await addClaim(db, `gc:${m[1]}`, limit);
-    return n < 0 ? fail(409, '這組兌換碼已經被領完了') : json({ ok: true, n });
-  }
+  if (m[2] && request.method === 'POST') return giftClaim(request, db, m[1], signed);
   return fail(405, '不支援');
 }
 
@@ -326,10 +400,9 @@ async function bump(db, k, limit) {
 async function guestRoute(request, env) {
   if (!gameSite(request, env)) return fail(403, '不是遊戲網址');
   const db = env.DB; const day = taiwanDay();
-  await db.prepare('DELETE FROM guest_quota WHERE k < ?').bind(day).run(); // 昨天以前的次數不用留
-  const ip = request.headers.get('CF-Connecting-IP') || 'local';
+  await cleanQuota(db);
   if (!(await bump(db, `${day}|all`, GUEST_LIMITS.perDay))) return fail(429, '今天寄照片的人太多了，明天再試試');
-  if (!(await bump(db, `${day}|ip|${(await sha256(`${day}|${ip}`)).slice(0, 16)}`, GUEST_LIMITS.perIp))) return fail(429, '這個網路今天已經開過很多次了，明天再試試');
+  if (!(await bump(db, `${day}|ip|${await netKey(request, day)}`, GUEST_LIMITS.perIp))) return fail(429, '這個網路今天已經開過很多次了，明天再試試');
   const id = `g${randomId()}`; const token = `GUEST-${randomToken()}`;
   await db.prepare('INSERT INTO guests (id, token_hash, created, revoked) VALUES (?, ?, ?, 0)').bind(id, await sha256(token), new Date().toISOString()).run();
   return json({ id, token });
@@ -340,10 +413,11 @@ async function guestPutCheck(db, who, path, bytes, type, overwrite) {
   if (!m || overwrite) return fail(403, '訪客只能寄照片');
   if (m[2] === 'jpg') {
     const b = new Uint8Array(bytes);
-    if (type !== 'image/jpeg' || b.length < 4 || b[0] !== 0xff || b[1] !== 0xd8 || b[2] !== 0xff) return fail(415, '只收照片');
+    if (safeType(type) !== 'image/jpeg' || b.length < 4 || b[0] !== 0xff || b[1] !== 0xd8 || b[2] !== 0xff) return fail(415, '只收照片');
     if (b.length > GUEST_LIMITS.jpgMax) return fail(413, '照片太大了');
   } else {
     if (bytes.byteLength > GUEST_LIMITS.jsonMax) return fail(413, '檔案太大了');
+    if (safeType(type) !== 'application/json') return fail(415, '格式不對');
     try { const v = JSON.parse(new TextDecoder().decode(bytes)); if (!v || typeof v !== 'object' || Array.isArray(v)) throw 0; } catch { return fail(400, '格式不對'); }
   }
   const prefix = `p/${who.player}/`;
@@ -357,6 +431,17 @@ async function guestPutCheck(db, who, path, bytes, type, overwrite) {
     const today = await db.prepare("SELECT COUNT(*) AS n FROM files WHERE key > ? AND key < ? AND key LIKE '%.jpg' AND updated >= ?").bind(prefix, `${prefix}￿`, taiwanMidnightIso()).first();
     if ((today?.n || 0) >= GUEST_LIMITS.photosPerDay) return fail(429, `今天已經寄了 ${GUEST_LIMITS.photosPerDay} 張，明天再寄吧`);
   }
+  return null;
+}
+// 邀請碼玩家上傳前看總量；覆蓋既有的檔（例如每天的備份）不多算一個檔，大小算差額。沒問題回傳 null
+async function playerQuotaCheck(db, key, size) {
+  const prefix = `${key.split('/').slice(0, 2).join('/')}/`;
+  const [total, old] = await Promise.all([
+    db.prepare('SELECT COUNT(*) AS n, COALESCE(SUM(size), 0) AS s FROM files WHERE key > ? AND key < ?').bind(prefix, `${prefix}￿`).first(),
+    db.prepare('SELECT size FROM files WHERE key = ?').bind(key).first(),
+  ]);
+  if (!old && (total?.n || 0) >= PLAYER_LIMITS.maxFiles) return fail(429, '雲端上的檔案太多了，請湘幫你看看');
+  if ((total?.s || 0) - (old?.size || 0) + size > PLAYER_LIMITS.maxBytes) return fail(413, '雲端空間滿了，請湘幫你看看');
   return null;
 }
 // 給所有人的委託（不用登入；遊戲驗章後才採用）
@@ -381,6 +466,9 @@ async function handle(request, env, ctx) {
   if (route === '/admin/claim' && request.method === 'POST') {
     const body = await request.json().catch(() => ({}));
     if (!/^[0-9a-f]{64}$/.test(body.hash || '')) return fail(400, '格式不對');
+    if (!env.ADMIN_SETUP_TOKEN && !env.ADMIN_SETUP_LOCAL) return fail(403, '後台還沒設定「設定密語」（Worker secret ADMIN_SETUP_TOKEN），請先照 docs/CLOUD_SETUP.md 設定');
+    // 本機測試（dev-server 的 ADMIN_SETUP_LOCAL）才可以不帶；比對雜湊，不直接比原文
+    if (env.ADMIN_SETUP_TOKEN && await sha256(String(body.setup || '')) !== await sha256(env.ADMIN_SETUP_TOKEN)) return fail(403, '設定密語不對');
     const r = await db.prepare('INSERT OR IGNORE INTO meta (k, v) VALUES (?, ?)').bind('admin_hash', body.hash).run();
     return r.meta?.changes ? json({ ok: true }) : fail(409, '審核員通行碼已經設定過了');
   }
@@ -468,7 +556,7 @@ async function handle(request, env, ctx) {
       // 審核員看某位玩家時，只補「給所有人的委託」；玩家和訪客補 SHARED_READ
       if (!row && key.startsWith('p/') && (who.role === 'admin' ? ['missions/'] : SHARED_READ).some((d) => path.startsWith(d))) row = await db.prepare('SELECT body, type FROM files WHERE key = ?').bind(`shared/${path}`).first();
       if (!row) return fail(404, '沒有這個檔案');
-      return new Response(new Uint8Array(row.body), { headers: { ...CORS, 'Content-Type': row.type || 'application/octet-stream', 'Cache-Control': 'no-store' } });
+      return new Response(new Uint8Array(row.body), { headers: { ...CORS, ...FILE_HEADERS, 'Content-Type': safeType(row.type), 'Cache-Control': 'no-store' } });
     }
     if (request.method === 'PUT') {
       const bytes = await request.arrayBuffer(); // D1 的 BLOB 要用 ArrayBuffer 綁定
@@ -483,7 +571,13 @@ async function handle(request, env, ctx) {
         await db.prepare('UPDATE guests SET posted = ? WHERE id = ?').bind(now, who.player).run();
         return json({ ok: true }, 201);
       }
-      if (url.searchParams.get('overwrite') === '1') {
+      const overwrite = url.searchParams.get('overwrite') === '1';
+      if (who.role === 'player') {
+        if (overwrite && ONCE_DIRS.some((d) => path.startsWith(d))) return fail(403, '這個記號不能改');
+        const bad = await playerQuotaCheck(db, key, bytes.byteLength);
+        if (bad) return bad;
+      }
+      if (overwrite) {
         await db.prepare('INSERT INTO files (key, body, type, size, updated) VALUES (?, ?, ?, ?, ?) ON CONFLICT(key) DO UPDATE SET body = excluded.body, type = excluded.type, size = excluded.size, updated = excluded.updated').bind(key, bytes, type, bytes.byteLength, now).run();
         return json({ ok: true });
       }
@@ -495,6 +589,7 @@ async function handle(request, env, ctx) {
       return r.meta?.changes ? json({ ok: true }, 201) : fail(409, '檔案已經存在');
     }
     if (request.method === 'DELETE') {
+      if (who.role === 'player' && ONCE_DIRS.some((d) => path.startsWith(d))) return fail(403, '這個記號不能刪');
       await db.prepare('DELETE FROM files WHERE key = ?').bind(key).run();
       return json({ ok: true });
     }
@@ -526,7 +621,7 @@ async function handle(request, env, ctx) {
 export default {
   async fetch(request, env, ctx) {
     try { return await handle(request, env, ctx); }
-    catch (err) { return fail(500, `後台出錯了：${err.message}`); }
+    catch (err) { console.error('worker error', request.method, new URL(request.url).pathname, err?.stack || err); return fail(500, '後台出錯了，等一下再試試'); }
   },
   async scheduled(event, env, ctx) {
     const now = event?.scheduledTime || Date.now();

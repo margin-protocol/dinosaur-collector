@@ -173,7 +173,8 @@ function useReviewer(token) { reviewerToken = token; try { localStorage.setItem(
 $('rv-claim').addEventListener('click', async () => {
   $('rv-claim').disabled = true; $('cloud-status').textContent = '設定中…';
   try {
-    const token = await claimReviewer();
+    const token = await claimReviewer($('rv-setup-token').value.trim());
+    $('rv-setup-token').value = '';
     useReviewer(token);
     $('rv-backup-text').value = token; $('rv-backup').hidden = false;
     await loadCloudPlayers('設定完成！請先把通行碼存起來。');
@@ -916,7 +917,7 @@ $('batch-reject').addEventListener('click', () => {
 /* ---------- 啟動 ---------- */
 renderCloud();
 await loadCloudPlayers();
-if (!reviewerToken) reviewerClaimed().then(c => { if (c) { $('rv-claim').hidden = true; $('rv-setup-hint').textContent = '審核員通行碼已經設定過了：請貼上妳存起來的那組登入。'; } }).catch(() => {});
+if (!reviewerToken) reviewerClaimed().then(c => { if (c) { $('rv-claim').hidden = true; $('rv-setup-label').hidden = true; $('rv-setup-hint').textContent = '審核員通行碼已經設定過了：請貼上妳存起來的那組登入。'; } }).catch(() => {});
 await setKey((await loadJwk()) || null);
 renderKey();
 showTab(privateKey && (reviewerToken || players.list.length) ? 'inbox' : 'setup');

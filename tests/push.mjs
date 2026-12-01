@@ -14,7 +14,7 @@ const DB = { prepare, async batch(l) { return Promise.all(l.map((s) => s.run()))
 
 // VAPID 金鑰（測試用，每次重新產生）
 const vapid = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
-const env = { DB, VAPID_PRIVATE_JWK: JSON.stringify(vapid.privateKey.export({ format: 'jwk' })) };
+const env = { DB, ADMIN_SETUP_TOKEN: 'setup-test', VAPID_PRIVATE_JWK: JSON.stringify(vapid.privateKey.export({ format: 'jwk' })) };
 const waits = []; const ctx = { waitUntil: (p) => waits.push(p) };
 const call = async (method, path, { token, player, body, type = 'application/json' } = {}) => {
   const headers = { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(player ? { 'X-Player': player } : {}), ...(body !== undefined ? { 'Content-Type': type } : {}) };
@@ -55,7 +55,7 @@ try {
   assert.equal(pushNoteFor('reviews/m__s.json').tag, 'review'); assert.equal(pushNoteFor('submissions/m/s.json'), null);
 
   const reviewer = 'REVIEW-test-token-0123456789';
-  assert.equal((await call('POST', '/admin/claim', { body: JSON.stringify({ hash: crypto.createHash('sha256').update(reviewer).digest('hex') }) })).status, 200);
+  assert.equal((await call('POST', '/admin/claim', { body: JSON.stringify({ hash: crypto.createHash('sha256').update(reviewer).digest('hex'), setup: 'setup-test' }) })).status, 200);
   const a = await (await call('POST', '/admin/players', { token: reviewer, body: JSON.stringify({ name: '男友' }) })).json();
   const b = await (await call('POST', '/admin/players', { token: reviewer, body: JSON.stringify({ name: '朋友' }) })).json();
   const phoneA = mkPhone(); const phoneB = mkPhone();

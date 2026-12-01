@@ -40,7 +40,7 @@ import * as lab from './lab.js';
 import { ensureBingo, bingoStatus, bingoReady, claimBingo, REWARDS as BINGO_REWARDS } from './bingo.js';
 import { PASSIVE, SNAP, DAILY_GIFT, accruePassive, giftReady, claimGift, snapsToday, takeSnap, greet, pet, feedSnack, snacksLeft, PET, SNACK, photoSeen, rememberPhoto } from './energy.js';
 import { checkIn } from './travel.js';
-import { cloudConfig, saveCloudConfig, createCloud, isInvite, publicApi, guestConfig, ensureGuest } from './cloud.js';
+import { cloudConfig, saveCloudConfig, createCloud, isInvite, publicApi, guestConfig, ensureGuest, claimToken } from './cloud.js';
 import { verifySigned, normalizeCode, sha256Hex } from './sign.js';
 import { REVIEWER_PUBLIC_JWK } from './reviewer-key.js';
 import { applyReward, validReward, describeReward, rewardList, rewardIsEgg } from './gifts.js';
@@ -3723,8 +3723,9 @@ async function redeemGiftCode(hash) {
   if (p?.type !== 'giftcode' || p.hash !== hash || !gifts?.length || !(await verifySigned(REVIEWER_PUBLIC_JWK, data.signed))) return '這組兌換碼的印章不對，無法兌換。';
   if (state.gifts.redeemed.includes(mark)) return '這組兌換碼已經領過了，每個人只能領一次喔。';
   if (p.expires && Date.now() > Date.parse(p.expires)) return '這組兌換碼已經過期了。';
-  const claim = await publicApi('POST', `/giftcode/${hash}/claim`);
-  if (claim.status === 409) return '這組兌換碼已經被領完了，下次早點來！';
+  const claim = await publicApi('POST', `/giftcode/${hash}/claim`, { token: claimToken() });
+  if (claim.status === 409) return claim.data?.claimed ? '這組兌換碼已經領過了，每個人只能領一次喔。' : '這組兌換碼已經被領完了，下次早點來！';
+  if (claim.status === 429) return '這個網路今天已經領過好幾次這組碼了，明天再試試看。';
   if (claim.status !== 200) return '兌換失敗，等一下再試試看。';
   const transaction = await updateState(current => {
     if (current.gifts.redeemed.includes(mark)) return false;
