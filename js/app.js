@@ -2119,6 +2119,11 @@ const ribbonTable = ribbon.initRibbonTable({
   onClose: () => syncRoomActivity(),
   onTheater: () => epilogue.play(RIBBON_THEATER),
 });
+$('chapter-epilogue').addEventListener('epilogue-end', async (e) => {
+  if (e.detail?.chapter !== 'ribbon-day' || state.ribbon?.cg) return;
+  const t = await updateState(current => ribbon.grantCg(current)); state = t.state; renderAll();
+  if (t.result) toast('紀念插畫《故事牆上的七張紙條》收進了討伐的「隱藏羈絆圖鑑」');
+});
 function checkDevteam() {
   if (devteamBusy || !state.seenIntro) return;
   const ctx = { residents: residentsFor(state.dex), today: todayKey() };

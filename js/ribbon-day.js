@@ -42,6 +42,7 @@ export function ensureRibbon(state) {
     read: Array.isArray(r.read) ? [...new Set(r.read.filter((n) => seats.has(n)))] : [],
     ...(typeof r.keepsake === 'string' ? { keepsake: r.keepsake } : {}),
     ...(typeof r.card === 'string' ? { card: r.card } : {}),
+    ...(typeof r.cg === 'string' ? { cg: r.cg } : {}),
   };
   return state.ribbon;
 }
@@ -55,6 +56,8 @@ export function markRead(state, no) {
   if (!TABLE.some((t) => t.no === no) || r.read.includes(no)) return false;
   r.read.push(no); return true;
 }
+// 劇場《故事牆上的七張紙條》看完：故事牆 CG 收進羈絆圖鑑的特別插畫（湘 12/1 選 B）
+export function grantCg(state, now = new Date()) { const r = ensureRibbon(state); if (r.cg) return false; r.cg = now.toISOString(); return true; }
 export function claimKeepsake(state, now = new Date()) {
   const r = ensureRibbon(state);
   if (r.keepsake || r.read.length < TABLE.length) return false;

@@ -222,3 +222,4 @@
 .epi__paper-body p.is-quote { font-weight:600; }
 .epi__paper-by { display:block; margin-top:10px; text-align:right; font-weight:500; font-size:14px; color:#6b4b47; }
 .epi__paper-hint { position:absolute; right:22px; bottom:12px; font-size:11px; color:#f1cfb5; }
+.epi__stage[data-kind="note"] .epi__bar { z-index:8; } /* 紙條攤開時「跳過／×」還是按得到 */

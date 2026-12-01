@@ -455,6 +455,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     stopTimers(); const b = beats[beats.length - 1];
     if (beats[index] !== b) { index = beats.length - 1; render(); stopTimers(); }
     stage.dataset.kind = 'end'; q('.epi__end').hidden = false;
+    dialog.dispatchEvent(new CustomEvent('epilogue-end', { detail: { chapter: ep.chapter } })); // 看到結尾卡（例如世界愛滋日劇場看完收插畫）
     q('.epi__end small').textContent = ep.endSmall || `CHAPTER ${ep.chapter} CLEAR`;
     q('.epi__end-row [data-a="close"]').textContent = ep.closeLabel || '收下';
     q('.epi__end-card p').textContent = ep.endNote || '這段故事收進「咕咕的故事檔案館」的討伐故事，隨時可以重看。';

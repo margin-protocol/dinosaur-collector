@@ -1,4 +1,5 @@
-import { bondPhotoButton } from './bond-art.js';
+import { bondPhotoButton, openBondPhoto } from './bond-art.js';
+import { CG_GROUPS, CG_TOTAL, cgCount } from './cg-gallery.js';
 import { TEAM_BONDS, effectText } from './team-bonds.js';
 import { CHARACTERS } from './eggs.js';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -10,7 +11,15 @@ export function renderAtlas(host,state){
   details.append(el('summary',`隱藏羈絆圖鑑 · ${TEAM_BONDS.filter(b=>known[b.id]).length} / ${TEAM_BONDS.length}`),el('p','任意三位 LV5 戰力 +10%；特殊羈絆取代通用加成。照著線索組隊，三位 LV5 一起出發即可收藏三人合照閃卡。'));
   for(const b of TEAM_BONDS){const card=el('article',null,'team-bond-card');card.append(el('small',known[b.id]?'合照已收藏':'尚未發現'),el('h3',known[b.id]?b.name:'未揭曉的默契'),el('p',b.clue));
     if(known[b.id]){const photo=bondPhotoButton(b);card.append(photo,el('p',effectText(b)),el('small',`相遇紀念 · ${known[b.id].slice(0,10)}`));}details.append(card);
-  }host.replaceChildren(details);
+  }
+  // 特別插畫（湘 12/1 選 B）：主線尾聲插畫＋活動插畫，不算羈絆、沒有加成（js/cg-gallery.js）
+  details.append(el('h3',`特別插畫 · ${cgCount(state)} / ${CG_TOTAL}`,'team-atlas__special'));
+  for(const g of CG_GROUPS){const got=g.got(state);const card=el('article',null,'team-bond-card cg-card');card.append(el('small',got?`已收藏 ${g.items.length} 張`:'尚未收藏'),el('h3',got?g.name:'未揭曉的插畫'),el('p',g.clue));
+    if(got){const grid=el('div',null,'cg-grid');for(const it of g.items){const b=el('button',null,'cg-thumb');b.type='button';b.setAttribute('aria-label',`放大${g.name}的插畫`);b.setAttribute('aria-haspopup','dialog');const img=el('img');img.dataset.src=it.src;img.alt='';img.decoding='async';b.append(img);b.onclick=()=>openBondPhoto({id:it.id,name:g.name,cast:g.cast||'',nos:[]},b);grid.append(b);}card.append(grid);}
+    details.append(card);}
+  // 縮圖等打開圖鑑才載（關著的 details 裡 lazy 圖在對話框內不會載）
+  const fill=()=>details.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src');});if(details.open)fill();details.addEventListener('toggle',()=>{if(details.open)fill();});
+  host.replaceChildren(details);
 }
 // 常用隊伍按鈕縮小排一排，整合進討伐首頁的格子卡（玩家 11/28，湘選 C）
 const mini=(text,fn,cls='')=>{const b=action(text,fn);b.classList.add('team-preset__btn');if(cls)b.classList.add(cls);return b;};

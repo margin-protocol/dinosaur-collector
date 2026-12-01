@@ -52,6 +52,8 @@ await p.click('#ribbon-theater');await p.locator('#chapter-epilogue[open]').wait
 for(let i=0;i<60&&(await p.locator('.epi__stage').getAttribute('data-kind'))!=='note';i++){await p.locator('.epi__stage').click({position:{x:40,y:200}});await p.waitForTimeout(80);}
 assert.equal(await p.locator('.epi__stage').getAttribute('data-kind'),'note');assert.match(await p.locator('.epi__paper-title').textContent(),/徐汀云的紙條/);
 if(SHOT){await p.waitForTimeout(500);await p.locator('.epi__stage').screenshot({path:`${SHOT}/theater-note-${width}.png`});}
+await p.locator('.epi__stage [data-a="skip"]').click();await p.waitForTimeout(600);
+s=await save();assert.ok(s.ribbon.cg,'story-wall CG collected after theater');
 await p.evaluate(()=>document.getElementById('chapter-epilogue').close());await p.waitForTimeout(200);
 assert.ok(await p.locator('#ribbon-badge').isHidden(),'badge gone');
 // 重新整理不會再送一次

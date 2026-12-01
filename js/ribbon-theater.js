@@ -16,7 +16,7 @@ const C0 = [50, 50, 1];
 registerStory(RIBBON_THEATER, {
   chapter: 'ribbon-day', title: '故事牆上的七張紙條', subtitle: '棲川市｜世界愛滋日',
   endSmall: '12 月 1 日・世界愛滋日｜紅絲帶之外的人生', endTitle: '《故事牆上的七張紙條》・完',
-  endNote: '這段劇場收在《與你同席》的餐桌裡，隨時可以重看。', closeLabel: '明年也來',
+  endNote: '紀念插畫收進了討伐的「隱藏羈絆圖鑑」。這段劇場收在《與你同席》的餐桌裡，隨時可以重看。', closeLabel: '明年也來',
   beats: [
     { card: '故事牆上的七張紙條', sub: '棲川市\n12 月 1 日・世界愛滋日｜紅絲帶之外的人生' },
     { act: '強制徵稿', bg: 'rbWall', newAct: true, cam: C0, tone: '', cast: [], text: '活動即將結束時，夏湘把一疊卡片和幾支筆塞進男人們手裡。' },
