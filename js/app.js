@@ -3,6 +3,7 @@ import { renderBattleLog } from './battle-log.js';
 import { createBattleTheater } from './battle-theater.js';
 import { createEpilogueTheater } from './chapter-epilogue.js';
 import { buildStories } from './event-theater.js';
+import * as ribbon from './ribbon-day.js'; // 世界愛滋日紀念《與你同席》（湘 12/1）
 import { SIANG_100_THEATER } from './siang-100-theater.js'; // No.100 一萬天小湘好感 Lv.5 劇場（湘 11/29）
 const EVENT_THEATER_SKIN = 'b'; // 活動劇情劇場外觀（湘選；a 劇場／b 水墨卷軸／c 說書頭像）
 buildStories(EVENT_THEATER_SKIN);
@@ -1223,11 +1224,12 @@ function renderMaxBondResidents() {
 function renderAll() {
   if ($('open-dice')) $('open-dice').hidden = !diceOn(state);
   if ($('home-dice')) $('home-dice').hidden = !diceOn(state);
+  if ($('home-ribbon')) { $('home-ribbon').hidden = !(state.seenIntro && ribbon.ribbonOn()); $('ribbon-badge').hidden = ribbon.hasKeepsake(state); }
   if ($('open-qh')) $('open-qh').hidden = !qhOn();
   renderHomeEvent();
   if ($('checkin-badge')) $('checkin-badge').hidden = !state.seenIntro || checkedToday(state);
   if (document.getElementById('missions-badge')) renderMissionsBadge();
-  if (document.getElementById('bingo-badge')) { renderBingoBadge(); checkRecipes(); checkDevteam(); checkUnlucky(); }
+  if (document.getElementById('bingo-badge')) { renderBingoBadge(); checkRecipes(); checkDevteam(); checkUnlucky(); checkRibbonCard(); }
   if (document.getElementById('achievement-badge')) renderAchievementBadge();
   if (document.getElementById('dex-detail')) grantKeepsakes();
   if (document.getElementById('dino-task')) renderDinoTask();
@@ -2054,6 +2056,14 @@ const photoBooth = createPhotoBooth({ dialog: $('photo-dialog'), getState: () =>
 } });
 $('open-photo').addEventListener('click', () => { $('function-center').close(); photoBooth.open(); });
 $('dex-photo').addEventListener('click', () => { const no = $('dex-photo').dataset.no; $('dex-detail').close(); photoBooth.open(no); });
+$('dex-ribbon').addEventListener('click', async () => {
+  if (!state.dex[ribbon.RIBBON_NO]) {
+    const t = await updateState(current => ribbon.grantCard(current)); state = t.state;
+    $('dex-detail').close(); if (t.result) showRibbonCard(); else renderAll();
+    return;
+  }
+  $('dex-detail').close(); ribbonTable.open();
+});
 $('dex-story-anim').addEventListener('click', async () => { $('dex-detail').close(); if ($('dex-story-anim').dataset.no === '100') { epilogue.play(SIANG_100_THEATER); return; } await playTaiwanStory({ text: INTROS[TAIWAN_NO] }); openDexDetail(TAIWAN_NO); });
 
 /* ---------- 焦點框：手指點不畫、鍵盤才畫 ---------- */
@@ -2083,6 +2093,29 @@ function checkUnlucky() {
     welcomeResident(c.no, state.dex); renderAll();
   }, () => { unluckyBusy = false; });
 }
+// 世界愛滋日：活動期間打開遊戲，紅絲帶・小湘直接加入收藏（不必孵化、不必抽卡）
+let ribbonBusy = false;
+function checkRibbonCard() {
+  if (ribbonBusy || !ribbon.cardDue(state) || popupBusy()) return;
+  ribbonBusy = true;
+  void updateState(current => ribbon.cardDue(current) && ribbon.grantCard(current)).then(t => {
+    state = t.state; ribbonBusy = false;
+    if (t.result) showRibbonCard();
+  }, () => { ribbonBusy = false; });
+}
+function showRibbonCard() {
+  const c = CHARACTERS[ribbon.RIBBON_NO];
+  showReveal(c, false);
+  $('reveal-en').textContent = 'WORLD AIDS DAY';
+  $('reveal-greeting').textContent = ribbon.CARD_GREETING;
+  $('reveal').dataset.kind = 'gift';
+  welcomeResident(c.no, state.dex); renderAll();
+}
+const ribbonTable = ribbon.initRibbonTable({
+  getState: () => state,
+  commit: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
+  onClose: () => syncRoomActivity(),
+});
 function checkDevteam() {
   if (devteamBusy || !state.seenIntro) return;
   const ctx = { residents: residentsFor(state.dex), today: todayKey() };
@@ -2358,6 +2391,7 @@ function howToGet(c) {
     return state.dex[c.no] ? '開發團隊限定：達成條件後收到紀念蛋' : `開發團隊限定：${p}`;
   }
   if (c.series === 'date') return '見面時掃描湘的約會 QR Code，或到化石交換所用化石換約會蛋來孵';
+  if (c.no === ribbon.RIBBON_NO) return '世界愛滋日（12/1）紀念：不必孵化、不必抽卡，隨時都能在這裡免費領取。關懷沒有期限。';
   if (c.no === 'DI-001') return '異世副本「骰命之書」：走到最後一格、小龍孵化的那一刻相遇';
   if (c.no === '117' || c.no === 'MO-001' || EGGS.mohen.pool[c.no]) return c.no === 'MO-001' ? '異世活動「墨痕江湖」：墨痕蛋（活動卡池），或在墨玉閣用 500 墨玉直接兌換' : '異世活動「墨痕江湖」：墨痕蛋（活動卡池）';
   const eggs = Object.values(EGGS).filter(e => (e.mix ? e.pool[c.no] : activePool(e)?.[c.no])).map(e => e.name);
@@ -2410,6 +2444,8 @@ function openDexDetail(no) {
   $('dex-photo').hidden = !owned; $('dex-photo').dataset.no = no; $('dex-photo').textContent = `📷 跟${pronoun(no)}合照`; $('dex-story-anim').textContent = `▶ 看${pronoun(no)}的故事動畫`;
   $('dex-story-anim').hidden = !(owned && no === TAIWAN_NO); // 台灣小湘故事動畫（湘 11/28）
   // 一萬天小湘：好感 Lv.5 才出現劇場按鈕（湘 11/29）
+  const rb = no === ribbon.RIBBON_NO; $('dex-ribbon').hidden = !rb; // 紅絲帶・小湘：沒有的話免費領，有了就能再坐一次餐桌
+  if (rb) $('dex-ribbon').textContent = owned ? `坐上餐桌《與你同席》${ribbon.hasKeepsake(state) ? '' : ` ${ribbon.readCount(state)}/${ribbon.TABLE.length}`}` : '免費領取紅絲帶・小湘';
   const td = owned && no === '100'; $('dex-story-anim').dataset.no = no;
   if (td) { const lv5 = bondInfo(state, no, todayKey()).level >= 5; $('dex-story-anim').hidden = !lv5; $('dex-story-anim').textContent = '▶ 看 Lv.5 劇場《第 10000 天的蛋糕》'; }
   $('dex-detail-no').textContent = `${noLabel(c.no)} · ${owned ? c.rarity : '?'} · ${worldOf(c) === 'origin' ? (SERIES[c.series]?.name || '') : worldLabel(worldOf(c))}`;
@@ -4074,6 +4110,7 @@ $('wheel-spin').addEventListener('click', async () => {
 $('open-wheel').addEventListener('click', () => { $('function-center').close(); openWheel(); });
 $('home-wheel').addEventListener('click', openWheel);
 $('home-dice').addEventListener('click', () => showView('dice'));
+$('home-ribbon').addEventListener('click', () => ribbonTable.open());
 // 首頁的活動鍵（湘 11/25）：活動開跑後（討伐中、墨玉閣還開著）直接點進討伐頁的活動區；名字用活動名
 // 位置：湘 11/25 選 C＝培育／今日願望上方的寬卡片
 function openEventHub(id) {

@@ -411,6 +411,8 @@ const CHARACTER_TABLE = {
   '125': { no: '125', name: '蘋果小湘', rarity: 'N', line: '「咚！一顆小湘從蘋果樹上掉下來啦！」', image: 'siang-125-apple', series: 'daily' },
   // 葡萄小湘（湘 11/29 交付文案＋立繪）：N 日常系列，短短甜甜的篇幅。普通 8／暗號 6。羈絆故事是德寶補的。沒接的文案：docs/SIANG_126_GRAPE.md
   '126': { no: '126', name: '葡萄小湘', rarity: 'N', line: '「一顆給我，一顆給你……再一顆給我！」', image: 'siang-126-grape', series: 'daily' },
+  // 紅絲帶・小湘（世界愛滋日紀念《與你同席》，湘 12/1）：不進任何蛋池，活動期間登入、之後圖鑑免費領（js/ribbon-day.js）
+  '127': { no: '127', name: '紅絲帶・小湘', rarity: 'SSR', line: '「我們可以共享一張餐桌，也可以共享一個明天。」', image: 'siang-127-red-ribbon', series: 'memorial', special: true },
   // 異世・骰命之書《以龍之名》（湘 11/29，皮寶文案、湘畫）：DI-001 初生之翼・小龍＝走到 E13 孵化那一刻送（不進任何蛋池）；DI-002～009 封面八位職業卡。
   // 骰命之書 2026-12-01 00:00 正式開放（湘 11/30「推上去」）：sidePreview＝DICE_OPEN，時間到正式服就看得到。開放／內測時改這裡（見 js/dice.js DICE_OPEN_AT）。文案原稿 /mnt 專案資料夾 dice-book/copy/
   'DI-001': { no: 'DI-001', name: '初生之翼・小龍', rarity: 'SSR', line: "「我剛剛出生，可以先抱抱我嗎？」", image: 'di-001-dragonling-v3', series: 'dice', worldRole: '古龍族・剛出生', quote: "牠出生以前，世界就已經替牠決定了無數種用途。牠出生以後，第一件想做的事情，只是活著。", special: true, sidePreview: DICE_OPEN },

@@ -1553,3 +1553,103 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .shop-bouquet-who img { filter:none; opacity:1; }
 .shop-bouquet-who b { font:500 11px var(--font-display); }
 .shop-bouquet-who small { font-size:10px; color:var(--t-muted,#d6cadc); }
+/* 世界愛滋日《與你同席》（湘 12/1）：首頁紅絲帶捷徑，接在骰命下面一格 */
+.room-ribbon { top:252px; color:#ff8a9a; }
+.room-gift:not([hidden]) ~ .room-ribbon { top:298px; }
+.room-dice[hidden] ~ .room-ribbon { top:206px; }
+.room-gift:not([hidden]) ~ .room-dice[hidden] ~ .room-ribbon { top:252px; }
+.room-ribbon svg { stroke:#ff8a9a; }
+
+/* 餐桌彈窗：自己一套暖色紙張，不跟主題變 */
+.ribbon-table { --rb-red:#c42a43; --rb-red-soft:#f3c9cf; --rb-ink:#3d2b2c; --rb-sub:#8a6b66; --rb-paper:#fbf5ee; --rb-cloth:#f4e6d6;
+  background:var(--rb-paper); color:var(--rb-ink); border:1px solid #e6d3c6; padding:22px 16px 20px; width:min(94vw,440px); text-align:center; }
+.ribbon-table::backdrop { background:rgba(30,16,18,.62); }
+.ribbon-table .close-button.ribbon-table__close { position:absolute; top:10px; right:10px; color:var(--rb-sub); background:none; border:0; font-size:22px; width:40px; height:40px; }
+.ribbon-table__eyebrow { display:block; font:600 9px var(--font-body); letter-spacing:.24em; color:var(--rb-red); text-shadow:0 0 4px #fff,0 0 8px #fff; }
+.ribbon-table h2 { font:500 24px/1.4 var(--font-display); margin:4px 0 2px; color:var(--rb-ink); }
+.ribbon-table__motto { margin:0 0 10px; font:14px/1.7 var(--font-display); color:var(--rb-sub); text-wrap:balance; }
+.ribbon-table__lead { margin:0 0 10px; font:13px/1.7 var(--font-body); color:var(--rb-ink); }
+.ribbon-table__progress { display:block; margin-top:2px; font-size:12px; color:var(--rb-sub); }
+.ribbon-table__progress b { color:var(--rb-red); font-weight:600; }
+.ribbon-table__room { position:relative; margin:0 auto; }
+.ribbon-table__cloth { display:none; }
+.ribbon-seat { position:relative; border:0; background:none; padding:0; color:var(--rb-ink); font:12px/1.3 var(--font-body); display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.ribbon-seat__face { display:block; width:56px; height:56px; border-radius:50%; overflow:hidden; background:#efe2d6; border:2px solid #e2cdbd; box-shadow:0 2px 6px rgba(80,40,40,.12); transition:transform .2s, border-color .2s; }
+.ribbon-seat__face img { width:100%; height:180%; object-fit:cover; object-position:50% 6%; display:block; }
+.ribbon-seat__face svg { width:60%; height:60%; margin:20%; fill:none; stroke:#b89a8c; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
+.ribbon-seat__name { font-weight:500; white-space:nowrap; }
+.ribbon-seat__quote { display:none; }
+.ribbon-seat__mark { position:absolute; top:-2px; right:calc(50% - 32px); width:18px; height:22px; display:none;
+  background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 64'%3E%3Cpath fill='%23c42a43' d='M24 6c-6 0-10 4.5-10 10.5 0 5.6 4 11.5 10 18.5 6-7 10-12.9 10-18.5C34 10.5 30 6 24 6zM18.5 29 7 56l8.5-2.5L20 61l10.5-29zM29.5 29 41 56l-8.5-2.5L28 61 17.5 32z'/%3E%3Cpath fill='%23fbf5ee' d='M24 12c-3 0-5 2.2-5 5 0 2.6 1.8 5.5 5 9.2 3.2-3.7 5-6.6 5-9.2 0-2.8-2-5-5-5z'/%3E%3C/svg%3E"); }
+.ribbon-seat.is-read .ribbon-seat__face { border-color:var(--rb-red); }
+.ribbon-seat.is-read .ribbon-seat__mark { display:block; }
+.ribbon-seat:not(.is-read):not(.is-empty) .ribbon-seat__face { animation:rb-wait 2.6s ease-in-out infinite; }
+.ribbon-seat.is-on .ribbon-seat__face { transform:scale(1.1); }
+.ribbon-seat.is-empty { cursor:default; color:var(--rb-sub); }
+.ribbon-seat.is-empty .ribbon-seat__face { background:transparent; border:2px dashed #d6bfb0; box-shadow:none; }
+@keyframes rb-wait { 50% { box-shadow:0 0 0 5px rgba(196,42,67,.13); } }
+@media (prefers-reduced-motion:reduce) { .ribbon-seat .ribbon-seat__face { animation:none !important; } }
+.ribbon-say { margin:12px 0 4px; padding:12px 14px; border-radius:14px; background:#fff; border:1px solid #ecdcd0; text-align:left; }
+.ribbon-say b { display:block; font:600 12px var(--font-body); color:var(--rb-red); margin-bottom:2px; }
+.ribbon-say p { margin:0; font:15px/1.8 var(--font-display); }
+.ribbon-table__hint { margin:12px 0 0; font-size:12px; color:var(--rb-sub); }
+.ribbon-table .btn.ribbon-claim { margin:14px auto 0; width:100%; background:var(--rb-red); color:#fff; border-color:var(--rb-red); }
+.ribbon-keepsake { margin:16px 0 0; padding:16px 14px; border-radius:16px; background:linear-gradient(180deg,#fff,#fbefe9); border:1px solid #efd6cd; }
+.ribbon-keepsake__art svg { width:52px; height:70px; display:block; margin:0 auto 6px; filter:drop-shadow(0 3px 6px rgba(196,42,67,.25)); }
+.ribbon-keepsake__art .rb-band { fill:var(--rb-red); }
+.ribbon-keepsake__art .rb-shine { fill:none; stroke:#ffd6dc; stroke-width:2; stroke-linecap:round; }
+.ribbon-keepsake small { display:block; font:600 10px var(--font-body); letter-spacing:.2em; color:var(--rb-red); }
+.ribbon-keepsake h3 { margin:2px 0 6px; font:500 18px/1.5 var(--font-display); color:var(--rb-ink); }
+.ribbon-keepsake p { margin:0; font:13px/1.85 var(--font-display); color:var(--rb-ink); }
+.ribbon-facts { margin:12px 0 0; padding:14px 14px 10px; border-radius:14px; background:#f6ece3; text-align:left; }
+.ribbon-facts h3 { margin:0 0 6px; font:600 12px var(--font-body); color:var(--rb-sub); letter-spacing:.08em; }
+.ribbon-facts ul { margin:0; padding:0; list-style:none; }
+.ribbon-facts li { position:relative; padding:0 0 6px 16px; font:13px/1.75 var(--font-body); color:var(--rb-ink); }
+.ribbon-facts li::before { content:''; position:absolute; left:2px; top:.62em; width:7px; height:7px; border-radius:50%; background:var(--rb-red); }
+
+/* A 圓桌：九個位置繞著一張圓桌 */
+.ribbon-table[data-style="a"] .ribbon-table__room { width:min(100%,330px); aspect-ratio:1; }
+.ribbon-table[data-style="a"] .ribbon-table__cloth { display:block; position:absolute; inset:27%; border-radius:50%; background:radial-gradient(circle at 50% 42%,#fffaf3 0 38%,var(--rb-cloth) 72%,#ead6c2 100%); box-shadow:inset 0 0 0 6px #fff8f0, 0 6px 18px rgba(90,50,40,.14); }
+.ribbon-table[data-style="a"] .ribbon-seats { position:absolute; inset:0; }
+.ribbon-table[data-style="a"] .ribbon-seat { position:absolute; width:76px; left:calc(50% + 39% * cos(calc(var(--i) * 40deg - 90deg)) - 38px); top:calc(50% + 39% * sin(calc(var(--i) * 40deg - 90deg)) - 38px); }
+.ribbon-table[data-style="a"] .ribbon-seat__face { width:52px; height:52px; }
+/* A／B 的桌面中間：一支小蠟燭 */
+.ribbon-table__candle { position:absolute; left:50%; top:50%; width:10px; height:26px; margin:-10px 0 0 -5px; border-radius:3px; background:linear-gradient(#fff,#f1e3d3); }
+.ribbon-table__candle::before { content:''; position:absolute; left:50%; top:-13px; width:9px; height:13px; margin-left:-4.5px; border-radius:50% 50% 50% 50%/60% 60% 40% 40%; background:radial-gradient(circle at 50% 70%,#fff3c4,#ffb347 60%,rgba(255,140,60,0) 72%); }
+.ribbon-table__candle::after { content:''; position:absolute; left:50%; top:-24px; width:46px; height:46px; margin-left:-23px; border-radius:50%; background:radial-gradient(rgba(255,200,120,.35),rgba(255,200,120,0) 70%); }
+
+/* B 長桌：直立長桌，左右各四位，桌尾留一張空椅 */
+.ribbon-table[data-style="b"] .ribbon-table__room { display:grid; grid-template-columns:1fr 96px 1fr; width:min(100%,340px); }
+.ribbon-table[data-style="b"] .ribbon-table__cloth { display:block; grid-column:2; grid-row:1 / 5; position:relative; margin:4px 10px; border-radius:12px; background:linear-gradient(90deg,#ecd9c6,#fffaf3 30% 70%,#ecd9c6); box-shadow:0 6px 16px rgba(90,50,40,.14); }
+.ribbon-table[data-style="b"] .ribbon-table__cloth::before { content:''; position:absolute; left:50%; top:0; bottom:0; width:16px; margin-left:-8px; background:linear-gradient(90deg,transparent 0 2px,var(--rb-red) 2px 14px,transparent 14px); opacity:.85; }
+.ribbon-table[data-style="b"] .ribbon-seats { display:contents; }
+.ribbon-table[data-style="b"] .ribbon-seat { flex-direction:row; justify-content:flex-end; gap:8px; padding:8px 0; grid-column:1; }
+.ribbon-table[data-style="b"] .ribbon-seat:nth-child(even) { grid-column:3; flex-direction:row-reverse; }
+.ribbon-table[data-style="b"] .ribbon-seat:nth-child(1), .ribbon-table[data-style="b"] .ribbon-seat:nth-child(2) { grid-row:1; }
+.ribbon-table[data-style="b"] .ribbon-seat:nth-child(3), .ribbon-table[data-style="b"] .ribbon-seat:nth-child(4) { grid-row:2; }
+.ribbon-table[data-style="b"] .ribbon-seat:nth-child(5), .ribbon-table[data-style="b"] .ribbon-seat:nth-child(6) { grid-row:3; }
+.ribbon-table[data-style="b"] .ribbon-seat:nth-child(7), .ribbon-table[data-style="b"] .ribbon-seat:nth-child(8) { grid-row:4; }
+.ribbon-table[data-style="b"] .ribbon-seat.is-empty { grid-column:2; grid-row:5; flex-direction:column; padding-top:6px; }
+.ribbon-table[data-style="b"] .ribbon-seat__mark { right:auto; left:40px; top:4px; }
+.ribbon-table[data-style="b"] .ribbon-seat:nth-child(odd) .ribbon-seat__mark { left:auto; right:40px; }
+.ribbon-table[data-style="b"] .ribbon-seat.is-empty .ribbon-seat__mark { display:none; }
+.ribbon-table[data-style="b"] .ribbon-seat__face { width:50px; height:50px; flex:none; }
+
+/* C 便條：每個人一張小卡，聽過的話直接寫在卡上 */
+.ribbon-table[data-style="c"] .ribbon-seats { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.ribbon-table[data-style="c"] .ribbon-seat { flex-direction:row; align-items:flex-start; gap:8px; padding:10px; border-radius:14px; background:#fff; border:1px solid #ecdcd0; text-align:left; flex-wrap:wrap; }
+.ribbon-table[data-style="c"] .ribbon-seat.is-read { border-color:var(--rb-red-soft); background:#fff8f8; }
+.ribbon-table[data-style="c"] .ribbon-seat__face { width:40px; height:40px; flex:none; }
+.ribbon-table[data-style="c"] .ribbon-seat__name { align-self:center; }
+.ribbon-table[data-style="c"] .ribbon-seat__quote { display:block; flex-basis:100%; font:12.5px/1.7 var(--font-display); color:var(--rb-sub); }
+.ribbon-table[data-style="c"] .ribbon-seat.is-read .ribbon-seat__quote { color:var(--rb-ink); }
+.ribbon-table[data-style="c"] .ribbon-seat__mark { top:8px; right:8px; width:14px; height:18px; }
+.ribbon-table[data-style="c"] .ribbon-seat.is-empty { grid-column:1 / -1; background:transparent; border-style:dashed; }
+.ribbon-table[data-style="c"] .ribbon-say { display:none; }
+.dex-ribbon-btn { background:#c42a43; border-color:#c42a43; color:#fff; }
+/* 湘畫的溫暖餐桌（12/1）：彈窗最上面一張場景，往下淡進紙色，標題壓在淡出的地方 */
+.ribbon-table__scene { margin:-22px -16px 0; height:200px; background:url("../assets/scene/ribbon-day/table.webp") 50% 62%/cover no-repeat; border-radius:inherit; border-bottom-left-radius:0; border-bottom-right-radius:0;
+  -webkit-mask-image:linear-gradient(#000 55%,transparent); mask-image:linear-gradient(#000 55%,transparent); }
+.ribbon-table__scene + .ribbon-table__head { position:relative; margin-top:-52px; }
+.ribbon-table .close-button.ribbon-table__close { z-index:2; color:#fff; background:rgba(40,20,20,.35); border-radius:50%; width:34px; height:34px; font-size:20px; line-height:1; }
+.ribbon-keepsake__art img { display:block; width:150px; height:150px; margin:0 auto 10px; border-radius:20px; object-fit:cover; box-shadow:0 6px 18px rgba(120,20,30,.28); }

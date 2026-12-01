@@ -1718,6 +1718,17 @@
       ]
     },
     {
+      "no": "127",
+      "name": "紅絲帶・小湘",
+      "like": "滑順",
+      "dislike": "刺激",
+      "secret_combo": [
+        "milk",
+        "redbean",
+        "tangyuan"
+      ]
+    },
+    {
       "no": "DI-001",
       "name": "初生之翼・小龍",
       "like": "濃甜",
