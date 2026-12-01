@@ -13,6 +13,11 @@ export const EGG_CHANCE = 0.2; // 之後每走完一趟 20% 再拿一顆骰命�
 // 正式開放時間（湘 11/30 推上正式服）。測試服、內測資格不受限；跟 js/eggs.js DICE_OPEN 同一個時間
 export const DICE_OPEN_AT = '2026-12-01T00:00:00+08:00';
 
+// 《以龍之名》只開一個月（湘 12/1）：到 12/31 23:59，之後不能再開新的一趟（已經翻到一半的那趟可以走完）。
+// 骰命之書入口、居民、書頁、稱號、宣傳片、小舖主題都留著（湘選「只收這個故事」）。測試服不受限
+export const STORY_END_AT = '2027-01-01T00:00:00+08:00';
+export const storyOpen = (now = Date.now()) => Boolean(globalThis.__SIANG_TEST__) || now < Date.parse(STORY_END_AT);
+
 export function diceOn(state, now = Date.now()) {
   if (globalThis.__SIANG_TEST__) return true;
   if (state?.dice?.beta) return true;

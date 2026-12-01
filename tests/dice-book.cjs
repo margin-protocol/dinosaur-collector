@@ -11,7 +11,7 @@ const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.messag
 await p.goto('http://127.0.0.1:8000/');await p.waitForTimeout(800);if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');
 assert.equal(await p.evaluate(()=>document.getElementById('open-dice').hidden),false,'正式服看得到骰命之書');
 const live=await p.evaluate(async()=>{const m=await import('./js/eggs.js');return{dragon:Boolean(m.CHARACTERS['DI-001']),pool:Object.keys(m.EGGS.dice.pool).length,ord:Boolean(m.EGGS.ordinary.pool['DI-002']),hidden:m.timedHidden('DI-001')};});
-assert.deepEqual(live,{dragon:true,pool:8,ord:true,hidden:false});
+assert.deepEqual(live,{dragon:true,pool:11,ord:true,hidden:false}); // 封面八位＋原生居民三位（12/1）
 // 測試服
 await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(900);
 if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');

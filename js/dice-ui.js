@@ -1,6 +1,7 @@
 // 骰命之書的畫面（湘 11/29，先上測試服）：封面＋八頁書頁收藏 → 選三位同行者 → 遭遇（選項、擲骰、結果）→ E13 孵化與最終抉擇 → 命運書頁。
 // 規則在 dice.js，文字在 dice-data.js，劇場在 dice-theater.js。存檔一律走 update(fn)（app.js 的 updateState）。
 // 擲骰結果先存檔再演出：重開遊戲會回到結果畫面，不能重擲。
+import { IS_TEST } from './test-server.js';
 import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
 import { BOOK, ABILITIES, CLASSES, COVER, ENCOUNTERS, LAYERS, HATCH, FINAL, PAGES, PAGE_ORDER, ITEMS, WITNESS_TITLE, MAP, BAG, BAG_SIZE, SKILLS, FOES, ROOMS, MYSTERY, SCENES, DAILY, DAILY_FOSSILS, SIDES } from './dice-data.js';
 import * as dice from './dice.js';
@@ -52,16 +53,18 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       const pg = PAGES[p]; const on = seen.includes(p);
       return `<button type="button" class="dice-page${on ? ' is-seen' : ''}" data-replay="${on ? p : ''}" ${on ? '' : 'disabled'} aria-label="${on ? `重看命運書頁 ${pg.num}《${pg.title}》` : `命運書頁 ${pg.num}：還沒翻到`}"><b>${pg.num}</b><span>${on ? esc(pg.title) : '？？？'}</span><small>${on ? esc(pg.ach) : '尚未寫下'}</small></button>`;
     }).join('');
-    const r = run();
+    const r = run(); const open = IS_TEST || dice.storyOpen();
     return `<header class="dice-cover">
         <img class="dice-cover__egg" src="assets/eggs/dice/shell.webp" alt="">
         <small>異世 ${BOOK.code}・跑團副本</small><h1>${BOOK.name}《${BOOK.title}》</h1><p class="dice-cover__quote">${esc(BOOK.quote)}</p>
+        <p class="dice-period">${open ? '開放到 12/31（四）23:59' : '《以龍之名》已經闔上了・下一個故事準備中'}</p>
         <button type="button" class="dice-pv" data-act="pv"><span aria-hidden="true">▶</span>看宣傳影片</button>
       </header>
       <section class="dice-panel dice-panel--start">
         ${r ? `<p class="dice-lead">書還翻在<b>${r.at === 'E13' ? '最後一格' : esc(ENCOUNTERS[r.at].title)}</b>。同行：${r.team.map(nameOf).map(esc).join('、')}</p><button type="button" class="dice-primary" data-act="resume">繼續翻頁</button>`
+        : !open ? `<p class="dice-lead">這個故事已經結束了。翻過的命運書頁、遇見的居民和稱號都會一直留著，可以隨時回來重看。</p>`
         : `<p class="dice-lead">選三位同行者，帶${'零一二三四五六七八九'[BOOK.candles]}盞燭火走進地城。每個遭遇選一種做法、擲一顆二十面骰，加上能力加值，大於等於「難度」就成功。失敗會熄掉一盞燭火，全部熄了，這本書就會先闔上。路上可以自己選岔路、進小房間找道具，每位職業還有一招，一趟能用一次。</p><button type="button" class="dice-primary" data-act="start">${d().runs ? '再翻一次' : '翻開書'}</button>`}
-        ${dailyHtml()}
+        ${open ? dailyHtml() : ''}
         <div class="dice-row"><button type="button" class="dice-text" data-act="opening">重看開場</button>${Number.isFinite(d().notice) ? '<button type="button" class="dice-text" data-act="notice">重看公會告示</button>' : ''}${all ? '<button type="button" class="dice-text" data-act="library">夜晚的圖書館</button>' : ''}</div>
       </section>
       ${sidesHtml()}
@@ -470,12 +473,13 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       return render();
     }
     if (act === 'start') {
+      if (!IS_TEST && !dice.storyOpen()) return render();
       mode = 'team'; pick = (d().team || []).filter((no) => st().dex?.[no]);
       if (!d().runs) { render(); await theater(openingStory(pick)); }
       return render();
     }
     if (act === 'go') {
-      if (pick.length !== dice.TEAM_SIZE) return;
+      if (pick.length !== dice.TEAM_SIZE || (!IS_TEST && !dice.storyOpen())) return render();
       await save((s) => { const dd = dice.ensureDice(s); if (!dd.run) dd.run = dice.newRun(pick, Math.random, Date.now(), { ...(dd.sides || {}) }, { ...(dd.hints || {}) }); dd.team = [...pick]; });
       mode = 'run'; return afterStep();
     }

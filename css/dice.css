@@ -245,3 +245,6 @@
 .dice-pv { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 7px 16px; border: 1px solid rgba(233,180,92,.55); border-radius: 999px; background: rgba(20,12,12,.55); color: var(--d-gold); font: inherit; font-size: 13px; letter-spacing: .06em; cursor: pointer; }
 .dice-pv span { font-size: 11px; }
 .dice-pv:active { transform: scale(.97); }
+
+/* 開放期間（12/1：以龍之名只開到 12/31） */
+.dice-period { margin: 0; font-size: 12px; letter-spacing: .08em; color: var(--d-gold); opacity: .9; }
