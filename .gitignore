@@ -4,3 +4,4 @@
 *.mov
 *.wav
 !assets/video/island-pv.mp4
+!assets/video/dragon-pv.mp4

@@ -240,3 +240,8 @@
 /* 搭話（湘 11/29：要擲骰，沒過就不理你） */
 .dice-opt.is-chat { border-style: dashed; border-color: var(--d-gold); background: rgba(233,180,92,.06); }
 .dice-chatres { display: grid; gap: 8px; justify-items: center; padding-top: 4px; }
+
+/* 封面的宣傳影片按鈕（12/1） */
+.dice-pv { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 7px 16px; border: 1px solid rgba(233,180,92,.55); border-radius: 999px; background: rgba(20,12,12,.55); color: var(--d-gold); font: inherit; font-size: 13px; letter-spacing: .06em; cursor: pointer; }
+.dice-pv span { font-size: 11px; }
+.dice-pv:active { transform: scale(.97); }

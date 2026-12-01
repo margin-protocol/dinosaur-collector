@@ -29,6 +29,22 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
 
   async function save(fn) { if (busy) return null; busy = true; try { return await update(fn); } finally { busy = false; } }
 
+  // 宣傳影片（湘 12/1：放在骰命頁面，想看就能看）。原檔在專案資料夾 dice-book/promo，這裡是壓小的版本
+  function openPv() {
+    let dlg = document.getElementById('dice-pv');
+    if (!dlg) {
+      dlg = document.createElement('dialog'); dlg.id = 'dice-pv'; dlg.className = 'side-pv'; dlg.setAttribute('aria-label', '以龍之名宣傳影片');
+      dlg.innerHTML = '<button class="close-button" type="button" aria-label="關閉影片">×</button><video playsinline controls preload="none" poster="assets/video/dragon-pv-poster.jpg"></video><p class="side-pv__note">異世・骰命之書《以龍之名》</p>';
+      document.body.append(dlg);
+      const v = dlg.querySelector('video');
+      dlg.querySelector('.close-button').addEventListener('click', () => dlg.close());
+      dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+      dlg.addEventListener('close', () => v.pause());
+    }
+    const v = dlg.querySelector('video'); if (!v.getAttribute('src')) v.src = 'assets/video/dragon-pv.mp4';
+    dlg.showModal(); v.currentTime = 0; v.play().catch(() => {});
+  }
+
   // ── 封面 ──
   function coverHtml() {
     const seen = dice.pagesSeen(st()); const all = seen.length === PAGE_ORDER.length;
@@ -40,6 +56,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     return `<header class="dice-cover">
         <img class="dice-cover__egg" src="assets/eggs/dice/shell.webp" alt="">
         <small>異世 ${BOOK.code}・跑團副本</small><h1>${BOOK.name}《${BOOK.title}》</h1><p class="dice-cover__quote">${esc(BOOK.quote)}</p>
+        <button type="button" class="dice-pv" data-act="pv"><span aria-hidden="true">▶</span>看宣傳影片</button>
       </header>
       <section class="dice-panel dice-panel--start">
         ${r ? `<p class="dice-lead">書還翻在<b>${r.at === 'E13' ? '最後一格' : esc(ENCOUNTERS[r.at].title)}</b>。同行：${r.team.map(nameOf).map(esc).join('、')}</p><button type="button" class="dice-primary" data-act="resume">繼續翻頁</button>`
@@ -475,6 +492,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     if (act === 'resume') { mode = 'run'; const r = run(); return r?.end ? finish() : r?.at === 'E13' && !d().hatched ? afterStep() : render(); }
     if (act === 'cover') { mode = 'cover'; lastResult = null; return render(); }
     if (act === 'opening') { await theater(openingStory(d().team || [])); return; }
+    if (act === 'pv') { openPv(); return; }
     if (act === 'library') { await theater(libraryStory()); return; }
     if (act === 'notice') { await theater(noticeStory(d().team || [])); return; }
     if (act === 'theater') { await theater(encounterStory(run().at, run().team)); return; }
