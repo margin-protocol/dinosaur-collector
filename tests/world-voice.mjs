@@ -1,7 +1,7 @@
 // node tests/world-voice.mjs — 異世居民不說小湘的通用台詞（湘 11/27：杜今朝在首頁說小湘的話很怪）
 import assert from 'node:assert/strict';
 import { CHARACTERS } from '../js/eggs.js';
-import { isMoVoice, MO_CHATS, CROSS_CHATS, MO_HOME_REPORTS, MO_NOTE_TEXTS, MO_SERIES_REPORTS } from '../js/world-voice.js';
+import { isMoVoice, voiceOf, DI_CHATS, DI_CROSS_CHATS, DI_MO_CHATS, CH_DI_CHATS, MO_CHATS, CROSS_CHATS, MO_HOME_REPORTS, MO_NOTE_TEXTS, MO_SERIES_REPORTS } from '../js/world-voice.js';
 import { chatPick } from '../js/home-life.js';
 import { depart, PLACES, HOME_TASKS } from '../js/errands.js';
 import { PLACE_REPORTS, HOME_REPORTS, NOTE_TEXTS } from '../js/errand-copy.js';
@@ -22,6 +22,15 @@ for (const r of [0, 0.99]) {
 assert.equal(chatPick(['001', '002'], {}, seq(0)).kind, 'origin');
 assert.equal(chatPick(['MO-012', '001'], {}), null, '此生護卿＋一位：沒人聊');
 assert.equal(chatPick(['117', '001'], {}, seq(0)).kind, 'origin', '海棠新娘小湘照舊是小湘口吻');
+// 12/1 湘：以龍之名的冒險者首頁不講江湖話；冒險者先開口
+assert.equal(voiceOf('DI-005'), 'di');
+p = chatPick(['DI-005', 'DI-003'], {}, seq(0)); assert.equal(p.kind, 'di'); assert.ok(p.pool.every((c) => DI_CHATS.includes(c)));
+for (const r of [0, 0.99]) {
+  p = chatPick(['001', 'DI-005'], {}, seq(r, 0)); assert.equal(p.kind, 'dicross'); assert.equal(p.a, 'DI-005'); assert.ok(p.pool.every((c) => DI_CROSS_CHATS.includes(c)));
+  p = chatPick(['MO-005', 'DI-005'], {}, seq(r, 0)); assert.equal(p.kind, 'dimo'); assert.equal(p.a, 'DI-005'); assert.ok(p.pool.every((c) => DI_MO_CHATS.includes(c)));
+  p = chatPick(['CH-001', 'DI-005'], {}, seq(r, 0)); assert.equal(p.kind, 'chdi'); assert.equal(p.a, 'CH-001'); assert.ok(p.pool.every((c) => CH_DI_CHATS.includes(c)));
+}
+assert.ok(![...DI_CHATS, ...DI_CROSS_CHATS, ...DI_MO_CHATS, ...CH_DI_CHATS].flat().some((l) => /江湖/.test(l) && !/江湖上的路數/.test(l)), '冒險者自己不講江湖');
 
 // 出門／在家幫忙：異世居民不用小湘的通用回報
 const allPlace = new Set(Object.values(PLACE_REPORTS).flat());
