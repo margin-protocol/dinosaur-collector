@@ -64,7 +64,15 @@ async function code(request) {
   const cached = await cache.match(request, { ignoreSearch: true });
   if (cached) return cached;
   // 換版後第一次抓：no-cache 跳過瀏覽器自己的 10 分鐘快取，免得新的 index.html 配到舊的 app.js
-  try { return store(cache, request.url, await fetch(request.url, { cache: 'no-cache', credentials: 'same-origin' })); }
+  // 12/1：GitHub Pages 的 CDN 剛推完那幾分鐘，有些檔案還會給舊版，新舊混在一起就會開不起來（湘的 iPhone 卡在空白首頁）。
+  // 網址後面加上這一版的記號（?v=…），CDN 就一定去拿新的；快取還是用原本的網址存
+  let url = request.url;
+  try {
+    const meta = await cache.match(META);
+    const v = meta ? (await meta.text()).replace(/[^\w-]/g, '').slice(-40) : '';
+    if (v) { const u = new URL(request.url); u.searchParams.set('v', v); url = u.href; }
+  } catch {}
+  try { return store(cache, request.url, await fetch(url, { cache: 'no-cache', credentials: 'same-origin' })); }
   catch { return Response.error(); }
 }
 

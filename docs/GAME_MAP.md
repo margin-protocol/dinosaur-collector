@@ -50,10 +50,11 @@
 
 ## 3. 底層（每次改都可能碰到）
 
-- **存檔**：存在本機 localStorage `siang-collector:v1`（state.js）。寫入一律用 `updateState(s => …)`，它有跨分頁的鎖，避免同一份獎勵被領兩次。舊存檔靠 `hydrateProgression` 和各系統的 `ensureXxx(state)` 補齊欄位，**新增欄位時一定要想好舊存檔沒有這欄會怎樣**。
+- **存檔**：存在本機 localStorage `siang-collector:v1`（state.js）。寫入一律用 `updateState(s => …)`，它有跨分頁的鎖，避免同一份獎勵被領兩次。舊存檔靠 `hydrateProgression` 和各系統的 `ensureXxx(state)` 補齊欄位，**新增欄位時一定要想好舊存檔沒有這欄會怎樣**。鎖等超過 4 秒就不等（iPhone 凍住的背景分頁可能握著鎖不放）；存檔讀不進來又另存不了備份時，這次開遊戲都不會寫回 `siang-collector:v1`（12/1）。
 - **編號**：居民的存檔 key 一旦上線就不換，改顯示名稱或換系列都不能動它（已經是數字 key、後來歸到異世的居民，用 `label` 顯示就好）。No.100 保留。`CHARACTERS` 是照編號排的 Proxy；其他用編號當 key 的物件（蛋池、`state.dex`）列舉時要自己排序。
 - **世界與口吻**（11/28）：圖鑑第一層「創始｜原典｜異世」來自 eggs.js `WORLDS[].realm`＋`REALMS`；原典・棲川市（`ch`，CH-001～）是棲川往昔的小朋友，異世・墨痕江湖（`mo`）。不是創始的居民都用 world-voice.js 說話（`isMoVoice`），`voiceOf` 分江湖 `mo`／小朋友 `ch`。男生居民在 CHARACTER_TABLE 寫 `he: true`，介面用 `pronoun(no)` 說「他」。
-- **換版**：sw.js 採快取優先，打開遊戲只用 HEAD 檢查 changelog.json 判斷有沒有新版，所以**每次推送都要在 changelog.json 最上面加一筆**。只有測試服看得到的更新加上 `"test": true`。
+- **換版**：sw.js 採快取優先，打開遊戲只用 HEAD 檢查 changelog.json 判斷有沒有新版，所以**每次推送都要在 changelog.json 最上面加一筆**。只有測試服看得到的更新加上 `"test": true`。程式檔換版後第一次抓會加 `?v=版本記號`，避開 CDN 舊檔。
+- **開機守門員／載入畫面**（12/1）：index.html 的 `#boot-loader` 蓋住首頁，app.js 在 `renderAll()` 後呼叫 `__siangBootDone()` 才收起。js/boot-guard.js 抓到程式檔載不到或開機出錯，會清程式快取（不碰存檔與圖片）自動重開一次，還不行就顯示錯誤＋「重新載入」。**app.js 頂層新增的程式出錯會讓遊戲停在載入畫面**，開場結算要用 `bootStep` 包起來。
 - **測試服**：網址加 `?test`（test-boot.js、test-server.js），存檔跟正式服分開，第一次打開會拿到一份全滿的存檔。
 - **後台**：server/worker.js（Cloudflare Worker＋D1）負責雲端備份（要邀請碼）、回家和討伐的手機通知（push.js、push-timers.js）、全服信箱、審核室和營運看板（review.js、ops.js、ops-ui.js、cloud.js）。營運分頁另有「玩家」名冊→個人頁（player-ops.js、player-ops-ui.js，湘 12/1 選 A）：進度讀玩家的 `backups/latest.json`，上線日讀 D1 `player_days`（只記邀請碼玩家編號＋台灣日期，留 60 天，GET /admin/player-days 審核員才讀得到）；沒邀請碼的玩家看不到個人。邀請碼和 token 只存在玩家自己的裝置上。沒有邀請碼的玩家寄委託照片或「問題反饋」（原寄照片給湘，回報問題／分享生活）時，遊戲跟後台拿一組訪客碼 GUEST-…（localStorage `siang-collector:guest:v1`，不進存檔），只能寄照片、看湘的回覆；用訪客碼寄的委託／記憶記 `guest: true`。給所有人的委託放 `shared/missions/`（公開 GET /missions）。
 - **可信時間**：活動和支線開關看伺服器時間（events.js `eventNow`、side.js `sideNowMs`），不看手機時間。
