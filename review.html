@@ -141,7 +141,8 @@
     <h2>玩家與雲端</h2>
     <p class="hint">所有玩家都放在「小湘雲端」：新玩家只要一組邀請碼，不用 GitHub。下面的暗號、紙條、委託，都是給目前選擇的玩家。印章所有玩家共用。</p>
     <div id="rv-setup" class="form">
-      <p class="hint" id="rv-setup-hint">第一次使用：按下面的按鈕，這支手機會產生一組「審核員通行碼」。之後換手機時要用它登入，請存進密碼管理器。</p>
+      <p class="hint" id="rv-setup-hint">第一次使用：貼上妳在 Cloudflare 設定的「設定密語」，再按下面的按鈕，這支手機會產生一組「審核員通行碼」。之後換手機時要用它登入，請存進密碼管理器。</p>
+      <label id="rv-setup-label">設定密語（第一次才要）<input id="rv-setup-token" type="password" autocomplete="off" spellcheck="false"></label>
       <button class="btn" type="button" id="rv-claim">產生審核員通行碼</button>
       <label>已經有審核員通行碼<input id="rv-token" type="password" autocomplete="off" spellcheck="false" placeholder="REVIEW-……"></label>
       <button class="btn btn--quiet" type="button" id="rv-login">用通行碼登入</button>

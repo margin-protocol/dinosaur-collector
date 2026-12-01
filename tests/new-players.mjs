@@ -8,7 +8,7 @@ const toSql = (v) => (v instanceof ArrayBuffer ? new Uint8Array(v) : v);
 const fix = (row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, v instanceof Uint8Array ? [...v] : v]));
 function prepare(sql) { let args = []; const st = { bind(...a) { args = a.map(toSql); return st; }, async first() { const r = sqlite.prepare(sql).get(...args); return r ? fix(r) : null; }, async all() { return { results: sqlite.prepare(sql).all(...args).map(fix) }; }, async run() { const r = sqlite.prepare(sql).run(...args); return { meta: { changes: Number(r.changes) } }; } }; return st; }
 const DB = { prepare, async batch(l) { return Promise.all(l.map((s) => s.run())); } };
-const env = { DB };
+const env = { DB, ADMIN_SETUP_TOKEN: 'setup-test' };
 const call = (method, path, { origin, token, body } = {}) => worker.fetch(new Request(`http://api.test${path}`, { method, headers: { ...(origin ? { Origin: origin } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body }), env, {});
 const hello = (origin) => call('POST', '/hello', { origin });
 
@@ -33,7 +33,7 @@ assert.deepEqual(cols, ['day', 'site', 'n']);
 // 審核員才看得到
 const token = 'REVIEW-test-token-123456';
 const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)))].map((b) => b.toString(16).padStart(2, '0')).join('');
-assert.equal((await call('POST', '/admin/claim', { body: JSON.stringify({ hash }) })).status, 200);
+assert.equal((await call('POST', '/admin/claim', { body: JSON.stringify({ hash, setup: 'setup-test' }) })).status, 200);
 assert.equal((await call('GET', '/admin/new-players')).status, 401);
 const made = await (await call('POST', '/admin/players', { token, body: JSON.stringify({ name: '朋友' }) })).json();
 assert.equal((await call('GET', '/admin/new-players', { token: made.invite })).status, 403, '玩家看不到');

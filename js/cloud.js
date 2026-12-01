@@ -71,14 +71,14 @@ function createSiangCloud(config) {
   };
 }
 
-// 審核員第一次設定：在這支手機產生通行碼，只把雜湊交給後台
-export async function claimReviewer() {
+// 審核員第一次設定：在這支手機產生通行碼，只把雜湊交給後台；setup 是湘在 Cloudflare 設的「設定密語」（Worker secret ADMIN_SETUP_TOKEN）
+export async function claimReviewer(setup = '') {
   const bytes = crypto.getRandomValues(new Uint8Array(24));
   const token = `REVIEW-${btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
   const hash = [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
-  const res = await fetch(`${apiBase()}/admin/claim`, { method: 'POST', body: JSON.stringify({ hash }), headers: { 'Content-Type': 'application/json' } });
-  if (!res.ok) throw new CloudError(res.status === 409 ? '審核員通行碼已經設定過了，請貼上妳存起來的那組' : `小湘雲端回應 ${res.status}`, res.status);
+  const res = await fetch(`${apiBase()}/admin/claim`, { method: 'POST', body: JSON.stringify({ hash, setup }), headers: { 'Content-Type': 'application/json' } });
+  if (!res.ok) throw new CloudError(res.status === 409 ? '審核員通行碼已經設定過了，請貼上妳存起來的那組' : (await res.json().catch(() => null))?.error || `小湘雲端回應 ${res.status}`, res.status);
   return token;
 }
 export async function reviewerClaimed() {
@@ -88,6 +88,8 @@ export async function reviewerClaimed() {
 
 // 訪客碼（湘 12/1）：沒有邀請碼的玩家第一次寄照片時跟後台拿一組 GUEST-…，只存在這支手機，只能寄照片、看湘的回覆
 export const GUEST_KEY = 'siang-collector:guest:v1';
+// 領兌換碼時帶的身分：小湘雲端的邀請碼優先，其次訪客碼（舊版 GitHub token 不送到小湘雲端）
+export function claimToken() { const c = cloudConfig(); return c?.kind === 'siang' ? c.token : guestConfig()?.token; }
 export function guestConfig() { const c = cloudConfig(GUEST_KEY); return c?.kind === 'siang' && /^GUEST-/.test(c.token) ? c : null; }
 export async function ensureGuest() {
   const have = guestConfig(); if (have) return have;
@@ -100,9 +102,10 @@ export async function ensureGuest() {
 }
 
 // 不用邀請碼的公開 API（全服信箱、全服兌換碼，湘 11/27）。回傳 { status, data }；連不上時 status 0
-export async function publicApi(method, route) {
+// token：有小湘雲端的邀請碼或訪客碼時帶上（領兌換碼時後台用它記「同一人只能領一次」）
+export async function publicApi(method, route, { token } = {}) {
   try {
-    const res = await fetch(`${apiBase()}${route}`, { method, cache: 'no-store', signal: AbortSignal.timeout?.(12000) });
+    const res = await fetch(`${apiBase()}${route}`, { method, cache: 'no-store', ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}), signal: AbortSignal.timeout?.(12000) });
     return { status: res.status, data: await res.json().catch(() => null) };
   } catch { return { status: 0, data: null }; }
 }
