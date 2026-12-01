@@ -1361,7 +1361,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .bc-pop__later { display: block; margin-top: 8px; font-size: 11px; opacity: .65; }
 
 /* ── 主線／副本分頁＋系列支線（湘 11/27 選 A 膠囊分頁） ── */
-.battle-tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:0 0 14px; padding:4px; border-radius:14px; background:#00000026; }
+.battle-tabs { display:grid; grid-template-columns:repeat(var(--n,2),1fr); gap:6px; margin:0 0 14px; padding:4px; border-radius:14px; background:#00000026; }
 .battle-tabs button { position:relative; padding:9px 0; border:0; border-radius:10px; background:none; color:inherit; font:15px var(--font-display); opacity:.7; }
 .battle-tabs button[aria-selected="true"] { background:#ffd9a822; color:#ffd9a8; opacity:1; }
 .battle-tabs__dot { display:inline-block; width:7px; height:7px; margin-left:5px; border-radius:50%; background:#ff8fa3; vertical-align:3px; }
@@ -1654,7 +1654,11 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .ribbon-table .close-button.ribbon-table__close { z-index:2; color:#fff; background:rgba(40,20,20,.35); border-radius:50%; width:34px; height:34px; font-size:20px; line-height:1; }
 .ribbon-keepsake__art img { display:block; width:150px; height:150px; margin:0 auto 8px; object-fit:contain; filter:drop-shadow(0 6px 10px rgba(150,30,40,.28)); }
 .ribbon-table .btn.ribbon-theater-btn { margin:14px auto 0; width:100%; background:#3d2b2c; color:#fff3e8; border-color:#3d2b2c; }
-.team-atlas__special { margin:16px 0 6px; font:500 14px/1.6 var(--font-display); color:var(--t-accent, #c42a43); }
+.collection-tabs { position:sticky; top:-1px; z-index:2; display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:4px 0 10px; padding:6px 0; background:var(--t-panel, inherit); }
+.collection-tab { min-height:40px; padding:6px 8px; border-radius:999px; border:1px solid var(--t-line); background:var(--t-raised); color:var(--t-text); font:500 13px/1.4 var(--font-display); }
+.collection-tab.is-on { background:var(--t-accent, #c42a43); border-color:transparent; color:#fff; }
+.collection-pane { margin:0 0 12px; }
+.collection-pane > p:first-child { margin-top:0; }
 .cg-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:8px 0 2px; }
 .cg-thumb { padding:0; border:1px solid var(--t-line); border-radius:8px; overflow:hidden; background:var(--t-panel); aspect-ratio:4/5; }
 .cg-thumb img { display:block; width:100%; height:100%; object-fit:cover; }

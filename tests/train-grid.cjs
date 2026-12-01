@@ -15,7 +15,7 @@ await p.reload();await p.waitForTimeout(600);if(await p.locator('#intro-ok').isV
 await p.click('#home-errand');await p.click('#tab-battle');
 // 常用隊伍在隱藏羈絆圖鑑上面，預設展開
 const g=await p.evaluate(()=>{const host=document.querySelector('#team-presets-glance');return{before:host.nextElementSibling.id,open:host.querySelector('details').open,sum:host.querySelector('summary').textContent,rows:[...host.querySelectorAll('.team-glance__row')].map(r=>({name:r.querySelector('b').textContent,faces:r.querySelectorAll('.team-glance__face').length,away:r.querySelectorAll('.team-glance__face.is-away').length,max:r.querySelectorAll('.team-glance__face.is-max').length,bond:r.querySelector('.team-glance__bond').className+'|'+r.querySelector('.team-glance__bond').textContent}))};});
-assert.equal(g.before,'team-bond-atlas');assert(g.open);assert.match(g.sum,/2 \/ 5/);
+assert.equal(g.before,'open-collection');assert(g.open);assert.match(g.sum,/2 \/ 5/);
 assert.deepEqual(g.rows.map(r=>r.name),['布丁三人組','雨天隊']);
 assert.equal(g.rows[0].faces,3);assert.equal(g.rows[0].max,3);assert.match(g.rows[0].bond,/is-bond\|✦ 布丁保衛戰/);
 assert.equal(g.rows[1].away,1);assert.equal(g.rows[1].max,2);assert.match(g.rows[1].bond,/is-wait\|還差 彩虹 Lv\.3/);

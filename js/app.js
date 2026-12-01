@@ -10,7 +10,7 @@ const EVENT_THEATER_SKIN = 'b'; // 活動劇情劇場外觀（湘選；a 劇場�
 buildStories(EVENT_THEATER_SKIN);
 import { buildSideStories } from './side-theater.js';
 buildSideStories();
-import { renderAtlas, renderTeamTools, presetActions } from './team-ui.js';
+import { renderAtlas, atlasSummary, renderTeamTools, presetActions } from './team-ui.js';
 import { savePreset, ensureTeamBonds, effectText, teamBond } from './team-bonds.js';
 import { featureIcon } from './ui-icons.js';
 import { setupThemes, THEME_KEY, THEMES, applyTheme, saveTheme, readTheme } from './themes.js';
@@ -4584,7 +4584,7 @@ function battleTripRow(a, now) { // 討伐中的一隊（上方清單、關卡�
 }
 function renderBattle() {
   renderPresetGlance();
-  renderAtlas($('team-bond-atlas'),state);
+  renderAtlas($('team-bond-atlas'),state);$('collection-entry-sum').textContent=atlasSummary(state);
   const b = state.battle; const now = Date.now();
   $('battle-badges').textContent = b.badges;
   const su = battle.slotUse(state);
@@ -4652,11 +4652,15 @@ function renderBattle() {
       foldable(h, grid, `chapter:${ch.id}`, { summary: clears ? `${clears} / ${ch.stages.length} · ★${stars}` : `0 / ${ch.stages.length}`, done: clears === ch.stages.length, minis: ch.stages.map(id => ({ key: id, done: Boolean(b.stages[id]?.clears), locked: !battle.unlocked(state, id) })) });
       sec.append(h, grid); return sec;
     });
-    // 系列支線（湘 11/27 選 A 膠囊分頁）：主線＝章節＋EX；副本＝本週支線、常駐支線、異世活動、野外巡邏
-    const tab = side.sideOn() ? battleTab() : null;
-    if (!tab) $('battle-map').replaceChildren(siangRoster(), ...evList.map(x => eventHub(x.def, x.sch, evNow)), wildSec, ...chapterSecs);
-    else if (tab === 'side') { $('battle-map').replaceChildren(battleTabs(tab), siangRoster(), ...sideSections(evNow), ...evList.map(x => eventHub(x.def, x.sch, evNow)), wildSec); return; }
-    else $('battle-map').replaceChildren(battleTabs(tab), siangRoster(), ...chapterSecs);
+    // 分頁（湘 12/1）：📖 主線＝野外巡邏＋章節＋EX；🏮 活動＝異世活動；🗺️ 支線＝系列支線（12/5 島嶼開放後才出現）
+    const tab = battleTab();
+    if (tab === 'event') {
+      const hubs = evList.map(x => eventHub(x.def, x.sch, evNow));
+      if (!hubs.length) { const empty = el('p', 'residents-intro battle-tab-empty', '現在沒有進行中的活動。下一個活動開跑時，會出現在這裡。'); hubs.push(empty); }
+      $('battle-map').replaceChildren(battleTabs(tab), siangRoster(), ...hubs); return;
+    }
+    if (tab === 'side') { $('battle-map').replaceChildren(battleTabs(tab), siangRoster(), ...sideSections(evNow)); return; }
+    $('battle-map').replaceChildren(battleTabs(tab), siangRoster(), wildSec, ...chapterSecs);
     // 特殊關卡（EX）：還沒解鎖時整區不出現，避免劇透
     for (const x of battle.EXTRA_STAGES) {
       if (!battle.unlocked(state, x.id)) continue;
@@ -4745,13 +4749,16 @@ function sideSkillShort(skill, eff) {
 }
 // ── 主線／副本分頁（湘 11/27 選 A）。停在哪一頁只存在這支手機
 const BATTLE_TAB_KEY = 'siang-collector:battle-tab:v1';
-function battleTab() { try { return localStorage.getItem(BATTLE_TAB_KEY) === 'side' ? 'side' : 'main'; } catch { return 'main'; } }
+function battleTab() { let t = 'main'; try { t = localStorage.getItem(BATTLE_TAB_KEY) || 'main'; } catch {} return t === 'event' || (t === 'side' && side.sideOn()) ? t : 'main'; }
 function battleTabs(cur) {
   const bar = el('div', 'battle-tabs'); bar.setAttribute('role', 'tablist');
   const now = events.eventNow(structuredClone({ clock: state.clock }));
-  for (const [id, label] of [['main', '📖 主線'], ['side', '🗺️ 副本']]) {
+  const live = events.activeEvents(state, now).some(x => x.sch.state === 'battle' || x.sch.state === 'shop');
+  const tabs = [['main', '📖 主線'], ['event', '🏮 活動'], ...(side.sideOn() ? [['side', '🗺️ 支線']] : [])];
+  bar.style.setProperty('--n', tabs.length);
+  for (const [id, label] of tabs) {
     const b = el('button', null, label); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.battleTab = id; b.setAttribute('aria-selected', String(cur === id));
-    if (id === 'side' && sideNews(now)) b.append(el('i', 'battle-tabs__dot'));
+    if ((id === 'side' && sideNews(now)) || (id === 'event' && live && cur !== 'event')) b.append(el('i', 'battle-tabs__dot'));
     b.addEventListener('click', () => { try { localStorage.setItem(BATTLE_TAB_KEY, id); } catch {} renderBattle(); });
     bar.append(b);
   }
@@ -5704,6 +5711,8 @@ function openArchive(tab = archiveTab) {
 document.querySelectorAll('[data-archive-tab]').forEach(t => t.addEventListener('click', () => { archiveTab = t.dataset.archiveTab; renderArchive(); }));
 $('open-archive').addEventListener('click', () => { $('function-center').close(); openArchive('battle'); });
 $('open-archive-battle').addEventListener('click', () => openArchive('battle'));
+$('open-collection').addEventListener('click', () => { const d = $('collection-dialog'); if (!d.open) d.showModal(); d.scrollTop = 0; }); // 羈絆＋特別插畫收藏（湘 12/1 移出討伐頁）
+$('close-collection').addEventListener('click', () => $('collection-dialog').close());
 $('close-archive').addEventListener('click', () => $('archive').close());
 $('archive').addEventListener('close', syncRoomActivity);
 

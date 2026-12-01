@@ -1,7 +1,7 @@
 // 測試服（?test，湘 11/25）：存檔跟正式服分開、全滿存檔、活動上下卷不看日期、討伐 15 秒、不連後台、重新開始
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
-const ctx=await b.newContext({viewport:{width:360,height:780},isMobile:true,hasTouch:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const ctx=await b.newContext({viewport:{width:360,height:780},isMobile:true,hasTouch:true});const p=await ctx.newPage();await p.addInitScript(()=>{try{localStorage.setItem('siang-collector:battle-tab:v1','event')}catch{}}) /* 討伐分頁（湘 12/1）：活動在「活動」分頁 */;const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const worker=[];p.on('request',r=>{if(/workers\.dev|api\.github\.com/.test(r.url()))worker.push(r.url());});
 await p.goto('http://127.0.0.1:8000');
 const real=JSON.stringify({seenIntro:true,energy:7,dex:{'001':{at:'2026-11-01T00:00:00.000Z'}}});
