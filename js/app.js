@@ -57,7 +57,7 @@ import { WISH_REWARD, PASS_RATIO, WISH_POOL, todayKey, analyzePhoto, photoStats,
 import { createMissions } from './missions.js';
 import { createResearch } from './research.js';
 import { createDiceBook } from './dice-ui.js';
-import { diceOn, repairHatchGift } from './dice.js';
+import { diceOn, repairHatchGift, tixLeft as diceTixLeft, storyOpen as diceStoryOpen } from './dice.js';
 import { createQhBook } from './qh-ui.js';
 import { qhOn, urLine as qhUrLine } from './qh.js';
 import { studyPair } from './research-notes.js';
@@ -1271,8 +1271,10 @@ function showView(name, options = {}) {
   $('header').hidden = !TITLES[name];
   $('page-title').textContent = TITLES[name] || '';
   document.body.dataset.view = name;
-  if (name === 'research') research.update();
+  if (name === 'research') { research.update(); setTimeout(() => showTip('research', $('research-root')), 50); }
   if (name === 'dice') diceBook?.update();
+  // 骰命之書整頁會重畫，解說放在頁面外面；離開就收起來
+  if (name === 'dice') setTimeout(() => showTip('dice', $('dice-root'), 'before'), 50); else document.querySelector('.guide-tip[data-tip="dice"]')?.remove();
   if (name === 'qh') qhBook?.update();
   if (name === 'incubate') setTimeout(showEggOffer, 60);
   window.scrollTo(0, 0);
@@ -3074,7 +3076,7 @@ $('open-postcard').addEventListener('click', () => {
   $('function-center').close();
   postcardFile = null; $('postcard-preview').hidden = true; $('postcard-pick-text').hidden = false; $('postcard-text').value = '';
   setPostcardKind(postcardKind);
-  $('postcard-dialog').showModal(); syncRoomActivity();
+  $('postcard-dialog').showModal(); syncRoomActivity(); showTip('feedback', $('postcard-dialog').querySelector('.postcard-kinds'), 'before');
 });
 $('close-postcard').addEventListener('click', () => $('postcard-dialog').close());
 $('postcard-dialog').addEventListener('close', syncRoomActivity);
@@ -3210,7 +3212,7 @@ function openFossils() {
   }));
   renderNightShop(); renderCandyJar(); renderShop();
   $('fossil-pick').hidden = true; showFossilTab();
-  if (!$('fossil-dialog').open) { $('fossil-status').textContent = ''; $('fossil-dialog').showModal(); syncRoomActivity(); }
+  if (!$('fossil-dialog').open) { $('fossil-status').textContent = ''; $('fossil-dialog').showModal(); syncRoomActivity(); showTip('fossils', $('fossil-have'), 'before'); }
 }
 async function doExchange(offerId, no) {
   const t = await updateState(current => exchange(current, offerId, { eggs: EGGS, chars: CHARACTERS, no }));
@@ -4404,9 +4406,9 @@ function showErrandTab(tab) {
   for (const t of ['errand', 'battle', 'kitchen', 'atlas']) { $(`tab-${t}`).setAttribute('aria-selected', String(tab === t)); $(`${t}-pane`).hidden = tab !== t; }
   $('errand-title').textContent = { battle: '討伐', kitchen: '小湘廚房', atlas: '羈絆與插畫圖鑑' }[tab] || '派小湘出門';
   $('errand-title').previousElementSibling.textContent = { battle: 'BATTLE', kitchen: 'SIANG KITCHEN', atlas: 'MOMENTS WE KEPT' }[tab] || 'ERRANDS';
-  if (tab === 'atlas') renderAtlasPane(); // 湘 12/1：羈絆合照＋特別插畫放在出門／討伐／廚房旁邊
+  if (tab === 'atlas') { renderAtlasPane(); showTip('atlas', $('atlas-pane')); } // 湘 12/1：羈絆合照＋特別插畫放在出門／討伐／廚房旁邊
   if (tab === 'battle') { renderBattle(); showTip('battle', $('battle-pane')); }
-  if (tab === 'kitchen') { kitchenResult = null; kitchenMeal = null; cookbookPage = 0; renderKitchen(); }
+  if (tab === 'kitchen') { kitchenResult = null; kitchenMeal = null; cookbookPage = 0; renderKitchen(); showTip('kitchen', $('kitchen-pane')); }
 }
 $('tab-errand').addEventListener('click', () => showErrandTab('errand'));
 $('tab-battle').addEventListener('click', () => showErrandTab('battle'));
@@ -4793,6 +4795,7 @@ function openTitleSheet() {
   body.push(grid, el('p', 'residents-intro', '亮＝打通那個系列的支線；金框＝系列居民也收齊了'));
   }
   d.replaceChildren(...body); if (!d.open) d.showModal();
+  showTip('titles', h, 'after');
 }
 // 預估列上的將軍技能狀態
 function sideSkillShort(skill, eff) {
@@ -5820,12 +5823,13 @@ function showTip(id, host, where = 'prepend') {
   card.querySelector('small').replaceChildren(featureIcon(f.icon), document.createTextNode(f.name));
   card.querySelector('p').textContent = f.tip;
   card.querySelector('button').addEventListener('click', async () => { card.remove(); state = (await updateState(current => guide.markSeen(current, id))).state; });
-  if (where === 'before') host.before(card); else host.prepend(card);
+  if (where === 'before') host.before(card); else if (where === 'after') host.after(card); else host.prepend(card);
 }
 function applyGates() {
   const GATE_ELEMENTS = { errand: ['home-errand', 'open-errands'], wheel: ['home-wheel', 'open-wheel'], battle: ['open-battle', 'tab-battle', 'open-kitchen', 'tab-atlas'], archive: ['open-archive', 'open-archive-battle'] }; // 放在函式裡：renderAll 在檔案尾端之前就會跑
   for (const [id, els] of Object.entries(GATE_ELEMENTS)) {
-    if (guide.isUnlocked(state, id)) continue;
+    // 剛解鎖：把之前藏起來的入口打開（首頁的出門／轉盤按鈕由各自的 render 管，不碰）
+    if (guide.isUnlocked(state, id)) { for (const el of els) { const node = document.getElementById(el); if (node && !el.startsWith('home-')) node.hidden = false; } continue; }
     for (const el of els) { const node = document.getElementById(el); if (node) node.hidden = true; }
   }
   // 討伐分頁鎖著時，出門視窗的分頁列整個收起來
@@ -5880,6 +5884,7 @@ function todayItems() {
     if (backs) add('battle-back', `${backs} 份戰報可以看`, '討伐回來了', () => { $('today-dialog').close(); openErrands(); showErrandTab('battle'); });
     else if (battle.slotUse(state).used < battle.teamSlots(state) && wildLeft) add('battle', `討伐野生小怪（今天還有 ${wildLeft} 隻）`, '打贏拿徽章，可以特訓小湘', () => { $('today-dialog').close(); openErrands(); showErrandTab('battle'); });
   }
+  if (owned && diceOn(state) && diceStoryOpen()) { const tix = diceTixLeft(state); if (tix > 0 && tix !== Infinity) add('dice', `骰命之書（冒險卷還有 ${tix} 張）`, '《以龍之名》開放到 12/31', () => { $('today-dialog').close(); showView('dice'); }); }
   const pettable = room.residents().filter(no => bondInfo(state, no, today).left > 0 && !bondInfo(state, no, today).max);
   if (pettable.length) add('bond', '摸摸首頁的小湘', `${pettable.map(no => CHARACTERS[no].name).join('、')}今天還能增加好感`, () => $('today-dialog').close());
   return items;
@@ -5906,12 +5911,13 @@ $('today-dialog').addEventListener('close', syncRoomActivity);
 setInterval(() => { if (!document.hidden) { renderToday(); renderHomeEvent(); } }, 60 * 1000); // 首頁活動卡：停在首頁跨過開跑時間也會換成「活動進行中」
 // 玩法指南：各功能說明（還沒解鎖的會寫解鎖條件）
 function renderGuideFeatures() {
-  $('guide-features').replaceChildren(...Object.entries(guide.FEATURES).map(([id, f]) => {
+  const avail = { dice: () => diceOn(state) }; // when：還沒開放的玩法不寫進指南
+  $('guide-features').replaceChildren(...Object.entries(guide.FEATURES).filter(([, f]) => !f.when || avail[f.when]?.()).map(([id, f]) => {
     const open = guide.isUnlocked(state, id);
     const card = document.createElement('div'); card.className = `guide-feature${open ? '' : ' is-locked'}`;
     card.innerHTML = '<b></b><p></p>';
     card.querySelector('b').replaceChildren(featureIcon(f.icon), document.createTextNode(`${f.name}${open ? '' : '（還沒出現）'}`));
-    card.querySelector('p').textContent = open ? f.tip : `${f.unlockText}後就會出現。`;
+    card.querySelector('p').textContent = open ? f.tip : `${guide.unlockTextOf(id)}後就會出現。`;
     return card;
   }));
 }

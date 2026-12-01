@@ -4,7 +4,8 @@ export function startTutorial(state) {
 }
 export function tutorialStep(state, { needed, giftAvailable, residents = 0, view = 'home', snapsRemaining = 10 }) {
   if (!state.seenIntro || state.tutorial?.status !== 'active') return null;
-  if (state.hatched > 0 || Object.keys(state.dex || {}).length) return {
+  // 活動直接送的卡（dex 有 from，例如 12/1 紅絲帶・小湘）不算已經相遇，新玩家還是從認識蛋開始
+  if (state.hatched > 0 || Object.values(state.dex || {}).some(d => !d?.from)) return {
     id: 'home', number: 5, title: '相遇之後，就是一起生活',
     copy: '首頁最多住三位小湘。點她打招呼、滑動摸摸頭，或把布丁拖給她；更多夥伴都會留在圖鑑裡。',
     action: view !== 'home' ? '一起回家' : residents ? '開始我們的日常' : '安排小湘入住',

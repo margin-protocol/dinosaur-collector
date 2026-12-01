@@ -6,15 +6,23 @@ import { LEVELS } from './affection.js';
 export const FEATURES = {
   wish: { name: '每日願望', icon: 'wish', tip: '每天三個願望：一個拍顏色、一個陪小湘或回答小恐龍、一個主題拍照。三個都完成會蓋印章。' },
   incubate: { name: '培育', icon: 'incubate', tip: '用能量幫蛋保溫，溫度滿了就能破殼。「選擇蛋」可以換別的蛋來孵。' },
-  dex: { name: '圖鑑', icon: 'dex', tip: '遇過的小湘都在這裡。點她可以看介紹和好感度，滿級的卡會發光。' },
-  bond: { name: '好感度', icon: 'bond', tip: '在首頁點小湘、摸摸頭、餵布丁，或帶她出門，好感就會上升。升級會解鎖新台詞和小故事，討伐也會變強。' },
-  errand: { name: '出門', icon: 'errand', tip: '選一個地方派小湘去跑腿，回來會帶能量、化石，偶爾有蛋。★ 是喜歡那裡的小湘；兩位一起去可能會發生小故事。', unlock: (s) => count(s.dex) >= 1, unlockText: '有了第一位小湘' },
-  wheel: { name: '小恐龍轉盤', icon: 'wheel', tip: '每天 3 次，押一點能量轉轉看，最高 5 倍。也可能槓龜，量力而為！', unlock: (s) => count(s.dex) >= 2, unlockText: '遇見 2 位小湘' },
-  battle: { name: '討伐', icon: 'battle', tip: '派 1～3 位小湘打怪，回來看戰報。好感度越高越強；帶敵人怕的系列（✦）打得更快、分數更高。打贏的徽章可以拿去特訓。', unlock: (s) => count(s.dex) >= 3, unlockText: '遇見 3 位小湘' },
+  dex: { name: '圖鑑', icon: 'dex', tip: '遇過的居民都在這裡，可以照系列、稀有度或戰力排。點她看介紹、好感度和星級；重複遇到會升星，★5 之後再遇到就換成星光糖。滿級的卡會發光。' },
+  bond: { name: '好感度', icon: 'bond', tip: '在首頁點小湘、摸摸頭、餵布丁，或帶她出門，好感就會上升（首頁每位每天最多 15 點）。升級會解鎖新台詞和小故事，討伐也會變強。' },
+  errand: { name: '出門', icon: 'errand', tip: '選一個地方派小湘去跑腿，回來會帶能量、化石，偶爾有蛋；遠行每天可能帶回一顆縣市蛋。同時 2 趟，收集 30 位開第 3 趟。★ 是喜歡那裡的小湘；還沒回來也能叫回。', unlock: (s) => met(s) >= 1, unlockText: '有了第一位小湘' },
+  wheel: { name: '小恐龍轉盤', icon: 'wheel', tip: '每天 3 次，押一點能量轉轉看，最高 5 倍。也可能槓龜，量力而為！', unlock: (s) => met(s) >= 2, unlockText: '遇見 2 位小湘' },
+  battle: { name: '討伐', icon: 'battle', tip: '上面分「主線」和「活動」兩頁（之後還有支線）。每隊 1～3 位，收集越多能同時派越多隊（最多 5 隊）。好感、星級越高越強；帶敵人怕的系列（✦）打得更快。打贏過的關卡可以「連戰到天亮」，用夜戰券自動打 8 小時。出征中的隊伍收成一行，點開看。', unlock: (s) => met(s) >= 3, unlockText: '遇見 3 位小湘' },
+  kitchen: { name: '廚房', icon: 'kitchen', tip: '討伐撿到的食材，選 2～3 種開煮，再餵給小湘加好感。合她口味加比較多，口味筆記會慢慢記下來。有些料理還能讓下一場討伐變強（一位只記一份，用完就沒了）。', follows: 'battle' },
+  atlas: { name: '羈絆與插畫圖鑑', icon: 'atlas', tip: '出門／討伐／廚房旁邊的「圖鑑」分頁。「羈絆合照」照線索讓三位 LV5 一起出發就能收藏；「特別插畫」打倒每章 Boss、看完活動劇場就會收進來，點一下放大。', follows: 'battle' },
   archive: { name: '故事檔案館', icon: 'archive', tip: '看過的 Boss 故事、線索、小湘和旅行的故事都收在這裡。館長咕咕嘴很壞，但其實都有在看。', unlock: (s) => (s.battle?.total || 0) > 0 || Object.keys(s.errands?.stories || {}).length > 0 || Object.values(s.affection || {}).some((a) => (a?.pts || 0) >= LEVELS[2]), unlockText: '第一次討伐、發現旅行故事，或任一位小湘好感 Lv.3' },
-  fossils: { name: '化石交換所', icon: 'fossils', tip: '重複孵到的小湘、出門和討伐都會給化石。可以換能量、願望蛋、暗號蛋，或擴充蛋架。' },
+  research: { name: '研究室', icon: 'research', tip: '找到配方線索後，邀請兩位搭檔一起調配，倒數結束就能領紀念蛋。研究筆記會記下「A ＋ B → 成果」。調配中的兩位不能出門或討伐；用化石可以開第二個研究欄位。' },
+  fossils: { name: '化石交換所', icon: 'fossils', tip: '重複遇到居民、出門和討伐都會給化石。「換蛋」換能量、指定居民、約會蛋（每週 2 顆）、夜戰券或第二個研究欄位；「糖罐」買星光糖幫居民升星；「小舖」有主題配色（可以先試穿）、送小花束、今日食材。' },
+  titles: { name: '稱號櫃', icon: 'titles', tip: '完成成就、活動或支線拿到的稱號都收在這裡，點研究者等級旁的稱號膠囊就能打開。一次只能戴一個，戴著才有小加成；集越多稱號還有收藏獎勵。' },
+  dice: { name: '骰命之書', icon: 'dice', tip: '異世跑團副本《以龍之名》：選三位同行者，擲骰闖過一個個遭遇，收集八頁命運書頁，還能孵出小龍。冒險卷一天 3 張；故事開放到 12/31。', when: 'dice' },
+  feedback: { name: '問題反饋', icon: 'feedback', tip: '遊戲卡住、看不懂，或想跟湘分享生活，都可以從這裡寄給湘（回報問題可以只寫字）。沒有邀請碼也能寄，湘的回覆會出現在記憶檔案裡。' },
 };
 const count = (o) => Object.keys(o || {}).length;
+// 解鎖只算自己孵到的：活動直接送的卡（例如世界愛滋日的紅絲帶・小湘，dex 有 from）不會讓新玩家一開始就跳出門
+const met = (s) => Object.values(s.dex || {}).filter((d) => !d?.from).length;
 export const GATED = Object.keys(FEATURES).filter((id) => FEATURES[id].unlock);
 
 // 自動化測試預設全部解鎖、不跳說明（指引自己的測試會打開 __testGuide）
@@ -32,7 +40,9 @@ export function ensureGuide(state) {
   return state.guide;
 }
 
-export const isUnlocked = (state, id) => !FEATURES[id]?.unlock || automated() || Boolean(state.guide?.unlocked?.includes(id));
+// follows：跟著別的功能一起出現（廚房、羈絆與插畫圖鑑跟討伐同一排分頁）
+export const isUnlocked = (state, id) => FEATURES[id]?.follows ? isUnlocked(state, FEATURES[id].follows) : !FEATURES[id]?.unlock || automated() || Boolean(state.guide?.unlocked?.includes(id));
+export const unlockTextOf = (id) => FEATURES[id]?.unlockText || FEATURES[FEATURES[id]?.follows]?.unlockText || '';
 
 // 檢查有沒有新解鎖的功能，有就記下來並回傳（給「新功能」提示用）
 export function unlockNew(state) {

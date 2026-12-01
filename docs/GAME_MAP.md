@@ -44,7 +44,7 @@
 | 研究室 | 找線索、選兩位搭檔、調配倒數、領紀念蛋 | lab.js（規則）、recipes.js（配方資料）、research.js（畫面）、research-notes.js | research、recipes、lab、lab2、labSlots |
 | 成就／稱號 | 成就領獎；稱號櫃只能戴一個，戴著才有加成 | achievements.js、titles.js | achievements、title |
 | 紙條／劇場 | 紙條收藏、章節尾聲劇場、書靈咕咕 | letters.js、chapter-epilogue.js、gugu*.js | letters |
-| 新手引導 | 教學與導覽 | tutorial.js、guide.js | tutorial、guide |
+| 新手引導 | 初次相遇五步帶路；功能逐步解鎖（出門／轉盤／討伐／檔案館，只算自己孵到的居民，dex 有 `from` 的活動送卡不算）；每個功能第一次打開的小恐龍解說（只一次）；手記「玩法指南」列出各功能怎麼玩。12/1 補上廚房、羈絆與插畫圖鑑（`follows: 'battle'` 跟討伐一起出現）、研究室、化石交換所、稱號櫃、骰命之書（`when: 'dice'` 開放才列）、問題反饋 | tutorial.js、guide.js（`FEATURES`，新系統上線要補一筆）、ui-icons.js | tutorial、guide |
 
 畫面怎麼串起來都在 app.js（約 5,500 行），找某個畫面先搜它的 id。
 
@@ -82,6 +82,7 @@
 | 加配方 | recipes.js 加一筆（`secret` 兩位都收集到才出現；`bond` 好感門檻）→ 兩位居民的取得方式 → lab.js 的忙碌狀態和倒數 → 領蛋 → 孵化 | 缺角色不能開始；調配中的兩位不在首頁、不能出門或討伐；時間到只領一顆；換頁或重開不會重發；任一位是限時取得時，活動結束後要有交代 |
 | 改獎勵、成本或資源規則 | 掉落 → 背包 → 兌換 → 成就 → 數字顯示 → 存檔。能量、化石、星光糖、食材、墨玉各有自己的來源和用途 | 對照戰報、背包和成就上的數字；測剛好夠、差 1、已經領過、重開、重複操作 |
 | 改討伐數值 | battle.js（`SPEED_CAP` 25%：技能、羈絆、料理共用這個上限，剋制另外算）、skills.js、team-bonds.js、kitchen.js 的 `teamFood`；新增或改「跟關卡有關」的加成（剋制、支線主場／將軍技能破解、活動信物、代幣）要同步 battle.js 的 `stageBoosts`（選隊排序和格子上的加成小牌） | 戰報上的時間和加成有算對；不要只剩一種最佳隊伍 |
+| 加新系統／新入口 | guide.js `FEATURES` 加一筆解說（icon 加到 ui-icons.js）→ app.js 打開那個畫面時 `showTip(id, host)` → 要不要跟著別的功能解鎖（`follows`）、限時的用 `when` → index.html 初次相遇指南「之後，還有好多相遇」 | `tests/guide.cjs`：指南列得到、第一次打開有解說、只出現一次 |
 | 只改台詞或立繪 | 角色出現的每個畫面，以及共用同一份圖文的地方 | 手機上看一次；確認還沒解鎖的畫面沒有提早露出。沒動到規則就不用重測整個蛋池 |
 
 ## 6. 實例：墨痕江湖的頁邊茶肆

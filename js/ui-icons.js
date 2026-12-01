@@ -9,6 +9,12 @@ const PATHS = {
   battle: '<path d="M12 3 4.5 6v5.5c0 4.5 3.5 7.8 7.5 10 4-2.2 7.5-5.5 7.5-10V6Z"/><path d="m12 7 1.2 3.8L17 12l-3.8 1.2L12 17l-1.2-3.8L7 12l3.8-1.2Z"/>',
   archive: '<path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H20v15H7.5A2.5 2.5 0 0 0 5 20.5Zm0 15A2.5 2.5 0 0 0 7.5 23H20v-5M9 7h7M9 11h5"/>',
   fossils: '<path d="m12 3 7 6-3 11H8L5 9Zm-7 6h14M9 9l3 11 3-11M8.5 6h7"/>',
+  kitchen: '<path d="M4 11h16a8 8 0 0 1-16 0Z"/><path d="M9 4c-1 1.5 1 2.5 0 4M13 4c-1 1.5 1 2.5 0 4M2.5 11H4m16 0h1.5"/>',
+  atlas: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/>',
+  research: '<path d="M10 3v6l-5 10a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V3M8 3h8M7.5 15h9"/>',
+  titles: '<circle cx="12" cy="9" r="5.5"/><path d="m9 13.8-1.5 7.2L12 19l4.5 2-1.5-7.2M12 6.5l.8 1.7 1.8.2-1.3 1.2.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.2 1.8-.2Z"/>',
+  dice: '<path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7Z"/><path d="M12 2.5 7.5 12h9ZM3.5 7l4 5-4 5m17-10-4 5 4 5M7.5 12 12 21.5l4.5-9.5"/>',
+  feedback: '<path d="M4 5h16v11H9l-4 3.5V16H4Z"/><path d="M8 9h8M8 12.5h5"/>',
 };
 export function featureIcon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
