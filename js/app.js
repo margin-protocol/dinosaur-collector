@@ -14,7 +14,7 @@ import { featureIcon } from './ui-icons.js';
 import { setupThemes, THEME_KEY, THEMES, applyTheme, saveTheme, readTheme } from './themes.js';
 import * as shop from './shop.js';
 import { createTutorial, startTutorial } from './tutorial.js';
-import { EGGS, SHELF_MAX, CHARACTERS, SERIES, DUPLICATE_FOSSILS, rollFor, isRandomEgg, isHigh, activePool, JOIN_WHEN_OWNED, NEW_FACE_TIMES, DUP_PITY, SR_PITY, COUNTY_CHARACTER, characterSources, loadWithFallback, eggLayerSources, WORLDS, REALMS, pronoun, worldOf, worldLabel, noLabel } from './eggs.js';
+import { EGGS, SHELF_MAX, CHARACTERS, SERIES, DUPLICATE_FOSSILS, rollFor, isRandomEgg, isHigh, activePool, JOIN_WHEN_OWNED, NEW_FACE_TIMES, DUP_PITY, SR_PITY, COUNTY_CHARACTER, characterSources, loadWithFallback, eggLayerSources, WORLDS, REALMS, pronoun, worldOf, worldLabel, noLabel, timedHidden, openedSinceLoad } from './eggs.js';
 import { createIncubator, createEggView, stageOf, restart, reducedMotion } from './egg-view.js';
 import { loadState, updateState, resetState, newEgg, onSave } from './state.js';
 import { WISH_STAMPS_PER_EGG } from './wish-egg.js';
@@ -55,7 +55,7 @@ import { WISH_REWARD, PASS_RATIO, WISH_POOL, todayKey, analyzePhoto, photoStats,
 import { createMissions } from './missions.js';
 import { createResearch } from './research.js';
 import { createDiceBook } from './dice-ui.js';
-import { diceOn } from './dice.js';
+import { diceOn, repairHatchGift } from './dice.js';
 import { studyPair } from './research-notes.js';
 import { DAILY_XP, GROWTH_XP, GROWTH_ENERGY, XP_PER_LEVEL, playerLevel, rankTitle, ensureDaily, completeDaily, growthGoals, goalProgress, claimGrowth, describeChapterReward, todaysWishList, swapTodayWish } from './progression.js';
 import * as install from './install.js';
@@ -118,7 +118,7 @@ function daysSince(iso) {
 let saveWarned = false;
 // 開遊戲的第一次存檔：順便結算「住在首頁的小湘每天 ♡+2」，不另外多存一次
 // 活動封存後剩下的代幣（墨玉）也在這裡 1:1 換成能量，只換一次
-const initialSave = await updateState(current => ({ homeBond: homeTick(current, residentsFor(current.dex), todayKey()), leftover: events.settleLeftovers(current, events.eventNow(structuredClone({ clock: current.clock }))) }));
+const initialSave = await updateState(current => ({ homeBond: homeTick(current, residentsFor(current.dex), todayKey()), leftover: events.settleLeftovers(current, events.eventNow(structuredClone({ clock: current.clock }))), dragonFix: CHARACTERS['DI-001'] ? repairHatchGift(current) : false }));
 let state = initialSave.state;
 side.setSideClock(() => events.eventNow(structuredClone({ clock: state.clock }))); // 支線開放時間用伺服器校正過的時間
 // 舊存檔搬家（11/25）：存檔裡的照片縮圖搬到手機縮圖倉庫，存檔變小，才不會存不進去、備份也不會超過上限
@@ -1442,6 +1442,7 @@ async function hatchShow(expected) {
   const eggId = state.egg.id;
   const transaction = await updateState(current => {
     if (current.egg.id !== expected.id || current.egg.since !== expected.since || current.egg.warmth < EGGS[current.egg.id].warmthNeeded) return null;
+    if (current.egg.character && !CHARACTERS[current.egg.character] && timedHidden(current.egg.character)) return { reload: true }; // 開著遊戲跨過開放時間：專屬蛋留著，重整後再孵
     const random = isRandomEgg(current.egg);
     const character = CHARACTERS[rollFor(current.egg, hatchBoosts(current), random ? { dex: current.dex, dupStreak: current.dupStreak || 0, srStreak: current.srStreak || 0, mixStreak: current.mixStreak?.[current.egg.id] || 0, now: new Date(events.eventNow(structuredClone({ clock: current.clock }))) } : {})];
     const duplicate = Boolean(current.dex[character.no]);
@@ -1454,6 +1455,7 @@ async function hatchShow(expected) {
     current.hatched += 1; if (isNight()) current.bonus.total.nightHatch += 1; const resumed = current.shelf.shift(); current.egg = resumed || newEgg('ordinary'); current.eggOffer = resumed ? null : makeOffer();
     return { character, duplicate, bondUp, candy };
   });
+  if (transaction.result?.reload) { location.reload(); return new Promise(() => {}); }
   state = transaction.state; eggView = null; sayOverride = null;
   if (transaction.result && !transaction.result.duplicate) welcomeResident(transaction.result.character.no, state.dex);
   if (transaction.result?.bondUp?.length) queueBondUps([{ no: transaction.result.character.no, up: transaction.result.bondUp }]);
@@ -4277,12 +4279,16 @@ function leftoverToast(list) {
   toast(list.map(x => { const d = events.EVENT_DEFS[x.eventId]; return `${d?.name ? `「${d.name}」` : '活動'}結束：剩下的 ${x.tokens} ${d?.token?.name || '代幣'}換成 +${x.energy} 能量`; }).join('　'));
 }
 if (initialSave.result?.leftover?.length) setTimeout(() => leftoverToast(initialSave.result.leftover), 1500);
+if (initialSave.result?.dragonFix) setTimeout(() => toast('🐉 小龍蛋補發了！上次被當成一般蛋孵掉，這次送回蛋架，到培育收下牠吧。'), 2000);
+// 開著遊戲跨過新居民／副本開放時間：自動重整一次，蛋池和圖鑑才會跟上（孵蛋演出中先不重整）
+function tickOpened() { if (openedSinceLoad() && !document.documentElement.dataset.hatchShow) location.reload(); }
+setInterval(tickOpened, 30000);
 function tickLeftover() {
   const probe = structuredClone({ events: state.events, clock: state.clock });
   if (!events.settleLeftovers(probe, events.eventNow(probe)).length) return;
   void updateState(current => events.settleLeftovers(current, events.eventNow(structuredClone({ clock: current.clock })))).then(t => { state = t.state; leftoverToast(t.result); });
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { tickHomeBond(); tickLeftover(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tickOpened(); tickHomeBond(); tickLeftover(); } });
 
 // ── 討伐
 let battleEnemy = null; let battlePicked = []; let lastBattleView = null;

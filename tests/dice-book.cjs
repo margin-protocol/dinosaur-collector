@@ -7,17 +7,11 @@ async function serve(ctx){await ctx.route('http://127.0.0.1:8000/**',r=>{const u
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const ctx=await b.newContext({viewport:{width:360,height:780},deviceScaleFactor:Number(process.env.DPR||1),isMobile:true,hasTouch:true,serviceWorkers:'block'});await serve(ctx);
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-// 正式服：沒有入口
-await p.goto('http://127.0.0.1:8000/');await p.waitForTimeout(600);
-assert.equal(await p.evaluate(()=>document.getElementById('open-dice').hidden),true,'正式服看不到骰命之書');
-// 正式服內測：存檔有 dice.beta → 入口出現、DI 居民和骰命蛋池在，但 DI 不進普通蛋
-await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('siang-collector:v1'));s.dice={beta:true,pages:{},runs:0,team:[]};localStorage.setItem('siang-collector:v1',JSON.stringify(s));});
-await p.reload();await p.waitForTimeout(800);if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');
-assert.equal(await p.evaluate(()=>document.getElementById('open-dice').hidden),false,'內測存檔看得到入口');
-const beta=await p.evaluate(async()=>{const m=await import('./js/eggs.js');return{di:Boolean(m.CHARACTERS['DI-002']),dragon:Boolean(m.CHARACTERS['DI-001']),pool:Object.keys(m.EGGS.dice.pool).length,ord:Boolean(m.EGGS.ordinary.pool['DI-002'])};});
-assert.deepEqual(beta,{di:true,dragon:true,pool:8,ord:false});
-await p.evaluate(()=>document.getElementById('open-dice').click());await p.waitForTimeout(300);
-assert.match(await p.textContent('#dice-root'),/骰命之書《以龍之名》/);
+// 正式服：12/1 00:00 起入口出現、DI 居民進普通蛋池（開放前的內測檢查在開放後就沒意義了）
+await p.goto('http://127.0.0.1:8000/');await p.waitForTimeout(800);if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');
+assert.equal(await p.evaluate(()=>document.getElementById('open-dice').hidden),false,'正式服看得到骰命之書');
+const live=await p.evaluate(async()=>{const m=await import('./js/eggs.js');return{dragon:Boolean(m.CHARACTERS['DI-001']),pool:Object.keys(m.EGGS.dice.pool).length,ord:Boolean(m.EGGS.ordinary.pool['DI-002']),hidden:m.timedHidden('DI-001')};});
+assert.deepEqual(live,{dragon:true,pool:8,ord:true,hidden:false});
 // 測試服
 await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(900);
 if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');

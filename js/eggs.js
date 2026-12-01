@@ -434,7 +434,16 @@ const CHARACTER_TABLE = {
 // sidePreview 是日期字串＝那個時間（跟著支線開放）之後才出現；true＝只有測試服。載入時用手機時間判斷（只影響圖鑑顯示，拿到她要打完整條支線）
 // 骰命之書內測（湘 11/29）：兌換到「內測資格」的存檔（state.dice.beta）也看得到 DI 居民，只限這份存檔
 const DICE_BETA = !globalThis.__SIANG_TEST__ && (() => { try { return Boolean(JSON.parse(globalThis.localStorage?.getItem('siang-collector:v1') || 'null')?.dice?.beta); } catch { return false; } })();
-if (!globalThis.__SIANG_TEST__) for (const [no, c] of Object.entries(CHARACTER_TABLE)) if ((c.sidePreview === true && !(DICE_BETA && c.series === 'dice')) || (typeof c.sidePreview === 'string' && Date.now() < Date.parse(c.sidePreview))) delete CHARACTER_TABLE[no];
+// 開著遊戲跨過開放時間（12/1 湘抓到）：載入時藏起來的居民要記下來，孵專屬蛋時不能當成隨機蛋；時間一到 app 會重整
+const TIMED_HIDDEN = {};
+if (!globalThis.__SIANG_TEST__) for (const [no, c] of Object.entries(CHARACTER_TABLE)) {
+  const later = typeof c.sidePreview === 'string' && Date.now() < Date.parse(c.sidePreview);
+  if (later) TIMED_HIDDEN[no] = Date.parse(c.sidePreview);
+  if ((c.sidePreview === true && !(DICE_BETA && c.series === 'dice')) || later) delete CHARACTER_TABLE[no];
+}
+if (!globalThis.__SIANG_TEST__ && DICE_BETA && Date.now() < Date.parse(DICE_OPEN)) TIMED_HIDDEN['dice-pool'] = Date.parse(DICE_OPEN); // 內測存檔：八位進普通蛋池也要等重整
+export const timedHidden = (no) => Object.hasOwn(TIMED_HIDDEN, no);
+export const openedSinceLoad = (now = Date.now()) => Object.values(TIMED_HIDDEN).some((t) => now >= t);
 const byNo = (a, b) => (typeof a === 'string' && typeof b === 'string' ? Number(a) - Number(b) || a.localeCompare(b) : 0);
 export const CHARACTERS = new Proxy(CHARACTER_TABLE, {
   ownKeys: (t) => Reflect.ownKeys(t).sort(byNo),

@@ -38,7 +38,7 @@
 | 主線討伐 | 組隊、派遣、收戰報、特訓、連戰到天亮 | battle.js、team-ui.js、skills.js、team-bonds.js、battle-log.js、battle-theater.js | battle（夜戰券 `nightDay`＋`nightTix`） |
 | 系列支線 | 常駐支線＋每週輪換支線（12/5 開放） | side.js、side-story.js、side-theater.js | side |
 | 異世活動 | 活動關卡、劇情、信物、墨玉閣、封存 | events.js、event-theater.js、event-mo-story.js、mo-ssr-fx.js | events、clock |
-| 骰命之書（跑團副本，2026-12-01 正式開放） | 選三位同行者、擲骰過遭遇、E13 孵化小龍、收八頁命運書頁 | dice.js（規則）、dice-data.js（文字）、dice-theater.js（劇場）、dice-ui.js（畫面）、css/dice.css；入口 `#open-dice`、畫面 `#dice-root`；稱號在 titles.js `special:dice-witness` | dice（`run` 進行中那一趟、`pages` 翻過的頁、`runs`、`hatched`、`team`、`daily` 每日委託、`sides`／`hints` 支線進度與跨趟情報、內測資格 `beta`＝兌換碼獎勵 `{type:'beta',feature:'dice'}`，eggs.js 載入時讀它決定 DI 居民在不在） |
+| 骰命之書（跑團副本，2026-12-01 正式開放） | 選三位同行者、擲骰過遭遇、E13 孵化小龍、收八頁命運書頁 | dice.js（規則）、dice-data.js（文字）、dice-theater.js（劇場）、dice-ui.js（畫面）、css/dice.css；入口 `#open-dice`、畫面 `#dice-root`；稱號在 titles.js `special:dice-witness` | dice（`run` 進行中那一趟、`pages` 翻過的頁、`runs`、`hatched`、`hatchFix`（12/1 補發被當隨機蛋孵掉的小龍，只補一次）、`team`、`daily` 每日委託、`sides`／`hints` 支線進度與跨趟情報、內測資格 `beta`＝兌換碼獎勵 `{type:'beta',feature:'dice'}`，eggs.js 載入時讀它決定 DI 居民在不在） |
 | 頁邊茶肆 | 墨點、扶門、三寶紀念蛋（11/29 12:00 起才出現） | studio-jh.js | studioJh |
 | 研究室 | 找線索、選兩位搭檔、調配倒數、領紀念蛋 | lab.js（規則）、recipes.js（配方資料）、research.js（畫面）、research-notes.js | research、recipes、lab、lab2、labSlots |
 | 成就／稱號 | 成就領獎；稱號櫃只能戴一個，戴著才有加成 | achievements.js、titles.js | achievements、title |
@@ -75,7 +75,7 @@
 | 改取得方式或系列 | eggs.js 的蛋池、`JOIN_WHEN_OWNED`、星光蛋；fossils.js 的指定居民；achievements.js；recipes.js；換系列還要查 battle.js 的系列加成、剋制和篩選 | 新玩家拿得到；舊玩家的收藏、好感、隊伍都還對得上；角色沒有混進別的蛋池 |
 | 開活動 | events.js 的 `EVENT_DEFS`（排程、章節、關卡、商店、代幣）→ event-theater.js → gifts.js（墨玉）→ ops.js 的 `timeline` | 用測試存檔走開放前、開放當下、討伐結束、商店結束四個時間點；舊紀錄都還在；獎勵只能領一次；剩下的代幣換成能量（`settleLeftovers`） |
 | 開支線 | side.js 的 `SIDE_LINES`、`WEEKLY_ORDER`、`SIDE_OPEN_AT` → side-story.js → titles.js 的支線稱號 | 跟活動進度分開存；每週一換線之後進度還在 |
-| 改骰命之書 | 改字只動 dice-data.js；路線、燭火、獎勵在 dice.js；封面台詞誰會說看 dice.js `coverPresent`；開放時間 `DICE_OPEN_AT`（測試服、`state.dice.beta` 不受限）；DI 居民的 `sidePreview` 是 eggs.js `DICE_OPEN`（跟 `DICE_OPEN_AT` 同一個時間）；支線 NPC 在 `SIDES`（搭話 `chatDc`／`chatNo`）；只有選項 `hit: true` 要打好幾下 | `node tests/dice-rules.mjs`（80 條路線每頁都翻得到）、`tests/dice-book.cjs`（手機走一趟）；擲骰先存檔，重開不能重擲 |
+| 改骰命之書 | 改字只動 dice-data.js；路線、燭火、獎勵在 dice.js；封面台詞誰會說看 dice.js `coverPresent`；開放時間 `DICE_OPEN_AT`（測試服、`state.dice.beta` 不受限）；DI 居民的 `sidePreview` 是 eggs.js `DICE_OPEN`（跟 `DICE_OPEN_AT` 同一個時間）；日期型 `sidePreview` 載入時藏起來的居民記在 eggs.js `timedHidden`，時間到 app.js `tickOpened` 自動重整、孵專屬蛋時遇到還藏著的居民會重整不會當隨機蛋；支線 NPC 在 `SIDES`（搭話 `chatDc`／`chatNo`）；只有選項 `hit: true` 要打好幾下 | `node tests/dice-rules.mjs`（80 條路線每頁都翻得到）、`tests/dice-book.cjs`（手機走一趟）；擲骰先存檔，重開不能重擲 |
 | 加配方 | recipes.js 加一筆（`secret` 兩位都收集到才出現；`bond` 好感門檻）→ 兩位居民的取得方式 → lab.js 的忙碌狀態和倒數 → 領蛋 → 孵化 | 缺角色不能開始；調配中的兩位不在首頁、不能出門或討伐；時間到只領一顆；換頁或重開不會重發；任一位是限時取得時，活動結束後要有交代 |
 | 改獎勵、成本或資源規則 | 掉落 → 背包 → 兌換 → 成就 → 數字顯示 → 存檔。能量、化石、星光糖、食材、墨玉各有自己的來源和用途 | 對照戰報、背包和成就上的數字；測剛好夠、差 1、已經領過、重開、重複操作 |
 | 改討伐數值 | battle.js（`SPEED_CAP` 25%：技能、羈絆、料理共用這個上限，剋制另外算）、skills.js、team-bonds.js、kitchen.js 的 `teamFood`；新增或改「跟關卡有關」的加成（剋制、支線主場／將軍技能破解、活動信物、代幣）要同步 battle.js 的 `stageBoosts`（選隊排序和格子上的加成小牌） | 戰報上的時間和加成有算對；不要只剩一種最佳隊伍 |

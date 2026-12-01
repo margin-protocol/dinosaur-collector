@@ -215,3 +215,15 @@ console.log('dice-beta reward ok');
   D.SIDES.elaine.parts = realEl;
   console.log('dice-hints ok');
 }
+
+// 12/1 湘抓到：開著遊戲跨過開放時間，小龍專屬蛋被當成隨機蛋孵掉 → 開遊戲補發一次
+{
+  const mk = () => ({ dice: { hatched: 1 }, dex: {}, egg: { id: 'ordinary' }, shelf: [], gifts: { eggs: [] } });
+  const s = mk();
+  assert.equal(dice.repairHatchGift(s), true); assert.equal(s.gifts.eggs[0].character, 'DI-001');
+  assert.equal(dice.repairHatchGift(s), false, '只補一次');
+  const had = mk(); had.dex['DI-001'] = {}; assert.equal(dice.repairHatchGift(had), false, '有小龍不補');
+  const pend = mk(); pend.shelf.push({ id: 'dice', character: 'DI-001' }); assert.equal(dice.repairHatchGift(pend), false, '蛋還在不補');
+  const none = mk(); none.dice = {}; assert.equal(dice.repairHatchGift(none), false, '沒領過不補');
+  console.log('dice-hatch-repair ok');
+}

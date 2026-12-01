@@ -432,6 +432,16 @@ export function hatchGift(state, now = Date.now()) {
   d.hatched = now; return true;
 }
 
+// 補發小龍（12/1 湘抓到）：開放前就開著遊戲、跨過 00:00 沒重整，專屬蛋被當成隨機蛋孵掉了。
+// 領過（hatched）但圖鑑沒有、身上也沒有那顆蛋 → 再給一顆，只補一次
+export function repairHatchGift(state, now = Date.now()) {
+  const d = state.dice;
+  if (!d?.hatched || d.hatchFix || state.dex?.['DI-001'] || !state.gifts?.eggs) return false;
+  if ([state.egg, ...(state.shelf || []), ...state.gifts.eggs].some((e) => e?.character === 'DI-001')) return false;
+  state.gifts.eggs.push({ egg: 'dice', character: 'DI-001', from: 'dice-repair', at: new Date(now).toISOString() });
+  d.hatchFix = now; return true;
+}
+
 export const pagesSeen = (state) => PAGE_ORDER.filter((p) => state.dice?.pages?.[p]);
 
 // 路線檢查（測試用）：每個遭遇的結果都只寫已知的線索／道具，每頁結局都有辦法翻到
