@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const widths=String(process.env.W||'390').split(',').map(Number);const SHOT=process.env.SHOT;
 for(const width of widths){
-const c=await b.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',timezoneId:'Asia/Taipei',deviceScaleFactor:SHOT?2:1});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const c=await b.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',timezoneId:'Asia/Taipei',deviceScaleFactor:SHOT?2:1});const p=await c.newPage();await p.addInitScript(()=>{window.__testRibbon=true});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
 const seed=(theme)=>p.evaluate(([k,t])=>{localStorage.setItem('siang-collector:theme:v1',t);const s=JSON.parse(localStorage.getItem(k));s.seenIntro=true;s.dex={'001':{at:'2026-11-10T00:00:00Z'},'005':{at:'2026-11-11T00:00:00Z'}};s.hatched=40;s.tutorial=null;delete s.ribbon;
   s.guide={seen:['battle','errand'],unlocked:['errand','wheel','battle','archive']};localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:residents:v1',JSON.stringify(['001','005']));},[key,theme]);

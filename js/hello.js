@@ -4,7 +4,7 @@
 // - 測試服（?test）不送（test-boot.js 也會擋 workers.dev）。
 // - 送不出去（沒網路）就留著 pending，下次打開或連上網路再試；成功一次之後這支手機就不會再送。
 // 必須是 app.js 的第一個 import：要在任何程式寫入存檔之前，先看「本機原本有沒有存檔」。
-import { SIANG_API } from './cloud.js';
+import { apiBase } from './cloud.js';
 
 export const HELLO_KEY = 'siang-collector:hello:v1';
 const SAVE_KEY = 'siang-collector:v1';
@@ -22,7 +22,7 @@ export async function sayHello() {
   if (globalThis.__SIANG_TEST__ || status !== 'pending' || sending) return status === 'pending' ? 'skip' : status;
   sending = true;
   try {
-    const res = await fetch(`${globalThis.SIANG_API_OVERRIDE || SIANG_API}/hello`, { method: 'POST', keepalive: true, cache: 'no-store' });
+    const res = await fetch(`${apiBase()}/hello`, { method: 'POST', keepalive: true, cache: 'no-store' });
     if (res.ok) { status = 'done'; try { localStorage.setItem(HELLO_KEY, 'done'); } catch {} return 'sent'; }
     if (res.status === 403) { status = 'done'; try { localStorage.setItem(HELLO_KEY, 'done'); } catch {} return 'refused'; } // 不是正式網址（例如本機）就算了
   } catch {} finally { sending = false; }

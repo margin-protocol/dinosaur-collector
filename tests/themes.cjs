@@ -5,7 +5,7 @@ const BASE = process.env.BASE_URL || 'http://127.0.0.1:8000';
 const KEY = 'siang-collector:v1';
 const PREF = 'siang-collector:theme:v1';
 (async () => {
- const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
+ const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, headless: true, args: ['--no-sandbox'] });
  const screenshots = process.env.LIGHT_THEMES ? 'docs/review/themes-light' : 'docs/review/themes';
  fs.mkdirSync(screenshots, { recursive: true });
  for (const width of [360, 390, 430]) {

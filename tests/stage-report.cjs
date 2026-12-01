@@ -1,6 +1,6 @@
 // node tests/stage-report.cjs — 點進關卡也能收這一關的戰報（湘 11/28）（SHOT=資料夾 會截圖）
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
-(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
 for(const [theme,w] of (process.env.SHOT?[['sakura',360],['sakura',430],['',360]]:[['',360]])){
 const c=await b.newContext({viewport:{width:w,height:820},deviceScaleFactor:process.env.SHOT?2:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(`http://127.0.0.1:8000/`);await p.click('#intro-ok').catch(()=>{});

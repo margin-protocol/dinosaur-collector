@@ -68,6 +68,8 @@ export function todaysWishList(state) {
 // previously paid wishes receive neither energy nor retroactive XP on migration.
 // 合照次數上線前已經拍過的：每位拍過的小湘至少算一次（好感資料裡留著最後合照的日期）
 const photosBefore = (state) => Object.values(state.affection || {}).filter((a) => a && typeof a.photo === 'string').length;
+// 最近一次 hydrateProgression 裡補齊失敗的步驟（空陣列＝全部正常）
+export const hydrateErrors = [];
 export function hydrateProgression(state) {
   const oldDone = state.wishes?.date === todayKey() ? unique(state.wishes.done).filter(id => WISH_POOL.some(w => w.id === id)) : [];
   const old = state.player;
@@ -76,34 +78,40 @@ export function hydrateProgression(state) {
   } else {
     state.player = { ...old, xp: count(old.xp), claimed: unique(old.claimed), energyClaimed: unique(old.energyClaimed), stats: { wishes: count(old.stats?.wishes), fed: count(old.stats?.fed), colors: unique(old.stats?.colors).filter(id => WISH_POOL.some(w => w.id === id)), days: unique(old.stats?.days), photos: Number.isSafeInteger(old.stats?.photos) ? Math.max(0, old.stats.photos) : photosBefore(state) } };
   }
-  ensureDaily(state);
-  ensureWishEgg(state);
-  ensureTravel(state);
-  ensureWeather(state);
-  ensureGifts(state);
-  ensureShelf(state);
-  ensureBonus(state);
-  ensureLetters(state);
-  ensureDino(state, todayKey());
-  ensureAchievements(state);
-  ensureRecipes(state);
-  ensureBingo(state);
-  ensureMissions(state);
-  ensureErrands(state);
-  ensureWheel(state);
-  ensureAffection(state);
-  ensureTeamBonds(state);
-  ensureBattle(state);
-  ensureDevteam(state);
-  ensureGuide(state);
-  ensureKitchen(state);
-  ensureCheckin(state);
-  ensureDupCount(state);
+  // 12/1：每個系統的舊存檔補齊各自包起來。某一個補齊出錯時，只有那個系統先用原本的資料，
+  // 不會整份存檔被當成「讀不懂」而變成新遊戲（出錯的步驟記在 hydrateErrors）
+  hydrateErrors.length = 0;
+  const step = (name, fn) => { try { fn(); } catch (e) { hydrateErrors.push(name); try { globalThis.console?.error?.(`[siang] 存檔補齊 ${name} 出錯`, e); } catch {} } };
+  step('ensureDaily', () => ensureDaily(state));
+  step('ensureWishEgg', () => ensureWishEgg(state));
+  step('ensureTravel', () => ensureTravel(state));
+  step('ensureWeather', () => ensureWeather(state));
+  step('ensureGifts', () => ensureGifts(state));
+  step('ensureShelf', () => ensureShelf(state));
+  step('ensureBonus', () => ensureBonus(state));
+  step('ensureLetters', () => ensureLetters(state));
+  step('ensureDino', () => ensureDino(state, todayKey()));
+  step('ensureAchievements', () => ensureAchievements(state));
+  step('ensureRecipes', () => ensureRecipes(state));
+  step('ensureBingo', () => ensureBingo(state));
+  step('ensureMissions', () => ensureMissions(state));
+  step('ensureErrands', () => ensureErrands(state));
+  step('ensureWheel', () => ensureWheel(state));
+  step('ensureAffection', () => ensureAffection(state));
+  step('ensureTeamBonds', () => ensureTeamBonds(state));
+  step('ensureBattle', () => ensureBattle(state));
+  step('ensureDevteam', () => ensureDevteam(state));
+  step('ensureGuide', () => ensureGuide(state));
+  step('ensureKitchen', () => ensureKitchen(state));
+  step('ensureCheckin', () => ensureCheckin(state));
+  step('ensureDupCount', () => ensureDupCount(state));
   // 三選一只給剛換上的普通蛋；蛋已經換了或開始孵，就收起選單
   if (state.eggOffer && !(Array.isArray(state.eggOffer) && state.egg?.id === 'ordinary' && !state.egg.warmth && !state.egg.flavor)) state.eggOffer = null;
   if (!state.cradle || !(state.cradle.slots >= 1)) state.cradle = { slots: 1 };
   return state;
 }
+// 一個每日願望實際給多少能量（願望類稱號 +10%）：畫面上的數字也用這個，才會跟實際拿到的一樣（12/1）
+export const wishEnergy = (state) => Math.round(WISH_REWARD * (1 + (Number(state?.title?.buff?.wish) || 0)));
 export function completeDaily(state, date, id) {
   ensureDaily(state);
   const wish = date === todayKey() && state.wishes.ids.includes(id) ? wishById(id) : null;
@@ -111,7 +119,7 @@ export function completeDaily(state, date, id) {
   if (wish.kind === 'act' && !actProgress(wish, state)?.ready) return { awarded: false };
   const levelBefore = playerLevel(state);
   state.wishes.done.push(id);
-  state.energy += Math.round(WISH_REWARD * (1 + (Number(state.title?.buff?.wish) || 0))); // 願望類稱號 +10%
+  state.energy += wishEnergy(state); // 願望類稱號 +10%
   state.player.xp += DAILY_XP;
   state.player.stats.wishes += 1;
   if (wish.kind === 'color') state.player.stats.colors = unique([...state.player.stats.colors, id]);

@@ -132,7 +132,7 @@ body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var
 .btn--danger { color:#ffe1e8 !important; } /* Keep destructive actions semantically distinct. */
 #xp-fill,.bar__fill,.ach__bar i,.hatch-scene__progress .analysis__fill { background:linear-gradient(90deg,var(--t-button),var(--t-accent)); }
 .wish-tabs button[aria-selected="true"] { border-bottom-color:var(--t-accent); }
-.wish-tabs,.growth-goal,.growth-goal:last-child,.research-notebook,.cloud-backup,.tutorial-next { border-color:var(--t-line); }
+.wish-tabs,.growth-goal,.growth-goal:last-child,.research-notebook,.cloud-backup,.cloud-local,.tutorial-next { border-color:var(--t-line); }
 .growth-goal__no,.research-slot-plus,.research-lock-mark { border-color:var(--t-line); color:var(--t-accent); }
 .mission-rewards,.mission-complete,.growth-claim .growth-claim__reward,.growth-claim .growth-claim__arrow,.growth-goal .growth-goal__progress,.research-note-state,.research-clues .is-found,.research-result-eyebrow,.growth-feedback,#presenter-feedback,.hatch-scene__heading>span,.hatch-scene__progress,#reveal .sheet__en,#reveal .sheet__no,#reveal .sheet__bonus,.reveal-saved,.county-call__note,.cloud-status,.residents-feedback { color:var(--t-accent); }
 .research-preview-tag { background:var(--t-selected); color:var(--t-accent); }

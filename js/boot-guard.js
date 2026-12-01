@@ -11,7 +11,8 @@
   var WAIT_MS = 15000;
   var lastErr = '';
   var booted = function () { return !!globalThis.__siangBooted; };
-  var isAsset = function (u) { return u.indexOf('/assets/') >= 0 && /\.(webp|png|jpe?g|svg|gif|mp3)(\?|$)/i.test(u); };
+  // 跟 sw.js 的 isAsset 同一套規則（12/1 起 vendor/ 和影片也算素材），改一邊要一起改
+  var isAsset = function (u) { return (u.indexOf('/assets/') >= 0 && /\.(webp|png|jpe?g|svg|gif|mp3|mp4)(\?|$)/i.test(u)) || u.indexOf('/vendor/') >= 0; };
   function clearCode() {
     if (!globalThis.caches) return Promise.resolve();
     return caches.open(CACHE).then(function (c) {

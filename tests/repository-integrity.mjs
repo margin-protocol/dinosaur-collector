@@ -1,4 +1,5 @@
 // node tests/repository-integrity.mjs — catalog-driven art/copy/handoff checks.
+import './_full-roster.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

@@ -1,6 +1,6 @@
 // Collection-wide daily home interaction status, independent of residence/other bond gains.
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
-(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});fs.mkdirSync('docs/review/residents-bond',{recursive:true});
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox']});fs.mkdirSync('docs/review/residents-bond',{recursive:true});
 for(const width of [360,390,430]){const c=await b.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
 await p.evaluate(async()=>{const {todayKey}=await import('/js/wishes.js');const day=todayKey(),key='siang-collector:v1',s=JSON.parse(localStorage.getItem(key));s.hatched=12;s.tutorial=null;s.dex=Object.fromEntries(['001','002','003','004','005','006','007','008','009','062','063','064'].map(n=>[n,{at:'2026-11-01'}]));
 s.affection={'001':{pts:2,day:'',today:0,home:day},'002':{pts:8,day,today:3,home:''},'003':{pts:17,day:'2000-01-01',today:15,home:''},'004':{pts:15,day,today:15,home:''},'005':{pts:150,day,today:0,home:''},'006':{pts:22,day,today:8,home:''}};

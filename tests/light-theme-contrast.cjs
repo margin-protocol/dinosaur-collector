@@ -22,7 +22,7 @@ async function contrastFailures(page,scope){return page.locator(scope).evaluate(
  }
  return failures;
 });}
-(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});fs.mkdirSync('docs/review/light-contrast',{recursive:true});
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox']});fs.mkdirSync('docs/review/light-contrast',{recursive:true});
  const allFailures=[];
  for(const width of [360,390,430]){const c=await b.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto('http://127.0.0.1:8000');await p.locator('#intro-ok').click();await p.locator('#intro').waitFor({state:'hidden'});
  await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.dex=Object.fromEntries(['001','005','016','037','050','056'].map(no=>[no,{at:'2026-11-17'}]));s.battle.stages.mochi={stars:2,best:1300,last:1200,clears:1,tries:1,firstAt:'2026-11-17T08:00:00Z',review:{text:'這次有認真看對手，好吧，算你有進步。'}};s.egg={id:'cipher',warmth:80,since:'2026-11-17'};s.shelf=[{id:'cipher',warmth:80,since:'2026-11-16'}];s.hatched=6;s.events={mo:{themes:['yanyu']}};s.energy=100;s.fossils=100;s.tutorial=null;s.affection={'037':{pts:30,day:'2026-11-17',today:0,home:'2026-11-17'}};localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:residents:v1','[]')});await p.reload();assert(await p.locator('#archive').isHidden(),'closed archive stays hidden');

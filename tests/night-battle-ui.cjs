@@ -1,6 +1,6 @@
 // node tests/night-battle-ui.cjs — 連戰到天亮的開關：打贏過的關才開得了、出發後 8 小時、隊伍列顯示 🌙（SHOT=資料夾 會截圖三種樣式）
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
-(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
 for(const [style,w] of (process.env.SHOT?[['A',360],['A',430]]:[['A',360]])){
 const c=await b.newContext({viewport:{width:w,height:820},deviceScaleFactor:process.env.SHOT?2:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(`http://127.0.0.1:8000/`);await p.click('#intro-ok').catch(()=>{});

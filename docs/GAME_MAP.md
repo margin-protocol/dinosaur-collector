@@ -44,15 +44,20 @@
 | 研究室 | 找線索、選兩位搭檔、調配倒數、領紀念蛋 | lab.js（規則）、recipes.js（配方資料）、research.js（畫面）、research-notes.js | research、recipes、lab、lab2、labSlots |
 | 成就／稱號 | 成就領獎；稱號櫃只能戴一個，戴著才有加成 | achievements.js、titles.js | achievements、title |
 | 紙條／劇場 | 紙條收藏、章節尾聲劇場、書靈咕咕 | letters.js、chapter-epilogue.js、gugu*.js | letters |
+| 本機存檔檔案（12/1） | 研究者手記 → 雲端與備份 →「本機存檔」：下載存檔、從檔案還原；手機裡有讀不懂而另存的舊存檔時，多出「下載舊存檔／試著救回／不要了」 | app.js（`backupData`、`applyBackup`、`giveFile`）、state.js（`unreadableSave`、`checkSaveText`） | 不進存檔；檔案格式跟雲端備份一樣 `{ app, v, at, keys }`，舊存檔在 localStorage `siang-collector:v1:unreadable` |
+| 相遇紀念日（12/1） | 居民遇見滿 30／100／200／365／520／730／1000／1095 天和每滿一年那天，小恐龍在首頁講一句（開遊戲 6 秒後或閒聊時），不發獎勵 | anniversary.js、app.js `sayAnniversary` | anniv `{ no: 已經講過的天數 }` |
+| 分享書頁（12/1） | 研究者手記 → 收藏 →「分享書頁」：入住的居民、圖鑑數、等級、稱號、相遇天數畫成 1080×1350 圖，分享或存圖；只在手機上畫 | share-card.js、app.js `openShare` | 無 |
+| 每日相簿 | 主題拍照的縮圖；12/1 起縮圖放 IndexedDB 縮圖倉庫（key `album/日期/願望.jpg`），localStorage 只留清單；舊相簿開遊戲時自動搬 | app.js `saveAlbumPhoto`、`offloadAlbum`、thumbs.js | 不進存檔（localStorage `siang-collector:daily-album:v1`） |
 | 新手引導 | 初次相遇五步帶路；功能逐步解鎖（出門／轉盤／討伐／檔案館，只算自己孵到的居民，dex 有 `from` 的活動送卡不算）；每個功能第一次打開的小恐龍解說（只一次）；手記「玩法指南」列出各功能怎麼玩。12/1 補上廚房、羈絆與插畫圖鑑（`follows: 'battle'` 跟討伐一起出現）、研究室、化石交換所、稱號櫃、骰命之書（`when: 'dice'` 開放才列）、問題反饋 | tutorial.js、guide.js（`FEATURES`，新系統上線要補一筆）、ui-icons.js | tutorial、guide |
 
 畫面怎麼串起來都在 app.js（約 5,500 行），找某個畫面先搜它的 id。
 
 ## 3. 底層（每次改都可能碰到）
 
-- **存檔**：存在本機 localStorage `siang-collector:v1`（state.js）。寫入一律用 `updateState(s => …)`，它有跨分頁的鎖，避免同一份獎勵被領兩次。舊存檔靠 `hydrateProgression` 和各系統的 `ensureXxx(state)` 補齊欄位，**新增欄位時一定要想好舊存檔沒有這欄會怎樣**。鎖等超過 4 秒就不等（iPhone 凍住的背景分頁可能握著鎖不放）；存檔讀不進來又另存不了備份時，這次開遊戲都不會寫回 `siang-collector:v1`（12/1）。
+- **存檔**：存在本機 localStorage `siang-collector:v1`（state.js）。寫入一律用 `updateState(s => …)`，它有跨分頁的鎖，避免同一份獎勵被領兩次。舊存檔靠 `hydrateProgression` 和各系統的 `ensureXxx(state)` 補齊欄位，**新增欄位時一定要想好舊存檔沒有這欄會怎樣**。12/1 起 `hydrateProgression` 裡每個 `ensureXxx` 各自包起來（出錯只記在 `hydrateErrors`、其他系統照常）；JSON 本身壞掉才算讀不懂，補齊整個出錯時另存到 `:unreadable` 並且這次不寫回。鎖等超過 4 秒就不等（iPhone 凍住的背景分頁可能握著鎖不放）；存檔讀不進來又另存不了備份時，這次開遊戲都不會寫回 `siang-collector:v1`（12/1）。
 - **編號**：居民的存檔 key 一旦上線就不換，改顯示名稱或換系列都不能動它（已經是數字 key、後來歸到異世的居民，用 `label` 顯示就好）。No.100 保留。`CHARACTERS` 是照編號排的 Proxy；其他用編號當 key 的物件（蛋池、`state.dex`）列舉時要自己排序。
 - **世界與口吻**（11/28）：圖鑑第一層「創始｜原典｜異世」來自 eggs.js `WORLDS[].realm`＋`REALMS`；原典・棲川市（`ch`，CH-001～）是棲川往昔的小朋友，異世・墨痕江湖（`mo`）。不是創始的居民都用 world-voice.js 說話（`isMoVoice`），`voiceOf` 分江湖 `mo`／小朋友 `ch`。男生居民在 CHARACTER_TABLE 寫 `he: true`，介面用 `pronoun(no)` 說「他」。
+- **快取規則**（12/1）：`vendor/` 底下（臉部追蹤模型和 wasm）和 assets 的 mp4 也算素材，換版不清；升級 vendor 套件要換資料夾名稱。sw.js 和 boot-guard.js 的 `isAsset` 要一起改。
 - **換版**：sw.js 採快取優先，打開遊戲只用 HEAD 檢查 changelog.json 判斷有沒有新版，所以**每次推送都要在 changelog.json 最上面加一筆**。只有測試服看得到的更新加上 `"test": true`。程式檔換版後第一次抓會加 `?v=版本記號`，避開 CDN 舊檔。
 - **開機守門員／載入畫面**（12/1）：index.html 的 `#boot-loader` 蓋住首頁，app.js 在 `renderAll()` 後呼叫 `__siangBootDone()` 才收起。js/boot-guard.js 抓到程式檔載不到或開機出錯，會清程式快取（不碰存檔與圖片）自動重開一次，還不行就顯示錯誤＋「重新載入」。**app.js 頂層新增的程式出錯會讓遊戲停在載入畫面**，開場結算要用 `bootStep` 包起來。
 - **測試服**：網址加 `?test`（test-boot.js、test-server.js），存檔跟正式服分開，第一次打開會拿到一份全滿的存檔。
@@ -99,6 +104,8 @@
 
 ## 7. 測試與推送
 
+- 檢查「每位居民都有○○」的測試，第一行 `import './_full-roster.mjs';` 拿完整名單（含還沒開放的），不然會隨日期一下過一下不過。活動期間會自動跳出來的卡（例如紅絲帶小湘）要在自動化測試時跳過（`navigator.webdriver`，自己的測試再打開 `window.__testXxx`）。
+- 測試共用同一個本機後台（8787）：會寄全服信的測試（broadcast-giftcode）跟別的測試同時跑，別的測試會被全服信小卡擋住，要分開跑。
 - 測試在 tests/：`.cjs` 用 Chromium（`CHROMIUM_PATH=/opt/pw-browsers/chromium`），`.mjs` 直接用 node 跑。跑完要 `git checkout docs/review`。
 - main 上已知本來就會失敗或偶爾不穩的測試，以專案記憶裡的清單為準，不要因為它們擋住推送。
 - 推送前先 rebase origin/main；作者署名「德寶 (Claude)」；changelog 用寫給玩家看的口吻。

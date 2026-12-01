@@ -5,7 +5,7 @@ const base = process.env.SIANG_PREVIEW_ORIGIN || 'http://127.0.0.1:8000';
 const url = `${base}/docs/review/chapter-one-storybook/`;
 const shots = 'docs/review/chapter-one-storybook/screenshots';
 (async () => {
- const browser = await chromium.launch({ executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium', args:['--no-sandbox'] });
+ const browser = await chromium.launch({ executablePath:process.env.CHROMIUM_PATH || undefined, args:['--no-sandbox'] });
  fs.mkdirSync(shots, { recursive:true });
  try {
   for (const [width,height] of [[360,844],[390,844],[430,844],[360,612]]) {

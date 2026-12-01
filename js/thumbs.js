@@ -44,6 +44,12 @@ export async function putThumb(key, dataUrl) {
   try { await run('readwrite', (s) => s.put(dataUrl, key)); return true; } catch { return false; }
 }
 
+// 刪掉一張（每日相簿超過上限時用；刪不掉就算了）
+export async function dropThumb(key) {
+  if (!key) return;
+  try { await run('readwrite', (s) => s.delete(key)); } catch {}
+}
+
 export async function getThumb(key) {
   if (!key) return null;
   try { return (await run('readonly', (s) => s.get(key))) || null; } catch { return null; }

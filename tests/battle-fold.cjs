@@ -1,6 +1,6 @@
 // node tests/battle-fold.cjs — 討伐頁收合（湘 11/25 選 C）：打完的章節收成小圖示、點圖示進關卡、點標題展開並記住
 const {chromium}=require('playwright');const assert=require('assert');
-(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
 const c=await b.newContext({viewport:{width:360,height:780},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok').catch(()=>{});
 await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=40;const team=['001','002','003'];s.dex=Object.fromEntries(team.map(n=>[n,{at:'x'}]));

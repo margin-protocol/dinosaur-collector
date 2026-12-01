@@ -1,6 +1,6 @@
 // node tests/gugu-shelf-ui.cjs — 書靈咕咕（測試服）：關卡卡片寫層數、關卡頁寫里程碑和禁書、打贏爬一層、檔案館顯示《咕咕禁書》（SHOT=資料夾 截圖）
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
-(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
 const K='siang-test:siang-collector:v1';
 for(const w of (process.env.SHOT?[360,430]:[360])){
 const c=await b.newContext({viewport:{width:w,height:820},deviceScaleFactor:process.env.SHOT?2:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));

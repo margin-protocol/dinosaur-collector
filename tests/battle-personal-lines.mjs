@@ -1,4 +1,5 @@
 // node tests/battle-personal-lines.mjs
+import './_full-roster.mjs';
 import assert from 'node:assert/strict';
 import { CHARACTERS } from '../js/eggs.js';
 import { BATTLE_PERSONAL_LINES } from '../js/battle-personal-lines.js';

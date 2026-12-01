@@ -18,7 +18,7 @@ import * as shop from './shop.js';
 import { createTutorial, startTutorial } from './tutorial.js';
 import { EGGS, SHELF_MAX, CHARACTERS, SERIES, DUPLICATE_FOSSILS, rollFor, isRandomEgg, isHigh, activePool, JOIN_WHEN_OWNED, NEW_FACE_TIMES, DUP_PITY, SR_PITY, COUNTY_CHARACTER, characterSources, loadWithFallback, eggLayerSources, WORLDS, REALMS, pronoun, worldOf, worldLabel, noLabel, timedHidden, openedSinceLoad } from './eggs.js';
 import { createIncubator, createEggView, stageOf, restart, reducedMotion } from './egg-view.js';
-import { loadState, updateState, resetState, newEgg, onSave } from './state.js';
+import { loadState, updateState, resetState, newEgg, onSave, saveGuarded, unreadableSave, clearUnreadableSave, checkSaveText } from './state.js';
 import { WISH_STAMPS_PER_EGG } from './wish-egg.js';
 import { unlockedMilestones, allLetters, unreadCount, lockedMilestones, stampLetters, starredLetters, isStarred, toggleStar } from './letters.js';
 import { chatterLine, canOffer, makeTask, taskProgress, completeTask, TASK_REWARD } from './dino.js';
@@ -28,7 +28,9 @@ import { HERO_SHOP } from './badge-heroes.js';
 import { createAmbience, startChats, attachSnackDrag } from './home-life.js';
 import { photoHash, similarPhoto } from './photo-hash.js';
 import { compressPhoto, thumbnail, DATE_CODE } from './commissions.js';
-import { putThumb, showThumb, thumbKeyFor, offloadThumbs, stripThumbs } from './thumbs.js';
+import { dueAnniversaries, markAnniversaries, anniversaryLine, daysSince as daysSinceMet } from './anniversary.js';
+import { drawShareCard, cardBlob } from './share-card.js';
+import { putThumb, getThumb, dropThumb, showThumb, thumbKeyFor, offloadThumbs, stripThumbs } from './thumbs.js';
 import { offersFor, pickable, exchange, pickCost, cheapestPick, PICK_COSTS, PICK_TIERS, FOSSIL_ENERGY, dateLeft } from './fossils.js';
 import { CANDY_TIERS, CANDY_PRICES, CANDY_WEEKLY, MERGE_CANDY, candyCount, grantDupCandy, nextStarCost, feedCandy, mergeCandy, buyCandy, buyLeft } from './candy.js';
 import { FLAVORS, makeOffer, eggLabel, naughtyRequest, NAUGHTY_BONUS } from './egg-traits.js';
@@ -61,7 +63,7 @@ import { diceOn, repairHatchGift, tixLeft as diceTixLeft, storyOpen as diceStory
 import { createQhBook } from './qh-ui.js';
 import { qhOn, urLine as qhUrLine } from './qh.js';
 import { studyPair } from './research-notes.js';
-import { DAILY_XP, GROWTH_XP, GROWTH_ENERGY, XP_PER_LEVEL, playerLevel, rankTitle, ensureDaily, completeDaily, growthGoals, goalProgress, claimGrowth, describeChapterReward, todaysWishList, swapTodayWish } from './progression.js';
+import { DAILY_XP, GROWTH_XP, GROWTH_ENERGY, XP_PER_LEVEL, playerLevel, rankTitle, ensureDaily, completeDaily, wishEnergy, growthGoals, goalProgress, claimGrowth, describeChapterReward, todaysWishList, swapTodayWish } from './progression.js';
 import * as install from './install.js';
 import { CHARACTER_REPORTS, SERIES_REPORTS } from './errand-copy.js';
 import { PLACES, HOME_TASKS, STORIES, errandSlots, errandSlotHint, depart, collect, recall, busyNos, awayNos, returned, isBack, hasAffinity, storyFor, fmtLeft, tossCard, CARD_RECYCLE } from './errands.js';
@@ -130,10 +132,18 @@ side.setSideClock(() => events.eventNow(structuredClone({ clock: state.clock }))
 // 舊存檔搬家（11/25）：存檔裡的照片縮圖搬到手機縮圖倉庫，存檔變小，才不會存不進去、備份也不會超過上限
 void offloadThumbs(state).then(moved => moved.size ? updateState(current => { stripThumbs(current, moved); }) : null).then(t => { if (t) state = t.state; }).catch(() => {});
 // 手機空間滿了存不進去時要講（以前會安靜地只存在記憶體裡，關掉遊戲進度就不見了）
+// 12/1：存檔是好的、是新版程式補不齊時（saveGuarded），換一段話：叫玩家先下載存檔，不要清資料
+const GUARD_WARNING = ['進度先暫停存檔', '這版遊戲讀你的存檔時出了點狀況。為了保護原本的進度，這次先不存檔。請到「研究者手記 → 雲端與備份」按「下載存檔」，把檔案傳給湘。'];
+function showSaveWarning() {
+  const el = $('save-warning'); if (!el) return;
+  if (saveGuarded()) { el.querySelector('b').textContent = GUARD_WARNING[0]; el.querySelector('span').textContent = GUARD_WARNING[1]; }
+  el.hidden = false;
+}
 globalThis.addEventListener?.('siang-save-failed', () => {
   if (saveWarned) return; saveWarned = true;
-  const el = $('save-warning'); if (el) el.hidden = false;
+  showSaveWarning();
 });
+if (saveGuarded()) { saveWarned = true; showSaveWarning(); }
 $('save-warning-x')?.addEventListener('click', () => { $('save-warning').hidden = true; });
 globalThis.addEventListener?.('siang-save-ok', () => { saveWarned = false; const el = $('save-warning'); if (el) el.hidden = true; });
 if (!state.egg) state.egg = newEgg('ordinary'); // 培育槽不留空：孵完就送來下一顆
@@ -546,8 +556,8 @@ function renderWishes(effects = {}) {
   $('book-day').textContent = `${pad(now.getMonth() + 1)}.${pad(now.getDate())}`;
   $('book-progress').textContent = `今日 ${done} / 3`;
   const feedback = photoBusy ? { scanning: activePhotoId, ...effects } : effects;
-  wishBook.update(wishes, WISH_REWARD, feedback, { date: state.wishes.date, canSwap: !state.wishes.swapped });
-  $('book-log-text').textContent = done === 3 ? `今天的願望都實現了，謝謝你陪我。願望印記 ${state.wishEgg?.stamps || 0} / ${WISH_STAMPS_PER_EGG}${state.wishEgg?.stock ? ` · 持有願望蛋 ${state.wishEgg.stock} 顆` : ''}` : done ? `已實現 ${done} 個願望，今天獲得 ${done * WISH_REWARD} 能量。` : '';
+  wishBook.update(wishes, wishEnergy(state), feedback, { date: state.wishes.date, canSwap: !state.wishes.swapped });
+  $('book-log-text').textContent = done === 3 ? `今天的願望都實現了，謝謝你陪我。願望印記 ${state.wishEgg?.stamps || 0} / ${WISH_STAMPS_PER_EGG}${state.wishEgg?.stock ? ` · 持有願望蛋 ${state.wishEgg.stock} 顆` : ''}` : done ? `已實現 ${done} 個願望，今天獲得 ${done * wishEnergy(state)} 能量。` : '';
   renderPlayer();
   renderGrowth();
 }
@@ -1655,7 +1665,7 @@ async function celebrateWish(wish, transaction, extra = '') {
   await sleep(950);
   const gem = $('book-gems').querySelector('[aria-pressed="true"] .progress-gem');
   pageSparks(gem);
-  toast(`${extra ? `${extra} · ` : ''}願望達成 · +${WISH_REWARD} 能量 · +${DAILY_XP} XP`);
+  toast(`${extra ? `${extra} · ` : ''}願望達成 · +${wishEnergy(state)} 能量 · +${DAILY_XP} XP`);
   announceLevel(transaction.result);
   await sleep(450);
   if (gem) await flyOrbToChip(gem);
@@ -2103,6 +2113,7 @@ function checkUnlucky() {
 // 世界愛滋日：活動期間打開遊戲，紅絲帶・小湘直接加入收藏（不必孵化、不必抽卡）
 let ribbonBusy = false;
 function checkRibbonCard() {
+  if (navigator.webdriver && !window.__testRibbon) return; // 自動化測試不跳（12/1：活動期間其他測試的點擊會被這張卡擋住）
   if (ribbonBusy || !ribbon.cardDue(state) || popupBusy()) return;
   ribbonBusy = true;
   void updateState(current => ribbon.cardDue(current) && ribbon.grantCard(current)).then(t => {
@@ -2505,7 +2516,24 @@ $('close-dex-detail').addEventListener('click', () => $('dex-detail').close());
 const firstHatchedState = () => state.hatched > 0 || Boolean(state.dex['001']);
 const taskCtx = () => ({ today: todayKey(), residents: residentsFor(state.dex), todaysWishIds: todaysWishes().map(w => w.id), snapsToday: snapsToday(state, todayKey()), snapCap: SNAP.perDay, firstHatched: firstHatchedState(), chars: CHARACTERS });
 
+// 相遇紀念日（12/1）：今天有居民滿 30／100 天、週年……小恐龍先講這個，每位每個紀念日只講一次
+let annivBusy = false;
+async function sayAnniversary() {
+  if (annivBusy || !state.seenIntro) return false;
+  const due = dueAnniversaries(state, CHARACTERS, todayKey());
+  if (!due.length) return false;
+  annivBusy = true;
+  try {
+    const t = await updateState(current => { const list = dueAnniversaries(current, CHARACTERS, todayKey()); markAnniversaries(current, list); return list; });
+    state = t.state;
+    if (!t.result.length) return false;
+    lastChat = anniversaryLine(t.result);
+    say(lastChat, 'happy', 7000, 'chat');
+    return true;
+  } finally { annivBusy = false; }
+}
 function dinoChat() {
+  if (dueAnniversaries(state, CHARACTERS, todayKey()).length) { void sayAnniversary(); return; }
   if (firstHatchedState() && canOffer(state, todayKey()) && Math.random() < 0.4) { offerTask(); return; }
   lastChat = chatterLine(state, CHARACTERS, { today: todayKey(), residents: residentsFor(state.dex), last: lastChat });
   say(lastChat, 'happy', 5000, 'chat');
@@ -3437,6 +3465,7 @@ function renderCloud(message = '') {
   const last = lastBackup();
   $('cloud-last').textContent = last ? `上次備份：${new Date(last).toLocaleString('zh-TW')}（每天打開遊戲時自動備份）` : '還沒有備份過';
   $('cloud-status').textContent = message;
+  renderLocalSave();
   void renderPush();
 }
 // 手機通知（11/25 起）：開關都在「手機通知」（js/notify-ui.js），這裡只放一個入口給有邀請碼的玩家
@@ -3561,11 +3590,90 @@ $('cloud-restore').addEventListener('click', async () => {
     $('cloud-restore-confirm').hidden = false;
   } catch (err) { $('cloud-status').textContent = `讀取失敗：${err.message}`; }
 });
+// 還原：一份一份寫進去，中途寫不進去（通常是手機空間滿了）就把已經寫的換回原本的，並告訴玩家（12/1）
+function applyBackup(data) {
+  const before = {};
+  for (const k of BACKUP_KEYS) { try { before[k] = localStorage.getItem(k); } catch { before[k] = null; } }
+  try {
+    for (const [k, v] of Object.entries(data.keys)) if (BACKUP_KEYS.includes(k)) localStorage.setItem(k, v);
+  } catch (err) {
+    for (const [k, v] of Object.entries(before)) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch {} }
+    return `還原失敗：手機的儲存空間好像不夠（${err.name || err.message}）。清出一點空間再試一次，原本的進度沒有動到。`;
+  }
+  try { localStorage.setItem(RESTORED_KEY, JSON.stringify({ from: describeSave(data), expect: progressOf(data.keys['siang-collector:v1']) })); } catch {}
+  location.reload();
+  return '';
+}
 $('cloud-restore-confirm').addEventListener('click', () => {
   if (!pendingRestore) return;
-  for (const [k, v] of Object.entries(pendingRestore.keys)) if (BACKUP_KEYS.includes(k)) localStorage.setItem(k, v);
-  try { localStorage.setItem(RESTORED_KEY, JSON.stringify({ from: describeSave(pendingRestore), expect: progressOf(pendingRestore.keys['siang-collector:v1']) })); } catch {}
-  location.reload();
+  const msg = applyBackup(pendingRestore);
+  if (msg) { $('cloud-status').textContent = msg; $('cloud-restore-confirm').hidden = true; pendingRestore = null; }
+});
+
+/* ---------- 本機存檔檔案（12/1）：沒有邀請碼也能把進度帶走 ---------- */
+// 檔案格式跟雲端備份一樣（{ app, v, at, keys }），所以還原走同一條路
+function backupData() {
+  const keys = {};
+  for (const k of BACKUP_KEYS) { try { const v = localStorage.getItem(k); if (v !== null) keys[k] = v; } catch {} }
+  // 存檔被保護、沒寫回的時候，localStorage 裡的就是原本那份，照樣帶走
+  return { app: 'siang-collector', v: 1, at: new Date().toISOString(), keys };
+}
+async function giveFile(name, text) {
+  const blob = new Blob([text], { type: 'application/json' });
+  // iPhone 的主畫面 App 有時候不能直接下載：能分享檔案就用分享（存到「檔案」或傳給湘）
+  try {
+    const file = new File([blob], name, { type: 'application/json' });
+    if (navigator.canShare?.({ files: [file] }) && matchMedia('(display-mode: standalone)').matches) { await navigator.share({ files: [file], title: name }); return; }
+  } catch (err) { if (err?.name === 'AbortError') return; }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+function renderLocalSave() {
+  const lost = unreadableSave();
+  $('local-rescue').hidden = !lost;
+  $('local-confirm').hidden = true;
+}
+$('local-export').addEventListener('click', async () => {
+  const data = backupData();
+  if (!data.keys['siang-collector:v1']) { $('cloud-status').textContent = '這支手機還沒有存檔。'; return; }
+  await giveFile(`between-pages-save-${todayKey()}.json`, JSON.stringify(data));
+  $('cloud-status').textContent = `已經做好存檔檔案（${describeSave(data)}）。換手機時在這裡按「從檔案還原」就好。`;
+});
+$('local-import').addEventListener('click', () => $('local-import-file').click());
+$('local-import-file').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0]; e.target.value = '';
+  if (!file) return;
+  let data = null;
+  try { data = JSON.parse(await file.text()); } catch {}
+  const save = data?.app === 'siang-collector' ? data.keys?.['siang-collector:v1'] : null;
+  if (!save) { $('cloud-status').textContent = '這不是頁間居民的存檔檔案。'; return; }
+  if (!checkSaveText(save).ok) { $('cloud-status').textContent = '這份存檔這一版的遊戲讀不懂，先不還原。請把檔案傳給湘。'; return; }
+  pendingRestore = data;
+  const local = progressOf(localStorage.getItem('siang-collector:v1'));
+  $('cloud-status').textContent = `檔案裡是 ${describeSave(data)}。${progressOf(save) < local ? '⚠️ 比這支手機現在的進度少，' : ''}確定要用它覆蓋這支手機的進度嗎？`;
+  $('local-confirm').hidden = false;
+});
+// 之前讀不懂而另存的舊存檔：先下載給湘；如果這版讀得懂了，也可以直接救回來
+$('local-rescue-get').addEventListener('click', async () => {
+  const raw = unreadableSave(); if (!raw) return;
+  await giveFile(`between-pages-old-save-${todayKey()}.json`, JSON.stringify({ app: 'siang-collector', v: 1, at: new Date().toISOString(), keys: { 'siang-collector:v1': raw }, rescue: true }));
+});
+$('local-rescue-try').addEventListener('click', () => {
+  const raw = unreadableSave(); if (!raw) return;
+  if (!checkSaveText(raw).ok) { $('cloud-status').textContent = '這份舊存檔這一版還是讀不懂，請先按「下載」傳給湘。'; return; }
+  pendingRestore = { app: 'siang-collector', v: 1, at: new Date().toISOString(), keys: { 'siang-collector:v1': raw } };
+  $('cloud-status').textContent = `找回來的舊存檔：圖鑑 ${Object.keys(JSON.parse(raw).dex || {}).length} 位。確定要用它覆蓋現在的進度嗎？（現在的進度建議先按「下載存檔」留一份）`;
+  $('local-confirm').hidden = false;
+});
+$('local-confirm').addEventListener('click', () => {
+  if (!pendingRestore) return;
+  const msg = applyBackup(pendingRestore);
+  if (msg) { $('cloud-status').textContent = msg; $('local-confirm').hidden = true; pendingRestore = null; }
+});
+$('local-rescue-drop').addEventListener('click', () => {
+  if (!confirm('確定不要這份舊存檔了嗎？刪掉就找不回來了。')) return;
+  clearUnreadableSave(); renderLocalSave();
 });
 $('cloud-disconnect').addEventListener('click', () => { saveCloudConfig(null); $('cloud-repo').value = ''; $('cloud-invite').value = ''; renderCloud('已中斷連線，這支手機不再保存通行碼。'); });
 
@@ -3663,6 +3771,8 @@ for (const id of ['home-errand', 'open-errands']) $(id).querySelector('svg')?.re
 renderAll();
 renderExplore();
 globalThis.__siangBootDone ? globalThis.__siangBootDone() : (globalThis.__siangBooted = true); // index.html 的開機守門員看這個：首頁畫好了（12/1）
+// 開遊戲後不久，如果今天有相遇紀念日、首頁也沒有別的視窗，就先講紀念日（12/1）
+setTimeout(() => { if (!document.hidden && document.body.dataset.view === 'home' && !document.querySelector('dialog[open]') && !$('bubble').classList.contains('is-open')) void sayAnniversary().catch(() => {}); }, 6000);
 setTimeout(showRestoreResult, 900); // 等開場切換畫面（showView 會關掉所有彈窗）跑完再打開
 void autoBackup().catch(() => {}).then(() => syncFromCloud(true));
 if (cloudConfig()?.kind === 'siang') void msgPushOn().then((on) => on && refreshPush(cloudConfig().token)).catch(() => {});
@@ -4075,23 +4185,42 @@ async function onClaimWish(wish, choice) {
 }
 
 // ── 每日相簿：主題照片的小縮圖，只存在這支手機
+// 12/1：縮圖改放手機的 IndexedDB 縮圖倉庫，localStorage 只留清單（日期、題目）。
+// 以前 60 張縮圖都塞在 localStorage，跟存檔搶同一塊空間（約 5MB），玩久了存檔會存不進去。
+// IndexedDB 不能用的手機（某些私密瀏覽）才退回舊做法，縮圖照樣放在清單裡。
 const ALBUM_KEY = 'siang-collector:daily-album:v1';
 const ALBUM_MAX = 60;
+const albumThumbKey = (e) => `album/${e.date}/${e.id}.jpg`;
 function loadAlbum() { try { const list = JSON.parse(localStorage.getItem(ALBUM_KEY) || '[]'); return Array.isArray(list) ? list : []; } catch { return []; } }
-function saveAlbumPhoto(wish, date) {
+function writeAlbum(list) { try { localStorage.setItem(ALBUM_KEY, JSON.stringify(list)); return true; } catch { return false; } }
+async function saveAlbumPhoto(wish, date) {
   try {
     const src = $('photo-thumb'); const c = document.createElement('canvas'); c.width = c.height = 200;
     c.getContext('2d').drawImage(src, 0, 0, 200, 200);
+    const img = c.toDataURL('image/jpeg', 0.72);
+    const entry = { id: wish.id, date, title: wish.hint };
+    if (!(await putThumb(albumThumbKey(entry), img))) entry.img = img;
     const list = loadAlbum().filter(e => !(e.date === date && e.id === wish.id));
-    list.unshift({ id: wish.id, date, title: wish.hint, img: c.toDataURL('image/jpeg', 0.72) });
-    localStorage.setItem(ALBUM_KEY, JSON.stringify(list.slice(0, ALBUM_MAX)));
+    list.unshift(entry);
+    for (const old of list.slice(ALBUM_MAX)) if (!old.img) void dropThumb(albumThumbKey(old));
+    writeAlbum(list.slice(0, ALBUM_MAX));
   } catch { /* 空間不夠就算了，不影響願望 */ }
 }
+// 舊相簿搬家：清單裡還帶著縮圖的，搬進縮圖倉庫後從清單拿掉（搬不動的留著）
+async function offloadAlbum() {
+  const list = loadAlbum();
+  if (!list.some(e => e.img)) return;
+  let moved = false;
+  for (const e of list) if (e.img && await putThumb(albumThumbKey(e), e.img)) { delete e.img; moved = true; }
+  if (moved) writeAlbum(list);
+}
+void offloadAlbum().catch(() => {});
 function openAlbum() {
   const list = loadAlbum();
   $('album-grid').replaceChildren(...(list.length ? list.map(e => {
     const fig = document.createElement('figure'); fig.className = 'album-item';
-    const img = document.createElement('img'); img.src = e.img; img.alt = e.title;
+    const img = document.createElement('img'); img.alt = e.title; img.decoding = 'async';
+    if (e.img) img.src = e.img; else void getThumb(albumThumbKey(e)).then(src => { if (src) img.src = src; else fig.classList.add('album-item--missing'); });
     const cap = document.createElement('figcaption'); cap.innerHTML = `<b></b><small></small>`;
     cap.querySelector('b').textContent = e.title.replace(/^拍/, ''); cap.querySelector('small').textContent = e.date.slice(5).replace('-', '/');
     fig.append(img, cap); return fig;
@@ -4099,6 +4228,42 @@ function openAlbum() {
   $('album-dialog').showModal();
 }
 $('open-album').addEventListener('click', openAlbum);
+
+/* ---------- 分享我的書頁（12/1） ---------- */
+let shareFile = null;
+async function openShare() {
+  $('function-center').close();
+  $('share-status').textContent = '畫圖中…'; $('share-img').removeAttribute('src'); $('share-send').disabled = true;
+  $('share-dialog').showModal(); syncRoomActivity();
+  try {
+    const today = todayKey();
+    const firstMet = Math.max(0, ...Object.values(state.dex || {}).map(d => daysSinceMet(d?.at, today) ?? 0));
+    const level = playerLevel(state);
+    const canvas = await drawShareCard({
+      residents: residentsFor(state.dex).map(no => CHARACTERS[no]).filter(Boolean),
+      met: Object.keys(state.dex || {}).filter(no => CHARACTERS[no]).length,
+      total: 0,
+      level, rank: rankTitle(level),
+      title: titles.wornTitle(state)?.name || '',
+      days: firstMet + 1,
+      date: today.replace(/-/g, '.'),
+    });
+    const blob = await cardBlob(canvas);
+    shareFile = new File([blob], `between-pages-${today}.png`, { type: 'image/png' });
+    $('share-img').src = URL.createObjectURL(blob);
+    $('share-status').textContent = ''; $('share-send').disabled = false;
+  } catch (err) { $('share-status').textContent = `畫不出來：${err.message}`; }
+}
+$('open-share').addEventListener('click', () => void openShare());
+$('close-share').addEventListener('click', () => $('share-dialog').close());
+$('share-send').addEventListener('click', async () => {
+  if (!shareFile) return;
+  try {
+    if (navigator.canShare?.({ files: [shareFile] })) { await navigator.share({ files: [shareFile], title: '我的書頁' }); return; }
+  } catch (err) { if (err?.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = $('share-img').src; a.download = shareFile.name; document.body.append(a); a.click(); a.remove();
+  $('share-status').textContent = '已經存下來了。iPhone 也可以長按上面的圖「加到照片」。';
+});
 $('close-album').addEventListener('click', () => $('album-dialog').close());
 
 // ── 小恐龍轉盤

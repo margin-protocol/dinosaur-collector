@@ -1,6 +1,6 @@
 // node tests/night-ticket-shop.cjs — 化石交換所買夜戰券：500 化石 1 張、最多存 3 張（湘 11/29 選 C）。SHOT=資料夾 會截圖
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
-(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
 for(const w of (process.env.SHOT?[360,430]:[360])){
 const c=await b.newContext({viewport:{width:w,height:820},deviceScaleFactor:process.env.SHOT?2:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('http://127.0.0.1:8000/');await p.click('#intro-ok').catch(()=>{});

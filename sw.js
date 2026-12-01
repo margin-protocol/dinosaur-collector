@@ -10,7 +10,10 @@ const CACHE = 'siang-collector-v3';
 const META = '__siang-version__';
 const ASSET_FRESH_MS = 24 * 60 * 60 * 1000;
 // 主畫面 icon 換圖時要換檔名（例如 siang-icon-v2-180.png）：圖片是快取優先，同檔名會沿用舊圖最多一天（11/19）
-const isAsset = (url) => url.pathname.includes('/assets/') && /\.(webp|png|jpe?g|svg|gif|mp3)$/i.test(url.pathname);
+// 12/1：vendor/ 底下的第三方檔案（臉部追蹤的 13MB 模型和 wasm）也當素材：以前算程式檔，每次換版都被清掉重抓。
+// 它們不會跟著我們的程式改，要升級就換資料夾名稱（例如 vendor/mediapipe-0.11/）。影片也一起算素材。
+// boot-guard.js 有一份一樣的規則，改這裡要一起改（CACHE 名稱也是）
+const isAsset = (url) => (url.pathname.includes('/assets/') && /\.(webp|png|jpe?g|svg|gif|mp3|mp4)$/i.test(url.pathname)) || url.pathname.includes('/vendor/');
 const passThrough = (url) => /\/(changelog\.json|sw\.js)$/.test(url.pathname);
 
 self.addEventListener('install', () => self.skipWaiting());

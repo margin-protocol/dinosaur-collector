@@ -5,7 +5,10 @@
 export const CLOUD_KEY = 'siang-collector:cloud:v1';
 const API = 'https://api.github.com';
 export const SIANG_API = 'https://siang-collector-api.a2007014.workers.dev';
-const apiBase = () => globalThis.SIANG_API_OVERRIDE || SIANG_API; // 測試時換成本機後台
+// 測試時換成本機後台。12/1：自動化測試（navigator.webdriver）沒指定的話也一律用本機後台，
+// 不然測試會連到正式服：湘寄給大家的信會跑進測試、測試也不該碰正式服的資料
+const LOCAL_API = 'http://127.0.0.1:8787';
+export const apiBase = () => globalThis.SIANG_API_OVERRIDE || (globalThis.navigator?.webdriver ? LOCAL_API : SIANG_API);
 export const isInvite = (text) => /^SIANG-[\w-]{16,}$/.test(String(text || '').trim());
 
 export function cloudConfig(key = CLOUD_KEY) {

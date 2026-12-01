@@ -21,23 +21,52 @@ const fresh = () => ({
 export function loadState() {
   if (volatileState) return hydrateProgression(JSON.parse(volatileState));
   let raw = null;
+  let parsed = null;
   try {
     raw = localStorage.getItem(KEY);
-    if (raw) return hydrateProgression({ ...fresh(), ...JSON.parse(raw) });
-    // 測試服（?test）第一次打開：送一份全滿存檔（存在 siang-test: 底下，跟正式存檔分開）
-    if (IS_TEST) { const seeded = hydrateProgression(testSeed(fresh())); saveState(seeded); return seeded; }
-  } catch (e) {
-    // 讀不到就當作新遊戲，但先把原本那份另存起來（11/19）：不然下一次存檔會把它蓋掉，進度就救不回來了
-    try { if (raw && !localStorage.getItem(`${KEY}:unreadable`)) localStorage.setItem(`${KEY}:unreadable`, raw); } catch {}
-    // 12/1：存檔很大時，另存那份常常因為空間不夠存不進去。另存沒成功就不准蓋掉原本的存檔（這次只放記憶體），
-    // 等修好再開遊戲，原本的進度還在
-    if (raw) {
-      let kept = false; try { kept = localStorage.getItem(`${KEY}:unreadable`) === raw; } catch {}
-      if (!kept) guardRaw = raw;
-      try { globalThis.console?.error?.('[siang] 存檔讀取失敗', e); } catch {}
+    if (raw) parsed = JSON.parse(raw);
+    else if (IS_TEST) { // 測試服（?test）第一次打開：送一份全滿存檔（存在 siang-test: 底下，跟正式存檔分開）
+      const seeded = hydrateProgression(testSeed(fresh())); saveState(seeded); return seeded;
     }
+  } catch (e) {
+    // 真的讀不懂（JSON 壞掉）：當作新遊戲，但先把原本那份另存起來（11/19）：不然下一次存檔會把它蓋掉
+    if (raw) keepUnreadable(raw, e);
+    return hydrateProgression(fresh());
   }
-  return hydrateProgression(fresh());
+  if (!parsed) return hydrateProgression(fresh());
+  try {
+    return hydrateProgression({ ...fresh(), ...parsed });
+  } catch (e) {
+    // 12/1：存檔本身是好的，是新版補齊舊欄位的程式出錯。這不是玩家的錯，絕對不能把存檔蓋成新遊戲：
+    // 另存一份、這次開遊戲都不寫回，等修好的版本再打開，原本的進度就還在
+    try { if (!localStorage.getItem(`${KEY}:unreadable`)) localStorage.setItem(`${KEY}:unreadable`, raw); } catch {}
+    guardRaw = raw;
+    try { globalThis.console?.error?.('[siang] 存檔補齊出錯，這次不寫回', e); } catch {}
+    return hydrateProgression(fresh());
+  }
+}
+
+function keepUnreadable(raw, e) {
+  try { if (!localStorage.getItem(`${KEY}:unreadable`)) localStorage.setItem(`${KEY}:unreadable`, raw); } catch {}
+  // 12/1：存檔很大時，另存那份常常因為空間不夠存不進去。另存沒成功就不准蓋掉原本的存檔（這次只放記憶體），
+  // 等修好再開遊戲，原本的進度還在
+  let kept = false; try { kept = localStorage.getItem(`${KEY}:unreadable`) === raw; } catch {}
+  if (!kept) guardRaw = raw;
+  try { globalThis.console?.error?.('[siang] 存檔讀取失敗', e); } catch {}
+}
+
+// 讀不懂而另存起來的舊存檔（沒有就是 null）：設定裡可以下載給湘看，或試著還原
+// 這次開遊戲是不是在「保護舊存檔、不寫回」的狀態（畫面上的提醒要換成另一段話）
+export const saveGuarded = () => Boolean(guardRaw);
+export function unreadableSave() {
+  try { return localStorage.getItem(`${KEY}:unreadable`); } catch { return null; }
+}
+export function clearUnreadableSave() {
+  try { localStorage.removeItem(`${KEY}:unreadable`); } catch {}
+}
+// 這份存檔文字讀得懂、補得齊嗎？（還原前先檢查，免得還原了一份打不開的存檔）
+export function checkSaveText(text) {
+  try { const s = hydrateProgression({ ...fresh(), ...JSON.parse(text) }); return { ok: true, state: s }; } catch (e) { return { ok: false, error: e }; }
 }
 
 const notify = (type) => { try { globalThis.dispatchEvent?.(new Event(type)); } catch {} };

@@ -1,4 +1,5 @@
 // node --experimental-default-type=module tests/errand-copy.mjs
+import './_full-roster.mjs';
 import assert from 'node:assert/strict';
 import { PLACE_REPORTS, SERIES_REPORTS, CHARACTER_REPORTS, HOME_REPORTS, NOTE_TEXTS, PAIR_STORY_VARIANTS } from '../js/errand-copy.js';
 import { CHARACTERS } from '../js/eggs.js';

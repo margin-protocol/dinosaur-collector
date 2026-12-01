@@ -1,9 +1,9 @@
 // 手機通知（湘 11/21）：湘審完委託、寄紙條、回覆照片、出新委託時，後台推一則通知到這支手機。
 // 只有小湘雲端（邀請碼）的玩家能開；iPhone 要先「加入主畫面」從主畫面打開才支援。
 // 這是 VAPID 公鑰（公開無妨）；對應的私鑰只放在 Cloudflare Worker 的 secret 裡，不在 repo。
-import { SIANG_API } from './cloud.js';
+import { apiBase } from './cloud.js';
 export const VAPID_PUBLIC = 'BMJ_vSyH_euNa31NzElsFkEzUIAW9kvRXenbnWvWmlisZzOqtzqpcN6P8XR9lvGy4SCXGQPSdeB84P17uDsN3Ls';
-const apiBase = () => globalThis.SIANG_API_OVERRIDE || SIANG_API;
+
 const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
 
 export const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

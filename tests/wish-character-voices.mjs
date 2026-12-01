@@ -1,4 +1,5 @@
 // node tests/wish-character-voices.mjs
+import './_full-roster.mjs';
 import assert from 'node:assert/strict';
 import { CHARACTERS } from '../js/eggs.js';
 import { WISH_CHARACTER_VOICES } from '../js/wish-character-voices.js';

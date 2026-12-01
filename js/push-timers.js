@@ -4,7 +4,7 @@
 // - 晚上安靜：23:00–08:00 回來的，留到早上 8 點一起說（照這支手機的時間）。
 // - 叫回來、提早領取、關掉通知：重新送一份清單，後台整份換掉。
 // - 測試服（?test）不送：test-boot.js 本來就擋 workers.dev，這裡也先看 __SIANG_TEST__。
-import { SIANG_API } from './cloud.js';
+import { apiBase } from './cloud.js';
 import { CHARACTERS } from './eggs.js';
 import { PLACES, HOME_TASKS } from './errands.js';
 import { ENEMIES } from './battle.js';
@@ -110,7 +110,7 @@ function randomKey() {
   const a = crypto.getRandomValues(new Uint8Array(24));
   return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
-const apiBase = () => globalThis.SIANG_API_OVERRIDE || SIANG_API;
+
 async function currentSub() {
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null;
   const reg = await navigator.serviceWorker.getRegistration();

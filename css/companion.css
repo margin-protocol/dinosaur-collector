@@ -40,6 +40,10 @@ body[data-view="home"] .app { height:auto; min-height:max(760px,100svh); overflo
 .resident-lanes[data-count="2"] .resident-slot--0,.resident-lanes[data-count="3"] .resident-slot--0 { left:36%; z-index:3; }
 .resident-lanes[data-count="2"] .resident-slot--1,.resident-lanes[data-count="3"] .resident-slot--1 { left:-5%; bottom:58px; z-index:2; }
 .resident-lanes[data-count="3"] .resident-slot--2 { left:24%; bottom:140px; z-index:1; --actor:clamp(160px,49vw,210px); }
+/* 名牌不被擋住（12/1，先用 B 版；A／B 截圖給湘挑）：左邊那位的名牌被小恐龍擋住、後排那位的被前排擋住，往旁邊挪一點，再加一層淡淡的底色 */
+.resident-lanes[data-count="2"] .resident-slot--1 .resident-name,.resident-lanes[data-count="3"] .resident-slot--1 .resident-name { left:68%; }
+.resident-lanes[data-count="3"] .resident-slot--2 .resident-name { left:39%; }
+.resident-name { padding:1px 8px; border-radius:999px; background:#1c1520b3; background:color-mix(in srgb, var(--t-panel, #1c1520) 72%, transparent); text-shadow:none; }
 .resident-static { position:absolute; bottom:calc(var(--actor) * -0.075); left:50%; transform:translateX(-50%); width:var(--actor); aspect-ratio:1; border:0; padding:0; background:none; pointer-events:auto; cursor:pointer; transition-property:left; transition-timing-function:linear; -webkit-user-select:none; user-select:none; }
 .resident-static img { width:100%; height:100%; object-fit:contain; }
 .resident-static .doll { position:absolute; inset:0; display:block; transform:scaleX(var(--face,1)); transition:transform .25s ease; }
@@ -961,6 +965,12 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .cloud-push { display:grid; gap:8px; margin-top:14px; padding-top:12px; border-top:1px solid #ad96b13d; }
 .cloud-push p { margin:0; font-size:12px; line-height:1.7; color:var(--pearl); }
 .cloud-push .btn { width:100%; margin:0; }
+/* 本機存檔（12/1）：跟雲端備份同一種排法 */
+.cloud-local { display:grid; gap:8px; margin-top:14px; padding-top:12px; border-top:1px solid #ad96b13d; }
+.cloud-local h3 { margin:0; font-size:14px; font-weight:500; }
+.cloud-local p { margin:0; font-size:12px; line-height:1.7; color:var(--pearl); }
+.cloud-local .btn { width:100%; margin:0; }
+.cloud-rescue { display:grid; gap:8px; padding:10px; border-radius:12px; border:1px dashed #d9a0a07a; }
 /* 料理小書：做過的料理，一頁 6 道 */
 .cookbook { position:relative; padding:12px 12px 10px 16px; margin-bottom:14px; border-radius:6px 16px 16px 6px; background:var(--t-raised); border:1px solid var(--t-line); box-shadow:inset 6px 0 0 var(--t-accent), 0 2px 10px #0000001f; color:var(--t-text); }
 .cookbook__cover { display:flex; align-items:center; gap:10px; width:100%; padding:0 0 10px; margin:0 0 10px; border:0; border-bottom:1px dashed var(--t-line); background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
@@ -1707,3 +1717,9 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .gugu-fl__ava img { width:100%; height:100%; object-fit:cover; }
 .gugu-tower.is-climbing .gugu-fl.is-now { animation:gugu-arrive 1.4s ease-out; }
 @keyframes gugu-arrive { 0%,60% { box-shadow:0 0 0 #ffd9a800; } 80% { box-shadow:0 0 26px #ffd9a8cc; } 100% { box-shadow:0 0 14px #ffd9a866; } }
+
+/* 分享我的書頁（12/1） */
+.share-preview { margin:4px 0 12px; border-radius:14px; overflow:hidden; aspect-ratio:1080/1350; background:#ffffff0a; }
+.share-preview img { display:block; width:100%; height:100%; object-fit:contain; }
+.share-preview img:not([src]) { visibility:hidden; }
+.share-dialog .btn { width:100%; margin:0; }
