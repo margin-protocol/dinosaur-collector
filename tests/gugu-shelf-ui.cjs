@@ -14,7 +14,9 @@ assert.match(await card.textContent(),/書架第 5 層/);assert.match(await card
 await p.evaluate(()=>{const sec=document.querySelector('.battle-extra');const h=sec.querySelector('h3');if(sec.querySelector('.battle-stages')?.hidden)h.click();});
 if(process.env.SHOT){await card.scrollIntoViewIfNeeded();await p.waitForTimeout(200);await p.screenshot({path:`${process.env.SHOT}/card-${w}.png`});}
 await card.click();await p.waitForTimeout(300);
-assert.match(await p.textContent('#battle-enemy-stage'),/書架第 5 層/);assert.match(await p.textContent('#battle-gift-hint'),/里程碑/);assert.match(await p.textContent('#battle-enemy-meta'),/戰力 96/);
+assert.match(await p.textContent('#battle-enemy-stage'),/書架第 5 層/);
+// 湘 12/1 選 A：書架塔，目前層發光、4 層打勾、上面上鎖、第 5 層里程碑
+assert.equal(await p.locator('#gugu-tower .gugu-fl.is-now').getAttribute('data-floor'),'5');assert.equal(await p.locator('#gugu-tower .gugu-fl.is-done').count(),4);assert.equal(await p.locator('#gugu-tower .gugu-fl.is-lock').count(),25);assert.ok(await p.locator('#gugu-tower .gugu-fl.is-now .gugu-fl__ava img').count());assert.match(await p.textContent('#battle-gift-hint'),/里程碑/);assert.match(await p.textContent('#battle-enemy-meta'),/戰力 96/);
 if(process.env.SHOT){await p.evaluate(()=>document.getElementById('battle-gift-hint').scrollIntoView({block:'center'}));await p.waitForTimeout(200);await p.screenshot({path:`${process.env.SHOT}/stage-${w}.png`});}
 assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 const picks=await p.$$eval('#battle-siangs [data-siang]:not([disabled])',xs=>xs.slice(0,3).map(x=>x.dataset.siang));for(const no of picks)await p.click(`#battle-siangs [data-siang="${no}"]`);

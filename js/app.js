@@ -5237,8 +5237,10 @@ function renderBattleStage() {
   $('battle-enemy-intro').textContent = e.intro;
   $('battle-gift-hint').hidden = Boolean(e.wild || e.event || (e.side && !e.skill));
   if (e.side && e.skill) { const k = side.SKILL_INFO[e.skill]; $('battle-gift-hint').textContent = `⚔️ 將軍技能「${k.name}」：${k.text}。破解：${k.counter}`; }
+  document.getElementById('gugu-tower')?.remove();
   if (e.floor) { // 咕咕（湘 11/28 A＋B）：書架層數＋禁書
     const ms = gugu.nextMilestone(state); const top = gugu.shelfCleared(state) >= gugu.SHELF.max;
+    renderGuguTower(e.floor, top); // 湘 12/1 選 A：書架塔
     $('battle-gift-hint').textContent = `📚 ${top ? `已經爬到最頂層（第 ${gugu.SHELF.max} 層）了！` : `打贏就爬上第 ${e.floor} 層，咕咕會變強，獎勵也變多。`}${ms ? `第 ${ms.floor} 層里程碑：${gugu.milestoneText(ms)}。` : ''}\n📜 禁書 ${gugu.pagesOwned(state).length} / ${gugu.GUGU_PAGES.length}：打贏有機會掉一頁，連續 4 場沒掉第 5 場一定掉。`;
   } else if (!e.wild && !e.event && !e.side) $('battle-gift-hint').textContent = (st?.stars || 0) >= 3 ? `⭐ 已經三星了！之後每次再打到三星 +${battle.STAR_BONUS.fossils} 化石` : `🎁 第一次打到三星，收下戰報時自動送：${battle.starGiftText({ ...battle.STAR_GIFT, ingredients: [] })}、本章食材 1 份`;
   const busy = allBusy(); const now = Date.now();
@@ -5552,6 +5554,42 @@ const GUGU_GREETS = ['「噓……翻書請小聲。」', '「想重讀哪一本
 let archiveTab = 'battle';
 const fmtDate = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; };
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+// 書靈咕咕書架塔（湘 12/1 選 A）：一層一層往上疊，目前層發光、咕咕坐上面；爬上新的一層時整座塔往下捲
+const GUGU_TOWER_SEEN = 'siang-collector:gugu-tower-seen:v1';
+function renderGuguTower(now, top) {
+  const max = gugu.SHELF.max; const cleared = top ? max : now - 1;
+  const box = el('div', 'gugu-tower'); box.id = 'gugu-tower';
+  const head = el('div', 'gugu-tower__head'); const lv = el('span', '', '第 '); lv.append(el('b', '', String(now)), ` / ${max} 層`);
+  head.append(el('span', '', '📚 禁書庫書架塔'), lv);
+  const win = el('div', 'gugu-tower__win'); const stack = el('div', 'gugu-tower__stack'); win.append(stack);
+  const tone = n => n <= 10 ? 'is-low' : n <= 20 ? 'is-mid' : 'is-high';
+  for (let n = max; n >= 1; n--) {
+    if (n === 20 || n === 10) stack.append(el('div', 'gugu-tower__tier', `${n + 1} 層以上 · 每場徽章 ${gugu.floorBadges(n + 1)}`));
+    const st = n === now && !top ? 'is-now' : n <= cleared ? 'is-done' : 'is-lock';
+    const ms = gugu.floorMilestone(n);
+    const row = el('div', `gugu-fl ${st} ${tone(n)}${ms ? ' is-ms' : ''}${top && n === max ? ' is-top' : ''}`); row.dataset.floor = n;
+    const books = el('span', 'gugu-fl__books');
+    for (let i = 0, k = 6 + (n * 7) % 5; i < k; i++) { const b = el('i'); b.style.height = `${14 + ((n * 3 + i * 5) % 9)}px`; if (i % 3 === 1) b.className = 'is-lit'; books.append(b); }
+    const tag = el('span', 'gugu-fl__tag');
+    if (st === 'is-now' || (top && n === max)) { tag.append(top ? '已登頂 👑' : '挑戰中'); const av = el('span', 'gugu-fl__ava'); guguAvatar(av); tag.append(av); }
+    else if (st === 'is-done') tag.textContent = ms ? '✓ 🎁' : '✓';
+    else tag.textContent = ms ? `🎁 +${ms.fossils} 化石` : '🔒';
+    row.append(el('span', 'gugu-fl__n', String(n)), books, tag); stack.append(row);
+  }
+  stack.append(el('div', 'gugu-tower__tier', '1 樓 · 圖書館入口'));
+  const nm = gugu.nextMilestone(state);
+  const foot = el('div', 'gugu-tower__foot'); foot.append(el('span', '', top ? '👑 整座書架都爬完了' : `⬆ 再爬 ${max - cleared} 層到頂`), el('span', '', nm ? `下一個 🎁 第 ${nm.floor} 層` : ''));
+  box.append(head, win, foot);
+  $('battle-gift-hint').before(box);
+  let seen = cleared; try { const v = Number(localStorage.getItem(GUGU_TOWER_SEEN)); if (Number.isFinite(v) && v > 0) seen = v; localStorage.setItem(GUGU_TOWER_SEEN, String(cleared)); } catch {}
+  const place = (n, anim) => { const row = stack.querySelector(`[data-floor="${n}"]`); if (!row) return; stack.style.transition = anim ? 'transform 1.1s cubic-bezier(.3,.7,.2,1)' : 'none'; stack.style.transform = `translateY(${Math.round(win.clientHeight * 0.56 - row.offsetTop - row.offsetHeight / 2)}px)`; };
+  requestAnimationFrame(() => {
+    const target = top ? max : now; const from = Math.min(target, seen + 1);
+    const climb = from < target && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    place(climb ? from : target, false);
+    if (climb) { box.classList.add('is-climbing'); setTimeout(() => { void stack.offsetHeight; place(target, true); setTimeout(() => box.classList.remove('is-climbing'), 1400); }, 350); }
+  });
+}
 function guguAvatar(box) {
   if (box.childElementCount) return;
   const img = document.createElement('img'); img.alt = ''; img.src = battle.enemyArtPath('gugu');
