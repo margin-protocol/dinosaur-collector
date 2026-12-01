@@ -94,3 +94,32 @@
 /* 回音 */
 .qh-echo { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--q-line); background: rgba(0,0,0,.2); display: grid; gap: 4px; }
 .qh-echo small { font-size: 12px; color: var(--q-gold); }
+
+/* 回音、抵達時發生的事、提早退場 */
+.qh-echoes { display: grid; gap: 6px; padding: 10px 12px; border-radius: 10px; background: rgba(143,208,164,.07); border: 1px dashed rgba(143,208,164,.35); }
+.qh-echoes p { font-size: 14px; color: #d6eadc; }
+.qh-arrive { border-color: rgba(217,181,106,.45); }
+.qh-warn { border-color: #c9665c; }
+
+/* 終局收藏 */
+.qh-ends { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.qh-endslot { min-height: 84px; border-radius: 10px; border: 1px dashed var(--q-line); background: rgba(0,0,0,.25); color: var(--q-muted); display: grid; align-content: center; justify-items: center; gap: 4px; padding: 6px 4px; font-family: var(--font-display); cursor: default; }
+.qh-endslot b { font-family: var(--font-mono); font-size: 16px; color: var(--q-gold); }
+.qh-endslot span { font-size: 11.5px; line-height: 1.35; text-align: center; }
+.qh-endslot.is-on { border-style: solid; border-color: rgba(217,181,106,.55); color: var(--q-ink); cursor: pointer; background: rgba(217,181,106,.08); }
+
+/* 終局頁 */
+.qh-end { background: radial-gradient(120% 70% at 50% 0%, #2a3756 0%, #151c2b 75%); border: 1px solid rgba(217,181,106,.5); border-radius: 16px; padding: 22px 18px; display: grid; gap: 12px; box-shadow: 0 10px 28px rgba(0,0,0,.3); }
+.qh-end > small { font-family: var(--font-mono); font-size: 12px; letter-spacing: .1em; color: var(--q-gold); text-align: center; }
+.qh-end h1 { font-size: 24px; text-align: center; }
+.qh-end .qh-quote { text-align: center; }
+.qh-end h2 { font-size: 14px; letter-spacing: .2em; color: var(--q-gold); text-align: center; margin-top: 6px; }
+.qh-gl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.qh-gl span { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--q-line); background: rgba(0,0,0,.2); font-size: 14px; }
+.qh-gl small { font-size: 11px; color: var(--q-gold); }
+.qh-lines { display: grid; gap: 4px; }
+.qh-lines p { font-size: 15px; text-align: center; }
+.qh-lines--e13 p { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,.2); text-align: left; font-size: 14px; }
+.qh-lines--e13 small { font-size: 11px; color: var(--q-gold); }
+.qh-ur { font-size: 14px; }
+.qh-ur b { color: var(--q-gold); }

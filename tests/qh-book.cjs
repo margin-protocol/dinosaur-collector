@@ -24,7 +24,7 @@ await p.click('[data-adv="lin"]');assert.equal(await p.locator('.qh-adv.is-on').
 await shot('pick');
 await p.click('[data-act="start"]');await p.waitForTimeout(200);
 assert.match(await p.textContent('#qh-root'),/空著的董事長座位/);await shot('brief');
-await p.click('[data-act="go-e02"]');await p.waitForTimeout(300);
+await p.click('[data-act="begin"]');await p.waitForTimeout(300);
 assert.ok(await p.evaluate(()=>document.getElementById('chapter-epilogue').open),'E02 小劇場');
 await p.evaluate(()=>document.getElementById('chapter-epilogue').close());await p.waitForTimeout(200);
 assert.match(await p.textContent('#qh-root'),/三百封資遣通知/);
@@ -42,13 +42,32 @@ await p.click('[data-opt="C"]');await p.click('[data-act="sign"]');await p.waitF
 assert.match(await p.textContent('#qh-root'),/最低收入保障的減班試行方案/);await shot('result');
 await p.click('[data-act="letter"]');await p.waitForTimeout(150);
 assert.match(await p.textContent('#qh-root'),/我投了同意票/);await shot('letter');
-await p.click('[data-act="echo"]');await p.waitForTimeout(150);
-assert.match(await p.textContent('#qh-root'),/公司追加急難補助/);await shot('echo');
+// 一路走下去：每個事件開場會播小劇場，選第一個方案
+const closeTheater=async()=>{await p.waitForTimeout(250);if(await p.evaluate(()=>document.getElementById('chapter-epilogue').open))await p.evaluate(()=>document.getElementById('chapter-epilogue').close());await p.waitForTimeout(200);};
+for(const [at,title] of [['E04','河流沒有股東'],['E05','不該出生的醜聞'],['E06','父親留下的人情'],['E09','最後一間工廠'],['E11','一份不能公開的報告']]){
+  await p.click('[data-act="next"]');await closeTheater();
+  assert.match(await p.textContent('#qh-root'),new RegExp(title),at);
+  if(at==='E09'){assert.match(await p.textContent('#qh-root'),/陳建宏帶著完成訓練的員工名單/,'E02 選 C 的回音');assert.match(await p.textContent('#qh-root'),/這段時間發生的事/);await shot('e09');}
+  await p.click('[data-opt="A"]');await p.click('[data-act="sign"]');await p.waitForTimeout(150);
+  await p.click('[data-act="letter"]');await p.waitForTimeout(150);
+}
+await p.click('[data-act="next"]');await closeTheater();
+assert.match(await p.textContent('#qh-root'),/董事會的最後一票/);
+assert.match(await p.textContent('#qh-root'),/二叔提出延續家族合作網絡的建議/,'E06 選 A 的回音');
+assert.equal(await p.locator('[data-opt="C"]').count(),1,'有 e06-patronage：家族控股入口出現');
+await shot('e12');
+await p.click('[data-opt="C"]');await p.click('[data-act="sign"]');await p.waitForTimeout(150);
+await p.click('[data-act="letter"]');await p.waitForTimeout(150);
+assert.match(await p.textContent('#qh-root'),/聞予安/);
+await p.click('[data-act="next"]');await p.waitForTimeout(200);
+assert.match(await p.textContent('#qh-root'),/姓氏的囚徒/);assert.match(await p.textContent('#qh-root'),/那些後來才發生的事/);await shot('end');
 await p.click('[data-act="finish"]');await p.waitForTimeout(200);
 const q=await p.evaluate(()=>JSON.parse(localStorage.getItem('siang-test:siang-collector:v1')).qh);
-assert.ok(q.letters.E02C);assert.equal(q.runs,1);assert.ok(!q.run);
-assert.equal(await p.locator('.qh-env.is-on').count(),1);
-await p.click('.qh-env.is-on');assert.match(await p.textContent('#qh-root'),/至少這次我們可以坐下來談/);
+assert.ok(q.letters.E02C&&q.letters.E12C);assert.ok(q.ends.END03);assert.ok(q.ur);assert.equal(q.runs,1);assert.ok(!q.run);
+assert.equal(await p.locator('.qh-endslot.is-on').count(),1);assert.equal(await p.locator('.qh-env.is-on').count(),7);
+await shot('cover2');
+await p.click('.qh-endslot.is-on');assert.match(await p.textContent('#qh-root'),/他們仍在學習如何把傳承與服從分開/);await p.click('[data-act="close"]');
+await p.click('[data-letter="E02C"]');assert.match(await p.textContent('#qh-root'),/至少這次我們可以坐下來談/);
 const over=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);assert.equal(over,false,'沒有橫向捲動');
 assert.deepEqual(errs,[]);
 await b.close();console.log('qh-book ok');})().catch(e=>{console.error(e);process.exit(1);});
