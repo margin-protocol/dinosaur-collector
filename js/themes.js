@@ -17,13 +17,19 @@ export const THEMES = [
   { id: 'yanyu', name: '煙雨渡口', caption: '江湖有盡，書頁無涯', color: '#eceee9', locked: '墨痕江湖・墨玉閣兌換' },
 ];
 export const validTheme = id => THEMES.some(theme => theme.id === id) ? id : 'lilac';
+// 存不進手機時（空間滿了、私密瀏覽），這次選的主題先記在記憶體，同一次開遊戲裡重開選色畫面或試穿結束都還是它（12/2）
+let sessionTheme = null;
 export function readTheme() {
+  if (sessionTheme) return sessionTheme;
   try { return validTheme(localStorage.getItem(THEME_KEY)); } catch { return 'lilac'; }
+}
+function rememberTheme(id) {
+  try { localStorage.setItem(THEME_KEY, id); sessionTheme = null; return true; } catch { sessionTheme = id; return false; }
 }
 // 直接換成某個主題並記住（化石小舖買下、套用時用）
 export function saveTheme(id) {
   const theme = applyTheme(id);
-  try { localStorage.setItem(THEME_KEY, theme.id); } catch { /* 存不了就只套用這次 */ }
+  rememberTheme(theme.id); // 存不了就只套用這次
   return theme;
 }
 export function applyTheme(id) {
@@ -64,8 +70,8 @@ export function setupThemes({ onOpen = () => {}, owned = () => new Set(), visibl
     const id = validTheme(button.dataset.palette);
     if (THEMES.find(t => t.id === id)?.locked && !owned().has(id)) { render(`「${THEMES.find(t => t.id === id).name}」要在${THEMES.find(t => t.id === id).locked}才能使用。`); return; }
     selected = id;
-    try { localStorage.setItem(THEME_KEY, id); render(`已換成${THEMES.find(t => t.id === id).name}，下次回來也會記得。`); }
-    catch { render('已套用；目前無法儲存配色，下次開啟可能需要再選一次。'); }
+    if (rememberTheme(id)) render(`已換成${THEMES.find(t => t.id === id).name}，下次回來也會記得。`);
+    else render('已套用；目前無法儲存配色，下次開啟可能需要再選一次。');
   });
   $('open-themes').addEventListener('click', () => { $('function-center').close(); selected = readTheme(); render(); dialog.showModal(); onOpen(); });
   $('close-themes').addEventListener('click', () => dialog.close());

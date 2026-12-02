@@ -8,7 +8,7 @@ async function contrastFailures(page,scope){return page.locator(scope).evaluate(
  const failures=[];
  for(const e of root.querySelectorAll('*')){
   const text=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
-  if(!/[\p{L}\p{N}]/u.test(text)||!e.getClientRects().length||e.closest('[aria-hidden="true"],svg,canvas'))continue;
+  if(!/[\p{L}\p{N}]/u.test(text)||!e.getClientRects().length||e.closest('[aria-hidden="true"],svg,canvas,:disabled,[aria-disabled="true"]'))continue; /* WCAG 1.4.3：停用、鎖住的按鈕不要求對比度（12/2） */
   const cs=getComputedStyle(e);if(cs.visibility!=='visible')continue;
   let opacity=1;const chain=[];for(let p=e;p;p=p.parentElement){chain.unshift(p);opacity*=Number(getComputedStyle(p).opacity)}if(opacity<.01)continue;
   let backgrounds=[[255,255,255,1]];

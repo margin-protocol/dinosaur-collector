@@ -120,3 +120,8 @@
 :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) .research-pair__face { background:var(--t-selected); border-color:var(--t-line); }
 :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) .research-pair__cell.is-result .research-pair__face { border-color:var(--t-accent); box-shadow:none; }
 :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) .research-result-pair__face { background:var(--t-selected); border-color:var(--t-line); }
+/* 12/2 對比度：淺底上這三處太淡（WCAG 4.5:1）。只加深淺色主題，深色主題不變 */
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) .room-ribbon { color:#b0304a; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) .room-ribbon svg { stroke:#b0304a; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) .title-chip.is-empty { opacity:.9; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) .postcard-kind[aria-pressed="false"] { opacity:.88; }
