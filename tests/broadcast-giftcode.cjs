@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');cons
 const API='http://127.0.0.1:8798';
 try{
 const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
-const opts={viewport:{width:Number(process.env.W||390),height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',timezoneId:'Asia/Taipei'};
+const opts={viewport:{width:Number(process.env.W||390),height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',timezoneId:'Asia/Taipei',serviceWorkers:'block'}; // 12/2：Service Worker 會繞過換公鑰的路由
 const errs=[];
 const rc=await b.newContext({...opts,permissions:['clipboard-read','clipboard-write']});await rc.addInitScript(a=>{globalThis.SIANG_API_OVERRIDE=a;},API);
 const r=await rc.newPage();r.on('pageerror',e=>errs.push('review:'+e.message));await r.goto('http://127.0.0.1:8000/review.html');

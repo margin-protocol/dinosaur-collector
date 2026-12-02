@@ -23,7 +23,7 @@ const assert = require('node:assert/strict');
     await page.reload();
     assert.equal(await page.locator('.resident-slot').count(), 3);
     const before = await page.evaluate(() => localStorage.getItem('siang-collector:v1'));
-    await page.waitForFunction(() => [...document.images].every(i=>i.complete));
+    await page.waitForFunction(() => [...document.images].every(i=>i.complete||i.loading==='lazy'));
     await page.screenshot({path:`docs/review/companion-three-${width}.png`,fullPage:true});
     await page.locator('#open-residents').click();
     assert.equal(await page.locator('#resident-lanes').getAttribute('data-active'), 'false');
@@ -52,7 +52,7 @@ const assert = require('node:assert/strict');
     // Unknown, duplicate and unowned ids never become home characters.
     await page.evaluate(()=>{const k='siang-collector:v1';const s=JSON.parse(localStorage.getItem(k));s.dex={'001':s.dex['001']};localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:residents:v1',JSON.stringify(['unknown','002','001','001']));});
     await page.reload(); assert.equal(await page.locator('.resident-slot').count(),1);
-    await page.waitForFunction(()=>[...document.images].every(i=>i.complete));
+    await page.waitForFunction(()=>[...document.images].every(i=>i.complete||i.loading==='lazy'));
     await page.screenshot({path:`docs/review/companion-single-${width}.png`,fullPage:true});
     for (const height of [612,844]) {
       await page.setViewportSize({width,height});

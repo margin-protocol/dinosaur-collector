@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');cons
 const API='http://127.0.0.1:8796';
 try{
 const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
-const opts={viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'};
+const opts={viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'}; // 12/2：Service Worker 會繞過換公鑰的路由
 const errs=[];
 // 審核室：通行碼、印章、出一題給所有人
 const rc=await b.newContext(opts);await rc.addInitScript(a=>{globalThis.SIANG_API_OVERRIDE=a;},API);const r=await rc.newPage();r.on('pageerror',e=>errs.push('review: '+e.message));
@@ -47,12 +47,12 @@ api.kill();await new Promise(r=>setTimeout(r,300));
 })().then(()=>part2()).catch(e=>{console.error(e);process.exit(1)});
 
 // 第二段：全新後台，遊戲端完整流程
-async function part2(){process.env.DBG&&console.error('part2');
+async function part2(){process.env.DBG&&console.error('part2');const errs=[]; // 12/2：第二段要有自己的錯誤清單
 const api=spawn('node',['server/dev-server.mjs','8795'],{stdio:'ignore'});await new Promise(r=>setTimeout(r,1200));
 const API='http://127.0.0.1:8795';
 try{
 const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
-const opts={viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'};const errs=[];
+const opts={viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'}; // 12/2：Service Worker 會繞過換公鑰的路由const errs=[];
 const rc=await b.newContext(opts);await rc.addInitScript(a=>{globalThis.SIANG_API_OVERRIDE=a;},API);const r=await rc.newPage();r.on('pageerror',e=>errs.push('review: '+e.message));
 await r.goto('http://127.0.0.1:8000/review.html');await r.locator('#rv-claim').click();await r.locator('#rv-backup:not([hidden])').waitFor();await r.locator('#rv-backup-done').click();
 await r.locator('#key-generate').click();await r.waitForFunction(()=>!document.getElementById('mission-create').disabled);const pub=JSON.parse(await r.inputValue('#key-public'));

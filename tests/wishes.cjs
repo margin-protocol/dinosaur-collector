@@ -8,7 +8,7 @@ const launch={headless:true,...(process.env.CHROMIUM_PATH?{executablePath:proces
 const ready = page => page.locator('#wish-portrait[data-presenter]').waitFor({state:'attached'});
 const reload = async page => {await page.reload();await ready(page);};
 const save = page => page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
-async function screenshot(page,name,width){await page.evaluate(()=>document.activeElement?.blur());await page.waitForFunction(()=>[...document.images].every(i=>i.complete));await page.screenshot({path:`docs/review/wishes-${name}-${width}.png`,fullPage:true});}
+async function screenshot(page,name,width){await page.evaluate(()=>document.activeElement?.blur());await page.waitForFunction(()=>[...document.images].every(i=>i.complete||i.loading==='lazy'));await page.screenshot({path:`docs/review/wishes-${name}-${width}.png`,fullPage:true});}
 async function colorFile(page,id){const value=await page.evaluate(async id=>{const {WISH_POOL}=await import('./js/wishes.js');const c=document.createElement('canvas');c.width=c.height=48;const ctx=c.getContext('2d');ctx.fillStyle=WISH_POOL.find(w=>w.id===id).swatch;ctx.fillRect(0,0,48,48);return c.toDataURL().split(',')[1]},id);return{name:'color.png',mimeType:'image/png',buffer:Buffer.from(value,'base64')};}
 (async()=>{
  const browser=await chromium.launch(launch);

@@ -1,21 +1,23 @@
 const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict');
 (async()=>{
- for(const [engine,type] of Object.entries(process.env.CHROMIUM_ONLY ? {chromium} : {chromium,webkit})) {
+ // 12/2：沒裝 WebKit（iPhone Safari 引擎）的環境自動只跑 Chromium，並印出 SKIP，不算失敗
+ const hasWebkit=(()=>{try{return require('node:fs').existsSync(webkit.executablePath())}catch{return false}})();if(!process.env.CHROMIUM_ONLY&&!hasWebkit)console.log('webkit: SKIP（這台沒有安裝 WebKit）');
+ for(const [engine,type] of Object.entries(process.env.CHROMIUM_ONLY||!hasWebkit ? {chromium} : {chromium,webkit})) {
  const browser=await type.launch({headless:true,...(engine==='chromium'?{...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {}),args:['--no-sandbox']}: {})});
  for(const width of [360,390,430]) {
  const context=await browser.newContext({viewport:{width,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'}); await context.addInitScript(()=>{globalThis.SIANG_CLASSIC_WISHES=true;});
  const page=await context.newPage(); const errors=[]; page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:8000'); await page.locator('#intro-ok').click();
- await page.waitForFunction(()=>Array.from(document.images).every(i=>i.complete));
+ await page.waitForFunction(()=>Array.from(document.images).every(i=>i.complete||i.loading==='lazy'));
  await page.screenshot({path:`docs/review/${engine}-home-${width}.png`,fullPage:true});
  async function overflow(){assert(await page.evaluate(expected=>document.documentElement.scrollWidth<=expected && innerWidth<=expected,width),`${engine} ${width} overflow`)}
  await overflow(); await page.locator('#open-center').click();assert(await page.locator('#function-center').isVisible());
- await page.waitForFunction(()=>Array.from(document.images).every(i=>i.complete));
+ await page.waitForFunction(()=>Array.from(document.images).every(i=>i.complete||i.loading==='lazy'));
  await page.screenshot({path:`docs/review/${engine}-center-${width}.png`,fullPage:true});
  await page.locator('.nav__item[data-view="wish"]').click(); assert(!(await page.locator('#function-center').isVisible()));
  assert.equal(await page.locator('.mission').count(),3); await overflow();
- await page.waitForFunction(()=>Array.from(document.images).every(i=>i.complete));
+ await page.waitForFunction(()=>Array.from(document.images).every(i=>i.complete||i.loading==='lazy'));
  await page.screenshot({path:`docs/review/${engine}-wishes-${width}.png`,fullPage:true});
  const data=await page.evaluate(async()=>{const m=await import('./js/wishes.js');return m.wishesFor(m.todayKey()).map(w=>({id:w.id,swatch:w.swatch}));});
  for(const wish of data){
@@ -28,7 +30,7 @@ const assert=require('node:assert/strict');
  assert.equal(await page.locator('#energy-value').textContent(),'105');
  await page.reload();assert.equal(await page.locator('#energy-value').textContent(),'105');
  assert.equal(await page.locator('.mission.is-done').count(),3);
- await page.waitForFunction(()=>Array.from(document.images).every(i=>i.complete));
+ await page.waitForFunction(()=>Array.from(document.images).every(i=>i.complete||i.loading==='lazy'));
  await page.screenshot({path:`docs/review/${engine}-completed-${width}.png`,fullPage:true});
  await page.locator('#back-home').click();await page.locator('#enter-incubator').click();
  await page.locator('.egg__layer--shell').evaluate(image=>image.decode());
@@ -42,14 +44,14 @@ const assert=require('node:assert/strict');
  await page.setViewportSize({width,height:612});await overflow();
  assert(await page.evaluate(()=>document.querySelector('.game-footer').getBoundingClientRect().top >= document.querySelector('.home-actions').getBoundingClientRect().bottom),'footer must not cover actions');
  await page.locator('#home-wishes').scrollIntoViewIfNeeded();await page.evaluate(()=>scrollTo(0,0));
- await page.waitForFunction(()=>Array.from(document.images).every(i=>i.complete));
+ await page.waitForFunction(()=>Array.from(document.images).every(i=>i.complete||i.loading==='lazy'));
  await page.screenshot({path:`docs/review/${engine}-short-${width}.png`,fullPage:true});
  // Existing progress fixture: exercise actual hatch and unchanged animated actor.
  await page.evaluate(()=>{const key='siang-collector:v1';const s=JSON.parse(localStorage.getItem(key));s.egg.warmth=100;localStorage.setItem(key,JSON.stringify(s));});
  await page.reload();await page.locator('#enter-incubator').click();await page.locator('#cultivate').click();await page.locator('#reveal-ok').waitFor();
  assert.equal(await page.locator('#reveal-name').textContent(),'原味小湘');await page.locator('#reveal-ok').click();
  assert.equal(await page.locator('body').getAttribute('data-view'),'home');assert(await page.locator('.resident-static').isVisible());
- await page.waitForFunction(()=>Array.from(document.images).every(i=>i.complete));
+ await page.waitForFunction(()=>Array.from(document.images).every(i=>i.complete||i.loading==='lazy'));
  await page.screenshot({path:`docs/review/${engine}-hatched-${width}.png`,fullPage:true});
  await page.locator('#home-wishes').click();
  // A new day resets wishes without changing accumulated resources or collection.

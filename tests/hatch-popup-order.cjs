@@ -6,7 +6,7 @@ const key='siang-collector:v1';
 const open=p=>p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].map(d=>d.id));
 const run=async(width,no,{giveEgg=false}={})=>{
  const c=await b.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
- await p.route(/open-meteo\.com|workers\.dev/,r=>r.abort());
+ await p.route(/open-meteo\.com|workers\.dev|127\.0\.0\.1:8787/,r=>r.abort());
  await p.goto('http://127.0.0.1:8000');await p.locator('#intro-ok').click();await p.locator('#intro').waitFor({state:'hidden'});
  // 已經有這位小湘（再孵到＝重複，好感度 0→15 升到 Lv.2）
  await p.evaluate(([k,no])=>{const s=JSON.parse(localStorage.getItem(k));s.egg={id:'ordinary',character:no,warmth:150,since:'popup-order'};s.dex[no]={at:new Date().toISOString()};localStorage.setItem(k,JSON.stringify(s));},[key,no]);

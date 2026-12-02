@@ -16,11 +16,11 @@ if(rarity==='SSR'||rarity==='UR'){await fx.waitFor();assert.equal(await fx.getAt
 else{await p.waitForTimeout(300);assert.equal(await p.locator('.mo-fx,.hfx').count(),0,'no show below SSR');}
 await p.locator('#reveal').waitFor();assert.equal(errors.length,0,errors.join('\n'));await c.close();return {no,rarity};};
 for(const w of [360,390,430]){
- let r=await run(w,.1,{id:'mohen'},{shot:'mo-ssr-fx'});assert.match(r.rarity,/SSR|UR/);console.log(`${w}px mohen: ${r.no} ${r.rarity} sword show + skip PASS`);
- r=await run(w,.999,{id:'ordinary'},{shot:'hatch-fx-ssr'});assert.equal(r.rarity,'SSR');console.log(`${w}px ordinary: ${r.no} SSR sakura show + skip PASS`);
+ let r=await run(w,.1,{id:'mohen',character:'MO-001'},{shot:'mo-ssr-fx'}) /* 12/2：指定孵出 SSR，不靠抽籤順序（混池裡數字編號排在前面，新增居民就會換人） */;assert.match(r.rarity,/SSR|UR/);console.log(`${w}px mohen: ${r.no} ${r.rarity} sword show + skip PASS`);
+ r=await run(w,.999,{id:'ordinary',character:'051'},{shot:'hatch-fx-ssr'}) /* 指定孵出 SSR 恐龍小湘 */;assert.equal(r.rarity,'SSR');console.log(`${w}px ordinary: ${r.no} SSR sakura show + skip PASS`);
  r=await run(w,.5,{id:'ordinary',character:'109'},{shot:'hatch-fx-ur'});assert.equal(r.rarity,'UR');console.log(`${w}px fixed egg: ${r.no} UR show PASS`);}
-const auto=await run(390,.1,{id:'mohen'},{skip:false});console.log(`mohen auto-finish ${auto.no} PASS`);
-const auto2=await run(390,.999,{id:'ordinary'},{skip:false});console.log(`ordinary auto-finish ${auto2.no} PASS`);
+const auto=await run(390,.1,{id:'mohen',character:'MO-001'},{skip:false});console.log(`mohen auto-finish ${auto.no} PASS`);
+const auto2=await run(390,.999,{id:'ordinary',character:'051'},{skip:false});console.log(`ordinary auto-finish ${auto2.no} PASS`);
 const low=await run(390,.5,{id:'mohen'});assert(!/SSR|UR/.test(low.rarity));console.log(`${low.no} ${low.rarity}: no show PASS`);
 const low2=await run(390,.5,{id:'ordinary'});assert(!/SSR|UR/.test(low2.rarity));console.log(`${low2.no} ${low2.rarity}: no show PASS`);
 await b.close();})().catch(e=>{console.error(e);process.exit(1)});

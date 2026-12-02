@@ -18,7 +18,7 @@ await p.locator('.residents-slot[data-current="003"]').click();assert.equal(awai
 await p.locator('#residents-done').click();
 // 長按討伐選人
 await p.evaluate(()=>document.getElementById('open-battle')?.click());await p.waitForTimeout(400);
-await p.locator('.battle-stage-card').first().click();await p.locator('#battle-siangs .errand-siang').first().waitFor();
+await p.locator('.battle-stage-card').first().click();await p.locator('#battle-siangs .errand-siang').first().waitFor();await p.waitForTimeout(700); // 12/2：選關卡後畫面會平滑捲到選人區，捲動中長按會被取消（刻意的），等捲完再按
 const btn=p.locator('#battle-siangs .errand-siang:not([disabled])').first();const no=await btn.getAttribute('data-siang');const bb=await btn.boundingBox();
 await p.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2);await p.mouse.down();await p.waitForTimeout(650);
 assert.equal(await p.locator('.press-tip').count(),1,'長按出現名字');

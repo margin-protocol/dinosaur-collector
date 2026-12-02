@@ -1,7 +1,7 @@
 // 雲端備份／還原、審核頁印章、暗號蓋章與兌換（含偽造、重複、過期）、暗號蛋指定角色
 require('./_legacy-cloud.cjs');const {chromium}=require('playwright'),assert=require('node:assert/strict'),fake=require('./fake-github.cjs')();
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
-const errs=[];const ctxOpts={viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',timezoneId:'Asia/Taipei'};
+const errs=[];const ctxOpts={viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',timezoneId:'Asia/Taipei',serviceWorkers:'block'}; // 12/2：Service Worker 會自己抓程式檔、繞過下面換公鑰的路由，測試時關掉
 // 審核頁
 const rc=await b.newContext({...ctxOpts,permissions:['clipboard-read','clipboard-write']});await rc.route('https://api.github.com/**',fake.handler);
 const r=await rc.newPage();r.on('pageerror',e=>errs.push('review: '+e.message));
@@ -28,7 +28,7 @@ const g=await gc.newPage();g.on('pageerror',e=>errs.push('game: '+e.message));
 await g.goto('http://127.0.0.1:8000');await g.click('#intro-ok');
 const key='siang-collector:v1';const save=()=>g.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
 await g.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.hatched=1;s.dex={'001':{at:'x'}};s.egg={id:'ordinary',warmth:0,since:'2026-11-16'};s.energy=7;localStorage.setItem(k,JSON.stringify(s));},key);await g.reload();
-const openCenter=async(id)=>{await g.click('#open-center');await g.click(id);};
+const openCenter=async(id)=>{await g.waitForTimeout(600);if(await g.locator('#egg-offer[open]').count())await g.locator('#egg-offer [data-offer]').first().click(); /* 孵完會送三選一的新蛋，一定要先挑一顆 */await g.click('#open-center');await g.click(id);};
 // redeem before connecting
 await openCenter('#open-code');await g.fill('#code-input','恐龍偷吃草莓');await g.click('#code-submit');await g.waitForFunction(()=>/連線/.test(document.querySelector('#code-status').textContent));await g.click('#close-code');
 // Theme preference travels with backups without touching game resources.

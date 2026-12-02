@@ -18,6 +18,7 @@ assert.notEqual(await p.evaluate(()=>document.documentElement.dataset.theme),'mi
 assert.match(await p.evaluate(()=>fetch('https://siang-collector-api.a2007014.workers.dev/admin/status').then(()=>'ok',e=>e.message)),/測試服不連後台/);
 // 活動：上卷第一關可打、下卷要先打完上卷（不是日期）
 await p.evaluate(()=>document.getElementById('open-battle').click());await p.waitForTimeout(500);
+await p.locator('[data-battle-tab="event"]').click();await p.waitForTimeout(300); // 討伐分成主線／活動／支線分頁之後，活動區在「活動」分頁
 assert.equal(await p.locator('.event-hub [data-event-stage="mo-01"]').isDisabled(),false);
 assert.doesNotMatch(await p.locator('.event-hub').textContent(),/後開放/,'下卷不看日期');
 await p.evaluate(()=>document.querySelector('.event-hub [data-event-stage="mo-01"]').click());await p.waitForTimeout(300);

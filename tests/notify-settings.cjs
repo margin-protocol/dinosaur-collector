@@ -8,7 +8,7 @@ await c.grantPermissions(['notifications'],{origin:'http://127.0.0.1:8000'});
 // 雲端這邊沒有 FCM、headless 一律拒絕通知，改用假的權限和訂閱
 await c.addInitScript(()=>{const fake={endpoint:'https://fcm.googleapis.com/fcm/send/fake-endpoint',toJSON(){return{endpoint:this.endpoint,keys:{p256dh:'B'.repeat(87),auth:'a'.repeat(22)}};},unsubscribe:async()=>{window.__subbed=false;return true;}};
 Object.defineProperty(Notification,'permission',{get:()=>'granted'});Notification.requestPermission=async()=>'granted';window.__subbed=false;PushManager.prototype.getSubscription=async function(){return window.__subbed?fake:null;};PushManager.prototype.subscribe=async function(){window.__subbed=true;return fake;};});
-const sent=[];await c.route(/workers\.dev\/timers/,async r=>{sent.push({url:r.request().url(),body:JSON.parse(r.request().postData()||'{}')});await r.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:'{"ok":true}'});});
+const sent=[];await c.route(/(workers\.dev|127\.0\.0\.1:8787)\/timers/,async r=>{sent.push({url:r.request().url(),body:JSON.parse(r.request().postData()||'{}')});await r.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:'{"ok":true}'});});
 const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.waitForTimeout(500);
 await p.click('#open-center');await p.click('#open-notify');await p.waitForSelector('#notify-dialog[open]');await p.waitForTimeout(300);
