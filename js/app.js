@@ -5830,9 +5830,11 @@ function guguAvatar(box) {
 }
 // 長文自動分段（湘 11/20：沒分行太密）：已有換行就照換行；不然每兩句一段，引號裡的句子不拆開
 // maxLen：同一段最多幾個字才換段；0 = 每句一行（短評、小提示用）
+// 有換行的文案（例如「〈標題〉\n正文」）：每一行還是要再照句子分段，不然標題下面的正文整篇擠成一塊（12/2 湘：好感度小故事又沒分段）
 function storyParas(text, maxLen = 70) {
-  const raw = String(text || '');
-  if (raw.includes('\n')) return raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
+  return String(text || '').split(/\n+/).map(s => s.trim()).filter(Boolean).flatMap(line => sentenceParas(line, maxLen));
+}
+function sentenceParas(raw, maxLen) {
   // 括號（）也當成一組；句尾標點後面如果緊跟著 ！？。」）或 ，、 就先不切，避免標點或右括號自己掉到下一行（11/21）
   const sentences = []; let buf = ''; let depth = 0; let pending = false;
   for (const ch of raw) {
