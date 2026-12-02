@@ -16,7 +16,7 @@ const KEY = 'siang-collector:v1';
       await page.locator('#tutorial-coach').waitFor({ state: 'visible' });
     };
     const shot = async name => {
-      await page.evaluate(() => Promise.all([...document.images].map(i => i.decode().catch(() => {}))));
+      await page.evaluate(() => Promise.all([...document.images].filter(i => i.loading !== 'lazy' || i.complete).map(i => i.decode().catch(() => {})) /* 延遲載入、還沒捲到的圖鑑圖永遠不會解碼，等它會卡住（12/2） */));
       await page.screenshot({ path: `docs/review/tutorial/${name}-${width}.png`, fullPage: true });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name}: no horizontal overflow`);
       assert.doesNotMatch(await page.locator('#tutorial-coach').innerText(), /undefined|NaN/);

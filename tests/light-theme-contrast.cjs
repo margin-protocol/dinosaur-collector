@@ -30,7 +30,7 @@ async function contrastFailures(page,scope){return page.locator(scope).evaluate(
  const close=async()=>p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
  const nav=async view=>{await close();await p.locator('#open-center').click();await p.locator(`.nav__item[data-view="${view}"]`).click()};
  const open=async id=>{await close();await p.locator('#open-center').click();await p.locator(id).click()};
- async function audit(label,scope,shot=false){assert.equal(await p.locator('html').getAttribute('data-theme'),awaitTheme);const f=await contrastFailures(p,scope);allFailures.push(...f.map(x=>({width,theme:awaitTheme,label,...x})));if(shot){await p.locator(scope).evaluate(e=>Promise.all([...e.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))));await p.screenshot({path:`docs/review/light-contrast/${awaitTheme}-${label}-${width}.png`});}assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
+ async function audit(label,scope,shot=false){assert.equal(await p.locator('html').getAttribute('data-theme'),awaitTheme);const f=await contrastFailures(p,scope);allFailures.push(...f.map(x=>({width,theme:awaitTheme,label,...x})));if(shot){await p.locator(scope).evaluate(e=>Promise.all([...e.querySelectorAll('img')].filter(i=>i.loading!=='lazy'||i.complete).map(i=>i.decode().catch(()=>{}))));await p.screenshot({path:`docs/review/light-contrast/${awaitTheme}-${label}-${width}.png`});}assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
  let awaitTheme;
  for(const theme of ['cream','sakura','daylight','yanyu']){awaitTheme=theme;await open('#open-themes');await p.locator(`[data-palette="${theme}"]`).click();await close();
   await nav('home');await audit('home','.view--home');

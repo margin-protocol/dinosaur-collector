@@ -22,7 +22,7 @@ const PREF = 'siang-collector:theme:v1';
   const palettes = process.env.LIGHT_THEMES ? ['cream', 'sakura', 'daylight'] : ['cream', 'sakura', 'daylight', 'lilac', 'mint', 'blue', 'rose'];
   const surfaces = []; const targetColors = [];
   async function shot(name) {
-   await p.evaluate(() => Promise.all([...document.images].map(i => i.decode().catch(() => {}))));
+   await p.evaluate(() => Promise.all([...document.images].filter(i => i.loading !== 'lazy' || i.complete).map(i => i.decode().catch(() => {})) /* 延遲載入、還沒捲到的圖鑑圖永遠不會解碼，等它會卡住（12/2） */));
    await p.waitForFunction(() => !document.querySelector('#toast').classList.contains('is-on'));
    await p.screenshot({ path: `${screenshots}/${name}-${width}.png`, fullPage: true });
    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} ${width}px overflow`);
