@@ -980,7 +980,9 @@ function renderPresenterNow(selected, total) {
 function renderPresenterList() {
   const selected = selectedPresenter(state);
   const owned = Object.values(CHARACTERS).filter(c => state.dex[c.no]);
-  const query = $('presenter-search').value.trim().toLowerCase().replace(/^no\.?/, '');
+  const rawQuery = $('presenter-search').value.trim().toLowerCase();
+  const query = rawQuery.replace(/^no\.?\s*/, '');
+  const exactNo = /^no\.?\s*\d+$/.test(rawQuery) ? query.padStart(3, '0') : null; // 打「No.002」只找創始 No.002（12/2，研究室選人同一套）
   const recent = recentPresenters(state).filter(no => no !== selected);
   const list = $('presenter-list');
   // 篩選鈕：全部、最近（有紀錄才出現）、各系列
@@ -993,7 +995,8 @@ function renderPresenterList() {
     chip.setAttribute('aria-pressed', String(presenterFilter === id)); return chip;
   }));
   let pool = owned;
-  if (query) pool = owned.filter(c => c.name.toLowerCase().includes(query) || c.no.includes(query) || (SERIES[c.series]?.name || '').includes(query) || c.rarity.toLowerCase() === query);
+  if (exactNo) pool = owned.filter(c => c.no === exactNo);
+  else if (query) pool = owned.filter(c => c.name.toLowerCase().includes(query) || c.no.includes(query) || (SERIES[c.series]?.name || '').includes(query) || c.rarity.toLowerCase() === query);
   else if (presenterFilter === 'recent') pool = recent.map(no => CHARACTERS[no]);
   else if (presenterFilter !== 'all') pool = owned.filter(c => c.series === presenterFilter);
   const grid = items => { const g = document.createElement('div'); g.className = 'presenter-grid'; g.append(...items.map(c => presenterTile(c, selected, ' presenter-choice'))); return g; };
@@ -4337,6 +4340,8 @@ $('home-ribbon').addEventListener('click', () => ribbonTable.open());
 // 首頁的活動鍵（湘 11/25）：活動開跑後（討伐中、墨玉閣還開著）直接點進討伐頁的活動區；名字用活動名
 // 位置：湘 11/25 選 C＝培育／今日願望上方的寬卡片
 function openEventHub(id) {
+  // 12/2：討伐分成主線／活動／支線分頁之後，要先切到「活動」分頁，不然會停在主線、看不到活動區
+  try { localStorage.setItem(BATTLE_TAB_KEY, 'event'); } catch {}
   openErrands(); showErrandTab('battle'); battleEnemy = null; eventView = null; $('battle-train').hidden = true; renderBattle();
   requestAnimationFrame(() => document.querySelector(`.event-hub[data-event="${id}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
 }

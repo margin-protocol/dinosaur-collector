@@ -11,10 +11,10 @@ if(W===(process.env.W?Number(process.env.W):360)){
     const json=await fetch('/data/SIANG_KITCHEN_TASTE_PROFILES.json').then(r=>r.json());
     const img=new Image();img.src='/assets/characters/siang-109-white-tiger.webp';await img.decode();const cv=document.createElement('canvas');cv.width=cv.height=1024;const ctx=cv.getContext('2d');ctx.drawImage(img,0,0);const d=ctx.getImageData(0,0,1024,1024).data;let top=1024,bottom=0;for(let y=0;y<1024;y++)for(let x=0;x<1024;x+=2)if(d[(y*1024+x)*4+3]>20){if(y<top)top=y;if(y>bottom)bottom=y;}
     const copy=JSON.stringify([I.INTROS['109'],B.BOND_STORIES['109'],B.BOND_LINES['109'],X.EXTRA_LINES['109'],V.WISH_VOICE_LATE['109'],K.KITCHEN_LINES['109'],R.CHARACTER_REPORTS['109'],E.CHARACTERS['109'].line]);
-    return {c:E.CHARACTERS['109'],pools:Object.values(E.EGGS).filter(e=>e.pool?.['109']).map(e=>e.id),free100:!E.CHARACTERS['100'],
+    return {c:E.CHARACTERS['109'],pools:Object.values(E.EGGS).filter(e=>e.pool?.['109']).map(e=>e.id),free100:E.CHARACTERS['100']?.name==='一萬天小湘',
       has:[I.INTROS['109'],I.MYSTERY_INTROS['109'],B.BOND_STORIES['109'],B.BOND_LINES['109']?.[2],B.BOND_LINES['109']?.[4],B.BOND_LINES['109']?.[5],X.EXTRA_LINES['109']?.hatch,X.EXTRA_LINES['109']?.dispatch,X.EXTRA_LINES['109']?.victory,X.EXTRA_LINES['109']?.defeat,K.KITCHEN_LINES['109']?.[3],K.KITCHEN_LINES['109']?.[0],R.CHARACTER_REPORTS['109']?.conv?.[0],V.WISH_VOICE_LATE['109']?.color,V.WISH_VOICE_LATE['109']?.other].map(Boolean),
       taste:T.TASTES['109'],json:json.profiles.find(p=>p.no==='109'),heng:(copy.match(/哼/g)||[]).length,art:[img.naturalWidth,img.naturalHeight,top,bottom]};});
-  assert.equal(u.c.rarity,'UR');assert.equal(u.c.series,'friends');assert.ok(!u.c.special);assert.ok(u.free100,'100 stays reserved');
+  assert.equal(u.c.rarity,'UR');assert.equal(u.c.series,'friends');assert.ok(!u.c.special);assert.ok(u.free100,'No.100 是一萬天小湘（11/29 上線），新居民不能佔用');
   assert.deepEqual(u.pools.sort(),['cipher','ordinary','star']);
   assert.ok(u.has.every(Boolean),'all copy slots filled');
   assert.deepEqual(u.taste.secret,u.json.secret_combo);assert.equal(u.taste.like,u.json.like);

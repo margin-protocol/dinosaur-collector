@@ -15,7 +15,7 @@ if(W===(process.env.W?Number(process.env.W):360)){
     const copy=JSON.stringify([I.INTROS[no],I.MYSTERY_INTROS[no],B.BOND_STORIES[no],B.BOND_LINES[no],X.EXTRA_LINES[no],V.WISH_VOICE_LATE[no],K.KITCHEN_LINES[no],R.CHARACTER_REPORTS[no],E.CHARACTERS[no].line]);
     const mine=secrets.find(([n])=>n===no)[1];
     const dish=KI.dishById(mine);
-    return {free100:!E.CHARACTERS['100'],c:E.CHARACTERS[no],series:E.SERIES.bride,lastKey:Object.keys(E.CHARACTERS).filter(k=>/^\d+$/.test(k)).at(-1),
+    return {free100:E.CHARACTERS['100']?.name==='一萬天小湘',c:E.CHARACTERS[no],series:E.SERIES.bride,after116:(k=>k[k.indexOf('116')+1])(Object.keys(E.CHARACTERS).filter(k=>/^\d+$/.test(k))),
       pools:Object.values(E.EGGS).filter(e=>e.id!=='mohen'&&e.pool?.[no]).map(e=>e.id).sort(),w:[E.EGGS.ordinary.pool[no],E.EGGS.cipher.pool[no],E.EGGS.star.pool[no]],
       has:[I.INTROS[no],I.MYSTERY_INTROS[no],B.BOND_STORIES[no],B.BOND_LINES[no]?.[2],B.BOND_LINES[no]?.[4],B.BOND_LINES[no]?.[5],X.EXTRA_LINES[no]?.hatch,X.EXTRA_LINES[no]?.dispatch,X.EXTRA_LINES[no]?.victory,X.EXTRA_LINES[no]?.defeat,K.KITCHEN_LINES[no]?.[3],K.KITCHEN_LINES[no]?.[2],K.KITCHEN_LINES[no]?.[1],K.KITCHEN_LINES[no]?.[0],R.CHARACTER_REPORTS[no]?.conv?.[0],R.CHARACTER_REPORTS[no]?.park?.[0],R.CHARACTER_REPORTS[no]?.market?.[0],R.CHARACTER_REPORTS[no]?.mountain?.[0],R.CHARACTER_REPORTS[no]?.faraway?.[0],V.WISH_VOICE_LATE[no]?.color?.includes('{color}'),V.WISH_VOICE_LATE[no]?.other?.includes('{wish}')].map(Boolean),
       hehe:(copy.match(/嘿嘿/g)||[]).length,heheAt:[X.EXTRA_LINES[no].hatch,B.BOND_LINES[no][5],K.KITCHEN_LINES[no][3]].map(s=>s.includes('嘿嘿')),
@@ -23,9 +23,9 @@ if(W===(process.env.W?Number(process.env.W):360)){
       taste:T.TASTES[no],json:json.profiles.find(p=>p.no===no),ings:mine.split('+').map(i=>Boolean(KI.ING[i])),isSecret:KI.isSecret(no,dish),
       secretShared:secrets.filter(([n,s])=>n!==no&&s===mine).map(([n])=>n),art:[img.naturalWidth,img.naturalHeight,top,bottom]};
   },NO);
-  assert.ok(u.free100,'100 stays reserved');
+  assert.ok(u.free100,'No.100 是一萬天小湘（11/29 上線），新居民不能佔用');
   assert.equal(u.c.rarity,'SSR');assert.equal(u.c.series,'bride');assert.ok(!u.c.special);assert.equal(u.c.name,'海棠新娘小湘');
-  assert.equal(u.series.name,'花嫁系列');assert.equal(u.lastKey,'117','117 lists after 116');
+  assert.equal(u.series.name,'花嫁系列');assert.equal(u.after116,'117','117 lists right after 116（之後有更多號碼，不再是最後一位）');
   assert.deepEqual(u.pools,[],'湘 11/25：移到墨痕江湖活動卡池，一般蛋池都沒有');
   assert.ok(u.has.every(Boolean),`all copy slots filled: ${u.has}`);
   assert.equal(u.hehe,3,`嘿嘿 only 3 times, got ${u.hehe}`);assert.deepEqual(u.heheAt,[true,true,true],'嘿嘿 in hatch, Lv.5, secret dish');

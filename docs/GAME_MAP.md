@@ -55,7 +55,7 @@
 ## 3. 底層（每次改都可能碰到）
 
 - **存檔**：存在本機 localStorage `siang-collector:v1`（state.js）。寫入一律用 `updateState(s => …)`，它有跨分頁的鎖，避免同一份獎勵被領兩次。舊存檔靠 `hydrateProgression` 和各系統的 `ensureXxx(state)` 補齊欄位，**新增欄位時一定要想好舊存檔沒有這欄會怎樣**。12/1 起 `hydrateProgression` 裡每個 `ensureXxx` 各自包起來（出錯只記在 `hydrateErrors`、其他系統照常）；JSON 本身壞掉才算讀不懂，補齊整個出錯時另存到 `:unreadable` 並且這次不寫回。鎖等超過 4 秒就不等（iPhone 凍住的背景分頁可能握著鎖不放）；存檔讀不進來又另存不了備份時，這次開遊戲都不會寫回 `siang-collector:v1`（12/1）。
-- **編號**：居民的存檔 key 一旦上線就不換，改顯示名稱或換系列都不能動它（已經是數字 key、後來歸到異世的居民，用 `label` 顯示就好）。No.100 保留。`CHARACTERS` 是照編號排的 Proxy；其他用編號當 key 的物件（蛋池、`state.dex`）列舉時要自己排序。
+- **編號**：居民的存檔 key 一旦上線就不換，改顯示名稱或換系列都不能動它（已經是數字 key、後來歸到異世的居民，用 `label` 顯示就好）。No.100 是一萬天小湘（11/29 上線，原本保留給特殊小湘的號碼），新居民不能用。`CHARACTERS` 是照編號排的 Proxy；其他用編號當 key 的物件（蛋池、`state.dex`）列舉時要自己排序。
 - **世界與口吻**（11/28）：圖鑑第一層「創始｜原典｜異世」來自 eggs.js `WORLDS[].realm`＋`REALMS`；原典・棲川市（`ch`，CH-001～）是棲川往昔的小朋友，異世・墨痕江湖（`mo`）。不是創始的居民都用 world-voice.js 說話（`isMoVoice`），`voiceOf` 分江湖 `mo`／小朋友 `ch`。男生居民在 CHARACTER_TABLE 寫 `he: true`，介面用 `pronoun(no)` 說「他」。
 - **快取規則**（12/1）：`vendor/` 底下（臉部追蹤模型和 wasm）和 assets 的 mp4 也算素材，換版不清；升級 vendor 套件要換資料夾名稱。sw.js 和 boot-guard.js 的 `isAsset` 要一起改。
 - **換版**：sw.js 採快取優先，打開遊戲只用 HEAD 檢查 changelog.json 判斷有沒有新版，所以**每次推送都要在 changelog.json 最上面加一筆**。只有測試服看得到的更新加上 `"test": true`。程式檔換版後第一次抓會加 `?v=版本記號`，避開 CDN 舊檔。

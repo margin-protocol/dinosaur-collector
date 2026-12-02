@@ -15,5 +15,5 @@ for(const mode of ['all','series']){
   if(mode==='all') assert.equal(secs.flat()[0],'001','全部模式第一個是 001');
 }
 const friends=await p.locator('.dex__section',{hasText:'摯友系列'}).locator('.dex__card').evaluateAll(l=>l.map(e=>e.dataset.dexNo));
-assert(friends.length&&friends.at(-1)==='116','摯友系列 116 在最後');
+assert(friends.includes('116')&&friends.every((n,i)=>!i||Number(friends[i-1])<Number(n)),'摯友系列照編號排（101 以後的號碼不會跑到最前面）：'+friends);
 assert.deepEqual(errs,[]);await b.close();console.log('dex-order ok');})().catch(e=>{console.error(e);process.exit(1);});

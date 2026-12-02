@@ -42,6 +42,6 @@ const box=await p.locator('#dino-task').boundingBox();assert.ok(box.width<80,'�
 await p.click('#dino-task-toggle');assert(await p.locator('#dino-task-skip').isVisible());
 await p.click('#dino-task-skip');await p.waitForTimeout(300);s=await save();assert.equal(s.dino.task,null);
 // animals in dex
-const n=await p.evaluate(async()=>{const {CHARACTERS}=await import('/js/eggs.js');return Object.values(CHARACTERS).filter(c=>c.series==='animals').length;});assert.equal(n,14,'12 動物裝扮小湘＋Koda 小湘、爬爬小湘（11/20）');
+const n=await p.evaluate(async()=>{const {CHARACTERS}=await import('/js/eggs.js');return Object.values(CHARACTERS).filter(c=>c.series==='animals').map(c=>c.no);});for(const no of ['044','045','046','047','048','049','050','051','052','053','054','055','095','096'])assert(n.includes(no),`動物系列少了 No.${no}`);assert(n.length>=14,'12 動物裝扮小湘＋Koda 小湘、爬爬小湘（11/20），之後還有柴犬、章魚、蝦子等新成員');
 assert.equal(errs.length,0,errs.join('\n'));
 console.log('dino: compact explore, chatter, greet/color/feed tasks, cap, accept+skip, animals PASS');await b.close();})().catch(e=>{console.error(e);process.exit(1)});

@@ -244,12 +244,15 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
     const tile = c => partnerTile(c, tried.has(c.no));
     const groups = Object.keys(SERIES).map(id => [id, owned.filter(c => c.series === id)]).filter(([, l]) => l.length);
     const search = find('.research-search');
-    const query = search.value.trim().toLowerCase().replace(/^no\.?/, '');
+    const raw = search.value.trim().toLowerCase();
+    const query = raw.replace(/^no\.?\s*/, '');
+    // 打「No.002」是要找創始的 No.002，不要連 CH-002、DI-002 也跑出來（12/2）；不打 No. 照舊用部分比對
+    const exactNo = /^no\.?\s*\d+$/.test(raw) ? query.padStart(3, '0') : null;
     find('.research-picker-tools').hidden = owned.length < 9;
     const grid = list => { const g = el('div', 'research-partner-grid'); g.append(...list.map(tile)); return g; };
     const out = [];
     if (query) {
-      const hits = owned.filter(c => c.name.toLowerCase().includes(query) || c.no.toLowerCase().includes(query) || (SERIES[c.series]?.name || '').includes(query) || c.rarity.toLowerCase() === query);
+      const hits = exactNo ? owned.filter(c => c.no === exactNo) : owned.filter(c => c.name.toLowerCase().includes(query) || c.no.toLowerCase().includes(query) || (SERIES[c.series]?.name || '').includes(query) || c.rarity.toLowerCase() === query);
       out.push(hits.length ? grid(hits) : el('p', 'presenter-empty', `找不到「${search.value.trim()}」，換個字試試看。`));
     } else if (groups.length === 1) {
       out.push(grid(owned));

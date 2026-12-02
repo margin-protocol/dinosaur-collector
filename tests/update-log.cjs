@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
-const total=(await (await p.request.get('http://127.0.0.1:8000/changelog.json')).json()).length;
+const total=(await (await p.request.get('http://127.0.0.1:8000/changelog.json')).json()).filter(e=>!e.test).length; // 測試服專用的更新（"test": true）一般玩家看不到（湘 11/27）
 await p.evaluate(()=>{const k='siang-collector:v1';const s=JSON.parse(localStorage.getItem(k));s.hatched=3;s.dex={'001':{at:'x'},'002':{at:'x'}};localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:seen-version','2026.11.19');});
 await p.reload();await p.waitForTimeout(400);
 await p.locator('#open-center').click();await p.locator('#open-updates').click();await p.locator('#whats-new[open]').waitFor();

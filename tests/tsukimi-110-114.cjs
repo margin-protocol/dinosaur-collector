@@ -10,7 +10,7 @@ await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
 if(W===(process.env.W?Number(process.env.W):360)){
   const u=await p.evaluate(async(NOS)=>{const E=await import('/js/eggs.js'),I=await import('/js/intros.js'),B=await import('/js/bond-copy.js'),X=await import('/js/extra-lines.js'),V=await import('/js/wish-voice-late.js'),T=await import('/js/taste-profiles.js'),K=await import('/js/kitchen-lines.js'),R=await import('/js/errand-copy.js'),L=await import('/js/luck-talk.js'),A=await import('/js/achievements.js');
     const json=await fetch('/data/SIANG_KITCHEN_TASTE_PROFILES.json').then(r=>r.json());
-    const out={free100:!E.CHARACTERS['100'],series:E.SERIES.tsukimi,each:{}};
+    const out={free100:E.CHARACTERS['100']?.name==='一萬天小湘',series:E.SERIES.tsukimi,each:{}};
     for(const no of NOS){
       const img=new Image();img.src=`/assets/characters/${E.CHARACTERS[no].image}.webp`;await img.decode();const cv=document.createElement('canvas');cv.width=cv.height=1024;const ctx=cv.getContext('2d');ctx.drawImage(img,0,0);const d=ctx.getImageData(0,0,1024,1024).data;let top=1024,bottom=0;for(let y=0;y<1024;y++)for(let x=0;x<1024;x+=2)if(d[(y*1024+x)*4+3]>20){if(y<top)top=y;if(y>bottom)bottom=y;}
       const copy=JSON.stringify([I.INTROS[no],B.BOND_STORIES[no],B.BOND_LINES[no],X.EXTRA_LINES[no],V.WISH_VOICE_LATE[no],K.KITCHEN_LINES[no],R.CHARACTER_REPORTS[no],E.CHARACTERS[no].line]);
@@ -23,7 +23,7 @@ if(W===(process.env.W?Number(process.env.W):360)){
     const ach=A.ACHIEVEMENTS.find(a=>a.id==='tsukimi-5');
     out.ach={title:ach?.title,four:ach?.value({dex:Object.fromEntries(NOS.slice(0,4).map(n=>[n,{}]))}),five:ach?.value({dex:Object.fromEntries(NOS.map(n=>[n,{}]))}),story:ach?.story};
     return out;},NOS);
-  assert.ok(u.free100,'100 stays reserved');assert.equal(u.series.name,'月見町');
+  assert.ok(u.free100,'No.100 是一萬天小湘（11/29 上線），新居民不能佔用');assert.equal(u.series.name,'月見町');
   const rar={'110':'N','111':'R','112':'SR','113':'SSR','114':'UR'};
   for(const no of NOS){const e=u.each[no];
     assert.equal(e.c.rarity,rar[no]);assert.equal(e.c.series,'tsukimi');assert.ok(!e.c.special);

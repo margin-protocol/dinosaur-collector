@@ -16,24 +16,24 @@ const m=await p.evaluate(async()=>{const e=await import('/js/eggs.js'),r=await i
   moLast:keys.at(-1).startsWith('MO-')&&keys.indexOf('MO-001')>keys.indexOf('116'),same:e.sameOrigin('wen-zhishui').map(c=>c.no),pool:Object.values(e.EGGS).some(g=>g.id!=='mohen'&&g.pool?.['MO-001']),
   lineBride:r.residentLine('MO-001',{residents:['117']},()=>0.1),lineLong:r.residentLine('MO-001',{idleMs:r.LONG_IDLE_MS},()=>0.9),lineMax:r.residentLine('MO-001',{level:5},()=>0.999),none:r.residentLine('001')};});
 assert.deepEqual([m.label117,m.label001,m.labelMo],['MO-002','No.001','MO-001']);assert.deepEqual([m.w117,m.wMo,m.w001],['mo','mo','origin']);
-assert(m.moLast,'異世排在最後');assert.deepEqual(m.same,['CH-001','MO-001']); // 11/28 棲川往昔 CH-001 是聞止水小時候（同源）
+assert(m.moLast,'異世排在最後');assert.deepEqual(m.same,['CH-001','DI-002','MO-001']); // 11/28 棲川往昔 CH-001 是聞止水小時候（同源）；12/1 骰命之書開放，DI-002 遊俠・聞止水也同源
 assert(!m.pool,'聞止水只在墨痕蛋（活動卡池）');
 assert.match(m.lineBride,/嫁衣|海棠|夫人/);assert.match(m.lineLong,/睡著|守著/);assert.equal(m.lineMax,'「今日不做護衛。做你的妻子。」');assert.equal(m.none,null);
 // 圖鑑：預設創始，只列創始居民
 await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='dex';});await p.waitForTimeout(300);
 assert.equal(await p.locator('.dex-realm').count(),3); // 11/28 創始｜原典｜異世
-assert.equal(await p.locator('.dex-realm[aria-selected="true"]').textContent(),'創始2/115');
-assert.equal(await p.locator('#dex-worlds').isVisible(),false);assert.equal(await p.locator('[data-dex-no="117"]').count(),0);assert.match(await p.textContent('#dex-count'),/2 \/ 115/);
+const realmText=await p.locator('.dex-realm[aria-selected="true"]').textContent(),originTotal=Number(realmText.match(/^創始2\/(\d+)$/)?.[1]);assert(originTotal>=115,`創始分頁：${realmText}`); // 創始居民會一直增加，不寫死總數
+assert.equal(await p.locator('#dex-worlds').isVisible(),false);assert.equal(await p.locator('[data-dex-no="117"]').count(),0);assert.match(await p.textContent('#dex-count'),new RegExp(`2 / ${originTotal}`));
 // 異世 → 墨痕江湖：MO-001、MO-002 照顯示編號排
-await p.locator('.dex-realm').nth(1).click();await p.waitForTimeout(200);
+await p.locator('.dex-realm',{hasText:'異世'}).click();await p.waitForTimeout(200);
 assert.equal(await p.locator('.dex-world[aria-selected="true"]').getAttribute('data-dex-world'),'mo');
-assert.deepEqual(await p.locator('.dex__card .dex__no').allTextContents(),['MO-001','MO-002','MO-003','MO-004','MO-005','MO-006','MO-007','MO-008']);
-for(const mode of ['series','rarity','power']){await p.click(`[data-dex-mode="${mode}"]`);await p.waitForTimeout(100);assert.equal(await p.locator('.dex__card').count(),8,mode);}
+{const mo=await p.locator('.dex__card .dex__no').allTextContents();assert.deepEqual(mo.slice(0,8),['MO-001','MO-002','MO-003','MO-004','MO-005','MO-006','MO-007','MO-008']);assert.deepEqual(mo,[...mo].sort((a,b)=>Number(a.slice(3))-Number(b.slice(3))),'墨痕江湖照顯示編號排（之後還有 MO-009 以後的新居民）');}
+{const moCount=await p.locator('.dex__card').count();assert(moCount>=8);for(const mode of ['series','rarity','power']){await p.click(`[data-dex-mode="${mode}"]`);await p.waitForTimeout(100);assert.equal(await p.locator('.dex__card').count(),moCount,`換排序（${mode}）不會多出或少掉居民`);}}
 await p.click('[data-dex-mode="all"]');
 assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'沒有橫向捲動');
 // 記得上次選的世界
 await p.reload();await p.waitForTimeout(400);await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='dex';});await p.waitForTimeout(300);
-assert.equal(await p.locator('.dex-realm[aria-selected="true"]').textContent(),'異世2/8');
+assert.match(await p.locator('.dex-realm[aria-selected="true"]').textContent(),/^異世2\/\d+$/,'重開還是停在上次選的異世');
 // 居民檔案
 await p.locator('[data-dex-no="MO-001"]').click();await p.locator('#dex-detail[open]').waitFor();
 assert.match(await p.textContent('#dex-detail-no'),/MO-001 · SSR · 異世・墨痕江湖/);
