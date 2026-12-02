@@ -32,6 +32,7 @@ await p.click('.dex__card[data-dex-no="001"]');await p.waitForTimeout(250);
 assert.match(await p.textContent('#dex-candy-have'),/N 糖 ×3/);await p.click('#close-dex-detail');
 // 交換所糖罐
 await p.click('#chip-fossil');await p.locator('#fossil-dialog[open]').waitFor();
+await p.click('[data-fossil-tab="candy"]');await p.waitForTimeout(150); // 交換所分成「換蛋｜糖罐｜小舖」分頁之後，糖罐在第二頁
 assert.match(await p.textContent('#candy-jar-rows'),/N 糖持有 3 顆/);
 await p.click('[data-merge="N"]');await p.waitForTimeout(250);
 assert.match(await p.textContent('#fossil-status'),/合成了 1 顆 R 星光糖/);
