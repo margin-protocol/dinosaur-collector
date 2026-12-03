@@ -477,7 +477,7 @@ export function osNormalize(issues) {
       events.set(i.number, { n: i.number, title: i.title, stage: osLabel(i, '階段:'), size: osLabel(i, '大小:'), product: osLabel(i, '作品:'), open: i.state === 'open', start: m.start || '', end: m.end || '', launch: m.launch || '', decideBy: m.decide_by || '', tentative: m.tentative === 'true', marks: m.milestones || '', note: osNote(i.body), url: i.html_url, items: [] });
     } else if (kind === '清單') {
       const parent = Number(String(i.parent_issue_url || '').split('/').pop()) || 0;
-      items.push({ parent, n: i.number, title: i.title, cat: osLabel(i, '類別:'), who: osLabel(i, '誰:'), done: i.state === 'closed', url: i.html_url });
+      items.push({ parent, n: i.number, title: i.title, cat: osLabel(i, '類別:'), who: osLabel(i, '誰:'), done: i.state === 'closed', url: i.html_url, note: osNote(i.body), copy: (String(i.body || '').match(/<!--\s*copy:\s*([\s\S]*?)-->/) || [])[1]?.trim() || '' });
     }
   }
   for (const it of items) { const e = events.get(it.parent); if (e) { const { parent, ...rest } = it; e.items.push(rest); } }

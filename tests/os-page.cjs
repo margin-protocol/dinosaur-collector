@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const fixture = { events: [
   { n: 1, title: '測試活動《冬天》', stage: '2 企劃中', size: '節慶活動', product: '頁間居民', open: true, start: '2026-12-15T12:00+08:00', end: '2027-01-04', launch: '2026-12-15T12:00+08:00', decideBy: '2026-12-05', tentative: true, marks: '', note: '每天開一章。', url: 'https://github.com/', items: [
-    { n: 13, title: '開放時間', cat: '決定', who: '湘', done: false, url: '#' }, { n: 14, title: '第一章', cat: '文案', who: '皮寶', done: false, url: '#' }, { n: 15, title: '主視覺', cat: '美術', who: '湘', done: false, url: '#' }, { n: 16, title: '企劃整理', cat: '程式', who: '德寶', done: true, url: '#' }] },
+    { n: 13, title: '開放時間', cat: '決定', who: '湘', done: false, url: '#' }, { n: 14, title: '第一章', cat: '文案', who: '皮寶', done: false, url: '#' }, { n: 15, title: '主視覺', cat: '美術', who: '湘', done: false, url: '#', note: '16:9', copy: '共通：冬夜繪本風格' }, { n: 17, title: '雪人', cat: '美術', who: '湘', done: false, url: '#', note: '全身', copy: '共通：冬夜繪本風格' }, { n: 16, title: '企劃整理', cat: '程式', who: '德寶', done: true, url: '#' }] },
   { n: 2, title: '測試副本', stage: '5 測試中', size: '大型副本', product: '頁間居民', open: true, start: '', end: '', launch: '未定', decideBy: '', tentative: true, marks: '', note: '', url: '#', items: [{ n: 20, title: '開放日', cat: '決定', who: '湘', done: false, url: '#' }, { n: 21, title: '終局', cat: '文案', who: '皮寶', done: true, url: '#' }] },
   { n: 3, title: '常駐支線', stage: '6 待上架', size: '小型更新', product: '頁間居民', open: true, start: '2026-12-05T12:00+08:00', end: '', launch: '2026-12-05T12:00+08:00', decideBy: '', tentative: false, marks: '', note: '', url: '#', items: [] },
   { n: 4, title: '上線中的活動', stage: '7 活動營運', size: '大型副本', product: '頁間居民', open: true, start: '2026-11-26T12:00+08:00', end: '2026-12-17T12:00+08:00', launch: '', decideBy: '', tentative: false, marks: '2026-12-10T12:00+08:00 討伐結束', note: '', url: '#', items: [] },
@@ -31,6 +31,13 @@ const server = http.createServer((req, res) => { const f = path.join(root, decod
   await noScroll('活動頁');
   const first = data.events.find((e) => e.items.length && /營運|待上架|測試|製作|規格|企劃/.test(e.stage));
   await page.goto(`http://localhost:${port}/os/?n=${first.n}`); await page.waitForSelector('.d-grp'); await noScroll('活動頁'); await shot('os-detail');
+  if (first.items.some((i) => i.copy && !i.done)) {
+    if (!(await page.locator('[data-copy]').count())) throw new Error('沒有複製按鈕');
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.locator('[data-copyall]').first().click(); await page.waitForTimeout(200);
+    const clip = await page.evaluate(() => navigator.clipboard.readText());
+    if (!/共通/.test(clip) || !/■/.test(clip)) throw new Error('複製整段內容不對：' + clip.slice(0, 80));
+  }
   await page.click('#tabs button[data-view=cal]'); await page.waitForSelector('.cal .wk');
   if ((await page.locator('.ebar').count()) < 1) throw new Error('月曆沒有色條');
   await noScroll('行事曆'); await shot('os-cal');

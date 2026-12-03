@@ -113,16 +113,32 @@ function renderDetail() {
   ${e.note ? `<p class="d-note">${esc(e.note)}</p>` : ''}
   ${progHtml(e)}
   ${groups.map((g) => { const todo = g.items.filter((i) => !i.done); const done = g.items.filter((i) => i.done);
-    return `<section class="d-grp"><h3>${g.c}・${C.WHO_OF[g.c]} <small>${done.length} / ${g.items.length}</small></h3><ul>
+    const copyable = todo.filter((i) => i.copy);
+    return `<section class="d-grp"><h3>${g.c}・${C.WHO_OF[g.c]} <small>${done.length} / ${g.items.length}</small></h3>
+      ${copyable.length > 1 ? `<button class="cp cp-all" data-copyall="${g.c}">複製還沒做的 ${copyable.length} 項</button>` : ''}<ul>
       ${todo.map(itemHtml).join('')}${showDone ? done.map(itemHtml).join('') : ''}</ul>
       ${done.length && !showDone ? `<button class="d-more" data-showdone>已完成 ${done.length} 項 ›</button>` : ''}</section>`; }).join('')}
   ${groups.length ? '' : '<p class="empty">這個活動還沒有製作清單。</p>'}
   <a class="d-link" href="${esc(e.url)}" target="_blank" rel="noopener">在 GitHub 打開（改階段、加清單項）</a>`;
   document.getElementById('back').addEventListener('click', () => go('home'));
   $app.querySelectorAll('[data-showdone]').forEach((b) => b.addEventListener('click', () => { showDone = true; renderDetail(); }));
+  $app.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); const it = e.items.find((x) => x.n === Number(b.dataset.copy)); if (it) copyOut(b, copyText(it), '已複製'); }));
+  $app.querySelectorAll('[data-copyall]').forEach((b) => b.addEventListener('click', () => {
+    const list = e.items.filter((x) => x.cat === b.dataset.copyall && !x.done && x.copy);
+    const commons = [...new Set(list.map((x) => x.copy))];
+    const text = `${e.title}・${b.dataset.copyall}\n${commons.join('\n')}\n\n${list.map((x) => `■ ${x.title}\n${x.note || ''}`.trim()).join('\n\n')}`;
+    copyOut(b, text, '已複製整段');
+  }));
   scrollTo(0, 0);
 }
-const itemHtml = (i) => `<li class="${i.done ? 'done' : ''}"><a href="${esc(i.url)}" target="_blank" rel="noopener"><span class="box">${i.done ? '✓' : ''}</span><span class="tx">${esc(i.title)}</span></a></li>`;
+const itemHtml = (i) => `<li class="${i.done ? 'done' : ''}"><a href="${esc(i.url)}" target="_blank" rel="noopener"><span class="box">${i.done ? '✓' : ''}</span><span class="tx">${esc(i.title)}${i.note ? `<small>${esc(i.note)}</small>` : ''}</span></a>${i.copy ? `<button class="cp" data-copy="${i.n}">複製</button>` : ''}</li>`;
+const copyText = (i) => `${i.title}\n${i.note || ''}\n${i.copy || ''}`.replace(/\n{2,}/g, '\n').trim();
+async function copyOut(btn, text, okWord) {
+  const label = btn.textContent;
+  try { await navigator.clipboard.writeText(text); btn.textContent = okWord; }
+  catch { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0'; document.body.append(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); btn.textContent = ok ? okWord : '複製失敗'; }
+  setTimeout(() => { btn.textContent = label; }, 1600);
+}
 
 function renderCal() {
   const now = nowMs();

@@ -160,3 +160,10 @@ nav.tabs button:disabled{opacity:.45;cursor:default}
 .login{display:flex;flex-direction:column;gap:12px;padding-top:20px}
 .login input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--ink);background:var(--card);width:100%}
 .err{color:var(--red);font-size:13px}
+
+/* 複製按鈕（美術、文案規格；湘 12/3 要舊清單那種） */
+.d-grp li{display:flex;align-items:flex-start;gap:6px;border-bottom:1px solid var(--rule)}
+.d-grp li a{flex:1;border-bottom:0;min-width:0}
+.d-grp li .tx small{display:block;font-size:11.5px;color:var(--mute);line-height:1.5;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cp{flex:none;margin-top:6px;font-size:12px;padding:5px 10px;border:1px solid var(--ink);background:var(--card);min-height:32px;white-space:nowrap}
+.cp-all{margin:8px 0 2px;display:inline-block}
