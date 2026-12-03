@@ -516,7 +516,7 @@ async function osRoute(route, request, env, db) {
   if (route === '/admin/os' && request.method === 'GET') {
     if (!env.GH_OS_TOKEN) return fail(503, '後台還沒設定 GH_OS_TOKEN');
     try { return json({ events: await osFetch(env), fetched: new Date().toISOString() }); }
-    catch (err) { console.error('os fetch', err?.message); return fail(502, '讀不到 GitHub，等一下再試試'); }
+    catch (err) { console.error('os fetch', err?.message); const code = String(err?.message || '').match(/github (\d+)/)?.[1]; return fail(502, code === '401' ? '讀不到 GitHub（401）：token 不對或過期了' : code === '404' || code === '403' ? `讀不到 GitHub（${code}）：token 沒有 margin-os 的 Issues 讀取權限` : '讀不到 GitHub，等一下再試試'); }
   }
   if (route === '/admin/os/push' && request.method === 'POST') {
     const body = await request.json().catch(() => ({}));
