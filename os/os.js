@@ -12,19 +12,19 @@ const nowMs = () => (window.__OS_NOW__ ? Date.parse(window.__OS_NOW__) : Date.no
 const token = () => { try { return localStorage.getItem(REVIEWER_KEY) || ''; } catch { return ''; } };
 const params = new URLSearchParams(location.search);
 
-let events = [];
+let events = []; let birthdays = [];
 let view = (() => { try { return localStorage.getItem(VIEW_KEY) || 'home'; } catch { return 'home'; } })();
 let detailN = 0; let month = null; let showDone = false;
 
 async function load() {
-  if (window.__OS_DATA__) { events = window.__OS_DATA__.events; return true; }
+  if (window.__OS_DATA__) { events = window.__OS_DATA__.events; birthdays = window.__OS_DATA__.birthdays || []; return true; }
   if (!token()) { renderLogin(); return false; }
   try {
     const res = await fetch(`${SIANG_API}/admin/os`, { headers: { Authorization: `Bearer ${token()}` }, cache: 'no-store' });
     if (res.status === 401 || res.status === 403) { renderLogin('通行碼不對，或不是審核員通行碼。'); return false; }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { $app.innerHTML = `<p class="empty">${esc(data.error || `讀不到資料（${res.status}）`)}</p>`; return false; }
-    events = data.events || []; return true;
+    events = data.events || []; birthdays = data.birthdays || []; return true;
   } catch { $app.innerHTML = '<p class="empty">連不上後台，等一下再試試。</p>'; return false; }
 }
 
@@ -61,7 +61,9 @@ const ORDER = [6, 5, 4, 3, 2, 1, 0];
 function renderHome() {
   const now = nowMs(); const t = C.tw(now); const s = C.stats(events);
   const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  const alerts = C.weekAlerts(events, now);
+  const day0 = C.parseTime(C.dayKey(now));
+  const alerts = [...C.weekAlerts(events, now), ...C.birthdayMoments(birthdays, day0, day0 + 7 * 86400e3 - 1)].sort((a, b) => a.ms - b.ms);
+  const bdays = C.birthdayMoments(birthdays, day0, day0 + 90 * 86400e3);
   const today = C.dayKey(now);
   const wip = C.wipSlots(events);
   const list = [...events].filter((e) => C.stageIndex(e) < 7).sort((a, b) => ORDER.indexOf(C.stageIndex(a)) - ORDER.indexOf(C.stageIndex(b)) || a.n - b.n);
@@ -71,7 +73,7 @@ function renderHome() {
   <header class="a-mast"><h1>MARGIN<br>PROTOCOL.</h1><p><span>Studio workspace</span><span>${months[t.m - 1]} ${t.y}</span></p></header>
   <section class="a-stats"><div><small>上線中</small><b>${String(s.live).padStart(2, '0')}</b></div><div><small>製作中</small><b>${String(s.making).padStart(2, '0')}</b></div><div><small>等湘決定</small><b class="${s.decide ? 'red' : ''}">${String(s.decide).padStart(2, '0')}</b></div></section>
   <section><h2 class="a-h">這週頁邊提醒 <small>${C.md(now)} 起七天</small></h2>
-    <div class="a-alert">${alerts.length ? alerts.map((m) => `<button class="row k-${m.kind}${C.dayKey(m.ms) === today ? ' today' : ''}" data-open="${m.e.n}">
+    <div class="a-alert">${alerts.length ? alerts.map((m) => `<button class="row k-${m.kind}${C.dayKey(m.ms) === today ? ' today' : ''}" ${m.b ? `data-url="${esc(m.b.url)}"` : `data-open="${m.e.n}"`}>
       <div class="main"><b>${esc(m.e.title)}${m.label ? `：${esc(m.label)}` : ''}</b><span>${esc(alertNote(m))}</span></div>
       <div class="mg"><em>${C.md(m.ms)}</em>${esc(kindWord(m))}</div></button>`).join('') : '<p class="empty">這七天沒有要上線或要決定的事。</p>'}</div></section>
   <section><h2 class="a-h">製作名額 <small>企劃中～測試中才佔名額</small></h2><div class="a-wip">
@@ -84,6 +86,9 @@ function renderHome() {
   <section><h2 class="a-h">活動管理 <small>點進去看製作清單</small></h2><ul class="a-list">
     ${list.map((e) => `<li class="${C.stageIndex(e) === 0 ? 'dim' : ''}"><button data-open="${e.n}"><b>${esc(e.title)}</b>${stageTag(e)}<span class="sub">${esc(dateLine(e) || e.note.split('\n')[0])}</span>${progHtml(e)}</button></li>`).join('')}
   </ul></section>
+  <section><h2 class="a-h">角色生日 <small>提前一週提醒你準備生日活動</small></h2>
+    ${bdays.length ? `<ul class="a-bday">${bdays.map((m) => { const left = C.daysUntil(m.ms, now); return `<li class="${left <= 7 ? 'soon' : ''}"><a href="${esc(m.b.url)}" target="_blank" rel="noopener"><em>${C.md(m.ms)}</em><b>${esc(m.b.name)}</b><span>${left === 0 ? '今天！' : `還有 ${left} 天`}</span></a></li>`; }).join('')}</ul>` : `<p class="note">${birthdays.length ? '接下來三個月沒有人生日。' : '還沒有登記生日。在 margin-os 開一張「種類:生日」的 Issue 就會出現。'}</p>`}
+  </section>
   <section><h2 class="a-h">誰手上有什麼 <small>還沒做的清單項</small></h2><div class="a-who">
     ${Object.entries(who).map(([name, arr]) => `<div><b>${name}<i>${arr.length}</i></b><p>${esc(whoText(arr))}</p></div>`).join('')}
   </div></section>
@@ -91,8 +96,9 @@ function renderHome() {
     <button class="btn" id="push-btn">每晚 8 點提醒我</button><span class="note" id="push-note">明天上線、到期要決定、快上線但清單不到八成的，會推到這支手機。</span></footer>`;
   document.getElementById('push-btn').addEventListener('click', enablePush);
 }
-function kindWord(m) { return { decide: '要決定', launch: '上線', start: '開始', end: '結束', mark: '節點' }[m.kind] || ''; }
+function kindWord(m) { return { bday: '生日', decide: '要決定', launch: '上線', start: '開始', end: '結束', mark: '節點' }[m.kind] || ''; }
 function alertNote(m) {
+  if (m.kind === 'bday') { const left = C.daysUntil(m.ms, nowMs()); return left === 0 ? '就是今天！' : `還有 ${left} 天，生日活動準備好了嗎？`; }
   const e = m.e; const p = C.progress(e);
   if (m.kind === 'decide') { const open = (e.items || []).filter((i) => i.cat === '決定' && !i.done); return open.length ? `還有 ${open.length} 件：${open.slice(0, 2).map((i) => i.title).join('、')}${open.length > 2 ? '…' : ''}` : '到期了'; }
   if (m.kind === 'launch' || m.kind === 'start') return p.total ? (p.done === p.total ? '清單全部做完了' : `清單還有 ${p.total - p.done} 項沒做`) : C.fmt(m.s);
@@ -149,6 +155,7 @@ function renderCal() {
   const spanEnds = new Set(sp.flatMap((s) => [`${s.e.n}:${C.dayKey(s.from)}`, `${s.e.n}:${C.dayKey(s.to)}`]));
   const mos = C.moments(events).filter((x) => !(['start', 'end'].includes(x.kind) && spanEnds.has(`${x.e.n}:${C.dayKey(x.ms)}`)) && !(x.kind === 'launch' && spanEnds.has(`${x.e.n}:${C.dayKey(x.ms)}`) && colorOf.has(x.e.n)));
   const short = (e) => { const inner = (e.title.match(/《(.+?)》/) || [])[1]; return inner && inner.length <= 4 ? inner : e.title.replace(/[《（].*$/, '').replace(/^.*｜/, '').trim(); };
+  mos.push(...C.birthdayMoments(birthdays, cells[0].ms, cells.at(-1).ms + 86400e3 - 1));
   let weeks = '';
   for (let w = 0; w < cells.length / 7; w += 1) {
     const row = cells.slice(w * 7, w * 7 + 7); const ws = row[0].ms; const we = row[6].ms;
@@ -156,15 +163,15 @@ function renderCal() {
     const bars = segs.map((s, lane) => { const a = Math.max(0, Math.round((s.from - ws) / 864e5)); const b = Math.min(6, Math.round((s.to - ws) / 864e5));
       return `<div class="ebar ${colorOf.get(s.e.n)}${s.from < ws ? ' cl' : ''}${s.to > we ? ' cr' : ''}" style="left:calc(${a}/7*100% + 2px);width:calc(${b - a + 1}/7*100% - 4px);top:${24 + lane * 15}px">${s.from >= ws || w === 0 ? esc(short(s.e)) : ''}</div>`; }).join('');
     weeks += `<div class="wk">${row.map((c) => { const k = C.dayKey(c.ms); const pins = mos.filter((x) => C.dayKey(x.ms) === k);
-      return `<div class="cell${c.inMonth ? '' : ' out'}${k === today ? ' today' : ''}"><span class="dn">${C.tw(c.ms).d}</span><div style="height:${segs.length * 15}px"></div>${pins.map((x) => `<button class="pin k-${x.kind}" data-open="${x.e.n}" title="${esc(x.e.title)} ${esc(x.label)}">${esc(short(x.e))}</button>`).join('')}</div>`; }).join('')}${bars}</div>`;
+      return `<div class="cell${c.inMonth ? '' : ' out'}${k === today ? ' today' : ''}"><span class="dn">${C.tw(c.ms).d}</span><div style="height:${segs.length * 15}px"></div>${pins.map((x) => `<button class="pin k-${x.kind}" ${x.b ? `data-url="${esc(x.b.url)}"` : `data-open="${x.e.n}"`} title="${esc(x.e.title)} ${esc(x.label)}">${esc(short(x.e))}</button>`).join('')}</div>`; }).join('')}${bars}</div>`;
   }
-  const inMonth = C.moments(events).filter((x) => C.tw(x.ms).m === m && C.tw(x.ms).y === y);
+  const inMonth = [...C.moments(events), ...C.birthdayMoments(birthdays, cells[0].ms, cells.at(-1).ms)].filter((x) => C.tw(x.ms).m === m && C.tw(x.ms).y === y).sort((a, b) => a.ms - b.ms);
   $app.innerHTML = `<header class="cal-h"><h1>${m}<small>${['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'][m]}月</small></h1>
     <nav><button id="prev" aria-label="上個月">‹</button><button id="next" aria-label="下個月">›</button></nav></header>
   ${sp.length ? `<div class="cal-legend">${sp.map((s) => `<span><i class="${colorOf.get(s.e.n)}"></i>${esc(short(s.e))}${s.e.tentative ? '（建議）' : ''}</span>`).join('')}</div>` : ''}
-  <p class="cal-key"><span class="pin k-launch">上線</span><span class="pin k-decide">要決定</span><span class="pin k-mark">結束・節點</span><span class="note">斜線＝日期還是建議</span></p>
+  <p class="cal-key"><span class="pin k-launch">上線</span><span class="pin k-decide">要決定</span><span class="pin k-mark">結束・節點</span><span class="pin k-bday">🎂 生日</span><span class="note">斜線＝日期還是建議</span></p>
   <section class="cal"><div class="cal-dow">${['日', '一', '二', '三', '四', '五', '六'].map((d) => `<span>${d}</span>`).join('')}</div>${weeks}</section>
-  <section class="agenda"><h3>這個月的關鍵日</h3><ul>${inMonth.length ? inMonth.map((x) => `<li class="${x.ms < C.parseTime(today) ? 'past' : ''}"><b>${C.md(x.ms)}</b><button data-open="${x.e.n}"><span class="${x.kind === 'decide' ? 'r' : ''}">${esc(x.e.title)}・${esc(x.label || kindWord(x))}</span><small>${esc(C.fmt(x.s))}${x.e.tentative ? '・建議' : ''}</small></button></li>`).join('') : '<li><span></span><span class="note">這個月沒有排東西。</span></li>'}</ul></section>`;
+  <section class="agenda"><h3>這個月的關鍵日</h3><ul>${inMonth.length ? inMonth.map((x) => `<li class="${x.ms < C.parseTime(today) ? 'past' : ''}"><b>${C.md(x.ms)}</b><button ${x.b ? `data-url="${esc(x.b.url)}"` : `data-open="${x.e.n}"`}><span class="${x.kind === 'decide' ? 'r' : ''}">${esc(x.e.title)}・${esc(x.label || kindWord(x))}</span><small>${esc(C.fmt(x.s))}${x.e.tentative ? '・建議' : ''}</small></button></li>`).join('') : '<li><span></span><span class="note">這個月沒有排東西。</span></li>'}</ul></section>`;
   document.getElementById('prev').addEventListener('click', () => { month = m === 1 ? { y: y - 1, m: 12 } : { y, m: m - 1 }; renderCal(); });
   document.getElementById('next').addEventListener('click', () => { month = m === 12 ? { y: y + 1, m: 1 } : { y, m: m + 1 }; renderCal(); });
 }
@@ -202,7 +209,7 @@ function render() {
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.view === (view === 'detail' ? 'home' : view)));
   if (view === 'detail') renderDetail(); else if (view === 'cal') renderCal(); else if (view === 'board') renderBoard(); else renderHome();
 }
-$app.addEventListener('click', (ev) => { const b = ev.target.closest('[data-open]'); if (b) go('detail', Number(b.dataset.open)); });
+$app.addEventListener('click', (ev) => { const u = ev.target.closest('[data-url]'); if (u) { window.open(u.dataset.url, '_blank', 'noopener'); return; } const b = ev.target.closest('[data-open]'); if (b) go('detail', Number(b.dataset.open)); });
 document.getElementById('tabs').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-view]'); if (b && !b.disabled) { go(b.dataset.view); scrollTo(0, 0); } });
 
 if (params.get('view')) view = params.get('view');

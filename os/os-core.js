@@ -86,3 +86,12 @@ export function monthGrid(y, m) {
 export function spans(events) {
   return events.filter((e) => stageIndex(e) < 7 && e.start && e.end).map((e) => ({ e, from: parseTime(dayKey(parseTime(e.start))), to: parseTime(dayKey(parseTime(e.end))) })).filter((s) => !Number.isNaN(s.from) && !Number.isNaN(s.to));
 }
+// 角色生日（湘 12/3）：每年的 MM-DD 換成某年那天台灣 00:00；回傳 from～to 之間的每一次
+export function birthdayMoments(birthdays, from, to) {
+  const out = []; const y0 = tw(from).y;
+  for (const b of birthdays || []) for (const y of [y0 - 1, y0, y0 + 1]) {
+    const ms = Date.parse(`${y}-${b.date}T00:00+08:00`);
+    if (!Number.isNaN(ms) && ms >= from && ms <= to) out.push({ ms, s: `${y}-${b.date}`, kind: 'bday', label: '生日', b, e: { n: 0, title: b.name } });
+  }
+  return out.sort((a, b) => a.ms - b.ms);
+}

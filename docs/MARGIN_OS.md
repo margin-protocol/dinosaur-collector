@@ -6,7 +6,7 @@
   這個公開 repo 只有畫面程式，沒有任何企劃內容。
 - **登入**：審核員通行碼（跟審核室同一組，同一支手機登入過會自動帶入）。
 - **後台**：`server/worker.js` 的 `/admin/os`（讀 Issues，只回給審核員）、`/admin/os/push`（湘的手機收提醒，存在 push_subs，player `__os__`）。
-  每天台灣 20:00 `runOsDigest` 推一則：明天上線的、今天／明天要決定的、7 天內上線但清單不到八成的。
+  每天台灣 20:00 `runOsDigest` 推一則：明天上線的、今天／明天要決定的、7 天內上線但清單不到八成的、一週後生日的角色（`osBirthdays`，Issue 標 `種類:生日`、內文 `birthday: MM-DD`）。
 - **要湘設定一次**：Worker secret `GH_OS_TOKEN`——GitHub fine-grained token，只選 `margin-os`、權限只開 Issues: Read-only。
   沒設之前工作台會顯示「後台還沒設定 GH_OS_TOKEN」。token 不進 repo、不進存檔。
 - **改資料**：在 GitHub 改（工作台點清單項會打開那張 Issue；關掉＝打勾，換「階段:」標籤＝換階段）。

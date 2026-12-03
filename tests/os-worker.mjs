@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
-import worker, { osMeta, osNormalize, osDigest, osTime } from '../server/worker.js';
+import worker, { osMeta, osNormalize, osDigest, osTime, osBirthdays } from '../server/worker.js';
 
 assert.deepEqual(osMeta('<!-- margin-os\nstart: 2026-12-15T12:00+08:00\nlaunch: 未定\n-->\n\n內文'), { start: '2026-12-15T12:00+08:00', launch: '未定' });
 assert.equal(osTime('2026-12-05'), Date.parse('2026-12-04T16:00:00Z'));
@@ -21,6 +21,11 @@ assert.deepEqual(osDigest(ev, Date.parse('2026-12-04T12:00:00Z')), ['明天要�
 assert.deepEqual(osDigest(ev, Date.parse('2026-12-12T12:00:00Z')), ['冬天 3 天後上線，清單才 1/2']);
 assert.deepEqual(osDigest(ev, Date.parse('2026-12-14T12:00:00Z')), ['明天上線：冬天（清單還有 1 項）']);
 assert.deepEqual(osDigest([{ ...ev[0], open: false }], Date.parse('2026-12-14T12:00:00Z')), []);
+// 角色生日：種類:生日 的 Issue，birthday: MM-DD；提前一週提醒
+const bd = osBirthdays([{ number: 9, title: '徐汀云', state: 'open', html_url: 'b9', labels: [{ name: '種類:生日' }], body: '<!-- margin-os\nbirthday: 12-3\n-->' }, ...issues]);
+assert.deepEqual(bd.map((b) => [b.name, b.date]), [['徐汀云', '12-03']]);
+assert.deepEqual(osDigest([], Date.parse('2026-11-26T12:00:00Z'), bd), ['一週後（12/3）是徐汀云的生日，生日活動準備好了嗎？']);
+assert.deepEqual(osDigest([], Date.parse('2026-11-27T12:00:00Z'), bd), []);
 
 const sqlite = new DatabaseSync(':memory:');
 const toSql = (v) => (v instanceof ArrayBuffer ? new Uint8Array(v) : v);

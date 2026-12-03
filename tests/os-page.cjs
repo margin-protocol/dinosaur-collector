@@ -11,7 +11,7 @@ const fixture = { events: [
   { n: 3, title: '常駐支線', stage: '6 待上架', size: '小型更新', product: '頁間居民', open: true, start: '2026-12-05T12:00+08:00', end: '', launch: '2026-12-05T12:00+08:00', decideBy: '', tentative: false, marks: '', note: '', url: '#', items: [] },
   { n: 4, title: '上線中的活動', stage: '7 活動營運', size: '大型副本', product: '頁間居民', open: true, start: '2026-11-26T12:00+08:00', end: '2026-12-17T12:00+08:00', launch: '', decideBy: '', tentative: false, marks: '2026-12-10T12:00+08:00 討伐結束', note: '', url: '#', items: [] },
   { n: 5, title: '下一個副本', stage: '1 靈感池', size: '大型副本', product: '頁間居民', open: true, start: '', end: '', launch: '', decideBy: '', tentative: false, marks: '', note: '', url: '#', items: [] },
-] };
+], birthdays: [{ n: 30, name: '測試角色', date: '12-08', url: '#' }, { n: 31, name: '夏天角色', date: '07-14', url: '#' }] };
 const data = process.env.OS_DATA ? JSON.parse(fs.readFileSync(process.env.OS_DATA, 'utf8')) : fixture;
 const server = http.createServer((req, res) => { const f = path.join(root, decodeURIComponent(req.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, b) => { if (e) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream' }); res.end(b); }); });
 (async () => {
@@ -26,6 +26,7 @@ const server = http.createServer((req, res) => { const f = path.join(root, decod
   await page.goto(`http://localhost:${port}/os/`); await page.waitForSelector('.a-mast'); await page.waitForTimeout(800);
   if (!(await page.textContent('.a-alert')).includes('要決定')) throw new Error('提醒沒有「要決定」');
   if ((await page.locator('.a-list li').count()) !== data.events.filter((e) => !/結案/.test(e.stage)).length) throw new Error('活動數不對');
+  if (data.birthdays?.length && !process.env.OS_DATA) { const bt = await page.textContent('.a-bday'); if (!bt.includes('測試角色') || !bt.includes('還有 5 天')) throw new Error('生日區不對：' + bt); if (!(await page.textContent('.a-alert')).includes('測試角色')) throw new Error('一週內生日沒進提醒'); }
   await noScroll('總覽'); await shot('os-home');
   await page.locator('.a-list li button').nth(0).click(); await page.waitForSelector('.d-title');
   await noScroll('活動頁');

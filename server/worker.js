@@ -455,9 +455,9 @@ async function publicMissions(db) {
 // ---------- MARGIN OS｜頁邊工作台（湘 12/3） ----------
 // 資料在湘的私人 repo margin-protocol/margin-os 的 Issues（格式見那邊的 README）。
 // 後台用 Worker secret GH_OS_TOKEN（湘自己建的唯讀 token，只看得到 margin-os 的 Issues，不在 repo 裡）去讀，只回給審核員。
-//   GET  /admin/os                 → { events, fetched }（活動＋底下清單的進度）
+//   GET  /admin/os                 → { events, birthdays, fetched }（活動＋底下清單的進度、角色生日）
 //   POST /admin/os/push {endpoint, keys} → 湘這支手機收工作台提醒（存在 push_subs，player = '__os__'）
-//   每天台灣 20:00 推一則：明天要上線的、到期要決定的、上線前 7 天清單還不到八成的
+//   每天台灣 20:00 推一則：明天要上線的、到期要決定的、上線前 7 天清單還不到八成的、一週後生日的角色
 export const OS_REPO = 'margin-protocol/margin-os';
 export function osMeta(body) {
   const m = String(body || '').match(/<!--\s*margin-os\s*\n([\s\S]*?)-->/);
@@ -484,13 +484,21 @@ export function osNormalize(issues) {
   for (const e of events.values()) e.items.sort((a, b) => a.n - b.n);
   return [...events.values()].sort((a, b) => a.n - b.n);
 }
+// 角色生日（湘 12/3）：種類:生日 的 Issue，標題＝角色名，內文 <!-- margin-os\nbirthday: 12-03\n-->
+export function osBirthdays(issues) {
+  return issues.filter((i) => !i.pull_request && i.state === 'open' && osLabel(i, '種類:') === '生日')
+    .map((i) => ({ n: i.number, name: i.title, date: (osMeta(i.body).birthday || '').replace(/^(\d{1,2})[-/](\d{1,2})$/, (_, m, d) => `${m.padStart(2, '0')}-${d.padStart(2, '0')}`), product: osLabel(i, '作品:'), note: osNote(i.body), url: i.html_url }))
+    .filter((b) => /^\d{2}-\d{2}$/.test(b.date)).sort((a, b) => a.date.localeCompare(b.date));
+}
 // 日期字串 → 毫秒；只有日期的當成台灣時間 00:00
 export const osTime = (s) => { if (!s || !/^\d{4}-\d{2}-\d{2}/.test(s)) return NaN; return Date.parse(/T/.test(s) ? s : `${s}T00:00+08:00`); };
 const osDay = (ms) => taiwanDay(ms);
 // 每晚提醒的內容：回傳要推的幾行字（沒事就空陣列）
-export function osDigest(events, now = Date.now()) {
+export function osDigest(events, now = Date.now(), birthdays = []) {
   const today = osDay(now); const tomorrow = osDay(now + 86400e3);
   const lines = [];
+  const week = osDay(now + 7 * 86400e3).slice(5);
+  for (const b of birthdays) if (b.date === week) lines.push(`一週後（${Number(b.date.slice(0, 2))}/${Number(b.date.slice(3))}）是${b.name}的生日，生日活動準備好了嗎？`);
   for (const e of events) {
     if (!e.open || /結案/.test(e.stage)) continue;
     const launch = osTime(e.launch); const decide = osTime(e.decideBy);
@@ -510,12 +518,12 @@ async function osFetch(env) {
     const list = await res.json(); all.push(...list);
     if (list.length < 100) break;
   }
-  return osNormalize(all);
+  return { events: osNormalize(all), birthdays: osBirthdays(all) };
 }
 async function osRoute(route, request, env, db) {
   if (route === '/admin/os' && request.method === 'GET') {
     if (!env.GH_OS_TOKEN) return fail(503, '後台還沒設定 GH_OS_TOKEN');
-    try { return json({ events: await osFetch(env), fetched: new Date().toISOString() }); }
+    try { return json({ ...(await osFetch(env)), fetched: new Date().toISOString() }); }
     catch (err) { console.error('os fetch', err?.message); const code = String(err?.message || '').match(/github (\d+)/)?.[1]; return fail(502, code === '401' ? '讀不到 GitHub（401）：token 不對或過期了' : code === '404' || code === '403' ? `讀不到 GitHub（${code}）：token 沒有 margin-os 的 Issues 讀取權限` : '讀不到 GitHub，等一下再試試'); }
   }
   if (route === '/admin/os/push' && request.method === 'POST') {
@@ -530,9 +538,9 @@ async function osRoute(route, request, env, db) {
 }
 export async function runOsDigest(env, now = Date.now()) {
   if (!env.GH_OS_TOKEN || !env.VAPID_PRIVATE_JWK) return 0;
-  const events = await osFetch(env).catch(() => null);
-  if (!events) return 0;
-  const lines = osDigest(events, now);
+  const data = await osFetch(env).catch(() => null);
+  if (!data) return 0;
+  const lines = osDigest(data.events, now, data.birthdays);
   if (!lines.length) return 0;
   return sendPush(env.DB, env, '__os__', { title: '頁邊工作台', body: lines.slice(0, 4).join('\n') + (lines.length > 4 ? `\n…還有 ${lines.length - 4} 件` : ''), tag: 'margin-os', url: './os/' });
 }
