@@ -4387,7 +4387,7 @@ function homeXuBday(el) {
   if (!xuBday.bdayOn()) return;
   const btn = el('button', 'home-bday'); btn.type = 'button'; btn.setAttribute('aria-label', '徐汀云生日：看生日小劇場《四個汀云的生日會》');
   const q = el('i', 'home-bday__q', '?'); q.setAttribute('aria-hidden', 'true');
-  const txt = el('span', 'home-event__text'); txt.append(el('small', null, '第一百零二個問題'), el('b', null, '「今天，是誰的生日？」'));
+  const txt = el('span', 'home-event__text'); txt.append(el('small', null, '第一百零二個問題'), el('b', null, '「今天，是誰的生日？」'), el('small', 'home-bday__tip', '聽說壽星喜歡焦糖布丁 🍮'));
   btn.append(q, txt, el('span', 'home-bday__go', '翻開看看'));
   document.querySelector('.view--home .home-actions').before(btn);
   btn.addEventListener('click', () => epilogue.play(XU_BDAY_THEATER));
@@ -4654,6 +4654,8 @@ function renderKitchen() {
   if (kitchenMeal) {
     const d = kitchen.dishById(kitchenMeal);
     $('kitchen-feed-hint').textContent = `要把「${d.name}」給誰吃？（料理的好感另外算，每位每天最多 ${COOK_CAP} 點；滿了也還是可以餵）`;
+    const bdayNow = xuBday.bdayOn(); // 徐汀云生日（到 12/7）：提示焦糖＋布丁有加成（湘 12/3）
+    if (bdayNow) $('kitchen-feed-hint').textContent += `\n🎂 生日期間（到 12/7）：有焦糖＋布丁的料理餵汀云，好感另外 +${xuBday.PUDDING_BONUS}（不算在每日上限，每位每天一次）${xuBday.isCaramelPudding(d) ? '——這道就是！' : ''}`;
     const owned = Object.keys(CHARACTERS).filter(no => state.dex[no]);
     const tile = no => {
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'errand-siang'; btn.dataset.siang = no;
@@ -4668,6 +4670,7 @@ function renderKitchen() {
         const swap = kitchen.replacesBuff(state, no, d); // 餵下去會換掉原本的料理加成就先講
         btn.append(Object.assign(document.createElement('em'), { className: `errand-siang__food${swap !== false ? ' is-swap' : ''}`, textContent: `${swap === true ? '會換掉' : swap === null ? '可能換掉' : '目前'}\n${kitchen.buffShort(k.buffs[no]).replace('🍳', '')}` }));
       }
+      if (bdayNow && xuBday.XU_NOS.includes(no)) { const tag = Object.assign(document.createElement('i'), { className: 'errand-siang__bday', textContent: xuBday.isCaramelPudding(d) ? '🎂+10' : '🎂' }); tag.title = '生日：焦糖＋布丁料理好感 +10'; btn.append(tag); }
       btn.addEventListener('click', () => void feedKitchen(no, d.id));
       return { btn, like: hint.startsWith('😋'), left };
     };
