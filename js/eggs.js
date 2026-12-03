@@ -424,7 +424,7 @@ const CHARACTER_TABLE = {
   'CH-017': { no: 'CH-017', name: '翻肚橘貓・簡牧陽', rarity: 'R', line: "「你看你看！牠翻肚了！牠超喜歡我的對不對！」", image: 'ch-017-jian-muyang-cat', series: 'cats', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '棲川市・街角與橘貓', cat: '地瓜（橘貓）', he: true },
   'CH-018': { no: 'CH-018', name: '貓咪吐彩虹事件・小湘', rarity: 'R', line: "「欸欸欸！Koda你是不是又偷吃彩虹果凍了！」", image: 'ch-018-xiang-cat', series: 'cats', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '棲川市・小床與虎斑貓', cat: 'Koda（虎斑貓）' },
   // 原典・棲川市 生日紀念（湘 12/3 交卡面）：大人汀云的生日卡。12/3～12/7 限時進普通蛋／暗號蛋（poolFrom～poolUntil），明年生日再加一段
-  'CH-019': { no: 'CH-019', name: '十二月的壽星・徐汀云', rarity: 'SSR', line: "「這張卡片我會收好。至於收在哪裡——不在今天的回答範圍內。」", image: 'ch-019-xu-tingyun-birthday', series: 'chbday', origin: { id: 'xu-tingyun', world: '棲川市', role: '犯罪與人類行為學者' }, worldRole: '十二月三日・生日', he: true, poolFrom: '2026-12-03T00:00:00+08:00', poolUntil: '2026-12-08T00:00:00+08:00', sidePreview: true }, // sidePreview：先只有測試服，湘說上再拿掉
+  'CH-019': { no: 'CH-019', name: '十二月的壽星・徐汀云', rarity: 'SSR', line: "「這張卡片我會收好。至於收在哪裡——不在今天的回答範圍內。」", image: 'ch-019-xu-tingyun-birthday', series: 'chbday', origin: { id: 'xu-tingyun', world: '棲川市', role: '犯罪與人類行為學者' }, worldRole: '十二月三日・生日', he: true, poolFrom: '2026-12-03T00:00:00+08:00', poolUntil: '2026-12-08T00:00:00+08:00' }, // 湘 12/3 17:31 說「上」：正式服
   // 柴犬小湘（湘 11/28 交付文案＋立繪）：R 動物小湘，日常動物造型、不綁童年系列。普通 5／願望 6／暗號 8（比照 R 動物）。沒接的文案：docs/SIANG_122_SHIBA.md
   '122': { no: '122', name: '柴犬小湘', rarity: 'R', line: '「恭喜你獲得一隻超級可愛的小柴犬！不接受退貨喔♡」', image: 'siang-122-shiba', series: 'animals' },
   // 章魚小湘（湘 11/29 交付文案＋立繪）：R 動物小湘，海洋系、黏人。普通 5／願望 6／暗號 8。卡片台詞用湘最喜歡的「三顆心臟都在想你」。沒接的文案：docs/SIANG_123_OCTOPUS.md

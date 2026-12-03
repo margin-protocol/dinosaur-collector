@@ -159,7 +159,7 @@ export const TASTES = {
   'CH-016': { like: '清涼', dislike: '怪味', secret: ["cloud","matcha","sakura"] }, // 春天的味道：抹茶、櫻花、像雲一樣軟
   'CH-017': { like: '酥脆', dislike: '清涼', secret: ["caramel","gear","redbean"] }, // 冬天街角的烤地瓜味：甜甜的、熱熱的、脆脆的
   'CH-018': { like: '果凍', dislike: '菇香', secret: ["rainbow","star","strawberry"] }, // Koda會偷吃的那種：彩虹果凍、草莓、星星糖
-  'CH-019': { like: '濃甜', dislike: '怪味', secret: ["caramel", "milk", "moon"] }, // 口味方向：巧克力蛋糕、焦糖布丁、黑咖啡加奶。
+  'CH-019': { like: '濃甜', dislike: '怪味', secret: ["caramel", "moon", "redbean"] }, // 口味方向：巧克力蛋糕、焦糖布丁、黑咖啡加奶。
   // 異世・骰命之書《以龍之名》（湘 11/29，皮寶文案、湘交立繪）：DI-001 通關 SSR 小龍＋封面八位職業卡 DI-002～009。原稿 /mnt 專案資料夾 dice-book/copy/
   'DI-001': { like: '濃甜', dislike: '刺激', secret: ["caramel", "redbean", "sakura"] }, // 會噴火卻怕辣；最愛甜甜的焦糖、紅豆和櫻花蜜
   'DI-002': { like: '滑順', dislike: '刺激', secret: ["matcha", "moon", "pudding"] }, // 野外也帶得走的布丁，配一點清涼的月光露和抹茶
