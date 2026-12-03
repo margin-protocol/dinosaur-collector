@@ -2506,12 +2506,13 @@ function openDexDetail(no) {
   if (owned && c.origin) {
     $('dex-origin-eyebrow').textContent = `居民檔案 / ${c.no}`;
     // 原典・棲川往昔的小朋友（湘 11/28）：原典身分＝長大以後、異世身分＝現在
-    const young = worldOf(c) === 'ch', dt = (id, t) => { const el = $(id).previousElementSibling; if (el) el.textContent = t; };
-    dt('dex-origin-role', young ? '長大以後' : '原典身分'); dt('dex-origin-series', '所屬系列'); dt('dex-origin-now', young ? '現在' : '異世身分');
+    // 貓貓系列（湘 12/3）是棲川市長大以後的大家：職業＋身邊的貓
+    const cat = c.series === 'cats', ch = worldOf(c) === 'ch', young = ch && !cat, dt = (id, t) => { const el = $(id).previousElementSibling; if (el) el.textContent = t; };
+    dt('dex-origin-role', cat ? '職業' : young ? '長大以後' : '原典身分'); dt('dex-origin-series', '所屬系列'); dt('dex-origin-now', cat ? '身邊的貓' : young ? '現在' : '異世身分');
     $('dex-origin-world').textContent = c.origin.world || '—';
     $('dex-origin-role').textContent = c.origin.role || (young ? '還是秘密' : '—');
-    $('dex-origin-series').textContent = young ? (SERIES[c.series]?.name || '') : worldLabel(worldOf(c));
-    $('dex-origin-now').textContent = c.worldRole || '—';
+    $('dex-origin-series').textContent = ch ? (SERIES[c.series]?.name || '') : worldLabel(worldOf(c));
+    $('dex-origin-now').textContent = (cat ? c.cat : c.worldRole) || '—';
     $('dex-origin-quote').textContent = c.quote || '';
     $('dex-origin-quote').hidden = !c.quote;
   }

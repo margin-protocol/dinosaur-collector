@@ -150,6 +150,15 @@ export const TASTES = {
   'CH-008': { like: '滑順', dislike: '果香', secret: ["cloud", "pudding", "sakura"] }, // 口味方向：雞蛋布丁、巧克力牛奶、鹽烤雞腿、奶油鬆餅、造型餅乾。
   'CH-009': { like: '酥脆', dislike: '清涼', secret: ["gear", "mushroom", "pudding"] }, // 口味方向：洋芋片、巧克力餅乾、雞腿便當、奶油餐包、布丁。
   'CH-010': { like: '果香', dislike: '怪味', secret: ["milk", "rainbow", "strawberry"] }, // 口味方向：水果拼盤、奶油義大利麵、雞蛋三明治、優格、巧克力蛋糕。
+  // 原典・貓貓系列（湘 12/3，全員 R，德寶寫文案）：CH-011～018，棲川市成年版＋各自的貓。沒接的文案在 docs/SIANG_CH_CATS.md
+  'CH-011': { like: '奶香', dislike: '刺激', secret: ["caramel","milk","moon"] }, // 外拍時帶的焦糖奶茶，放涼了也好喝
+  'CH-012': { like: '濃甜', dislike: '怪味', secret: ["caramel","glitch","milk"] }, // 其實喜歡甜的；故障糖漿是被註腳打翻進去才發現好吃
+  'CH-013': { like: '菇香', dislike: '濃甜', secret: ["lightning","mushroom","tangyuan"] }, // 值夜班喝的熱湯：菇、幾顆湯圓，加一點提神的雷電糖
+  'CH-014': { like: '酥脆', dislike: '果凍', secret: ["gear","milk","redbean"] }, // 值勤時塞在口袋的餅乾、牛奶和紅豆麵包
+  'CH-015': { like: '果香', dislike: '刺激', secret: ["caramel","redbean","strawberry"] }, // 開完庭獎勵自己的甜點：焦糖、紅豆、草莓
+  'CH-016': { like: '清涼', dislike: '怪味', secret: ["cloud","matcha","sakura"] }, // 春天的味道：抹茶、櫻花、像雲一樣軟
+  'CH-017': { like: '酥脆', dislike: '清涼', secret: ["caramel","gear","redbean"] }, // 冬天街角的烤地瓜味：甜甜的、熱熱的、脆脆的
+  'CH-018': { like: '果凍', dislike: '菇香', secret: ["rainbow","star","strawberry"] }, // 鈴鐺會偷吃的那種：彩虹果凍、草莓、星星糖
   // 異世・骰命之書《以龍之名》（湘 11/29，皮寶文案、湘交立繪）：DI-001 通關 SSR 小龍＋封面八位職業卡 DI-002～009。原稿 /mnt 專案資料夾 dice-book/copy/
   'DI-001': { like: '濃甜', dislike: '刺激', secret: ["caramel", "redbean", "sakura"] }, // 會噴火卻怕辣；最愛甜甜的焦糖、紅豆和櫻花蜜
   'DI-002': { like: '滑順', dislike: '刺激', secret: ["matcha", "moon", "pudding"] }, // 野外也帶得走的布丁，配一點清涼的月光露和抹茶

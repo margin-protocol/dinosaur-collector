@@ -1663,6 +1663,94 @@
       ]
     },
     {
+      "no": "CH-011",
+      "name": "草叢裡的模特兒・聞止水",
+      "like": "奶香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "caramel",
+        "milk",
+        "moon"
+      ]
+    },
+    {
+      "no": "CH-012",
+      "name": "被貓審稿的學者・徐汀云",
+      "like": "濃甜",
+      "dislike": "怪味",
+      "secret_combo": [
+        "caramel",
+        "glitch",
+        "milk"
+      ]
+    },
+    {
+      "no": "CH-013",
+      "name": "值班室的白貓・游未遲",
+      "like": "菇香",
+      "dislike": "濃甜",
+      "secret_combo": [
+        "lightning",
+        "mushroom",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "CH-014",
+      "name": "警局門口的黑貓・杜今朝",
+      "like": "酥脆",
+      "dislike": "果凍",
+      "secret_combo": [
+        "gear",
+        "milk",
+        "redbean"
+      ]
+    },
+    {
+      "no": "CH-015",
+      "name": "當事人是隻貓・程不言",
+      "like": "果香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "caramel",
+        "redbean",
+        "strawberry"
+      ]
+    },
+    {
+      "no": "CH-016",
+      "name": "玳瑁與小盆景・林晏洄",
+      "like": "清涼",
+      "dislike": "怪味",
+      "secret_combo": [
+        "cloud",
+        "matcha",
+        "sakura"
+      ]
+    },
+    {
+      "no": "CH-017",
+      "name": "翻肚橘貓・簡牧陽",
+      "like": "酥脆",
+      "dislike": "清涼",
+      "secret_combo": [
+        "caramel",
+        "gear",
+        "redbean"
+      ]
+    },
+    {
+      "no": "CH-018",
+      "name": "貓咪吐彩虹事件・小湘",
+      "like": "果凍",
+      "dislike": "菇香",
+      "secret_combo": [
+        "rainbow",
+        "star",
+        "strawberry"
+      ]
+    },
+    {
       "no": "122",
       "name": "柴犬小湘",
       "like": "滑順",
