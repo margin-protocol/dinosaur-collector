@@ -1,6 +1,7 @@
 // 化石交換所：抽到重複的小湘會得到化石碎片，可以在這裡換東西
 import { labSlots, LAB_SLOT_COST } from './lab.js';
 import { weekKey } from './candy.js';
+import { poolOpen } from './eggs.js';
 export const FOSSIL_ENERGY = 15; // 3 化石換多少能量
 export const FOSSIL_OFFERS = [
   { id: 'energy', name: '15 能量', cost: 3, desc: '馬上可以拿去孵蛋' }, // 湘 11/20：從 30 調成 15，化石留著換蛋比較划算
@@ -26,11 +27,10 @@ export const cheapestPick = (state, eggs, chars) => Math.min(Infinity, ...pickab
 
 // 可以指定的小湘：一般蛋池裡有、還沒收集的（節日、縣市、約會、配方等特殊小湘不行）
 // 有 poolFrom 的（例如 No.099 公民小湘 11/28 起）到那天才能指定，和蛋池同一天開放
-const localDay = (now) => `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+// 12/3 起跟蛋池共用 poolOpen：精確開放時間、poolUntil 限時退池都一致（已經換到的蛋不收回）
 export function pickable(state, eggs, chars, now = new Date()) {
   const pool = new Set(['ordinary', 'wish', 'cipher', 'weather'].flatMap((id) => Object.keys(eggs[id]?.pool || {})));
-  const today = localDay(now);
-  return [...pool].filter((no) => chars[no] && !state.dex?.[no] && !(chars[no].poolFrom && chars[no].poolFrom > today)).sort();
+  return [...pool].filter((no) => chars[no] && !state.dex?.[no] && poolOpen(chars[no], now)).sort();
 }
 
 // 第二個研究欄位（湘 11/25：玩家許願，定價 500）

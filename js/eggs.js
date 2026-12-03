@@ -576,12 +576,16 @@ const localDay = (now = new Date()) => `${now.getFullYear()}-${String(now.getMon
 // 只有自己圖鑑裡已經有的才會出現，權重跟該蛋同稀有度的小湘一樣
 export const JOIN_WHEN_OWNED = ['062', '063', '064', '086', '087', '101', '102', '103', '104', '105', '106', 'MO-009', 'MO-010', 'MO-011']; // 頁邊江湖三寶（湘 11/26）也是拿到就進
 export const OWNED_WEIGHT = { ordinary: { SR: 2, SSR: 0.6, UR: 0.3 }, star: { SR: 3, SSR: 1, UR: 1 } };
+// 這位居民現在在不在卡池時間內（poolFrom 可寫日期或精確時間；poolUntil 限時卡池）。蛋池和化石交換所「指定居民」共用（12/3 湘抓到兩邊不同步）
+export function poolOpen(c, now = new Date()) {
+  if (!c) return false;
+  if (c.poolFrom && (c.poolFrom.includes('T') ? Date.parse(c.poolFrom) > now.getTime() : c.poolFrom > localDay(now))) return false; // 墨痕江湖下卷 11/29 12:00
+  if (c.poolUntil && Date.parse(c.poolUntil) <= now.getTime()) return false; // 徐汀云生日卡 12/3～12/7
+  return true;
+}
 export function activePool(egg, now = new Date(), dex = null) {
   if (!egg?.pool) return null;
-  const today = localDay(now);
-  const notYet = (from) => (from.includes('T') ? Date.parse(from) > now.getTime() : from > today); // poolFrom 可寫日期或精確時間（墨痕江湖下卷 11/29 12:00）
-  const ended = (until) => Date.parse(until) <= now.getTime(); // poolUntil：限時卡池（湘 12/3 徐汀云生日卡 12/3～12/7）
-  const hidden = Object.keys(egg.pool).filter((no) => (CHARACTERS[no]?.poolFrom && notYet(CHARACTERS[no].poolFrom)) || (CHARACTERS[no]?.poolUntil && ended(CHARACTERS[no].poolUntil)));
+  const hidden = Object.keys(egg.pool).filter((no) => CHARACTERS[no] && !poolOpen(CHARACTERS[no], now));
   const base = hidden.length ? Object.fromEntries(Object.entries(egg.pool).filter(([no]) => !hidden.includes(no))) : egg.pool;
   const weights = OWNED_WEIGHT[egg.id];
   const joined = dex && weights ? JOIN_WHEN_OWNED.filter((no) => dex[no] && weights[CHARACTERS[no]?.rarity] && !base[no]) : [];

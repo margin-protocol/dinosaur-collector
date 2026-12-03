@@ -22,4 +22,12 @@ const day = '2026-12-03';
 assert.equal(gain(st, 'CH-002', 'bday', day).added, 10);
 assert.equal(gain(st, 'CH-002', 'bday', day).added, 0, '每位每天一次');
 ensureAffection(st); assert.equal(st.affection['CH-002'].bday, day, '存檔整理後還記得');
-console.log('xu birthday: window, egg boosts, letter once, title on 12/3 only, pudding +10 daily PASS');
+// 壽星卡 CH-019：化石交換所「指定居民」和蛋池同一套時間（12/3 湘抓到 12/8 後還能指定、12/3 當天卻要 12/4 才出現）
+const E = await import('../js/eggs.js'); const F = await import('../js/fossils.js');
+const at = (d) => new Date(d);
+for (const [d, open] of [['2026-12-02T23:59:00+08:00', false], ['2026-12-03T00:00:00+08:00', true], ['2026-12-07T23:59:00+08:00', true], ['2026-12-08T00:00:00+08:00', false]]) {
+  assert.equal(F.pickable({ dex: {} }, E.EGGS, E.CHARACTERS, at(d)).includes('CH-019'), open, `指定 ${d}`);
+  assert.equal(Boolean(E.activePool(E.EGGS.ordinary, at(d))['CH-019']), open, `普通蛋 ${d}`);
+}
+assert(F.pickable({ dex: {} }, E.EGGS, E.CHARACTERS, at('2026-11-28T00:01:00')).includes('099'), '只寫日期的 poolFrom 照舊');
+console.log('xu birthday: window, egg boosts, letter once, title on 12/3 only, pudding +10 daily, CH-019 pick = pool window PASS');
