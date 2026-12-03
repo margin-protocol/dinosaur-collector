@@ -48,6 +48,7 @@
 | 相遇紀念日（12/1） | 居民遇見滿 30／100／200／365／520／730／1000／1095 天和每滿一年那天，小恐龍在首頁講一句（開遊戲 6 秒後或閒聊時），不發獎勵 | anniversary.js、app.js `sayAnniversary` | anniv `{ no: 已經講過的天數 }` |
 | 分享書頁（12/1） | 研究者手記 → 收藏 →「分享書頁」：入住的居民、圖鑑數、等級、稱號、相遇天數畫成 1080×1350 圖，分享或存圖；只在手機上畫 | share-card.js、app.js `openShare` | 無 |
 | 每日相簿 | 主題拍照的縮圖；12/1 起縮圖放 IndexedDB 縮圖倉庫（key `album/日期/願望.jpg`），localStorage 只留清單；舊相簿開遊戲時自動搬 | app.js `saveAlbumPhoto`、`offloadAlbum`、thumbs.js | 不進存檔（localStorage `siang-collector:daily-album:v1`） |
+| 徐汀云生日（12/3～12/7） | 首頁生日紙條卡播《四個汀云的生日會》；生日信（附 100 化石）；四個汀云孵化 ×2；餵汀云焦糖＋布丁料理好感 +10（每位每天一次）；12/3 登入送稱號「第一百零一個問題」；化石小舖主題「汀云的筆記本」（tingyun，淺色）。先只開測試服：`XU_BDAY_LIVE`、shop.js `TINGYUN_OPEN` | xu-birthday.js、xu-birthday-theater.js、app.js `homeXuBday`／`checkXuBirthday` | xuBday `{ title }`、letters.mail `bday-xu-2026`、affection[no].bday |
 | 新手引導 | 初次相遇五步帶路；功能逐步解鎖（出門／轉盤／討伐／檔案館，只算自己孵到的居民，dex 有 `from` 的活動送卡不算）；每個功能第一次打開的小恐龍解說（只一次）；手記「玩法指南」列出各功能怎麼玩。12/1 補上廚房、羈絆與插畫圖鑑（`follows: 'battle'` 跟討伐一起出現）、研究室、化石交換所、稱號櫃、骰命之書（`when: 'dice'` 開放才列）、問題反饋 | tutorial.js、guide.js（`FEATURES`，新系統上線要補一筆）、ui-icons.js | tutorial、guide |
 
 畫面怎麼串起來都在 app.js（約 5,500 行），找某個畫面先搜它的 id。

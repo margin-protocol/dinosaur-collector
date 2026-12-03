@@ -4,6 +4,8 @@ import { createBattleTheater } from './battle-theater.js';
 import { createEpilogueTheater } from './chapter-epilogue.js';
 import { buildStories } from './event-theater.js';
 import { RIBBON_THEATER } from './ribbon-theater.js';
+import { XU_BDAY_THEATER } from './xu-birthday-theater.js';
+import * as xuBday from './xu-birthday.js'; // 徐汀云生日（湘 12/3）
 import * as ribbon from './ribbon-day.js'; // 世界愛滋日紀念《與你同席》（湘 12/1）
 import { SIANG_100_THEATER } from './siang-100-theater.js'; // No.100 一萬天小湘好感 Lv.5 劇場（湘 11/29）
 const EVENT_THEATER_SKIN = 'b'; // 活動劇情劇場外觀（湘選；a 劇場／b 水墨卷軸／c 說書頭像）
@@ -657,6 +659,7 @@ function hatchBoosts(s, now = new Date()) {
   if (rainingToday(s, todayKey(now))) boosts.push(RAIN_BOOST);
   if (isNight(now)) boosts.push(NIGHT_BOOST);
   if (s.egg?.id === 'weather') boosts.push(...weatherBoosts(s, todayKey(now), now));
+  boosts.push(...xuBday.bdayBoosts(now.getTime())); // 徐汀云生日：四個汀云 ×2（到 12/7）
   return boosts;
 }
 
@@ -1246,7 +1249,7 @@ function renderAll() {
   renderHomeEvent();
   if ($('checkin-badge')) $('checkin-badge').hidden = !state.seenIntro || checkedToday(state);
   if (document.getElementById('missions-badge')) renderMissionsBadge();
-  if (document.getElementById('bingo-badge')) { renderBingoBadge(); checkRecipes(); checkDevteam(); checkUnlucky(); checkRibbonCard(); }
+  if (document.getElementById('bingo-badge')) { renderBingoBadge(); checkRecipes(); checkDevteam(); checkUnlucky(); checkRibbonCard(); checkXuBirthday(); }
   if (document.getElementById('achievement-badge')) renderAchievementBadge();
   if (document.getElementById('dex-detail')) grantKeepsakes();
   if (document.getElementById('dino-task')) renderDinoTask();
@@ -2113,6 +2116,18 @@ function checkUnlucky() {
     welcomeResident(c.no, state.dex); renderAll();
   }, () => { unluckyBusy = false; });
 }
+// 徐汀云生日（12/3）：打開遊戲收到他的生日信（附化石）；生日當天登入送稱號
+let xuBdayBusy = false;
+function checkXuBirthday() {
+  if (xuBdayBusy || popupBusy() || !(xuBday.letterDue(state) || xuBday.titleDue(state))) return;
+  xuBdayBusy = true;
+  void updateState(current => xuBday.checkIn(current)).then(t => {
+    state = t.state; xuBdayBusy = false; const r = t.result || {};
+    if (!r.letter && !r.title) return;
+    renderAll();
+    toast(r.letter && r.title ? '徐汀云寄來一封生日信，還收到稱號「第一百零一個問題」！到首頁的紙條看看吧。' : r.letter ? '徐汀云寄來一封生日信！到首頁的紙條看看吧。' : '今天是徐汀云生日，收到稱號「第一百零一個問題」！');
+  }, () => { xuBdayBusy = false; });
+}
 // 世界愛滋日：活動期間打開遊戲，紅絲帶・小湘直接加入收藏（不必孵化、不必抽卡）
 let ribbonBusy = false;
 function checkRibbonCard() {
@@ -2132,7 +2147,7 @@ function showRibbonCard() {
   $('reveal').dataset.kind = 'gift';
   welcomeResident(c.no, state.dex); renderAll();
 }
-setInterval(() => { if (state.seenIntro) checkRibbonCard(); }, 4000); // 「有什麼新東西」之類的視窗關掉後也會補送
+setInterval(() => { if (state.seenIntro) { checkRibbonCard(); checkXuBirthday(); } }, 4000); // 「有什麼新東西」之類的視窗關掉後也會補送
 const ribbonTable = ribbon.initRibbonTable({
   getState: () => state,
   commit: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
@@ -2737,7 +2752,7 @@ function claimLetterGift(letter) {
   }).then(t => {
     state = t.state; if (!t.result) return false; renderAll(); if (readingLetter?.id === letter.id) renderLetterGift(letter);
     if (mail.all) void publicApi('POST', `/broadcast/${encodeURIComponent(mail.id.slice(4))}/claim`);
-    toast(`收下湘附的禮物：${giftText(gifts)}！${gifts.some(rewardIsEgg) ? '蛋在培育室的「選擇蛋」。' : ''}`);
+    toast(`收下${mail.from || '湘'}附的禮物：${giftText(gifts)}！${gifts.some(rewardIsEgg) ? '蛋在培育室的「選擇蛋」。' : ''}`);
     return true;
   });
 }
@@ -4348,6 +4363,7 @@ function openEventHub(id) {
 function renderHomeEvent() {
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }; // renderAll 很早就會跑，不能用檔尾的 el
   document.querySelectorAll('.home-event').forEach(n => n.remove());
+  if (state.seenIntro) homeXuBday(el);
   if (!state.seenIntro || !guide.isUnlocked(state, 'battle')) return;
   const nowMs = events.eventNow(structuredClone({ clock: state.clock })); const list = events.activeEvents(state, nowMs);
   homeSidePv(el, nowMs);
@@ -4361,6 +4377,16 @@ function renderHomeEvent() {
   const txt = el('span', 'home-event__text'); txt.append(el('small', null, `${name} · ${sub}`), el('b', null, def.subtitle));
   if (soon) { btn.classList.add('is-soon'); txt.append(el('small', 'home-event__when', `${new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(sch.startMs)} 開始`)); } btn.append(seal, txt, el('span', 'home-event__go', '⟶')); document.querySelector('.view--home .home-actions').before(btn);
   btn.addEventListener('click', () => openEventHub(def.id));
+}
+// 徐汀云生日橫幅（湘 12/3 改選 C 筆記本紙條，配主題 A）：12/3～12/7，點了播生日小劇場
+function homeXuBday(el) {
+  if (!xuBday.bdayOn()) return;
+  const btn = el('button', 'home-event home-bday'); btn.type = 'button'; btn.setAttribute('aria-label', '徐汀云生日：看生日小劇場《四個汀云的生日會》');
+  const q = el('i', 'home-bday__q', '?'); q.setAttribute('aria-hidden', 'true');
+  const txt = el('span', 'home-event__text'); txt.append(el('small', null, '第一百零二個問題'), el('b', null, '「今天，是誰的生日？」'));
+  btn.append(q, txt, el('span', 'home-bday__go', '翻開看看'));
+  document.querySelector('.view--home .home-actions').before(btn);
+  btn.addEventListener('click', () => epilogue.play(XU_BDAY_THEATER));
 }
 // 島嶼不歸檔預告片（湘 11/28：12/5 中午開放，先播宣傳影片給玩家看；影片壓小放 assets/video）
 function sidePvConf() { return { src: 'assets/video/island-pv.mp4', poster: 'assets/video/island-pv-poster.jpg', line: 'island' }; } // 函式（renderAll 很早就跑，const 還沒初始化）
@@ -4674,7 +4700,7 @@ function renderKitchen() {
     box.querySelector('small').textContent = `${CHARACTERS[r.no].name} · ${r.dish.name}`;
     box.querySelector('b').textContent = `${rt.icon} ${rt.label}${r.secretFound ? '　💖 找到秘密最愛！' : ''}`;
     box.querySelector('p').textContent = `「${r.line}」`;
-    box.querySelector('span').textContent = [r.added ? `♡ +${r.added}` : '今天的料理好感滿了（明天再來）', r.buff && `下一次討伐：${kitchen.buffText(r.buff)}${r.replaced ? `（換掉了原本的${kitchen.buffText(r.replaced)}）` : ''}`].filter(Boolean).join(' · ');
+    box.querySelector('span').textContent = [r.added ? `♡ +${r.added}` : '今天的料理好感滿了（明天再來）', r.bday && `🎂 生日布丁 ♡ +${r.bday}`, r.buff && `下一次討伐：${kitchen.buffText(r.buff)}${r.replaced ? `（換掉了原本的${kitchen.buffText(r.replaced)}）` : ''}`].filter(Boolean).join(' · ');
     const found = [r.learned?.like && `喜歡「${r.learned.like}」${tagIcons(r.learned.like)}`, r.learned?.dislike && `討厭「${r.learned.dislike}」${tagIcons(r.learned.dislike)}`].filter(Boolean);
     if (found.length) box.append(Object.assign(document.createElement('span'), { className: 'kitchen-learned', textContent: `📒 口味筆記新發現：${CHARACTERS[r.no].name}${found.join('，')}` }));
     res.append(box);

@@ -5,6 +5,7 @@ import { CHARACTERS } from './eggs.js';
 import { TASTES } from './taste-profiles.js';
 import { gain } from './affection.js';
 import { KITCHEN_LINES } from './kitchen-lines.js';
+import { puddingBonusDue } from './xu-birthday.js';
 
 export const INGREDIENTS = [
   { id: 'strawberry', name: '草莓', short: '草莓', tag: '果香', icon: '🍓', chapter: 1 },
@@ -171,6 +172,7 @@ export function feed(state, no, dishId, today) {
   tasted[dish.id] = r;
   if (dish.dark) k.darkFed += 1;
   const g = gain(state, no, 'cook', today, rating.points);
+  const bday = puddingBonusDue(no, dish) ? gain(state, no, 'bday', today).added : 0; // 徐汀云生日：焦糖布丁另外 +10
   let buff = null, replaced = null;
   const eff = dish.effect;
   if (eff) {
@@ -179,7 +181,7 @@ export function feed(state, no, dishId, today) {
   }
   const after = tasteNotes(state, no);
   const learned = { like: !before.like && after.like ? after.like : null, dislike: !before.dislike && after.dislike ? after.dislike : null };
-  return { no, dish, learned, rating: r, points: rating.points, added: g.added, up: g.up, capped: g.added < rating.points, buff, replaced, secretFound, firstTaste, line: reaction(no, dish, r) };
+  return { no, dish, learned, rating: r, points: rating.points, added: g.added, up: g.up, capped: g.added < rating.points, buff, replaced, secretFound, firstTaste, bday, line: reaction(no, dish, r) };
 }
 
 // 小格子用的短字：🍳戰力+5%／🍳減時5%／🍳採集+1

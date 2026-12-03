@@ -223,3 +223,8 @@
 .epi__paper-by { display:block; margin-top:10px; text-align:right; font-weight:500; font-size:14px; color:#6b4b47; }
 .epi__paper-hint { position:absolute; right:22px; bottom:12px; font-size:11px; color:#f1cfb5; }
 .epi__stage[data-kind="note"] .epi__bar { z-index:8; } /* 紙條攤開時「跳過／×」還是按得到 */
+/* 徐汀云生日小劇場（12/3）：四個汀云同台 */
+.epi__actor.is-Q1 { left:-5%; width:33%; bottom:22%; }
+.epi__actor.is-Q2 { left:19%; width:33%; bottom:27%; }
+.epi__actor.is-Q3 { right:19%; width:33%; bottom:27%; }
+.epi__actor.is-Q4 { right:-5%; width:33%; bottom:22%; }

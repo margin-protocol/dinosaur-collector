@@ -80,6 +80,13 @@
   --t-button:#7a3328; --t-button-end:#52221b; --t-light:#f5dcc0; --t-ink:#3b1e18;
   --t-scene:#1d1210c4; --t-page:#1d1210f2;
 }
+/* 徐汀云生日主題（12/3，湘選 A 問題筆記本、不要橫線）：淺色，背景是顧問版立繪 */
+:root[data-theme="tingyun"], [data-palette="tingyun"] {
+  --t-bg:#f5efe1; --t-panel:#fdf9f0; --t-raised:#efe6d3; --t-selected:#dde3ea;
+  --t-line:#98a6b6; --t-text:#26334a; --t-muted:#4d5a6c; --t-accent:#2d5486;
+  --t-button:#dfe6ef; --t-button-end:#cbd6e4; --t-light:#e8edf3; --t-ink:#26334a;
+  --t-mode:light; --t-cta-end:#d3dde9; --t-scene:#f5efe140; --t-page:#fdf9f0e6;
+}
 :root[data-theme] {
   color-scheme:var(--t-mode); --bg-deep:var(--t-bg); --bg-panel:var(--t-panel); --line:var(--t-line);
   --ivory:var(--t-text); --pearl:var(--t-muted); --silver:var(--t-muted);
@@ -103,9 +110,14 @@ body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var
 :root[data-theme="dragon"] body:not([data-view="home"]) { background-image:linear-gradient(var(--t-page),var(--t-page)),url('../assets/scene/dice/lair.webp'); }
 :root[data-theme="dragon"] body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var(--t-scene)),url('../assets/scene/dice/lair.webp'); }
 [data-palette="dragon"] :is(.theme-choice__preview,.shop-theme__pv) { background:url('../assets/scene/dragon-thumb.webp') center 45% / cover; }
-:is([data-palette="island"],[data-palette="dragon"]) .shop-theme__pv i { display:none; }
+/* 徐汀云生日主題背景 */
+:root[data-theme="tingyun"] body { background:linear-gradient(var(--t-scene),var(--t-scene)),url('../assets/scene/xu/tingyun-bg.webp') center top / cover no-repeat var(--t-bg); background-attachment:fixed; }
+:root[data-theme="tingyun"] body:not([data-view="home"]) { background-image:linear-gradient(var(--t-page),var(--t-page)),url('../assets/scene/xu/tingyun-bg.webp'); }
+:root[data-theme="tingyun"] body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var(--t-scene)),url('../assets/scene/xu/tingyun-bg.webp'); }
+[data-palette="tingyun"] :is(.theme-choice__preview,.shop-theme__pv) { background:url('../assets/scene/xu/tingyun-thumb.webp') center 30% / cover; }
+:is([data-palette="island"],[data-palette="dragon"],[data-palette="tingyun"]) .shop-theme__pv i { display:none; }
 /* 背景圖比較花：字加一圈底色光暈，看得清楚（湘 11/29） */
-:root:is([data-theme="island"],[data-theme="dragon"]) :is(.topbar,.home-heading,.companion-room) :is(h1,h2,p,span,small,b,.resident-name,.bubble__text,.room-empty) { text-shadow:0 0 2px var(--t-bg),0 0 6px var(--t-bg),0 0 10px var(--t-bg); }
+:root:is([data-theme="island"],[data-theme="dragon"],[data-theme="tingyun"]) :is(.topbar,.home-heading,.companion-room) :is(h1,h2,p,span,small,b,.resident-name,.bubble__text,.room-empty) { text-shadow:0 0 2px var(--t-bg),0 0 6px var(--t-bg),0 0 10px var(--t-bg); }
 .theme-choice.is-locked { opacity:.72; }
 .theme-choice.is-locked .theme-choice__preview { filter:grayscale(.6); }
 /* Preserve the original art and semantic target colours: no filters on characters, eggs or wish gems. */
@@ -166,16 +178,16 @@ body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var
 @media(prefers-reduced-motion:reduce) { .theme-choice { transition:none; } }
 
 /* Keep stage labels legible over the softly lit room, including nighttime ambience. */
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) .companion-room.is-night::before { background:radial-gradient(ellipse 60% 55% at 50% 48%,#d9e8f322,transparent 75%); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) :is(.room-empty,.resident-name,.bubble__text,.wish-dialogue p) { text-shadow:none; }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) :is(.ach-tile.is-ready,.bingo-cell.is-line) { background:var(--t-selected); color:var(--t-text); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) .ach-tile.is-ready small { color:var(--t-accent); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) :is(.room-gift,.letter-new,.incubation-omen) { color:var(--t-accent); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) .topbar__brand { color:var(--t-text); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .companion-room.is-night::before { background:radial-gradient(ellipse 60% 55% at 50% 48%,#d9e8f322,transparent 75%); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) :is(.room-empty,.resident-name,.bubble__text,.wish-dialogue p) { text-shadow:none; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) :is(.ach-tile.is-ready,.bingo-cell.is-line) { background:var(--t-selected); color:var(--t-text); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .ach-tile.is-ready small { color:var(--t-accent); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) :is(.room-gift,.letter-new,.incubation-omen) { color:var(--t-accent); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .topbar__brand { color:var(--t-text); }
 
 .online { color:var(--t-muted); }
 .resident-dex { background:var(--t-panel); color:var(--t-text); border-color:var(--t-line); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) .pips i.is-on { background:var(--t-accent); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .pips i.is-on { background:var(--t-accent); }
 /* Give the document its own canvas so the room keeps painting on tall screens. */
 html { background:var(--t-bg); }
 .egg-select-entry { background:var(--t-raised); color:var(--t-text); border-color:var(--t-line); }
@@ -199,7 +211,7 @@ html { background:var(--t-bg); }
   --font-mono: var(--font-serif-mix);
 }
 body, button, input, select, textarea { font-variant-numeric: lining-nums tabular-nums; }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) .letter-item .letter-star { color:#c0841a; }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) .letter-empty { color:var(--t-muted); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="yanyu"]) .letter-tabs small { background:#00000012; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .letter-item .letter-star { color:#c0841a; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .letter-empty { color:var(--t-muted); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .letter-tabs small { background:#00000012; }
 .theme-choice[hidden] { display:none; }
