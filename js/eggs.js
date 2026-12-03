@@ -415,14 +415,14 @@ const CHARACTER_TABLE = {
   'CH-009': { no: 'CH-009', name: '口袋補給員・小ㄊㄧ', rarity: 'SR', line: "「……你好。你要吃餅乾嗎？我有多帶。」", image: 'ch-009-ti', series: 'qichuan', origin: { id: 'ti', world: '棲川市', role: '公務員' }, worldRole: '8 歲・口袋補給員', he: true },
   'CH-010': { no: 'CH-010', name: '今日計畫長・小ㄅㄅ', rarity: 'SR', line: "「你好呀！你今天有空嗎？我看看能不能把你排進遊戲時間。」", image: 'ch-010-bb', series: 'qichuan', origin: { id: 'bb', world: '棲川市', role: '生物老師' }, worldRole: '8 歲・今日計畫長', he: true },
   // 原典・貓貓系列（湘 12/3，全員 R，德寶寫文案）：CH-011～018，棲川市成年版＋各自的貓。沒接的文案在 docs/SIANG_CH_CATS.md
-  'CH-011': { no: 'CH-011', name: '草叢裡的模特兒・聞止水', rarity: 'R', line: "「別動。……不是說你，是說牠。」", image: 'ch-011-wen-zhishui-cat', series: 'cats', origin: { id: 'wen-zhishui', world: '棲川市', role: '紀實攝影師' }, worldRole: '棲川市・草叢與虎斑貓', cat: '麥穗（虎斑貓）', sidePreview: true },
-  'CH-012': { no: 'CH-012', name: '被貓審稿的學者・徐汀云', rarity: 'R', line: "「這一段的論證有漏洞。……不是我說的，是牠的爪子說的。」", image: 'ch-012-xu-tingyun-cat', series: 'cats', origin: { id: 'xu-tingyun', world: '棲川市', role: '犯罪與人類行為學者' }, worldRole: '棲川市・書桌與灰貓', cat: '註腳（灰色短毛貓）', he: true, sidePreview: true },
-  'CH-013': { no: 'CH-013', name: '值班室的白貓・游未遲', rarity: 'R', line: "「別吵，牠在睡。……我也想睡。」", image: 'ch-013-you-weichi-cat', series: 'cats', origin: { id: 'you-weichi', world: '棲川市', role: '法醫' }, worldRole: '棲川市・推車與白貓', cat: '紗布（白貓）', he: true, sidePreview: true },
-  'CH-014': { no: 'CH-014', name: '警局門口的黑貓・杜今朝', rarity: 'R', line: "「別看牠這樣，牠是我最可靠的線民。」", image: 'ch-014-du-jinzhao-cat', series: 'cats', origin: { id: 'du-jinzhao', world: '棲川市', role: '刑警' }, worldRole: '棲川市・警局台階與黑貓', cat: '線民（黑貓）', he: true, sidePreview: true },
-  'CH-015': { no: 'CH-015', name: '當事人是隻貓・程不言', rarity: 'R', line: "「我的當事人主張，那個罐頭本來就是牠的。」", image: 'ch-015-cheng-buyan-cat', series: 'cats', origin: { id: 'cheng-buyan', world: '棲川市', role: '刑事辯護律師' }, worldRole: '棲川市・法院台階與賓士貓', cat: '當事人（賓士貓）', he: true, sidePreview: true },
-  'CH-016': { no: 'CH-016', name: '玳瑁與小盆景・林晏洄', rarity: 'R', line: "「你看，牠的花色像不像秋天的森林？」", image: 'ch-016-lin-yanhui-cat', series: 'cats', origin: { id: 'lin-yanhui', world: '棲川市', role: '環境顧問' }, worldRole: '棲川市・石板路與玳瑁貓', cat: '苔蘚（玳瑁貓）', he: true, sidePreview: true },
-  'CH-017': { no: 'CH-017', name: '翻肚橘貓・簡牧陽', rarity: 'R', line: "「你看你看！牠翻肚了！牠超喜歡我的對不對！」", image: 'ch-017-jian-muyang-cat', series: 'cats', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '棲川市・街角與橘貓', cat: '地瓜（橘貓）', he: true, sidePreview: true },
-  'CH-018': { no: 'CH-018', name: '貓咪吐彩虹事件・小湘', rarity: 'R', line: "「欸欸欸！Koda你是不是又偷吃彩虹果凍了！」", image: 'ch-018-xiang-cat', series: 'cats', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '棲川市・小床與虎斑貓', cat: 'Koda（虎斑貓）', sidePreview: true },
+  'CH-011': { no: 'CH-011', name: '草叢裡的模特兒・聞止水', rarity: 'R', line: "「別動。……不是說你，是說牠。」", image: 'ch-011-wen-zhishui-cat', series: 'cats', origin: { id: 'wen-zhishui', world: '棲川市', role: '紀實攝影師' }, worldRole: '棲川市・草叢與虎斑貓', cat: '麥穗（虎斑貓）' },
+  'CH-012': { no: 'CH-012', name: '被貓審稿的學者・徐汀云', rarity: 'R', line: "「這一段的論證有漏洞。……不是我說的，是牠的爪子說的。」", image: 'ch-012-xu-tingyun-cat', series: 'cats', origin: { id: 'xu-tingyun', world: '棲川市', role: '犯罪與人類行為學者' }, worldRole: '棲川市・書桌與灰貓', cat: '註腳（灰色短毛貓）', he: true },
+  'CH-013': { no: 'CH-013', name: '值班室的白貓・游未遲', rarity: 'R', line: "「別吵，牠在睡。……我也想睡。」", image: 'ch-013-you-weichi-cat', series: 'cats', origin: { id: 'you-weichi', world: '棲川市', role: '法醫' }, worldRole: '棲川市・推車與白貓', cat: '紗布（白貓）', he: true },
+  'CH-014': { no: 'CH-014', name: '警局門口的黑貓・杜今朝', rarity: 'R', line: "「別看牠這樣，牠是我最可靠的線民。」", image: 'ch-014-du-jinzhao-cat', series: 'cats', origin: { id: 'du-jinzhao', world: '棲川市', role: '刑警' }, worldRole: '棲川市・警局台階與黑貓', cat: '線民（黑貓）', he: true },
+  'CH-015': { no: 'CH-015', name: '當事人是隻貓・程不言', rarity: 'R', line: "「我的當事人主張，那個罐頭本來就是牠的。」", image: 'ch-015-cheng-buyan-cat', series: 'cats', origin: { id: 'cheng-buyan', world: '棲川市', role: '刑事辯護律師' }, worldRole: '棲川市・法院台階與賓士貓', cat: '當事人（賓士貓）', he: true },
+  'CH-016': { no: 'CH-016', name: '玳瑁與小盆景・林晏洄', rarity: 'R', line: "「你看，牠的花色像不像秋天的森林？」", image: 'ch-016-lin-yanhui-cat', series: 'cats', origin: { id: 'lin-yanhui', world: '棲川市', role: '環境顧問' }, worldRole: '棲川市・石板路與玳瑁貓', cat: '苔蘚（玳瑁貓）', he: true },
+  'CH-017': { no: 'CH-017', name: '翻肚橘貓・簡牧陽', rarity: 'R', line: "「你看你看！牠翻肚了！牠超喜歡我的對不對！」", image: 'ch-017-jian-muyang-cat', series: 'cats', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '棲川市・街角與橘貓', cat: '地瓜（橘貓）', he: true },
+  'CH-018': { no: 'CH-018', name: '貓咪吐彩虹事件・小湘', rarity: 'R', line: "「欸欸欸！Koda你是不是又偷吃彩虹果凍了！」", image: 'ch-018-xiang-cat', series: 'cats', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '棲川市・小床與虎斑貓', cat: 'Koda（虎斑貓）' },
   // 柴犬小湘（湘 11/28 交付文案＋立繪）：R 動物小湘，日常動物造型、不綁童年系列。普通 5／願望 6／暗號 8（比照 R 動物）。沒接的文案：docs/SIANG_122_SHIBA.md
   '122': { no: '122', name: '柴犬小湘', rarity: 'R', line: '「恭喜你獲得一隻超級可愛的小柴犬！不接受退貨喔♡」', image: 'siang-122-shiba', series: 'animals' },
   // 章魚小湘（湘 11/29 交付文案＋立繪）：R 動物小湘，海洋系、黏人。普通 5／願望 6／暗號 8。卡片台詞用湘最喜歡的「三顆心臟都在想你」。沒接的文案：docs/SIANG_123_OCTOPUS.md
@@ -492,7 +492,7 @@ for (const no of Object.keys(EGGS.dice.pool)) if (!CHARACTER_TABLE[no]) delete E
 // 權衡之書七位顧問（湘 12/1）：還沒開放，只有測試服有；有的話也照慣例進普通蛋＋暗號蛋（SR 2／4、SSR 0.6／1.5）
 for (const no of Object.keys(EGGS.qh.pool)) if (!CHARACTER_TABLE[no]) delete EGGS.qh.pool[no];
 for (const no of Object.keys(EGGS.qh.pool)) { const ssr = CHARACTER_TABLE[no].rarity === 'SSR'; EGGS.ordinary.pool[no] = ssr ? 0.6 : 2; EGGS.cipher.pool[no] = ssr ? 1.5 : 4; }
-// 貓貓系列（湘 12/3，全員 R）：照 R 慣例進普通蛋 5／暗號蛋 8；現在 sidePreview 只有測試服有，正式服這段什麼都不做
+// 貓貓系列（湘 12/3，全員 R）：照 R 慣例進普通蛋 5／暗號蛋 8；12/3 湘說「上」開正式服
 for (const [no, c] of Object.entries(CHARACTER_TABLE)) if (c.series === 'cats') { EGGS.ordinary.pool[no] = 5; EGGS.cipher.pool[no] = 8; }
 // 內測玩家只有骰命蛋拿得到這八位；普通蛋＋暗號蛋要等全服開放（測試服先進池看效果）
 if (!DICE_BETA || Date.now() >= Date.parse(DICE_OPEN)) for (const no of Object.keys(EGGS.dice.pool)) {
