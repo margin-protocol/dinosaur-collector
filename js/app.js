@@ -3960,6 +3960,8 @@ function renderErrands() {
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'errand-siang'; btn.dataset.siang = no;
       btn.setAttribute('aria-pressed', String(errandPicked.includes(no)));
       btn.disabled = busy.has(no);
+      const bondMax = bondInfo(state, no, todayKey()).max; btn.classList.toggle('is-shiny', bondMax); // 好感滿級標示（湘 12/3 選 A）
+      if (bondMax) btn.setAttribute('aria-label', `${CHARACTERS[no].name}，好感度滿級`);
       btn.append(siangImg(no), Object.assign(document.createElement('span'), { textContent: busy.has(no) ? '忙碌中' : CHARACTERS[no].name.replace(/小湘.*/, '') || CHARACTERS[no].name }));
       if (place && hasAffinity(place, no)) btn.append(Object.assign(document.createElement('i'), { className: 'star', textContent: '★' }));
       btn.addEventListener('click', () => {
