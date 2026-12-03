@@ -5,6 +5,7 @@ import { createEpilogueTheater } from './chapter-epilogue.js';
 import { buildStories } from './event-theater.js';
 import { RIBBON_THEATER } from './ribbon-theater.js';
 import { XU_BDAY_THEATER } from './xu-birthday-theater.js';
+import { XU_CARD_THEATER } from './xu-card-theater.js'; // CH-019 徐汀云生日卡好感 Lv.5 劇場（湘 12/3）
 import * as xuBday from './xu-birthday.js'; // 徐汀云生日（湘 12/3）
 import * as ribbon from './ribbon-day.js'; // 世界愛滋日紀念《與你同席》（湘 12/1）
 import { SIANG_100_THEATER } from './siang-100-theater.js'; // No.100 一萬天小湘好感 Lv.5 劇場（湘 11/29）
@@ -659,7 +660,7 @@ function hatchBoosts(s, now = new Date()) {
   if (rainingToday(s, todayKey(now))) boosts.push(RAIN_BOOST);
   if (isNight(now)) boosts.push(NIGHT_BOOST);
   if (s.egg?.id === 'weather') boosts.push(...weatherBoosts(s, todayKey(now), now));
-  boosts.push(...xuBday.bdayBoosts(now.getTime())); // 徐汀云生日：四個汀云 ×2（到 12/7）
+  if (s.egg?.id !== 'mohen') boosts.push(...xuBday.bdayBoosts(now.getTime())); // 徐汀云生日：汀云們 ×2（到 12/7）；湘 12/3：墨痕蛋機率不要動
   return boosts;
 }
 
@@ -2087,7 +2088,7 @@ $('dex-ribbon').addEventListener('click', async () => {
   }
   $('dex-detail').close(); ribbonTable.open();
 });
-$('dex-story-anim').addEventListener('click', async () => { $('dex-detail').close(); if ($('dex-story-anim').dataset.no === '100') { epilogue.play(SIANG_100_THEATER); return; } await playTaiwanStory({ text: INTROS[TAIWAN_NO] }); openDexDetail(TAIWAN_NO); });
+$('dex-story-anim').addEventListener('click', async () => { $('dex-detail').close(); if ($('dex-story-anim').dataset.no === '100') { epilogue.play(SIANG_100_THEATER); return; } if ($('dex-story-anim').dataset.no === 'CH-019') { epilogue.play(XU_CARD_THEATER); return; } await playTaiwanStory({ text: INTROS[TAIWAN_NO] }); openDexDetail(TAIWAN_NO); });
 
 /* ---------- 焦點框：手指點不畫、鍵盤才畫 ---------- */
 document.addEventListener('pointerdown', () => { document.documentElement.dataset.input = 'pointer'; }, { capture: true, passive: true });
@@ -2493,6 +2494,7 @@ function openDexDetail(no) {
   if (rb) $('dex-ribbon').textContent = owned ? `坐上餐桌《與你同席》${ribbon.hasKeepsake(state) ? '' : ` ${ribbon.readCount(state)}/${ribbon.TABLE.length}`}` : '免費領取紅絲帶・小湘';
   const td = owned && no === '100'; $('dex-story-anim').dataset.no = no;
   if (td) { const lv5 = bondInfo(state, no, todayKey()).level >= 5; $('dex-story-anim').hidden = !lv5; $('dex-story-anim').textContent = '▶ 看 Lv.5 劇場《第 10000 天的蛋糕》'; }
+  if (owned && no === 'CH-019') { const lv5 = bondInfo(state, no, todayKey()).level >= 5; $('dex-story-anim').hidden = !lv5; $('dex-story-anim').textContent = '▶ 看 Lv.5 生日劇場《兩人份的蛋糕》'; }
   $('dex-detail-no').textContent = `${noLabel(c.no)} · ${owned ? c.rarity : '?'} · ${worldOf(c) === 'origin' ? (SERIES[c.series]?.name || '') : worldLabel(worldOf(c))}`;
   const stars = owned ? state.dex[no]?.dup || 0 : 0;
   $('dex-detail-stars').hidden = !owned;
@@ -2507,8 +2509,8 @@ function openDexDetail(no) {
     $('dex-origin-eyebrow').textContent = `居民檔案 / ${c.no}`;
     // 原典・棲川往昔的小朋友（湘 11/28）：原典身分＝長大以後、異世身分＝現在
     // 貓貓系列（湘 12/3）是棲川市長大以後的大家：職業＋身邊的貓
-    const cat = c.series === 'cats', ch = worldOf(c) === 'ch', young = ch && !cat, dt = (id, t) => { const el = $(id).previousElementSibling; if (el) el.textContent = t; };
-    dt('dex-origin-role', cat ? '職業' : young ? '長大以後' : '原典身分'); dt('dex-origin-series', '所屬系列'); dt('dex-origin-now', cat ? '身邊的貓' : young ? '現在' : '異世身分');
+    const cat = c.series === 'cats', ch = worldOf(c) === 'ch', young = ch && c.series === 'qichuan', bday = c.series === 'chbday', dt = (id, t) => { const el = $(id).previousElementSibling; if (el) el.textContent = t; };
+    dt('dex-origin-role', cat ? '職業' : young ? '長大以後' : '原典身分'); dt('dex-origin-series', '所屬系列'); dt('dex-origin-now', cat ? '身邊的貓' : young ? '現在' : bday ? '這一天' : '異世身分'); // CH-019 生日卡（12/3）：「這一天」寫那張卡的情境
     $('dex-origin-world').textContent = c.origin.world || '—';
     $('dex-origin-role').textContent = c.origin.role || (young ? '還是秘密' : '—');
     $('dex-origin-series').textContent = ch ? (SERIES[c.series]?.name || '') : worldLabel(worldOf(c));

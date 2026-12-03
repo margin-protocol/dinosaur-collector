@@ -8,7 +8,7 @@ assert(!x.bdayOn(t('2026-12-02T23:59:00+08:00')));
 assert(x.bdayOn(t('2026-12-03T00:00:00+08:00')));
 assert(x.bdayOn(t('2026-12-07T23:59:00+08:00')));
 assert(!x.bdayOn(t('2026-12-08T00:00:00+08:00')));
-assert.deepEqual(x.bdayBoosts(t('2026-12-04T12:00:00+08:00')).map((b) => b.times), [2, 2, 2, 2]);
+assert.deepEqual(x.bdayBoosts(t('2026-12-04T12:00:00+08:00')).map((b) => b.times), [2, 2, 2, 2, 2]);
 assert.deepEqual(x.bdayBoosts(t('2026-12-09T12:00:00+08:00')), []);
 const s = { seenIntro: true, letters: { mail: [] } };
 assert.deepEqual(x.checkIn(s, t('2026-12-03T10:00:00+08:00')), { letter: true, title: true });

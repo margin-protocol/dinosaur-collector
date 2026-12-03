@@ -10,7 +10,7 @@ export const bdayOn = (now = Date.now()) => (XU_BDAY_LIVE || IS_TEST) && now >= 
 export const titleDue = (state, now = Date.now()) => bdayOn(now) && now < TITLE_END && Boolean(state.seenIntro) && !state.xuBday?.title;
 
 // 四個汀云：童年、天機閣、法師、顧問（只影響本來就在那顆蛋池裡的）
-export const XU_NOS = ['CH-002', 'MO-004', 'DI-003', 'QH-003'];
+export const XU_NOS = ['CH-002', 'MO-004', 'DI-003', 'QH-003', 'CH-019']; // CH-019 生日卡（12/3）也算
 export const bdayBoosts = (now = Date.now()) => (bdayOn(now) ? XU_NOS.map((no) => ({ no, times: 2 })) : []);
 
 export const TITLE_KEY = 'special:xu-101';

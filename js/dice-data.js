@@ -36,7 +36,7 @@ export const SERIES_CLASS = {
   recipe: 'artificer', studio: 'artificer', devteam: 'artificer',
   hero: 'paladin', daily: 'paladin', lucky: 'paladin',
   unlucky: 'necromancer', memorial: 'necromancer', tsukimi: 'necromancer',
-  qichuan: 'warlock', mohen: 'warlock', special: 'warlock',
+  qichuan: 'warlock', chbday: 'warlock', mohen: 'warlock', special: 'warlock',
   dice: 'druid', // 小龍（皮寶 PART 09 建議德魯伊）；封面八位看下面的 COVER
 };
 

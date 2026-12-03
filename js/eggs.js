@@ -423,6 +423,8 @@ const CHARACTER_TABLE = {
   'CH-016': { no: 'CH-016', name: '玳瑁與小盆景・林晏洄', rarity: 'R', line: "「你看，牠的花色像不像秋天的森林？」", image: 'ch-016-lin-yanhui-cat', series: 'cats', origin: { id: 'lin-yanhui', world: '棲川市', role: '環境顧問' }, worldRole: '棲川市・石板路與玳瑁貓', cat: '苔蘚（玳瑁貓）', he: true },
   'CH-017': { no: 'CH-017', name: '翻肚橘貓・簡牧陽', rarity: 'R', line: "「你看你看！牠翻肚了！牠超喜歡我的對不對！」", image: 'ch-017-jian-muyang-cat', series: 'cats', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '棲川市・街角與橘貓', cat: '地瓜（橘貓）', he: true },
   'CH-018': { no: 'CH-018', name: '貓咪吐彩虹事件・小湘', rarity: 'R', line: "「欸欸欸！Koda你是不是又偷吃彩虹果凍了！」", image: 'ch-018-xiang-cat', series: 'cats', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '棲川市・小床與虎斑貓', cat: 'Koda（虎斑貓）' },
+  // 原典・棲川市 生日紀念（湘 12/3 交卡面）：大人汀云的生日卡。12/3～12/7 限時進普通蛋／暗號蛋（poolFrom～poolUntil），明年生日再加一段
+  'CH-019': { no: 'CH-019', name: '十二月的壽星・徐汀云', rarity: 'SSR', line: "「這張卡片我會收好。至於收在哪裡——不在今天的回答範圍內。」", image: 'ch-019-xu-tingyun-birthday', series: 'chbday', origin: { id: 'xu-tingyun', world: '棲川市', role: '犯罪與人類行為學者' }, worldRole: '十二月三日・生日', he: true, poolFrom: '2026-12-03T00:00:00+08:00', poolUntil: '2026-12-08T00:00:00+08:00', sidePreview: true }, // sidePreview：先只有測試服，湘說上再拿掉
   // 柴犬小湘（湘 11/28 交付文案＋立繪）：R 動物小湘，日常動物造型、不綁童年系列。普通 5／願望 6／暗號 8（比照 R 動物）。沒接的文案：docs/SIANG_122_SHIBA.md
   '122': { no: '122', name: '柴犬小湘', rarity: 'R', line: '「恭喜你獲得一隻超級可愛的小柴犬！不接受退貨喔♡」', image: 'siang-122-shiba', series: 'animals' },
   // 章魚小湘（湘 11/29 交付文案＋立繪）：R 動物小湘，海洋系、黏人。普通 5／願望 6／暗號 8。卡片台詞用湘最喜歡的「三顆心臟都在想你」。沒接的文案：docs/SIANG_123_OCTOPUS.md
@@ -500,6 +502,9 @@ if (!DICE_BETA || Date.now() >= Date.parse(DICE_OPEN)) for (const no of Object.k
   EGGS.ordinary.pool[no] = o; EGGS.cipher.pool[no] = c;
 }
 
+// 徐汀云生日卡 CH-019（湘 12/3 選限時進蛋池）：普通 0.6／暗號 1.5，12/3～12/7（poolFrom／poolUntil），星光蛋下面自動加
+if (CHARACTER_TABLE['CH-019']) { EGGS.ordinary.pool['CH-019'] = 0.6; EGGS.cipher.pool['CH-019'] = 1.5; }
+
 // 圖鑑系列：顯示順序就是這裡的順序
 // 星光蛋的池子：一般蛋池裡所有 SR 以上的小湘
 for (const id of ['ordinary', 'wish', 'cipher', 'weather']) for (const no of Object.keys(EGGS[id].pool)) {
@@ -528,6 +533,7 @@ export const SERIES = {
   studio: { name: '頁邊江湖', short: '頁邊', world: 'mo' }, // 活動限定・頁邊江湖系列（三寶，湘 11/26）
   qichuan: { name: '棲川往昔', short: '往昔', world: 'ch', theme: '尚未長大的我們' }, // 原典・棲川市（湘 11/28）：墨痕居民 7～10 歲的童年版，CH-001～
   cats: { name: '貓貓系列', short: '貓貓', world: 'ch', theme: '棲川市的貓' }, // 原典・棲川市（湘 12/3）：大家長大以後和各自的貓，CH-011～018，全員 R
+  chbday: { name: '生日紀念', short: '生日', world: 'ch', theme: '十二月三日' }, // 原典・棲川市的生日卡（湘 12/3：徐汀云 CH-019） // 原典・棲川市（湘 11/28）：墨痕居民 7～10 歲的童年版，CH-001～
   qh: { name: '權衡系列', short: '權衡', world: 'qh', theme: '千金之重' }, // 異世・權衡之書（湘 12/1）：QH-001～008
   dice: { name: '骰命之書', short: '骰命', world: 'di', theme: '以龍之名' }, // 異世・骰命之書（湘 11/29）：DI-001～
 };
@@ -574,7 +580,8 @@ export function activePool(egg, now = new Date(), dex = null) {
   if (!egg?.pool) return null;
   const today = localDay(now);
   const notYet = (from) => (from.includes('T') ? Date.parse(from) > now.getTime() : from > today); // poolFrom 可寫日期或精確時間（墨痕江湖下卷 11/29 12:00）
-  const hidden = Object.keys(egg.pool).filter((no) => CHARACTERS[no]?.poolFrom && notYet(CHARACTERS[no].poolFrom));
+  const ended = (until) => Date.parse(until) <= now.getTime(); // poolUntil：限時卡池（湘 12/3 徐汀云生日卡 12/3～12/7）
+  const hidden = Object.keys(egg.pool).filter((no) => (CHARACTERS[no]?.poolFrom && notYet(CHARACTERS[no].poolFrom)) || (CHARACTERS[no]?.poolUntil && ended(CHARACTERS[no].poolUntil)));
   const base = hidden.length ? Object.fromEntries(Object.entries(egg.pool).filter(([no]) => !hidden.includes(no))) : egg.pool;
   const weights = OWNED_WEIGHT[egg.id];
   const joined = dex && weights ? JOIN_WHEN_OWNED.filter((no) => dex[no] && weights[CHARACTERS[no]?.rarity] && !base[no]) : [];

@@ -2030,6 +2030,17 @@
         "cloud",
         "matcha"
       ]
+    },
+    {
+      "no": "CH-019",
+      "name": "十二月的壽星・徐汀云",
+      "like": "濃甜",
+      "dislike": "怪味",
+      "secret_combo": [
+        "caramel",
+        "milk",
+        "moon"
+      ]
     }
   ]
 }
