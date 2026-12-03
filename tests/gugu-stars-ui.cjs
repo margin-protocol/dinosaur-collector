@@ -1,0 +1,25 @@
+// node tests/gugu-stars-ui.cjs — 咕咕書架重刷星級（湘 12/3，測試服）：每層顯示星級、點爬過的層就換成那層、再點最新層回來、星星獎勵條
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+const K='siang-test:siang-collector:v1';
+const c=await b.newContext({viewport:{width:360,height:780},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(800);
+await p.evaluate(K=>{const s=JSON.parse(localStorage.getItem(K));s.battle.gugu={floor:6,dry:0,got:9,stars:{1:3,2:2,3:3,5:3}};localStorage.setItem(K,JSON.stringify(s));},K);
+await p.reload();await p.waitForTimeout(800);
+await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.getElementById('open-battle')?.click();});await p.waitForSelector('.battle-stage-card.is-extra');
+await p.evaluate(()=>{const sec=document.querySelector('.battle-extra');const h=sec.querySelector('h3');if(sec.querySelector('.battle-stages')?.hidden)h.click();});
+await p.locator('.battle-stage-card.is-extra').click();await p.waitForTimeout(300);
+assert.equal(await p.locator('#gugu-tower .gugu-fl.is-now').getAttribute('data-floor'),'7');
+assert.equal(await p.locator('#gugu-tower .gugu-fl[data-floor="2"] .gugu-fl__stars .on').count(),2);
+assert.equal(await p.locator('#gugu-tower .gugu-fl[data-floor="4"] .gugu-fl__stars .on').count(),1,'舊層沒紀錄算 1 星');
+assert.match(await p.textContent('#gugu-tower .gstar-bar'),/書架星星 13 \/ 90/);
+await p.locator('#gugu-tower .gugu-fl[data-floor="2"]').click();await p.waitForTimeout(400);
+assert.equal(await p.locator('#gugu-tower .gugu-fl.is-now').getAttribute('data-floor'),'2');
+assert.match(await p.textContent('#battle-enemy-stage'),/書架第 2 層/);assert.match(await p.textContent('#battle-enemy-meta'),/戰力 60/);assert.match(await p.textContent('#battle-gift-hint'),/重刷第 2 層/);
+assert.equal(await p.evaluate(K=>JSON.parse(localStorage.getItem(K)).battle.gugu.pick,K),2);
+await p.locator('#gugu-tower .gugu-fl[data-floor="7"]').click();await p.waitForTimeout(400);
+assert.equal(await p.locator('#gugu-tower .gugu-fl.is-now').getAttribute('data-floor'),'7');
+assert.equal(await p.evaluate(K=>JSON.parse(localStorage.getItem(K)).battle.gugu.pick,K),undefined);
+assert.equal(await p.locator('#gugu-tower .gugu-fl[data-floor="8"]').evaluate(n=>n.tagName),'DIV','沒爬到的層不能點');
+assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+assert.deepEqual(errs,[]);console.log('gugu stars ui: stars per floor, pick & return, reward bar PASS');await b.close();})();

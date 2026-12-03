@@ -6,7 +6,7 @@ import { SIDE_LINES, ensureSide, sideOn } from './side.js';
 import { CHARACTERS, SERIES } from './eggs.js';
 import { ACHIEVEMENTS } from './achievements.js';
 import { candyOf } from './candy.js';
-import { guguOn, pagesOwned, GUGU_PAGES, GUGU_BOOK } from './gugu.js';
+import { guguOn, guguStarsOn, pagesOwned, starsGot, MAX_STARS, STAR_TITLE, GUGU_PAGES, GUGU_BOOK } from './gugu.js';
 import { diceOn, pagesSeen, UNLUCKY_TITLE } from './dice.js';
 import { WITNESS_TITLE, PAGE_ORDER } from './dice-data.js';
 import { bdayOn, hasTitle, TITLE_KEY as XU_TITLE, TITLE_NAME as XU_TITLE_NAME } from './xu-birthday.js';
@@ -68,6 +68,8 @@ export function ownedTitles(state) {
   if (sideOn()) for (const [id, line] of Object.entries(SIDE_LINES)) if (line.title) out.push({ key: `side:${id}`, name: line.title, group: '系列支線', owned: Boolean(state.side?.lines?.[id]?.titleAt), how: `「${line.name}」全部三星` });
   // 咕咕禁書收齊的限定稱號（湘 11/28）
   if (guguOn()) out.push({ key: 'special:gugu-accomplice', name: GUGU_BOOK.title_reward.name, group: '限定', owned: pagesOwned(state).length >= GUGU_PAGES.length, how: `${GUGU_BOOK.title_reward.text}（收齊 ${GUGU_PAGES.length} 頁《咕咕禁書》）` });
+  // 咕咕書架三十層全部三星（湘 12/3 重刷星級）
+  if (guguStarsOn()) out.push({ key: 'special:gugu-fullstar', name: STAR_TITLE.name, group: '限定', owned: starsGot(state) >= MAX_STARS, how: `${STAR_TITLE.text}（書架 ${MAX_STARS} 顆星星收齊）` });
   // 骰命之書（湘 11/29）：八頁命運書頁收齊
   if (diceOn(state)) out.push({ key: 'special:dice-witness', name: WITNESS_TITLE.name, group: '限定', owned: pagesSeen(state).length >= PAGE_ORDER.length, how: `${WITNESS_TITLE.text}（翻遍《骰命之書》${PAGE_ORDER.length} 頁命運書頁）` });
   // 冒險卷補償那趟也沒走到結局（湘 12/1）

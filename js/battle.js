@@ -11,7 +11,7 @@ import { levelOf } from './affection.js';
 import { ensureGifts } from './gifts.js';
 import { todayKey } from './wishes.js';
 import { GUGU_REVIEWS, REVIEW_ORDER } from './gugu-reviews.js';
-import { guguOn, shelfFloor, floorPower, floorBadges, recordGugu, milestoneText, GUGU_BOOK, GUGU_PAGES } from './gugu.js';
+import { guguOn, starRewardText, shelfFloor, floorPower, floorBadges, recordGugu, milestoneText, GUGU_BOOK, GUGU_PAGES } from './gugu.js';
 import { HERO_SHOP, HERO_LINES, PARTY_LINES, PARTY_REPORT, heroOffer } from './badge-heroes.js';
 import { WEATHER_LINES } from './weather-lines.js';
 import { RECIPE_LINES } from './recipe-lines.js';
@@ -165,6 +165,14 @@ export const HERO_PARTY_BONUS = 0.5;
 const iso = (d) => d.toISOString();
 const isStr = (v) => typeof v === 'string';
 
+// 咕咕書架重刷星級（湘 12/3）：每層最高星 stars{層:星}、選的層 pick、星星獎勵發到第幾顆 got（沒有就不寫）
+function guguExtra(g) {
+  const out = {};
+  if (g.stars && typeof g.stars === 'object') { const st = {}; for (const [k, v] of Object.entries(g.stars)) { const n = Number(k); if (Number.isInteger(n) && n >= 1 && n <= 30 && (v | 0) > 0) st[n] = Math.min(3, v | 0); } if (Object.keys(st).length) out.stars = st; }
+  if ((g.pick | 0) > 0) out.pick = Math.min(30, g.pick | 0);
+  if ((g.got | 0) > 0) out.got = Math.min(90, g.got | 0);
+  return out;
+}
 export function ensureBattle(state) {
   ensureEvents(state); // 異世活動進度（state.events）一起整理
   if (state.side || sideOn()) ensureSide(state); // 系列支線進度（state.side）；還沒開放、沒資料就不寫進存檔
@@ -192,7 +200,7 @@ export function ensureBattle(state) {
     weekBest: Number.isSafeInteger(old.weekBest) ? old.weekBest : 0,
     wildWins: Number.isSafeInteger(old.wildWins) ? old.wildWins : 0,
     pages: Array.isArray(old.pages) ? old.pages.filter(isStr) : [], // 預留：收集到的特殊書頁 id
-    ...(old.gugu && typeof old.gugu === 'object' ? { gugu: { floor: old.gugu.floor | 0, dry: old.gugu.dry | 0 } } : {}), // 咕咕書架層數＋禁書保底（沒打過就不寫進存檔）
+    ...(old.gugu && typeof old.gugu === 'object' ? { gugu: { floor: old.gugu.floor | 0, dry: old.gugu.dry | 0, ...guguExtra(old.gugu) } } : {}), // 咕咕書架層數＋禁書保底（沒打過就不寫進存檔）
     ...(isStr(old.nightDay) ? { nightDay: old.nightDay, ...(Number.isSafeInteger(old.nightTix) && old.nightTix >= 0 ? { nightTix: Math.min(NIGHT.maxTickets, old.nightTix) } : {}) } : {}), // 連戰到天亮：夜戰券記帳日期＋剩幾張（沒用過、沒買過就不寫進存檔）
   };
   ensureWild(state);
@@ -525,7 +533,7 @@ export function collectBattle(state, id, now = new Date(), rand = Math.random) {
   for (const no of battle.nos) b.rest[no] = restUntil;
   // 連戰到天亮：每一場都算進討伐場數／勝場（成就用）；首勝、信物、劇情照舊只看第一場
   if (r.night?.runs > 0) { b.total += r.night.runs; b.wins += Math.max(0, r.night.wins | 0); } else { b.total += 1; if (r.win) b.wins += 1; }
-  const gains = [r.night && `🌙 連戰 ${r.night.runs} 場（贏 ${r.night.wins} 場）· 獎勵 5 折`, r.loot.badges && `徽章 +${r.loot.badges}`, r.loot.energy && `+${r.loot.energy} 能量`, r.loot.fossils && `+${r.loot.fossils} 化石`, r.loot.firstBoss && '第一次打倒 Boss：願望蛋 +1', r.loot.ingredients?.length && `食材：${ingredientText(r.loot.ingredients)}`, r.loot.starBonus && `再次三星 ⭐ +${r.loot.starBonus.fossils} 化石`, evGain?.tokens && `${EVENT_DEFS[enemy.event]?.token.icon || ''} ${EVENT_DEFS[enemy.event]?.token.name || '代幣'} +${evGain.tokens}`, evGain?.daily && `☀️ 今日首勝：${EVENT_DEFS[enemy.event]?.token.name || '代幣'} +${evGain.daily}`, evGain?.keepsake && `信物「${evGain.keepsake.name}」`, evGain?.title && `五件信物收齊：稱號「${EVENT_DEFS[enemy.event]?.titles?.[evGain.title] || ''}」`, sideGain?.fossils && `+${sideGain.fossils} 化石${sideGain.first ? '（首勝）' : ''}`, r.lootHalf && '💰 經濟制裁：能量、化石減半', sideGain?.candy && `🍬 ${SERIES[sideGain.series]?.short || ''}星光糖 +${sideGain.candy}`, sideGain?.keepsake && `信物「${sideGain.keepsake.name}」`, sideGain?.title && `全線三星：稱號「${sideGain.title}」`, sideGain?.complete && `「${sideGain.lineName}」全線通關！`, sideGain?.resident && `🥚 ${CHARACTERS[sideGain.resident]?.name || ''}的紀念蛋送到蛋架了`, guguGain?.floor && `📚 爬上書架第 ${guguGain.floor} 層`, guguGain?.milestone && `🏆 第 ${guguGain.milestone.floor} 層里程碑：${milestoneText(guguGain.milestone)}`, guguGain?.page && `📜 禁書一頁「${guguGain.page.title}」（${guguGain.pages} / ${GUGU_PAGES.length}）`].filter(Boolean);
+  const gains = [r.night && `🌙 連戰 ${r.night.runs} 場（贏 ${r.night.wins} 場）· 獎勵 5 折`, r.loot.badges && `徽章 +${r.loot.badges}`, r.loot.energy && `+${r.loot.energy} 能量`, r.loot.fossils && `+${r.loot.fossils} 化石`, r.loot.firstBoss && '第一次打倒 Boss：願望蛋 +1', r.loot.ingredients?.length && `食材：${ingredientText(r.loot.ingredients)}`, r.loot.starBonus && `再次三星 ⭐ +${r.loot.starBonus.fossils} 化石`, evGain?.tokens && `${EVENT_DEFS[enemy.event]?.token.icon || ''} ${EVENT_DEFS[enemy.event]?.token.name || '代幣'} +${evGain.tokens}`, evGain?.daily && `☀️ 今日首勝：${EVENT_DEFS[enemy.event]?.token.name || '代幣'} +${evGain.daily}`, evGain?.keepsake && `信物「${evGain.keepsake.name}」`, evGain?.title && `五件信物收齊：稱號「${EVENT_DEFS[enemy.event]?.titles?.[evGain.title] || ''}」`, sideGain?.fossils && `+${sideGain.fossils} 化石${sideGain.first ? '（首勝）' : ''}`, r.lootHalf && '💰 經濟制裁：能量、化石減半', sideGain?.candy && `🍬 ${SERIES[sideGain.series]?.short || ''}星光糖 +${sideGain.candy}`, sideGain?.keepsake && `信物「${sideGain.keepsake.name}」`, sideGain?.title && `全線三星：稱號「${sideGain.title}」`, sideGain?.complete && `「${sideGain.lineName}」全線通關！`, sideGain?.resident && `🥚 ${CHARACTERS[sideGain.resident]?.name || ''}的紀念蛋送到蛋架了`, guguGain?.floor && `📚 爬上書架第 ${guguGain.floor} 層`, guguGain?.milestone && `🏆 第 ${guguGain.milestone.floor} 層里程碑：${milestoneText(guguGain.milestone)}`, guguGain?.starUp && `⭐ 第 ${guguGain.starUp.floor} 層 ${'★'.repeat(guguGain.starUp.to)}${'☆'.repeat(3 - guguGain.starUp.to)}（原本 ${guguGain.starUp.from} 星）`, ...(guguGain?.starRewards || []).map((x) => `🌟 書架星星 ${x.at} 顆：${starRewardText(x)}`), guguGain?.page && `📜 禁書一頁「${guguGain.page.title}」（${guguGain.pages} / ${GUGU_PAGES.length}）`].filter(Boolean);
   const firstClear = r.win && st.clears === 1;
   // 異世活動：第一次通關才在戰報播「打完後」（MO-05 再接上卷結尾）；解鎖紀錄在 state.events[id].story
   const ksDef = isEvent ? EVENT_DEFS[enemy.event]?.keepsakes : null; // 拿到信物＝播那件的小劇情；收齊再接「收齊」
