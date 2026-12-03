@@ -111,9 +111,11 @@ body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var
 :root[data-theme="dragon"] body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var(--t-scene)),url('../assets/scene/dice/lair.webp'); }
 [data-palette="dragon"] :is(.theme-choice__preview,.shop-theme__pv) { background:url('../assets/scene/dragon-thumb.webp') center 45% / cover; }
 /* 徐汀云生日主題背景 */
-:root[data-theme="tingyun"] body { background:linear-gradient(var(--t-scene),var(--t-scene)),url('../assets/scene/xu/tingyun-bg.webp') center top / cover no-repeat var(--t-bg); background-attachment:fixed; }
-:root[data-theme="tingyun"] body:not([data-view="home"]) { background-image:linear-gradient(var(--t-page),var(--t-page)),url('../assets/scene/xu/tingyun-bg.webp'); }
-:root[data-theme="tingyun"] body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var(--t-scene)),url('../assets/scene/xu/tingyun-bg.webp'); }
+:root[data-theme="tingyun"] body { isolation:isolate; background:linear-gradient(var(--t-scene),var(--t-scene)),url('../assets/scene/xu/tingyun-paper.webp') center top / 100% auto repeat-y var(--t-bg); }
+:root[data-theme="tingyun"] body:not([data-view="home"]) { background-image:linear-gradient(var(--t-page),var(--t-page)),url('../assets/scene/xu/tingyun-paper.webp'); }
+:root[data-theme="tingyun"] body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var(--t-scene)),url('../assets/scene/xu/tingyun-paper.webp'); }
+/* 汀云立繪拆出來固定大小（iOS 不吃 background-attachment:fixed，cover 會被放大成整頁高） */
+:root[data-theme="tingyun"] body[data-view="home"]::before { content:''; position:fixed; z-index:-1; pointer-events:none; top:70px; right:-14px; width:200px; height:300px; opacity:.5; background:url('../assets/scene/xu/tingyun-portrait.webp') center top / contain no-repeat; }
 [data-palette="tingyun"] :is(.theme-choice__preview,.shop-theme__pv) { background:url('../assets/scene/xu/tingyun-thumb.webp') center 30% / cover; }
 :is([data-palette="island"],[data-palette="dragon"],[data-palette="tingyun"]) .shop-theme__pv i { display:none; }
 /* 背景圖比較花：字加一圈底色光暈，看得清楚（湘 11/29） */
