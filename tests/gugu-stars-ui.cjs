@@ -12,7 +12,7 @@ await p.locator('.battle-stage-card.is-extra').click();await p.waitForTimeout(30
 assert.equal(await p.locator('#gugu-tower .gugu-fl.is-now').getAttribute('data-floor'),'7');
 assert.equal(await p.locator('#gugu-tower .gugu-fl[data-floor="2"] .gugu-fl__stars .on').count(),2);
 assert.equal(await p.locator('#gugu-tower .gugu-fl[data-floor="4"] .gugu-fl__stars .on').count(),1,'舊層沒紀錄算 1 星');
-assert.match(await p.textContent('#gugu-tower .gstar-bar'),/書架星星 13 \/ 90/);
+assert.match(await p.textContent('#gugu-tower .gugu-tower__head'),/13\/90/);assert.equal(await p.locator('#gugu-tower .gstar-road__dot').count(),6);assert.match(await p.textContent('#gugu-tower .gstar-road__next'),/滿 12 顆/);
 await p.locator('#gugu-tower .gugu-fl[data-floor="2"]').click();await p.waitForTimeout(400);
 assert.equal(await p.locator('#gugu-tower .gugu-fl.is-now').getAttribute('data-floor'),'2');
 assert.match(await p.textContent('#battle-enemy-stage'),/書架第 2 層/);assert.match(await p.textContent('#battle-enemy-meta'),/戰力 60/);assert.match(await p.textContent('#battle-gift-hint'),/重刷第 2 層/);

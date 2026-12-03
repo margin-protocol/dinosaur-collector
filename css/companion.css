@@ -1733,7 +1733,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .home-bday__tip { display:block; margin-top:2px; font-size:11px; color:#7a6a4f !important; letter-spacing:.04em; }
 .errand-siang__bday { position:absolute; top:2px; left:4px; font-size:11px; font-style:normal; font-weight:700; color:#b5482e; background:#fff6e6; border-radius:999px; padding:0 4px; line-height:16px; box-shadow:0 0 0 1px #e9cfa6; }
 #kitchen-feed-hint { white-space:pre-line; }
-/* 咕咕書架重刷＋星級（湘 12/3）：可以捲、可以點爬過的層；A 進度條／B 書籤橫排／C 大獎路線 */
+/* 咕咕書架重刷＋星級（湘 12/3 選 B 每層星星＋C 大獎路線）：可以捲、可以點爬過的層 */
 .gugu-tower.is-scroll .gugu-tower__win { overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
 .gugu-tower.is-scroll .gugu-tower__win::-webkit-scrollbar { display:none; }
 .gugu-tower.is-scroll .gugu-tower__stack { position:static; padding:30px 0 16px; }
@@ -1748,28 +1748,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .gugu-fl__stars i.on { color:#ffd27a; text-shadow:0 0 6px #ffd27a88; }
 .gugu-fl.is-done.is-3 { background:linear-gradient(90deg,#ffd27a1f,#ffffff10); }
 .gugu-tower.is-scroll .gugu-fl.is-done .gugu-fl__tag { color:#f6ede6; font-weight:400; }
-.gugu-tower.gstar-c .gugu-fl.is-done .gugu-fl__tag { color:#ffd27a; font-size:12px; font-weight:700; }
-.gugu-tower.gstar-c .gugu-fl.is-done .gugu-fl__books i.is-lit { background:#ffd27a; filter:none; box-shadow:0 0 5px #ffd27a99; }
-/* A：進度條 */
-.gstar-bar { margin:8px 2px 2px; padding:8px 10px; border-radius:12px; background:#00000026; border:1px solid #ffd9a833; }
-.gstar-bar__top { display:flex; justify-content:space-between; gap:8px; font-size:12px; align-items:baseline; }
-.gstar-bar__top > span:first-child { color:#ffd27a; font-weight:700; white-space:nowrap; }
-.gstar-bar__next { text-align:right; color:#f6ede6d9; font-size:11.5px; }
-.gstar-bar__track { height:8px; border-radius:99px; background:#ffffff1c; margin:6px 0 5px; overflow:hidden; }
-.gstar-bar__track i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#ffb86b,#ffd27a); }
-.gstar-bar__hint { font-size:11.5px; color:#f6ede6d9; }
-/* B：書籤橫排 */
-.gstar-strip { display:flex; gap:6px; overflow-x:auto; margin:8px 0 2px; padding:2px 2px 4px; scrollbar-width:none; scroll-snap-type:x proximity; }
-.gstar-strip::-webkit-scrollbar { display:none; }
-.gstar-chip { flex:none; width:56px; padding:6px 0 7px; border-radius:10px 10px 4px 4px; background:#ffffff12; border:1px solid #ffffff22; display:flex; flex-direction:column; align-items:center; gap:2px; scroll-snap-align:center; }
-.gstar-chip b { font-family:var(--font-latin); font-size:13px; color:#f6ede6; }
-.gstar-chip span { font-size:10.5px; color:#f6ede6b3; white-space:nowrap; }
-.gstar-chip.is-big { background:#ffd27a1f; border-color:#ffd27a66; }
-.gstar-chip.is-got { opacity:.5; }
-.gstar-chip.is-got span { color:#b8e3c8; }
-.gstar-chip.is-next { border:1.5px solid #ffd9a8; box-shadow:0 0 10px #ffd9a855; opacity:1; }
-.gstar-chip.is-next b { color:#ffd27a; }
-/* C：大獎路線 */
+/* 星星獎勵：大獎路線（湘選 C） */
 .gstar-road { margin:10px 6px 0; }
 .gstar-road__line { position:relative; height:6px; border-radius:99px; background:#ffffff1c; margin:12px 10px 0; }
 .gstar-road__line > i { position:absolute; inset:0 auto 0 0; border-radius:inherit; background:linear-gradient(90deg,#ffb86b,#ffd27a); }

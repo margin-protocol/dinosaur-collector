@@ -5860,16 +5860,15 @@ function renderGuguTower(now, top) {
   });
 }
 // 咕咕書架重刷＋星級（湘 12/3）：爬過的層點一下就能回去打，每層顯示最高星，星星累積換獎勵
-// 樣式 A／B／C 給湘挑（GUGU_STAR_STYLE），挑好就留一種
-const GUGU_STAR_STYLE = (() => { try { return new URLSearchParams(location.search).get('gstar') || 'a'; } catch { return 'a'; } })();
+// 湘 12/3 選：每層 ★★☆（B）＋塔下大獎路線（C）
 const starStr = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
 function renderGuguStarTower(pick) {
   const max = gugu.SHELF.max; const cleared = gugu.shelfCleared(state); const top = gugu.shelfTop(state); const done = cleared >= max;
   const total = gugu.totalStars(state); const nr = gugu.nextStarReward(state); const got = gugu.starsGot(state);
-  const box = el('div', `gugu-tower is-scroll gstar-${GUGU_STAR_STYLE}`); box.id = 'gugu-tower';
+  const box = el('div', 'gugu-tower is-scroll'); box.id = 'gugu-tower';
   const head = el('div', 'gugu-tower__head'); const lv = el('span', '', '第 '); lv.append(el('b', '', String(pick)), ` / ${max} 層`);
   const title = el('span', '', '📚 禁書庫書架塔');
-  if (GUGU_STAR_STYLE !== 'a') title.append(el('small', 'gugu-tower__stars', ` ⭐ ${total}/${gugu.MAX_STARS}`));
+  title.append(el('small', 'gugu-tower__stars', ` ⭐ ${total}/${gugu.MAX_STARS}`));
   head.append(title, lv);
   const win = el('div', 'gugu-tower__win'); const stack = el('div', 'gugu-tower__stack'); win.append(stack);
   const tone = n => n <= 10 ? 'is-low' : n <= 20 ? 'is-mid' : 'is-high';
@@ -5883,10 +5882,10 @@ function renderGuguStarTower(pick) {
     if (row.tagName === 'BUTTON') { row.type = 'button'; row.setAttribute('aria-label', `第 ${n} 層${isDone ? `，${fs} 星，點一下重刷` : '，最新一層'}`); row.addEventListener('click', () => choose(n)); }
     const books = el('span', 'gugu-fl__books');
     const k = 6 + (n * 7) % 5;
-    for (let i = 0; i < k; i++) { const b = el('i'); b.style.height = `${14 + ((n * 3 + i * 5) % 9)}px`; if (GUGU_STAR_STYLE === 'c' && isDone ? i < fs * 2 : i % 3 === 1) b.className = 'is-lit'; books.append(b); }
+    for (let i = 0; i < k; i++) { const b = el('i'); b.style.height = `${14 + ((n * 3 + i * 5) % 9)}px`; if (i % 3 === 1) b.className = 'is-lit'; books.append(b); }
     const tag = el('span', 'gugu-fl__tag');
-    if (n === pick) { tag.append(isDone ? (GUGU_STAR_STYLE === 'c' ? `重刷 ${fs}/3` : `重刷 ${starStr(fs)}`) : '挑戰中'); const av = el('span', 'gugu-fl__ava'); guguAvatar(av); tag.append(av); }
-    else if (isDone) { if (GUGU_STAR_STYLE === 'c') tag.textContent = fs === 3 ? '✓' : `${fs}/3`; else { const sEl = el('span', 'gugu-fl__stars'); for (let i = 0; i < 3; i++) sEl.append(el('i', i < fs ? 'on' : '', i < fs ? '★' : '☆')); tag.append(sEl); } }
+    if (n === pick) { tag.append(isDone ? `重刷 ${starStr(fs)}` : '挑戰中'); const av = el('span', 'gugu-fl__ava'); guguAvatar(av); tag.append(av); }
+    else if (isDone) { { const sEl = el('span', 'gugu-fl__stars'); for (let i = 0; i < 3; i++) sEl.append(el('i', i < fs ? 'on' : '', i < fs ? '★' : '☆')); tag.append(sEl); } }
     else if (isNext) tag.textContent = ms ? `⬆ 下一層 🎁` : '⬆ 下一層';
     else tag.textContent = ms ? `🎁 +${ms.fossils} 化石` : '🔒';
     row.append(el('span', 'gugu-fl__n', String(n)), books, tag); stack.append(row);
@@ -5895,21 +5894,7 @@ function renderGuguStarTower(pick) {
   const foot = el('div', 'gugu-tower__foot');
   foot.append(el('span', '', pick < top ? `點第 ${top} 層回到最新進度` : done && pick < max ? '點第 30 層回到頂樓' : done ? '👑 整座書架都爬完了，點下面的層重刷' : '點爬過的層可以回去重刷拿三星'));
   box.append(head, win, foot);
-  // 星星獎勵
-  const prev = gugu.STAR_REWARDS.filter(r => r.at <= got).at(-1)?.at || 0;
-  if (GUGU_STAR_STYLE === 'a') {
-    const bar = el('div', 'gstar-bar'); const line = el('div', 'gstar-bar__top'); line.append(el('span', '', `⭐ 書架星星 ${total} / ${gugu.MAX_STARS}`), el('span', 'gstar-bar__next', nr ? `下一份 ${nr.at} 顆` : '全部拿到了'));
-    const track = el('div', 'gstar-bar__track'); const fill = el('i'); fill.style.width = `${nr ? Math.min(100, (total - prev) / (nr.at - prev) * 100) : 100}%`; track.append(fill);
-    bar.append(line, track, el('div', 'gstar-bar__hint', nr ? `🎁 ${gugu.starRewardText(nr)}` : '每一層都三星了！')); box.append(bar);
-  } else if (GUGU_STAR_STYLE === 'b') {
-    const strip = el('div', 'gstar-strip'); let focus = null;
-    for (const r of gugu.STAR_REWARDS) {
-      const c = el('div', `gstar-chip${r.at <= got ? ' is-got' : ''}${r === nr ? ' is-next' : ''}${r.big ? ' is-big' : ''}`);
-      c.append(el('b', '', `${r.at}⭐`), el('span', '', r.at <= got ? '✓ 已領' : r.wish ? '願望蛋' : r.fossils ? `化石 ${r.fossils}` : r.title ? '稱號' : `徽章 ${r.badges}`));
-      if (r === nr) focus = c; strip.append(c);
-    }
-    box.append(strip); requestAnimationFrame(() => { if (focus) strip.scrollLeft = Math.max(0, focus.offsetLeft - strip.clientWidth / 2 + focus.offsetWidth / 2); });
-  } else {
+  { // 星星獎勵：15／30／…／90 大獎路線，小獎寫在下一份
     const road = el('div', 'gstar-road'); const big = gugu.STAR_REWARDS.filter(r => r.big);
     const line = el('div', 'gstar-road__line'); const fill = el('i'); fill.style.width = `${total / gugu.MAX_STARS * 100}%`; line.append(fill);
     for (const r of big) { const d = el('span', `gstar-road__dot${r.at <= got ? ' is-got' : ''}`); d.style.left = `${r.at / gugu.MAX_STARS * 100}%`; d.textContent = r.wish ? '🥚' : r.title ? '👑' : '🦴'; line.append(d); }
