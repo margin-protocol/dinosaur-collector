@@ -97,7 +97,7 @@ export const SIDE_LINES = {
     scene: 'assets/scene/side/animals-entrance.webp',
     seriesBonus: { per: 0.2, cap: 0.6 },
     reward: { first: 10, firstBoss: 25, repeat: 2, repeatBoss: 4 },
-    resident: '119', // SSR 萬物共生・小湘（等湘的圖）；表裡還沒有 119 時不送
+    resident: '119', // SSR 萬物共生・小湘：eggs.js sidePreview 12/14 00:00 跟每週支線同時出現（湘 12/3 定）
     draft: true,
     stages: [
       { id: 'ani-1', scene: 'assets/scene/side/animals-entrance.webp', code: 'EX-01', title: '我不是商品', label: '★', name: '標價商人・金秤', emoji: '⚖️', power: 60, minutes: 45, skill: 'price',

@@ -401,7 +401,7 @@ const CHARACTER_TABLE = {
   // 再接再厲小湘（原名落榜小湘，11/19 玩家許願改名）：湘研究所沒上時用暗號送給大家（考上就送 089 研究所小湘）。台詞：data/characters/academic-087-dialogue.json（皮寶暫編 087，實際 090）
   // 島嶼守望・小湘（湘 11/27 畫）：系列支線「島嶼不歸檔」五關全通的獎勵，不進任何蛋池。文案暫稿（德寶），皮寶可改。
   '118': { no: '118', name: '島嶼守望・小湘', rarity: 'SSR', line: '「這裡不是誰遺失的一頁。這裡是我們自己寫成的故事。」', image: 'siang-118-island-watch', series: 'county', sidePreview: '2026-12-05T12:00:00+08:00' },
-  '119': { no: '119', name: '萬物共生・小湘', rarity: 'SSR', line: '「你不必可愛、不必聽話，也不必為誰帶來快樂。能夠好好活著，就已經很好了。」', image: 'siang-119-all-life', series: 'animals', sidePreview: true },
+  '119': { no: '119', name: '萬物共生・小湘', rarity: 'SSR', line: '「你不必可愛、不必聽話，也不必為誰帶來快樂。能夠好好活著，就已經很好了。」', image: 'siang-119-all-life', series: 'animals', sidePreview: '2026-12-14T00:00:00+08:00' },
   // 原典・棲川往昔「尚未長大的我們」（湘 11/28，皮寶文案、湘交立繪）：棲川市大家 7～10 歲的樣子。origin.id 跟墨痕江湖的大人版同一個（同源居民）。
   // 稀有度照文案：聞止水／徐汀云／小小湘 SSR，其他 SR。小泰毅、小皓佑照湘規定顯示成小ㄊㄧ、小ㄅㄅ。
   'CH-001': { no: 'CH-001', name: '小小觀察者・聞止水', rarity: 'SSR', line: "「……你可以站在那裡嗎？今天的光很好。」", image: 'ch-001-wen-zhishui', series: 'qichuan', origin: { id: 'wen-zhishui', world: '棲川市', role: '紀實攝影師' }, worldRole: '8 歲・小小觀察者' },
