@@ -20,11 +20,10 @@ const r=await p.evaluate(async()=>{
   // 湘 12/3：縣市居民全收齊後，遠行照樣能撿縣市蛋（測試服先開）
   const {COUNTY_CHARACTER}=await import('/js/eggs.js');
   const full={dex:Object.fromEntries(Object.values(COUNTY_CHARACTER).concat(['001']).map(n=>[n,{at}])),travel:{eggs:[]},errands:{}};
-  const f1=depart(full,{place:'faraway',nos:['001']},new Date(2026,11,3,9),yes);out.fullOff=f1.loot.county||null;
-  full.errands.active=[];globalThis.SIANG_COUNTY_FALLBACK=true;
+  globalThis.SIANG_NO_COUNTY_FALLBACK=true;const f1=depart(full,{place:'faraway',nos:['001']},new Date(2026,11,3,9),yes);out.fullOff=f1.loot.county||null;
+  full.errands.active=[];delete globalThis.SIANG_NO_COUNTY_FALLBACK;
   const f2=depart(full,{place:'faraway',nos:['001']},new Date(2026,11,3,10),yes);out.fullOn=f2.loot.county||null;out.isCounty=!!COUNTY_CHARACTER[out.fullOn];
   full.errands.active=[];const f3=depart(full,{place:'faraway',nos:['001']},new Date(2026,11,3,11),yes);out.fullSameDay=f3.loot.county||null;
-  delete globalThis.SIANG_COUNTY_FALLBACK;
   return out;});
 assert.equal(r.migrated,'',JSON.stringify(r));assert(r.oldGone);
 assert(r.first,'first trip of the day can bring a county egg');
@@ -32,6 +31,6 @@ assert.equal(r.sameDay,null,'second trip same day: no county egg');
 assert.equal(r.afterRecall,'','recall refunds today');
 assert(r.afterRecallEgg,'after recall, can get one again today');
 assert(r.nextDay,'next day (same week) can get another');assert.equal(r.day,'2026-11-27');
-assert.equal(r.fullOff,null,'prod: all collected → none yet');assert(r.fullOn&&r.isCounty,'fallback: all collected still gets a county egg');assert.equal(r.fullSameDay,null,'still one per day');
+assert.equal(r.fullOff,null,'switch off: all collected → none');assert(r.fullOn&&r.isCounty,'fallback: all collected still gets a county egg');assert.equal(r.fullSameDay,null,'still one per day');
 assert.deepEqual(errs,[]);
 console.log('county-egg-daily: one per day, recall refunds, old countyWeek ignored PASS');await b.close();})().catch(e=>{console.error(e);process.exit(1)});

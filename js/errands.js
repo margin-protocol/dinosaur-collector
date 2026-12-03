@@ -58,7 +58,7 @@ export const STORIES = [
 const str = (v) => typeof v === 'string';
 const pick = (list, rand) => list[Math.floor(rand() * list.length) % list.length];
 const between = ([lo, hi], rand) => lo + Math.floor(rand() * (hi - lo + 1));
-const COUNTY_FALLBACK = () => Boolean(globalThis.__SIANG_TEST__ || globalThis.SIANG_COUNTY_FALLBACK); // 正式服開放時改成 () => true
+const COUNTY_FALLBACK = () => !globalThis.SIANG_NO_COUNTY_FALLBACK; // 12/3 湘說上：正式服也開
 export const homeCounty = (no) => CHARACTERS[no]?.county || null;
 export const hasAffinity = (placeId, no) => Boolean(PLACES[placeId]?.affinity.includes(CHARACTERS[no]?.series));
 export const storyFor = (nos) => {
@@ -188,7 +188,7 @@ export function depart(state, { place, task, nos }, now = new Date(), rand = Mat
       const today = dayOf(now);
       const pending = new Set(state.travel?.eggs || []);
       const unmet = Object.entries(COUNTY_CHARACTER).filter(([county, no]) => !state.dex?.[no] && !pending.has(county)).map(([county]) => county);
-      // 湘 12/3：縣市居民都收齊（或沒收的都已經有蛋在等）後，遠行照樣每天能撿一顆，改從全部縣市隨機抽（先上測試服）
+      // 湘 12/3：縣市居民都收齊（或沒收的都已經有蛋在等）後，遠行照樣每天能撿一顆，改從全部縣市隨機抽
       const pool = unmet.length ? unmet : (COUNTY_FALLBACK() ? Object.keys(COUNTY_CHARACTER) : []);
       if (er.countyDay !== today && pool.length && rand() < spot.countyEgg * (boost ? 1.5 : 1)) { loot.county = pick(pool, rand); er.countyDay = today; }
       const homes = nos.map(homeCounty).filter(Boolean);
