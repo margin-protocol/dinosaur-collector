@@ -36,7 +36,7 @@
 | 出門 | 跑腿、在家幫忙、遠行帶回縣市蛋（每天一顆，先抽沒遇過的縣市；收齊後從全部縣市隨機）、叫回 | errands.js、errand-copy.js | errands |
 | 廚房 | 用食材煮菜、餵食、口味筆記、料理加成 | kitchen.js、kitchen-lines.js、taste-profiles.js、data/SIANG_KITCHEN_TASTE_PROFILES.json | kitchen |
 | 主線討伐 | 組隊、派遣、收戰報、特訓、連戰到天亮 | battle.js、team-ui.js、skills.js、team-bonds.js、battle-log.js、battle-theater.js | battle（夜戰券 `nightDay`＋`nightTix`） |
-| 咕咕書架（EX-01，重刷星級 12/3 測試服） | 30 層書架往上爬；爬過的層點塔上那層就能回去重刷，每層記最高星（舊存檔沒紀錄的層算 1 星）；全部星星每滿 3 顆自動送獎勵（徽章＋能量，每 15 顆大獎：化石 10/15/20、願望蛋 ×3，90 顆稱號「咕咕認證・滿星讀者」） | gugu.js（`shelfFloor`／`floorStars`／`STAR_REWARDS`／`grantStarRewards`，開關 `GUGU_STARS_LIVE`）、app.js `renderGuguStarTower` | battle.gugu（`floor`、`dry`、`stars{層:星}`、`pick` 選的層、`got` 獎勵發到第幾顆） |
+| 咕咕書架（EX-01，重刷星級 12/3 正式服） | 30 層書架往上爬；爬過的層點塔上那層就能回去重刷，每層記最高星（舊存檔沒紀錄的層算 1 星）；全部星星每滿 3 顆自動送獎勵（徽章＋能量，每 15 顆大獎：化石 10/15/20、願望蛋 ×3，90 顆稱號「咕咕認證・滿星讀者」） | gugu.js（`shelfFloor`／`floorStars`／`STAR_REWARDS`／`grantStarRewards`，開關 `GUGU_STARS_LIVE`）、app.js `renderGuguStarTower` | battle.gugu（`floor`、`dry`、`stars{層:星}`、`pick` 選的層、`got` 獎勵發到第幾顆） |
 | 系列支線 | 常駐支線＋每週輪換支線（12/5 開放） | side.js、side-story.js、side-theater.js | side |
 | 異世活動 | 活動關卡、劇情、信物、墨玉閣、封存 | events.js、event-theater.js、event-mo-story.js、mo-ssr-fx.js | events、clock |
 | 骰命之書（跑團副本，2026-12-01 正式開放） | 選三位同行者、擲骰過遭遇、E13 孵化小龍、收八頁命運書頁 | dice.js（規則）、dice-data.js（文字）、dice-theater.js（劇場）、dice-ui.js（畫面）、css/dice.css；入口 `#open-dice`、畫面 `#dice-root`；稱號在 titles.js `special:dice-witness` | dice（`run` 進行中那一趟、`pages` 翻過的頁、`runs`、`hatched`、`hatchFix`（12/1 補發被當隨機蛋孵掉的小龍，只補一次）、`tix`（今天的冒險卷 day/used/fails/bonus，一天 3 張、三趟燒完補 1 張）、`unlucky`（稱號「不被骰子眷顧的人」）、`feats`（成就：n20 擲出 20、n1 擲出 1、bright 燭火未熄，12/1 起記）、`team`、`daily` 每日委託、`sides`／`hints` 支線進度與跨趟情報、內測資格 `beta`＝兌換碼獎勵 `{type:'beta',feature:'dice'}`，eggs.js 載入時讀它決定 DI 居民在不在） |

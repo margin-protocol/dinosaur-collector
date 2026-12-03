@@ -10,7 +10,7 @@ export { GUGU_PAGES, GUGU_BOOK };
 
 export const SHELF = { base: 48, step: 12, max: 30, every: 5 };
 // 重刷拿三星＋星星獎勵（湘 12/3）：每層記最高星，星星加起來每 3 顆一份獎勵；先只在測試服
-export const GUGU_STARS_LIVE = false;
+export const GUGU_STARS_LIVE = true; // 湘 12/3 晚上說「上」
 export const guguStarsOn = () => GUGU_STARS_LIVE || Boolean(globalThis.__SIANG_TEST__);
 export const PAGE_DROP = { chance: 0.3, pity: 5 }; // 30%；連續 4 場沒掉，第 5 場一定掉
 
