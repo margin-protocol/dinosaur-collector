@@ -2119,6 +2119,7 @@ function checkUnlucky() {
 // 徐汀云生日（12/3）：打開遊戲收到他的生日信（附化石）；生日當天登入送稱號
 let xuBdayBusy = false;
 function checkXuBirthday() {
+  if (navigator.webdriver && !window.__testXuBday) return; // 自動化測試不送（不然其他測試的紙條數會多一封）
   if (xuBdayBusy || popupBusy() || !(xuBday.letterDue(state) || xuBday.titleDue(state))) return;
   xuBdayBusy = true;
   void updateState(current => xuBday.checkIn(current)).then(t => {
@@ -4362,7 +4363,7 @@ function openEventHub(id) {
 }
 function renderHomeEvent() {
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }; // renderAll 很早就會跑，不能用檔尾的 el
-  document.querySelectorAll('.home-event').forEach(n => n.remove());
+  document.querySelectorAll('.home-event,.home-bday').forEach(n => n.remove());
   if (state.seenIntro) homeXuBday(el);
   if (!state.seenIntro || !guide.isUnlocked(state, 'battle')) return;
   const nowMs = events.eventNow(structuredClone({ clock: state.clock })); const list = events.activeEvents(state, nowMs);
@@ -4381,7 +4382,7 @@ function renderHomeEvent() {
 // 徐汀云生日橫幅（湘 12/3 改選 C 筆記本紙條，配主題 A）：12/3～12/7，點了播生日小劇場
 function homeXuBday(el) {
   if (!xuBday.bdayOn()) return;
-  const btn = el('button', 'home-event home-bday'); btn.type = 'button'; btn.setAttribute('aria-label', '徐汀云生日：看生日小劇場《四個汀云的生日會》');
+  const btn = el('button', 'home-bday'); btn.type = 'button'; btn.setAttribute('aria-label', '徐汀云生日：看生日小劇場《四個汀云的生日會》');
   const q = el('i', 'home-bday__q', '?'); q.setAttribute('aria-hidden', 'true');
   const txt = el('span', 'home-event__text'); txt.append(el('small', null, '第一百零二個問題'), el('b', null, '「今天，是誰的生日？」'));
   btn.append(q, txt, el('span', 'home-bday__go', '翻開看看'));

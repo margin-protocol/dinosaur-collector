@@ -6,7 +6,7 @@ const close=()=>p.evaluate(()=>{for(const d of document.querySelectorAll('dialog
 // 正式服（11/29 晚上開）：有分頁；島嶼不歸檔 12/5、以龍之名跟骰命之書 12/1 一起開
 await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok').catch(()=>{});await p.waitForTimeout(400);await close();
 await p.click('#chip-fossil');assert(await p.locator('#fossil-tabs').isVisible(),'正式服也有分頁');await p.click('[data-fossil-tab="shop"]');
-const prodThemes=await p.locator('[data-shop-theme]').evaluateAll(l=>l.map(b=>b.dataset.shopTheme));assert.deepEqual(prodThemes,['amber','seasalt','yozakura','dragon'],'島嶼等 12/5，以龍之名 12/1 跟骰命一起開');
+const prodThemes=await p.locator('[data-shop-theme]').evaluateAll(l=>l.map(b=>b.dataset.shopTheme));assert.deepEqual(prodThemes,['amber','seasalt','yozakura','dragon','tingyun'],'島嶼等 12/5，以龍之名 12/1 跟骰命一起開');
 await p.evaluate(()=>document.getElementById('open-themes').click());await p.waitForTimeout(200);assert(await p.locator('#theme-choices [data-palette="island"]').isHidden(),'主題配色也先藏起來');assert(await p.locator('#theme-choices [data-palette="amber"]').isVisible());await close();
 // 測試服
 await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(1500);await p.click('#intro-ok').catch(()=>{});

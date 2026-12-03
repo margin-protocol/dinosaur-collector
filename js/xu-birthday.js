@@ -2,7 +2,7 @@
 // 先放測試服；湘確認後把 XU_BDAY_LIVE 改 true 就上正式服
 import { IS_TEST } from './test-server.js';
 
-export const XU_BDAY_LIVE = false;
+export const XU_BDAY_LIVE = true; // 湘 12/3 17:00 說「上」
 const START = Date.parse('2026-12-03T00:00:00+08:00');
 const END = Date.parse('2026-12-08T00:00:00+08:00'); // 到 12/7 晚上
 const TITLE_END = Date.parse('2026-12-04T00:00:00+08:00'); // 稱號：生日當天登入才送
