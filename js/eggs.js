@@ -422,7 +422,7 @@ const CHARACTER_TABLE = {
   'CH-015': { no: 'CH-015', name: '當事人是隻貓・程不言', rarity: 'R', line: "「我的當事人主張，那個罐頭本來就是牠的。」", image: 'ch-015-cheng-buyan-cat', series: 'cats', origin: { id: 'cheng-buyan', world: '棲川市', role: '刑事辯護律師' }, worldRole: '棲川市・法院台階與賓士貓', cat: '當事人（賓士貓）', he: true, sidePreview: true },
   'CH-016': { no: 'CH-016', name: '玳瑁與小盆景・林晏洄', rarity: 'R', line: "「你看，牠的花色像不像秋天的森林？」", image: 'ch-016-lin-yanhui-cat', series: 'cats', origin: { id: 'lin-yanhui', world: '棲川市', role: '環境顧問' }, worldRole: '棲川市・石板路與玳瑁貓', cat: '苔蘚（玳瑁貓）', he: true, sidePreview: true },
   'CH-017': { no: 'CH-017', name: '翻肚橘貓・簡牧陽', rarity: 'R', line: "「你看你看！牠翻肚了！牠超喜歡我的對不對！」", image: 'ch-017-jian-muyang-cat', series: 'cats', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '棲川市・街角與橘貓', cat: '地瓜（橘貓）', he: true, sidePreview: true },
-  'CH-018': { no: 'CH-018', name: '貓咪吐彩虹事件・小湘', rarity: 'R', line: "「欸欸欸！鈴鐺你是不是又偷吃彩虹果凍了！」", image: 'ch-018-xiang-cat', series: 'cats', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '棲川市・小床與虎斑貓', cat: '鈴鐺（虎斑貓）', sidePreview: true },
+  'CH-018': { no: 'CH-018', name: '貓咪吐彩虹事件・小湘', rarity: 'R', line: "「欸欸欸！Koda你是不是又偷吃彩虹果凍了！」", image: 'ch-018-xiang-cat', series: 'cats', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '棲川市・小床與虎斑貓', cat: 'Koda（虎斑貓）', sidePreview: true },
   // 柴犬小湘（湘 11/28 交付文案＋立繪）：R 動物小湘，日常動物造型、不綁童年系列。普通 5／願望 6／暗號 8（比照 R 動物）。沒接的文案：docs/SIANG_122_SHIBA.md
   '122': { no: '122', name: '柴犬小湘', rarity: 'R', line: '「恭喜你獲得一隻超級可愛的小柴犬！不接受退貨喔♡」', image: 'siang-122-shiba', series: 'animals' },
   // 章魚小湘（湘 11/29 交付文案＋立繪）：R 動物小湘，海洋系、黏人。普通 5／願望 6／暗號 8。卡片台詞用湘最喜歡的「三顆心臟都在想你」。沒接的文案：docs/SIANG_123_OCTOPUS.md
