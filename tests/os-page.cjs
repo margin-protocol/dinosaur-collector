@@ -68,6 +68,20 @@ const server = http.createServer((req, res) => { const f = path.join(root, decod
   if ((await page.locator('.ebar').count()) < 1) throw new Error('月曆沒有色條');
   await noScroll('行事曆'); await shot('os-cal');
   await page.click('#tabs button[data-view=board]'); await page.waitForSelector('.bd-sec'); await noScroll('看板'); await shot('os-board');
+  await page.click('#tabs button[data-view=assets]'); await page.waitForSelector('.seg2'); await noScroll('素材庫'); await shot('os-assets');
+  if (!process.env.OS_DATA) {
+    if (!(await page.textContent('#app')).includes('主視覺')) throw new Error('素材庫沒有美術項');
+    await page.click('[data-acat=文案]'); if (!(await page.textContent('#app')).includes('第一章')) throw new Error('素材庫切文案不對');
+    await page.locator('[data-tick]').first().click(); await page.waitForTimeout(300);
+    if (writes.filter((b) => b.op === 'done').length < 2) throw new Error('素材庫打勾沒送出');
+  }
+  await page.click('#tabs button[data-view=tea]'); await page.waitForSelector('.tea-quick'); await noScroll('茶水間'); await shot('os-tea');
+  if (!process.env.OS_DATA) {
+    await page.fill('#tea-quick textarea', '聖誕節野生小湘'); await page.click('#tea-quick [type=submit]'); await page.waitForTimeout(300);
+    if (!writes.some((b) => b.op === 'event' && b.title === '聖誕節野生小湘' && b.stage === '1 靈感池')) throw new Error('茶水間丟點子沒送出');
+    await page.locator('[data-promote]').first().click(); await page.waitForTimeout(300);
+    if (!writes.some((b) => b.op === 'stage' && b.n === 5 && b.stage === '2 企劃中')) throw new Error('升級成企劃沒送出');
+  }
   if (errors.length) throw new Error(errors.join('\n'));
   await browser.close(); server.close(); console.log('os-page ok');
 })().catch((e) => { console.error(e); process.exit(1); });

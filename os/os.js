@@ -215,16 +215,9 @@ function renderDetail() {
     if (r.error) { document.getElementById('d-add-err').textContent = r.error; btn.disabled = false; return; }
     toast('加好了'); renderDetail();
   });
-  $app.querySelectorAll('[data-tick]').forEach((b) => b.addEventListener('click', async () => {
-    const it = e.items.find((x) => x.n === Number(b.dataset.tick)); if (!it) return;
-    b.disabled = true; b.classList.add('busy');
-    const r = await write({ op: 'done', n: it.n, done: !it.done });
-    if (r.error) { toast(r.error, true); b.disabled = false; b.classList.remove('busy'); return; }
-    renderDetail();
-  }));
+  bindItems(renderDetail);
   document.getElementById('back').addEventListener('click', () => go('home'));
   $app.querySelectorAll('[data-showdone]').forEach((b) => b.addEventListener('click', () => { showDone = true; renderDetail(); }));
-  $app.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); const it = e.items.find((x) => x.n === Number(b.dataset.copy)); if (it) copyOut(b, copyText(it), '已複製'); }));
   $app.querySelectorAll('[data-copyall]').forEach((b) => b.addEventListener('click', () => {
     const list = e.items.filter((x) => x.cat === b.dataset.copyall && !x.done && x.copy);
     const commons = [...new Set(list.map((x) => x.copy))];
@@ -233,6 +226,75 @@ function renderDetail() {
   }));
   scrollTo(0, 0);
 }
+// 清單項的打勾、複製（活動頁和素材庫共用）
+const findItem = (n) => { for (const e of events) { const it = (e.items || []).find((x) => x.n === n); if (it) return it; } return null; };
+function bindItems(rerender) {
+  $app.querySelectorAll('[data-tick]').forEach((b) => b.addEventListener('click', async () => {
+    const it = findItem(Number(b.dataset.tick)); if (!it) return;
+    b.disabled = true; b.classList.add('busy');
+    const r = await write({ op: 'done', n: it.n, done: !it.done });
+    if (r.error) { toast(r.error, true); b.disabled = false; b.classList.remove('busy'); return; }
+    rerender();
+  }));
+  $app.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); const it = findItem(Number(b.dataset.copy)); if (it) copyOut(b, copyText(it), '已複製'); }));
+}
+
+// 素材庫（湘 12/4）：所有活動的美術／文案清單集中一頁
+let assetCat = '美術'; let assetDone = false;
+function renderAssets() {
+  const live = events.filter((e) => { const i = C.stageIndex(e); return i >= 0 && i <= 6; });
+  const left = (cat) => live.reduce((n, e) => n + (e.items || []).filter((i) => i.cat === cat && !i.done).length, 0);
+  const groups = live.map((e) => ({ e, items: (e.items || []).filter((i) => i.cat === assetCat && (assetDone || !i.done)) })).filter((g) => g.items.length)
+    .sort((a, b) => (C.parseTime(a.e.launch || a.e.start) || Infinity) - (C.parseTime(b.e.launch || b.e.start) || Infinity));
+  $app.innerHTML = `<header class="cal-h"><h1>素材庫<small>美術・文案清單</small></h1></header>
+  <div class="seg seg2">${['美術', '文案'].map((c) => `<button data-acat="${c}" class="${c === assetCat ? 'on' : ''}">${c}・${C.WHO_OF[c]}<small>還有 ${left(c)}</small></button>`).join('')}</div>
+  ${groups.length ? groups.map(({ e, items }) => { const copyable = items.filter((i) => i.copy && !i.done);
+    const when = C.parseTime(e.launch || e.start);
+    return `<section class="d-grp"><h3><button class="as-ev" data-open="${e.n}">${esc(e.title)}</button><small>${Number.isNaN(when) ? '未定' : C.md(when)}</small></h3>
+    ${copyable.length > 1 ? `<button class="cp cp-all" data-copyall="${e.n}">複製還沒做的 ${copyable.length} 項</button>` : ''}
+    <ul>${items.map(itemHtml).join('')}</ul></section>`; }).join('') : `<p class="empty">${assetCat}清單都做完了。</p>`}
+  <button class="d-more" id="as-done">${assetDone ? '只看還沒做的' : '也顯示已完成的'}</button>`;
+  $app.querySelectorAll('[data-acat]').forEach((b) => b.addEventListener('click', () => { assetCat = b.dataset.acat; renderAssets(); }));
+  document.getElementById('as-done').addEventListener('click', () => { assetDone = !assetDone; renderAssets(); });
+  $app.querySelectorAll('[data-copyall]').forEach((b) => b.addEventListener('click', () => {
+    const e = events.find((x) => x.n === Number(b.dataset.copyall)); const list = e.items.filter((x) => x.cat === assetCat && !x.done && x.copy);
+    copyOut(b, `${e.title}・${assetCat}\n${[...new Set(list.map((x) => x.copy))].join('\n')}\n\n${list.map((x) => `■ ${x.title}\n${x.note || ''}`.trim()).join('\n\n')}`, '已複製整段');
+  }));
+  bindItems(renderAssets);
+}
+
+// 茶水間（湘 12/4）：快速丟點子、靈感池、本月工作量
+function renderTea() {
+  const now = nowMs(); const t = C.tw(now);
+  const ideas = events.filter((e) => C.stageIndex(e) === 0).sort((a, b) => b.n - a.n);
+  const inMonth = (e) => { const ms = C.parseTime(e.launch || e.start); return !Number.isNaN(ms) && C.tw(ms).y === t.y && C.tw(ms).m === t.m; };
+  const active = events.filter((e) => { const i = C.stageIndex(e); return i >= 1 && i <= 6; });
+  const count = (list, cat) => list.reduce((n, e) => n + (e.items || []).filter((i) => i.cat === cat && !i.done).length, 0);
+  const month = active.filter(inMonth);
+  const row = (label, list) => `<div class="tea-load"><small>${label}</small>${C.CATS.map((c) => `<div><b>${count(list, c)}</b><span>${c}・${C.WHO_OF[c]}</span></div>`).join('')}</div>`;
+  $app.innerHTML = `<header class="cal-h"><h1>茶水間<small>靈感收容所</small></h1></header>
+  <form class="f tea-quick" id="tea-quick"><label>丟一句點子<textarea name="title" rows="2" maxlength="120" required placeholder="想到什麼先記下來…"></textarea></label>
+    <div class="f-act"><button class="btn solid" type="submit">放進靈感池</button></div><p class="err" id="tea-err"></p></form>
+  <section><h2 class="a-h">本月工作量 <small>${t.m} 月還沒做的清單項</small></h2>
+    ${row(`${t.m} 月要上線的（${month.length} 個）`, month)}${row(`全部進行中的（${active.length} 個）`, active)}</section>
+  <section><h2 class="a-h">靈感池 <small>${ideas.length} 個</small></h2>
+    ${ideas.length ? `<ul class="tea-ideas">${ideas.map((e) => `<li><button class="tx" data-open="${e.n}"><b>${esc(e.title)}</b>${e.note ? `<span>${esc(e.note.split('\n')[0])}</span>` : ''}</button><button class="cp" data-promote="${e.n}">升級成企劃</button></li>`).join('')}</ul>` : '<p class="empty">靈感池是空的。</p>'}
+  </section>`;
+  const f = document.getElementById('tea-quick');
+  f.addEventListener('submit', async (ev) => {
+    ev.preventDefault(); const btn = f.querySelector('[type=submit]'); btn.disabled = true;
+    const r = await write({ op: 'event', title: f.title.value.replace(/\s+/g, ' '), stage: C.STAGES[0], meta: {} });
+    if (r.error) { document.getElementById('tea-err').textContent = r.error; btn.disabled = false; return; }
+    toast('放進靈感池了'); renderTea();
+  });
+  $app.querySelectorAll('[data-promote]').forEach((b) => b.addEventListener('click', async (ev) => {
+    ev.stopPropagation(); b.disabled = true; b.textContent = '升級中…';
+    const r = await write({ op: 'stage', n: Number(b.dataset.promote), stage: C.STAGES[1] });
+    if (r.error) { toast(r.error, true); b.disabled = false; b.textContent = '升級成企劃'; return; }
+    toast('升級成企劃了'); renderTea();
+  }));
+}
+
 // 節點（分卷、討伐結束…）：活動頁列成一排
 function marksHtml(e) {
   const list = String(e.marks || '').split(';').map((p) => { const [s, ...r] = p.trim().split(/\s+/); return { s, name: r.join(' '), ms: C.parseTime(s) }; }).filter((x) => x.s && !Number.isNaN(x.ms));
@@ -284,7 +346,7 @@ function renderBoard() {
     const cap = i >= 1 && i <= 4 ? '' : '';
     return `<section class="bd-sec"><h2><b>${C.STAGE_SHORT[i] === '靈感' ? '靈感池' : C.stageName({ stage: st })}</b>${list.length}${cap}</h2>
     ${list.length ? list.map((e) => { const p = C.progress(e); return `<button class="bd-card s-${esc(e.size)}" data-open="${e.n}"><div class="t"><b>${esc(e.title)}</b><span>${esc(e.size || '')}</span></div>${p.total ? `<span class="note">清單 ${p.done}/${p.total}</span>` : ''}</button>`; }).join('') : '<p class="bd-none">（空）</p>'}</section>`; }).join('')}
-  <p class="note">名額：大型副本 ${wip.大型副本.using.length}/1、節慶活動 ${wip.節慶活動.using.length}/1。改階段請在 GitHub 換「階段:」標籤。</p>`;
+  <p class="note">名額：大型副本 ${wip.大型副本.using.length}/1、節慶活動 ${wip.節慶活動.using.length}/1。點進活動頁可以改階段。</p>`;
 }
 
 async function enablePush() {
@@ -309,13 +371,13 @@ function go(v, n) {
 function render() {
   document.getElementById('fab').hidden = false;
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.view === (view === 'detail' ? 'home' : view)));
-  if (view === 'detail') renderDetail(); else if (view === 'cal') renderCal(); else if (view === 'board') renderBoard(); else renderHome();
+  if (view === 'detail') renderDetail(); else if (view === 'cal') renderCal(); else if (view === 'board') renderBoard(); else if (view === 'assets') renderAssets(); else if (view === 'tea') renderTea(); else renderHome();
 }
 $app.addEventListener('click', (ev) => { const u = ev.target.closest('[data-url]'); if (u) { window.open(u.dataset.url, '_blank', 'noopener'); return; } const b = ev.target.closest('[data-open]'); if (b) go('detail', Number(b.dataset.open)); });
 document.getElementById('tabs').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-view]'); if (b && !b.disabled) { go(b.dataset.view); scrollTo(0, 0); } });
 
 const fab = document.createElement('button'); fab.className = 'fab'; fab.id = 'fab'; fab.setAttribute('aria-label', '新增'); fab.textContent = '＋'; fab.hidden = true;
-fab.addEventListener('click', () => openAdd(view === 'home' ? 'idea' : 'event')); document.body.append(fab);
+fab.addEventListener('click', () => openAdd(view === 'home' || view === 'tea' ? 'idea' : 'event')); document.body.append(fab);
 if (params.get('view')) view = params.get('view');
 if (params.get('n')) { view = 'detail'; detailN = Number(params.get('n')); }
 if (await load()) render();
