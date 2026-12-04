@@ -244,6 +244,7 @@ const room = createRoom($('resident-lanes'), character => {
     else if (bond.added) toast(`${character.name} ♡+${bond.added}（好感度 ${bondInfo(state, character.no, todayKey()).pts}）`);
     else bondCapNotice(character.no);
     syncBondAll();
+    if (bond.added && capLeft(state, character.no, todayKey()) === 0) rotateFullResidents([character.no]);
     if (bond.up.length) queueBondUps([{ no: character.no, up: bond.up }]);
     const task = state.dino.task;
     if (task?.type === 'greet' && task.accepted !== false && task.target === character.no) void finishTask();
@@ -257,6 +258,7 @@ const room = createRoom($('resident-lanes'), character => {
     else if (bond.added) toast(`${character.name} ♡+${bond.added}（好感度 ${bondInfo(state, character.no, todayKey()).pts}）`);
     else bondCapNotice(character.no);
     syncBondAll();
+    if (bond.added && capLeft(state, character.no, todayKey()) === 0) rotateFullResidents([character.no]);
     if (bond.up.length) queueBondUps([{ no: character.no, up: bond.up }]);
   });
 });
@@ -3783,6 +3785,7 @@ attachSnackDrag($('snack'), {
     state = t.state; renderAll();
     if (!t.result.energy) { toast('今天的布丁吃完了，明天再來～'); return; }
     if (t.result.bond?.up.length) queueBondUps([{ no, up: t.result.bond.up }]);
+    if (t.result.bond?.added && capLeft(state, no, todayKey()) === 0) rotateFullResidents([no], 2200);
     room.happy(no); room.hearts(no, 6); room.bubble(no, MO_SNACK_LINES[no] || ['布丁好好吃！謝謝你～', '是我最喜歡的焦糖口味！', '再一口……就一口！'][Math.floor(Math.random() * 3)]);
     restart($('chip-energy'), 'is-bump'); toast(`${CHARACTERS[no].name}吃得好開心！+${t.result.energy} 能量${t.result.bond?.added ? ` · ♡+${t.result.bond.added}` : ''}`);
   },
@@ -4526,6 +4529,36 @@ function bondCapNotice(no) {
   bondCapTold.add(key);
   toast(`${CHARACTERS[no].name}今天跟你已經很親了（好感度今天滿了）。換別的小湘入住，或帶${pronoun(no)}出門吧！`);
 }
+// 好感今天滿了就自動換人（湘 12/4）：首頁入住的小湘今天點滿 DAILY_CAP，就換一位今天還能加好感、還沒滿級的小湘上來。
+// 只在「這次互動剛好點滿」時換，玩家自己安排了已經滿的小湘不會被馬上換掉；沒有人可換就維持原樣。
+function swapCandidates(taken, today) {
+  const away = awayReasons();
+  return Object.keys(CHARACTERS).filter(no => state.dex[no] && !taken.includes(no) && !away.has(no))
+    .map(no => ({ no, info: bondInfo(state, no, today) }))
+    .filter(c => c.info.left > 0 && !c.info.max)
+    .sort((a, b) => b.info.left - a.info.left || a.info.pts - b.info.pts);
+}
+function rotateFullResidents(nos, delay = 1400) {
+  setTimeout(() => {
+    const today = todayKey();
+    const ids = residentsFor(state.dex);
+    const swaps = [];
+    for (const no of nos) {
+      const i = ids.indexOf(no);
+      if (i < 0 || capLeft(state, no, today) > 0) continue;
+      const next = swapCandidates(ids, today)[0];
+      if (!next) break;
+      ids[i] = next.no; swaps.push([no, next.no]);
+    }
+    if (!swaps.length || !saveResidents(ids)) return;
+    swaps.forEach(([no]) => bondCapTold.add(`${today}:${no}`));
+    renderAll();
+    swaps.forEach(([, no], i) => setTimeout(() => { room.happy(no); room.hearts(no, 4); }, 300 + i * 180));
+    toast(swaps.length === 1
+      ? `${CHARACTERS[swaps[0][0]].name}今天好感滿了，換${CHARACTERS[swaps[0][1]].name}來陪你 ♡`
+      : `今天好感滿了，換${swaps.map(([, no]) => CHARACTERS[no].name).join('、')}來陪你 ♡`);
+  }, delay);
+}
 // 一鍵摸摸（湘 11/25）：等於把首頁每位入住小湘點到今天的上限——打招呼、摸頭能量、好感都照原本規則，不會超過每天上限
 function syncBondAll(ids = room.residents()) {
   const left = capLeftAll(state, ids, todayKey());
@@ -4561,6 +4594,7 @@ async function bondAll() {
   renderAll();
   const ups = per.filter(p => p.up.length).map(({ no, up }) => ({ no, up }));
   if (ups.length) queueBondUps(ups);
+  rotateFullResidents(per.map(p => p.no), 1800);
   const task = state.dino.task;
   if (task?.type === 'greet' && task.accepted !== false && per.some(p => p.no === task.target)) void finishTask();
 }
