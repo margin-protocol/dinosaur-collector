@@ -27,3 +27,7 @@ const g4 = run('2026-12-15T12:00:00+08:00'); assert.equal(g4.weekly, false); ass
 // 存檔整理後週記號留著
 const kept = JSON.parse(JSON.stringify(s2)); assert.equal(side.ensureSide(kept).lines.island.stages['isl-1'].wk, s2.side.lines.island.stages['isl-1'].wk);
 console.log('side-weekly ok');
+// 週獎勵用台灣時間換週（不看裝置時區）：台灣週一 00:05 就算新的一週
+assert.equal(side.twWeekKey(new Date('2026-12-20T16:05:00Z')), '2026-12-21');
+assert.equal(side.twWeekKey(new Date('2026-12-20T15:55:00Z')), '2026-12-14');
+console.log('side-week-tz ok');

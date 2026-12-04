@@ -5,7 +5,7 @@
 // 開放時間（湘 11/28 定 12/5）：之前只有測試服（?test）看得到；時間用 app 設的可信時間（events.eventNow），不用重新推版。
 import { CHARACTERS } from './eggs.js';
 import { ISLAND_STORY, ISLAND_KEEPSAKE_TEXT, ANIMALS_STORY, ANIMALS_KEEPSAKE_TEXT } from './side-story.js';
-import { nextStarCost, weekKey, MAX_CANDY_STARS } from './candy.js';
+import { nextStarCost, MAX_CANDY_STARS } from './candy.js';
 
 export const SIDE_OPEN_AT = '2026-12-05T12:00:00+08:00';
 export const SIDE_OPEN_MS = Date.parse(SIDE_OPEN_AT);
@@ -296,13 +296,19 @@ export function feedSeriesCandy(state, no) {
   return { no, cost, stars: entry.dup, left: side.candy[c.series], series: c.series };
 }
 
+// 週的切法跟支線輪替一樣用台灣時間（週一 00:00），不看玩家裝置的時區
+export function twWeekKey(now = new Date()) {
+  const d = new Date(new Date(now).getTime() + 8 * 3600e3);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
 export function recordSideRun(state, lineId, stageId, report, nos, { now = new Date(), lootHalf = false, rand = Math.random } = {}) {
   const line = SIDE_LINES[lineId]; const s = stageDef(lineId, stageId); if (!line || !s) return null;
   const prog = lineProgress(state, lineId);
   const st = (prog.stages[stageId] ||= { stars: 0, best: 0, clears: 0, tries: 0 });
   const first = report.win && !st.clears;
   // 週獎勵（湘 12/4）：支線每週重複開，每關「本週第一次打贏」給首通一半的化石＋1 顆系列糖；首通大獎還是只給一次
-  const wk = weekKey(now); const weekly = report.win && !first && st.wk !== wk;
+  const wk = twWeekKey(now); const weekly = report.win && !first && st.wk !== wk;
   if (report.win) st.wk = wk;
   st.tries += 1;
   if (report.win) { st.clears += 1; st.stars = Math.max(st.stars, report.stars | 0); if (!st.firstAt) st.firstAt = now.toISOString(); }
@@ -317,7 +323,7 @@ export function recordSideRun(state, lineId, stageId, report, nos, { now = new D
   // 系列糖
   let candy = 0;
   if (report.win) {
-    const sd = ensureSide(state); const wk = weekKey(now);
+    const sd = ensureSide(state); const wk = twWeekKey(now);
     if (sd.candyWeek.week !== wk) sd.candyWeek = { week: wk, n: {} };
     if (first) candy = s.boss ? CANDY_FIRST_BOSS : CANDY_FIRST;
     else if (weekly) candy = WEEKLY_CANDY;
