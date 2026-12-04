@@ -161,7 +161,7 @@ function kindWord(m) { return { promo: '宣傳', bday: '生日', decide: '要決
 function alertNote(m) {
   if (m.kind === 'bday') { const left = C.daysUntil(m.ms, nowMs()); return left === 0 ? '就是今天！' : `還有 ${left} 天，生日活動準備好了嗎？`; }
   const e = m.e; const p = C.progress(e);
-  if (m.kind === 'promo') return `明天${m.e.start && !m.e.launch ? '開始' : '上線'}，今天記得 Po 文`;
+  if (m.kind === 'promo') return m.label.includes('（') ? `明天${m.label.match(/（(.*)）/)[1]}，今天記得 Po 文` : `明天${m.e.start && !m.e.launch ? '開始' : '上線'}，今天記得 Po 文`;
   if (m.kind === 'decide') { const open = (e.items || []).filter((i) => i.cat === '決定' && !i.done); return open.length ? `還有 ${open.length} 件：${open.slice(0, 2).map((i) => i.title).join('、')}${open.length > 2 ? '…' : ''}` : '到期了'; }
   if (m.kind === 'launch' || m.kind === 'start') return p.total ? (p.done === p.total ? '清單全部做完了' : `清單還有 ${p.total - p.done} 項沒做`) : C.fmt(m.s);
   return C.fmt(m.s);
@@ -183,6 +183,7 @@ function renderDetail() {
     <label>類型<select name="line"><option value="">（不分）</option>${opts(LINES, e.line || '')}</select></label></div>
     ${dateFields(e)}${e.line === '骰命' ? `<label>骰命規則<select name="rule"><option value="">（未定）</option>${opts(['DnD', 'CoC'], e.rule || '')}</select></label>` : ''}
     <p class="err" id="d-err"></p><div class="f-act"><button class="btn solid" type="submit">存</button></div></form></details>
+  ${marksHtml(e)}
   ${e.note ? `<p class="d-note">${esc(e.note)}</p>` : ''}
   ${progHtml(e)}
   ${groups.map((g) => { const todo = g.items.filter((i) => !i.done); const done = g.items.filter((i) => i.done);
@@ -231,6 +232,11 @@ function renderDetail() {
     copyOut(b, text, '已複製整段');
   }));
   scrollTo(0, 0);
+}
+// 節點（分卷、討伐結束…）：活動頁列成一排
+function marksHtml(e) {
+  const list = String(e.marks || '').split(';').map((p) => { const [s, ...r] = p.trim().split(/\s+/); return { s, name: r.join(' '), ms: C.parseTime(s) }; }).filter((x) => x.s && !Number.isNaN(x.ms));
+  return list.length ? `<ul class="d-marks">${list.map((x) => `<li><em>${C.md(x.ms)}</em><b>${esc(x.name)}</b><span>${esc(C.fmt(x.s))}</span></li>`).join('')}</ul>` : '';
 }
 const itemHtml = (i) => `<li class="${i.done ? 'done' : ''}"><button class="box" data-tick="${i.n}" aria-label="${i.done ? '取消打勾' : '打勾'}">${i.done ? '✓' : ''}</button><a href="${esc(i.url)}" target="_blank" rel="noopener"><span class="tx">${esc(i.title)}${i.note ? `<small>${esc(i.note)}</small>` : ''}</span></a>${i.copy ? `<button class="cp" data-copy="${i.n}">複製</button>` : ''}</li>`;
 const copyText = (i) => `${i.title}\n${i.note || ''}\n${i.copy || ''}`.replace(/\n{2,}/g, '\n').trim();

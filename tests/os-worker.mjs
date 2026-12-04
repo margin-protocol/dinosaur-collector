@@ -44,6 +44,7 @@ assert.ok(osDigest(ev2, Date.parse('2026-12-10T12:00:00Z')).some((l) => l.starts
 assert.ok(!osDigest(ev2, Date.parse('2026-12-09T12:00:00Z')).some((l) => l.startsWith('節奏')));
 // 宣傳：前一天早上提醒 Po 文
 assert.deepEqual(osPromo([{ ...ev2[1], stage: '2 企劃中' }], Date.parse('2026-12-14T02:00:00Z')), ['今天記得 Po 文：明天 12:00 冬日']);
+assert.deepEqual(osPromo([{ ...ev2[1], stage: '2 企劃中', marks: '2026-12-15T12:00+08:00 上卷開; 2026-12-25T12:00+08:00 下卷開' }], Date.parse('2026-12-24T02:00:00Z')), ['今天記得 Po 文：明天 12:00 冬日下卷開']);
 assert.deepEqual(osPromo([{ ...ev2[1], stage: '1 靈感池' }], Date.parse('2026-12-14T02:00:00Z')), []);
 // 寫回 GitHub（假的 gh）
 assert.equal(osSetMeta('<!-- margin-os\nstart: 2026-12-01\nend: x\n-->\n\n內文', { end: '', launch: '2026-12-02' }), '<!-- margin-os\nstart: 2026-12-01\nlaunch: 2026-12-02\n-->\n\n內文');

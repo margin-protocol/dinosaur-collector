@@ -673,6 +673,11 @@ export function osPromo(events, now = Date.now()) {
     if (!e.open || /結案|靈感/.test(e.stage)) continue;
     const t = osTime(e.launch || e.start);
     if (!Number.isNaN(t) && osDay(t) === tomorrow) lines.push(`今天記得 Po 文：明天${/T\d/.test(e.launch || e.start) ? ` ${new Date(t + 8 * 3600e3).toISOString().slice(11, 16)}` : ''} ${e.title}`);
+    // 分卷開放（milestones 裡名字有「開」的，例：下卷開）
+    for (const part of String(e.marks || '').split(';')) {
+      const [ds, ...rest] = part.trim().split(/\s+/); const name = rest.join(' '); const mt = osTime(ds);
+      if (/開/.test(name) && !Number.isNaN(mt) && mt !== t && osDay(mt) === tomorrow) lines.push(`今天記得 Po 文：明天${/T\d/.test(ds) ? ` ${new Date(mt + 8 * 3600e3).toISOString().slice(11, 16)}` : ''} ${e.title}${name}`);
+    }
   }
   return lines;
 }

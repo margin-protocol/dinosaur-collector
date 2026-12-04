@@ -5,7 +5,7 @@ const http = require('http'); const fs = require('fs'); const path = require('pa
 const root = path.resolve(__dirname, '..');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const fixture = { events: [
-  { n: 1, title: '測試活動《冬天》', stage: '2 企劃中', size: '節慶活動', product: '頁間居民', open: true, start: '2026-12-15T12:00+08:00', end: '2027-01-04', launch: '2026-12-15T12:00+08:00', decideBy: '2026-12-05', tentative: true, marks: '', note: '每天開一章。', url: 'https://github.com/', items: [
+  { n: 1, title: '測試活動《冬天》', stage: '2 企劃中', size: '節慶活動', product: '頁間居民', open: true, start: '2026-12-15T12:00+08:00', end: '2027-01-04', launch: '2026-12-15T12:00+08:00', decideBy: '2026-12-05', tentative: true, marks: '', marks: '2026-12-15T12:00+08:00 上卷開; 2026-12-25T12:00+08:00 下卷開', note: '每天開一章。', url: 'https://github.com/', items: [
     { n: 13, title: '開放時間', cat: '決定', who: '湘', done: false, url: '#' }, { n: 14, title: '第一章', cat: '文案', who: '皮寶', done: false, url: '#' }, { n: 15, title: '主視覺', cat: '美術', who: '湘', done: false, url: '#', note: '16:9', copy: '共通：冬夜繪本風格' }, { n: 17, title: '雪人', cat: '美術', who: '湘', done: false, url: '#', note: '全身', copy: '共通：冬夜繪本風格' }, { n: 16, title: '企劃整理', cat: '程式', who: '德寶', done: true, url: '#' }] },
   { n: 2, title: '測試副本', stage: '5 測試中', size: '大型副本', product: '頁間居民', open: true, start: '', end: '', launch: '未定', decideBy: '', tentative: true, marks: '', note: '', url: '#', items: [{ n: 20, title: '開放日', cat: '決定', who: '湘', done: false, url: '#' }, { n: 21, title: '終局', cat: '文案', who: '皮寶', done: true, url: '#' }] },
   { n: 3, title: '常駐支線', stage: '6 待上架', size: '小型更新', product: '頁間居民', open: true, start: '2026-12-05T12:00+08:00', end: '', launch: '2026-12-05T12:00+08:00', decideBy: '', tentative: false, marks: '', note: '', url: '#', items: [] },
@@ -61,6 +61,7 @@ const server = http.createServer((req, res) => { const f = path.join(root, decod
     await page.click('#d-form [type=submit]'); await page.waitForTimeout(300);
     if (!writes.some((b) => b.op === 'stage' && b.stage === '4 製作中')) throw new Error('換階段沒送出');
     const d = writes.find((b) => b.op === 'dates'); if (!d || d.meta.end !== '2027-01-10' || Object.keys(d.meta).length !== 1) throw new Error('改日期送錯：' + JSON.stringify(d));
+    if ((await page.locator('.d-marks li').count()) !== 2) throw new Error('分卷節點沒顯示');
     await noScroll('改階段');
   }
   await page.click('#tabs button[data-view=cal]'); await page.waitForSelector('.cal .wk');
