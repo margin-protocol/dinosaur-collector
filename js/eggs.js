@@ -585,7 +585,7 @@ export function poolOpen(c, now = new Date()) {
 }
 // 限定居民加倍（湘 12/4 選 A+）：角色寫 limitedBoost: N，限時卡池期間「還沒有這位的人」權重 ×N（跟新面孔 ×2、生日 ×2 疊乘）。
 // 已經有的人機率不變（不會被重複卡塞滿）；墨痕蛋這種混池不套用（湘 12/3）。之後的限定生日卡照抄 limitedBoost 就好
-export const LIMITED_BOOST_LIVE = false; // 先上測試服；湘說「上」改 true
+export const LIMITED_BOOST_LIVE = true; // 湘 12/4 10:43 說「上」：正式服
 export function limitedTimes(no, egg, dex) {
   const t = CHARACTERS[no]?.limitedBoost;
   if (!t || egg?.mix || (dex && dex[no])) return 1;
