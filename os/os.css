@@ -222,3 +222,8 @@ dialog.sheet::backdrop{background:rgba(29,27,24,.35)}
 .d-marks li{border:1px solid var(--ink);background:var(--card);padding:8px 10px;display:grid;gap:1px}
 .d-marks em{font-style:normal;font-family:var(--latin);font-size:20px;font-weight:700;line-height:1}
 .d-marks b{font-family:var(--serif);font-size:14px} .d-marks span{font-size:11.5px;color:var(--mute)}
+/* iPhone 的日期欄有自己的最小寬度，兩欄會疊在一起（湘 12/4）：改一欄、拿掉原生外觀 */
+.f-dates{grid-template-columns:minmax(0,1fr)}
+.f-dates label{grid-template-columns:72px minmax(0,1fr);align-items:center;gap:8px}
+.f input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;width:100%;text-align:left}
+.f input[type=datetime-local]::-webkit-date-and-time-value{text-align:left}
