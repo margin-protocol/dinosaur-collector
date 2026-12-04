@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
-import worker, { osMeta, osNormalize, osDigest, osTime, osBirthdays } from '../server/worker.js';
+import worker, { osMeta, osNormalize, osDigest, osTime, osBirthdays, osRhythm, osWrite, osSetMeta, osPromo } from '../server/worker.js';
 
 assert.deepEqual(osMeta('<!-- margin-os\nstart: 2026-12-15T12:00+08:00\nlaunch: 未定\n-->\n\n內文'), { start: '2026-12-15T12:00+08:00', launch: '未定' });
 assert.equal(osTime('2026-12-05'), Date.parse('2026-12-04T16:00:00Z'));
@@ -24,8 +24,43 @@ assert.deepEqual(osDigest([{ ...ev[0], open: false }], Date.parse('2026-12-14T12
 // 角色生日：種類:生日 的 Issue，birthday: MM-DD；提前一週提醒
 const bd = osBirthdays([{ number: 9, title: '徐汀云', state: 'open', html_url: 'b9', labels: [{ name: '種類:生日' }], body: '<!-- margin-os\nbirthday: 12-3\n-->' }, ...issues]);
 assert.deepEqual(bd.map((b) => [b.name, b.date]), [['徐汀云', '12-03']]);
-assert.deepEqual(osDigest([], Date.parse('2026-11-26T12:00:00Z'), bd), ['一週後（12/3）是徐汀云的生日，生日活動準備好了嗎？']);
+assert.deepEqual(osDigest([], Date.parse('2026-11-26T12:00:00Z'), bd).filter((l) => !l.startsWith('節奏')), ['一週後（12/3）是徐汀云的生日，生日活動準備好了嗎？']);
 assert.deepEqual(osDigest([], Date.parse('2026-11-27T12:00:00Z'), bd), []);
+// 上架節奏（湘 12/4）
+const ev2 = [
+  { line: '活動', title: '墨痕', start: '2026-11-26T12:00+08:00', end: '2026-12-17T12:00+08:00' },
+  { line: '活動', title: '冬日', start: '2026-12-15T12:00+08:00', end: '2027-01-04' },
+  { line: '骰命', title: '以龍之名', rule: 'DnD', start: '2026-12-01' },
+  { line: '支線', title: '萬物', start: '2026-12-14T00:00+08:00' },
+].map((e) => ({ launch: '', end: '', items: [], stage: '', open: true, ...e }));
+const rh = (t) => Object.fromEntries(osRhythm(ev2, Date.parse(t)).map((r) => [r.key, r]));
+let r1 = rh('2026-12-04T02:00:00Z');
+assert.equal(r1.side.ok, false); assert.equal(r1.main.ok, true); assert.equal(r1.event.ok, false); assert.match(r1.event.text, /最早 12\/20/);
+assert.equal(r1.dice.ok, false); assert.match(r1.dice.text, /該輪 CoC/);
+r1 = rh('2026-12-10T12:00:00Z'); assert.equal(r1.side.ok, true);
+assert.equal(rh('2026-12-24T12:00:00Z').main.ok, false);
+// 週四（12/10）推播多節奏行
+assert.ok(osDigest(ev2, Date.parse('2026-12-10T12:00:00Z')).some((l) => l.startsWith('節奏・骰命')));
+assert.ok(!osDigest(ev2, Date.parse('2026-12-09T12:00:00Z')).some((l) => l.startsWith('節奏')));
+// 宣傳：前一天早上提醒 Po 文
+assert.deepEqual(osPromo([{ ...ev2[1], stage: '2 企劃中' }], Date.parse('2026-12-14T02:00:00Z')), ['今天記得 Po 文：明天 12:00 冬日']);
+assert.deepEqual(osPromo([{ ...ev2[1], stage: '1 靈感池' }], Date.parse('2026-12-14T02:00:00Z')), []);
+// 寫回 GitHub（假的 gh）
+assert.equal(osSetMeta('<!-- margin-os\nstart: 2026-12-01\nend: x\n-->\n\n內文', { end: '', launch: '2026-12-02' }), '<!-- margin-os\nstart: 2026-12-01\nlaunch: 2026-12-02\n-->\n\n內文');
+const calls = []; const gh = async (_env, method, path, body) => { calls.push([method, path, body]); return method === 'GET' ? { labels: [{ name: '種類:活動' }, { name: '階段:1 靈感池' }], body: '<!-- margin-os\nstart: 2026-12-01\n-->\nhi' } : { number: 50, id: 999 }; };
+assert.deepEqual(await osWrite({}, { op: 'event', title: '新點子', line: '支線', stage: '2 企劃中', meta: { start: '2026-12-21T00:00' } }, gh), { ok: true, n: 50 });
+assert.deepEqual(calls[0][2].labels, ['種類:活動', '階段:2 企劃中', '大小:小型更新', '作品:頁間居民', '類型:支線']);
+assert.match(calls[0][2].body, /start: 2026-12-21T00:00\+08:00/);
+assert.equal((await osWrite({}, { op: 'event', title: '', meta: {} }, gh)).error, '要寫名稱');
+assert.equal((await osWrite({}, { op: 'event', title: 'x', meta: { start: '明天' } }, gh)).error, '日期格式不對：明天');
+calls.length = 0; await osWrite({}, { op: 'item', n: 1, title: '畫圖', cat: '美術' }, gh);
+assert.deepEqual(calls[0][2].labels, ['種類:清單', '類別:美術', '誰:湘']); assert.deepEqual(calls[1], ['POST', '/issues/1/sub_issues', { sub_issue_id: 999 }]);
+calls.length = 0; await osWrite({}, { op: 'stage', n: 1, stage: '4 製作中' }, gh);
+assert.deepEqual(calls[1], ['PUT', '/issues/1/labels', { labels: ['種類:活動', '階段:4 製作中'] }]);
+calls.length = 0; await osWrite({}, { op: 'done', n: 3, done: true }, gh); assert.equal(calls[0][2].state, 'closed');
+calls.length = 0; await osWrite({}, { op: 'dates', n: 1, meta: { end: '2026-12-31' } }, gh); assert.match(calls[1][2].body, /start: 2026-12-01\nend: 2026-12-31/);
+calls.length = 0; await osWrite({}, { op: 'birthday', title: '杜今朝', date: '1/17' }, gh); assert.match(calls[0][2].body, /birthday: 01-17/);
+assert.equal((await osWrite({}, { op: 'birthday', title: 'x', date: '13/1' }, gh)).error, '要寫名字和生日（月/日）');
 
 const sqlite = new DatabaseSync(':memory:');
 const toSql = (v) => (v instanceof ArrayBuffer ? new Uint8Array(v) : v);

@@ -11,7 +11,7 @@ const fixture = { events: [
   { n: 3, title: '常駐支線', stage: '6 待上架', size: '小型更新', product: '頁間居民', open: true, start: '2026-12-05T12:00+08:00', end: '', launch: '2026-12-05T12:00+08:00', decideBy: '', tentative: false, marks: '', note: '', url: '#', items: [] },
   { n: 4, title: '上線中的活動', stage: '7 活動營運', size: '大型副本', product: '頁間居民', open: true, start: '2026-11-26T12:00+08:00', end: '2026-12-17T12:00+08:00', launch: '', decideBy: '', tentative: false, marks: '2026-12-10T12:00+08:00 討伐結束', note: '', url: '#', items: [] },
   { n: 5, title: '下一個副本', stage: '1 靈感池', size: '大型副本', product: '頁間居民', open: true, start: '', end: '', launch: '', decideBy: '', tentative: false, marks: '', note: '', url: '#', items: [] },
-], birthdays: [{ n: 30, name: '測試角色', date: '12-08', url: '#' }, { n: 31, name: '夏天角色', date: '07-14', url: '#' }] };
+], rhythm: [{ key: 'side', name: '支線', rule: '一條開一週', ok: false, text: '下週沒有新支線' }, { key: 'main', name: '主線', rule: '一個月一章', ok: true, text: '本月：第五章' }], birthdays: [{ n: 30, name: '測試角色', date: '12-08', url: '#' }, { n: 31, name: '夏天角色', date: '07-14', url: '#' }] };
 const data = process.env.OS_DATA ? JSON.parse(fs.readFileSync(process.env.OS_DATA, 'utf8')) : fixture;
 const server = http.createServer((req, res) => { const f = path.join(root, decodeURIComponent(req.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, b) => { if (e) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream' }); res.end(b); }); });
 (async () => {
@@ -21,12 +21,25 @@ const server = http.createServer((req, res) => { const f = path.join(root, decod
   const page = await browser.newPage({ viewport: { width, height: 844 }, deviceScaleFactor: process.env.SHOT ? 2 : 1 });
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript((d) => { window.__OS_DATA__ = d; window.__OS_NOW__ = '2026-12-03T17:30:00+08:00'; try { localStorage.removeItem('margin-os:view:v1'); } catch {} }, data);
+  const writes = []; await page.exposeFunction('__osWriteLog', (b) => writes.push(b));
+  if (!process.env.OS_DATA) await page.addInitScript(() => { window.__OS_WRITE__ = async (b) => { await window.__osWriteLog(b); return { ok: true, n: 99 }; }; });
   const shot = async (name) => { if (process.env.SHOT) { await page.evaluate(() => { document.querySelector('nav.tabs').style.position = 'static'; }); await page.screenshot({ path: path.join(process.env.SHOT, `${name}.png`), fullPage: true }); await page.evaluate(() => { document.querySelector('nav.tabs').style.position = ''; }); } };
   const noScroll = async (label) => { const w = await page.evaluate(() => document.documentElement.scrollWidth); if (w > width) throw new Error(`${label} 橫向捲動 ${w}>${width}`); };
   await page.goto(`http://localhost:${port}/os/`); await page.waitForSelector('.a-mast'); await page.waitForTimeout(800);
   if (!(await page.textContent('.a-alert')).includes('要決定')) throw new Error('提醒沒有「要決定」');
   if ((await page.locator('.a-list li').count()) !== data.events.filter((e) => !/結案/.test(e.stage)).length) throw new Error('活動數不對');
   if (data.birthdays?.length && !process.env.OS_DATA) { const bt = await page.textContent('.a-bday'); if (!bt.includes('測試角色') || !bt.includes('還有 5 天')) throw new Error('生日區不對：' + bt); if (!(await page.textContent('.a-alert')).includes('測試角色')) throw new Error('一週內生日沒進提醒'); }
+  if (!process.env.OS_DATA) {
+    if ((await page.locator('.a-rhythm li.ng').count()) !== 1) throw new Error('上架節奏沒顯示');
+    // 手機新增：＋ → 生日
+    await page.click('#fab'); await page.waitForSelector('dialog#add[open]'); await shot('os-add');
+    await page.click('dialog#add [data-kind=birthday]'); await page.fill('dialog#add [name=title]', '新角色'); await page.selectOption('dialog#add [name=m]', '3'); await page.selectOption('dialog#add [name=d]', '5');
+    await page.click('dialog#add [type=submit]'); await page.waitForTimeout(300);
+    if (!writes.some((b) => b.op === 'birthday' && b.date === '3-5' && b.title === '新角色')) throw new Error('生日沒送出：' + JSON.stringify(writes));
+    await page.click('#fab'); await page.click('dialog#add [data-kind=event]'); await page.waitForTimeout(100); await noScroll('新增活動'); await shot('os-add-event');
+    if (await page.locator('dialog#add .f-rule').isVisible()) throw new Error('沒選骰命就出現規則'); await page.selectOption('dialog#add [name=line]', '骰命'); if (await page.locator('dialog#add .f-rule').isHidden()) throw new Error('選骰命沒出現規則');
+    await page.click('dialog#add [data-close]');
+  }
   await noScroll('總覽'); await shot('os-home');
   await page.locator('.a-list li button').nth(0).click(); await page.waitForSelector('.d-title');
   await noScroll('活動頁');
@@ -38,6 +51,17 @@ const server = http.createServer((req, res) => { const f = path.join(root, decod
     await page.locator('[data-copyall]').first().click(); await page.waitForTimeout(200);
     const clip = await page.evaluate(() => navigator.clipboard.readText());
     if (!/共通/.test(clip) || !/■/.test(clip)) throw new Error('複製整段內容不對：' + clip.slice(0, 80));
+  }
+  if (!process.env.OS_DATA) {
+    await page.locator('[data-tick]').first().click(); await page.waitForTimeout(300);
+    if (!writes.some((b) => b.op === 'done' && b.done === true)) throw new Error('打勾沒送出');
+    await page.fill('#d-add [name=title]', '新的一項'); await page.selectOption('#d-add [name=cat]', '美術'); await page.click('#d-add [type=submit]'); await page.waitForTimeout(300);
+    if (!writes.some((b) => b.op === 'item' && b.cat === '美術' && b.n === first.n)) throw new Error('加清單項沒送出');
+    await page.click('.d-edit summary'); await page.selectOption('#d-form [name=stage]', '4 製作中'); await page.fill('#d-form [name=end]', '2027-01-10T00:00'); await shot('os-edit');
+    await page.click('#d-form [type=submit]'); await page.waitForTimeout(300);
+    if (!writes.some((b) => b.op === 'stage' && b.stage === '4 製作中')) throw new Error('換階段沒送出');
+    const d = writes.find((b) => b.op === 'dates'); if (!d || d.meta.end !== '2027-01-10' || Object.keys(d.meta).length !== 1) throw new Error('改日期送錯：' + JSON.stringify(d));
+    await noScroll('改階段');
   }
   await page.click('#tabs button[data-view=cal]'); await page.waitForSelector('.cal .wk');
   if ((await page.locator('.ebar').count()) < 1) throw new Error('月曆沒有色條');

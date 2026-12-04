@@ -11,3 +11,6 @@
   沒設之前工作台會顯示「後台還沒設定 GH_OS_TOKEN」。token 不進 repo、不進存檔。
 - **改資料**：在 GitHub 改（工作台點清單項會打開那張 Issue；關掉＝打勾，換「階段:」標籤＝換階段）。
 - **畫面**：`os/index.html`、`os/os.js`（畫面）、`os/os-core.js`（純函式：名額、提醒、月曆）。測試 `tests/os-page.cjs`（假資料；`OS_DATA=` 換真資料出截圖）、`tests/os-worker.mjs`。
+- **12/4 手機新增**：右下「＋」（靈感／活動／生日）、活動頁打勾／加清單項／換階段／改日期 → `POST /admin/os/write`（`osWrite`）。GH_OS_TOKEN 要 Issues: Read and write。
+- **12/4 上架節奏**：`osRhythm`（Issue 標 `類型:主線/支線/活動/骰命`、骰命內文 `rule: DnD/CoC`），總覽「上架節奏」，週四 20:00 推沒過關的。
+- **12/4 宣傳**：`osPromo`，台灣 10:00 推明天上線／開始的「今天記得 Po 文」；總覽提醒與月曆有「Po 文」。

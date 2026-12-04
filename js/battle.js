@@ -391,16 +391,17 @@ export function diagnose(state, nos, enemyId, pool) {
 }
 
 // 出發：先算好結果存起來（重新整理不會重抽）。回傳錯誤字串或 battle 物件
-// 副本專屬隊伍（湘 11/27 選）：副本多一格只能打副本的隊伍，不搶主線／活動／野外的隊伍；小湘忙碌、休息照舊共用
-export const SIDE_EXTRA_SLOTS = 1;
+// 副本專屬隊伍（湘 12/4 定）：支線給三隊專屬，不佔主線／活動／野外的隊伍，主線隊伍也不能拿去打支線；
+// 小湘忙碌、休息照舊共用（同一位不能同時在主線和支線）
+export const SIDE_EXTRA_SLOTS = 3;
 export function slotUse(state) {
   const a = state.battle?.active || [];
   const side = a.filter((x) => String(x.enemy).startsWith('side:')).length;
   const extra = sideOn() ? SIDE_EXTRA_SLOTS : 0;
-  return { used: a.length - Math.min(side, extra), side, extra, sideUsed: Math.min(side, extra), sideFree: side < extra };
+  return { used: a.length - (extra ? side : 0), side, extra, sideUsed: Math.min(side, extra), sideFree: side < extra };
 }
 // 這一關現在還能不能再派一隊
-export const slotFull = (state, enemyId) => { const u = slotUse(state); return !(u.used < teamSlots(state) || (String(enemyId || '').startsWith('side:') && u.sideFree)); };
+export const slotFull = (state, enemyId) => { const u = slotUse(state); return String(enemyId || '').startsWith('side:') && u.extra ? !u.sideFree : !(u.used < teamSlots(state)); };
 
 // 這一關現在能不能連戰：回傳 { ok, reason, runs(minutes) }
 export function nightStatus(state, enemyId, now = new Date()) {
@@ -533,7 +534,7 @@ export function collectBattle(state, id, now = new Date(), rand = Math.random) {
   for (const no of battle.nos) b.rest[no] = restUntil;
   // 連戰到天亮：每一場都算進討伐場數／勝場（成就用）；首勝、信物、劇情照舊只看第一場
   if (r.night?.runs > 0) { b.total += r.night.runs; b.wins += Math.max(0, r.night.wins | 0); } else { b.total += 1; if (r.win) b.wins += 1; }
-  const gains = [r.night && `🌙 連戰 ${r.night.runs} 場（贏 ${r.night.wins} 場）· 獎勵 5 折`, r.loot.badges && `徽章 +${r.loot.badges}`, r.loot.energy && `+${r.loot.energy} 能量`, r.loot.fossils && `+${r.loot.fossils} 化石`, r.loot.firstBoss && '第一次打倒 Boss：願望蛋 +1', r.loot.ingredients?.length && `食材：${ingredientText(r.loot.ingredients)}`, r.loot.starBonus && `再次三星 ⭐ +${r.loot.starBonus.fossils} 化石`, evGain?.tokens && `${EVENT_DEFS[enemy.event]?.token.icon || ''} ${EVENT_DEFS[enemy.event]?.token.name || '代幣'} +${evGain.tokens}`, evGain?.daily && `☀️ 今日首勝：${EVENT_DEFS[enemy.event]?.token.name || '代幣'} +${evGain.daily}`, evGain?.keepsake && `信物「${evGain.keepsake.name}」`, evGain?.title && `五件信物收齊：稱號「${EVENT_DEFS[enemy.event]?.titles?.[evGain.title] || ''}」`, sideGain?.fossils && `+${sideGain.fossils} 化石${sideGain.first ? '（首勝）' : ''}`, r.lootHalf && '💰 經濟制裁：能量、化石減半', sideGain?.candy && `🍬 ${SERIES[sideGain.series]?.short || ''}星光糖 +${sideGain.candy}`, sideGain?.keepsake && `信物「${sideGain.keepsake.name}」`, sideGain?.title && `全線三星：稱號「${sideGain.title}」`, sideGain?.complete && `「${sideGain.lineName}」全線通關！`, sideGain?.resident && `🥚 ${CHARACTERS[sideGain.resident]?.name || ''}的紀念蛋送到蛋架了`, guguGain?.floor && `📚 爬上書架第 ${guguGain.floor} 層`, guguGain?.milestone && `🏆 第 ${guguGain.milestone.floor} 層里程碑：${milestoneText(guguGain.milestone)}`, guguGain?.starUp && `⭐ 第 ${guguGain.starUp.floor} 層 ${'★'.repeat(guguGain.starUp.to)}${'☆'.repeat(3 - guguGain.starUp.to)}（原本 ${guguGain.starUp.from} 星）`, ...(guguGain?.starRewards || []).map((x) => `🌟 書架星星 ${x.at} 顆：${starRewardText(x)}`), guguGain?.page && `📜 禁書一頁「${guguGain.page.title}」（${guguGain.pages} / ${GUGU_PAGES.length}）`].filter(Boolean);
+  const gains = [r.night && `🌙 連戰 ${r.night.runs} 場（贏 ${r.night.wins} 場）· 獎勵 5 折`, r.loot.badges && `徽章 +${r.loot.badges}`, r.loot.energy && `+${r.loot.energy} 能量`, r.loot.fossils && `+${r.loot.fossils} 化石`, r.loot.firstBoss && '第一次打倒 Boss：願望蛋 +1', r.loot.ingredients?.length && `食材：${ingredientText(r.loot.ingredients)}`, r.loot.starBonus && `再次三星 ⭐ +${r.loot.starBonus.fossils} 化石`, evGain?.tokens && `${EVENT_DEFS[enemy.event]?.token.icon || ''} ${EVENT_DEFS[enemy.event]?.token.name || '代幣'} +${evGain.tokens}`, evGain?.daily && `☀️ 今日首勝：${EVENT_DEFS[enemy.event]?.token.name || '代幣'} +${evGain.daily}`, evGain?.keepsake && `信物「${evGain.keepsake.name}」`, evGain?.title && `五件信物收齊：稱號「${EVENT_DEFS[enemy.event]?.titles?.[evGain.title] || ''}」`, sideGain?.fossils && `+${sideGain.fossils} 化石${sideGain.first ? '（首勝）' : sideGain.weekly ? '（本週首勝）' : ''}`, r.lootHalf && '💰 經濟制裁：能量、化石減半', sideGain?.candy && `🍬 ${SERIES[sideGain.series]?.short || ''}星光糖 +${sideGain.candy}`, sideGain?.keepsake && `信物「${sideGain.keepsake.name}」`, sideGain?.title && `全線三星：稱號「${sideGain.title}」`, sideGain?.complete && `「${sideGain.lineName}」全線通關！`, sideGain?.resident && `🥚 ${CHARACTERS[sideGain.resident]?.name || ''}的紀念蛋送到蛋架了`, guguGain?.floor && `📚 爬上書架第 ${guguGain.floor} 層`, guguGain?.milestone && `🏆 第 ${guguGain.milestone.floor} 層里程碑：${milestoneText(guguGain.milestone)}`, guguGain?.starUp && `⭐ 第 ${guguGain.starUp.floor} 層 ${'★'.repeat(guguGain.starUp.to)}${'☆'.repeat(3 - guguGain.starUp.to)}（原本 ${guguGain.starUp.from} 星）`, ...(guguGain?.starRewards || []).map((x) => `🌟 書架星星 ${x.at} 顆：${starRewardText(x)}`), guguGain?.page && `📜 禁書一頁「${guguGain.page.title}」（${guguGain.pages} / ${GUGU_PAGES.length}）`].filter(Boolean);
   const firstClear = r.win && st.clears === 1;
   // 異世活動：第一次通關才在戰報播「打完後」（MO-05 再接上卷結尾）；解鎖紀錄在 state.events[id].story
   const ksDef = isEvent ? EVENT_DEFS[enemy.event]?.keepsakes : null; // 拿到信物＝播那件的小劇情；收齊再接「收齊」

@@ -455,9 +455,12 @@ async function publicMissions(db) {
 // ---------- MARGIN OS｜頁邊工作台（湘 12/3） ----------
 // 資料在湘的私人 repo margin-protocol/margin-os 的 Issues（格式見那邊的 README）。
 // 後台用 Worker secret GH_OS_TOKEN（湘自己建的唯讀 token，只看得到 margin-os 的 Issues，不在 repo 裡）去讀，只回給審核員。
-//   GET  /admin/os                 → { events, birthdays, fetched }（活動＋底下清單的進度、角色生日）
+//   GET  /admin/os                 → { events, birthdays, rhythm, fetched }（活動＋清單進度、角色生日、上架節奏檢查）
+//   POST /admin/os/write {op, …}   → 從工作台寫回 GitHub（12/4 湘要在手機加東西；token 要 Issues Read and write）
+//        op: event（新活動／靈感）、birthday、item（清單項）、done（打勾）、stage（換階段）、line（換類型）、dates（改日期）
 //   POST /admin/os/push {endpoint, keys} → 湘這支手機收工作台提醒（存在 push_subs，player = '__os__'）
-//   每天台灣 20:00 推一則：明天要上線的、到期要決定的、上線前 7 天清單還不到八成的、一週後生日的角色
+//   每天台灣 10:00：明天上線／開始的，提醒 Po 文宣傳
+//   每天台灣 20:00 推一則：明天要上線的、到期要決定的、上線前 7 天清單還不到八成的、一週後生日的角色；週四再加沒過關的上架節奏規則
 export const OS_REPO = 'margin-protocol/margin-os';
 export function osMeta(body) {
   const m = String(body || '').match(/<!--\s*margin-os\s*\n([\s\S]*?)-->/);
@@ -474,7 +477,7 @@ export function osNormalize(issues) {
     const kind = osLabel(i, '種類:');
     if (kind === '活動') {
       const m = osMeta(i.body);
-      events.set(i.number, { n: i.number, title: i.title, stage: osLabel(i, '階段:'), size: osLabel(i, '大小:'), product: osLabel(i, '作品:'), open: i.state === 'open', start: m.start || '', end: m.end || '', launch: m.launch || '', decideBy: m.decide_by || '', tentative: m.tentative === 'true', marks: m.milestones || '', note: osNote(i.body), url: i.html_url, items: [] });
+      events.set(i.number, { n: i.number, title: i.title, stage: osLabel(i, '階段:'), size: osLabel(i, '大小:'), line: osLabel(i, '類型:'), rule: m.rule || '', product: osLabel(i, '作品:'), open: i.state === 'open', start: m.start || '', end: m.end || '', launch: m.launch || '', decideBy: m.decide_by || '', tentative: m.tentative === 'true', marks: m.milestones || '', note: osNote(i.body), url: i.html_url, items: [] });
     } else if (kind === '清單') {
       const parent = Number(String(i.parent_issue_url || '').split('/').pop()) || 0;
       items.push({ parent, n: i.number, title: i.title, cat: osLabel(i, '類別:'), who: osLabel(i, '誰:'), done: i.state === 'closed', url: i.html_url, note: osNote(i.body), copy: (String(i.body || '').match(/<!--\s*copy:\s*([\s\S]*?)-->/) || [])[1]?.trim() || '' });
@@ -493,6 +496,40 @@ export function osBirthdays(issues) {
 // 日期字串 → 毫秒；只有日期的當成台灣時間 00:00
 export const osTime = (s) => { if (!s || !/^\d{4}-\d{2}-\d{2}/.test(s)) return NaN; return Date.parse(/T/.test(s) ? s : `${s}T00:00+08:00`); };
 const osDay = (ms) => taiwanDay(ms);
+// 上架節奏（湘 12/4 定）：Issue 標「類型:支線／主線／活動／骰命」
+//   支線：一條開一週，下週沒有新支線就提醒（沒有新的會重複舊的）
+//   主線：一個月起碼一章（當月 20 號還沒排就算沒過）
+//   活動：前一個活動結束後空 3 天才接下一個
+//   骰命：一個月一本，DnD 和 CoC 交替（內文 rule: DnD／CoC）；下個月還沒排就提醒
+const OS_DAY = 86400e3;
+const osMd = (ms) => { const d = osDay(ms); return `${Number(d.slice(5, 7))}/${Number(d.slice(8))}`; };
+const osShort = (t) => String(t).replace(/（.*$/, '').trim();
+export function osRhythm(events, now = Date.now()) {
+  const at = (e) => osTime(e.start || e.launch);
+  const of = (line) => events.filter((e) => e.line === line && !Number.isNaN(at(e))).sort((a, b) => at(a) - at(b));
+  const today0 = osTime(osDay(now)); const dow = new Date(now + 8 * 3600e3).getUTCDay();
+  const nextMon = today0 + ((8 - dow) % 7 || 7) * OS_DAY;
+  const out = [];
+  const side = of('支線').find((e) => at(e) >= nextMon && at(e) < nextMon + 7 * OS_DAY);
+  out.push({ key: 'side', name: '支線', rule: '一條開一週，沒有新的就重複', ok: Boolean(side), text: side ? `下週（${osMd(nextMon)} 起）有新支線：${osShort(side.title)}` : `下週（${osMd(nextMon)} 起）沒有新支線，會重複舊的` });
+  const ym = osDay(now).slice(0, 7); const dom = Number(osDay(now).slice(8));
+  const main = of('主線').filter((e) => osDay(at(e)).slice(0, 7) === ym);
+  out.push({ key: 'main', name: '主線', rule: '一個月起碼更新一章', ok: main.length > 0 || dom < 20, text: main.length ? `本月：${main.map((e) => osShort(e.title)).join('、')}（${osMd(at(main[0]))}）` : `${Number(ym.slice(5))} 月還沒排主線新章${dom >= 20 ? '，這個月只剩 ' + (new Date(Date.UTC(Number(ym.slice(0, 4)), Number(ym.slice(5)), 0)).getUTCDate() - dom) + ' 天' : ''}` });
+  const evs = of('活動').filter((e) => Number.isNaN(osTime(e.end)) || osTime(e.end) > now - 30 * OS_DAY);
+  const clash = [];
+  for (let i = 0; i < evs.length; i += 1) for (let j = i + 1; j < evs.length; j += 1) {
+    const endA = osTime(evs[i].end); if (Number.isNaN(endA)) continue;
+    if (at(evs[j]) < endA + 3 * OS_DAY) clash.push(`${osShort(evs[j].title)} ${osMd(at(evs[j]))} 開，離${osShort(evs[i].title)}結束不到 3 天（最早 ${osMd(endA + 3 * OS_DAY)}）`);
+  }
+  out.push({ key: 'event', name: '活動', rule: '結束後空 3 天才接下一個', ok: !clash.length, text: clash.length ? clash.join('；') : '排好的活動之間都有空 3 天' });
+  const dice = of('骰命'); const nextYm = osDay(Date.UTC(Number(ym.slice(0, 4)), Number(ym.slice(5)), 1) - 8 * 3600e3 + 3600e3).slice(0, 7);
+  const nxt = dice.find((e) => osDay(at(e)).slice(0, 7) === nextYm);
+  const prev = [...dice].reverse().find((e) => at(e) < (nxt ? at(nxt) : Infinity) && e !== nxt);
+  const want = /coc/i.test(prev?.rule || '') ? 'DnD' : /dnd/i.test(prev?.rule || '') ? 'CoC' : '';
+  const same = nxt && prev && nxt.rule && prev.rule && nxt.rule.toLowerCase() === prev.rule.toLowerCase();
+  out.push({ key: 'dice', name: '骰命', rule: '一個月一本，DnD／CoC 交替', ok: Boolean(nxt) && !same, text: nxt ? `${Number(nextYm.slice(5))} 月：${osShort(nxt.title)}${nxt.rule ? `（${nxt.rule}）` : ''}${same ? `，跟上一本一樣是 ${nxt.rule}，該輪 ${want}` : ''}` : `${Number(nextYm.slice(5))} 月還沒排骰命${want ? `，該輪 ${want}` : ''}` });
+  return out;
+}
 // 每晚提醒的內容：回傳要推的幾行字（沒事就空陣列）
 export function osDigest(events, now = Date.now(), birthdays = []) {
   const today = osDay(now); const tomorrow = osDay(now + 86400e3);
@@ -507,6 +544,7 @@ export function osDigest(events, now = Date.now(), birthdays = []) {
     else if (!Number.isNaN(launch) && launch > now && launch - now <= 7 * 86400e3 && total && done / total < 0.8) lines.push(`${e.title} ${Math.ceil((launch - now) / 86400e3)} 天後上線，清單才 ${done}/${total}`);
     if (!Number.isNaN(decide) && (osDay(decide) === tomorrow || osDay(decide) === today)) lines.push(`${osDay(decide) === today ? '今天' : '明天'}要決定：${e.title}`);
   }
+  if (new Date(now + 8 * 3600e3).getUTCDay() === 4) for (const r of osRhythm(events, now)) if (!r.ok) lines.push(`節奏・${r.name}：${r.text}`);
   return lines;
 }
 async function osFetch(env) {
@@ -518,13 +556,105 @@ async function osFetch(env) {
     const list = await res.json(); all.push(...list);
     if (list.length < 100) break;
   }
-  return { events: osNormalize(all), birthdays: osBirthdays(all) };
+  const events = osNormalize(all);
+  return { events, birthdays: osBirthdays(all), rhythm: osRhythm(events) };
+}
+// ── 寫回 GitHub ──
+const OS_STAGES = ['1 靈感池', '2 企劃中', '3 規格確認', '4 製作中', '5 測試中', '6 待上架', '7 活動營運', '8 結案歸檔'];
+const OS_LINES = ['主線', '支線', '活動', '骰命', '節日', '系統'];
+const OS_SIZES = ['大型副本', '節慶活動', '小型更新'];
+const OS_CAT_WHO = { 決定: '湘', 文案: '皮寶', 美術: '湘', 程式: '德寶' };
+const OS_WHO = ['湘', '皮寶', '德寶'];
+const OS_META_KEYS = ['start', 'end', 'launch', 'decide_by', 'rule'];
+const osDateOk = (v) => v === '' || v === '未定' || /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(\+08:00)?)?$/.test(v);
+// 改內文頂端的 <!-- margin-os --> 註解（空字串＝刪掉那一行），其他內文不動
+export function osSetMeta(body, patch) {
+  const cur = osMeta(body);
+  for (const [k, v] of Object.entries(patch)) { if (v === '') delete cur[k]; else cur[k] = v; }
+  const block = `<!-- margin-os\n${Object.entries(cur).map(([k, v]) => `${k}: ${v}`).join('\n')}\n-->`;
+  const re = /<!--\s*margin-os\s*\n[\s\S]*?-->/;
+  return re.test(body || '') ? String(body).replace(re, block) : `${block}\n\n${body || ''}`.trim();
+}
+// 檢查工作台送來的東西：回傳錯誤字串或乾淨的 meta
+function osCleanMeta(m = {}) {
+  const out = {};
+  for (const k of OS_META_KEYS) {
+    if (m[k] === undefined) continue;
+    const v = String(m[k]).trim();
+    if (k === 'rule') { if (!['', 'DnD', 'CoC'].includes(v)) return '規則只能是 DnD 或 CoC'; }
+    else if (!osDateOk(v)) return `日期格式不對：${v}`;
+    out[k] = v.length === 16 && v.includes('T') ? `${v}+08:00` : v;
+  }
+  return out;
+}
+async function osGh(env, method, path, body) {
+  const res = await fetch(`https://api.github.com/repos/${OS_REPO}${path}`, { method, headers: { Authorization: `Bearer ${env.GH_OS_TOKEN}`, Accept: 'application/vnd.github+json', 'User-Agent': 'margin-os-worker', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  if (!res.ok) throw new Error(`github ${res.status}`);
+  return res.status === 204 ? null : res.json();
+}
+// 回傳 { error } 或 { ok, n }
+export async function osWrite(env, b, gh = osGh) {
+  const title = String(b.title || '').trim().slice(0, 120);
+  const n = Number(b.n); const okN = Number.isSafeInteger(n) && n > 0;
+  if (b.op === 'event') {
+    if (!title) return { error: '要寫名稱' };
+    const line = OS_LINES.includes(b.line) ? b.line : ''; const size = OS_SIZES.includes(b.size) ? b.size : '小型更新';
+    const stage = OS_STAGES.includes(b.stage) ? b.stage : OS_STAGES[0];
+    const meta = osCleanMeta(b.meta); if (typeof meta === 'string') return { error: meta };
+    const note = String(b.note || '').slice(0, 2000);
+    const body = osSetMeta(note, meta);
+    const labels = ['種類:活動', `階段:${stage}`, `大小:${size}`, '作品:頁間居民', ...(line ? [`類型:${line}`] : [])];
+    const r = await gh(env, 'POST', '/issues', { title, body, labels });
+    return { ok: true, n: r.number };
+  }
+  if (b.op === 'birthday') {
+    const d = String(b.date || '').replace(/^(\d{1,2})[-/](\d{1,2})$/, (_, m, dd) => `${m.padStart(2, '0')}-${dd.padStart(2, '0')}`);
+    if (!title || !/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d)) return { error: '要寫名字和生日（月/日）' };
+    const r = await gh(env, 'POST', '/issues', { title, body: `<!-- margin-os\nbirthday: ${d}\n-->${b.note ? `\n\n${String(b.note).slice(0, 500)}` : ''}`, labels: ['種類:生日', '作品:頁間居民'] });
+    return { ok: true, n: r.number };
+  }
+  if (b.op === 'item') {
+    if (!title || !okN) return { error: '要寫清單項' };
+    const cat = OS_CAT_WHO[b.cat] ? b.cat : '程式'; const who = OS_WHO.includes(b.who) ? b.who : OS_CAT_WHO[cat];
+    const r = await gh(env, 'POST', '/issues', { title, body: String(b.note || '').slice(0, 2000), labels: ['種類:清單', `類別:${cat}`, `誰:${who}`] });
+    await gh(env, 'POST', `/issues/${n}/sub_issues`, { sub_issue_id: r.id });
+    return { ok: true, n: r.number };
+  }
+  if (!okN) return { error: '少了編號' };
+  if (b.op === 'done') { await gh(env, 'PATCH', `/issues/${n}`, { state: b.done ? 'closed' : 'open', ...(b.done ? { state_reason: 'completed' } : {}) }); return { ok: true, n }; }
+  if (b.op === 'stage') {
+    if (!OS_STAGES.includes(b.stage)) return { error: '沒有這個階段' };
+    const cur = await gh(env, 'GET', `/issues/${n}`);
+    const labels = (cur.labels || []).map((l) => (typeof l === 'string' ? l : l.name)).filter((l) => !l.startsWith('階段:')).concat(`階段:${b.stage}`);
+    await gh(env, 'PUT', `/issues/${n}/labels`, { labels });
+    return { ok: true, n };
+  }
+  if (b.op === 'line') {
+    if (b.line && !OS_LINES.includes(b.line)) return { error: '沒有這個類型' };
+    const cur = await gh(env, 'GET', `/issues/${n}`);
+    const labels = (cur.labels || []).map((l) => (typeof l === 'string' ? l : l.name)).filter((l) => !l.startsWith('類型:')).concat(b.line ? [`類型:${b.line}`] : []);
+    await gh(env, 'PUT', `/issues/${n}/labels`, { labels });
+    return { ok: true, n };
+  }
+  if (b.op === 'dates') {
+    const meta = osCleanMeta(b.meta); if (typeof meta === 'string') return { error: meta };
+    const cur = await gh(env, 'GET', `/issues/${n}`);
+    await gh(env, 'PATCH', `/issues/${n}`, { body: osSetMeta(cur.body || '', meta) });
+    return { ok: true, n };
+  }
+  return { error: '不認得的動作' };
 }
 async function osRoute(route, request, env, db) {
   if (route === '/admin/os' && request.method === 'GET') {
     if (!env.GH_OS_TOKEN) return fail(503, '後台還沒設定 GH_OS_TOKEN');
     try { return json({ ...(await osFetch(env)), fetched: new Date().toISOString() }); }
     catch (err) { console.error('os fetch', err?.message); const code = String(err?.message || '').match(/github (\d+)/)?.[1]; return fail(502, code === '401' ? '讀不到 GitHub（401）：token 不對或過期了' : code === '404' || code === '403' ? `讀不到 GitHub（${code}）：token 沒有 margin-os 的 Issues 讀取權限` : '讀不到 GitHub，等一下再試試'); }
+  }
+  if (route === '/admin/os/write' && request.method === 'POST') {
+    if (!env.GH_OS_TOKEN) return fail(503, '後台還沒設定 GH_OS_TOKEN');
+    const body = await request.json().catch(() => ({}));
+    try { const r = await osWrite(env, body); return r.error ? fail(400, r.error) : json(r); }
+    catch (err) { const code = String(err?.message || '').match(/github (\d+)/)?.[1]; return fail(502, code === '403' || code === '404' ? `寫不進 GitHub（${code}）：GH_OS_TOKEN 的 Issues 權限要改成 Read and write` : code === '401' ? '寫不進 GitHub（401）：token 不對或過期了' : `寫不進 GitHub${code ? `（${code}）` : ''}，等一下再試試`); }
   }
   if (route === '/admin/os/push' && request.method === 'POST') {
     const body = await request.json().catch(() => ({}));
@@ -535,6 +665,22 @@ async function osRoute(route, request, env, db) {
     return json({ ok: true });
   }
   return null;
+}
+// 宣傳提醒（湘 12/4）：台灣早上 10:00 推「今天記得 Po 文」給明天上線／開始的東西
+export function osPromo(events, now = Date.now()) {
+  const tomorrow = osDay(now + 86400e3); const lines = [];
+  for (const e of events) {
+    if (!e.open || /結案|靈感/.test(e.stage)) continue;
+    const t = osTime(e.launch || e.start);
+    if (!Number.isNaN(t) && osDay(t) === tomorrow) lines.push(`今天記得 Po 文：明天${/T\d/.test(e.launch || e.start) ? ` ${new Date(t + 8 * 3600e3).toISOString().slice(11, 16)}` : ''} ${e.title}`);
+  }
+  return lines;
+}
+export async function runOsPromo(env, now = Date.now()) {
+  if (!env.GH_OS_TOKEN || !env.VAPID_PRIVATE_JWK) return 0;
+  const data = await osFetch(env).catch(() => null); if (!data) return 0;
+  const lines = osPromo(data.events, now); if (!lines.length) return 0;
+  return sendPush(env.DB, env, '__os__', { title: '頁邊工作台・宣傳', body: lines.join('\n'), tag: 'margin-os-promo', url: './os/' });
 }
 export async function runOsDigest(env, now = Date.now()) {
   if (!env.GH_OS_TOKEN || !env.VAPID_PRIVATE_JWK) return 0;
@@ -723,7 +869,8 @@ export default {
     const now = event?.scheduledTime || Date.now();
     const t = new Date(now);
     const job = runTimers(env, now).then(() => (t.getUTCHours() === 19 && t.getUTCMinutes() === 0 ? cleanTimerSubs(env, now) : 0))
-      .then(() => (t.getUTCHours() === 12 && t.getUTCMinutes() === 0 ? runOsDigest(env, now) : 0)); // 台灣 20:00 工作台提醒
+      .then(() => (t.getUTCHours() === 12 && t.getUTCMinutes() === 0 ? runOsDigest(env, now) : 0)) // 台灣 20:00 工作台提醒
+      .then(() => (t.getUTCHours() === 2 && t.getUTCMinutes() === 0 ? runOsPromo(env, now) : 0)); // 台灣 10:00 宣傳 Po 文提醒
     if (ctx?.waitUntil) ctx.waitUntil(job); else await job;
   },
 };

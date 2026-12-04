@@ -57,6 +57,8 @@ export function moments(events) {
     if (e.start) add(e.start, stageIndex(e) >= 6 ? 'start' : 'launch', stageIndex(e) >= 6 ? '開始' : '上線');
     if (e.end) add(e.end, 'end', '結束');
     if (e.decideBy) add(e.decideBy, 'decide', '要決定');
+    // 宣傳（湘 12/4）：上線／開始前一天 Po 文
+    const go = parseTime(e.launch || e.start); if (!Number.isNaN(go) && stageIndex(e) > 0) { const d = dayKey(go - 86400e3); out.push({ ms: parseTime(d), s: d, kind: 'promo', label: 'Po 文宣傳', e }); }
     for (const part of String(e.marks || '').split(';')) { const [s, ...rest] = part.trim().split(/\s+/); if (s) add(s, 'mark', rest.join(' ')); }
   }
   return out.sort((a, b) => a.ms - b.ms);

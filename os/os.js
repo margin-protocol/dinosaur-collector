@@ -1,5 +1,5 @@
 // MARGIN OS｜頁邊工作台（湘 12/3）。資料：後台 /admin/os（讀私人 repo margin-os 的 Issues），要審核員通行碼。
-// 改清單：點清單項會打開 GitHub 那張 Issue（在那邊關掉＝打勾）。
+// 改東西（湘 12/4 要在手機加）：右下「＋」新增活動／靈感／生日；活動頁可以打勾、換階段、改日期、加清單項，經後台 /admin/os/write 寫回 GitHub。
 import { SIANG_API } from '../js/cloud.js';
 import { VAPID_PUBLIC } from '../js/push.js';
 import * as C from './os-core.js';
@@ -12,20 +12,79 @@ const nowMs = () => (window.__OS_NOW__ ? Date.parse(window.__OS_NOW__) : Date.no
 const token = () => { try { return localStorage.getItem(REVIEWER_KEY) || ''; } catch { return ''; } };
 const params = new URLSearchParams(location.search);
 
-let events = []; let birthdays = [];
+let events = []; let birthdays = []; let rhythm = [];
 let view = (() => { try { return localStorage.getItem(VIEW_KEY) || 'home'; } catch { return 'home'; } })();
 let detailN = 0; let month = null; let showDone = false;
 
 async function load() {
-  if (window.__OS_DATA__) { events = window.__OS_DATA__.events; birthdays = window.__OS_DATA__.birthdays || []; return true; }
+  if (window.__OS_DATA__) { events = window.__OS_DATA__.events; birthdays = window.__OS_DATA__.birthdays || []; rhythm = window.__OS_DATA__.rhythm || []; return true; }
   if (!token()) { renderLogin(); return false; }
   try {
     const res = await fetch(`${SIANG_API}/admin/os`, { headers: { Authorization: `Bearer ${token()}` }, cache: 'no-store' });
     if (res.status === 401 || res.status === 403) { renderLogin('通行碼不對，或不是審核員通行碼。'); return false; }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { $app.innerHTML = `<p class="empty">${esc(data.error || `讀不到資料（${res.status}）`)}</p>`; return false; }
-    events = data.events || []; birthdays = data.birthdays || []; return true;
+    events = data.events || []; birthdays = data.birthdays || []; rhythm = data.rhythm || []; return true;
   } catch { $app.innerHTML = '<p class="empty">連不上後台，等一下再試試。</p>'; return false; }
+}
+
+// 寫回 GitHub：成功後重新抓資料
+async function write(body) {
+  try {
+    if (window.__OS_WRITE__) { const r = await window.__OS_WRITE__(body); await load(); return r; }
+    const res = await fetch(`${SIANG_API}/admin/os/write`, { method: 'POST', headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { error: data.error || `存不進去（${res.status}）` };
+    await load(); return data;
+  } catch { return { error: '連不上後台，等一下再試試。' }; }
+}
+function toast(msg, bad = false) {
+  let t = document.getElementById('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.append(t); }
+  t.textContent = msg; t.className = bad ? 'bad on' : 'on'; clearTimeout(toast.t); toast.t = setTimeout(() => { t.className = ''; }, bad ? 5000 : 2200);
+}
+const opts = (list, cur) => list.map((v) => `<option${v === cur ? ' selected' : ''}>${esc(v)}</option>`).join('');
+const LINES = ['主線', '支線', '活動', '骰命', '節日', '系統'];
+const SIZES = ['小型更新', '節慶活動', '大型副本'];
+// 日期欄：<input type="datetime-local"> 的值（台灣時間）↔ meta 字串
+const toInput = (v) => (v && /^\d{4}-\d{2}-\d{2}/.test(v) ? (v.includes('T') ? v.slice(0, 16) : `${v.slice(0, 10)}T00:00`) : '');
+const fromInput = (v) => (v ? (v.endsWith('T00:00') ? v.slice(0, 10) : `${v}+08:00`) : '');
+const dateFields = (e = {}) => `<div class="f-dates">
+  <label>開始<input type="datetime-local" name="start" value="${toInput(e.start)}"></label>
+  <label>結束<input type="datetime-local" name="end" value="${toInput(e.end)}"></label>
+  <label>上線<input type="datetime-local" name="launch" value="${toInput(e.launch)}"></label>
+  <label>決定期限<input type="datetime-local" name="decide_by" value="${toInput(e.decideBy)}"></label></div>`;
+const metaOf = (f) => ({ start: fromInput(f.start.value), end: fromInput(f.end.value), launch: fromInput(f.launch.value), decide_by: fromInput(f.decide_by.value), ...(f.rule ? { rule: f.rule.value } : {}) });
+
+function openAdd(kind = 'event') {
+  let dlg = document.getElementById('add'); if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'add'; dlg.className = 'sheet'; document.body.append(dlg); }
+  const form = kind === 'birthday' ? `
+    <label>角色名字<input name="title" required maxlength="40" placeholder="例如：杜今朝"></label>
+    <div class="f-row"><label>月<select name="m">${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1} 月</option>`).join('')}</select></label>
+    <label>日<select name="d">${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${i + 1} 日</option>`).join('')}</select></label></div>
+    <label>備註<input name="note" maxlength="200" placeholder="星座、哪個系列…（可空白）"></label>` : `
+    <label>名稱<input name="title" required maxlength="120" placeholder="${kind === 'idea' ? '一句話記下點子' : '活動／副本名稱'}"></label>
+    <div class="f-row"><label>類型<select name="line"><option value="">（不分）</option>${opts(LINES, '')}</select></label>
+    <label>大小<select name="size">${opts(SIZES, '小型更新')}</select></label></div>
+    ${kind === 'idea' ? '' : `<label>階段<select name="stage">${opts(C.STAGES.slice(0, 6), C.STAGES[1])}</select></label>${dateFields()}
+    <label class="f-rule" hidden>骰命規則<select name="rule"><option value="">（未定）</option><option>DnD</option><option>CoC</option></select></label>`}
+    <label>備註<textarea name="note" rows="3" maxlength="2000" placeholder="可空白"></textarea></label>`;
+  dlg.innerHTML = `<form method="dialog" class="f">
+    <div class="seg">${[['idea', '靈感'], ['event', '活動'], ['birthday', '生日']].map(([k, n]) => `<button type="button" data-kind="${k}" class="${k === kind ? 'on' : ''}">${n}</button>`).join('')}</div>
+    ${form}<p class="err" id="add-err"></p>
+    <div class="f-act"><button type="button" class="btn" data-close>取消</button><button class="btn solid" type="submit">存進工作台</button></div></form>`;
+  const f = dlg.querySelector('form');
+  dlg.querySelectorAll('[data-kind]').forEach((b) => b.addEventListener('click', () => openAdd(b.dataset.kind)));
+  dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
+  const ruleBox = dlg.querySelector('.f-rule'); if (ruleBox) f.line.addEventListener('change', () => { ruleBox.hidden = f.line.value !== '骰命'; });
+  f.addEventListener('submit', async (ev) => {
+    ev.preventDefault(); const btn = f.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = '存檔中…';
+    const body = kind === 'birthday' ? { op: 'birthday', title: f.title.value, date: `${f.m.value}-${f.d.value}`, note: f.note.value }
+      : { op: 'event', title: f.title.value, line: f.line.value, size: f.size.value, stage: kind === 'idea' ? C.STAGES[0] : f.stage.value, note: f.note.value, meta: kind === 'idea' ? {} : metaOf(f) };
+    const r = await write(body);
+    if (r.error) { document.getElementById('add-err').textContent = r.error; btn.disabled = false; btn.textContent = '存進工作台'; return; }
+    dlg.close(); toast(kind === 'birthday' ? '生日記好了' : '存好了'); render();
+  });
+  if (!dlg.open) dlg.showModal();
 }
 
 function renderLogin(msg = '') {
@@ -76,6 +135,8 @@ function renderHome() {
     <div class="a-alert">${alerts.length ? alerts.map((m) => `<button class="row k-${m.kind}${C.dayKey(m.ms) === today ? ' today' : ''}" ${m.b ? `data-url="${esc(m.b.url)}"` : `data-open="${m.e.n}"`}>
       <div class="main"><b>${esc(m.e.title)}${m.label ? `：${esc(m.label)}` : ''}</b><span>${esc(alertNote(m))}</span></div>
       <div class="mg"><em>${C.md(m.ms)}</em>${esc(kindWord(m))}</div></button>`).join('') : '<p class="empty">這七天沒有要上線或要決定的事。</p>'}</div></section>
+  ${rhythm.length ? `<section><h2 class="a-h">上架節奏 <small>湘定的規則</small></h2><ul class="a-rhythm">
+    ${rhythm.map((r) => `<li class="${r.ok ? 'ok' : 'ng'}"><i>${r.ok ? '✓' : '!'}</i><div><b>${esc(r.name)}</b><small>${esc(r.rule)}</small><p>${esc(r.text)}</p></div></li>`).join('')}</ul></section>` : ''}
   <section><h2 class="a-h">製作名額 <small>企劃中～測試中才佔名額</small></h2><div class="a-wip">
     ${['大型副本', '節慶活動'].map((size) => { const w = wip[size]; const full = w.using.length >= w.limit;
       return `<div class="row"><small class="${w.over ? 'full' : ''}">${size}<br>${w.using.length} / ${w.limit}</small><div class="slots">
@@ -87,19 +148,20 @@ function renderHome() {
     ${list.map((e) => `<li class="${C.stageIndex(e) === 0 ? 'dim' : ''}"><button data-open="${e.n}"><b>${esc(e.title)}</b>${stageTag(e)}<span class="sub">${esc(dateLine(e) || e.note.split('\n')[0])}</span>${progHtml(e)}</button></li>`).join('')}
   </ul></section>
   <section><h2 class="a-h">角色生日 <small>提前一週提醒你準備生日活動</small></h2>
-    ${bdays.length ? `<ul class="a-bday">${bdays.map((m) => { const left = C.daysUntil(m.ms, now); return `<li class="${left <= 7 ? 'soon' : ''}"><a href="${esc(m.b.url)}" target="_blank" rel="noopener"><em>${C.md(m.ms)}</em><b>${esc(m.b.name)}</b><span>${left === 0 ? '今天！' : `還有 ${left} 天`}</span></a></li>`; }).join('')}</ul>` : `<p class="note">${birthdays.length ? '接下來三個月沒有人生日。' : '還沒有登記生日。在 margin-os 開一張「種類:生日」的 Issue 就會出現。'}</p>`}
+    ${bdays.length ? `<ul class="a-bday">${bdays.map((m) => { const left = C.daysUntil(m.ms, now); return `<li class="${left <= 7 ? 'soon' : ''}"><a href="${esc(m.b.url)}" target="_blank" rel="noopener"><em>${C.md(m.ms)}</em><b>${esc(m.b.name)}</b><span>${left === 0 ? '今天！' : `還有 ${left} 天`}</span></a></li>`; }).join('')}</ul>` : `<p class="note">${birthdays.length ? '接下來三個月沒有人生日。' : '還沒有登記生日。按右下「＋」→生日。'}</p>`}
   </section>
   <section><h2 class="a-h">誰手上有什麼 <small>還沒做的清單項</small></h2><div class="a-who">
     ${Object.entries(who).map(([name, arr]) => `<div><b>${name}<i>${arr.length}</i></b><p>${esc(whoText(arr))}</p></div>`).join('')}
   </div></section>
   <footer class="a-foot"><span>— notes in the margin —</span>
-    <button class="btn" id="push-btn">每晚 8 點提醒我</button><span class="note" id="push-note">明天上線、到期要決定、快上線但清單不到八成的，會推到這支手機。</span></footer>`;
+    <button class="btn" id="push-btn">每晚 8 點提醒我</button><span class="note" id="push-note">明天上線、到期要決定、快上線但清單不到八成的、一週後生日的，會推到這支手機；週四再提醒沒過關的上架節奏。</span></footer>`;
   document.getElementById('push-btn').addEventListener('click', enablePush);
 }
-function kindWord(m) { return { bday: '生日', decide: '要決定', launch: '上線', start: '開始', end: '結束', mark: '節點' }[m.kind] || ''; }
+function kindWord(m) { return { promo: '宣傳', bday: '生日', decide: '要決定', launch: '上線', start: '開始', end: '結束', mark: '節點' }[m.kind] || ''; }
 function alertNote(m) {
   if (m.kind === 'bday') { const left = C.daysUntil(m.ms, nowMs()); return left === 0 ? '就是今天！' : `還有 ${left} 天，生日活動準備好了嗎？`; }
   const e = m.e; const p = C.progress(e);
+  if (m.kind === 'promo') return `明天${m.e.start && !m.e.launch ? '開始' : '上線'}，今天記得 Po 文`;
   if (m.kind === 'decide') { const open = (e.items || []).filter((i) => i.cat === '決定' && !i.done); return open.length ? `還有 ${open.length} 件：${open.slice(0, 2).map((i) => i.title).join('、')}${open.length > 2 ? '…' : ''}` : '到期了'; }
   if (m.kind === 'launch' || m.kind === 'start') return p.total ? (p.done === p.total ? '清單全部做完了' : `清單還有 ${p.total - p.done} 項沒做`) : C.fmt(m.s);
   return C.fmt(m.s);
@@ -116,6 +178,11 @@ function renderDetail() {
   <section><div class="rail">${C.STAGES.map((_, i) => `<i class="${i < si ? 'done' : i === si ? 'now' : ''}"></i>`).join('')}</div>
     <div class="rail-lab">${C.STAGE_SHORT.map((n, i) => (i === si ? `<b>${n}</b>` : `<span>${n}</span>`)).join('')}</div></section>
   ${warn ? `<div class="d-warn">離上線 ${left} 天，製作清單 ${p.done}/${p.total}。</div>` : ''}
+  <details class="d-edit"><summary>改階段、日期</summary><form class="f" id="d-form">
+    <div class="f-row"><label>階段<select name="stage">${opts(C.STAGES, C.stageName(e) ? e.stage : '')}</select></label>
+    <label>類型<select name="line"><option value="">（不分）</option>${opts(LINES, e.line || '')}</select></label></div>
+    ${dateFields(e)}${e.line === '骰命' ? `<label>骰命規則<select name="rule"><option value="">（未定）</option>${opts(['DnD', 'CoC'], e.rule || '')}</select></label>` : ''}
+    <p class="err" id="d-err"></p><div class="f-act"><button class="btn solid" type="submit">存</button></div></form></details>
   ${e.note ? `<p class="d-note">${esc(e.note)}</p>` : ''}
   ${progHtml(e)}
   ${groups.map((g) => { const todo = g.items.filter((i) => !i.done); const done = g.items.filter((i) => i.done);
@@ -125,7 +192,35 @@ function renderDetail() {
       ${todo.map(itemHtml).join('')}${showDone ? done.map(itemHtml).join('') : ''}</ul>
       ${done.length && !showDone ? `<button class="d-more" data-showdone>已完成 ${done.length} 項 ›</button>` : ''}</section>`; }).join('')}
   ${groups.length ? '' : '<p class="empty">這個活動還沒有製作清單。</p>'}
-  <a class="d-link" href="${esc(e.url)}" target="_blank" rel="noopener">在 GitHub 打開（改階段、加清單項）</a>`;
+  <form class="f d-add" id="d-add"><b>加一項到製作清單</b><input name="title" required maxlength="120" placeholder="要做的事">
+    <div class="f-row"><select name="cat">${opts(C.CATS, '程式')}</select><button class="btn solid" type="submit">加</button></div><p class="err" id="d-add-err"></p></form>
+  <a class="d-link" href="${esc(e.url)}" target="_blank" rel="noopener">在 GitHub 打開</a>`;
+  const df = document.getElementById('d-form');
+  df.addEventListener('submit', async (ev) => {
+    ev.preventDefault(); const btn = df.querySelector('[type=submit]'); btn.disabled = true;
+    const meta = metaOf(df); const old = { start: e.start, end: e.end, launch: e.launch, decide_by: e.decideBy, rule: e.rule };
+    const changed = Object.fromEntries(Object.entries(meta).filter(([k, v]) => v !== (old[k] || '') && !(old[k] && fromInput(toInput(old[k])) === v)));
+    let r = { ok: true };
+    if (df.stage.value && df.stage.value !== e.stage) r = await write({ op: 'stage', n: e.n, stage: df.stage.value });
+    if (!r.error && df.line.value !== (e.line || '')) r = await write({ op: 'line', n: e.n, line: df.line.value });
+    if (!r.error && Object.keys(changed).length) r = await write({ op: 'dates', n: e.n, meta: changed });
+    if (r.error) { document.getElementById('d-err').textContent = r.error; btn.disabled = false; return; }
+    toast('存好了'); renderDetail();
+  });
+  const af = document.getElementById('d-add');
+  af.addEventListener('submit', async (ev) => {
+    ev.preventDefault(); const btn = af.querySelector('[type=submit]'); btn.disabled = true;
+    const r = await write({ op: 'item', n: e.n, title: af.title.value, cat: af.cat.value });
+    if (r.error) { document.getElementById('d-add-err').textContent = r.error; btn.disabled = false; return; }
+    toast('加好了'); renderDetail();
+  });
+  $app.querySelectorAll('[data-tick]').forEach((b) => b.addEventListener('click', async () => {
+    const it = e.items.find((x) => x.n === Number(b.dataset.tick)); if (!it) return;
+    b.disabled = true; b.classList.add('busy');
+    const r = await write({ op: 'done', n: it.n, done: !it.done });
+    if (r.error) { toast(r.error, true); b.disabled = false; b.classList.remove('busy'); return; }
+    renderDetail();
+  }));
   document.getElementById('back').addEventListener('click', () => go('home'));
   $app.querySelectorAll('[data-showdone]').forEach((b) => b.addEventListener('click', () => { showDone = true; renderDetail(); }));
   $app.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); const it = e.items.find((x) => x.n === Number(b.dataset.copy)); if (it) copyOut(b, copyText(it), '已複製'); }));
@@ -137,7 +232,7 @@ function renderDetail() {
   }));
   scrollTo(0, 0);
 }
-const itemHtml = (i) => `<li class="${i.done ? 'done' : ''}"><a href="${esc(i.url)}" target="_blank" rel="noopener"><span class="box">${i.done ? '✓' : ''}</span><span class="tx">${esc(i.title)}${i.note ? `<small>${esc(i.note)}</small>` : ''}</span></a>${i.copy ? `<button class="cp" data-copy="${i.n}">複製</button>` : ''}</li>`;
+const itemHtml = (i) => `<li class="${i.done ? 'done' : ''}"><button class="box" data-tick="${i.n}" aria-label="${i.done ? '取消打勾' : '打勾'}">${i.done ? '✓' : ''}</button><a href="${esc(i.url)}" target="_blank" rel="noopener"><span class="tx">${esc(i.title)}${i.note ? `<small>${esc(i.note)}</small>` : ''}</span></a>${i.copy ? `<button class="cp" data-copy="${i.n}">複製</button>` : ''}</li>`;
 const copyText = (i) => `${i.title}\n${i.note || ''}\n${i.copy || ''}`.replace(/\n{2,}/g, '\n').trim();
 async function copyOut(btn, text, okWord) {
   const label = btn.textContent;
@@ -169,7 +264,7 @@ function renderCal() {
   $app.innerHTML = `<header class="cal-h"><h1>${m}<small>${['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'][m]}月</small></h1>
     <nav><button id="prev" aria-label="上個月">‹</button><button id="next" aria-label="下個月">›</button></nav></header>
   ${sp.length ? `<div class="cal-legend">${sp.map((s) => `<span><i class="${colorOf.get(s.e.n)}"></i>${esc(short(s.e))}${s.e.tentative ? '（建議）' : ''}</span>`).join('')}</div>` : ''}
-  <p class="cal-key"><span class="pin k-launch">上線</span><span class="pin k-decide">要決定</span><span class="pin k-mark">結束・節點</span><span class="pin k-bday">🎂 生日</span><span class="note">斜線＝日期還是建議</span></p>
+  <p class="cal-key"><span class="pin k-launch">上線</span><span class="pin k-decide">要決定</span><span class="pin k-mark">結束・節點</span><span class="pin k-bday">🎂 生日</span><span class="pin k-promo">Po 文</span><span class="note">斜線＝日期還是建議</span></p>
   <section class="cal"><div class="cal-dow">${['日', '一', '二', '三', '四', '五', '六'].map((d) => `<span>${d}</span>`).join('')}</div>${weeks}</section>
   <section class="agenda"><h3>這個月的關鍵日</h3><ul>${inMonth.length ? inMonth.map((x) => `<li class="${x.ms < C.parseTime(today) ? 'past' : ''}"><b>${C.md(x.ms)}</b><button ${x.b ? `data-url="${esc(x.b.url)}"` : `data-open="${x.e.n}"`}><span class="${x.kind === 'decide' ? 'r' : ''}">${esc(x.e.title)}・${esc(x.label || kindWord(x))}</span><small>${esc(C.fmt(x.s))}${x.e.tentative ? '・建議' : ''}</small></button></li>`).join('') : '<li><span></span><span class="note">這個月沒有排東西。</span></li>'}</ul></section>`;
   document.getElementById('prev').addEventListener('click', () => { month = m === 1 ? { y: y - 1, m: 12 } : { y, m: m - 1 }; renderCal(); });
@@ -206,12 +301,15 @@ function go(v, n) {
   render();
 }
 function render() {
+  document.getElementById('fab').hidden = false;
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.view === (view === 'detail' ? 'home' : view)));
   if (view === 'detail') renderDetail(); else if (view === 'cal') renderCal(); else if (view === 'board') renderBoard(); else renderHome();
 }
 $app.addEventListener('click', (ev) => { const u = ev.target.closest('[data-url]'); if (u) { window.open(u.dataset.url, '_blank', 'noopener'); return; } const b = ev.target.closest('[data-open]'); if (b) go('detail', Number(b.dataset.open)); });
 document.getElementById('tabs').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-view]'); if (b && !b.disabled) { go(b.dataset.view); scrollTo(0, 0); } });
 
+const fab = document.createElement('button'); fab.className = 'fab'; fab.id = 'fab'; fab.setAttribute('aria-label', '新增'); fab.textContent = '＋'; fab.hidden = true;
+fab.addEventListener('click', () => openAdd(view === 'home' ? 'idea' : 'event')); document.body.append(fab);
 if (params.get('view')) view = params.get('view');
 if (params.get('n')) { view = 'detail'; detailN = Number(params.get('n')); }
 if (await load()) render();

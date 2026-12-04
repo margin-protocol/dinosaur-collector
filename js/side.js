@@ -180,7 +180,7 @@ export function ensureSide(state) {
   for (const [id, v] of Object.entries(old.lines || {})) {
     if (!SIDE_LINES[id] || !v || typeof v !== 'object') continue;
     const stages = {};
-    for (const [sid, s] of Object.entries(v.stages || {})) if (stageDef(id, sid) && s) stages[sid] = { stars: s.stars | 0, best: s.best | 0, clears: s.clears | 0, tries: s.tries | 0, ...(typeof s.firstAt === 'string' ? { firstAt: s.firstAt } : {}) };
+    for (const [sid, s] of Object.entries(v.stages || {})) if (stageDef(id, sid) && s) stages[sid] = { stars: s.stars | 0, best: s.best | 0, clears: s.clears | 0, tries: s.tries | 0, ...(typeof s.firstAt === 'string' ? { firstAt: s.firstAt } : {}), ...(typeof s.wk === 'string' ? { wk: s.wk } : {}) };
     const keepsakes = {};
     for (const [k, at] of Object.entries(v.keepsakes || {})) if (typeof at === 'string') keepsakes[k] = at;
     lines[id] = { stages, keepsakes, ...(typeof v.doneAt === 'string' ? { doneAt: v.doneAt } : {}), ...(typeof v.titleAt === 'string' ? { titleAt: v.titleAt } : {}) };
@@ -281,6 +281,7 @@ export function skillLines(skill, eff, nos) {
 export const SERIES_CANDY_MULT = { N: 1, R: 1, SR: 1, SSR: 2, UR: 2 };
 export const CANDY_FIRST = 1, CANDY_FIRST_BOSS = 2; // 首勝必給
 export const CANDY_CHANCE = 0.25, CANDY_CHANCE_BOSS = 0.4, CANDY_FULL_TEAM = 0.15; // 重複打贏的機率；三位都是該系列再 +15%
+export const WEEKLY_CANDY = 1; // 每關本週首勝必給（不算進下面的週上限）
 export const CANDY_WEEKLY_CAP = 6; // 重複打贏掉的糖，每條線每週最多
 export const seriesCandyCount = (state, series) => Math.max(0, state.side?.candy?.[series] | 0);
 export function seriesCandyCost(state, no) {
@@ -300,11 +301,14 @@ export function recordSideRun(state, lineId, stageId, report, nos, { now = new D
   const prog = lineProgress(state, lineId);
   const st = (prog.stages[stageId] ||= { stars: 0, best: 0, clears: 0, tries: 0 });
   const first = report.win && !st.clears;
+  // 週獎勵（湘 12/4）：支線每週重複開，每關「本週第一次打贏」給首通一半的化石＋1 顆系列糖；首通大獎還是只給一次
+  const wk = weekKey(now); const weekly = report.win && !first && st.wk !== wk;
+  if (report.win) st.wk = wk;
   st.tries += 1;
   if (report.win) { st.clears += 1; st.stars = Math.max(st.stars, report.stars | 0); if (!st.firstAt) st.firstAt = now.toISOString(); }
   if ((report.score | 0) > st.best) st.best = report.score | 0;
   const r = line.reward;
-  let fossils = report.win ? (first ? (s.boss ? r.firstBoss : r.first) : (s.boss ? r.repeatBoss : r.repeat)) : 0;
+  let fossils = report.win ? (first ? (s.boss ? r.firstBoss : r.first) : weekly ? Math.ceil((s.boss ? r.firstBoss : r.first) / 2) : (s.boss ? r.repeatBoss : r.repeat)) : 0;
   if (lootHalf) fossils = Math.floor(fossils / 2);
   state.fossils = (state.fossils || 0) + fossils;
   // 常駐線：第一次打贏該將軍就拿到信物（不靠機率）
@@ -316,6 +320,7 @@ export function recordSideRun(state, lineId, stageId, report, nos, { now = new D
     const sd = ensureSide(state); const wk = weekKey(now);
     if (sd.candyWeek.week !== wk) sd.candyWeek = { week: wk, n: {} };
     if (first) candy = s.boss ? CANDY_FIRST_BOSS : CANDY_FIRST;
+    else if (weekly) candy = WEEKLY_CANDY;
     else if ((sd.candyWeek.n[lineId] | 0) < CANDY_WEEKLY_CAP) {
       const full = nos.length >= 3 && nos.every((no) => CHARACTERS[no]?.series === line.series);
       if (rand() < (s.boss ? CANDY_CHANCE_BOSS : CANDY_CHANCE) + (full ? CANDY_FULL_TEAM : 0)) { candy = 1; sd.candyWeek.n[lineId] = (sd.candyWeek.n[lineId] | 0) + 1; }
@@ -345,7 +350,7 @@ export function recordSideRun(state, lineId, stageId, report, nos, { now = new D
   // 稱號：全線三星
   let title = null;
   if (line.title && !prog.titleAt && line.stages.every((x) => (prog.stages[x.id]?.stars | 0) >= 3)) { prog.titleAt = now.toISOString(); title = line.title; }
-  return { first, fossils, keepsake, complete, lineName: line.name, candy, series: line.series, title, resident };
+  return { first, weekly, fossils, keepsake, complete, lineName: line.name, candy, series: line.series, title, resident };
 }
 
 export const lineCleared = (state, lineId) => Boolean(state.side?.lines?.[lineId]?.doneAt);
