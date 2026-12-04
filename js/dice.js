@@ -10,6 +10,7 @@ import { BOOK, CLASSES, SERIES_CLASS, COVER, ENCOUNTERS, MIDDLE, DEEP, FINAL, PA
 export const TEAM_SIZE = 3;
 export const PAGE_FOSSILS = 50; // 每頁第一次翻到：化石 50＋骰命蛋 1 顆
 export const EGG_CHANCE = 0.2; // 之後每走完一趟 20% 再拿一顆骰命蛋
+// 每天（台灣時間）第一趟走完必給一顆骰命蛋（湘 12/4）；那趟剛好是新頁首翻也只給一顆。存檔 d.eggDay＝最後一次拿每日蛋的日期
 // 正式開放時間（湘 11/30 推上正式服）。測試服、內測資格不受限；跟 js/eggs.js DICE_OPEN 同一個時間
 export const DICE_OPEN_AT = '2026-12-01T00:00:00+08:00';
 
@@ -38,6 +39,7 @@ export function ensureDice(state) {
     ...(d.sides && typeof d.sides === 'object' ? { sides: Object.fromEntries(Object.entries(d.sides).filter(([k, v]) => SIDES[k] && Number.isSafeInteger(v) && v > 0)) } : {}), // NPC 支線看完幾段
     ...(d.daily && typeof d.daily.day === 'string' ? { daily: { day: d.daily.day, done: Boolean(d.daily.done) } } : {}), // 今日委託：哪一天完成了 // 看過「公會的三張告示」的時間
     ...(d.beta ? { beta: true } : {}),
+    ...(typeof d.eggDay === 'string' ? { eggDay: d.eggDay } : {}), // 每天第一趟必給蛋：哪一天給過了（12/4）
     ...(d.tix && typeof d.tix.day === 'string' ? { tix: { day: d.tix.day, used: Number.isSafeInteger(d.tix.used) ? d.tix.used : 0, fails: Number.isSafeInteger(d.tix.fails) ? d.tix.fails : 0, ...(d.tix.bonus ? { bonus: true } : {}) } } : {}), // 今天的冒險卷（12/1）
     ...(Number.isFinite(d.unlucky) ? { unlucky: d.unlucky } : {}),
     ...(d.feats && typeof d.feats === 'object' ? { feats: Object.fromEntries(Object.entries(d.feats).filter(([k, v]) => ['n20', 'n1', 'bright'].includes(k) && Number.isFinite(v))) } : {}), // 成就：第一次做到的時間 // 拿到「不被骰子眷顧的人」的時間
@@ -419,8 +421,9 @@ export function finishRun(state, rng = Math.random, now = Date.now(), chars = nu
   const page = run.end; const first = !d.pages[page];
   const out = { page, first, fossils: 0, eggs: 0, all: false, flags: [...run.flags], stance: run.stance, team: [...run.team], daily: dailyNow ? goal.id : null };
   if (dailyNow) out.fossils += DAILY_FOSSILS;
+  const dayFirst = d.eggDay !== today; d.eggDay = today; out.dayFirst = dayFirst;
   if (first) { d.pages[page] = now; out.fossils += PAGE_FOSSILS; out.eggs = 1; }
-  else if (rng() < EGG_CHANCE) out.eggs = 1;
+  else if (dayFirst || rng() < EGG_CHANCE) out.eggs = 1;
   d.runs += 1; d.team = [...run.team];
   // 支線：這趟看完的段落記進存檔；整條看完 → 信物＋後日談＋支線成就（畫面看 out.sides）
   out.sides = [];

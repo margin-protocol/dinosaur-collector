@@ -85,10 +85,20 @@ const out = dice.finishRun(state, () => 0.99, 1000);
 assert.equal(out.first, true); assert.equal(out.fossils, dice.PAGE_FOSSILS); assert.equal(out.eggs, 1);
 assert.equal(state.dice.run, undefined); assert.equal(state.dice.runs, 1);
 state.dice.run = { ...dice.newRun(['DI-002', 'DI-003', 'DI-004']), end: '02' };
-const again = dice.finishRun(state, () => 0.99);
-assert.equal(again.first, false); assert.equal(again.fossils, 0); assert.equal(again.eggs, 0);
+const again = dice.finishRun(state, () => 0.99, 1000);
+assert.equal(again.first, false); assert.equal(again.fossils, 0); assert.equal(again.eggs, 0, '同一天第二趟、新頁首翻那趟已算當天第一趟，不重複給');
 state.dice.run = { ...dice.newRun(['DI-002', 'DI-003', 'DI-004']), end: '02' };
-assert.equal(dice.finishRun(state, () => 0.1).eggs, 1, '20% 再拿一顆');
+assert.equal(dice.finishRun(state, () => 0.1, 1000).eggs, 1, '20% 再拿一顆');
+// 每天（台灣時間）第一趟必給（12/4）
+const T = Date.parse('2026-12-04T15:30:00Z'); // 台灣 12/4 23:30
+state.dice.run = { ...dice.newRun(['DI-002', 'DI-003', 'DI-004']), end: '02' };
+const dayOne = dice.finishRun(state, () => 0.99, T);
+assert.equal(dayOne.eggs, 1, '今天第一趟必給'); assert.equal(dayOne.dayFirst, true); assert.equal(state.dice.eggDay, '2026-12-04');
+state.dice.run = { ...dice.newRun(['DI-002', 'DI-003', 'DI-004']), end: '02' };
+assert.equal(dice.finishRun(state, () => 0.99, T + 10 * 60e3).eggs, 0, '同一天第二趟不必給');
+state.dice.run = { ...dice.newRun(['DI-002', 'DI-003', 'DI-004']), end: '02' };
+assert.equal(dice.finishRun(state, () => 0.99, T + 40 * 60e3).eggs, 1, '過台灣午夜就是新的一天');
+assert.equal(dice.ensureDice(state).eggDay, '2026-12-05', '存檔整理保留 eggDay');
 assert.equal(dice.hatchGift(state), true); assert.equal(dice.hatchGift(state), false, '小龍只送一次');
 // 存檔整理：亂掉的欄位不會讓遊戲壞掉
 const messy = { dice: { pages: { '02': 5, '99': 3, '03': 'x' }, runs: 'a', team: ['a', 2] } };

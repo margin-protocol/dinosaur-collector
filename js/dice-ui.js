@@ -70,7 +70,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       ${sidesHtml()}
       <section class="dice-panel dice-panel--pages"><h2>命運書頁 <span>${seen.length}／${PAGE_ORDER.length}</span></h2>
         <div class="dice-pages">${pages}</div>
-        <p class="dice-note">${all ? `已拿到稱號「${WITNESS_TITLE.name}」。` : `每一頁第一次翻到：化石 ${dice.PAGE_FOSSILS}＋骰命蛋 1 顆。八頁收齊：稱號「${WITNESS_TITLE.name}」＋圖書館劇場。`}之後每走完一趟有 ${pct(dice.EGG_CHANCE)} 機率再拿一顆骰命蛋。</p>
+        <p class="dice-note">${all ? `已拿到稱號「${WITNESS_TITLE.name}」。` : `每一頁第一次翻到：化石 ${dice.PAGE_FOSSILS}＋骰命蛋 1 顆。八頁收齊：稱號「${WITNESS_TITLE.name}」＋圖書館劇場。`}每天第一趟走完必給骰命蛋 1 顆（新頁首翻那趟也算，不重複給），之後每走完一趟有 ${pct(dice.EGG_CHANCE)} 機率再拿一顆。</p>
         <p class="dice-note">走到最後一格的那一刻，會遇見<b>初生之翼・小龍</b>${d().hatched ? '（已相遇）' : ''}。走過 ${d().runs || 0} 趟。</p>
       </section>`;
   }
@@ -329,7 +329,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
 
   function endHtml() {
     const x = lastResult; const pg = PAGES[x.page];
-    const gains = [...(x.sides || []).map((sx) => `${SIDES[sx.key].npc}的過往：第 ${sx.part + 1} 段${sx.complete ? '（全部看完！）' : ''}`), x.daily ? `今日委託「${DAILY.find((g) => g.id === x.daily).title}」完成！` : '', x.fossils ? `化石 ＋${x.fossils}` : '', x.eggs ? '骰命蛋 ＋1（到培育的蛋架收）' : '', x.allNow ? `稱號「${WITNESS_TITLE.name}」` : ''].filter(Boolean);
+    const gains = [...(x.sides || []).map((sx) => `${SIDES[sx.key].npc}的過往：第 ${sx.part + 1} 段${sx.complete ? '（全部看完！）' : ''}`), x.daily ? `今日委託「${DAILY.find((g) => g.id === x.daily).title}」完成！` : '', x.fossils ? `化石 ＋${x.fossils}` : '', x.eggs ? `骰命蛋 ＋1${x.dayFirst && !x.first ? '（今天第一趟必給）' : ''}（到培育的蛋架收）` : '', x.allNow ? `稱號「${WITNESS_TITLE.name}」` : ''].filter(Boolean);
     const scene = x.page === '05' ? 'town' : x.page === '06' ? 'ruins' : x.page === '04' || x.page === '07' ? 'lab' : 'lair'; // 跟這一頁的劇場同一張場景（湘 11/29）
     return `<article class="dice-endcard" style="background-image:linear-gradient(180deg, rgba(24,14,14,.62), rgba(24,14,14,.9)),url('assets/scene/dice/${scene}.webp')"><small>命運書頁・${pg.num}${x.first ? '・第一次翻到' : ''}</small><h1>《${esc(pg.title)}》</h1><p class="dice-cover__quote">${esc(pg.sub)}</p>
       <dl><dt>得到</dt><dd>${esc(pg.gain)}</dd><dt>失去</dt><dd>${esc(pg.loss)}</dd></dl>
