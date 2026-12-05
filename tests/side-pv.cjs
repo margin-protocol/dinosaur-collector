@@ -17,7 +17,7 @@ if(process.env.SHOT){await card.scrollIntoViewIfNeeded();await card.screenshot({
 if(isOpen){ // 12/5 起：首頁卡＝遊戲入口，點了進討伐頁支線；影片在支線卡上
 await card.click();const sec=p.locator('.side-line[data-side-line="island"]');await sec.waitFor();assert.equal(await p.getAttribute('[data-battle-tab="side"]','aria-selected'),'true');
 await p.waitForTimeout(700);if(process.env.SHOT){await sec.screenshot({path:process.env.SHOT+'-side.png'});}
-const pvOver=await p.locator('.side-line__pv').evaluate(el=>el.getBoundingClientRect().right>innerWidth);assert.equal(pvOver,false);
+assert.match(await sec.locator('.side-line__rewards').textContent(),/通關獎勵.*SSR「島嶼守望・小湘」.*5 件將軍信物.*島嶼守望隊/);const pvOver=await p.locator('.side-line__pv').evaluate(el=>el.getBoundingClientRect().right>innerWidth);assert.equal(pvOver,false);
 await p.click('.side-line__pv');}else await card.click();
 await p.locator('#side-pv[open]').waitFor();assert.match(await p.getAttribute('#side-pv video','src'),/island-pv\.mp4$/);
 await p.waitForTimeout(800);if(process.env.SHOT) await p.screenshot({path:process.env.SHOT+'-video.png'});

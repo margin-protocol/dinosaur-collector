@@ -5122,6 +5122,16 @@ function sideLineSection(line, now, { weekly = null } = {}) {
   const sn = SERIES[line.series]?.short || '';
   const bonus = line.countyBonus || line.seriesBonus;
   const box = el('div', 'side-line__bonus'); box.append(el('span', null, `🏝️ ${sn}小湘出戰：每位戰力 +${Math.round(bonus.per * 100)}%（最多 +${Math.round(bonus.cap * 100)}%），其他居民也能上`), sideFaces(line.series)); body.push(box);
+  let rw; { // 湘 12/5：讓玩家知道打支線有什麼獎勵（放在主視覺下面，收起來也看得到）
+    const res = CHARACTERS[line.resident]; const nKs = line.stages.filter(s => s.keepsake).length;
+    rw = el('div', 'side-line__rewards'); rw.append(el('b', null, '🎁 通關獎勵'));
+    const ul = el('ul');
+    if (res) ul.append(el('li', null, `全部通關：${res.rarity}「${res.name}」`));
+    if (nKs) ul.append(el('li', null, `${nKs} 件將軍信物（第一次打贏必得）`));
+    ul.append(el('li', null, `化石＋${sn}系列星光糖`));
+    if (line.title) ul.append(el('li', null, `全關三星：稱號「${line.title}」`));
+    rw.append(ul);
+  }
   const grid = el('div', 'battle-stages');
   for (const s of line.stages) {
     const key = side.stageKey(line.id, s.id); const lock = side.stageLock(state, line.id, s.id, now); const st = prog.stages?.[s.id];
@@ -5166,7 +5176,7 @@ function sideLineSection(line, now, { weekly = null } = {}) {
   if (prog.doneAt && epilogue.has(`side:${line.id}:finale`)) { const r = el('div', 'event-keepsakes__all'); r.append(epilogueButton(`side:${line.id}:finale`, `▶ 重看終章《${line.finale?.title || ''}》`)); body.push(r); }
   if (weekly?.next && weekly.next.id !== line.id) body.push(el('p', 'side-line__next', `下週：${SERIES[weekly.next.series]?.name || ''}「${weekly.next.name}」`));
   foldable(h, body, `side:${line.id}`, { summary: `${won} / ${line.stages.length}`, done: won === line.stages.length, minis: line.stages.map(s => ({ key: side.stageKey(line.id, s.id), done: Boolean(prog.stages?.[s.id]?.clears), locked: Boolean(side.stageLock(state, line.id, s.id, now)) })) });
-  sec.append(hero, h, ...body);
+  sec.append(hero, rw, h, ...body);
   return sec;
 }
 function sideSections(now) {
