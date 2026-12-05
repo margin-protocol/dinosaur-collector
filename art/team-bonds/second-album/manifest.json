@@ -286,24 +286,35 @@
         "CH-013",
         "CH-015"
       ],
-      "original": "art/team-bonds/second-album/originals/cat-dayoff.png",
-      "png": "art/team-bonds/second-album/originals/cat-dayoff.png",
-      "web": "assets/bonds/cat-dayoff.webp",
-      "thumb": "assets/bonds/thumbs/cat-dayoff.webp",
+      "original": "art/team-bonds/second-album/originals/cat-dayoff-short-hair.png",
+      "png": "art/team-bonds/second-album/originals/cat-dayoff-short-hair.png",
+      "web": "assets/bonds/cat-dayoff-v2.webp",
+      "thumb": "assets/bonds/thumbs/cat-dayoff-v2.webp",
       "width": 1448,
       "height": 1086,
       "sourceWidth": 1448,
       "sourceHeight": 1086,
       "transparent": false,
-      "bytes": 557428,
-      "thumbBytes": 40274,
-      "sha256": "a8506a9f80d407cb5ebe892fb2224f0200e8fc30941a9fb7c1594d257f4eeef8",
+      "bytes": 437876,
+      "thumbBytes": 38288,
+      "sha256": "6f7fb185347ffe4e5be1e545d5dc4d6ca57f953717feceab153479a405c296dc",
       "references": [
         "assets/characters/ch-012-xu-tingyun-cat.webp",
         "assets/characters/ch-013-you-weichi-cat.webp",
         "assets/characters/ch-015-cheng-buyan-cat.webp"
       ],
-      "alt": "灰貓壓著徐汀云的稿子、白貓睡在游未遲的外套上，賓士貓佔著程不言的公事包，三人一起休息吃甜點。"
+      "alt": "灰貓壓著短髮的徐汀云的稿子、白貓睡在游未遲的外套上，賓士貓佔著程不言的公事包，三人一起休息吃甜點。",
+      "revision": {
+        "date": "2026-12-05",
+        "note": "左側徐汀云改回官方短髮，無馬尾；中間游未遲與右側程不言保留原造型。 大圖與縮圖使用新檔名，避開Service Worker的ignoreSearch素材快取。",
+        "superseded": {
+          "original": "art/team-bonds/second-album/originals/cat-dayoff.png",
+          "png": "art/team-bonds/second-album/originals/cat-dayoff.png",
+          "sourceWidth": 1448,
+          "sourceHeight": 1086,
+          "sha256": "a8506a9f80d407cb5ebe892fb2224f0200e8fc30941a9fb7c1594d257f4eeef8"
+        }
+      }
     },
     {
       "id": "childhood-shop",
@@ -337,6 +348,7 @@
     "獨立場景合成插畫，非人物與背景可分開動的PSD。",
     "江湖三寶原圖比例稍異，交付圖等比縮放居中裁切，原圖留存。",
     "法庭三張收藏卡含兩組雙人卡，畫面為兩位小湘與三位熊貓法律人。",
-    "貓爬場景保留獨立封閉生態箱，貓與守宮不接觸。"
+    "貓爬場景保留獨立封閉生態箱，貓與守宮不接觸。",
+    "cat-dayoff 短髮修正版為目前交付；舊長髮生成原稿只作歷史留存，不再對玩家顯示。"
   ]
 }

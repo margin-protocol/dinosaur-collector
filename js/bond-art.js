@@ -17,6 +17,9 @@ export const BOND_ART = {
  gallery:{alt:'日落底片小湘舉起相機，星夜書房和月光花園小湘抬頭對她微笑。',caption:'把今天的光留好，明天還有新的故事。'},
 };
 for(const b of SECOND_BONDS) BOND_ART[b.id]={alt:b.alt||`${b.name}：${b.caption}`,caption:b.caption,thumb:`assets/bonds/thumbs/${b.id}.webp`};
+// 修圖使用新URL，避免已收藏玩家沿用素材快取。
+BOND_ART['cat-dayoff'].src='assets/bonds/cat-dayoff-v2.webp';
+BOND_ART['cat-dayoff'].thumb='assets/bonds/thumbs/cat-dayoff-v2.webp';
 function fallback(bond){const row=document.createElement('span');row.className='bond-art-fallback';row.setAttribute('role','img');row.setAttribute('aria-label',`${bond.name}的三位小湘`);for(const no of bond.nos){const img=document.createElement('img');img.alt=CHARACTERS[no].name;loadWithFallback(img,characterSources(CHARACTERS[no].image));row.append(img);}return row;}
 export function bondImage(bond,{lazy=true,thumb=false}={}){if(!BOND_ART[bond.id])return fallback(bond);const img=document.createElement('img');img.className='bond-story-art';img.alt=BOND_ART[bond.id].alt;img.width=BOND_ART[bond.id].w||1448;img.height=BOND_ART[bond.id].h||1086;img.loading=lazy?'lazy':'eager';img.decoding='async';img.onerror=()=>img.replaceWith(fallback(bond));img.src=thumb&&BOND_ART[bond.id].thumb?BOND_ART[bond.id].thumb:BOND_ART[bond.id].src||`assets/bonds/${bond.id}.webp`;return img;}
 let viewer,opener;
