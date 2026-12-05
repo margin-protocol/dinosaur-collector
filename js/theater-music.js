@@ -2,7 +2,8 @@
 // 用 Web Audio 播：iPhone 的 <audio>.volume 改不了，GainNode 才能淡入淡出、調小聲。
 // 手機規定要先點過才能出聲：開劇場那一下（或之後點對話框）會順便 resume。
 // 開關只存在這台裝置（localStorage），不進存檔。檔案第一次要播才下載，不拖慢開遊戲。
-const TRACKS = { mo: 'assets/music/mohen-guzheng.mp3' };
+// island：島嶼不歸檔支線（12/5 湘：用宣傳片那首 Moonlight Mambo）
+const TRACKS = { mo: 'assets/music/mohen-guzheng.mp3', island: 'assets/music/island-mambo.mp3' };
 const KEY = 'siang-collector:theater-music:v1';
 const VOLUME = 0.42; // 淡淡的，不蓋過看字的節奏
 const FADE_IN = 1.6, FADE_OUT = 0.7;

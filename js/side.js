@@ -56,6 +56,7 @@ export const SIDE_LINES = {
     tagline: '「我們住在這裡，不是因為誰允許我們住在這裡。」',
     disclaimer: '本故事純屬虛構',
     intro: '頁間世界的東方海域，有一座由各縣市居民一起生活的島。海峽另一端的「赤印帝國」發布《天下頁籍統一令》，說這座島是帝國書冊裡遺失的一頁，派出五位將軍，要把島嶼重新裝訂進去。於是，各縣市小湘組成了「島嶼居民守望隊」。',
+    music: 'island', // 劇情配樂（theater-music.js TRACKS，12/5 宣傳片那首）
     keyArt: 'assets/events/side/island-key.webp', // 湘 11/27 主視覺（支線卡頂端，字在圖裡所以卡片字放圖下方）
     scene: 'assets/scene/side/island-harbor.webp', // 湘 11/27 畫的漁港燈塔（原檔 /mnt/project-files/side-quest/island/originals/）
     countyBonus: { per: 0.2, cap: 0.6 }, // 縣市居民每位 +20%，最多 +60%；其他居民也能上

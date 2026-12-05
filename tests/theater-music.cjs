@@ -1,4 +1,4 @@
-// 劇場古箏配樂（11/25 湘挑 Pixabay 曲）：墨痕江湖劇情有 ♪ 開關、點開就淡入播放、關掉記在這台裝置、關劇場會停；一般章節劇場沒有配樂
+// 劇場配樂（11/25 湘挑 Pixabay 曲）：墨痕江湖劇情有 ♪ 開關、點開就淡入播放、關掉記在這台裝置、關劇場會停；一般章節劇場沒有配樂
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
 const p=await (await b.newContext({viewport:{width:360,height:740},isMobile:true,hasTouch:true})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -8,7 +8,7 @@ assert.equal(mp3.length,0,'開遊戲時不先下載音樂');
 const res=await p.request.get('http://127.0.0.1:8000/assets/music/mohen-guzheng.mp3');assert.equal(res.status(),200);assert.ok((await res.body()).length<700*1024,'音樂檔要小於 700KB');
 await p.evaluate(async()=>{const T=await import('/js/event-theater.js');const E=await import('/js/chapter-epilogue.js');T.buildStories('b');
   const d=document.createElement('dialog');d.className='sheet epilogue';d.id='music-test';document.body.append(d);window.__th=E.createEpilogueTheater({dialog:d});
-  window.__plain=Object.keys(E.EPILOGUES).find(k=>!k.startsWith('mo:'));
+  window.__plain=Object.keys(E.EPILOGUES).find(k=>!k.startsWith('mo:')&&!k.startsWith('side:'));
   const go=document.createElement('button');go.id='go';go.textContent='go';go.onclick=()=>window.__th.play(window.__next);document.body.prepend(go);});
 const M=()=>p.evaluate(async()=>(await import('/js/theater-music.js')).musicDebug());
 const open=async(id)=>{await p.evaluate(id=>{window.__next=id;document.getElementById('go').click();},id);};
@@ -34,6 +34,12 @@ assert.equal(await btn.getAttribute('aria-pressed'),'false');await p.waitForTime
 await btn.click();await p.waitForFunction(async()=>(await import('/js/theater-music.js')).musicDebug().playing,null,{timeout:8000});
 assert.equal(mp3.length,1,'第二次不重新下載');
 await p.evaluate(()=>document.getElementById('music-test').close());await p.waitForTimeout(100);m=await M();assert.equal(m.playing,false,'關劇場就停');assert.equal(m.want,null);
+// 島嶼不歸檔支線（12/5）：有 ♪、播宣傳片那首
+const isl=await p.request.get('http://127.0.0.1:8000/assets/music/island-mambo.mp3');assert.equal(isl.status(),200);assert.ok((await isl.body()).length<1500*1024,'島嶼配樂要小於 1.5MB');
+await open('side:island:isl-1:before');assert.ok(await btn.isVisible(),'島嶼支線劇情有 ♪');
+await p.waitForFunction(async()=>(await import('/js/theater-music.js')).musicDebug().playing,null,{timeout:8000});
+m=await M();assert.equal(m.want,'island');
+await p.evaluate(()=>document.getElementById('music-test').close());await p.waitForTimeout(100);assert.equal((await M()).playing,false);
 // 一般章節劇場：沒有 ♪、不播
 await p.evaluate(()=>{window.__next=window.__plain;document.getElementById('go').click();});
 assert.equal(await btn.isVisible(),false,'一般劇場沒有配樂按鈕');await p.waitForTimeout(400);assert.equal((await M()).playing,false);
