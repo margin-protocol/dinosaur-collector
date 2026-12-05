@@ -14,7 +14,8 @@ buildStories(EVENT_THEATER_SKIN);
 import { buildSideStories } from './side-theater.js';
 buildSideStories();
 import { renderAtlas, renderTeamTools, presetActions } from './team-ui.js';
-import { savePreset, ensureTeamBonds, effectText, teamBond } from './team-bonds.js';
+import { openBondStory } from './bond-art.js';
+import { TEAM_BONDS, savePreset, ensureTeamBonds, effectText, teamBond } from './team-bonds.js';
 import { featureIcon } from './ui-icons.js';
 import { setupThemes, THEME_KEY, THEMES, applyTheme, saveTheme, readTheme } from './themes.js';
 import * as shop from './shop.js';
@@ -5703,6 +5704,8 @@ async function goBattle(night) {
   battleEnemy = null; battlePicked = []; battleNight = null;
   renderAll(); renderBattle();
   toast(`${night ? '🌙 連戰' : '出發討伐'}${battle.enemyFor(state, id).name}！${battle.fmtMinutes(Date.parse(t.result.battle.until) - Date.now())}後回來。${night ? '晚安～' : ''}`);
+  const photo=TEAM_BONDS.find(b=>b.id===t.result.battle.report.discovered);
+  if(photo?.story?.length)openBondStory(photo,$('tab-battle'));
 }
 const battleTheater = createBattleTheater({root:$('battle-theater'),details:$('battle-result-details'),dialog:$('battle-result'),replay:$('battle-replay'),onActivity:syncRoomActivity});
 // 章節尾聲劇場：第一次打倒章節 Boss，收下戰報後自動播；故事檔案館可以重看（只演出，不動存檔）

@@ -2131,5 +2131,2237 @@
         "ratio": 2.704166666666667
       }
     ]
+  },
+  {
+    "id": "workshop",
+    "name": "這次真的最後一張",
+    "nos": [
+      "086",
+      "087",
+      "088"
+    ],
+    "album": "v2-daily",
+    "clue": "一盞沒有熄的工作燈，和一張剛畫好的新草稿。",
+    "clue2": "畫圖的、寫程式的，以及永遠還有下一個點子的人。",
+    "power": 0.12,
+    "speed": 0.08,
+    "caption": "最後一張的後面，總是還有下一張。",
+    "story": [
+      [
+        "086",
+        "完成！這次真的最後一張！"
+      ],
+      [
+        "087",
+        "很好，我把電腦關——"
+      ],
+      [
+        "088",
+        "寶寶！我突然想到一個小小的……"
+      ],
+      [
+        "087",
+        "……我還沒按到關機。"
+      ]
+    ],
+    "alt": "皮寶舉起完成的畫，德寶剛要關筆電，靈感小湘又遞來一張新草稿。",
+    "effect": "戰力 +12% · 討伐時間 −8%",
+    "names": [
+      "加班皮寶",
+      "崩潰德寶",
+      "靈感爆發小湘"
+    ],
+    "stages": [
+      {
+        "id": "mochi",
+        "power": 166.9,
+        "minutes": 28,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 20.8625
+      },
+      {
+        "id": "sock",
+        "power": 166.9,
+        "minutes": 28,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 16.69
+      },
+      {
+        "id": "bento",
+        "power": 166.9,
+        "minutes": 41,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 7.586363636363637
+      },
+      {
+        "id": "caramel-king",
+        "power": 166.9,
+        "minutes": 83,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 4.1725
+      },
+      {
+        "id": "sneeze-cloud",
+        "power": 166.9,
+        "minutes": 55,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 3.708888888888889
+      },
+      {
+        "id": "lost-shadow",
+        "power": 166.9,
+        "minutes": 55,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 3.0345454545454547
+      },
+      {
+        "id": "angry-mushroom",
+        "power": 166.9,
+        "minutes": 69,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 2.5676923076923077
+      },
+      {
+        "id": "thunder-king",
+        "power": 166.9,
+        "minutes": 110,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 1.756842105263158
+      },
+      {
+        "id": "toy-bunny",
+        "power": 166.9,
+        "minutes": 69,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 1.669
+      },
+      {
+        "id": "glitch-gummy",
+        "power": 166.9,
+        "minutes": 69,
+        "chance": 1,
+        "stars": 2,
+        "ratio": 1.5172727272727273
+      },
+      {
+        "id": "melody-guard",
+        "power": 166.9,
+        "minutes": 83,
+        "chance": 1,
+        "stars": 2,
+        "ratio": 1.3352
+      },
+      {
+        "id": "director-giggle",
+        "power": 166.9,
+        "minutes": 110,
+        "chance": 1,
+        "stars": 1,
+        "ratio": 1.0115151515151515
+      },
+      {
+        "id": "welcome-lantern",
+        "power": 166.9,
+        "minutes": 83,
+        "chance": 1,
+        "stars": 1,
+        "ratio": 1.1126666666666667
+      },
+      {
+        "id": "wild-taiko",
+        "power": 166.9,
+        "minutes": 83,
+        "chance": 1,
+        "stars": 1,
+        "ratio": 1.043125
+      },
+      {
+        "id": "faceless-mirror",
+        "power": 166.9,
+        "minutes": 97,
+        "chance": 0.845714285714286,
+        "stars": 0,
+        "ratio": 0.9537142857142857
+      },
+      {
+        "id": "faceless-float",
+        "power": 166.9,
+        "minutes": 97,
+        "chance": 0.5947368421052635,
+        "stars": 0,
+        "ratio": 0.878421052631579
+      },
+      {
+        "id": "nameless-book",
+        "power": 166.9,
+        "minutes": 138,
+        "chance": 0.3804878048780491,
+        "stars": 0,
+        "ratio": 0.8141463414634147
+      },
+      {
+        "id": "gugu",
+        "power": 166.9,
+        "minutes": 55,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 3.4770833333333333
+      }
+    ]
+  },
+  {
+    "id": "pet-family",
+    "name": "全家福拍完再洗床單",
+    "nos": [
+      "095",
+      "096",
+      "097"
+    ],
+    "album": "v2-daily",
+    "clue": "相簿快滿了，洗衣機還在轉，照護筆記又多寫一頁。",
+    "clue2": "虎斑貓的飼主、睫角守宮的飼主，以及同時照顧兩個寶寶的她。",
+    "power": 0.15,
+    "speed": 0.05,
+    "caption": "每個寶寶都有自己的舒服位置，飼主的位置就隨機應變。",
+    "story": [
+      [
+        "095",
+        "Koda！看這邊！不是看我的袖子！"
+      ],
+      [
+        "096",
+        "爬爬舔眼睛了！先拍牠！"
+      ],
+      [
+        "097",
+        "一個一個來！隔著生態箱也可以拍！"
+      ],
+      [
+        "095",
+        "……等一下，我是不是忘記曬床單了？"
+      ]
+    ],
+    "alt": "Koda小湘抱著虎斑貓，爬爬小湘隔著獨立生態箱看守宮，貓爬小湘拿遙控快門和照護筆記協調合照。",
+    "effect": "戰力 +15% · 討伐時間 −5%",
+    "names": [
+      "Koda 小湘",
+      "爬爬小湘",
+      "貓爬小湘"
+    ],
+    "stages": [
+      {
+        "id": "mochi",
+        "power": 204.2,
+        "minutes": 21,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 25.525
+      },
+      {
+        "id": "sock",
+        "power": 204.2,
+        "minutes": 21,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 20.419999999999998
+      },
+      {
+        "id": "bento",
+        "power": 157.1,
+        "minutes": 43,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 7.140909090909091
+      },
+      {
+        "id": "caramel-king",
+        "power": 157.1,
+        "minutes": 86,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 3.9274999999999998
+      },
+      {
+        "id": "sneeze-cloud",
+        "power": 157.1,
+        "minutes": 57,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 3.491111111111111
+      },
+      {
+        "id": "lost-shadow",
+        "power": 157.1,
+        "minutes": 57,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 2.8563636363636364
+      },
+      {
+        "id": "angry-mushroom",
+        "power": 204.2,
+        "minutes": 53,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 3.1415384615384614
+      },
+      {
+        "id": "thunder-king",
+        "power": 157.1,
+        "minutes": 114,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 1.6536842105263156
+      },
+      {
+        "id": "toy-bunny",
+        "power": 157.1,
+        "minutes": 71,
+        "chance": 1,
+        "stars": 2,
+        "ratio": 1.571
+      },
+      {
+        "id": "glitch-gummy",
+        "power": 157.1,
+        "minutes": 71,
+        "chance": 1,
+        "stars": 2,
+        "ratio": 1.4281818181818182
+      },
+      {
+        "id": "melody-guard",
+        "power": 204.2,
+        "minutes": 64,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 1.6336
+      },
+      {
+        "id": "director-giggle",
+        "power": 157.1,
+        "minutes": 114,
+        "chance": 0.8404040404040403,
+        "stars": 0,
+        "ratio": 0.952121212121212
+      },
+      {
+        "id": "welcome-lantern",
+        "power": 157.1,
+        "minutes": 86,
+        "chance": 1,
+        "stars": 1,
+        "ratio": 1.0473333333333332
+      },
+      {
+        "id": "wild-taiko",
+        "power": 157.1,
+        "minutes": 86,
+        "chance": 0.9395833333333333,
+        "stars": 0,
+        "ratio": 0.9818749999999999
+      },
+      {
+        "id": "faceless-mirror",
+        "power": 157.1,
+        "minutes": 100,
+        "chance": 0.6590476190476191,
+        "stars": 0,
+        "ratio": 0.8977142857142857
+      },
+      {
+        "id": "faceless-float",
+        "power": 157.1,
+        "minutes": 100,
+        "chance": 0.4228070175438596,
+        "stars": 0,
+        "ratio": 0.8268421052631578
+      },
+      {
+        "id": "nameless-book",
+        "power": 157.1,
+        "minutes": 143,
+        "chance": 0.22113821138211404,
+        "stars": 0,
+        "ratio": 0.7663414634146342
+      },
+      {
+        "id": "gugu",
+        "power": 157.1,
+        "minutes": 57,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 3.2729166666666667
+      }
+    ]
+  },
+  {
+    "id": "pudding-court",
+    "name": "布丁失蹤，現在開庭",
+    "nos": [
+      "115",
+      "116",
+      "120"
+    ],
+    "album": "v2-daily",
+    "clue": "證物只剩一個空杯子，焦糖卻留下了線索。",
+    "clue2": "替人辯護的、保全證據的，以及宣布開庭的老朋友。",
+    "power": 0.2,
+    "speed": 0,
+    "caption": "本庭宣布：先把冰箱裡的第二顆布丁保全起來。",
+    "story": [
+      [
+        "116",
+        "空布丁杯已拍照，湯匙也保全了。"
+      ],
+      [
+        "115",
+        "異議！空杯子不代表我的當事人吃的！"
+      ],
+      [
+        "120",
+        "那嘴角的焦糖，請解釋。"
+      ],
+      [
+        "115",
+        "……我申請休庭，先找衛生紙。"
+      ]
+    ],
+    "alt": "兩組小湘與熊貓ㄊㄧ分坐法庭兩側，熊貓法官看著中央的空布丁杯，嘴角焦糖成了線索。",
+    "effect": "戰力 +20%",
+    "names": [
+      "小湘 × 律師ㄊㄧ",
+      "小湘 × 檢察官ㄊㄧ",
+      "法官ㄊㄧ"
+    ],
+    "stages": [
+      {
+        "id": "mochi",
+        "power": 166.4,
+        "minutes": 30,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 20.8
+      },
+      {
+        "id": "sock",
+        "power": 166.4,
+        "minutes": 30,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 16.64
+      },
+      {
+        "id": "bento",
+        "power": 216.4,
+        "minutes": 34,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 9.836363636363636
+      },
+      {
+        "id": "caramel-king",
+        "power": 166.4,
+        "minutes": 90,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 4.16
+      },
+      {
+        "id": "sneeze-cloud",
+        "power": 166.4,
+        "minutes": 60,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 3.697777777777778
+      },
+      {
+        "id": "lost-shadow",
+        "power": 166.4,
+        "minutes": 60,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 3.0254545454545454
+      },
+      {
+        "id": "angry-mushroom",
+        "power": 166.4,
+        "minutes": 75,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 2.56
+      },
+      {
+        "id": "thunder-king",
+        "power": 166.4,
+        "minutes": 120,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 1.7515789473684211
+      },
+      {
+        "id": "toy-bunny",
+        "power": 166.4,
+        "minutes": 75,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 1.6640000000000001
+      },
+      {
+        "id": "glitch-gummy",
+        "power": 216.4,
+        "minutes": 56,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 1.9672727272727273
+      },
+      {
+        "id": "melody-guard",
+        "power": 166.4,
+        "minutes": 90,
+        "chance": 1,
+        "stars": 2,
+        "ratio": 1.3312
+      },
+      {
+        "id": "director-giggle",
+        "power": 166.4,
+        "minutes": 120,
+        "chance": 1,
+        "stars": 1,
+        "ratio": 1.0084848484848485
+      },
+      {
+        "id": "welcome-lantern",
+        "power": 166.4,
+        "minutes": 90,
+        "chance": 1,
+        "stars": 1,
+        "ratio": 1.1093333333333333
+      },
+      {
+        "id": "wild-taiko",
+        "power": 216.4,
+        "minutes": 68,
+        "chance": 1,
+        "stars": 2,
+        "ratio": 1.3525
+      },
+      {
+        "id": "faceless-mirror",
+        "power": 166.4,
+        "minutes": 105,
+        "chance": 0.8361904761904764,
+        "stars": 0,
+        "ratio": 0.9508571428571428
+      },
+      {
+        "id": "faceless-float",
+        "power": 166.4,
+        "minutes": 105,
+        "chance": 0.585964912280702,
+        "stars": 0,
+        "ratio": 0.8757894736842106
+      },
+      {
+        "id": "nameless-book",
+        "power": 166.4,
+        "minutes": 150,
+        "chance": 0.3723577235772361,
+        "stars": 0,
+        "ratio": 0.8117073170731708
+      },
+      {
+        "id": "gugu",
+        "power": 166.4,
+        "minutes": 60,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 3.466666666666667
+      }
+    ]
+  },
+  {
+    "id": "fruit-picnic",
+    "name": "野餐籃裡少了一顆",
+    "nos": [
+      "125",
+      "126",
+      "011"
+    ],
+    "album": "v2-daily",
+    "clue": "野餐還沒開始，籃子裡的數量已經對不上了。",
+    "clue2": "一顆從樹上掉下來，一串邊分邊吃，還有一位捨不得分出蛋糕上的草莓。",
+    "power": 0.08,
+    "speed": 0.12,
+    "caption": "野餐第一項活動：重新清點。第二項活動：先吃再說。",
+    "story": [
+      [
+        "125",
+        "我記得出門時有裝滿耶。"
+      ],
+      [
+        "126",
+        "一顆給我，一顆給你，再一顆給我……"
+      ],
+      [
+        "011",
+        "等一下！我的草莓不列入公用水果！"
+      ],
+      [
+        "125",
+        "所以清點之前，是不是應該先把嘴巴停下來？"
+      ]
+    ],
+    "alt": "蘋果小湘清點空籃子，葡萄小湘正要吃葡萄，草莓蛋糕小湘把自己的蛋糕護在身旁。",
+    "effect": "戰力 +8% · 討伐時間 −12%",
+    "names": [
+      "蘋果小湘",
+      "葡萄小湘",
+      "草莓蛋糕小湘"
+    ],
+    "stages": [
+      {
+        "id": "mochi",
+        "power": 107.5,
+        "minutes": 20,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 13.4375
+      },
+      {
+        "id": "sock",
+        "power": 82.7,
+        "minutes": 26,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 8.27
+      },
+      {
+        "id": "bento",
+        "power": 82.7,
+        "minutes": 40,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 3.7590909090909093
+      },
+      {
+        "id": "caramel-king",
+        "power": 107.5,
+        "minutes": 59,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 2.6875
+      },
+      {
+        "id": "sneeze-cloud",
+        "power": 82.7,
+        "minutes": 53,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 1.8377777777777777
+      },
+      {
+        "id": "lost-shadow",
+        "power": 82.7,
+        "minutes": 53,
+        "chance": 1,
+        "stars": 2,
+        "ratio": 1.5036363636363637
+      },
+      {
+        "id": "angry-mushroom",
+        "power": 82.7,
+        "minutes": 66,
+        "chance": 1,
+        "stars": 2,
+        "ratio": 1.2723076923076924
+      },
+      {
+        "id": "thunder-king",
+        "power": 82.7,
+        "minutes": 106,
+        "chance": 0.5684210526315792,
+        "stars": 0,
+        "ratio": 0.8705263157894737
+      },
+      {
+        "id": "toy-bunny",
+        "power": 107.5,
+        "minutes": 50,
+        "chance": 1,
+        "stars": 1,
+        "ratio": 1.075
+      },
+      {
+        "id": "glitch-gummy",
+        "power": 82.7,
+        "minutes": 66,
+        "chance": 0.17272727272727292,
+        "stars": 0,
+        "ratio": 0.7518181818181818
+      },
+      {
+        "id": "melody-guard",
+        "power": 107.5,
+        "minutes": 59,
+        "chance": 0.5333333333333334,
+        "stars": 0,
+        "ratio": 0.86
+      },
+      {
+        "id": "director-giggle",
+        "power": 107.5,
+        "minutes": 79,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.6515151515151515
+      },
+      {
+        "id": "welcome-lantern",
+        "power": 82.7,
+        "minutes": 79,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.5513333333333333
+      },
+      {
+        "id": "wild-taiko",
+        "power": 82.7,
+        "minutes": 79,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.516875
+      },
+      {
+        "id": "faceless-mirror",
+        "power": 82.7,
+        "minutes": 92,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.4725714285714286
+      },
+      {
+        "id": "faceless-float",
+        "power": 107.5,
+        "minutes": 69,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.5657894736842105
+      },
+      {
+        "id": "nameless-book",
+        "power": 107.5,
+        "minutes": 99,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.524390243902439
+      },
+      {
+        "id": "gugu",
+        "power": 107.5,
+        "minutes": 40,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 2.2395833333333335
+      }
+    ]
+  },
+  {
+    "id": "wind-snack",
+    "name": "風把點心吹去哪了",
+    "nos": [
+      "019",
+      "020",
+      "021"
+    ],
+    "album": "v2-daily",
+    "clue": "帽子、地圖和包裝紙都起飛了，湯碗卻被護得好好的。",
+    "clue2": "飛機起降的城市、風裡的貢丸湯，以及慢慢磨好的擂茶。",
+    "power": 0.04,
+    "speed": 0.16,
+    "caption": "地圖可以重畫，這碗熱湯先不能灑。",
+    "story": [
+      [
+        "019",
+        "今天沒有買機票，怎麼東西自己起飛了！"
+      ],
+      [
+        "020",
+        "先抓帽子！我的湯我自己顧！"
+      ],
+      [
+        "021",
+        "擂茶在我這裡，大家先坐到背風處。"
+      ],
+      [
+        "019",
+        "好，臨時改行程：先吃點心。"
+      ]
+    ],
+    "alt": "風把地圖與包裝紙吹起來，桃園小湘抓住帽子，新竹市小湘護住湯碗，新竹縣小湘招呼大家到背風處。",
+    "effect": "戰力 +4% · 討伐時間 −16%",
+    "names": [
+      "桃園市小湘",
+      "新竹市小湘",
+      "新竹縣小湘"
+    ],
+    "stages": [
+      {
+        "id": "mochi",
+        "power": 84,
+        "minutes": 25,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 10.5
+      },
+      {
+        "id": "sock",
+        "power": 84,
+        "minutes": 25,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 8.4
+      },
+      {
+        "id": "bento",
+        "power": 84,
+        "minutes": 38,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 3.8181818181818183
+      },
+      {
+        "id": "caramel-king",
+        "power": 84,
+        "minutes": 76,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 2.1
+      },
+      {
+        "id": "sneeze-cloud",
+        "power": 84,
+        "minutes": 50,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 1.8666666666666667
+      },
+      {
+        "id": "lost-shadow",
+        "power": 109.1,
+        "minutes": 38,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 1.9836363636363636
+      },
+      {
+        "id": "angry-mushroom",
+        "power": 84,
+        "minutes": 63,
+        "chance": 1,
+        "stars": 2,
+        "ratio": 1.2923076923076924
+      },
+      {
+        "id": "thunder-king",
+        "power": 84,
+        "minutes": 101,
+        "chance": 0.6140350877192984,
+        "stars": 0,
+        "ratio": 0.8842105263157894
+      },
+      {
+        "id": "toy-bunny",
+        "power": 84,
+        "minutes": 63,
+        "chance": 0.46666666666666673,
+        "stars": 0,
+        "ratio": 0.84
+      },
+      {
+        "id": "glitch-gummy",
+        "power": 84,
+        "minutes": 63,
+        "chance": 0.21212121212121238,
+        "stars": 0,
+        "ratio": 0.7636363636363637
+      },
+      {
+        "id": "melody-guard",
+        "power": 84,
+        "minutes": 76,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.672
+      },
+      {
+        "id": "director-giggle",
+        "power": 84,
+        "minutes": 101,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.509090909090909
+      },
+      {
+        "id": "welcome-lantern",
+        "power": 109.1,
+        "minutes": 57,
+        "chance": 0.09111111111111107,
+        "stars": 0,
+        "ratio": 0.7273333333333333
+      },
+      {
+        "id": "wild-taiko",
+        "power": 84,
+        "minutes": 76,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.525
+      },
+      {
+        "id": "faceless-mirror",
+        "power": 84,
+        "minutes": 88,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.48
+      },
+      {
+        "id": "faceless-float",
+        "power": 84,
+        "minutes": 88,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.4421052631578947
+      },
+      {
+        "id": "nameless-book",
+        "power": 84,
+        "minutes": 126,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.4097560975609756
+      },
+      {
+        "id": "gugu",
+        "power": 84,
+        "minutes": 50,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 1.75
+      }
+    ]
+  },
+  {
+    "id": "southern-table",
+    "name": "下一攤真的吃不下了",
+    "nos": [
+      "029",
+      "030",
+      "031"
+    ],
+    "album": "v2-daily",
+    "clue": "三人都說吃飽了，最後一口卻還有人替你留著。",
+    "clue2": "劍獅顧家、渡輪靠岸，還有剛蒸好的吉拿富。",
+    "power": 0.14,
+    "speed": 0.06,
+    "caption": "下一攤真的吃不下了。……甜點那攤算例外。",
+    "story": [
+      [
+        "029",
+        "我真的吃飽了。下一攤是甜的還鹹的？"
+      ],
+      [
+        "030",
+        "妳不是吃飽了嗎？"
+      ],
+      [
+        "031",
+        "那這一口吉拿富，誰要？"
+      ],
+      [
+        "029",
+        "先等一下，我們可以再討論飽的定義。"
+      ]
+    ],
+    "alt": "臺南與高雄小湘摸著肚子又伸手，屏東小湘笑著分享吉拿富，桌上擺滿南部點心。",
+    "effect": "戰力 +14% · 討伐時間 −6%",
+    "names": [
+      "臺南市小湘",
+      "高雄市小湘",
+      "屏東縣小湘"
+    ],
+    "stages": [
+      {
+        "id": "mochi",
+        "power": 92,
+        "minutes": 28,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 11.5
+      },
+      {
+        "id": "sock",
+        "power": 92,
+        "minutes": 28,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 9.2
+      },
+      {
+        "id": "bento",
+        "power": 92,
+        "minutes": 42,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 4.181818181818182
+      },
+      {
+        "id": "caramel-king",
+        "power": 92,
+        "minutes": 85,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 2.3
+      },
+      {
+        "id": "sneeze-cloud",
+        "power": 92,
+        "minutes": 56,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 2.0444444444444443
+      },
+      {
+        "id": "lost-shadow",
+        "power": 119.6,
+        "minutes": 42,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 2.1745454545454543
+      },
+      {
+        "id": "angry-mushroom",
+        "power": 92,
+        "minutes": 71,
+        "chance": 1,
+        "stars": 2,
+        "ratio": 1.4153846153846155
+      },
+      {
+        "id": "thunder-king",
+        "power": 92,
+        "minutes": 113,
+        "chance": 0.8947368421052634,
+        "stars": 0,
+        "ratio": 0.968421052631579
+      },
+      {
+        "id": "toy-bunny",
+        "power": 92,
+        "minutes": 71,
+        "chance": 0.7333333333333336,
+        "stars": 0,
+        "ratio": 0.92
+      },
+      {
+        "id": "glitch-gummy",
+        "power": 92,
+        "minutes": 71,
+        "chance": 0.45454545454545453,
+        "stars": 0,
+        "ratio": 0.8363636363636363
+      },
+      {
+        "id": "melody-guard",
+        "power": 92,
+        "minutes": 85,
+        "chance": 0.1200000000000001,
+        "stars": 0,
+        "ratio": 0.736
+      },
+      {
+        "id": "director-giggle",
+        "power": 92,
+        "minutes": 113,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.5575757575757576
+      },
+      {
+        "id": "welcome-lantern",
+        "power": 119.6,
+        "minutes": 63,
+        "chance": 0.32444444444444465,
+        "stars": 0,
+        "ratio": 0.7973333333333333
+      },
+      {
+        "id": "wild-taiko",
+        "power": 92,
+        "minutes": 85,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.575
+      },
+      {
+        "id": "faceless-mirror",
+        "power": 92,
+        "minutes": 99,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.5257142857142857
+      },
+      {
+        "id": "faceless-float",
+        "power": 92,
+        "minutes": 99,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.4842105263157895
+      },
+      {
+        "id": "nameless-book",
+        "power": 92,
+        "minutes": 141,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.44878048780487806
+      },
+      {
+        "id": "gugu",
+        "power": 92,
+        "minutes": 56,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 1.9166666666666667
+      }
+    ]
+  },
+  {
+    "id": "jh-tab",
+    "name": "這頓誰付錢",
+    "nos": [
+      "MO-004",
+      "MO-003",
+      "MO-005"
+    ],
+    "album": "v2-jh",
+    "clue": "客棧已經收攤，帳單前卻還有三位不肯散席的客人。",
+    "clue2": "情報有價、仵作想休息，捕頭拿起了帳單。",
+    "power": 0.12,
+    "speed": 0.08,
+    "caption": "桌上最難查清楚的案子：這一頓到底算誰的。",
+    "story": [
+      [
+        "MO-004",
+        "我方才提供的情報，應該足以抵飯錢。"
+      ],
+      [
+        "MO-003",
+        "……呼。"
+      ],
+      [
+        "MO-005",
+        "你們剛剛點菜的時候都醒著。"
+      ],
+      [
+        "MO-003",
+        "那是點菜，現在是休息時間。"
+      ]
+    ],
+    "alt": "徐汀云推來情報卷軸，游未遲靠在椅子上裝睡，杜今朝拿著客棧帳單看向兩人。",
+    "effect": "戰力 +12% · 討伐時間 −8%",
+    "names": [
+      "天機閣主・徐汀云",
+      "白衣仵作・游未遲",
+      "靖安司捕頭・杜今朝"
+    ],
+    "stages": [
+      {
+        "id": "mochi",
+        "power": 129.8,
+        "minutes": 28,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 16.225
+      },
+      {
+        "id": "sock",
+        "power": 129.8,
+        "minutes": 28,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 12.98
+      },
+      {
+        "id": "bento",
+        "power": 129.8,
+        "minutes": 41,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 5.9
+      },
+      {
+        "id": "caramel-king",
+        "power": 129.8,
+        "minutes": 83,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 3.245
+      },
+      {
+        "id": "sneeze-cloud",
+        "power": 129.8,
+        "minutes": 55,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 2.8844444444444446
+      },
+      {
+        "id": "lost-shadow",
+        "power": 129.8,
+        "minutes": 55,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 2.3600000000000003
+      },
+      {
+        "id": "angry-mushroom",
+        "power": 129.8,
+        "minutes": 69,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 1.996923076923077
+      },
+      {
+        "id": "thunder-king",
+        "power": 129.8,
+        "minutes": 110,
+        "chance": 1,
+        "stars": 2,
+        "ratio": 1.3663157894736844
+      },
+      {
+        "id": "toy-bunny",
+        "power": 129.8,
+        "minutes": 69,
+        "chance": 1,
+        "stars": 2,
+        "ratio": 1.298
+      },
+      {
+        "id": "glitch-gummy",
+        "power": 129.8,
+        "minutes": 69,
+        "chance": 1,
+        "stars": 1,
+        "ratio": 1.1800000000000002
+      },
+      {
+        "id": "melody-guard",
+        "power": 129.8,
+        "minutes": 83,
+        "chance": 1,
+        "stars": 1,
+        "ratio": 1.0384
+      },
+      {
+        "id": "director-giggle",
+        "power": 129.8,
+        "minutes": 110,
+        "chance": 0.2888888888888893,
+        "stars": 0,
+        "ratio": 0.7866666666666667
+      },
+      {
+        "id": "welcome-lantern",
+        "power": 129.8,
+        "minutes": 83,
+        "chance": 0.5511111111111116,
+        "stars": 0,
+        "ratio": 0.8653333333333334
+      },
+      {
+        "id": "wild-taiko",
+        "power": 129.8,
+        "minutes": 83,
+        "chance": 0.37083333333333357,
+        "stars": 0,
+        "ratio": 0.81125
+      },
+      {
+        "id": "faceless-mirror",
+        "power": 129.8,
+        "minutes": 97,
+        "chance": 0.1390476190476194,
+        "stars": 0,
+        "ratio": 0.7417142857142858
+      },
+      {
+        "id": "faceless-float",
+        "power": 129.8,
+        "minutes": 97,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.6831578947368422
+      },
+      {
+        "id": "nameless-book",
+        "power": 129.8,
+        "minutes": 138,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.6331707317073171
+      },
+      {
+        "id": "gugu",
+        "power": 129.8,
+        "minutes": 55,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 2.704166666666667
+      }
+    ]
+  },
+  {
+    "id": "jh-teatable",
+    "name": "這張桌子會續茶",
+    "nos": [
+      "MO-006",
+      "MO-007",
+      "MO-008"
+    ],
+    "album": "v2-jh",
+    "clue": "杯子自己轉了過來，有人先把旁邊的盆栽挪遠了一點。",
+    "clue2": "一位讀使用須知，一位照看植物，一位按下機關。",
+    "power": 0.08,
+    "speed": 0.12,
+    "caption": "今日機關：自動續茶。今日共識：先別按第二個鈕。",
+    "story": [
+      [
+        "MO-008",
+        "看！這次只是自動續茶！"
+      ],
+      [
+        "MO-006",
+        "『只是』後面，還有幾項功能？"
+      ],
+      [
+        "MO-007",
+        "你們慢慢試。我先把盆栽搬過去。"
+      ],
+      [
+        "MO-008",
+        "第二個鈕還會遞點心耶！真的不試嗎？"
+      ]
+    ],
+    "alt": "程不言看機關桌的使用須知，林晏洄挪好盆栽，簡牧陽示範自動倒茶。",
+    "effect": "戰力 +8% · 討伐時間 −12%",
+    "names": [
+      "無訟先生・程不言",
+      "山野隱士・林晏洄",
+      "巧匠公子・簡牧陽"
+    ],
+    "stages": [
+      {
+        "id": "mochi",
+        "power": 125.2,
+        "minutes": 26,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 15.65
+      },
+      {
+        "id": "sock",
+        "power": 125.2,
+        "minutes": 26,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 12.52
+      },
+      {
+        "id": "bento",
+        "power": 125.2,
+        "minutes": 40,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 5.690909090909091
+      },
+      {
+        "id": "caramel-king",
+        "power": 125.2,
+        "minutes": 79,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 3.13
+      },
+      {
+        "id": "sneeze-cloud",
+        "power": 125.2,
+        "minutes": 53,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 2.7822222222222224
+      },
+      {
+        "id": "lost-shadow",
+        "power": 125.2,
+        "minutes": 53,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 2.2763636363636364
+      },
+      {
+        "id": "angry-mushroom",
+        "power": 125.2,
+        "minutes": 66,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 1.926153846153846
+      },
+      {
+        "id": "thunder-king",
+        "power": 125.2,
+        "minutes": 106,
+        "chance": 1,
+        "stars": 2,
+        "ratio": 1.3178947368421052
+      },
+      {
+        "id": "toy-bunny",
+        "power": 125.2,
+        "minutes": 66,
+        "chance": 1,
+        "stars": 2,
+        "ratio": 1.252
+      },
+      {
+        "id": "glitch-gummy",
+        "power": 125.2,
+        "minutes": 66,
+        "chance": 1,
+        "stars": 1,
+        "ratio": 1.1381818181818182
+      },
+      {
+        "id": "melody-guard",
+        "power": 125.2,
+        "minutes": 79,
+        "chance": 1,
+        "stars": 1,
+        "ratio": 1.0016
+      },
+      {
+        "id": "director-giggle",
+        "power": 125.2,
+        "minutes": 106,
+        "chance": 0.1959595959595961,
+        "stars": 0,
+        "ratio": 0.7587878787878788
+      },
+      {
+        "id": "welcome-lantern",
+        "power": 125.2,
+        "minutes": 79,
+        "chance": 0.44888888888888906,
+        "stars": 0,
+        "ratio": 0.8346666666666667
+      },
+      {
+        "id": "wild-taiko",
+        "power": 125.2,
+        "minutes": 79,
+        "chance": 0.2750000000000001,
+        "stars": 0,
+        "ratio": 0.7825
+      },
+      {
+        "id": "faceless-mirror",
+        "power": 125.2,
+        "minutes": 92,
+        "chance": 0.05142857142857153,
+        "stars": 0,
+        "ratio": 0.7154285714285714
+      },
+      {
+        "id": "faceless-float",
+        "power": 125.2,
+        "minutes": 92,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.6589473684210526
+      },
+      {
+        "id": "nameless-book",
+        "power": 125.2,
+        "minutes": 132,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.6107317073170732
+      },
+      {
+        "id": "gugu",
+        "power": 125.2,
+        "minutes": 53,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 2.6083333333333334
+      }
+    ]
+  },
+  {
+    "id": "jh-workshop",
+    "name": "掌櫃又有新點子",
+    "nos": [
+      "MO-009",
+      "MO-010",
+      "MO-011"
+    ],
+    "album": "v2-jh",
+    "clue": "新故事攤滿了案頭，機關圖旁又多出一張小紙條。",
+    "clue2": "把秘聞寫成十卷的人、解機關的人，以及提出小小想法的教主。",
+    "power": 0.16,
+    "speed": 0.04,
+    "caption": "江湖有盡。掌櫃的小小想法，暫時沒有。",
+    "story": [
+      [
+        "MO-009",
+        "這一卷保證精彩，還留了伏筆！"
+      ],
+      [
+        "MO-010",
+        "可以做。等我把手上這張機關圖收尾。"
+      ],
+      [
+        "MO-011",
+        "寶寶！那我可以先講下一個小小的想法嗎？"
+      ],
+      [
+        "MO-010",
+        "……我先倒杯茶。"
+      ]
+    ],
+    "alt": "江湖皮寶攤開新故事，德寶伸手拿茶，湘寶又遞來一張新點子的紙條。",
+    "effect": "戰力 +16% · 討伐時間 −4%",
+    "names": [
+      "江湖百曉・皮寶",
+      "千機巧匠・德寶",
+      "頁邊教主・湘寶"
+    ],
+    "stages": [
+      {
+        "id": "mochi",
+        "power": 172.9,
+        "minutes": 29,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 21.6125
+      },
+      {
+        "id": "sock",
+        "power": 172.9,
+        "minutes": 29,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 17.29
+      },
+      {
+        "id": "bento",
+        "power": 172.9,
+        "minutes": 43,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 7.859090909090909
+      },
+      {
+        "id": "caramel-king",
+        "power": 172.9,
+        "minutes": 86,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 4.3225
+      },
+      {
+        "id": "sneeze-cloud",
+        "power": 172.9,
+        "minutes": 58,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 3.8422222222222224
+      },
+      {
+        "id": "lost-shadow",
+        "power": 172.9,
+        "minutes": 58,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 3.1436363636363636
+      },
+      {
+        "id": "angry-mushroom",
+        "power": 172.9,
+        "minutes": 72,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 2.66
+      },
+      {
+        "id": "thunder-king",
+        "power": 172.9,
+        "minutes": 115,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 1.82
+      },
+      {
+        "id": "toy-bunny",
+        "power": 172.9,
+        "minutes": 72,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 1.729
+      },
+      {
+        "id": "glitch-gummy",
+        "power": 172.9,
+        "minutes": 72,
+        "chance": 1,
+        "stars": 2,
+        "ratio": 1.5718181818181818
+      },
+      {
+        "id": "melody-guard",
+        "power": 172.9,
+        "minutes": 86,
+        "chance": 1,
+        "stars": 2,
+        "ratio": 1.3832
+      },
+      {
+        "id": "director-giggle",
+        "power": 172.9,
+        "minutes": 115,
+        "chance": 1,
+        "stars": 1,
+        "ratio": 1.0478787878787879
+      },
+      {
+        "id": "welcome-lantern",
+        "power": 172.9,
+        "minutes": 86,
+        "chance": 1,
+        "stars": 1,
+        "ratio": 1.1526666666666667
+      },
+      {
+        "id": "wild-taiko",
+        "power": 172.9,
+        "minutes": 86,
+        "chance": 1,
+        "stars": 1,
+        "ratio": 1.080625
+      },
+      {
+        "id": "faceless-mirror",
+        "power": 172.9,
+        "minutes": 101,
+        "chance": 0.9600000000000002,
+        "stars": 0,
+        "ratio": 0.988
+      },
+      {
+        "id": "faceless-float",
+        "power": 172.9,
+        "minutes": 101,
+        "chance": 0.7000000000000003,
+        "stars": 0,
+        "ratio": 0.91
+      },
+      {
+        "id": "nameless-book",
+        "power": 172.9,
+        "minutes": 144,
+        "chance": 0.4780487804878053,
+        "stars": 0,
+        "ratio": 0.8434146341463415
+      },
+      {
+        "id": "gugu",
+        "power": 172.9,
+        "minutes": 58,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 3.6020833333333333
+      }
+    ]
+  },
+  {
+    "id": "cat-camera",
+    "name": "請看鏡頭，不是看貓",
+    "nos": [
+      "CH-011",
+      "CH-014",
+      "CH-017"
+    ],
+    "album": "v2-cats",
+    "clue": "快門已經響了，三位大人的視線卻都在鏡頭外。",
+    "clue2": "麥穗、線民與地瓜，以及總是被牠們吸引注意的三個人。",
+    "power": 0.06,
+    "speed": 0.14,
+    "caption": "沒有一個人看鏡頭。可是每個人都看著自己喜歡的生命。",
+    "story": [
+      [
+        "CH-011",
+        "十秒。大家看鏡頭。"
+      ],
+      [
+        "CH-014",
+        "線民，這裡幫你留了位置。"
+      ],
+      [
+        "CH-017",
+        "你們看！地瓜翻肚了！"
+      ],
+      [
+        "CH-011",
+        "……拍到了。這張也留著。"
+      ]
+    ],
+    "alt": "聞止水架好相機，杜今朝照看黑貓，簡牧陽蹲下看橘貓翻肚；三人都被各自的貓吸引。",
+    "effect": "戰力 +6% · 討伐時間 −14%",
+    "names": [
+      "草叢裡的模特兒・聞止水",
+      "警局門口的黑貓・杜今朝",
+      "翻肚橘貓・簡牧陽"
+    ],
+    "stages": [
+      {
+        "id": "mochi",
+        "power": 85.6,
+        "minutes": 26,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 10.7
+      },
+      {
+        "id": "sock",
+        "power": 85.6,
+        "minutes": 26,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 8.559999999999999
+      },
+      {
+        "id": "bento",
+        "power": 85.6,
+        "minutes": 39,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 3.8909090909090907
+      },
+      {
+        "id": "caramel-king",
+        "power": 85.6,
+        "minutes": 77,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 2.1399999999999997
+      },
+      {
+        "id": "sneeze-cloud",
+        "power": 85.6,
+        "minutes": 52,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 1.902222222222222
+      },
+      {
+        "id": "lost-shadow",
+        "power": 85.6,
+        "minutes": 52,
+        "chance": 1,
+        "stars": 2,
+        "ratio": 1.5563636363636362
+      },
+      {
+        "id": "angry-mushroom",
+        "power": 85.6,
+        "minutes": 65,
+        "chance": 1,
+        "stars": 2,
+        "ratio": 1.3169230769230769
+      },
+      {
+        "id": "thunder-king",
+        "power": 85.6,
+        "minutes": 103,
+        "chance": 0.6701754385964913,
+        "stars": 0,
+        "ratio": 0.9010526315789473
+      },
+      {
+        "id": "toy-bunny",
+        "power": 85.6,
+        "minutes": 65,
+        "chance": 0.5200000000000001,
+        "stars": 0,
+        "ratio": 0.856
+      },
+      {
+        "id": "glitch-gummy",
+        "power": 85.6,
+        "minutes": 65,
+        "chance": 0.26060606060606045,
+        "stars": 0,
+        "ratio": 0.7781818181818181
+      },
+      {
+        "id": "melody-guard",
+        "power": 85.6,
+        "minutes": 77,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.6848
+      },
+      {
+        "id": "director-giggle",
+        "power": 85.6,
+        "minutes": 103,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.5187878787878788
+      },
+      {
+        "id": "welcome-lantern",
+        "power": 85.6,
+        "minutes": 77,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.5706666666666667
+      },
+      {
+        "id": "wild-taiko",
+        "power": 85.6,
+        "minutes": 77,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.5349999999999999
+      },
+      {
+        "id": "faceless-mirror",
+        "power": 85.6,
+        "minutes": 90,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.4891428571428571
+      },
+      {
+        "id": "faceless-float",
+        "power": 85.6,
+        "minutes": 90,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.45052631578947366
+      },
+      {
+        "id": "nameless-book",
+        "power": 85.6,
+        "minutes": 129,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.4175609756097561
+      },
+      {
+        "id": "gugu",
+        "power": 85.6,
+        "minutes": 52,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 1.7833333333333332
+      }
+    ]
+  },
+  {
+    "id": "cat-dayoff",
+    "name": "今晚誰也別加班",
+    "nos": [
+      "CH-012",
+      "CH-013",
+      "CH-015"
+    ],
+    "album": "v2-cats",
+    "clue": "論文、外套與公事包各被佔住，人類終於坐下來了。",
+    "clue2": "註腳擋住文章、紗布睡上外套，當事人佔領公事包。",
+    "power": 0.12,
+    "speed": 0.08,
+    "caption": "牠們沒有開會，卻一致通過了今晚休息。",
+    "story": [
+      [
+        "CH-012",
+        "註腳坐在這一頁，已經二十分鐘了。"
+      ],
+      [
+        "CH-013",
+        "紗布也睡了。小聲一點。"
+      ],
+      [
+        "CH-015",
+        "我的當事人主張，公事包今晚不得移動。"
+      ],
+      [
+        "CH-012",
+        "……那就先吃甜點吧。"
+      ]
+    ],
+    "alt": "灰貓壓著徐汀云的稿子、白貓睡在游未遲的外套上，賓士貓佔著程不言的公事包，三人一起休息吃甜點。",
+    "effect": "戰力 +12% · 討伐時間 −8%",
+    "names": [
+      "被貓審稿的學者・徐汀云",
+      "值班室的白貓・游未遲",
+      "當事人是隻貓・程不言"
+    ],
+    "stages": [
+      {
+        "id": "mochi",
+        "power": 90.4,
+        "minutes": 28,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 11.3
+      },
+      {
+        "id": "sock",
+        "power": 90.4,
+        "minutes": 28,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 9.040000000000001
+      },
+      {
+        "id": "bento",
+        "power": 90.4,
+        "minutes": 41,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 4.109090909090909
+      },
+      {
+        "id": "caramel-king",
+        "power": 90.4,
+        "minutes": 83,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 2.2600000000000002
+      },
+      {
+        "id": "sneeze-cloud",
+        "power": 90.4,
+        "minutes": 55,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 2.008888888888889
+      },
+      {
+        "id": "lost-shadow",
+        "power": 90.4,
+        "minutes": 55,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 1.6436363636363638
+      },
+      {
+        "id": "angry-mushroom",
+        "power": 90.4,
+        "minutes": 69,
+        "chance": 1,
+        "stars": 2,
+        "ratio": 1.3907692307692308
+      },
+      {
+        "id": "thunder-king",
+        "power": 90.4,
+        "minutes": 110,
+        "chance": 0.8385964912280705,
+        "stars": 0,
+        "ratio": 0.9515789473684211
+      },
+      {
+        "id": "toy-bunny",
+        "power": 90.4,
+        "minutes": 69,
+        "chance": 0.6800000000000003,
+        "stars": 0,
+        "ratio": 0.904
+      },
+      {
+        "id": "glitch-gummy",
+        "power": 90.4,
+        "minutes": 69,
+        "chance": 0.40606060606060645,
+        "stars": 0,
+        "ratio": 0.8218181818181819
+      },
+      {
+        "id": "melody-guard",
+        "power": 90.4,
+        "minutes": 83,
+        "chance": 0.0773333333333337,
+        "stars": 0,
+        "ratio": 0.7232000000000001
+      },
+      {
+        "id": "director-giggle",
+        "power": 90.4,
+        "minutes": 110,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.547878787878788
+      },
+      {
+        "id": "welcome-lantern",
+        "power": 90.4,
+        "minutes": 83,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.6026666666666667
+      },
+      {
+        "id": "wild-taiko",
+        "power": 90.4,
+        "minutes": 83,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.5650000000000001
+      },
+      {
+        "id": "faceless-mirror",
+        "power": 90.4,
+        "minutes": 97,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.5165714285714286
+      },
+      {
+        "id": "faceless-float",
+        "power": 90.4,
+        "minutes": 97,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.47578947368421054
+      },
+      {
+        "id": "nameless-book",
+        "power": 90.4,
+        "minutes": 138,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.44097560975609756
+      },
+      {
+        "id": "gugu",
+        "power": 90.4,
+        "minutes": 55,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 1.8833333333333335
+      }
+    ]
+  },
+  {
+    "id": "childhood-shop",
+    "name": "沒有照計畫的一天",
+    "nos": [
+      "CH-008",
+      "CH-009",
+      "CH-010"
+    ],
+    "album": "v2-childhood",
+    "clue": "紙箱變成了商店，行程表上卻找不到這個活動。",
+    "clue2": "發明白日夢的小女孩、多帶一份零食的朋友，以及認真安排遊戲的小隊友。",
+    "power": 0.1,
+    "speed": 0.1,
+    "caption": "明天還要一起玩。這一項，不用劃掉。",
+    "story": [
+      [
+        "CH-008",
+        "歡迎光臨魔法便利商店！今天賣雲！"
+      ],
+      [
+        "CH-010",
+        "可是九點十分，原本是鬼抓人……"
+      ],
+      [
+        "CH-009",
+        "餅乾要嗎？我有帶三人份。"
+      ],
+      [
+        "CH-010",
+        "……好，這裡改成自由活動。兩小時。"
+      ]
+    ],
+    "alt": "小小湘在紙箱商店裡賣雲，熊貓小ㄊㄧ分餅乾，白虎小ㄅㄅ把行程改成自由活動。",
+    "effect": "戰力 +10% · 討伐時間 −10%",
+    "names": [
+      "白日夢收藏家・小小湘",
+      "口袋補給員・小ㄊㄧ",
+      "今日計畫長・小ㄅㄅ"
+    ],
+    "stages": [
+      {
+        "id": "mochi",
+        "power": 127.5,
+        "minutes": 27,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 15.9375
+      },
+      {
+        "id": "sock",
+        "power": 127.5,
+        "minutes": 27,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 12.75
+      },
+      {
+        "id": "bento",
+        "power": 127.5,
+        "minutes": 41,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 5.795454545454546
+      },
+      {
+        "id": "caramel-king",
+        "power": 127.5,
+        "minutes": 81,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 3.1875
+      },
+      {
+        "id": "sneeze-cloud",
+        "power": 127.5,
+        "minutes": 54,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 2.8333333333333335
+      },
+      {
+        "id": "lost-shadow",
+        "power": 127.5,
+        "minutes": 54,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 2.3181818181818183
+      },
+      {
+        "id": "angry-mushroom",
+        "power": 127.5,
+        "minutes": 68,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 1.9615384615384615
+      },
+      {
+        "id": "thunder-king",
+        "power": 127.5,
+        "minutes": 108,
+        "chance": 1,
+        "stars": 2,
+        "ratio": 1.3421052631578947
+      },
+      {
+        "id": "toy-bunny",
+        "power": 127.5,
+        "minutes": 68,
+        "chance": 1,
+        "stars": 2,
+        "ratio": 1.275
+      },
+      {
+        "id": "glitch-gummy",
+        "power": 127.5,
+        "minutes": 68,
+        "chance": 1,
+        "stars": 1,
+        "ratio": 1.1590909090909092
+      },
+      {
+        "id": "melody-guard",
+        "power": 127.5,
+        "minutes": 81,
+        "chance": 1,
+        "stars": 1,
+        "ratio": 1.02
+      },
+      {
+        "id": "director-giggle",
+        "power": 127.5,
+        "minutes": 108,
+        "chance": 0.24242424242424251,
+        "stars": 0,
+        "ratio": 0.7727272727272727
+      },
+      {
+        "id": "welcome-lantern",
+        "power": 127.5,
+        "minutes": 81,
+        "chance": 0.5000000000000001,
+        "stars": 0,
+        "ratio": 0.85
+      },
+      {
+        "id": "wild-taiko",
+        "power": 127.5,
+        "minutes": 81,
+        "chance": 0.32291666666666685,
+        "stars": 0,
+        "ratio": 0.796875
+      },
+      {
+        "id": "faceless-mirror",
+        "power": 127.5,
+        "minutes": 95,
+        "chance": 0.09523809523809527,
+        "stars": 0,
+        "ratio": 0.7285714285714285
+      },
+      {
+        "id": "faceless-float",
+        "power": 127.5,
+        "minutes": 95,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.6710526315789473
+      },
+      {
+        "id": "nameless-book",
+        "power": 127.5,
+        "minutes": 135,
+        "chance": 0,
+        "stars": 0,
+        "ratio": 0.6219512195121951
+      },
+      {
+        "id": "gugu",
+        "power": 127.5,
+        "minutes": 54,
+        "chance": 1,
+        "stars": 3,
+        "ratio": 2.65625
+      }
+    ]
   }
 ]

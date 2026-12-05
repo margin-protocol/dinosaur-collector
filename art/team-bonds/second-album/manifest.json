@@ -1,0 +1,342 @@
+{
+  "title": "羈絆合照・第二輯",
+  "date": "2026-12-05",
+  "sourceCommit": "b4382052e5f34d277f4af485c0652d512566867d",
+  "required": {
+    "total": 12,
+    "ready": 12,
+    "pending": 0
+  },
+  "assets": [
+    {
+      "id": "workshop",
+      "title": "這次真的最後一張",
+      "nos": [
+        "086",
+        "087",
+        "088"
+      ],
+      "original": "art/team-bonds/second-album/originals/workshop.png",
+      "png": "art/team-bonds/second-album/originals/workshop.png",
+      "web": "assets/bonds/workshop.webp",
+      "thumb": "assets/bonds/thumbs/workshop.webp",
+      "width": 1448,
+      "height": 1086,
+      "sourceWidth": 1448,
+      "sourceHeight": 1086,
+      "transparent": false,
+      "bytes": 577190,
+      "thumbBytes": 45760,
+      "sha256": "6ce490269ce4dc57b7429b440dfcc969a6dca5c0a76e51d718d72fbddfb44b83",
+      "references": [
+        "assets/characters/siang-086-overtime-pibao.webp",
+        "assets/characters/siang-087-crashing-debao.webp",
+        "assets/characters/siang-088-idea-overload-siang.webp"
+      ],
+      "alt": "皮寶舉起完成的畫，德寶剛要關筆電，靈感小湘又遞來一張新草稿。"
+    },
+    {
+      "id": "pet-family",
+      "title": "全家福拍完再洗床單",
+      "nos": [
+        "095",
+        "096",
+        "097"
+      ],
+      "original": "art/team-bonds/second-album/originals/pet-family.png",
+      "png": "art/team-bonds/second-album/originals/pet-family.png",
+      "web": "assets/bonds/pet-family.webp",
+      "thumb": "assets/bonds/thumbs/pet-family.webp",
+      "width": 1448,
+      "height": 1086,
+      "sourceWidth": 1448,
+      "sourceHeight": 1086,
+      "transparent": false,
+      "bytes": 542678,
+      "thumbBytes": 44458,
+      "sha256": "3624f58a3b6251c0608434443a1b2dc6b3670c46aab3ea987206545fd07a8c12",
+      "references": [
+        "assets/characters/siang-095-koda.webp",
+        "assets/characters/siang-096-papa-gecko.webp",
+        "assets/characters/siang-cat-gecko.webp"
+      ],
+      "alt": "Koda小湘抱著虎斑貓，爬爬小湘隔著獨立生態箱看守宮，貓爬小湘拿遙控快門和照護筆記協調合照。"
+    },
+    {
+      "id": "pudding-court",
+      "title": "布丁失蹤，現在開庭",
+      "nos": [
+        "115",
+        "116",
+        "120"
+      ],
+      "original": "art/team-bonds/second-album/originals/pudding-court.png",
+      "png": "art/team-bonds/second-album/originals/pudding-court.png",
+      "web": "assets/bonds/pudding-court.webp",
+      "thumb": "assets/bonds/thumbs/pudding-court.webp",
+      "width": 1448,
+      "height": 1086,
+      "sourceWidth": 1448,
+      "sourceHeight": 1086,
+      "transparent": false,
+      "bytes": 408114,
+      "thumbBytes": 38426,
+      "sha256": "a1f5a3d2c53e4aeceaab95661580d6027b591c74d7d1aed2a7f3c3949b994b2e",
+      "references": [
+        "assets/characters/siang-115-lawyer-ti.webp",
+        "assets/characters/siang-116-prosecutor-ti.webp",
+        "assets/characters/siang-120-judge-ti.webp"
+      ],
+      "alt": "兩組小湘與熊貓ㄊㄧ分坐法庭兩側，熊貓法官看著中央的空布丁杯，嘴角焦糖成了線索。"
+    },
+    {
+      "id": "fruit-picnic",
+      "title": "野餐籃裡少了一顆",
+      "nos": [
+        "125",
+        "126",
+        "011"
+      ],
+      "original": "art/team-bonds/second-album/originals/fruit-picnic.png",
+      "png": "art/team-bonds/second-album/originals/fruit-picnic.png",
+      "web": "assets/bonds/fruit-picnic.webp",
+      "thumb": "assets/bonds/thumbs/fruit-picnic.webp",
+      "width": 1448,
+      "height": 1086,
+      "sourceWidth": 1448,
+      "sourceHeight": 1086,
+      "transparent": false,
+      "bytes": 542146,
+      "thumbBytes": 41668,
+      "sha256": "1daece355ebabafac5e77f01bd94f19401ea0e91ae1330ea91803c50800a810f",
+      "references": [
+        "assets/characters/siang-125-apple.webp",
+        "assets/characters/siang-126-grape.webp",
+        "assets/characters/siang-011-strawberry-cake.webp"
+      ],
+      "alt": "蘋果小湘清點空籃子，葡萄小湘正要吃葡萄，草莓蛋糕小湘把自己的蛋糕護在身旁。"
+    },
+    {
+      "id": "wind-snack",
+      "title": "風把點心吹去哪了",
+      "nos": [
+        "019",
+        "020",
+        "021"
+      ],
+      "original": "art/team-bonds/second-album/originals/wind-snack.png",
+      "png": "art/team-bonds/second-album/originals/wind-snack.png",
+      "web": "assets/bonds/wind-snack.webp",
+      "thumb": "assets/bonds/thumbs/wind-snack.webp",
+      "width": 1448,
+      "height": 1086,
+      "sourceWidth": 1448,
+      "sourceHeight": 1086,
+      "transparent": false,
+      "bytes": 581596,
+      "thumbBytes": 42486,
+      "sha256": "3da259fa0d82bbf44efb22e1b86363cdd4c0c93e08f0d5a48c1411cf470d1ccf",
+      "references": [
+        "assets/characters/siang-019-taoyuan.webp",
+        "assets/characters/siang-020-hsinchu-city.webp",
+        "assets/characters/siang-021-hsinchu-county.webp"
+      ],
+      "alt": "風把地圖與包裝紙吹起來，桃園小湘抓住帽子，新竹市小湘護住湯碗，新竹縣小湘招呼大家到背風處。"
+    },
+    {
+      "id": "southern-table",
+      "title": "下一攤真的吃不下了",
+      "nos": [
+        "029",
+        "030",
+        "031"
+      ],
+      "original": "art/team-bonds/second-album/originals/southern-table.png",
+      "png": "art/team-bonds/second-album/originals/southern-table.png",
+      "web": "assets/bonds/southern-table.webp",
+      "thumb": "assets/bonds/thumbs/southern-table.webp",
+      "width": 1448,
+      "height": 1086,
+      "sourceWidth": 1448,
+      "sourceHeight": 1086,
+      "transparent": false,
+      "bytes": 496564,
+      "thumbBytes": 42622,
+      "sha256": "48389eedd71e722be4917e56668478688ff635f578d8a8e44208113f9ae970ef",
+      "references": [
+        "assets/characters/siang-029-tainan.webp",
+        "assets/characters/siang-030-kaohsiung.webp",
+        "assets/characters/siang-031-pingtung.webp"
+      ],
+      "alt": "臺南與高雄小湘摸著肚子又伸手，屏東小湘笑著分享吉拿富，桌上擺滿南部點心。"
+    },
+    {
+      "id": "jh-tab",
+      "title": "這頓誰付錢",
+      "nos": [
+        "MO-004",
+        "MO-003",
+        "MO-005"
+      ],
+      "original": "art/team-bonds/second-album/originals/jh-tab.png",
+      "png": "art/team-bonds/second-album/prepared/jh-tab.png",
+      "web": "assets/bonds/jh-tab.webp",
+      "thumb": "assets/bonds/thumbs/jh-tab.webp",
+      "width": 1448,
+      "height": 1086,
+      "sourceWidth": 1447,
+      "sourceHeight": 1087,
+      "transparent": false,
+      "bytes": 414652,
+      "thumbBytes": 37066,
+      "sha256": "40ea074bf76c9ee5e6fdda0d77be18ba3dd6f6ab9b9e2bf24dd8c6b9363f6fba",
+      "references": [
+        "assets/characters/mo-004-xu-tingyun.webp",
+        "assets/characters/mo-003-you-weichi.webp",
+        "assets/characters/mo-005-du-jinzhao.webp"
+      ],
+      "alt": "徐汀云推來情報卷軸，游未遲靠在椅子上裝睡，杜今朝拿著客棧帳單看向兩人。"
+    },
+    {
+      "id": "jh-teatable",
+      "title": "這張桌子會續茶",
+      "nos": [
+        "MO-006",
+        "MO-007",
+        "MO-008"
+      ],
+      "original": "art/team-bonds/second-album/originals/jh-teatable.png",
+      "png": "art/team-bonds/second-album/originals/jh-teatable.png",
+      "web": "assets/bonds/jh-teatable.webp",
+      "thumb": "assets/bonds/thumbs/jh-teatable.webp",
+      "width": 1448,
+      "height": 1086,
+      "sourceWidth": 1448,
+      "sourceHeight": 1086,
+      "transparent": false,
+      "bytes": 497244,
+      "thumbBytes": 40806,
+      "sha256": "8d4d12da81676a7d9c725345ace5b914dcb463ad3a691421db3c3fdae6cb9dd9",
+      "references": [
+        "assets/characters/mo-006-cheng-buyan.webp",
+        "assets/characters/mo-007-lin-yanhui.webp",
+        "assets/characters/mo-008-jian-muyang.webp"
+      ],
+      "alt": "程不言看機關桌的使用須知，林晏洄挪好盆栽，簡牧陽示範自動倒茶。"
+    },
+    {
+      "id": "jh-workshop",
+      "title": "掌櫃又有新點子",
+      "nos": [
+        "MO-009",
+        "MO-010",
+        "MO-011"
+      ],
+      "original": "art/team-bonds/second-album/originals/jh-workshop.png",
+      "png": "art/team-bonds/second-album/prepared/jh-workshop.png",
+      "web": "assets/bonds/jh-workshop.webp",
+      "thumb": "assets/bonds/thumbs/jh-workshop.webp",
+      "width": 1448,
+      "height": 1086,
+      "sourceWidth": 1491,
+      "sourceHeight": 1055,
+      "transparent": false,
+      "bytes": 535932,
+      "thumbBytes": 44874,
+      "sha256": "e8bcffe8550bc4203215b21b581ca20408f144584e786e3fed8ea18a08cc5700",
+      "references": [
+        "assets/characters/mo-009-jianghu-pibao.webp",
+        "assets/characters/mo-010-qianji-debao.webp",
+        "assets/characters/mo-011-margin-chief.webp"
+      ],
+      "alt": "江湖皮寶攤開新故事，德寶伸手拿茶，湘寶又遞來一張新點子的紙條。"
+    },
+    {
+      "id": "cat-camera",
+      "title": "請看鏡頭，不是看貓",
+      "nos": [
+        "CH-011",
+        "CH-014",
+        "CH-017"
+      ],
+      "original": "art/team-bonds/second-album/originals/cat-camera.png",
+      "png": "art/team-bonds/second-album/originals/cat-camera.png",
+      "web": "assets/bonds/cat-camera.webp",
+      "thumb": "assets/bonds/thumbs/cat-camera.webp",
+      "width": 1448,
+      "height": 1086,
+      "sourceWidth": 1448,
+      "sourceHeight": 1086,
+      "transparent": false,
+      "bytes": 498234,
+      "thumbBytes": 40938,
+      "sha256": "e0973ead5452b57e3e052df974d8964e6ad050b90a4110a33232cafbf3bff671",
+      "references": [
+        "assets/characters/ch-011-wen-zhishui-cat.webp",
+        "assets/characters/ch-014-du-jinzhao-cat.webp",
+        "assets/characters/ch-017-jian-muyang-cat.webp"
+      ],
+      "alt": "聞止水架好相機，杜今朝照看黑貓，簡牧陽蹲下看橘貓翻肚；三人都被各自的貓吸引。"
+    },
+    {
+      "id": "cat-dayoff",
+      "title": "今晚誰也別加班",
+      "nos": [
+        "CH-012",
+        "CH-013",
+        "CH-015"
+      ],
+      "original": "art/team-bonds/second-album/originals/cat-dayoff.png",
+      "png": "art/team-bonds/second-album/originals/cat-dayoff.png",
+      "web": "assets/bonds/cat-dayoff.webp",
+      "thumb": "assets/bonds/thumbs/cat-dayoff.webp",
+      "width": 1448,
+      "height": 1086,
+      "sourceWidth": 1448,
+      "sourceHeight": 1086,
+      "transparent": false,
+      "bytes": 557428,
+      "thumbBytes": 40274,
+      "sha256": "a8506a9f80d407cb5ebe892fb2224f0200e8fc30941a9fb7c1594d257f4eeef8",
+      "references": [
+        "assets/characters/ch-012-xu-tingyun-cat.webp",
+        "assets/characters/ch-013-you-weichi-cat.webp",
+        "assets/characters/ch-015-cheng-buyan-cat.webp"
+      ],
+      "alt": "灰貓壓著徐汀云的稿子、白貓睡在游未遲的外套上，賓士貓佔著程不言的公事包，三人一起休息吃甜點。"
+    },
+    {
+      "id": "childhood-shop",
+      "title": "沒有照計畫的一天",
+      "nos": [
+        "CH-008",
+        "CH-009",
+        "CH-010"
+      ],
+      "original": "art/team-bonds/second-album/originals/childhood-shop.png",
+      "png": "art/team-bonds/second-album/originals/childhood-shop.png",
+      "web": "assets/bonds/childhood-shop.webp",
+      "thumb": "assets/bonds/thumbs/childhood-shop.webp",
+      "width": 1448,
+      "height": 1086,
+      "sourceWidth": 1448,
+      "sourceHeight": 1086,
+      "transparent": false,
+      "bytes": 401806,
+      "thumbBytes": 37856,
+      "sha256": "914d5ec0143a4056452ef1510cbc076d480753763bea07333ebbda7d8247992a",
+      "references": [
+        "assets/characters/ch-008-xiang.webp",
+        "assets/characters/ch-009-ti.webp",
+        "assets/characters/ch-010-bb.webp"
+      ],
+      "alt": "小小湘在紙箱商店裡賣雲，熊貓小ㄊㄧ分餅乾，白虎小ㄅㄅ把行程改成自由活動。"
+    }
+  ],
+  "notes": [
+    "獨立場景合成插畫，非人物與背景可分開動的PSD。",
+    "江湖三寶原圖比例稍異，交付圖等比縮放居中裁切，原圖留存。",
+    "法庭三張收藏卡含兩組雙人卡，畫面為兩位小湘與三位熊貓法律人。",
+    "貓爬場景保留獨立封閉生態箱，貓與守宮不接觸。"
+  ]
+}

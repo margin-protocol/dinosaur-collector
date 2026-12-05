@@ -1,5 +1,6 @@
 // Finished story illustrations share existing bond ids; never used to unlock a bond.
 import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
+import { SECOND_BONDS } from './team-bonds-v2.js';
 export const BOND_ART = {
  dessert:{alt:'原味小湘抱著布丁，草莓和甜點小湘在兩側偷偷伸出湯匙。',caption:'說好一起保護布丁，怎麼大家都拿著湯匙？'},
  rainbow:{alt:'雨傘小湘替朋友撐傘，下雨小湘跳過水坑，彩虹小湘伸手接住她。',caption:'捷徑有一點濕，但牽著手就不怕走錯。'},
@@ -15,17 +16,43 @@ export const BOND_ART = {
  islands:{alt:'馬祖小湘捧著發光的藍眼淚瓶，澎湖小湘舀一匙仙人掌冰餵朋友，金門小湘抱著風獅爺，三人坐在海邊石牆上看夕陽。',caption:'海會發光、潮汐查好了、風獅爺也在。這座島，我們一起守著。'},
  gallery:{alt:'日落底片小湘舉起相機，星夜書房和月光花園小湘抬頭對她微笑。',caption:'把今天的光留好，明天還有新的故事。'},
 };
+for(const b of SECOND_BONDS) BOND_ART[b.id]={alt:b.alt||`${b.name}：${b.caption}`,caption:b.caption,thumb:`assets/bonds/thumbs/${b.id}.webp`};
 function fallback(bond){const row=document.createElement('span');row.className='bond-art-fallback';row.setAttribute('role','img');row.setAttribute('aria-label',`${bond.name}的三位小湘`);for(const no of bond.nos){const img=document.createElement('img');img.alt=CHARACTERS[no].name;loadWithFallback(img,characterSources(CHARACTERS[no].image));row.append(img);}return row;}
-export function bondImage(bond,{lazy=true}={}){if(!BOND_ART[bond.id])return fallback(bond);const img=document.createElement('img');img.className='bond-story-art';img.alt=BOND_ART[bond.id].alt;img.width=BOND_ART[bond.id].w||1448;img.height=BOND_ART[bond.id].h||1086;img.loading=lazy?'lazy':'eager';img.decoding='async';img.onerror=()=>img.replaceWith(fallback(bond));img.src=BOND_ART[bond.id].src||`assets/bonds/${bond.id}.webp`;return img;}
+export function bondImage(bond,{lazy=true,thumb=false}={}){if(!BOND_ART[bond.id])return fallback(bond);const img=document.createElement('img');img.className='bond-story-art';img.alt=BOND_ART[bond.id].alt;img.width=BOND_ART[bond.id].w||1448;img.height=BOND_ART[bond.id].h||1086;img.loading=lazy?'lazy':'eager';img.decoding='async';img.onerror=()=>img.replaceWith(fallback(bond));img.src=thumb&&BOND_ART[bond.id].thumb?BOND_ART[bond.id].thumb:BOND_ART[bond.id].src||`assets/bonds/${bond.id}.webp`;return img;}
 let viewer,opener;
 function getViewer(){
  if(viewer)return viewer;
  viewer=document.createElement('dialog');viewer.id='bond-photo-viewer';viewer.className='residents-dialog sheet bond-lightbox';viewer.setAttribute('aria-labelledby','bond-photo-title');
  const heading=document.createElement('div');heading.className='drawer-heading bond-lightbox__heading';const title=document.createElement('h2');title.id='bond-photo-title';const close=document.createElement('button');close.type='button';close.className='close-button';close.setAttribute('aria-label','關閉羈絆合照');close.textContent='×';close.onclick=()=>viewer.close();heading.append(title,close);
- const image=document.createElement('div');image.className='bond-lightbox__image';const caption=document.createElement('p');caption.id='bond-photo-caption';const members=document.createElement('p');members.className='bond-lightbox__members';viewer.append(heading,image,caption,members);
- viewer.addEventListener('close',()=>{image.replaceChildren();if(opener?.isConnected)opener.focus({preventScroll:true});});
+ const image=document.createElement('div');image.className='bond-lightbox__image';const caption=document.createElement('p');caption.id='bond-photo-caption';const members=document.createElement('p');members.className='bond-lightbox__members';const story=document.createElement('section');story.className='bond-photo-story';story.hidden=true;story.setAttribute('aria-label','合照小故事');
+ const line=document.createElement('p');line.className='bond-photo-story__line';line.setAttribute('aria-live','polite');
+ const progress=document.createElement('small');progress.className='bond-photo-story__progress';const next=document.createElement('button');next.type='button';next.className='btn';
+ const skip=document.createElement('button');skip.type='button';skip.className='btn btn--quiet';skip.textContent='直接看合照';
+ const actions=document.createElement('div');actions.className='bond-photo-story__actions';actions.append(next,skip);story.append(line,progress,actions);
+ const replay=document.createElement('button');replay.type='button';replay.className='btn btn--quiet bond-photo-replay';replay.textContent='重看合照小故事';replay.hidden=true;
+ viewer.append(heading,image,story,caption,members,replay);
+ viewer.addEventListener('close',()=>{image.replaceChildren();story.hidden=true;replay.onclick=null;if(opener?.isConnected)opener.focus({preventScroll:true});});
  viewer.addEventListener('click',e=>{if(e.target!==viewer)return;const r=viewer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)viewer.close();});
  document.body.append(viewer);return viewer;
 }
-export function openBondPhoto(bond,button){const dialog=getViewer();opener=button;dialog.querySelector('h2').textContent=bond.name;dialog.querySelector('.bond-lightbox__image').replaceChildren(bondImage(bond,{lazy:false}));dialog.querySelector('#bond-photo-caption').textContent=BOND_ART[bond.id]?.caption || bond.clue;dialog.querySelector('.bond-lightbox__members').textContent=bond.cast||bond.nos.map(n=>CHARACTERS[n].name).join(' · ');if(!dialog.open)dialog.showModal();dialog.scrollTop=0;}
-export function bondPhotoButton(bond){const photo=document.createElement('button');photo.type='button';photo.className='team-bond-photo';photo.dataset.bondArt=bond.id;photo.setAttribute('aria-label',`查看${bond.name}${bond.cast?'紀念插畫':'三人合照閃卡'}`);photo.setAttribute('aria-haspopup','dialog');photo.append(bondImage(bond));const label=document.createElement('span');label.className='bond-photo-action';label.textContent=bond.cast?'查看完整插畫 ↗':'查看完整合照 ↗';photo.append(label);photo.onclick=()=>openBondPhoto(bond,photo);return photo;}
+export function openBondPhoto(bond,button){
+ const dialog=getViewer();opener=button;
+ dialog.querySelector('h2').textContent=bond.name;
+ dialog.querySelector('.bond-lightbox__image').replaceChildren(bondImage(bond,{lazy:false}));
+ dialog.querySelector('#bond-photo-caption').textContent=BOND_ART[bond.id]?.caption || bond.clue;
+ dialog.querySelector('.bond-lightbox__members').textContent=bond.cast||bond.nos.map(n=>CHARACTERS[n].name).join(' · ');
+ dialog.querySelector('.bond-photo-story').hidden=true;dialog.querySelector('#bond-photo-caption').hidden=false;
+ const replay=dialog.querySelector('.bond-photo-replay');replay.hidden=!bond.story?.length;replay.onclick=()=>startStory(dialog,bond);
+ if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
+}
+// 純演出：發現與收藏已在派遣交易內存檔。重看、跳過、關閉均不發獎。
+function startStory(dialog,bond){
+ const box=dialog.querySelector('.bond-photo-story'),line=box.querySelector('p'),progress=box.querySelector('small');
+ const [next,skip]=box.querySelectorAll('button');let index=0;
+ const finish=()=>{box.hidden=true;dialog.querySelector('#bond-photo-caption').hidden=false;const replay=dialog.querySelector('.bond-photo-replay');replay.hidden=false;replay.focus({preventScroll:true});};
+ const draw=()=>{const [no,text]=bond.story[index];line.replaceChildren();const speaker=document.createElement('strong');speaker.textContent=CHARACTERS[no].name;line.append(speaker,document.createTextNode(`「${text}」`));progress.textContent=`${index+1} / ${bond.story.length} · 可隨時關閉`;next.textContent=index===bond.story.length-1?'收下這一刻':'繼續';};
+ next.onclick=()=>{if(index<bond.story.length-1){index++;draw();}else finish();};skip.onclick=finish;
+ box.hidden=false;dialog.querySelector('#bond-photo-caption').hidden=true;dialog.querySelector('.bond-photo-replay').hidden=true;draw();next.focus({preventScroll:true});
+}
+export function openBondStory(bond,button){openBondPhoto(bond,button);if(bond.story?.length)startStory(getViewer(),bond);}
+export function bondPhotoButton(bond){const photo=document.createElement('button');photo.type='button';photo.className='team-bond-photo';photo.dataset.bondArt=bond.id;photo.setAttribute('aria-label',`查看${bond.name}${bond.cast?'紀念插畫':'三人合照閃卡'}`);photo.setAttribute('aria-haspopup','dialog');photo.append(bondImage(bond,{thumb:true}));const label=document.createElement('span');label.className='bond-photo-action';label.textContent=bond.cast?'查看完整插畫 ↗':'查看完整合照 ↗';photo.append(label);photo.onclick=()=>openBondPhoto(bond,photo);return photo;}
