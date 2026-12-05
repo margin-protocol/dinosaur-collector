@@ -3,6 +3,9 @@ import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
 
 export const ROOM_KEY = 'siang-collector:residents:v1';
 export const ROOM_LIMIT = 3;
+export const AUTO_SWAP_KEY = 'siang-collector:auto-swap:v1'; // 好感滿了自動換人（12/5，預設開，'0' 關）
+export function autoSwapOn() { try { return localStorage.getItem(AUTO_SWAP_KEY) !== '0'; } catch { return true; } }
+export function setAutoSwap(on) { try { localStorage.setItem(AUTO_SWAP_KEY, on ? '1' : '0'); } catch { /* 存不了就照預設 */ } }
 export function residentsFor(dex) {
   const owned = Object.keys(CHARACTERS).filter(no => dex[no]);
   try {

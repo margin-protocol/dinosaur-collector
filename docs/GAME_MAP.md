@@ -31,7 +31,7 @@
 | 化石交換所 | 換能量、指定居民、約會蛋（500，每週 2 顆，星期一換週）、開第二個研究欄位、買夜戰券（500，最多存 3 張） | fossils.js（`dateLeft`）、battle.js `buyNightTicket` | fossils、labSlots、dateBuy |
 | 化石小舖 | 交換所分頁「換蛋｜糖罐｜小舖」：主題配色 200（可試穿）、小花束 10 化石送一位 +5 好感（每位每天 1 束，不吃首頁上限）、今日食材 3 種×5 份×4 化石（只賣解鎖章節）；島嶼不歸檔主題跟 sideOn、以龍之名跟 diceOn 一起開 | shop.js、themes.js（shop: true）、affection.js（GAIN.gift） | shop.themes／day／bought、affection[no].gift |
 | 圖鑑 | 收藏、介紹、未收集時的神秘線索 | eggs.js、intros.js、bond-art.js | dex |
-| 入住與好感 | 摸頭、點她、餵布丁（每位每天上限 15 點；這次互動剛好點滿就自動換一位今天還能加、還沒滿級的小湘上首頁，存進入住安排，沒人可換就不動，12/4 app.js `rotateFullResidents`）、升好感、羈絆故事 | room.js、home-life.js、affection.js、bond-copy.js、extra-lines.js、resident-lines.js | affection |
+| 入住與好感 | 摸頭、點她、餵布丁（每位每天上限 15 點；這次互動剛好點滿就自動換一位今天還能加、還沒滿級的小湘上首頁，存進入住安排，沒人可換就不動，12/4 app.js `rotateFullResidents`；入住安排有「滿了自動換人」開關，預設開，存 localStorage `siang-collector:auto-swap:v1`）、升好感、羈絆故事 | room.js、home-life.js、affection.js、bond-copy.js、extra-lines.js、resident-lines.js | affection |
 | 三寶同住彩蛋 | 開發團隊三位都入住才會觸發 | devteam.js、devteam-lines.js | devteam |
 | 出門 | 跑腿、在家幫忙、遠行帶回縣市蛋（每天一顆，先抽沒遇過的縣市；收齊後從全部縣市隨機）、叫回 | errands.js、errand-copy.js | errands |
 | 廚房 | 用食材煮菜、餵食、口味筆記、料理加成 | kitchen.js、kitchen-lines.js、taste-profiles.js、data/SIANG_KITCHEN_TASTE_PROFILES.json | kitchen |

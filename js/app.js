@@ -57,7 +57,7 @@ import * as devteam from './devteam.js';
 import { EXTRA_LINES } from './extra-lines.js';
 import { fetchWeather, recordWeather, isNight, rainingToday, weatherBoosts, KIND_NAMES, RAIN_BOOST, NIGHT_BOOST } from './weather.js';
 import { loadCounties, countyAt, spotAt, offshoreAt, MAIN_ISLAND, currentPosition, geoPermission } from './geo.js';
-import { createRoom, residentsFor, saveResidents, welcomeResident, ROOM_KEY, ROOM_LIMIT } from './room.js';
+import { createRoom, residentsFor, saveResidents, welcomeResident, ROOM_KEY, ROOM_LIMIT, autoSwapOn, setAutoSwap } from './room.js';
 import { WISH_REWARD, PASS_RATIO, WISH_POOL, todayKey, analyzePhoto, photoStats, judge, actProgress, quizReply, isPhotoWish, inWindow, wishById } from './wishes.js';
 import { createMissions } from './missions.js';
 import { createResearch } from './research.js';
@@ -1178,6 +1178,7 @@ function renderResidents() {
   const today = todayKey();
   const interacted = owned.filter(c => bondInfo(state, c.no, today).left < DAILY_CAP).length;
   $('residents-bond-summary').textContent = `今日已互動 ${interacted} / ${owned.length} 位 · 點她、摸頭、餵布丁每天共 ${DAILY_CAP} 點`;
+  $('residents-auto').setAttribute('aria-checked', String(autoSwapOn()));
   $('residents-summary').textContent = `已收集 ${owned.length} 位 · 已入住 ${selected.length} / ${ROOM_LIMIT}`;
   // 上方三個入住位置：點一下讓她休息
   $('residents-current').hidden = !owned.length;
@@ -1867,6 +1868,7 @@ $('residents-list').addEventListener('click', event => {
   $('residents-list').querySelector(`[data-no="${no}"]`)?.focus({ preventScroll: true });
 });
 for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', syncRoomActivity);
+$('residents-auto').addEventListener('click', () => { const on = !autoSwapOn(); setAutoSwap(on); $('residents-auto').setAttribute('aria-checked', String(on)); });
 $('back-home').addEventListener('click', () => showView('home'));
 $('open-center').addEventListener('click', () => { $('function-center').showModal(); syncRoomActivity(); });
 $('close-center').addEventListener('click', () => $('function-center').close());
@@ -4539,7 +4541,9 @@ function swapCandidates(taken, today) {
     .sort((a, b) => b.info.left - a.info.left || a.info.pts - b.info.pts);
 }
 function rotateFullResidents(nos, delay = 1400) {
+  if (!autoSwapOn()) return;
   setTimeout(() => {
+    if (!autoSwapOn()) return;
     const today = todayKey();
     const ids = residentsFor(state.dex);
     const swaps = [];
