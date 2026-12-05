@@ -222,7 +222,7 @@ export function sideEnemy(lineId, stageId) {
 // 同行獎勵（湘 12/5 選 A）：打贏時隊上每位系列居民（島嶼＝縣市小湘）+1 化石，重複打也有；經濟制裁照樣減半
 // 先只在測試服（HOME_FOSSIL_LIVE=false），湘說「上」再改 true
 export const HOME_FOSSIL = 1;
-export const HOME_FOSSIL_LIVE = false;
+export const HOME_FOSSIL_LIVE = true; // 湘 12/5 說「上」
 export const homeFossilOn = () => HOME_FOSSIL_LIVE || Boolean(globalThis.__SIANG_TEST__);
 export function homeFossils(lineId, nos) {
   const line = SIDE_LINES[lineId]; if (!line?.series || !homeFossilOn()) return 0;
