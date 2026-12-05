@@ -77,10 +77,14 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
 
   // 冒險卷（12/1）：一天 3 張；三趟燭火都燒完會補 1 張
   function tixHtml() {
-    const left = dice.tixLeft(st()); if (!Number.isFinite(left)) return '';
+    const sup = d().supply || [];
+    const supTxt = sup.length ? `<p class="dice-tix dice-tix--supply">🎒 下一趟會帶上：${sup.map((k) => esc(BAG[k].name)).join('、')}</p>` : ''; // 化石小舖買的補給（12/5）
+    const left = dice.tixLeft(st()); if (!Number.isFinite(left)) return supTxt;
     const bonus = dice.tixBonus(st()); const all = dice.DAILY_TIX + (bonus ? 1 : 0);
-    const marks = Array.from({ length: all }, (_, i) => `<i class="${i < left ? 'is-on' : ''}${bonus && i === all - 1 ? ' is-bonus' : ''}" aria-hidden="true"></i>`).join('');
-    return `<p class="dice-tix"><span class="dice-tix__marks">${marks}</span>今日冒險卷 ${left}／${all}${left ? '' : '・明天再來'}${bonus ? '（含補償 1 張）' : ''}</p>`;
+    const free0 = dice.dailyTixLeft(st());
+    const marks = Array.from({ length: all }, (_, i) => `<i class="${i < free0 ? 'is-on' : ''}${bonus && i === all - 1 ? ' is-bonus' : ''}" aria-hidden="true"></i>`).join('');
+    const extra = dice.extraTix(st()); const free = dice.dailyTixLeft(st());
+    return `<p class="dice-tix"><span class="dice-tix__marks">${marks}</span>今日冒險卷 ${free}／${all}${extra ? `・加購 ${extra} 張` : left ? '' : '・明天再來'}${bonus ? '（含補償 1 張）' : ''}</p>${supTxt}`;
   }
 
   function dailyHtml() {
@@ -491,7 +495,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     }
     if (act === 'go') {
       if (pick.length !== dice.TEAM_SIZE || (!IS_TEST && !dice.storyOpen())) return render();
-      const ok = await save((s) => { const dd = dice.ensureDice(s); if (dd.run) return true; if (!dice.useTix(s)) return false; dd.run = dice.newRun(pick, Math.random, Date.now(), { ...(dd.sides || {}) }, { ...(dd.hints || {}) }); dd.team = [...pick]; return true; });
+      const ok = await save((s) => { const dd = dice.ensureDice(s); if (dd.run) return true; const used = dice.useTix(s); if (!used) return false; dd.run = dice.newRun(pick, Math.random, Date.now(), { ...(dd.sides || {}) }, { ...(dd.hints || {}) }); if (used === 'extra') dd.run.paid = true; dice.packSupply(dd, dd.run); dd.team = [...pick]; return true; });
       if (ok && !ok.result) { toast('今天的冒險卷用完了，明天再來翻開書吧。'); mode = 'cover'; return render(); }
       mode = 'run'; return afterStep();
     }

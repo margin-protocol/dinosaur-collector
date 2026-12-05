@@ -62,7 +62,8 @@ import { WISH_REWARD, PASS_RATIO, WISH_POOL, todayKey, analyzePhoto, photoStats,
 import { createMissions } from './missions.js';
 import { createResearch } from './research.js';
 import { createDiceBook } from './dice-ui.js';
-import { diceOn, repairHatchGift, tixLeft as diceTixLeft, storyOpen as diceStoryOpen } from './dice.js';
+import { diceOn, repairHatchGift, tixLeft as diceTixLeft, storyOpen as diceStoryOpen, DICE_SHOP } from './dice.js';
+import { BAG as DICE_BAG, BAG_SIZE as DICE_BAG_SIZE } from './dice-data.js';
 import { createQhBook } from './qh-ui.js';
 import { qhOn, urLine as qhUrLine } from './qh.js';
 import { studyPair } from './research-notes.js';
@@ -3373,7 +3374,27 @@ function renderShop() {
     row.append(ic, text, buy); return row;
   }));
   $('shop-ings-note').textContent = `每天換 ${shop.ING_SHOP.kinds} 種，每種限買 ${shop.ING_SHOP.perKind} 份。只賣已經解鎖章節的食材。`;
+  renderDiceShop();
 }
+// 骰命補給（湘 12/5 選 C）：冒險卷＋帶進下一趟的護符／羽毛
+function renderDiceShop() {
+  const on = shop.diceShopOn(state); $('shop-dice').hidden = !on; if (!on) return;
+  const sup = state.dice?.supply || []; const extra = state.dice?.extra || 0;
+  $('shop-dice-note').textContent = `《以龍之名》的補給。${extra ? `加購的冒險卷還有 ${extra} 張。` : ''}${sup.length ? `下一趟會帶上：${sup.map(k => DICE_BAG[k].name).join('、')}（背包 ${sup.length}／${DICE_BAG_SIZE}）。` : '護符和羽毛會放進下一趟的背包，背包最多 3 格。'}`;
+  $('shop-dice-list').replaceChildren(...Object.entries(DICE_SHOP).map(([id, it]) => {
+    const left = shop.diceBuyLeft(state, id); const full = id !== 'tix' && shop.supplyFull(state); const row = el('div', 'shop-card');
+    let ic; if (id === 'tix') { ic = el('span', 'shop-card__ic', '🎫'); } else { ic = el('img', 'shop-card__ic'); ic.src = `assets/storybooks/dice/icons/item-${id}.webp`; ic.alt = ''; }
+    ic.setAttribute('aria-hidden', 'true');
+    const txt = el('div'); txt.append(el('b', null, it.name), el('small', null, `${it.desc}這週還能買 ${left} 個。`));
+    const buy = el('button', 'shop-buy', !left ? '這週買完了' : full ? '背包滿了' : `${it.price} 化石`); buy.type = 'button'; buy.dataset.shopDice = id; buy.disabled = !left || full || state.fossils < it.price;
+    row.append(ic, txt, buy); return row;
+  }));
+  $('shop-dice-left').textContent = '每週一補貨。故事收起來（12/31）後就不賣了。';
+}
+$('shop-dice-list').addEventListener('click', async event => {
+  const b = event.target.closest('[data-shop-dice]'); if (!b || b.disabled) return; const id = b.dataset.shopDice; const it = DICE_SHOP[id];
+  await shopDo(current => shop.buyDiceItem(current, id), r => id === 'tix' ? `買到 1 張冒險卷！（加購的還有 ${r.extra} 張）` : `買到${it.name}！下一趟出發時會放進背包。`, '化石不夠，或這週買完了。');
+});
 async function shopDo(fn, ok, fail) {
   const t = await updateState(current => fn(current));
   state = t.state; renderAll();

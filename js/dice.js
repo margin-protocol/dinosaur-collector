@@ -41,6 +41,9 @@ export function ensureDice(state) {
     ...(d.beta ? { beta: true } : {}),
     ...(typeof d.eggDay === 'string' ? { eggDay: d.eggDay } : {}), // 每天第一趟必給蛋：哪一天給過了（12/4）
     ...(d.tix && typeof d.tix.day === 'string' ? { tix: { day: d.tix.day, used: Number.isSafeInteger(d.tix.used) ? d.tix.used : 0, fails: Number.isSafeInteger(d.tix.fails) ? d.tix.fails : 0, ...(d.tix.bonus ? { bonus: true } : {}) } } : {}), // 今天的冒險卷（12/1）
+    ...(Number.isSafeInteger(d.extra) && d.extra > 0 ? { extra: d.extra } : {}), // 化石小舖買的冒險卷（不會過期，12/5）
+    ...(Array.isArray(d.supply) && d.supply.length ? { supply: d.supply.filter((k) => SUPPLY_ITEMS.includes(k)).slice(0, BAG_SIZE) } : {}), // 化石小舖買的補給：下一趟出發時放進背包
+    ...(d.shopBuy && typeof d.shopBuy.week === 'string' ? { shopBuy: { week: d.shopBuy.week, ...Object.fromEntries(Object.keys(DICE_SHOP).map((k) => [k, Number.isSafeInteger(d.shopBuy[k]) ? d.shopBuy[k] : 0])) } } : {}), // 這週在小舖買了幾個
     ...(Number.isFinite(d.unlucky) ? { unlucky: d.unlucky } : {}),
     ...(d.feats && typeof d.feats === 'object' ? { feats: Object.fromEntries(Object.entries(d.feats).filter(([k, v]) => ['n20', 'n1', 'bright'].includes(k) && Number.isFinite(v))) } : {}), // 成就：第一次做到的時間 // 拿到「不被骰子眷顧的人」的時間
   };
@@ -387,7 +390,11 @@ export function chooseFinal(run, page, chars, rng = Math.random) {
   const c = finalChoices(run).find((x) => x.page === page); if (!c) return null;
   if (!c.roll) { run.end = page; return { page, ok: true }; }
   const { no, mod } = bestRoller(run.team, c.roll.ab, chars);
-  const r = rollDie(run, rng); const total = r.die + mod + r.bonus; const ok = total >= c.roll.dc;
+  const r = rollDie(run, rng); let total = r.die + mod + r.bonus; let ok = total >= c.roll.dc;
+  if (!ok && bagHas(run, 'feather')) { // 命運羽毛：第八頁失敗自動重擲一次（湘 12/5 小舖補給）
+    bagUse(run, 'feather'); const die = d20(rng); markDie(run, die);
+    Object.assign(r, { first: r.die, die, dice: null, reroll: true }); total = die + mod + r.bonus; ok = total >= c.roll.dc;
+  }
   if (ok) run.end = page; else run.removed.push(page);
   run.finalRoll = { page, by: no, mod, total, dc: c.roll.dc, ok, ...r };
   return { page, ok, ...run.finalRoll };
@@ -436,7 +443,7 @@ export function finishRun(state, rng = Math.random, now = Date.now(), chars = nu
   const hints = {};
   for (const k of run.hints || []) { const part = run.sideNext?.[k] || 0; if ((d.sides?.[k] || 0) === part) hints[k] = part; }
   if (Object.keys(hints).length) d.hints = hints; else delete d.hints;
-  out.tix = tixAfter(state, page, run.start, now);
+  out.tix = run.paid ? null : tixAfter(state, page, run.start, now); // 小舖買的卷那趟不算補償
   // 成就（12/1）：擲出 20／1、三盞燭火都沒熄就走到結局
   const f = d.feats || {}; const add = (k) => { if (!f[k]) f[k] = now; };
   if (run.n20) add('n20'); if (run.n1) add('n1'); if (page !== '01' && !run.dim) add('bright');
@@ -454,12 +461,29 @@ export const UNLUCKY_TITLE = { name: '不被骰子眷顧的人', text: '一天�
 function tixOf(d, now) { const day = dayKey(now); return d.tix?.day === day ? d.tix : { day, used: 0, fails: 0 }; }
 export function tixLeft(state, now = Date.now()) {
   if (globalThis.__SIANG_TEST__) return Infinity;
-  const t = tixOf(state.dice || {}, now); return Math.max(0, DAILY_TIX + (t.bonus ? 1 : 0) - t.used);
+  const d = state.dice || {}; const t = tixOf(d, now); return Math.max(0, DAILY_TIX + (t.bonus ? 1 : 0) - t.used) + (d.extra || 0);
 }
+// 今天的免費卷還剩幾張（不含小舖買的）
+export function dailyTixLeft(state, now = Date.now()) { const t = tixOf(state.dice || {}, now); return Math.max(0, DAILY_TIX + (t.bonus ? 1 : 0) - t.used); }
+export const extraTix = (state) => state.dice?.extra || 0;
 export const tixBonus = (state, now = Date.now()) => Boolean(tixOf(state.dice || {}, now).bonus);
 export function useTix(state, now = Date.now()) {
   if (tixLeft(state, now) <= 0) return false; const d = state.dice || (state.dice = ensureDice(state)); // 不重建 state.dice（呼叫的人手上拿著同一個物件）
+  if (!globalThis.__SIANG_TEST__ && dailyTixLeft(state, now) <= 0) { d.extra = Math.max(0, (d.extra || 0) - 1); if (!d.extra) delete d.extra; return 'extra'; } // 免費的用完才用買的
   const t = tixOf(d, now); d.tix = { ...t, used: t.used + 1 }; return true;
+}
+
+// 化石小舖・骰命補給（湘 12/5 選 C：冒險卷＋出發補給）：每週一換週，故事收起來（STORY_END_AT）後就不賣
+export const DICE_SHOP = {
+  tix: { price: 60, week: 5, name: '冒險卷', desc: '免費的用完後可以多翻一次書，不會過期。' },
+  charm: { price: 40, week: 3, name: '幸運護符', desc: '放進下一趟背包，帶上後下一次擲骰＋2，第八頁也能用。' },
+  feather: { price: 60, week: 3, name: '命運羽毛', desc: '放進下一趟背包，擲骰失敗重擲一次，第八頁失敗會自動用。' },
+};
+export const SUPPLY_ITEMS = ['charm', 'feather'];
+// 出發時把補給放進背包（背包 3 格，補給最多也 3 個）
+export function packSupply(d, run) {
+  const s = (d.supply || []).slice(0, BAG_SIZE); if (!s.length) return [];
+  run.bag = [...s]; if (run.bag.length >= BAG_SIZE) run.fullBag = true; delete d.supply; return s;
 }
 // 一趟結束時算：回傳 'bonus'（補一張）、'title'（拿到稱號）或 null。只算今天出發的那幾趟
 export function tixAfter(state, page, startedAt, now = Date.now()) {

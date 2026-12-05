@@ -1565,6 +1565,8 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .shop-buy:disabled { opacity:.45; cursor:default; }
 .shop-tryon__btns .shop-buy { border:0; border-radius:10px; background:linear-gradient(135deg,#f7b6d2,#c9a7f0); color:#3a2140; }
 .shop-ings { display:grid; gap:8px; }
+.shop-dice { margin-top:18px; }
+img.shop-card__ic { width:36px; height:36px; object-fit:contain; }
 .shop-bouquet-pick[hidden] { display:none; }
 .shop-bouquet-list { max-height:300px; overflow:auto; }
 .shop-bouquet-who { display:grid; justify-items:center; gap:1px; }

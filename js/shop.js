@@ -5,7 +5,9 @@ import { LEVELS, gain } from './affection.js';
 import { INGREDIENTS, ensureKitchen } from './kitchen.js';
 import { CHAPTERS, unlocked } from './battle.js';
 import { sideOn } from './side.js';
-import { diceOn } from './dice.js';
+import { diceOn, storyOpen, ensureDice, DICE_SHOP, SUPPLY_ITEMS } from './dice.js';
+import { weekKey } from './candy.js';
+import { BAG_SIZE } from './dice-data.js';
 import { IS_TEST } from './test-server.js';
 
 export const shopOn = true; // 湘 11/29 晚上：小舖開正式服
@@ -77,3 +79,24 @@ export function buyIngredient(state, id, today) {
   return { id, cost: ING_SHOP.price, have: k.ingredients[id], left: ingredientLeft(state, id, today) };
 }
 
+
+// 骰命補給（湘 12/5 選 C）：冒險卷 60（週 5 張）、幸運護符 40／命運羽毛 60（週各 3 個，帶進下一趟背包，最多 3 個）
+// 新賣法先放測試服；湘說「上」把 DICE_SHOP_OPEN 改 true。骰命開著、《以龍之名》還沒收起來才賣
+export const DICE_SHOP_OPEN = false;
+const testOn = () => IS_TEST || Boolean(globalThis.__SIANG_TEST__);
+export const diceShopOn = (state, now = Date.now()) => (DICE_SHOP_OPEN || testOn()) && diceOn(state, now) && (testOn() || storyOpen(now));
+export function diceBought(state, id, now = new Date()) {
+  const b = state.dice?.shopBuy; return b && b.week === weekKey(now) ? (b[id] || 0) : 0;
+}
+export const diceBuyLeft = (state, id, now = new Date()) => (DICE_SHOP[id] ? Math.max(0, DICE_SHOP[id].week - diceBought(state, id, now)) : 0);
+export const supplyFull = (state) => (state.dice?.supply || []).length >= BAG_SIZE;
+export function buyDiceItem(state, id, now = new Date()) {
+  const it = DICE_SHOP[id]; if (!it || !diceShopOn(state, now.getTime())) return null;
+  if (diceBuyLeft(state, id, now) <= 0 || (state.fossils || 0) < it.price) return null;
+  if (SUPPLY_ITEMS.includes(id) && supplyFull(state)) return null;
+  const d = state.dice || ensureDice(state); const week = weekKey(now);
+  if (!d.shopBuy || d.shopBuy.week !== week) d.shopBuy = { week, tix: 0, charm: 0, feather: 0 };
+  d.shopBuy[id] = (d.shopBuy[id] || 0) + 1; state.fossils -= it.price;
+  if (id === 'tix') d.extra = (d.extra || 0) + 1; else d.supply = [...(d.supply || []), id];
+  return { id, cost: it.price, left: diceBuyLeft(state, id, now), extra: d.extra || 0, supply: [...(d.supply || [])] };
+}
