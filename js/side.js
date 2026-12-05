@@ -219,6 +219,16 @@ export function sideEnemy(lineId, stageId) {
     side: lineId, sideStage: stageId, skill: s.skill || null, scene: s.scene || line.scene || null, ...(s.story ? { story: s.story, title: s.title, code: s.code } : {}) };
 }
 
+// 同行獎勵（湘 12/5 選 A）：打贏時隊上每位系列居民（島嶼＝縣市小湘）+1 化石，重複打也有；經濟制裁照樣減半
+// 先只在測試服（HOME_FOSSIL_LIVE=false），湘說「上」再改 true
+export const HOME_FOSSIL = 1;
+export const HOME_FOSSIL_LIVE = false;
+export const homeFossilOn = () => HOME_FOSSIL_LIVE || Boolean(globalThis.__SIANG_TEST__);
+export function homeFossils(lineId, nos) {
+  const line = SIDE_LINES[lineId]; if (!line?.series || !homeFossilOn()) return 0;
+  return nos.filter((no) => CHARACTERS[no]?.series === line.series).length * HOME_FOSSIL;
+}
+
 // 戰力加成：系列居民每位加一點（島嶼不歸檔＝縣市 +20%，上限 60%）
 export function lineSeriesBonus(lineId, nos) {
   const line = SIDE_LINES[lineId]; const b = line?.countyBonus || line?.seriesBonus; if (!b) return { n: 0, power: 0 };
@@ -315,8 +325,9 @@ export function recordSideRun(state, lineId, stageId, report, nos, { now = new D
   if ((report.score | 0) > st.best) st.best = report.score | 0;
   const r = line.reward;
   let fossils = report.win ? (first ? (s.boss ? r.firstBoss : r.first) : weekly ? Math.ceil((s.boss ? r.firstBoss : r.first) / 2) : (s.boss ? r.repeatBoss : r.repeat)) : 0;
-  if (lootHalf) fossils = Math.floor(fossils / 2);
-  state.fossils = (state.fossils || 0) + fossils;
+  let home = report.win ? homeFossils(lineId, nos) : 0;
+  if (lootHalf) { fossils = Math.floor(fossils / 2); home = Math.floor(home / 2); }
+  state.fossils = (state.fossils || 0) + fossils + home;
   // 常駐線：第一次打贏該將軍就拿到信物（不靠機率）
   let keepsake = null;
   if (report.win && s.keepsake && !prog.keepsakes[s.keepsake.id]) { prog.keepsakes[s.keepsake.id] = now.toISOString(); keepsake = s.keepsake; }
@@ -356,7 +367,7 @@ export function recordSideRun(state, lineId, stageId, report, nos, { now = new D
   // 稱號：全線三星
   let title = null;
   if (line.title && !prog.titleAt && line.stages.every((x) => (prog.stages[x.id]?.stars | 0) >= 3)) { prog.titleAt = now.toISOString(); title = line.title; }
-  return { first, weekly, fossils, keepsake, complete, lineName: line.name, candy, series: line.series, title, resident };
+  return { first, weekly, fossils, home, keepsake, complete, lineName: line.name, candy, series: line.series, title, resident };
 }
 
 export const lineCleared = (state, lineId) => Boolean(state.side?.lines?.[lineId]?.doneAt);

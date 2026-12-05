@@ -1,5 +1,6 @@
 import { LEVELS } from './affection.js';
 import { guguStarsOn } from './gugu.js';
+import { homeFossilOn } from './side.js';
 // 玩家指引（11/18 玩家回饋：功能太多，需要指引）
 // 1. 每個功能第一次打開時，小恐龍用一兩句話解說（只出現一次，玩法指南可以重看）
 // 2. 新玩家的功能逐步出現：有了小湘才出現出門、轉盤、討伐、檔案館；已經在玩的人直接全部解鎖
@@ -11,7 +12,7 @@ export const FEATURES = {
   bond: { name: '好感度', icon: 'bond', tip: '在首頁點小湘、摸摸頭、餵布丁，或帶她出門，好感就會上升（首頁每位每天最多 15 點，點滿了會自動換一位今天還沒滿的小湘上首頁）。升級會解鎖新台詞和小故事，討伐也會變強。' },
   errand: { name: '出門', icon: 'errand', tip: '選一個地方派小湘去跑腿，回來會帶能量、化石，偶爾有蛋；遠行每天可能帶回一顆縣市蛋。同時 2 趟，收集 30 位開第 3 趟。★ 是喜歡那裡的小湘；還沒回來也能叫回。', unlock: (s) => met(s) >= 1, unlockText: '有了第一位小湘' },
   wheel: { name: '小恐龍轉盤', icon: 'wheel', tip: '每天 3 次，押一點能量轉轉看，最高 5 倍。也可能槓龜，量力而為！', unlock: (s) => met(s) >= 2, unlockText: '遇見 2 位小湘' },
-  battle: { name: '討伐', icon: 'battle', tip: '上面分「主線」和「活動」兩頁（之後還有支線）。每隊 1～3 位，收集越多能同時派越多隊（最多 5 隊）。好感、星級越高越強；帶敵人怕的系列（✦）打得更快。打贏過的關卡可以「連戰到天亮」，用夜戰券自動打 8 小時。出征中的隊伍收成一行，點開看。' + (guguStarsOn() ? '書靈咕咕的書架爬過的層可以點回去重刷，每層記最高星，星星每滿 3 顆自動送獎勵。' : ''), unlock: (s) => met(s) >= 3, unlockText: '遇見 3 位小湘' },
+  battle: { name: '討伐', icon: 'battle', tip: '上面分「主線」「活動」「支線」幾頁。支線帶該系列的小湘（像島嶼不歸檔帶縣市小湘）戰力更高' + (homeFossilOn() ? '，打贏時每位還多 +1 化石' : '') + '。每隊 1～3 位，收集越多能同時派越多隊（最多 5 隊）。好感、星級越高越強；帶敵人怕的系列（✦）打得更快。打贏過的關卡可以「連戰到天亮」，用夜戰券自動打 8 小時。出征中的隊伍收成一行，點開看。' + (guguStarsOn() ? '書靈咕咕的書架爬過的層可以點回去重刷，每層記最高星，星星每滿 3 顆自動送獎勵。' : ''), unlock: (s) => met(s) >= 3, unlockText: '遇見 3 位小湘' },
   kitchen: { name: '廚房', icon: 'kitchen', tip: '討伐撿到的食材，選 2～3 種開煮，再餵給小湘加好感。合她口味加比較多，口味筆記會慢慢記下來。有些料理還能讓下一場討伐變強（一位只記一份，用完就沒了）。', follows: 'battle' },
   atlas: { name: '羈絆與插畫圖鑑', icon: 'atlas', tip: '出門／討伐／廚房旁邊的「圖鑑」分頁。「羈絆合照」照線索讓三位 LV5 一起出發就能收藏；「特別插畫」打倒每章 Boss、看完活動劇場就會收進來，點一下放大。', follows: 'battle' },
   archive: { name: '故事檔案館', icon: 'archive', tip: '看過的 Boss 故事、線索、小湘和旅行的故事都收在這裡。館長咕咕嘴很壞，但其實都有在看。', unlock: (s) => (s.battle?.total || 0) > 0 || Object.keys(s.errands?.stories || {}).length > 0 || Object.values(s.affection || {}).some((a) => (a?.pts || 0) >= LEVELS[2]), unlockText: '第一次討伐、發現旅行故事，或任一位小湘好感 Lv.3' },

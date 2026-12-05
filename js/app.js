@@ -5121,7 +5121,7 @@ function sideLineSection(line, now, { weekly = null } = {}) {
   const intro = el('p', 'residents-intro side-line__intro', line.intro || line.tagline || ''); body.push(intro);
   const sn = SERIES[line.series]?.short || '';
   const bonus = line.countyBonus || line.seriesBonus;
-  const box = el('div', 'side-line__bonus'); box.append(el('span', null, `🏝️ ${sn}小湘出戰：每位戰力 +${Math.round(bonus.per * 100)}%（最多 +${Math.round(bonus.cap * 100)}%），其他居民也能上`), sideFaces(line.series)); body.push(box);
+  const box = el('div', 'side-line__bonus'); box.append(el('span', null, `🏝️ ${sn}小湘出戰：每位戰力 +${Math.round(bonus.per * 100)}%（最多 +${Math.round(bonus.cap * 100)}%），其他居民也能上${side.homeFossilOn() ? `；打贏時每位${sn}小湘再 +${side.HOME_FOSSIL} 化石` : ''}`), sideFaces(line.series)); body.push(box);
   let rw; { // 湘 12/5：讓玩家知道打支線有什麼獎勵（放在主視覺下面，收起來也看得到）
     const res = CHARACTERS[line.resident]; const nKs = line.stages.filter(s => s.keepsake).length;
     rw = el('div', 'side-line__rewards'); rw.append(el('b', null, '🎁 通關獎勵'));
@@ -5129,6 +5129,7 @@ function sideLineSection(line, now, { weekly = null } = {}) {
     if (res) ul.append(el('li', null, `全部通關：${res.rarity}「${res.name}」`));
     if (nKs) ul.append(el('li', null, `${nKs} 件將軍信物（第一次打贏必得）`));
     ul.append(el('li', null, `化石＋${sn}系列星光糖`));
+    if (side.homeFossilOn()) ul.append(el('li', null, `帶${sn}小湘：打贏時每位再 +${side.HOME_FOSSIL} 化石`));
     if (line.title) ul.append(el('li', null, `全關三星：稱號「${line.title}」`));
     rw.append(ul);
   }

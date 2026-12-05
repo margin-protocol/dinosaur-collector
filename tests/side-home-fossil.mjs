@@ -1,0 +1,20 @@
+// 支線同行獎勵（湘 12/5 選 A）：打贏時隊上每位系列居民 +1 化石；經濟制裁減半；輸了沒有
+import assert from 'node:assert/strict';
+globalThis.__SIANG_TEST__ = true;
+const side = await import('../js/side.js');
+const { CHARACTERS } = await import('../js/eggs.js');
+const county = Object.keys(CHARACTERS).filter((no) => CHARACTERS[no]?.series === 'county').slice(0, 3);
+const other = Object.keys(CHARACTERS).find((no) => CHARACTERS[no]?.series === 'daily');
+assert.equal(county.length, 3);
+assert.equal(side.homeFossils('island', county), 3);
+assert.equal(side.homeFossils('island', [county[0], other]), 1);
+assert.equal(side.homeFossils('island', [other]), 0);
+const st = () => ({ dex: {}, fossils: 0, battle: { stages: {} } });
+const win = { win: true, stars: 3, score: 100 };
+const a = st(); const r1 = side.recordSideRun(a, 'island', 'isl-1', win, county, { rand: () => 0.99 });
+assert.equal(r1.home, 3); assert.equal(a.fossils, r1.fossils + 3);
+const b = st(); const r2 = side.recordSideRun(b, 'island', 'isl-1', win, [county[0], county[1], other], { rand: () => 0.99, lootHalf: true });
+assert.equal(r2.home, 1);
+const c = st(); const r3 = side.recordSideRun(c, 'island', 'isl-1', { win: false, stars: 0, score: 10 }, county, { rand: () => 0.99 });
+assert.equal(r3.home, 0); assert.equal(c.fossils, 0);
+console.log('side-home-fossil ok');
