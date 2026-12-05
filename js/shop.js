@@ -82,7 +82,7 @@ export function buyIngredient(state, id, today) {
 
 // 骰命補給（湘 12/5 選 C）：冒險卷 60（週 5 張）、幸運護符 40／命運羽毛 60（週各 3 個，帶進下一趟背包，最多 3 個）
 // 新賣法先放測試服；湘說「上」把 DICE_SHOP_OPEN 改 true。骰命開著、《以龍之名》還沒收起來才賣
-export const DICE_SHOP_OPEN = false;
+export const DICE_SHOP_OPEN = true; // 湘 12/5 9:53 說「上」
 const testOn = () => IS_TEST || Boolean(globalThis.__SIANG_TEST__);
 export const diceShopOn = (state, now = Date.now()) => (DICE_SHOP_OPEN || testOn()) && diceOn(state, now) && (testOn() || storyOpen(now));
 export function diceBought(state, id, now = new Date()) {

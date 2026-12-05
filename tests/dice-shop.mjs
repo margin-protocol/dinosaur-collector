@@ -7,8 +7,8 @@ const { FINAL } = await import('../js/dice-data.js');
 
 const now = new Date('2026-12-05T12:00:00+08:00'); // 星期六
 const base = () => ({ fossils: 1000, dex: {}, dice: { pages: {}, runs: 0, team: [] } });
-assert.equal(shop.DICE_SHOP_OPEN, false, '先放測試服');
-assert.equal(shop.buyDiceItem(base(), 'tix', now), null, '正式服還不賣');
+assert.equal(shop.DICE_SHOP_OPEN, true, '湘 12/5 說上');
+assert.equal(shop.buyDiceItem(base(), 'tix', new Date('2027-01-01T12:00:00+08:00')), null, '故事收起來後不賣');
 
 // 測試服開著：價錢、每週限量、背包 3 格、隔週補貨
 globalThis.__SIANG_TEST__ = true;

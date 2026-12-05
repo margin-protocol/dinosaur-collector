@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:Number(process.env.DPR||1),isMobile:true,hasTouch:true,serviceWorkers:'block'});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const close=()=>p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close()});
 await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok').catch(()=>{});await p.waitForTimeout(400);await close();
-await p.click('#chip-fossil');await p.click('[data-fossil-tab="shop"]');assert(await p.locator('#shop-dice').isHidden(),'正式服先不賣');await close();
+await p.click('#chip-fossil');await p.click('[data-fossil-tab="shop"]');assert(await p.locator('#shop-dice').isVisible(),'正式服開賣（12/5）');await close();
 await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(1500);await p.click('#intro-ok').catch(()=>{});
 await p.evaluate(()=>{const k='siang-test:siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.fossils=1000;if(s.dice){delete s.dice.supply;delete s.dice.shopBuy;delete s.dice.extra;delete s.dice.run;}localStorage.setItem(k,JSON.stringify(s));});
 await p.reload();await p.waitForTimeout(1500);await close();
