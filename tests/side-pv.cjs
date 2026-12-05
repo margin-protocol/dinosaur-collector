@@ -10,10 +10,16 @@ side.setSideClock(()=>side.SIDE_OPEN_MS-1);const edge=side.sideOn();side.setSide
 return {before,weekly,edge,at,has118:'118' in CHARACTERS,has119:'119' in CHARACTERS};});
 assert.deepEqual(r,{before:true&&Date.now()>=Date.parse('2026-12-05T04:00:00Z'),weekly:Date.now()>=Date.parse('2026-12-13T16:00:00Z'),edge:false,at:true,has118:Date.now()>=Date.parse('2026-12-05T04:00:00Z'),has119:false});
 const card=p.locator('.home-event--pv');await card.waitFor();await p.waitForTimeout(1200);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())); // 公告彈窗（#bc-pop）先關掉
-assert.match(await card.textContent(),/島嶼不歸檔/);assert.match(await card.textContent(),/12\/5 中午 12:00 開放/);
+assert.match(await card.textContent(),/島嶼不歸檔/);const isOpen=Date.now()>=Date.parse('2026-12-05T04:00:00Z');
+assert.match(await card.textContent(),isOpen?/開放了.*出發/:/12\/5 中午 12:00 開放/);
 const over=await card.evaluate(el=>el.scrollWidth>el.clientWidth+1||el.getBoundingClientRect().right>innerWidth);assert.equal(over,false);
 if(process.env.SHOT){await card.scrollIntoViewIfNeeded();await card.screenshot({path:process.env.SHOT+'-card.png'});}
-await card.click();await p.locator('#side-pv[open]').waitFor();assert.match(await p.getAttribute('#side-pv video','src'),/island-pv\.mp4$/);
+if(isOpen){ // 12/5 起：首頁卡＝遊戲入口，點了進討伐頁支線；影片在支線卡上
+await card.click();const sec=p.locator('.side-line[data-side-line="island"]');await sec.waitFor();assert.equal(await p.getAttribute('[data-battle-tab="side"]','aria-selected'),'true');
+await p.waitForTimeout(700);if(process.env.SHOT){await sec.screenshot({path:process.env.SHOT+'-side.png'});}
+const pvOver=await p.locator('.side-line__pv').evaluate(el=>el.getBoundingClientRect().right>innerWidth);assert.equal(pvOver,false);
+await p.click('.side-line__pv');}else await card.click();
+await p.locator('#side-pv[open]').waitFor();assert.match(await p.getAttribute('#side-pv video','src'),/island-pv\.mp4$/);
 await p.waitForTimeout(800);if(process.env.SHOT) await p.screenshot({path:process.env.SHOT+'-video.png'});
 await p.click('#side-pv .close-button');await p.waitForTimeout(150);assert.equal(await p.locator('#side-pv[open]').count(),0);
 assert.equal(await p.evaluate(()=>document.querySelector('#side-pv video').paused),true);
