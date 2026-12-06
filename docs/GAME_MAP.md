@@ -44,7 +44,7 @@
 | 頁邊茶肆 | 墨點、扶門、三寶紀念蛋（11/29 12:00 起才出現） | studio-jh.js | studioJh |
 | 研究室 | 找線索、選兩位搭檔、調配倒數、領紀念蛋 | lab.js（規則）、recipes.js（配方資料）、research.js（畫面）、research-notes.js | research、recipes、lab、lab2、labSlots |
 | 成就／稱號 | 成就領獎；稱號櫃只能戴一個，戴著才有加成 | achievements.js、titles.js | achievements、title |
-| 完成時刻的回饋（12/6） | 新居民入圖鑑、拿到新稱號跳 A 解鎖小卡（要按）；成就達成、研究者升級蓋 B 書頁章（3.6 秒自己收、點了去看）。湘選的分配，不用紅點 | done-fx.js（`showDone`、有視窗開著就排隊）、css/done-fx.css、app.js `setupDoneFx` 那段（存檔後比對 dex／ownedTitles／等級，開遊戲記基準、一次多 >6 個或教學中不跳）、`renderAchievementBadge`（成就，沿用 achievements-notified 只提醒一次） | 不進存檔 |
+| 完成時刻的回饋（12/6） | 新居民入圖鑑、拿到新稱號跳 A 解鎖小卡（要按）；成就達成、研究者升級蓋 B 書頁章（3.6 秒自己收、點了去看）。湘選的分配，不用紅點 | done-fx.js（`showDone`、有視窗開著就排隊）、css/done-fx.css、app.js `setupDoneFx` 那段（存檔後比對 dex／ownedTitles／等級，開遊戲記基準、一次多 >6 個或教學中不跳）、`renderAchievementBadge`（成就，沿用 achievements-notified 只提醒一次）；全遊戲待處理小圓圈 `.letter-badge`／`.dot` 也在 done-fx.css 改成細框同色（湘 12/6 選 A，蓋過淺色主題的紅底），新加的提示別再用紅底 | 不進存檔 |
 | 紙條／劇場 | 紙條收藏、章節尾聲劇場、書靈咕咕 | letters.js、chapter-epilogue.js、gugu*.js | letters |
 | 本機存檔檔案（12/1） | 研究者手記 → 雲端與備份 →「本機存檔」：下載存檔、從檔案還原；手機裡有讀不懂而另存的舊存檔時，多出「下載舊存檔／試著救回／不要了」 | app.js（`backupData`、`applyBackup`、`giveFile`）、state.js（`unreadableSave`、`checkSaveText`） | 不進存檔；檔案格式跟雲端備份一樣 `{ app, v, at, keys }`，舊存檔在 localStorage `siang-collector:v1:unreadable` |
 | 相遇紀念日（12/1） | 居民遇見滿 30／100／200／365／520／730／1000／1095 天和每滿一年那天，小恐龍在首頁講一句（開遊戲 6 秒後或閒聊時），不發獎勵 | anniversary.js、app.js `sayAnniversary` | anniv `{ no: 已經講過的天數 }` |

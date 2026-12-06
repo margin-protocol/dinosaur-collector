@@ -104,5 +104,7 @@
   .dfx-card *, .dfx-stamp *, .dfx-mark, .dfx-mark * { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; }
 }
 
-/* 成就入口的待領數字：原本紅底（湘不喜歡紅點），改成跟介面同色的細框小數字 */
-#achievement-badge.dot { background: var(--t-panel, #1f171b); border-color: var(--rose-metal); color: var(--rose-light); }
+/* 待處理小標（湘 12/6 不要紅點，選 A 細框同色）：首頁紙條／轉盤／同席的 .letter-badge、手記裡的 .dot 都改成跟介面同色的細框；
+   :root:root 是為了蓋過 light-theme.css 淺色主題的紅底 */
+:root:root .letter-badge.letter-badge, :root:root .dot.dot { background: var(--t-panel, #1f171b); border: 1px solid var(--rose-metal); color: var(--t-text, var(--rose-light)); box-shadow: none; }
+:root:root .letter-badge.letter-badge { line-height: 14px; }
