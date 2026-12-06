@@ -123,7 +123,22 @@ export const EVENT_DEFS = {
       'nl-09': { scene: 'assets/scene/event-nl/nl-town.webp', label: 'NL-09', title: '世界上最漫長的一夜', name: '熄滅的諾耶爾', emoji: '🕯️', power: 150, minutes: 90, drop: 24, weak: ['weather', 'daily'] },
       'nl-10': { scene: 'assets/scene/event-nl/nl-lobby.webp', label: 'NL-10', title: '今年換你收禮物', name: '聖誕老人這個職位', emoji: '🎅', power: 175, minutes: 120, drop: 34, boss: true, weak: ['holiday', 'friends', 'daily'] },
     },
+    // 冬日信物（皮寶 12/7 WT-001～005；WT-006 橘貓的毛線球是備用、先不放）。圖還沒畫，先用郵戳占位圖
+    titles: { 'nl-off': '準時下班' },
+    keepsakes: {
+      after: 'up', chance: 0.2, pity: 6, completeBonus: 60, completeTitle: 'nl-off',
+      list: [
+        { id: 'wt-001', hint: '一封寫得非常有禮貌的信。', art: 'assets/events/nl/keepsakes/placeholder.webp', name: '第一百零七任的辭職信', text: '一封經過三百年慎重考慮的辭職信。字跡工整，措辭禮貌，最後特別註明冰箱裡的布丁不得擅自取用。', story: '離開不代表不曾熱愛。' },
+        { id: 'wt-002', hint: '它打不開寶庫。', art: 'assets/events/nl/keepsakes/placeholder.webp', name: '第二個抽屜的鑰匙', text: '一把磨損得很嚴重的黃銅鑰匙。它打開的是聖誕老人一直沒空整理的私人抽屜。', story: '有些東西不屬於管理局，只屬於他自己。' },
+        { id: 'wt-003', hint: '辭職信裡特別提到的東西。', art: 'assets/events/nl/keepsakes/placeholder.webp', name: '冰箱裡的布丁', text: '被聖誕老人鄭重寫進辭職信的私人財產。管理局盤點了三次，目前仍然下落不明。', story: '小湘表示對此毫不知情。' },
+        { id: 'wt-004', hint: '看過整整四十七頁。', art: 'assets/events/nl/keepsakes/placeholder.webp', name: '魯道夫的眼鏡', text: '陪魯道夫讀完四十七頁團體協約的圓框眼鏡。鏡片上還有凌晨三點的咖啡味。', story: '紅鼻子不是免費的照明設備。' },
+        { id: 'wt-005', hint: '寄出去三百年，還沒有回信。', art: 'assets/events/nl/keepsakes/placeholder.webp', name: '三百年前的信', text: '一封等了三百年才有人回的信。寫信的孩子後來當了聖誕老人，忘了自己也等過禮物。', story: '親愛的艾爾文，今年換你收禮物。' },
+      ],
+    },
+    // 湘 12/7：小舖放主題＋系列糖。冬日系列糖等八位冬日限定居民（series 'noel'）上架才打開 soon
     shop: [
+      { id: 'theme', name: '限定主題「雪夜小鎮」', cost: 200, limit: 1, reward: { type: 'theme', id: 'noel' } },
+      { id: 'candy', name: '冬日系列糖 ×1', cost: 40, limit: 15, reward: { type: 'series-candy', series: 'noel', amount: 1 }, soon: true },
       { id: 'energy', name: '能量 ×20', cost: 20, limit: 0, reward: { type: 'energy', amount: 20 } },
     ],
     leftover: { type: 'energy', rate: 1 },
@@ -214,6 +229,9 @@ function cleanProgress(old) {
   if (isStr(old.completeAt)) p.completeAt = old.completeAt;
   if (isStr(old.dailyWinDay)) p.dailyWinDay = old.dailyWinDay;
   if (isStr(old.wornTitle) && p.titles.includes(old.wornTitle)) p.wornTitle = old.wornTitle;
+  // 冬日奇譚：冬夜回郵（信號 → 'a'|'b'）、雪人（今天放冰箱／融化的日子、聽過幾句、堆朋友的時間）
+  if (old.letters && typeof old.letters === 'object') { const l = {}; for (const [k, v] of Object.entries(old.letters)) if (v === 'a' || v === 'b') l[k] = v; if (Object.keys(l).length) p.letters = l; }
+  if (old.snow && typeof old.snow === 'object') { const sn = {}; for (const k of ['fridgeDay', 'meltDay', 'friendAt']) if (isStr(old.snow[k])) sn[k] = old.snow[k]; for (const k of ['fridge', 'melt']) if (isInt(old.snow[k])) sn[k] = old.snow[k]; if (Object.keys(sn).length) p.snow = sn; }
   return p;
 }
 // 不認得的活動 id 也保留（未來版本或復刻用），只整理認得的格式
@@ -290,7 +308,7 @@ export function keepsakePower(def, owned, nos, { worldOf = () => null, eventFood
   }).map((k) => ({ id: k.id, name: k.name, value: k.perk.value }));
   return { power: Math.round(list.reduce((n, k) => n + k.value, 0) * 100) / 100, list };
 }
-function addTokens(prog, n) { prog.tokens += n; prog.earned += n; }
+export function addTokens(prog, n) { prog.tokens += n; prog.earned += n; }
 // 每日首勝（本地日期）：今天還沒領就是 true
 export const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const dailyWinReady = (prog, def, now = new Date()) => Boolean(def.dailyWin) && prog?.dailyWinDay !== localDay(now);
@@ -347,7 +365,7 @@ export function shopList(state, def, nowMs) {
 export function buy(state, def, itemId, nowMs, apply = applyShopReward) {
   const item = shopList(state, def, nowMs).find((x) => x.id === itemId);
   if (!item) return '找不到這個商品。';
-  if (!item.open) return '墨玉閣現在沒有開。';
+  if (!item.open) return `${def.shopName || '墨玉閣'}現在沒有開。`;
   if (item.soldOut) return '已經換完了。';
   if (!item.ready) return `${def.token.name}不夠，還差 ${item.short} 個。`;
   const res = apply(state, item.reward, { def, item, now: new Date(nowMs) });
@@ -360,6 +378,7 @@ export function applyShopReward(state, reward, { def, now = new Date() } = {}) {
   if (reward.type === 'energy') { state.energy = (state.energy || 0) + reward.amount; return { energy: reward.amount }; }
   if (reward.type === 'title') { const p = progressOf(state, def.id); if (!p.titles.includes(reward.id)) p.titles.push(reward.id); return { title: reward.id }; }
   if (reward.type === 'theme') { const p = progressOf(state, def.id); if (!p.themes.includes(reward.id)) p.themes.push(reward.id); return { theme: reward.id }; }
+  if (reward.type === 'series-candy') { const sd = state.side || (state.side = {}); sd.candy ||= {}; sd.candy[reward.series] = (sd.candy[reward.series] | 0) + reward.amount; return { candy: reward.amount, series: reward.series }; }
   const gifts = state.gifts || (state.gifts = { eggs: [] }); gifts.eggs ||= [];
   if (reward.type === 'character') {
     if (state.dex?.[reward.no] || gifts.eggs.some((e) => e.character === reward.no)) return '已經有了。';

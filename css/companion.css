@@ -1822,3 +1822,38 @@ img.shop-card__ic { width:36px; height:36px; object-fit:contain; }
 .home-event--nl.has-art.is-soon .home-event__text .home-event__when { color:#f7d58a; }
 .home-event__seal.is-postmark { border-radius:50%; background:#fff0; border:1.5px dashed #ff8a80; color:#ffb4ac; font-size:14px; transform:rotate(-10deg); }
 .home-event--nl .home-event__go { color:#fff; }
+/* 冬日奇譚：無名雪人、冬夜回郵（湘 12/7） */
+.nl-snow { display:grid; grid-template-columns:96px 1fr; gap:12px; align-items:center; margin:10px 0; padding:10px 12px; border:1px solid color-mix(in srgb, currentColor 14%, transparent); border-radius:14px; background:var(--t-raised, #eaf2fb); color:var(--t-text, inherit); }
+.nl-snow__stage { position:relative; height:104px; }
+.nl-snow__stage img { position:absolute; bottom:0; width:96px; height:96px; object-fit:contain; transition:transform .5s ease, opacity .5s ease; transform-origin:50% 100%; }
+.nl-snow__me { left:0; }
+.nl-snow.has-friend .nl-snow__me { left:-10px; }
+.nl-snow__friend { left:46px; width:64px !important; height:64px !important; transform:scaleX(-1); }
+.nl-snow.is-melted .nl-snow__me { transform:scale(1.15, .18); opacity:.55; filter:saturate(.3); }
+.nl-snow__info { min-width:0; }
+.nl-snow__info b { font-size:15px; }
+.nl-snow__say { margin:4px 0 8px; font-size:13px; line-height:1.5; min-height:2.9em; }
+.nl-snow__acts { display:flex; flex-wrap:wrap; gap:6px; }
+.nl-snow__btn { width:auto; min-height:34px; padding:4px 12px; font-size:13px; }
+.nl-letters { margin:10px 0; padding:12px; border:1px solid color-mix(in srgb, #b3262d 30%, transparent); border-radius:14px; background:var(--t-raised, #fffaf2); color:var(--t-text, inherit); }
+.nl-letters__head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+.nl-letters__head small { font-size:12px; opacity:.7; }
+.nl-letters__note { margin:4px 0 10px; font-size:12px; opacity:.75; }
+.nl-letters__grid { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:6px; }
+.nl-letter { display:grid; justify-items:center; gap:2px; padding:7px 2px 6px; border:1px dashed color-mix(in srgb, #b3262d 45%, transparent); border-radius:8px; background:#fffdf8; color:#3a2422; font:inherit; cursor:pointer; min-width:0; }
+.nl-letter__no { font-size:11px; letter-spacing:.05em; color:#b3262d; }
+.nl-letter small { font-size:10px; line-height:1.2; text-align:center; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.nl-letter.is-done { border-style:solid; background:#f6ece4; opacity:.75; }
+.nl-letter.is-done .nl-letter__no::after { content:' ✓'; }
+.nl-letter.is-off { opacity:.35; cursor:default; }
+.nl-letter-dlg { width:min(92vw, 400px); padding:0; border:0; border-radius:16px; background:#fffaf2; color:#3a2422; }
+.nl-letter-dlg::backdrop { background:#0d1422b3; }
+.nl-letter-dlg__in { display:grid; gap:10px; padding:20px 18px 14px; max-height:86vh; overflow:auto; }
+.nl-letter-dlg__kicker { margin:0; font-size:11px; letter-spacing:.2em; color:#b3262d; }
+.nl-letter-dlg h3 { margin:0; font-size:18px; }
+.nl-letter-dlg__text { margin:0; padding:12px; border-left:3px solid #b3262d; background:#fff; font-size:14px; line-height:1.75; }
+.nl-letter-dlg__pick { width:100%; min-height:44px; text-align:left; white-space:normal; color:#3a2422; background:#f6e3dc; border:1px solid #e5c0b6; }
+.nl-letter-dlg__mine { margin:0; font-size:13px; opacity:.8; }
+.nl-letter-dlg__echo { margin:0; font-size:15px; color:#8a1f25; }
+.nl-letter-dlg__gain { margin:0; font-size:13px; color:#a0701e; }
+.nl-letter-dlg__close { justify-self:center; color:#6a4d47; }

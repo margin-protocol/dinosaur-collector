@@ -48,6 +48,13 @@
   --t-button:#d6e0d9; --t-button-end:#c4d2c9; --t-light:#e4ebe6; --t-ink:#28352f;
   --t-mode:light; --t-cta-end:#d0dcd4; --t-scene:#f3f5f0a8; --t-page:#f7f8f4ee;
 }
+/* 雪夜小鎮（冬日奇譚冬日小舖限定，湘 12/7）：深夜藍＋暖燈金＋郵筒紅 */
+:root[data-theme="noel"], [data-palette="noel"] {
+  --t-bg:#121a2b; --t-panel:#1c2639; --t-raised:#25314a; --t-selected:#33405e;
+  --t-line:#6b7da0; --t-text:#f3f6fb; --t-muted:#c9d3e3; --t-accent:#f2c46b;
+  --t-button:#a3312f; --t-button-end:#6e1f22; --t-light:#f7e6c4; --t-ink:#1c2639;
+  --t-scene:#121a2b70; --t-page:#121a2bee;
+}
 /* 化石小舖主題（湘 11/29）：琥珀書房、夜櫻燈火（深色）、海鹽晨霧（淺色，跟 daylight 同一組淺色規則） */
 :root[data-theme="amber"], [data-palette="amber"] {
   --t-bg:#1e1712; --t-panel:#2b211a; --t-raised:#3a2c21; --t-selected:#4d3a2a;
@@ -101,6 +108,10 @@ body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var
 :root[data-theme="yanyu"] body:not([data-view="home"]) { background-image:linear-gradient(var(--t-page),var(--t-page)),url('../assets/scene/yanyu-bg.webp'); }
 :root[data-theme="yanyu"] body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var(--t-scene)),url('../assets/scene/yanyu-bg.webp'); }
 [data-palette="yanyu"] .theme-choice__preview { background:url('../assets/scene/yanyu-thumb.webp') center 40% / cover; }
+:root[data-theme="noel"] body { background:linear-gradient(var(--t-scene),var(--t-scene)),url('../assets/scene/event-nl/nl-town.webp') 60% center / cover no-repeat var(--t-bg); background-attachment:fixed; }
+:root[data-theme="noel"] body:not([data-view="home"]) { background-image:linear-gradient(var(--t-page),var(--t-page)),url('../assets/scene/event-nl/nl-town.webp'); }
+:root[data-theme="noel"] body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var(--t-scene)),url('../assets/scene/event-nl/nl-town.webp'); }
+[data-palette="noel"] :is(.theme-choice__preview,.shop-theme__pv) { background:url('../assets/scene/noel-thumb.webp') center / cover; }
 /* 支線主題背景：沿用支線場景圖 */
 :root[data-theme="island"] body { background:linear-gradient(var(--t-scene),var(--t-scene)),url('../assets/scene/side/island-lookout.webp') center / cover no-repeat var(--t-bg); background-attachment:fixed; }
 :root[data-theme="island"] body:not([data-view="home"]) { background-image:linear-gradient(var(--t-page),var(--t-page)),url('../assets/scene/side/island-lookout.webp'); }

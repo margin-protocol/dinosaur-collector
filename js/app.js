@@ -4,6 +4,7 @@ import { createBattleTheater } from './battle-theater.js';
 import { createEpilogueTheater } from './chapter-epilogue.js';
 import { buildStories } from './event-theater.js';
 import { buildNlStories, prepNlLetters, resetNlLetters } from './event-nl-theater.js';
+import * as nlx from './event-nl-extras.js';
 import { RIBBON_THEATER } from './ribbon-theater.js';
 import { XU_BDAY_THEATER } from './xu-birthday-theater.js';
 import { XU_CARD_THEATER } from './xu-card-theater.js'; // CH-019 徐汀云生日卡好感 Lv.5 劇場（湘 12/3）
@@ -5495,6 +5496,7 @@ function eventHub(def, sch, now) {
   if (sch.state === 'battle' || sch.state === 'shop') { const shop = el('button', 'text-action event-banner__shop', `${def.shopName || '墨玉閣'} ⟶`); shop.type = 'button'; shop.addEventListener('click', () => { eventView = { id: def.id, view: 'shop' }; renderBattle(); }); bar.append(shop); }
   ban.append(bar); { const ink = studioInk('banner'); if (ink) ban.append(ink); } sec.append(ban);
   if (ks && ks.list.some(k => k.art)) sec.append(keepsakeShelf(def, prog));
+  if (def.id === 'nl') { sec.append(nlSnowCard()); if (nlx.lettersOpen(state)) sec.append(nlLettersCard(def)); }
   if (def.id === studio.EVENT_ID && studioOpen()) sec.append(studioCard());
   if (prog.titles?.length && def.titles) sec.append(titleRow(def, prog));
   if (sch.state !== 'battle') return sec;
@@ -5508,6 +5510,62 @@ function eventHub(def, sch, now) {
     sec.append(h, grid);
   }
   return sec;
+}
+// 冬日奇譚：無名雪人（湘 12/7「做」）——放冰箱聽一句、融化（隔天回來）、打完 NL-10 堆個朋友
+let nlSnowLine = '';
+function nlSnowCard() {
+  const s = nlx.snowState(state);
+  const card = el('section', `nl-snow${s.melted ? ' is-melted' : ''}${s.friend ? ' has-friend' : ''}`);
+  const stage = el('div', 'nl-snow__stage'); stage.setAttribute('aria-hidden', 'true');
+  const img = el('img', 'nl-snow__me'); img.src = 'assets/events/nl/npc-snowman.webp'; img.alt = ''; img.loading = 'lazy'; stage.append(img);
+  if (s.friend) { const f = el('img', 'nl-snow__friend'); f.src = 'assets/events/nl/npc-snowman.webp'; f.alt = ''; f.loading = 'lazy'; stage.append(f); }
+  const info = el('div', 'nl-snow__info');
+  info.append(el('b', null, s.name), el('p', 'nl-snow__say', nlSnowLine || (s.melted ? '（一攤水。明天就會回來。）' : s.heard ? `冰箱語錄 ${s.heard} / ${nlx.SNOW_FRIDGE.length}` : '它好像想找個涼快的地方待著。')));
+  const acts = el('div', 'nl-snow__acts');
+  const act = (label, fn, off) => { const b = el('button', 'btn nl-snow__btn', label); b.type = 'button'; b.disabled = Boolean(off); b.addEventListener('click', () => void nlSnowDo(fn)); acts.append(b); };
+  act(s.melted ? '等它回來' : '放進冰箱', nlx.fridgeSnow, s.melted);
+  act('融化', nlx.meltSnow, s.melted);
+  if (s.canFriend) act('堆個朋友', nlx.buildSnowFriend);
+  info.append(acts); card.append(stage, info); return card;
+}
+async function nlSnowDo(fn) {
+  const t = await updateState(cur => fn(cur)); state = t.state; const r = t.result;
+  if (r) { nlSnowLine = `「${r.line}」`; if (r.then) setTimeout(() => { nlSnowLine = `「${r.then}」`; renderBattle(); }, 2200); }
+  renderBattle();
+}
+// 冬夜回郵（湘 12/7「做」）：打完 NL-05 開，一天三封；回信沒有對錯，A／B 都一樣（+5 星火，第 30 封不給）
+function nlLettersCard(def) {
+  const prog = state.events?.nl || {}; const got = prog.letters || {}; const arrived = nlx.lettersArrived(state); const done = Object.keys(got).length;
+  const card = el('section', 'nl-letters');
+  const head = el('div', 'nl-letters__head'); head.append(el('b', null, '冬夜回郵'), el('small', null, `已回 ${done} / ${nlx.LETTERS.length}${arrived < nlx.LETTERS.length ? ` · 明天再來 ${Math.min(nlx.LETTERS_PER_DAY, nlx.LETTERS.length - arrived)} 封` : ''}`));
+  card.append(head, el('p', 'nl-letters__note', '地下第零層沒回過的信。怎麼回都可以，沒有標準答案。'));
+  const grid = el('div', 'nl-letters__grid');
+  for (const l of nlx.LETTERS) {
+    const on = l.no <= arrived; const b = el('button', `nl-letter${got[l.no] ? ' is-done' : on ? ' is-new' : ' is-off'}`); b.type = 'button'; b.disabled = !on;
+    b.append(el('span', 'nl-letter__no', String(l.no).padStart(3, '0')), el('small', null, on ? l.title : '　'));
+    b.setAttribute('aria-label', on ? `第 ${l.no} 封：${l.title}${got[l.no] ? '（已回）' : ''}` : `第 ${l.no} 封，還沒寄到`);
+    if (on) b.addEventListener('click', () => openNlLetter(def, l.no)); grid.append(b);
+  }
+  card.append(grid); return card;
+}
+function openNlLetter(def, no) {
+  const l = nlx.LETTERS.find(x => x.no === no); if (!l) return;
+  let dlg = $('nl-letter-dialog'); if (!dlg) { dlg = el('dialog', 'nl-letter-dlg'); dlg.id = 'nl-letter-dialog'; document.body.append(dlg); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); }); }
+  const render = (res) => {
+    const pick = state.events?.nl?.letters?.[no];
+    const box = el('div', 'nl-letter-dlg__in');
+    box.append(el('p', 'nl-letter-dlg__kicker', `LETTER ${String(no).padStart(3, '0')}`), el('h3', null, l.title), el('p', 'nl-letter-dlg__text', l.text));
+    if (pick) {
+      box.append(el('p', 'nl-letter-dlg__mine', `你的回信：${l[pick]}`), el('p', 'nl-letter-dlg__echo', l.echo));
+      if (res?.tokens) box.append(el('p', 'nl-letter-dlg__gain', `✦ ${def.token.name} +${res.tokens}`));
+      if (l.forYou && res) box.append(el('p', 'nl-letter-dlg__gain', '✦ 一顆星火亮了起來。'));
+    } else {
+      for (const k of ['a', 'b']) { const b = el('button', 'btn nl-letter-dlg__pick', l[k]); b.type = 'button'; b.addEventListener('click', async () => { const t = await updateState(cur => nlx.replyLetter(cur, no, k)); state = t.state; render(t.result); renderBattle(); }); box.append(b); }
+    }
+    const close = el('button', 'text-action nl-letter-dlg__close', pick ? '收好' : '先放著'); close.type = 'button'; close.addEventListener('click', () => dlg.close()); box.append(close);
+    dlg.replaceChildren(box);
+  };
+  render(null); if (!dlg.open) dlg.showModal();
 }
 function eventShop(def, now) {
   const prog = state.events?.[def.id] || {};

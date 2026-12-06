@@ -17,6 +17,7 @@ export const THEMES = [
   // 徐汀云生日（12/3）：單人主題，背景是他的立繪
   { id: 'tingyun', name: '汀云的筆記本', caption: '還不知道的事情，一起寫下來', color: '#0e1018', locked: '化石小舖・200 化石', shop: true },
   { id: 'yanyu', name: '煙雨渡口', caption: '江湖有盡，書頁無涯', color: '#eceee9', locked: '墨痕江湖・墨玉閣兌換' },
+  { id: 'noel', name: '雪夜小鎮', caption: '郵筒旁的燈，今晚也亮著', color: '#121a2b', locked: '冬日奇譚・冬日小舖兌換' },
 ];
 export const validTheme = id => THEMES.some(theme => theme.id === id) ? id : 'lilac';
 // 存不進手機時（空間滿了、私密瀏覽），這次選的主題先記在記憶體，同一次開遊戲裡重開選色畫面或試穿結束都還是它（12/2）
