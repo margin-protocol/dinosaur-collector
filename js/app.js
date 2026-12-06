@@ -5179,6 +5179,7 @@ function sideLineSection(line, now, { weekly = null } = {}) {
     if (res) ul.append(el('li', null, `全部通關：${res.rarity}「${res.name}」`));
     if (nKs) ul.append(el('li', null, `${nKs} 件將軍信物（第一次打贏必得）`));
     ul.append(el('li', null, `化石＋${sn}系列星光糖`));
+    ul.append(el('li', null, `每次打贏徽章 ${side.SIDE_BADGES.win} 枚（將軍王 ${side.SIDE_BADGES.boss} 枚）`));
     if (side.homeFossilOn()) ul.append(el('li', null, `帶${sn}小湘：打贏時每位再 +${side.HOME_FOSSIL} 化石`));
     if (line.title) ul.append(el('li', null, `全關三星：稱號「${line.title}」`));
     rw.append(ul);

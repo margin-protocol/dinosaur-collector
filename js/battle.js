@@ -1,7 +1,7 @@
 import { TEAM_BONDS, teamBond, discoverBond, effectText, countBondRuns } from './team-bonds.js';
 import { teamSkills } from './skills.js';
 import { EVENT_DEFS, ensureEvents, parseStageKey, eventEnemy, stageLock, eventNow, progressOf, recordEventRun, keepsakePower } from './events.js';
-import { sideOn, ensureSide, parseSideKey, sideEnemy, stageLock as sideStageLock, lineSeriesBonus, skillEffect, skillLines, recordSideRun, SIDE_LINES, ANIMAL_REPTILES } from './side.js';
+import { SIDE_BADGES, sideOn, ensureSide, parseSideKey, sideEnemy, stageLock as sideStageLock, lineSeriesBonus, skillEffect, skillLines, recordSideRun, SIDE_LINES, ANIMAL_REPTILES } from './side.js';
 import { teamFood, useFood, dropsFor, addIngredients, ingredientText, buffText, INGREDIENTS, isEventRecipe } from './kitchen.js';
 // 討伐：派 1～3 位小湘去打敵人（像皮克敏那樣派遣，回來看戰報）。
 // 設計原則（皮寶 11/17）：剋制只影響效率與評分、不是通關必要條件；只有原味小湘也能打完入門關；
@@ -460,7 +460,7 @@ export function startBattle(state, enemyId, nos, { now = new Date(), rand = Math
       ? { badges: enemy.boss ? 3 : enemy.floor ? floorBadges(enemy.floor) : 1, energy: Math.round(enemy.power * (0.5 + 0.1 * stars)), fossils: enemy.boss ? 3 : 0, firstBoss: enemy.boss && !prev.clears }
       : { badges: 0, energy: 5, fossils: 0 };
   // 系列支線：化石另外算（recordSideRun），不送願望蛋；經濟制裁＝能量減半
-  if (sd) { loot.fossils = 0; loot.firstBoss = false; if (f.sideSkill?.lootHalf) loot.energy = Math.floor(loot.energy / 2); }
+  if (sd) { loot.fossils = 0; loot.firstBoss = false; if (win) loot.badges = enemy.boss ? SIDE_BADGES.boss : SIDE_BADGES.win; if (f.sideSkill?.lootHalf) loot.energy = Math.floor(loot.energy / 2); }
   const chapterNo = enemy.wild || ev || sd ? Math.max(...CHAPTERS.filter((c) => unlocked(state, c.stages[0])).map((c) => c.id), 1) : (CHAPTERS.find((c) => c.stages.includes(enemyId))?.id || 1);
   loot.ingredients = dropsFor(chapterNo, { win, boss: Boolean(enemy.boss), gather: f.food?.kind === 'gather' ? 1 : 0, event: ev ? ev.eventId : null }, rand);
   if (!enemy.wild && !ev && !sd && win && stars === 3) { if (prev.stars < 3) loot.starGift = starGiftFor(chapterNo, rand); else loot.starBonus = { ...STAR_BONUS }; }

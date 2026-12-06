@@ -45,6 +45,8 @@ export const ANIMAL_CATS = ['044', '095']; // 貓咪小湘、Koda 小湘（Koda 
 export const ANIMAL_DOGS = ['048', '122']; // 狗狗小湘、柴犬小湘
 export const ANIMAL_REPTILES = ['051', '052', '096']; // 恐龍、守宮、爬爬（恐龍算不算等湘確認）
 
+// 支線打贏給的徽章（湘 12/6：特訓開到 10 級，支線有專屬 3 隊，多給徽章不搶主線；原本跟主線一樣 1／王 3）
+export const SIDE_BADGES = { win: 3, boss: 5 };
 export const SIDE_LINES = {
   island: {
     id: 'island',
