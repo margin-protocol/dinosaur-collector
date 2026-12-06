@@ -187,9 +187,7 @@ function renderDetail() {
   ${e.note ? `<p class="d-note">${esc(e.note)}</p>` : ''}
   ${progHtml(e)}
   ${groups.map((g) => { const todo = g.items.filter((i) => !i.done); const done = g.items.filter((i) => i.done);
-    const copyable = todo.filter((i) => i.copy);
-    return `<section class="d-grp"><h3>${g.c}・${C.WHO_OF[g.c]} <small>${done.length} / ${g.items.length}</small></h3>
-      ${copyable.length > 1 ? `<button class="cp cp-all" data-copyall="${g.c}">複製還沒做的 ${copyable.length} 項</button>` : ''}<ul>
+    return `<section class="d-grp"><h3>${g.c}・${C.WHO_OF[g.c]} <span class="g-r"><button class="g-cp" data-copygrp="${g.c}" aria-label="複製這組全部">複製全部</button><small>${done.length} / ${g.items.length}</small></span></h3><ul>
       ${todo.map(itemHtml).join('')}${showDone ? done.map(itemHtml).join('') : ''}</ul>
       ${done.length && !showDone ? `<button class="d-more" data-showdone>已完成 ${done.length} 項 ›</button>` : ''}</section>`; }).join('')}
   ${groups.length ? '' : '<p class="empty">這個活動還沒有製作清單。</p>'}
@@ -218,12 +216,7 @@ function renderDetail() {
   bindItems(renderDetail);
   document.getElementById('back').addEventListener('click', () => go('home'));
   $app.querySelectorAll('[data-showdone]').forEach((b) => b.addEventListener('click', () => { showDone = true; renderDetail(); }));
-  $app.querySelectorAll('[data-copyall]').forEach((b) => b.addEventListener('click', () => {
-    const list = e.items.filter((x) => x.cat === b.dataset.copyall && !x.done && x.copy);
-    const commons = [...new Set(list.map((x) => x.copy))];
-    const text = `${e.title}・${b.dataset.copyall}\n${commons.join('\n')}\n\n${list.map((x) => `■ ${x.title}\n${x.note || ''}`.trim()).join('\n\n')}`;
-    copyOut(b, text, '已複製整段');
-  }));
+  $app.querySelectorAll('[data-copygrp]').forEach((b) => b.addEventListener('click', () => copyOut(b, groupText(e, b.dataset.copygrp), '已複製 ✓')));
   scrollTo(0, 0);
 }
 // 清單項的打勾、複製（活動頁和素材庫共用）
@@ -301,12 +294,21 @@ function marksHtml(e) {
   return list.length ? `<ul class="d-marks">${list.map((x) => `<li><em>${C.md(x.ms)}</em><b>${esc(x.name)}</b><span>${esc(C.fmt(x.s))}</span></li>`).join('')}</ul>` : '';
 }
 const itemHtml = (i) => `<li class="${i.done ? 'done' : ''}"><button class="box" data-tick="${i.n}" aria-label="${i.done ? '取消打勾' : '打勾'}">${i.done ? '✓' : ''}</button><a href="${esc(i.url)}" target="_blank" rel="noopener"><span class="tx">${esc(i.title)}${i.note ? `<small>${esc(i.note)}</small>` : ''}</span></a>${i.copy ? `<button class="cp" data-copy="${i.n}">複製</button>` : ''}</li>`;
+// 一組清單整段複製（湘 12/7：貼給皮寶用）：還沒做的在前，已完成的打 ✓ 放後面；有共通規則放最上面
+function groupText(e, cat) {
+  const items = (e.items || []).filter((x) => x.cat === cat); const todo = items.filter((x) => !x.done); const done = items.filter((x) => x.done);
+  const commons = [...new Set(todo.map((x) => x.copy).filter(Boolean))];
+  const line = (x, mark) => `${mark} ${x.title}${x.note ? `\n${x.note}` : ''}`;
+  return [`${e.title}・${cat}（${C.WHO_OF[cat]}）${done.length}/${items.length}`, commons.join('\n'), todo.map((x) => line(x, '■')).join('\n\n'), done.length ? `已完成\n${done.map((x) => `✓ ${x.title}`).join('\n')}` : '']
+    .filter(Boolean).join('\n\n');
+}
 const copyText = (i) => `${i.title}\n${i.note || ''}\n${i.copy || ''}`.replace(/\n{2,}/g, '\n').trim();
 async function copyOut(btn, text, okWord) {
-  const label = btn.textContent;
-  try { await navigator.clipboard.writeText(text); btn.textContent = okWord; }
-  catch { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0'; document.body.append(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); btn.textContent = ok ? okWord : '複製失敗'; }
-  setTimeout(() => { btn.textContent = label; }, 1600);
+  const label = btn.textContent; let ok = true;
+  try { await navigator.clipboard.writeText(text); }
+  catch { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0'; document.body.append(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); }
+  btn.textContent = ok ? okWord : '複製失敗'; btn.classList.toggle('ok', ok);
+  setTimeout(() => { btn.textContent = label; btn.classList.remove('ok'); }, 1600);
 }
 
 function renderCal() {

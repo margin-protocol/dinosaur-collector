@@ -48,9 +48,15 @@ const server = http.createServer((req, res) => { const f = path.join(root, decod
   if (first.items.some((i) => i.copy && !i.done)) {
     if (!(await page.locator('[data-copy]').count())) throw new Error('沒有複製按鈕');
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.locator('[data-copyall]').first().click(); await page.waitForTimeout(200);
+    await page.locator('.d-grp', { hasText: '美術' }).locator('[data-copygrp]').click(); await page.waitForTimeout(200);
     const clip = await page.evaluate(() => navigator.clipboard.readText());
-    if (!/共通/.test(clip) || !/■/.test(clip)) throw new Error('複製整段內容不對：' + clip.slice(0, 80));
+    if (!/共通/.test(clip) || !/■ 主視覺/.test(clip) || !/■ 雪人/.test(clip)) throw new Error('複製整段內容不對：' + clip.slice(0, 80));
+  }
+  if (!process.env.OS_DATA) { // 每一組都有「複製全部」，已完成的打 ✓ 放後面
+    if ((await page.locator('[data-copygrp]').count()) !== (await page.locator('.d-grp').count())) throw new Error('不是每組都有複製全部');
+    await page.locator('.d-grp', { hasText: '程式' }).locator('[data-copygrp]').click(); await page.waitForTimeout(200);
+    const clip = await page.evaluate(() => navigator.clipboard.readText());
+    if (!/已完成\n✓ 企劃整理/.test(clip)) throw new Error('已完成沒列進去：' + clip);
   }
   if (!process.env.OS_DATA) {
     await page.locator('[data-tick]').first().click(); await page.waitForTimeout(300);
