@@ -293,7 +293,7 @@ export const SERIES_CANDY_MULT = { N: 1, R: 1, SR: 1, SSR: 2, UR: 2 };
 export const CANDY_FIRST = 1, CANDY_FIRST_BOSS = 2; // 首勝必給
 export const CANDY_CHANCE = 0.25, CANDY_CHANCE_BOSS = 0.4, CANDY_FULL_TEAM = 0.15; // 重複打贏的機率；三位都是該系列再 +15%
 export const WEEKLY_CANDY = 1; // 每關本週首勝必給（不算進下面的週上限）
-export const CANDY_WEEKLY_CAP = 6; // 重複打贏掉的糖，每條線每週最多
+export const CANDY_WEEKLY_CAP = 15; // 重複打贏掉的糖，每條線每週最多（湘 12/6 從 6 放寬到 15：玩家一下就撞上限）
 export const seriesCandyCount = (state, series) => Math.max(0, state.side?.candy?.[series] | 0);
 export function seriesCandyCost(state, no) {
   const c = CHARACTERS[no]; const entry = state.dex?.[no]; if (!c || !entry) return 0;
