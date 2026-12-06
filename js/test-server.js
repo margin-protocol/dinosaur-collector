@@ -1,5 +1,5 @@
 // 測試服的全滿存檔（湘 11/25）。只有網址帶 ?test（js/test-boot.js 設好 __SIANG_TEST__）才會用到。
-// 全部小湘和異世居民都在圖鑑裡：好感 Lv.5、5 星、特訓 5 級；主線關卡都打完了；活動進度從零開始，墨玉先給 1,000。
+// 全部小湘和異世居民都在圖鑑裡：好感 Lv.5、5 星、特訓滿級；主線關卡都打完了；活動進度從零開始，墨玉先給 1,000。
 import { CHARACTERS } from './eggs.js';
 import { LEVELS, BOND_SCALE } from './affection.js';
 import { ENEMIES, MAX_STARS, MAX_TRAIN } from './battle.js';

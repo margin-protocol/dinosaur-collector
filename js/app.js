@@ -5882,7 +5882,7 @@ function renderPresetGlance(host = $('team-presets-glance'), ctx = null) {
 const TRAIN_GROUP_KEY = 'siang-collector:train-group:v1';
 let trainGroup = (() => { try { return localStorage.getItem(TRAIN_GROUP_KEY) === 'rarity' ? 'rarity' : 'series'; } catch { return 'series'; } })();
 const TRAIN_RARITY = ['UR', 'SSR', 'SR', 'R', 'N'];
-function trainPips(level) { const pips = el('span', 'train-pips'); pips.setAttribute('aria-label', `特訓 ${level}/${battle.MAX_TRAIN}`); for (let i = 0; i < battle.MAX_TRAIN; i++) pips.append(el('i', i < level ? 'is-on' : '')); return pips; }
+function trainPips(level) { const pips = el('span', 'train-pips'); pips.setAttribute('aria-label', `特訓 ${level}/${battle.MAX_TRAIN}`); const n = 5; for (let i = 0; i < n; i++) pips.append(el('i', i < level - n ? 'is-on is-gold' : i < level ? 'is-on' : '')); return pips; } // 5 顆點：1～5 級亮起，6～10 級再一顆顆變金色（湘 12/6 特訓開到 10 級）
 async function trainOne(no) {
   const t = await updateState(current => battle.train(current, no)); state = t.state;
   $('train-status').textContent = typeof t.result === 'string' ? t.result : `${CHARACTERS[no].name}特訓到 Lv.${t.result.level}！戰力變成 ${battle.siangPower(state, no).power}。`;

@@ -8,7 +8,7 @@ await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible(
 await p.evaluate(async k=>{const {CHARACTERS}=await import('/js/eggs.js');const s=JSON.parse(localStorage.getItem(k));
 const nos=Object.keys(CHARACTERS).filter((n,i)=>i%3!==2);s.dex={};s.affection={};nos.forEach(n=>{s.dex[n]={at:'2026-11-10T00:00:00Z',dup:0};s.affection[n]={pts:0};});
 ['001','002','005','003','071','074'].forEach(n=>{s.dex[n]={at:'2026-11-10T00:00:00Z',dup:0};s.affection[n]={pts:160};});s.affection['074']={pts:60};
-s.hatched=nos.length;s.tutorial=null;s.battle=s.battle||{};s.battle.badges=4;s.battle.train={'010':5};s.battle.rest={'003':new Date(Date.now()+30*60e3).toISOString()};
+s.hatched=nos.length;s.tutorial=null;s.battle=s.battle||{};s.battle.badges=4;s.battle.train={'010':10};s.battle.rest={'003':new Date(Date.now()+30*60e3).toISOString()};
 s.teamBonds={unlocked:{dessert:'2026-11-20T00:00:00Z'},presets:[{name:'布丁三人組',nos:['001','002','005']},null,{name:'雨天隊',nos:['003','071','074']},null,null]};
 localStorage.setItem(k,JSON.stringify(s));localStorage.removeItem('siang-collector:train-group:v1');},key);
 await p.reload();await p.waitForTimeout(600);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
@@ -38,7 +38,7 @@ assert.equal(await p.locator('#train-list .train-tile').count(),total);
 // 滿級的按鈕停用；徽章 4 枚只能特訓 3 枚的
 assert.equal(await p.locator('.train-tile[data-siang="010"] .train-tile__btn').textContent(),'滿級');
 assert(await p.locator('.train-tile[data-siang="010"] .train-tile__btn').isDisabled());
-assert.equal(await p.locator('.train-tile[data-siang="010"] .train-pips i.is-on').count(),5);
+assert.equal(await p.locator('.train-tile[data-siang="010"] .train-pips i.is-gold').count(),5);
 // 依稀有度：UR→N
 await p.click('.train-groups__seg button:nth-child(2)');
 const rl=await p.$$eval('#train-list .train-grid__label',ls=>ls.map(l=>l.textContent.split(' · ')[0]));

@@ -21,7 +21,7 @@ const badges=await p.textContent('#battle-badges');
 await tile.scrollIntoViewIfNeeded();await p.waitForTimeout(200);const box=await tile.locator('.train-tile__btn').boundingBox();
 await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.mouse.down();await p.waitForTimeout(600);
 const tip=await p.locator('.press-tip').innerText();
-assert(tip.includes(name),tip);assert.match(tip,/戰力 [\d.]+ · ♥ Lv\.1 · ★2/);assert.match(tip,/特訓 Lv\.3\/5/);
+assert(tip.includes(name),tip);assert.match(tip,/戰力 [\d.]+ · ♥ Lv\.1 · ★2/);assert.match(tip,/特訓 Lv\.3\/10/);
 if(process.env.SHOT)await p.screenshot({path:process.env.SHOT});
 await p.mouse.up();await p.waitForTimeout(300);
 assert.equal(await p.textContent('#battle-badges'),badges,'long-press must not train');

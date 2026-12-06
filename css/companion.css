@@ -1120,6 +1120,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .train-pips { display:inline-flex; gap:2px; margin:1px 0 2px; }
 .train-pips i { width:6px; height:6px; border-radius:50%; background:var(--t-line); }
 .train-pips i.is-on { background:var(--t-accent); }
+.train-pips i.is-gold { background:#e8c27a; box-shadow:0 0 3px #ffd98a99; }
 .train-tile.is-can .train-tile__btn.btn { background:var(--t-selected); color:var(--t-accent); font-weight:700; }
 .train-tile .train-tile__btn.btn:disabled { opacity:.55; }
 .train-tile.is-max .train-tile__power { color:var(--t-accent); }

@@ -122,9 +122,9 @@ const ORDER = CHAPTERS.flatMap((c) => c.stages);
 export const RARITY_POWER = { N: 10, R: 13, SR: 17, SSR: 22, UR: 28 };
 export const BOND_STEP = 0.2; // 好感度每級 +20%
 export const STAR_STEP = 0.1; // 星級（重複孵到）每星 +10%，最多 5 星
-export const TRAIN_STEP = 0.08; // 特訓每級 +8%，最多 5 級
-export const TRAIN_COST = [3, 5, 8, 12, 16]; // 特訓到下一級需要的徽章
-export const MAX_STARS = 5; export const MAX_TRAIN = 5;
+export const TRAIN_STEP = 0.08; // 特訓每級 +8%，最多 10 級（湘 12/6 從 5 級開到 10 級）
+export const TRAIN_COST = [3, 5, 8, 12, 16, 20, 25, 30, 35, 40]; // 特訓到下一級需要的徽章（6～10 級湘 12/6 定）
+export const MAX_STARS = 5; export const MAX_TRAIN = 10;
 export const SERIES_BONUS = 0.15; // 同系列 2 位以上
 export const WEAK_BONUS = 0.3; // 帶了剋制的系列
 export const TEAM_MAX = 3;
