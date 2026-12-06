@@ -4723,7 +4723,24 @@ function renderAtlasPane() { renderAtlas($('team-bond-atlas'), state); }
 // 餵食名單：依系列分組、系列可以收起來（湘 11/25 選 C），收起來的系列記在這裡
 const FEED_FOLD_KEY = 'siang-collector:feed-fold:v1';
 let feedFolded = (() => { try { return JSON.parse(localStorage.getItem(FEED_FOLD_KEY)) || []; } catch { return []; } })();
-let kitchenPicked = []; let kitchenMeal = null; let kitchenResult = null; let kitchenBusy = false;
+let kitchenPicked = []; let kitchenTimes = 1; let kitchenMeal = null; let kitchenResult = null; let kitchenBusy = false;
+// 一次煮幾份（湘 12/6）：上限＝挑的食材裡最少的那種；只能煮 1 份時不出現
+function renderKitchenQty(dish) {
+  const box = $('kitchen-qty'); const max = dish ? kitchen.maxCook(state, kitchenPicked) : 0;
+  kitchenTimes = Math.max(1, Math.min(kitchenTimes, max || 1));
+  $('kitchen-cook').textContent = kitchenTimes > 1 ? `開煮 ×${kitchenTimes}` : '開煮！';
+  box.hidden = max < 2; $('kitchen-pot').classList.toggle('has-qty', max >= 2);
+  if (max < 2) { box.replaceChildren(); return; }
+  const set = (n) => { kitchenTimes = n; renderKitchenQty(dish); };
+  const mk = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el; };
+  const minus = mk('button', 'kitchen-qty__step', '－'), plus = mk('button', 'kitchen-qty__step', '＋'), all = mk('button', 'kitchen-qty__all', `最多 ${max}`);
+  for (const b of [minus, plus, all]) b.type = 'button';
+  minus.setAttribute('aria-label', '少煮一份'); plus.setAttribute('aria-label', '多煮一份');
+  minus.disabled = kitchenTimes <= 1; plus.disabled = kitchenTimes >= max; all.disabled = kitchenTimes >= max;
+  minus.addEventListener('click', () => set(kitchenTimes - 1)); plus.addEventListener('click', () => set(kitchenTimes + 1)); all.addEventListener('click', () => set(max));
+  const num = mk('b', 'kitchen-qty__num', String(kitchenTimes)); num.setAttribute('aria-live', 'polite');
+  box.replaceChildren(mk('small', 'kitchen-qty__label', '煮幾份'), minus, num, plus, all);
+}
 function renderKitchen() {
   const k = state.kitchen;
   $('kitchen-ings').replaceChildren(...kitchen.INGREDIENTS.filter(i => !i.event || k.ingredients[i.id] || kitchenPicked.includes(i.id)).map(i => { // 活動食材有拿到才顯示
@@ -4733,12 +4750,13 @@ function renderKitchen() {
     btn.innerHTML = '<span class="kitchen-ing__icon" aria-hidden="true"></span><b></b><small></small>';
     if (i.art) { const img = document.createElement('img'); img.src = i.art; img.alt = ''; btn.querySelector('span').append(img); } else btn.querySelector('span').textContent = i.icon; btn.querySelector('b').textContent = i.name;
     btn.querySelector('small').textContent = n ? `× ${n}` : i.event ? '活動限定' : `第 ${i.chapter} 章`;
-    btn.addEventListener('click', () => { kitchenPicked = kitchenPicked.includes(i.id) ? kitchenPicked.filter(x => x !== i.id) : [...kitchenPicked, i.id].slice(-3); renderKitchen(); });
+    btn.addEventListener('click', () => { kitchenTimes = 1; kitchenPicked = kitchenPicked.includes(i.id) ? kitchenPicked.filter(x => x !== i.id) : [...kitchenPicked, i.id].slice(-3); renderKitchen(); });
     return btn;
   }));
   const dish = kitchenPicked.length >= 2 ? kitchen.dishOf(kitchenPicked) : null;
   $('kitchen-preview').textContent = !kitchenPicked.length ? '選 2～3 種食材' : !dish ? `${kitchenPicked.map(id => kitchen.ING[id].name).join(' ＋ ')} ＋ …` : k.known[dish.id] ? dish.name : `${kitchenPicked.map(id => kitchen.ING[id].icon).join(' ＋ ')} → ？？？`;
   $('kitchen-cook').disabled = !dish || kitchenBusy;
+  renderKitchenQty(dish);
   const meals = Object.entries(k.meals).map(([id, n]) => ({ dish: kitchen.dishById(id), n })).filter(m => m.dish);
   if (kitchenMeal && !k.meals[kitchenMeal]) kitchenMeal = null;
   $('kitchen-meals').replaceChildren(...(meals.length ? meals.map(({ dish: d, n }) => {
@@ -4914,10 +4932,10 @@ $('cookbook-next').addEventListener('click', () => { cookbookPage += 1; renderCo
 $('kitchen-cook').addEventListener('click', async () => {
   if (kitchenBusy) return; kitchenBusy = true; $('kitchen-cook').disabled = true;
   try {
-    const t = await updateState(current => kitchen.cook(current, kitchenPicked));
+    const times = kitchenTimes; const t = await updateState(current => kitchen.cook(current, kitchenPicked, new Date(), times));
     state = t.state;
     if (typeof t.result === 'string') { $('kitchen-status').textContent = t.result; }
-    else { const d = t.result.dish; kitchenPicked = []; kitchenMeal = d.id; kitchenResult = null; $('kitchen-status').textContent = `${d.dark ? '🫕 ……煮出了黑暗料理：' : '🍳 煮好了：'}${d.name}${t.result.first ? '（第一次做出來！）' : ''}`; }
+    else { const d = t.result.dish; kitchenPicked = []; kitchenTimes = 1; kitchenMeal = d.id; kitchenResult = null; $('kitchen-status').textContent = `${d.dark ? '🫕 ……煮出了黑暗料理：' : '🍳 煮好了：'}${d.name}${t.result.times > 1 ? ` × ${t.result.times}` : ''}${t.result.first ? '（第一次做出來！）' : ''}`; }
   } finally { kitchenBusy = false; renderKitchen(); }
 });
 async function feedKitchen(no, dishId) {

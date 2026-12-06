@@ -810,6 +810,16 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .kitchen-pot b { font:15px var(--font-display); }
 .kitchen-pot > div { flex:1; min-width:0; }
 .kitchen-pot .btn { flex:none; width:auto; min-width:96px; margin:0; }
+.kitchen-pot.has-qty { flex-wrap:wrap; }
+.kitchen-pot > .kitchen-qty { flex:1 0 100%; display:flex; align-items:center; gap:6px; padding-top:8px; border-top:1px dashed #ffffff26; min-width:0; }
+.kitchen-qty[hidden] { display:none; }
+.kitchen-qty__label { flex:none; margin-right:auto; font:12px var(--font-body) !important; opacity:.8; }
+.kitchen-qty__step { flex:none; width:36px; height:36px; border-radius:50%; border:1px solid #ffffff33; background:#ffffff12; color:inherit; font:18px/1 var(--font-display); padding:0; }
+.kitchen-qty__num { flex:none; min-width:2ch; text-align:center; font:18px var(--font-display) !important; }
+.kitchen-qty__all { flex:none; min-height:32px; padding:3px 10px; border-radius:999px; border:1px solid #ffd9a866; background:transparent; color:inherit; font:12px var(--font-body); }
+.kitchen-qty__step:disabled, .kitchen-qty__all:disabled { opacity:.35; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .kitchen-qty { border-top-color:var(--t-line); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) :is(.kitchen-qty__step,.kitchen-qty__all) { background:var(--t-panel); border-color:var(--t-line); color:var(--t-text); }
 .kitchen-meals { display:grid; gap:6px; margin-bottom:10px; }
 .kitchen-meal { display:grid; grid-template-columns:auto 1fr; column-gap:10px; align-items:center; text-align:left; padding:8px 12px; border-radius:12px; border:1px solid #ffffff22; background:#ffffff0a; color:inherit; font:14px var(--font-display); }
 .kitchen-meal span { grid-row:span 2; font-size:22px; }

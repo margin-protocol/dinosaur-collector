@@ -141,19 +141,27 @@ export function ensureKitchen(state) {
   return k;
 }
 
-// 開煮：扣食材、多一份料理。回傳錯誤字串或 { dish, first }
-export function cook(state, ids, now = new Date()) {
+// 這組食材最多能煮幾份（每份每種食材各扣 1 個，看最少的那種）
+export function maxCook(state, ids) {
+  const dish = dishOf(ids);
+  if (!dish) return 0;
+  const k = state.kitchen || {};
+  return Math.min(...dish.ings.map((id) => Math.max(0, Math.floor(k.ingredients?.[id] || 0))));
+}
+// 開煮：扣食材、多 times 份料理（湘 12/6：一次可以煮好幾份）。回傳錯誤字串或 { dish, first, times }
+export function cook(state, ids, now = new Date(), times = 1) {
   const k = state.kitchen || ensureKitchen(state);
   const dish = dishOf(ids);
   if (!dish) return '選 2～3 種不同的食材。';
-  if (dish.ings.some((id) => !(k.ingredients[id] > 0))) return '食材不夠了，去討伐撿一些回來吧。';
-  for (const id of dish.ings) { k.ingredients[id] -= 1; if (!k.ingredients[id]) delete k.ingredients[id]; }
-  k.meals[dish.id] = (k.meals[dish.id] || 0) + 1;
+  const n = Math.max(1, Math.floor(Number(times) || 1));
+  if (dish.ings.some((id) => !(k.ingredients[id] >= n))) return n > 1 ? `食材不夠煮 ${n} 份，少煮幾份或去討伐撿一些回來吧。` : '食材不夠了，去討伐撿一些回來吧。';
+  for (const id of dish.ings) { k.ingredients[id] -= n; if (!k.ingredients[id]) delete k.ingredients[id]; }
+  k.meals[dish.id] = (k.meals[dish.id] || 0) + n;
   const first = !k.known[dish.id];
   if (first) k.known[dish.id] = now.toISOString();
-  k.made ||= {}; k.made[dish.id] = (k.made[dish.id] || 0) + 1;
-  k.cooked += 1;
-  return { dish, first };
+  k.made ||= {}; k.made[dish.id] = (k.made[dish.id] || 0) + n;
+  k.cooked += n;
+  return { dish, first, times: n };
 }
 
 // 餵食：扣一份料理、加好感、留下加成。回傳錯誤字串或結果
