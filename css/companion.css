@@ -1792,3 +1792,6 @@ img.shop-card__ic { width:36px; height:36px; object-fit:contain; }
 .bond-photo-story__actions .btn{min-height:44px;flex:1;white-space:normal}
 .bond-photo-replay{margin-top:12px;min-height:44px}
 .bond-photo-story[hidden],.bond-photo-replay[hidden]{display:none!important}
+.side-line__candy { margin-top:6px; padding:6px 9px; border-radius:10px; background:#f0d28c22; border:1px dashed #e8c77a77; }
+.side-line__candy b { display:inline; margin:0; font-size:13.5px; }
+.side-line__candy small { display:block; opacity:.85; font-size:11.5px; line-height:1.45; }

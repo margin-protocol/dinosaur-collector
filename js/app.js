@@ -5164,6 +5164,11 @@ function sideLineSection(line, now, { weekly = null } = {}) {
     if (side.homeFossilOn()) ul.append(el('li', null, `帶${sn}小湘：打贏時每位再 +${side.HOME_FOSSIL} 化石`));
     if (line.title) ul.append(el('li', null, `全關三星：稱號「${line.title}」`));
     rw.append(ul);
+    if (line.series) { // 湘 12/6 選 A＋C：玩家說刷了都沒拿到糖＝糖有發但看不到 → 支線卡直接顯示持有數
+      const have = side.seriesCandyCount(state, line.series); const cw = state.side?.candyWeek; const used = cw?.week === side.twWeekKey(new Date(now)) ? (cw.n?.[line.id] | 0) : 0;
+      const pill = el('div', 'side-line__candy'); pill.append(el('b', null, `🍬 我的${sn}糖 ×${have}`), el('small', null, `重複打贏機率掉糖：本週 ${used} / ${side.CANDY_WEEKLY_CAP}・到圖鑑點${sn}小湘就能餵它升星`));
+      rw.append(pill);
+    }
   }
   const grid = el('div', 'battle-stages');
   for (const s of line.stages) {
