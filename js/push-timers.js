@@ -8,7 +8,7 @@ import { apiBase } from './cloud.js';
 import { CHARACTERS } from './eggs.js';
 import { PLACES, HOME_TASKS } from './errands.js';
 import { ENEMIES } from './battle.js';
-import { isMoVoice, voiceOf, MO_PUSH, CH_PUSH, CAT_PUSH, DI_PUSH, QH_PUSH } from './world-voice.js';
+import { isMoVoice, voiceOf, MO_PUSH, CH_PUSH, CAT_PUSH, DI_PUSH, QH_PUSH, URBAN_PUSH } from './world-voice.js';
 
 export const TIMER_PREFS_KEY = 'siang-collector:timer-push:v1';
 export const MERGE_MS = 10 * 60e3;
@@ -60,7 +60,7 @@ export function quietShift(at) {
 
 function single(ev) {
   const mo = isMoVoice(ev.nos[0]); // 異世居民帶頭時用江湖口吻、棲川往昔的小朋友用小朋友口吻（world-voice.js）
-  const P = { ch: CH_PUSH, cat: CAT_PUSH, di: DI_PUSH, qh: QH_PUSH }[voiceOf(ev.nos[0])] || MO_PUSH;
+  const P = { ch: CH_PUSH, cat: CAT_PUSH, di: DI_PUSH, qh: QH_PUSH, urban: URBAN_PUSH }[voiceOf(ev.nos[0])] || MO_PUSH;
   if (ev.kind === 'battle') {
     const lead = nameOf(ev.nos[0]);
     return { title: `${ev.team}打完了 ⚔️`, body: `${lead}：${pick(mo ? P.battle : BATTLE_LINES, ev.id)}` };

@@ -2515,8 +2515,8 @@ function openDexDetail(no) {
     $('dex-origin-eyebrow').textContent = `居民檔案 / ${c.no}`;
     // 原典・棲川往昔的小朋友（湘 11/28）：原典身分＝長大以後、異世身分＝現在
     // 貓貓系列（湘 12/3）是棲川市長大以後的大家：職業＋身邊的貓
-    const cat = c.series === 'cats', ch = worldOf(c) === 'ch', young = ch && c.series === 'qichuan', bday = c.series === 'chbday', dt = (id, t) => { const el = $(id).previousElementSibling; if (el) el.textContent = t; };
-    dt('dex-origin-role', cat ? '職業' : young ? '長大以後' : '原典身分'); dt('dex-origin-series', '所屬系列'); dt('dex-origin-now', cat ? '身邊的貓' : young ? '現在' : bday ? '這一天' : '異世身分'); // CH-019 生日卡（12/3）：「這一天」寫那張卡的情境
+    const cat = c.series === 'cats', urban = c.series === 'urban', ch = worldOf(c) === 'ch', young = ch && c.series === 'qichuan', bday = c.series === 'chbday', dt = (id, t) => { const el = $(id).previousElementSibling; if (el) el.textContent = t; };
+    dt('dex-origin-role', cat || urban ? '職業' : young ? '長大以後' : '原典身分'); dt('dex-origin-series', '所屬系列'); dt('dex-origin-now', cat ? '身邊的貓' : urban ? '交通工具' : young ? '現在' : bday ? '這一天' : '異世身分'); // CH-019 生日卡（12/3）：「這一天」寫那張卡的情境
     $('dex-origin-world').textContent = c.origin.world || '—';
     $('dex-origin-role').textContent = c.origin.role || (young ? '還是秘密' : '—');
     $('dex-origin-series').textContent = ch ? (SERIES[c.series]?.name || '') : worldLabel(worldOf(c));

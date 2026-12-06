@@ -2043,6 +2043,105 @@
       ]
     },
     {
+      "no": "CH-020",
+      "name": "專屬副駕・聞止水",
+      "like": "滑順",
+      "dislike": "刺激",
+      "secret_combo": [
+        "caramel",
+        "milk",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "CH-021",
+      "name": "末班之前・徐汀云",
+      "like": "濃甜",
+      "dislike": "怪味",
+      "secret_combo": [
+        "gear",
+        "redbean",
+        "star"
+      ]
+    },
+    {
+      "no": "CH-022",
+      "name": "夜色兜風・游未遲",
+      "like": "刺激",
+      "dislike": "綿軟",
+      "secret_combo": [
+        "gear",
+        "lightning",
+        "milk"
+      ]
+    },
+    {
+      "no": "CH-023",
+      "name": "雨夜赴約・杜今朝",
+      "like": "濃甜",
+      "dislike": "果凍",
+      "secret_combo": [
+        "lightning",
+        "redbean",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "CH-024",
+      "name": "夜行無聲・程不言",
+      "like": "清涼",
+      "dislike": "怪味",
+      "secret_combo": [
+        "caramel",
+        "matcha",
+        "milk"
+      ]
+    },
+    {
+      "no": "CH-025",
+      "name": "沿河慢行・林晏洄",
+      "like": "果香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "cloud",
+        "gear",
+        "strawberry"
+      ]
+    },
+    {
+      "no": "CH-026",
+      "name": "城市快遞・簡牧陽",
+      "like": "酥脆",
+      "dislike": "清涼",
+      "secret_combo": [
+        "caramel",
+        "gear",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "CH-027",
+      "name": "專屬乘客・小湘",
+      "like": "滑順",
+      "dislike": "怪味",
+      "secret_combo": [
+        "pudding",
+        "rainbow",
+        "sakura"
+      ]
+    },
+    {
+      "no": "CH-028",
+      "name": "有妳的方向・小湘",
+      "like": "濃甜",
+      "dislike": "刺激",
+      "secret_combo": [
+        "caramel",
+        "pudding",
+        "sakura"
+      ]
+    },
+    {
       "no": "128",
       "name": "吃不到奇拿富小湘",
       "like": "菇香",

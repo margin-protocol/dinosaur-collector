@@ -161,6 +161,15 @@ export const TASTES = {
   'CH-017': { like: '酥脆', dislike: '清涼', secret: ["caramel","gear","redbean"] }, // 冬天街角的烤地瓜味：甜甜的、熱熱的、脆脆的
   'CH-018': { like: '果凍', dislike: '菇香', secret: ["rainbow","star","strawberry"] }, // Koda會偷吃的那種：彩虹果凍、草莓、星星糖
   'CH-019': { like: '濃甜', dislike: '怪味', secret: ["caramel", "moon", "redbean"] }, // 口味方向：巧克力蛋糕、焦糖布丁、黑咖啡加奶。
+  'CH-020': { like: '滑順', dislike: '刺激', secret: ["caramel","milk","tangyuan"] }, // 深夜便利商店的焦糖奶茶加白玉
+  'CH-021': { like: '濃甜', dislike: '怪味', secret: ["gear","redbean","star"] }, // 末班車上的紅豆餅乾配星星糖
+  'CH-022': { like: '刺激', dislike: '綿軟', secret: ["gear","lightning","milk"] }, // 夜班後休息站的餅乾、提神糖和熱牛奶
+  'CH-023': { like: '濃甜', dislike: '果凍', secret: ["lightning","redbean","tangyuan"] }, // 雨夜熱紅豆湯圓，加一點提神的雷電糖
+  'CH-024': { like: '清涼', dislike: '怪味', secret: ["caramel","matcha","milk"] }, // 開完庭便利商店的焦糖抹茶拿鐵
+  'CH-025': { like: '果香', dislike: '刺激', secret: ["cloud","gear","strawberry"] }, // 自行車野餐籃裡的草莓棉花糖餅乾
+  'CH-026': { like: '酥脆', dislike: '清涼', secret: ["caramel","gear","tangyuan"] }, // 送完快遞獎勵自己的焦糖酥餅配湯圓
+  'CH-027': { like: '滑順', dislike: '怪味', secret: ["pudding","rainbow","sakura"] }, // 副駕專屬甜點：布丁加彩虹果凍和櫻花蜜
+  'CH-028': { like: '濃甜', dislike: '刺激', secret: ["caramel","pudding","sakura"] }, // 兜風必買的焦糖布丁加櫻花蜜
   // 異世・骰命之書《以龍之名》（湘 11/29，皮寶文案、湘交立繪）：DI-001 通關 SSR 小龍＋封面八位職業卡 DI-002～009。原稿 /mnt 專案資料夾 dice-book/copy/
   'DI-001': { like: '濃甜', dislike: '刺激', secret: ["caramel", "redbean", "sakura"] }, // 會噴火卻怕辣；最愛甜甜的焦糖、紅豆和櫻花蜜
   'DI-002': { like: '滑順', dislike: '刺激', secret: ["matcha", "moon", "pudding"] }, // 野外也帶得走的布丁，配一點清涼的月光露和抹茶

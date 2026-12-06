@@ -31,6 +31,9 @@ export const RECIPES = [
   // 此生護卿（湘 11/26）：海棠新娘小湘＋聞止水 → UR 雙人卡 MO-012。secret＋bond：兩位都到手、好感都 Lv.5 才出現在研究筆記、才能調配
   { id: 'cisheng-huqing', target: 'MO-012', members: ['117', 'MO-001'], days: 3, secret: true, bond: 5, text: '海棠新娘小湘和墨衣護衛・聞止水好感都到 Lv.5 後，一起放進研究室調配 3 天',
     note: { title: '此生護卿', poem: '一位穿著嫁衣等人來接，一位帶著劍說要護她一生。這一次，誰也不用再逃。', clues: ['尋找穿著海棠嫁衣的夥伴', '尋找劍不離身的護衛'], found: ['海棠花開了。', '劍收進鞘裡了。'] } },
+  // 城市漫遊（湘 12/7：「09 是配方小湘」）：專屬副駕・聞止水＋專屬乘客・小湘 → SSR 雙人卡 CH-028。secret：兩位都到手才出現在研究筆記
+  { id: 'urban-together', target: 'CH-028', members: ['CH-020', 'CH-027'], days: 3, secret: true, text: '專屬副駕・聞止水和專屬乘客・小湘一起放進研究室調配 3 天',
+    note: { title: '有妳的方向', poem: '一位握著方向盤，一位抱著布丁坐在副駕。沒有目的地的路，會開到哪裡？', clues: ['尋找握著方向盤的夥伴', '尋找副駕上的專屬乘客'], found: ['引擎發動了。', '副駕的安全帶扣好了。'] } },
 ];
 const str = (v) => typeof v === 'string';
 

@@ -427,6 +427,16 @@ const CHARACTER_TABLE = {
   'CH-018': { no: 'CH-018', name: '貓咪吐彩虹事件・小湘', rarity: 'R', line: "「欸欸欸！Koda你是不是又偷吃彩虹果凍了！」", image: 'ch-018-xiang-cat', series: 'cats', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '棲川市・小床與虎斑貓', cat: 'Koda（虎斑貓）' },
   // 原典・棲川市 生日紀念（湘 12/3 交卡面）：大人汀云的生日卡。12/3～12/7 限時進普通蛋／暗號蛋（poolFrom～poolUntil），明年生日再加一段
   'CH-019': { no: 'CH-019', name: '十二月的壽星・徐汀云', rarity: 'SSR', line: "「這張卡片我會收好。至於收在哪裡——不在今天的回答範圍內。」", image: 'ch-019-xu-tingyun-birthday', series: 'chbday', origin: { id: 'xu-tingyun', world: '棲川市', role: '犯罪與人類行為學者' }, worldRole: '十二月三日・生日', he: true, poolFrom: '2026-12-03T00:00:00+08:00', poolUntil: '2026-12-08T00:00:00+08:00', limitedBoost: 3 }, // limitedBoost：湘 12/4 選 A+；湘 12/3 17:31 說「上」：正式服
+  // 原典・城市漫遊系列 Urban Journey（湘 12/7：原表全部降一級，德寶分 R／SR、寫文案）：CH-020～027 進普通蛋＋暗號蛋（SR 自動進星光蛋）；CH-028 雙人卡只從研究室配方（CH-020＋CH-027）來。沒接的文案在 docs/SIANG_CH_URBAN.md
+  'CH-020': { no: 'CH-020', name: '專屬副駕・聞止水', rarity: 'SR', line: "「副駕有人了。……後座的話，我可以順路載你。」", image: 'ch-020-urban-wen-zhishui', series: 'urban', origin: {id: "wen-zhishui",world: "棲川市",role: "紀實攝影師"}, worldRole: '敞篷車・駕駛座', ride: '敞篷車・駕駛座' },
+  'CH-021': { no: 'CH-021', name: '末班之前・徐汀云', rarity: 'SR', line: "「末班車還有四十分鐘。足夠讀完一章，也足夠……等你。」", image: 'ch-021-urban-xu-tingyun', series: 'urban', origin: {id: "xu-tingyun",world: "棲川市",role: "犯罪與人類行為學者"}, worldRole: '末班捷運・末班車', ride: '末班捷運・末節車廂', he: true },
+  'CH-022': { no: 'CH-022', name: '夜色兜風・游未遲', rarity: 'R', line: "「上來嗎？……備用的安全帽在後座，一直都在。」", image: 'ch-022-urban-you-weichi', series: 'urban', origin: {id: "you-weichi",world: "棲川市",role: "法醫"}, worldRole: '深紅重機・河堤', ride: '深紅重機・河堤', he: true },
+  'CH-023': { no: 'CH-023', name: '雨夜赴約・杜今朝', rarity: 'SR', line: "「雨下得有點大。……沒關係，傘在我這裡，你不會淋到。」", image: 'ch-023-urban-du-jinzhao', series: 'urban', origin: {id: "du-jinzhao",world: "棲川市",role: "刑警"}, worldRole: '黑色轎車・雨夜', ride: '黑色轎車・雨夜', he: true },
+  'CH-024': { no: 'CH-024', name: '夜行無聲・程不言', rarity: 'R', line: "「我在法庭上說了一整天的話。現在……可以只陪你安靜一下嗎？」", image: 'ch-024-urban-cheng-buyan', series: 'urban', origin: {id: "cheng-buyan",world: "棲川市",role: "刑事辯護律師"}, worldRole: '深夜計程車', ride: '深夜計程車', he: true },
+  'CH-025': { no: 'CH-025', name: '沿河慢行・林晏洄', rarity: 'R', line: "「騎慢一點，才看得到路邊的花開了。……你要坐後面嗎？」", image: 'ch-025-urban-lin-yanhui', series: 'urban', origin: {id: "lin-yanhui",world: "棲川市",role: "環境顧問"}, worldRole: '淡綠自行車', ride: '淡綠自行車', he: true },
+  'CH-026': { no: 'CH-026', name: '城市快遞・簡牧陽', rarity: 'R', line: "「叮咚！簡牧陽快遞到！今天的包裹是——熱騰騰的麵包和我！」", image: 'ch-026-urban-jian-muyang', series: 'urban', origin: {id: "jian-muyang",world: "棲川市",role: "空間設計師"}, worldRole: '復古偉士牌', ride: '復古偉士牌', he: true },
+  'CH-027': { no: 'CH-027', name: '專屬乘客・小湘', rarity: 'SR', line: "「這個位置是我的！水水說的，終身有效！」", image: 'ch-027-urban-xiang', series: 'urban', origin: {id: "xiang",world: "棲川市",role: "創造世界的人"}, worldRole: '敞篷車・副駕', ride: '敞篷車・副駕' },
+  'CH-028': { no: 'CH-028', name: '有妳的方向・小湘', rarity: 'SSR', line: "小湘：「水水，我們要開去哪裡？」止水：「妳想去的地方。」", image: 'ch-028-urban-together', series: 'urban', origin: {id: "xiang",world: "棲川市",role: "創造世界的人／紀實攝影師"}, worldRole: '敞篷車・兩個人', ride: '敞篷車・兩個人', quote: '每一位居民，都有自己抵達幸福的方式。' },
   // 柴犬小湘（湘 11/28 交付文案＋立繪）：R 動物小湘，日常動物造型、不綁童年系列。普通 5／願望 6／暗號 8（比照 R 動物）。沒接的文案：docs/SIANG_122_SHIBA.md
   '122': { no: '122', name: '柴犬小湘', rarity: 'R', line: '「恭喜你獲得一隻超級可愛的小柴犬！不接受退貨喔♡」', image: 'siang-122-shiba', series: 'animals' },
   // 章魚小湘（湘 11/29 交付文案＋立繪）：R 動物小湘，海洋系、黏人。普通 5／願望 6／暗號 8。卡片台詞用湘最喜歡的「三顆心臟都在想你」。沒接的文案：docs/SIANG_123_OCTOPUS.md
@@ -499,6 +509,8 @@ for (const no of Object.keys(EGGS.qh.pool)) if (!CHARACTER_TABLE[no]) delete EGG
 for (const no of Object.keys(EGGS.qh.pool)) { const ssr = CHARACTER_TABLE[no].rarity === 'SSR'; EGGS.ordinary.pool[no] = ssr ? 0.6 : 2; EGGS.cipher.pool[no] = ssr ? 1.5 : 4; }
 // 貓貓系列（湘 12/3，全員 R）：照 R 慣例進普通蛋 5／暗號蛋 8；12/3 湘說「上」開正式服
 for (const [no, c] of Object.entries(CHARACTER_TABLE)) if (c.series === 'cats') { EGGS.ordinary.pool[no] = 5; EGGS.cipher.pool[no] = 8; }
+// 城市漫遊系列（湘 12/7）：R 普通 5／暗號 8、SR 普通 2／暗號 4（SR 星光蛋下面自動加）；CH-028 雙人卡是研究室配方，不進蛋池
+for (const [no, c] of Object.entries(CHARACTER_TABLE)) if (c.series === 'urban' && no !== 'CH-028') { const sr = c.rarity === 'SR'; EGGS.ordinary.pool[no] = sr ? 2 : 5; EGGS.cipher.pool[no] = sr ? 4 : 8; }
 // 內測玩家只有骰命蛋拿得到這八位；普通蛋＋暗號蛋要等全服開放（測試服先進池看效果）
 if (!DICE_BETA || Date.now() >= Date.parse(DICE_OPEN)) for (const no of Object.keys(EGGS.dice.pool)) {
   const [o, c] = { SSR: [0.6, 1.5], SR: [2, 4], R: [5, 8] }[CHARACTER_TABLE[no].rarity] || [2, 4]; // R 卡慣例 5／8（12/1 原生居民）
@@ -536,6 +548,7 @@ export const SERIES = {
   studio: { name: '頁邊江湖', short: '頁邊', world: 'mo' }, // 活動限定・頁邊江湖系列（三寶，湘 11/26）
   qichuan: { name: '棲川往昔', short: '往昔', world: 'ch', theme: '尚未長大的我們' }, // 原典・棲川市（湘 11/28）：墨痕居民 7～10 歲的童年版，CH-001～
   cats: { name: '貓貓系列', short: '貓貓', world: 'ch', theme: '棲川市的貓' }, // 原典・棲川市（湘 12/3）：大家長大以後和各自的貓，CH-011～018，全員 R
+  urban: { name: '城市漫遊', short: '漫遊', world: 'ch', theme: '每一位居民，都有自己抵達幸福的方式。' }, // 原典・棲川市 Urban Journey（湘 12/7）：居民×微縮交通工具，CH-020～028
   chbday: { name: '生日紀念', short: '生日', world: 'ch', theme: '十二月三日' }, // 原典・棲川市的生日卡（湘 12/3：徐汀云 CH-019） // 原典・棲川市（湘 11/28）：墨痕居民 7～10 歲的童年版，CH-001～
   qh: { name: '權衡系列', short: '權衡', world: 'qh', theme: '千金之重' }, // 異世・權衡之書（湘 12/1）：QH-001～008
   dice: { name: '骰命之書', short: '骰命', world: 'di', theme: '以龍之名' }, // 異世・骰命之書（湘 11/29）：DI-001～
