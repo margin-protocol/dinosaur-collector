@@ -2793,22 +2793,41 @@ $('close-letter-box').addEventListener('click', () => $('letter-box').close());
 $('letter-box').addEventListener('close', syncRoomActivity);
 $('letter-read-ok').addEventListener('click', () => { $('letter-read').close(); if ($('letter-box').open) renderLetterList(); });
 
+// 紙條附的禮物：形狀對就先收著。指定居民的蛋只要編號像樣（舊版遊戲可能還不認得剛上架的居民），拆的時候再用 validReward 檢查
+function letterGift(r) {
+  if (!r || typeof r !== 'object') return null;
+  if (validReward(r, CHARACTERS)) return r;
+  return r.type === 'character' && typeof r.no === 'string' && /^[A-Z]{0,3}-?\d{1,4}$/.test(r.no) ? { type: 'character', no: r.no } : null;
+}
 // 湘從審核室寄來的紙條：letters/<id>.json，驗證印章後存到本機（離線也能看）
 async function fetchMail() {
   const config = cloudConfig();
   if (!config || !REVIEWER_PUBLIC_JWK) return 0;
   const cloud = createCloud(config);
   const files = (await cloud.list('letters')).filter(f => f.name.endsWith('.json'));
-  const known = new Set(state.letters.mail.map(m => m.id));
+  const byId = new Map(state.letters.mail.map(m => [m.id, m]));
   const fresh = [];
+  const regift = []; // 12/7：舊版遊戲還不認得新居民時，紙條收下了、附的蛋被丟掉；沒附禮物的舊紙條重新看一次（每張只看一次，giftScan）
   for (const f of files) {
     const id = f.name.slice(0, -5);
-    if (known.has(id)) continue;
+    const old = byId.get(id);
+    if (old && (old.gift || old.giftScan)) continue;
     const file = await cloud.getJSON(f.path);
     const p = file?.data?.payload;
     if (!file || p?.type !== 'letter' || p.id !== id || typeof p.body !== 'string' || p.body.length > 3000) continue;
     if (!(await verifySigned(REVIEWER_PUBLIC_JWK, file.data))) continue;
-    fresh.push({ id, title: typeof p.title === 'string' ? p.title.slice(0, 40) : '', body: p.body, at: p.createdAt || new Date().toISOString(), ...(p.reward && validReward(p.reward, CHARACTERS) ? { gift: p.reward } : {}) });
+    // 禮物先照原樣收著，拆的時候才檢查（還不認得的居民等遊戲更新後再拆，不會不見）
+    const gift = letterGift(p.reward);
+    if (old) { regift.push({ id, gift }); continue; }
+    fresh.push({ id, title: typeof p.title === 'string' ? p.title.slice(0, 40) : '', body: p.body, at: p.createdAt || new Date().toISOString(), giftScan: true, ...(gift ? { gift } : {}) });
+  }
+  if (regift.length) {
+    const t = await updateState(current => {
+      for (const r of regift) { const m = current.letters.mail.find(x => x.id === r.id); if (!m || m.gift || m.giftScan) continue; m.giftScan = true; if (r.gift && !m.giftAt) m.gift = r.gift; }
+    });
+    state = t.state;
+    const found = regift.filter(r => r.gift);
+    if (found.length && !fresh.length) { renderAll(); toast(`湘之前紙條附的禮物找回來了🎁 到首頁的紙條打開「${state.letters.mail.find(m => m.id === found[0].id)?.title || '紙條'}」收下吧。`); }
   }
   if (!fresh.length) return 0;
   const t = await updateState(current => { const ids = new Set(current.letters.mail.map(m => m.id)); for (const m of fresh) if (!ids.has(m.id)) current.letters.mail.push(m); });
