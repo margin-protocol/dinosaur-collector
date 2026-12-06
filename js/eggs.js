@@ -44,6 +44,7 @@ export const EGGS = {
       '124': 5, // R 蝦子小湘（湘 11/29，動物）
       '125': 8, // N 蘋果小湘（湘 11/29，日常）
       '126': 8, // N 葡萄小湘（湘 11/29，日常）
+      '128': 5, // R 吃不到奇拿富小湘（湘 12/6，日常）
     },
     // 正式三層素材：assets/eggs/ordinary/{shell,glow,cracks}.webp
   },
@@ -115,6 +116,7 @@ export const EGGS = {
       '124': 8, // R 蝦子小湘
       '125': 6, // N 蘋果小湘
       '126': 6, // N 葡萄小湘
+      '128': 8, // R 吃不到奇拿富小湘
     },
     // 正式三層素材：assets/eggs/cipher/{shell,glow,cracks}.webp
   },
@@ -436,6 +438,7 @@ const CHARACTER_TABLE = {
   // 葡萄小湘（湘 11/29 交付文案＋立繪）：N 日常系列，短短甜甜的篇幅。普通 8／暗號 6。羈絆故事是德寶補的。沒接的文案：docs/SIANG_126_GRAPE.md
   '126': { no: '126', name: '葡萄小湘', rarity: 'N', line: '「一顆給我，一顆給你……再一顆給我！」', image: 'siang-126-grape', series: 'daily' },
   // 紅絲帶・小湘（世界愛滋日紀念《與你同席》，湘 12/1）：不進任何蛋池，活動期間登入、之後圖鑑免費領（js/ribbon-day.js）
+  '128': { no: '128', name: '吃不到奇拿富小湘', rarity: 'R', line: '「136 封路了啦……我的奇拿富(´；ω；｀)」', image: 'siang-128-cinavu', series: 'daily' },
   '127': { no: '127', name: '紅絲帶・小湘', rarity: 'SSR', line: '「我們可以共享一張餐桌，也可以共享一個明天。」', image: 'siang-127-red-ribbon', series: 'memorial', special: true },
   // 異世・骰命之書《以龍之名》（湘 11/29，皮寶文案、湘畫）：DI-001 初生之翼・小龍＝走到 E13 孵化那一刻送（不進任何蛋池）；DI-002～009 封面八位職業卡。
   // 骰命之書 2026-12-01 00:00 正式開放（湘 11/30「推上去」）：sidePreview＝DICE_OPEN，時間到正式服就看得到。開放／內測時改這裡（見 js/dice.js DICE_OPEN_AT）。文案原稿 /mnt 專案資料夾 dice-book/copy/
