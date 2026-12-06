@@ -8,8 +8,8 @@
 .dfx-card__rays { position: absolute; inset: -14px; border-radius: 50%; opacity: .55;
   background: repeating-conic-gradient(from 0deg, #ffe3c233 0 8deg, transparent 8deg 22deg);
   -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); }
-.dfx-card__halo { position: absolute; inset: 8px; border-radius: 50%; background: radial-gradient(circle, #ffe7cfcc 0%, #ffd9c455 40%, transparent 70%); }
-.dfx-card__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 14px #00000066); }
+.dfx-card__halo { position: absolute; inset: 8px; border-radius: 50%; background: radial-gradient(circle, #ffe7cf66 0%, #ffd9c42e 40%, transparent 70%); }
+.dfx-card__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 10px #00000055); }
 .dfx-card__icon { position: absolute; inset: 0; display: grid; place-items: center; font-size: 76px; filter: drop-shadow(0 6px 12px #00000066); }
 .dfx-card__sp { position: absolute; color: #ffe3c2; font-style: normal; font-size: 14px; text-shadow: 0 0 8px #ffd9c4; }
 .dfx-card__sp.s1 { left: 6px; top: 30px; } .dfx-card__sp.s2 { right: 4px; top: 54px; font-size: 18px; } .dfx-card__sp.s3 { right: 26px; bottom: 14px; font-size: 11px; }
@@ -29,7 +29,8 @@
 @keyframes dfxSpin { to { transform: rotate(360deg); } }
 @keyframes dfxFade { from { opacity: 0; } }
 @keyframes dfxHalo { from { transform: scale(.3); opacity: 0; } }
-@keyframes dfxRise { 0% { transform: translateY(26px) scale(.7); opacity: 0; filter: brightness(2.4) drop-shadow(0 0 0 #0000); } 60% { opacity: 1; } 100% { transform: none; } }
+/* 不在動畫裡動 filter：iPhone Safari 會停在 brightness 洗白（湘 12/6 回報立繪太亮） */
+@keyframes dfxRise { 0% { transform: translateY(26px) scale(.7); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; opacity: 1; } }
 @keyframes dfxTwinkle { 0%, 100% { opacity: .15; transform: scale(.6); } 50% { opacity: 1; transform: scale(1); } }
 @keyframes dfxPop { from { transform: scale(.4); opacity: 0; } }
 
