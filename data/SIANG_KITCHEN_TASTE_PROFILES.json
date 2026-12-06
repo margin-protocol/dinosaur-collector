@@ -2151,6 +2151,17 @@
         "mushroom",
         "tangyuan"
       ]
+    },
+    {
+      "no": "129",
+      "name": "埔里飽食記・小湘＆小蝰",
+      "like": "濃甜",
+      "dislike": "怪味",
+      "secret_combo": [
+        "moon",
+        "redbean",
+        "tangyuan"
+      ]
     }
   ]
 }

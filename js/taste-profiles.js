@@ -119,6 +119,7 @@ export const TASTES = {
   '125': { like: '果香', dislike: '刺激', secret: ["gear", "pudding", "strawberry"] }, // 蘋果小湘：蘋果派／蘋果布丁＝草莓（紅紅的果香）＋齒輪餅乾（派皮）＋布丁粉
   '126': { like: '果香', dislike: '刺激', secret: ["cloud", "rainbow", "strawberry"] }, // 葡萄小湘：紫色果凍＝彩虹果凍、果香＝草莓、軟軟的＝雲朵棉花糖
   '128': { like: '菇香', dislike: '刺激', secret: ["caramel", "mushroom", "tangyuan"] }, // 吃不到奇拿富小湘：奇拿富＝白玉湯圓（糯糯的米）＋焦糖（醬香的肉餡）＋魔法蘑菇（鹹香）
+  '129': { like: '濃甜', dislike: '怪味', secret: ["moon", "redbean", "tangyuan"] }, // 埔里飽食記・小湘＆小蝰：另一個胃的紅豆湯圓冰＝蜜紅豆＋白玉湯圓＋月光露（冰）
   '127': { like: '滑順', dislike: '刺激', secret: ["milk", "redbean", "tangyuan"] }, // 紅絲帶・小湘：大家圍著一起吃的紅豆牛奶湯圓
   '109': { like: '酥脆', dislike: '怪味', secret: ["caramel", "gear", "mushroom"] }, // 白虎小湘：金穗豐收飯＝焦糖（金黃）＋齒輪餅乾（烘烤穀物）＋魔法蘑菇（濃郁香氣）
   '110': { like: '濃甜', dislike: '刺激', secret: ["caramel", "cloud", "moon"] }, // 禿小湘：月見糰子＝焦糖（蜜）＋雲朵棉花糖（白白軟軟的糰子）＋月光露（賞月）

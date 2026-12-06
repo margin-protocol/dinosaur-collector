@@ -29,7 +29,7 @@ export function dueAnniversaries(state, chars, today) {
     if (!chars[no]) continue;
     const days = daysSince(rec?.at, today);
     if (days == null || !isMilestone(days) || seen[no] === days) continue;
-    out.push({ no, days, name: chars[no].name, they: chars[no].he ? '他' : '她' });
+    out.push({ no, days, name: chars[no].name, they: chars[no].pair ? '他們' : chars[no].he ? '他' : '她' });
   }
   return out.sort((a, b) => b.days - a.days).slice(0, 3);
 }

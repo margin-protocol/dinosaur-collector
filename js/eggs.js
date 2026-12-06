@@ -136,7 +136,7 @@ export const EGGS = {
     warmthNeeded: 100,
     hatches: null,
     stocked: true, // 見面時掃描湘的約會 QR Code 取得
-    pool: { '014': 20, '042': 20, '083': 20, '084': 20, '107': 20, '100': 20 }, // 約會小湘、蝰蝰♡、蝰蝰睡著版、換我睡著版、府城燈籠、一萬天（湘 11/20：機率都一樣）
+    pool: { '014': 20, '042': 20, '083': 20, '084': 20, '107': 20, '100': 20, '129': 20 }, // 約會小湘、蝰蝰♡、蝰蝰睡著版、換我睡著版、府城燈籠、一萬天、埔里飽食記（湘 11/20：機率都一樣）
     // 正式三層素材：assets/eggs/date/{shell,glow,cracks}.webp
   },
   county: {
@@ -449,6 +449,7 @@ const CHARACTER_TABLE = {
   '126': { no: '126', name: '葡萄小湘', rarity: 'N', line: '「一顆給我，一顆給你……再一顆給我！」', image: 'siang-126-grape', series: 'daily' },
   // 紅絲帶・小湘（世界愛滋日紀念《與你同席》，湘 12/1）：不進任何蛋池，活動期間登入、之後圖鑑免費領（js/ribbon-day.js）
   '128': { no: '128', name: '吃不到奇拿富小湘', rarity: 'R', line: '「136 封路了啦……我的奇拿富(´；ω；｀)」', image: 'siang-128-cinavu', series: 'daily' },
+  '129': { no: '129', name: '埔里飽食記・小湘＆小蝰', rarity: 'SSR', line: '小湘：「不行了，我真的吃不下了。」小蝰：「那邊好像有賣冰。」小湘：「……冰是另外一個胃。」', image: 'siang-129-puli-food', series: 'date', special: true, pair: true }, // PULI FOOD ADVENTURE（湘 12/7）：湘跟小蝰真的去埔里吃了一整天；接 No.128 奇拿富。約會蛋池
   '127': { no: '127', name: '紅絲帶・小湘', rarity: 'SSR', line: '「我們可以共享一張餐桌，也可以共享一個明天。」', image: 'siang-127-red-ribbon', series: 'memorial', special: true },
   // 異世・骰命之書《以龍之名》（湘 11/29，皮寶文案、湘畫）：DI-001 初生之翼・小龍＝走到 E13 孵化那一刻送（不進任何蛋池）；DI-002～009 封面八位職業卡。
   // 骰命之書 2026-12-01 00:00 正式開放（湘 11/30「推上去」）：sidePreview＝DICE_OPEN，時間到正式服就看得到。開放／內測時改這裡（見 js/dice.js DICE_OPEN_AT）。文案原稿 /mnt 專案資料夾 dice-book/copy/
@@ -573,7 +574,7 @@ export const sameOrigin = (id) => Object.values(CHARACTERS).filter((c) => c.orig
 export const noLabel = (no) => { const l = CHARACTERS[no]?.label; if (l) return l; return /^\d+$/.test(String(no)) ? `No.${no}` : String(no); };
 
 // 代名詞（湘 11/29「修修」）：男生角色在 CHARACTER_TABLE 寫 he: true，介面就說「他」
-export const pronoun = (no) => (CHARACTERS[no]?.he ? '他' : '她');
+export const pronoun = (no) => (CHARACTERS[no]?.pair ? '他們' : CHARACTERS[no]?.he ? '他' : '她'); // pair：雙人卡（No.129 小湘＆小蝰）用「他們」
 
 // 縣市 → 縣市小湘編號
 export const COUNTY_CHARACTER = Object.fromEntries(Object.values(CHARACTERS).filter((c) => c.county).map((c) => [c.county, c.no]));
