@@ -82,6 +82,51 @@ export const EVENT_DEFS = {
     // 活動結束（商店關閉）後，剩下的墨玉 1:1 換成能量，只換一次
     leftover: { type: 'energy', rate: 1 },
   },
+  // EVENT 002 冬日奇譚（湘 12/2 交皮寶原案、12/4 定上卷 12/20 12:00／下卷 12/25 12:00、12/7 主視覺＋畫面樣式 A）
+  // 企劃 /mnt/project-files/winter-tale/DESIGN.md。還沒排正式時間：start null（正式服看不到），testStart＝測試服照樣開。
+  // 湘 12/7 交：場景 4 張（大廳 lobby／工會 union／地下第零層 vault／小鎮 town）、NPC 立繪 assets/events/nl/npc-*.webp（劇情還沒接）。
+  // 敵人都是「制度的形狀」（東西／現象，不是壞人），名字是德寶暫定、等皮寶；圖還沒畫，先用 emoji。劇情、商店品項、信物、數值都還沒定。
+  nl: {
+    id: 'nl',
+    code: 'EVENT 002',
+    world: 'nl',
+    name: '冬日奇譚',
+    subtitle: '聖誕老人離職了！',
+    tagline: '「好的，已為您完成入職程序。」',
+    start: null, // 正式開放時改 '2026-12-20T12:00:00+08:00'
+    testStart: true,
+    testHoursIn: 121, // 測試服：當作開跑 121 小時（下卷 120 小時後開）
+    keyArt: 'assets/events/nl/key-visual.webp', // 湘 12/7：聖誕小湘坐郵筒旁吃布丁（16:9，人物在右）
+    keyArtPos: '62% 42%',
+    postmark: ['NOËL', '12.20', 'POST'], // 湘 12/4：右上角用郵局章，不用印章
+    shopName: '冬日小舖', // 暫名
+    battleDays: 14,
+    shopDays: 21,
+    token: { id: 'spark', name: '星火', icon: '✦', art: 'assets/events/nl/spark.webp' }, // 湘 12/7 畫
+    firstClear: 60,
+    loseDrop: 2,
+    dailyWin: 30,
+    phases: [
+      { id: 'up', name: '上卷・今年的聖誕節完蛋了', opensAfterH: 0, stages: ['nl-01', 'nl-02', 'nl-03', 'nl-04', 'nl-05'] },
+      { id: 'down', name: '下卷・聖誕老人也曾是孩子', opensAfterH: 120, requires: 'up', stages: ['nl-06', 'nl-07', 'nl-08', 'nl-09', 'nl-10'] },
+    ],
+    stages: {
+      'nl-01': { scene: 'assets/scene/event-nl/nl-lobby.webp', label: 'NL-01', title: '本人已離職', name: '慰留信雪崩', emoji: '✉️', power: 30, minutes: 45, drop: 12, weak: ['holiday', 'daily'] },
+      'nl-02': { scene: 'assets/scene/event-nl/nl-union.webp', label: 'NL-02', title: '馴鹿工會', name: '四十七頁團體協約', emoji: '📑', power: 40, minutes: 45, drop: 14, weak: ['animals', 'friends'] },
+      'nl-03': { scene: 'assets/scene/event-nl/nl-lobby.webp', label: 'NL-03', title: '壞孩子名單', name: '自動審核印章', emoji: '🔖', power: 55, minutes: 60, drop: 16, weak: ['daily', 'holiday'] },
+      'nl-04': { scene: 'assets/scene/event-nl/nl-lobby.webp', label: 'NL-04', title: '奇蹟生產事故', name: '量產奇蹟機', emoji: '⚙️', power: 70, minutes: 60, drop: 18, weak: ['recipe', 'weather'] },
+      'nl-05': { scene: 'assets/scene/event-nl/nl-vault.webp', label: 'NL-05', title: '地下第零層', name: '「無法處理」', emoji: '🗄️', power: 95, minutes: 90, drop: 28, boss: true, weak: ['holiday', 'memorial'] },
+      'nl-06': { scene: 'assets/scene/event-nl/nl-vault.webp', label: 'NL-06', title: '三百年前的信', name: '褪色的字跡', emoji: '📜', power: 100, minutes: 60, drop: 18, weak: ['memorial', 'county'] },
+      'nl-07': { scene: 'assets/scene/event-nl/nl-vault.webp', label: 'NL-07', title: '無法實現的願望', name: '答不出來的信', emoji: '💌', power: 115, minutes: 75, drop: 20, weak: ['friends', 'holiday'] },
+      'nl-08': { scene: 'assets/scene/event-nl/nl-town.webp', label: 'NL-08', title: '沒有聖誕節的小鎮', name: '地圖上沒有的路', emoji: '🗺️', power: 130, minutes: 75, drop: 22, weak: ['county', 'animals'] },
+      'nl-09': { scene: 'assets/scene/event-nl/nl-town.webp', label: 'NL-09', title: '世界上最漫長的一夜', name: '熄滅的諾耶爾', emoji: '🕯️', power: 150, minutes: 90, drop: 24, weak: ['weather', 'daily'] },
+      'nl-10': { scene: 'assets/scene/event-nl/nl-lobby.webp', label: 'NL-10', title: '今年換你收禮物', name: '聖誕老人這個職位', emoji: '🎅', power: 175, minutes: 120, drop: 34, boss: true, weak: ['holiday', 'friends', 'daily'] },
+    },
+    shop: [
+      { id: 'energy', name: '能量 ×20', cost: 20, limit: 0, reward: { type: 'energy', amount: 20 } },
+    ],
+    leftover: { type: 'energy', rate: 1 },
+  },
 };
 
 // 定稿劇情接進關卡（before／after／ending）

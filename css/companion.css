@@ -1806,3 +1806,19 @@ img.shop-card__ic { width:36px; height:36px; object-fit:contain; }
 .side-line__candy { margin-top:6px; padding:6px 9px; border-radius:10px; background:#f0d28c22; border:1px dashed #e8c77a77; }
 .side-line__candy b { display:inline; margin:0; font-size:13.5px; }
 .side-line__candy small { display:block; opacity:.85; font-size:11.5px; line-height:1.45; }
+/* EVENT 002 冬日奇譚（湘 12/7 選 A：圖在上、字在下；12/4 定 C 雪夜童話配色＋A 的郵局章） */
+.event-hub[data-event="nl"] .event-banner { background:linear-gradient(180deg,#dfe9f8,#fdf6ec); border-color:#c8d6ee; color:#2d3550; }
+.event-hub[data-event="nl"] .event-banner::before { display:none; }
+.event-hub[data-event="nl"] .event-banner.has-art::after { background:linear-gradient(180deg,#0000 72%,#e4ecf8 100%), var(--key-art) var(--key-pos,62% 42%)/cover no-repeat; }
+.event-hub[data-event="nl"] .event-banner__kicker, .event-hub[data-event="nl"] .event-banner__tag { color:#6a7898; }
+.event-hub[data-event="nl"] .event-banner__title { color:#2d3a6a; letter-spacing:.06em; }
+.event-hub[data-event="nl"] .event-banner__time { color:#4a5678; }
+.event-hub[data-event="nl"] .event-chip { background:#fff; color:#b86a1e; border-color:#ecdcc4; }
+.event-hub[data-event="nl"] .event-banner__shop { color:#2d3a6a; }
+.event-banner__postmark { position:absolute; z-index:1; right:14px; top:calc(min(46vw, 210px) - 38px); display:grid; place-items:center; width:70px; height:70px; border-radius:50%; border:2px dashed #d9473f; background:#ffffffd9; color:#d9473f; font:normal 700 11px/1.25 var(--font-body, sans-serif); letter-spacing:.06em; text-align:center; transform:rotate(-12deg); box-shadow:0 2px 8px #2d355022; }
+.event-banner:not(.has-art) .event-banner__postmark { top:12px; }
+.home-event--nl.has-art { color:#fff; border-color:#2c4777; background:linear-gradient(90deg,#0e1838e0 0%,#0e1838b3 45%,#0e183800 78%), var(--key-art) 62% 38%/cover no-repeat, #10203a; }
+.home-event--nl.has-art .home-event__text small { opacity:.9; color:#cfdaf0; }
+.home-event--nl.has-art.is-soon .home-event__text .home-event__when { color:#f7d58a; }
+.home-event__seal.is-postmark { border-radius:50%; background:#fff0; border:1.5px dashed #ff8a80; color:#ffb4ac; font-size:14px; transform:rotate(-10deg); }
+.home-event--nl .home-event__go { color:#fff; }

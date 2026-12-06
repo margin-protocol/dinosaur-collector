@@ -80,7 +80,7 @@ const { noteServerTime } = events;
 // 自動化測試才用：在載入前指定活動開始時間（玩家的瀏覽器不會走這裡）
 // 測試服（?test）：活動當作已經開跑 73 小時，上卷、下卷都能直接進去
 import { IS_TEST, TEST_EVENT_HOURS_IN } from './test-server.js';
-if (IS_TEST) for (const def of Object.values(events.EVENT_DEFS)) if (def.start) def.start = new Date(Date.now() - TEST_EVENT_HOURS_IN * 3600e3).toISOString();
+if (IS_TEST) for (const def of Object.values(events.EVENT_DEFS)) if (def.start || def.testStart) def.start = new Date(Date.now() - (def.testHoursIn ?? TEST_EVENT_HOURS_IN) * 3600e3).toISOString(); // testStart：還沒排正式時間的活動，測試服照樣開
 try { if (navigator.webdriver) for (const id of Object.keys(events.EVENT_DEFS)) { const v = localStorage.getItem(`siang-collector:test-event-start:${id}`); if (v) events.EVENT_DEFS[id].start = v === 'null' ? null : v; } } catch {}
 import { SEGMENTS, STAKES, WHEEL_SPINS, spin as spinWheel, spinsLeft } from './wheel.js';
 import { gain as gainBond, homeTick, bondInfo, bondText, LEVELS, MAX_LEVEL, UNLOCK_LABEL, DAILY_CAP, GAIN as BOND_GAIN, describeLevelReward, cookLeft, COOK_CAP, capLeft, capLeftAll } from './affection.js';
@@ -4454,9 +4454,9 @@ function renderHomeEvent() {
   const live = list.find(x => x.sch.state === 'battle' || x.sch.state === 'shop') || list.find(x => x.sch.state === 'upcoming' && x.sch.startMs - nowMs <= 7 * 24 * 3600e3);
   if (!live) return;
   const { def, sch } = live; const name = def.name.replace(/^異世・/, ''); const soon = sch.state === 'upcoming';
-  const btn = el('button', 'home-event home-event--c'); btn.type = 'button'; btn.dataset.event = def.id; if (def.keyArt) { btn.classList.add('has-art'); btn.style.setProperty('--key-art', `url("${new URL(def.keyArt, document.baseURI).href}")`); } btn.setAttribute('aria-label', `前往活動：${name}`);
-  const seal = el('i', 'home-event__seal', '墨'); seal.setAttribute('aria-hidden', 'true');
-  const sub = soon ? '活動預告' : sch.state === 'shop' ? '墨玉閣開放中' : '活動進行中';
+  const btn = el('button', `home-event home-event--c home-event--${def.id}`); btn.type = 'button'; btn.dataset.event = def.id; if (def.keyArt) { btn.classList.add('has-art'); btn.style.setProperty('--key-art', `url("${new URL(def.keyArt, document.baseURI).href}")`); } btn.setAttribute('aria-label', `前往活動：${name}`);
+  const seal = el('i', `home-event__seal${def.postmark ? ' is-postmark' : ''}`, def.postmark ? '✉' : '墨'); seal.setAttribute('aria-hidden', 'true');
+  const sub = soon ? '活動預告' : sch.state === 'shop' ? `${def.shopName || '墨玉閣'}開放中` : '活動進行中';
   const txt = el('span', 'home-event__text'); txt.append(el('small', null, `${name} · ${sub}`), el('b', null, def.subtitle));
   if (soon) { btn.classList.add('is-soon'); txt.append(el('small', 'home-event__when', `${new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(sch.startMs)} 開始`)); } btn.append(seal, txt, el('span', 'home-event__go', '⟶')); document.querySelector('.view--home .home-actions').before(btn);
   btn.addEventListener('click', () => openEventHub(def.id));
@@ -5479,16 +5479,18 @@ function eventHub(def, sch, now) {
   const sec = el('section', 'battle-chapter event-hub'); sec.dataset.event = def.id; sec.dataset.group = 'event';
   const ban = el('div', 'event-banner');
   if (def.keyArt) { ban.classList.add('has-art'); ban.style.setProperty('--key-art', `url("${new URL(def.keyArt, document.baseURI).href}")`); }
-  const seal = el('i', 'event-banner__seal', '墨'); seal.setAttribute('aria-hidden', 'true');
+  const seal = def.postmark ? el('i', 'event-banner__postmark') : el('i', 'event-banner__seal', '墨'); seal.setAttribute('aria-hidden', 'true');
+  if (def.postmark) def.postmark.forEach((t, i) => { if (i) seal.append(el('br')); seal.append(t); });
+  if (def.keyArtPos) ban.style.setProperty('--key-pos', def.keyArtPos);
   const time = sch.state === 'upcoming' ? `${tpeDate(sch.startMs)} 開始 · 還有 ${leftText(sch.startMs - now)}`
     : sch.state === 'battle' ? `討伐開到 ${tpeDate(sch.battleEndMs)} · 剩 ${leftText(sch.battleEndMs - now)}`
-    : sch.state === 'shop' ? `討伐已結束 · 墨玉閣開到 ${tpeDate(sch.shopEndMs)}` : '活動已封存，已經拿到的都會留著';
+    : sch.state === 'shop' ? `討伐已結束 · ${def.shopName || '墨玉閣'}開到 ${tpeDate(sch.shopEndMs)}` : '活動已封存，已經拿到的都會留著';
   ban.append(seal, el('small', 'event-banner__kicker', `${def.code} · ${def.name}`), el('h3', 'event-banner__title', def.subtitle), el('p', 'event-banner__tag', def.tagline), el('p', 'event-banner__time', time));
   const bar = el('div', 'event-banner__bar');
   bar.append(tokenChip(def, prog.tokens || 0));
   if (ks) bar.append(el('span', 'event-chip', `信物 ${Object.keys(prog.keepsakes || {}).length} / ${ks.list.length}`));
   if (sch.state === 'battle' && def.dailyWin) { const ready = events.dailyWinReady(prog, def); const c = el('span', `event-chip event-chip--daily${ready ? '' : ' is-done'}`, ready ? `☀️ 今日首勝 +${def.dailyWin}` : '☀️ 今日首勝 ✓'); c.title = ready ? `今天第一場打贏，額外 +${def.dailyWin} ${def.token.name}` : '今天的首勝獎勵拿過了，明天再來'; bar.append(c); }
-  if (sch.state === 'battle' || sch.state === 'shop') { const shop = el('button', 'text-action event-banner__shop', '墨玉閣 ⟶'); shop.type = 'button'; shop.addEventListener('click', () => { eventView = { id: def.id, view: 'shop' }; renderBattle(); }); bar.append(shop); }
+  if (sch.state === 'battle' || sch.state === 'shop') { const shop = el('button', 'text-action event-banner__shop', `${def.shopName || '墨玉閣'} ⟶`); shop.type = 'button'; shop.addEventListener('click', () => { eventView = { id: def.id, view: 'shop' }; renderBattle(); }); bar.append(shop); }
   ban.append(bar); { const ink = studioInk('banner'); if (ink) ban.append(ink); } sec.append(ban);
   if (ks && ks.list.some(k => k.art)) sec.append(keepsakeShelf(def, prog));
   if (def.id === studio.EVENT_ID && studioOpen()) sec.append(studioCard());
@@ -5509,7 +5511,7 @@ function eventShop(def, now) {
   const prog = state.events?.[def.id] || {};
   const sec = el('section', 'battle-chapter event-shop');
   const back = el('button', 'text-action', '⟵ 回關卡列表'); back.type = 'button'; back.addEventListener('click', () => { eventView = null; renderBattle(); });
-  const head = el('div', 'event-shop__head'); head.append(el('h3', 'egg-choices__heading', '墨玉閣'), tokenChip(def, prog.tokens || 0));
+  const head = el('div', 'event-shop__head'); head.append(el('h3', 'egg-choices__heading', def.shopName || '墨玉閣'), tokenChip(def, prog.tokens || 0));
   { const ink = studioInk('shop'); if (ink) head.append(ink); }
   const list = el('div', 'event-shop__list');
   list.append(...events.shopList(state, def, now).map(item => {
