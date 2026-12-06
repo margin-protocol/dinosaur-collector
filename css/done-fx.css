@@ -1,0 +1,108 @@
+/* 完成時刻的回饋（湘 12/6）：A 解鎖小卡、B 書頁蓋章、C 頂部書籤條。沒有紅點。 */
+
+/* ---------- A：解鎖小卡 ---------- */
+.dfx-card { width: min(86vw, 340px); padding: 18px 20px 20px; text-align: center; overflow: visible; }
+.dfx-card::backdrop { background: #0b070acc; backdrop-filter: blur(2px); }
+.dfx-card__eyebrow { display: block; font: 600 11px/1 var(--font-latin); letter-spacing: .26em; color: var(--rose-metal); }
+.dfx-card__stage { position: relative; width: 168px; height: 168px; margin: 6px auto 0; }
+.dfx-card__rays { position: absolute; inset: -14px; border-radius: 50%; opacity: .55;
+  background: repeating-conic-gradient(from 0deg, #ffe3c233 0 8deg, transparent 8deg 22deg);
+  -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); }
+.dfx-card__halo { position: absolute; inset: 8px; border-radius: 50%; background: radial-gradient(circle, #ffe7cfcc 0%, #ffd9c455 40%, transparent 70%); }
+.dfx-card__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 14px #00000066); }
+.dfx-card__icon { position: absolute; inset: 0; display: grid; place-items: center; font-size: 76px; filter: drop-shadow(0 6px 12px #00000066); }
+.dfx-card__sp { position: absolute; color: #ffe3c2; font-style: normal; font-size: 14px; text-shadow: 0 0 8px #ffd9c4; }
+.dfx-card__sp.s1 { left: 6px; top: 30px; } .dfx-card__sp.s2 { right: 4px; top: 54px; font-size: 18px; } .dfx-card__sp.s3 { right: 26px; bottom: 14px; font-size: 11px; }
+.dfx-card__tag { display: inline-block; margin-top: 2px; padding: 2px 10px; border-radius: 99px; font: 600 11px/1.6 var(--font-mono); letter-spacing: .12em;
+  color: var(--t-ink, #3a1620); background: var(--metal); }
+.dfx-card__title { margin: 8px 0 4px; font: 600 19px/1.45 var(--font-display); color: var(--t-text, var(--ivory)); }
+.dfx-card__sub { margin: 0 0 14px; font-size: 13px; line-height: 1.6; color: var(--t-muted, #d6cadc); }
+.dfx-card__actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+.dfx-card__actions .btn { width: 100%; min-height: 44px; margin: 0; }
+.dfx-card__later { background: transparent !important; border: 1px solid var(--t-line, #6d6079) !important; color: var(--t-muted, #d6cadc) !important; box-shadow: none !important; }
+.dfx-card.is-in .dfx-card__rays { animation: dfxSpin 14s linear infinite, dfxFade .8s ease-out both; }
+.dfx-card.is-in .dfx-card__halo { animation: dfxHalo 1.1s ease-out both; }
+.dfx-card.is-in .dfx-card__img, .dfx-card.is-in .dfx-card__icon { animation: dfxRise .9s cubic-bezier(.3,1.3,.5,1) .1s both; }
+.dfx-card.is-in .dfx-card__sp { animation: dfxTwinkle 1.8s ease-in-out .7s infinite both; }
+.dfx-card.is-in .dfx-card__sp.s2 { animation-delay: 1s; } .dfx-card.is-in .dfx-card__sp.s3 { animation-delay: 1.3s; }
+.dfx-card.is-in .dfx-card__tag { animation: dfxPop .5s cubic-bezier(.3,1.6,.5,1) .55s both; }
+@keyframes dfxSpin { to { transform: rotate(360deg); } }
+@keyframes dfxFade { from { opacity: 0; } }
+@keyframes dfxHalo { from { transform: scale(.3); opacity: 0; } }
+@keyframes dfxRise { 0% { transform: translateY(26px) scale(.7); opacity: 0; filter: brightness(2.4) drop-shadow(0 0 0 #0000); } 60% { opacity: 1; } 100% { transform: none; } }
+@keyframes dfxTwinkle { 0%, 100% { opacity: .15; transform: scale(.6); } 50% { opacity: 1; transform: scale(1); } }
+@keyframes dfxPop { from { transform: scale(.4); opacity: 0; } }
+
+/* ---------- B：書頁蓋章 ---------- */
+.dfx-stamp { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px;
+  background: #0b070a00; transition: background .3s ease; }
+.dfx-stamp.is-in { background: #0b070a88; }
+.dfx-stamp.is-out { background: #0b070a00; }
+.dfx-stamp__paper { position: relative; width: min(84vw, 330px); padding: 16px 18px 12px; border-radius: 6px; color: #3a1620; cursor: pointer;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 27px, #c9a09333 27px 28px) 0 44px / 100% calc(100% - 64px) no-repeat,
+    linear-gradient(180deg, #fbf3ec, #f1dfd6);
+  box-shadow: 0 18px 50px #000000aa, 0 0 0 1px #d8b9a8 inset;
+  transform: translateY(60px) rotate(-1.5deg); opacity: 0; transition: transform .5s cubic-bezier(.25,1.3,.45,1), opacity .3s ease; }
+.dfx-stamp__paper::before { content: ""; position: absolute; left: 50%; top: -9px; width: 74px; height: 20px; margin-left: -37px; transform: rotate(-3deg);
+  background: #f3d6c7cc; box-shadow: 0 1px 3px #0003; }
+.dfx-stamp.is-in .dfx-stamp__paper { transform: rotate(-1.5deg); opacity: 1; }
+.dfx-stamp.is-out .dfx-stamp__paper { transform: translateY(-30px) rotate(-1.5deg); opacity: 0; }
+.dfx-stamp__eyebrow { display: block; font: 600 10.5px/1 var(--font-latin); letter-spacing: .24em; color: #a0705f; }
+.dfx-stamp__body { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center; margin-top: 10px; }
+.dfx-stamp__art { width: 92px; height: 92px; border-radius: 10px; background: radial-gradient(circle at 50% 60%, #ffe7cf, #f1dfd6 70%); border: 1px solid #d8b9a8; overflow: hidden; }
+.dfx-stamp__img { width: 100%; height: 100%; object-fit: contain; }
+.dfx-stamp__icon { display: grid; place-items: center; width: 100%; height: 100%; font-size: 48px; }
+.dfx-stamp__text { min-width: 0; }
+.dfx-stamp__text b { display: block; font: 700 18px/1.4 var(--font-display); letter-spacing: .04em; }
+.dfx-stamp__text span { display: block; margin-top: 4px; font: 13px/1.6 var(--font-display); color: #6b4a44; }
+.dfx-stamp__hint { margin: 10px 0 0; font-size: 11.5px; text-align: right; color: #a0705f; }
+.dfx-stamp__seal { position: absolute; left: 46px; top: 98px; width: 66px; height: 66px; border-radius: 50%;
+  display: grid; place-content: center; text-align: center; color: #9c2f45; border: 3px double #9c2f45;
+  background: radial-gradient(circle, #9c2f4510, transparent 70%); transform: rotate(-14deg); opacity: 0;
+  mix-blend-mode: multiply; -webkit-mask: radial-gradient(circle at 30% 70%, #000 60%, #000c 75%, #0008 100%); }
+.dfx-stamp__seal em { font: 800 20px/1 var(--font-display); font-style: normal; letter-spacing: .08em; }
+.dfx-stamp__seal small { font: 600 8.5px/1.5 var(--font-mono); letter-spacing: .06em; }
+.dfx-stamp__ink { position: absolute; left: 38px; top: 90px; width: 82px; height: 82px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, #9c2f4522, transparent 65%); }
+.dfx-stamp.is-in .dfx-stamp__seal { animation: dfxSeal .42s cubic-bezier(.2,.9,.3,1.2) .5s both; }
+.dfx-stamp.is-in .dfx-stamp__ink { animation: dfxInk .6s ease-out .78s both; }
+.dfx-stamp.is-in .dfx-stamp__paper { animation: dfxThud .25s ease-out .82s; }
+@keyframes dfxSeal { 0% { transform: rotate(-24deg) scale(2.4); opacity: 0; } 70% { transform: rotate(-12deg) scale(.94); opacity: 1; } 100% { transform: rotate(-14deg) scale(1); opacity: .92; } }
+@keyframes dfxInk { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes dfxThud { 50% { transform: rotate(-1.5deg) translateY(2px) scale(.99); } }
+
+/* ---------- C：頂部書籤條 ---------- */
+.dfx-mark { position: fixed; z-index: 55; left: 50%; top: calc(var(--safe-top) + 8px); width: min(calc(100vw - 20px), 410px);
+  display: grid; grid-template-columns: 54px 1fr auto; align-items: center; gap: 10px; padding: 10px 12px 12px 10px; overflow: visible;
+  border-radius: 16px; color: var(--t-text, var(--ivory)); cursor: pointer;
+  background: linear-gradient(180deg, #2a1d23f5, #171014f5) padding-box, var(--metal) border-box; border: 1.5px solid transparent;
+  box-shadow: 0 12px 30px #000000aa;
+  transform: translate(-50%, calc(-100% - 30px)); transition: transform .5s cubic-bezier(.3,1.3,.5,1); }
+.dfx-mark.is-in { transform: translate(-50%, 0); }
+.dfx-mark__art { width: 54px; height: 54px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 60%, #ffe7cf66, #2a1d23 72%); box-shadow: 0 0 0 1.5px var(--rose-metal); }
+.dfx-mark__img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; transform: scale(1.35) translateY(8%); }
+.dfx-mark__icon { display: grid; place-items: center; width: 100%; height: 100%; font-size: 28px; }
+.dfx-mark__text { min-width: 0; }
+.dfx-mark__text small { display: block; font: 600 10px/1.2 var(--font-latin); letter-spacing: .2em; color: var(--rose-metal); }
+.dfx-mark__text b { display: block; margin-top: 3px; font: 600 15px/1.35 var(--font-display); }
+.dfx-mark__text span { display: block; margin-top: 2px; font-size: 12px; line-height: 1.45; color: var(--t-muted, #d6cadc); }
+.dfx-mark__go { align-self: center; padding: 6px 10px; border-radius: 99px; font-size: 12px; white-space: nowrap; color: var(--rose-light); border: 1px solid #d2a39166; margin-right: 28px; }
+.dfx-mark__tail { position: absolute; right: 14px; top: -1.5px; width: 22px; height: calc(100% + 22px); display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: 9px; font-style: normal; font-size: 10px; color: #3a1620; background: var(--metal);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 9px), 0 100%); box-shadow: 0 2px 4px #0006; }
+.dfx-mark__time { position: absolute; left: 14px; right: 46px; bottom: 5px; height: 2px; border-radius: 2px; background: #d2a39155; transform-origin: left; }
+.dfx-mark.is-in .dfx-mark__time { animation: dfxTime var(--hold, 5s) linear both; }
+.dfx-mark.is-in .dfx-mark__tail { animation: dfxDrop .6s cubic-bezier(.3,1.5,.5,1) .3s both; }
+.dfx-mark.is-in .dfx-mark__art { animation: dfxGlow 1.6s ease-out .2s both; }
+.dfx-mark__more { position: absolute; left: 50%; bottom: -20px; transform: translateX(-50%); font-size: 11px; color: var(--t-muted, #d6cadc); text-shadow: 0 1px 3px #000; }
+@keyframes dfxTime { to { transform: scaleX(0); } }
+@keyframes dfxDrop { from { height: 20px; } }
+@keyframes dfxGlow { 0% { box-shadow: 0 0 0 1.5px var(--rose-metal), 0 0 0 0 #ffd9c4aa; } 60% { box-shadow: 0 0 0 1.5px var(--rose-metal), 0 0 0 12px #ffd9c400; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .dfx-card *, .dfx-stamp *, .dfx-mark, .dfx-mark * { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; }
+}
+
+/* 成就入口的待領數字：原本紅底（湘不喜歡紅點），改成跟介面同色的細框小數字 */
+#achievement-badge.dot { background: var(--t-panel, #1f171b); border-color: var(--rose-metal); color: var(--rose-light); }

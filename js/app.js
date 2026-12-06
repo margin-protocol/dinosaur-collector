@@ -106,6 +106,7 @@ import { playLabFx } from './lab-fx.js';
 import { refreshPush } from './push.js';
 import { setupNotify, msgPushOn } from './notify-ui.js';
 import { setupEggArrive, clearNewEggs } from './egg-arrive.js';
+import { showDone, setupDoneFx } from './done-fx.js';
 import { queueTimerSync, syncTimers } from './push-timers.js';
 import { PRESENTER_KEY, selectedPresenter, presenterCopy, recentPresenters, rememberPresenter } from './wish-presenter.js';
 
@@ -1039,7 +1040,6 @@ function announceLevel(result) {
   if (result?.levelBefore && playerLevel(state) > result.levelBefore) {
     restart(document.querySelector('.player-progress'), 'is-level-up');
     $('growth-feedback').textContent = `升級為 Lv.${playerLevel(state)}！新的成長願望已解鎖，先前的願望仍可在歷程完成。`;
-    toast(`升級為 Lv.${playerLevel(state)}！新的成長願望已解鎖。`);
   }
 }
 
@@ -1723,7 +1723,6 @@ async function claimGoals(ids, focusId) {
         renderGrowth();
         $('growth-feedback').textContent = `第 ${ch.level} 章「${ch.name}」完成！獲得${ch.reward}。現在是 Lv.${playerLevel(state)}，新的一章開始了。`;
         restart(document.querySelector('.player-progress'), 'is-level-up');
-        toast(`第 ${ch.level} 章完成！獲得${ch.reward}，升級為 Lv.${playerLevel(state)}`);
         buzz([20, 40, 30, 40, 40]);
       } else { announceLevel(transaction.result); buzz([15, 30, 25]); }
     }
@@ -2312,7 +2311,8 @@ function renderAchievementBadge() {
   const fresh = list.filter(a => a.done && !a.claimed && !seen.includes(a.id));
   if (fresh.length && state.seenIntro) {
     try { localStorage.setItem(ACH_NOTIFIED, JSON.stringify([...seen, ...fresh.map(a => a.id)])); } catch {}
-    toast(`🏆 達成成就「${fresh[0].title}」！到研究者手記的「成就」領取獎勵。`);
+    // 完成時刻（湘 12/6 選 B 蓋章）：一次達成好幾個合成一張
+    showDone({ kind: 'ach', title: fresh.length > 1 ? `達成 ${fresh.length} 個成就` : `達成成就「${fresh[0].title}」`, sub: fresh.length > 1 ? fresh.slice(0, 3).map(a => `「${a.title}」`).join('') + (fresh.length > 3 ? '…' : '') : '到研究者手記的「成就」領取獎勵', go: openAchievements }, 'b');
   }
 }
 function achievementTile(a) {
@@ -3830,6 +3830,37 @@ if (cloudConfig()?.kind === 'siang') void msgPushOn().then((on) => on && refresh
 onSave(() => queueTimerSync(loadState));
 // 收到蛋的提示（湘 11/28）：任何地方發了蛋都會跳出來，並在「研究者手記／培育／選擇蛋」標新蛋數
 const EGG_NOTICE_STYLE = globalThis.__EGG_STYLE || (() => { try { return localStorage.getItem('siang-collector:egg-style') || 'a'; } catch { return 'a'; } })();
+// 完成時刻的回饋（湘 12/6）：圖鑑新登錄、拿到稱號跳 A 小卡；研究者升級蓋 B 章（成就在 renderAchievementBadge）
+// 每次存檔後比對：開遊戲時記基準，只提示這次玩的時候發生的；一次多一大堆（雲端換存檔、測試服全滿存檔）不跳
+setupDoneFx({ busy: popupBusy });
+{
+  const snap = s => ({ dex: new Set(Object.keys(s.dex || {})), titles: new Set(titles.ownedTitles(s).filter(t => t.owned).map(t => t.key)), lv: playerLevel(s) });
+  let base = null; let timer = 0;
+  try { base = snap(loadState()); } catch {}
+  onSave(() => { clearTimeout(timer); timer = setTimeout(() => {
+    let now; try { now = snap(loadState()); } catch { return; }
+    const before = base; base = now;
+    if (!before) return;
+    const s = loadState();
+    const newDex = [...now.dex].filter(no => !before.dex.has(no) && CHARACTERS[no]);
+    const newTitles = titles.ownedTitles(s).filter(t => t.owned && now.titles.has(t.key) && !before.titles.has(t.key));
+    const tutoring = s.tutorial?.status === 'active' || !s.seenIntro;
+    if (newDex.length && newDex.length <= 6 && !tutoring) {
+      const c = CHARACTERS[newDex[0]]; const w = worldOf(c);
+      const all = Object.values(CHARACTERS).filter(x => worldOf(x) === w);
+      const owned = all.filter(x => s.dex[x.no]).length;
+      showDone(newDex.length > 1
+        ? { kind: 'dex', img: characterSources(c.image)[0], title: `${newDex.length} 位居民收進圖鑑了`, sub: newDex.map(no => CHARACTERS[no].name).join('、'), go: () => showView('dex') }
+        : { kind: 'dex', img: characterSources(c.image)[0], tag: `${noLabel(c.no)} · ${c.rarity}`, title: `${c.name} 收進圖鑑了`, sub: `圖鑑 ${owned} / ${all.length} ·「相遇的故事」打開了`, go: () => { showView('dex'); setTimeout(() => openDexDetail(c.no), 80); } }, 'a');
+    }
+    if (newTitles.length && newTitles.length <= 6 && !tutoring) {
+      showDone({ kind: 'title', title: newTitles.length > 1 ? `獲得 ${newTitles.length} 個稱號` : `獲得稱號「${newTitles[0].name}」`, sub: newTitles.length > 1 ? newTitles.map(t => `「${t.name}」`).join('') : '到研究者手記的「稱號櫃」戴上，戴著才有加成', go: openTitleSheet }, 'a');
+    }
+    if (now.lv > before.lv && now.lv - before.lv <= 5 && !tutoring) {
+      showDone({ kind: 'level', title: `研究者升到 Lv.${now.lv}`, sub: '新的成長願望解鎖了', go: () => { showView('wish'); showWishTab('growth'); } }, 'b');
+    }
+  }, 500); });
+}
 setupEggArrive({ eggs: EGGS, characters: CHARACTERS, style: () => EGG_NOTICE_STYLE, buzz, openPicker: () => { showView('incubate'); setTimeout(() => $('open-eggs').click(), 60); } });
 void syncTimers(loadState()).catch(() => {});
 setInterval(() => { if (!document.hidden) void syncFromCloud(); }, 10 * 60 * 1000);
