@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';const RK='siang-collector:residents:v1';
 const room=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),RK);
-const setup=async(extra)=>{await p.evaluate(([k,rk,extra])=>{const s=JSON.parse(localStorage.getItem(k));s.dex={};for(const no of ['001','005','012','020','030'])s.dex[no]={at:'2026-11-10T00:00:00Z'};s.hatched=5;s.tutorial=null;s.affection={};
+const setup=async(extra)=>{await p.evaluate(([k,rk,extra])=>{const s=JSON.parse(localStorage.getItem(k));s.dex={};for(const no of ['001','005','012','020','030'])s.dex[no]={at:'2026-11-10T00:00:00Z'};s.hatched=5;s.tutorial=null;s.affection={'030':{pts:9999}};
   s.guide={seen:['battle','errand'],unlocked:['errand','wheel','battle','archive']};if(extra)Object.assign(s,extra(s));localStorage.setItem(k,JSON.stringify(s));localStorage.setItem(rk,JSON.stringify(['001','005','012']));},[key,RK,extra]);
   await p.reload();await p.waitForTimeout(1500);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));await p.waitForTimeout(300);};
 await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.waitForTimeout(400);

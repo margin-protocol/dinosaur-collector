@@ -4592,13 +4592,13 @@ function bondCapNotice(no) {
   bondCapTold.add(key);
   toast(`${CHARACTERS[no].name}今天跟你已經很親了（好感度今天滿了）。換別的小湘入住，或帶${pronoun(no)}出門吧！`);
 }
-// 好感今天滿了就自動換人（湘 12/4）：首頁入住的小湘今天點滿 DAILY_CAP，就換一位今天還能加好感、還沒滿級的小湘上來。
+// 好感今天滿了就自動換人（湘 12/4）：首頁入住的小湘今天點滿 DAILY_CAP，就換一位今天還能加好感的小湘上來（滿級的也算，湘 12/6）。
 // 只在「這次互動剛好點滿」時換，玩家自己安排了已經滿的小湘不會被馬上換掉；沒有人可換就維持原樣。
 function swapCandidates(taken, today) {
   const away = awayReasons();
   return Object.keys(CHARACTERS).filter(no => state.dex[no] && !taken.includes(no) && !away.has(no))
     .map(no => ({ no, info: bondInfo(state, no, today) }))
-    .filter(c => c.info.left > 0 && !c.info.max)
+    .filter(c => c.info.left > 0) // Lv.5 滿級的也會輪到（湘 12/6）
     .sort((a, b) => b.info.left - a.info.left || a.info.pts - b.info.pts);
 }
 function rotateFullResidents(nos, delay = 1400) {
