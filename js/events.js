@@ -5,6 +5,7 @@
 // 時間：一律用 eventNow()（GitHub Pages 回應的 Date 標頭校正過的時間，而且不會往回撥）。
 
 import { MO_STORY, MO_KEEPSAKE_STORY } from './event-mo-story.js';
+import { NL_STORY } from './event-nl-story.js';
 
 const H = 3600e3;
 const D = 24 * H;
@@ -131,6 +132,7 @@ export const EVENT_DEFS = {
 
 // 定稿劇情接進關卡（before／after／ending）
 for (const [id, story] of Object.entries(MO_STORY)) if (EVENT_DEFS.mo.stages[id]) EVENT_DEFS.mo.stages[id].story = story;
+for (const [id, story] of Object.entries(NL_STORY)) if (EVENT_DEFS.nl.stages[id]) EVENT_DEFS.nl.stages[id].story = story; // 冬日奇譚（皮寶 12/7）
 
 export const eventDef = (id) => EVENT_DEFS[id] || null;
 export const stageKey = (eventId, stageId) => `event:${eventId}:${stageId}`;

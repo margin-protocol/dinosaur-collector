@@ -3,6 +3,7 @@ import { renderBattleLog } from './battle-log.js';
 import { createBattleTheater } from './battle-theater.js';
 import { createEpilogueTheater } from './chapter-epilogue.js';
 import { buildStories } from './event-theater.js';
+import { buildNlStories, prepNlLetters, resetNlLetters } from './event-nl-theater.js';
 import { RIBBON_THEATER } from './ribbon-theater.js';
 import { XU_BDAY_THEATER } from './xu-birthday-theater.js';
 import { XU_CARD_THEATER } from './xu-card-theater.js'; // CH-019 徐汀云生日卡好感 Lv.5 劇場（湘 12/3）
@@ -11,6 +12,7 @@ import * as ribbon from './ribbon-day.js'; // 世界愛滋日紀念《與你同�
 import { SIANG_100_THEATER } from './siang-100-theater.js'; // No.100 一萬天小湘好感 Lv.5 劇場（湘 11/29）
 const EVENT_THEATER_SKIN = 'b'; // 活動劇情劇場外觀（湘選；a 劇場／b 水墨卷軸／c 說書頭像）
 buildStories(EVENT_THEATER_SKIN);
+buildNlStories(''); // 冬日奇譚用一般劇場外觀（不是水墨卷軸）
 import { buildSideStories } from './side-theater.js';
 buildSideStories();
 import { renderAtlas, renderTeamTools, presetActions } from './team-ui.js';
@@ -5629,7 +5631,7 @@ function renderBattleStage() {
   $('battle-enemy-name').textContent = e.name;
   const fs = e.floor && gugu.guguStarsOn() ? gugu.floorStars(state, e.floor) : null; // 咕咕書架：顯示這一層自己的最高星
   $('battle-enemy-meta').textContent = `戰力 ${e.power} · 怕：${e.weak.map(sr => SERIES[sr]?.short).join('、')}系列${fs !== null ? (fs ? ` · 這層最高 ${'★'.repeat(fs)}${'☆'.repeat(3 - fs)}` : '') : st?.tries ? ` · 最高 ${st.best} 分（${'★'.repeat(st.stars)}${'☆'.repeat(3 - st.stars)}）` : ''}`;
-  $('battle-story').hidden = !e.story; if (e.story) setParas($('battle-story'), e.side ? [`${e.code}《${e.title}》`, e.story.before, ...(st?.clears ? ['── 打完後 ──', e.story.after] : [])].join('\n') : e.event && st?.clears ? [e.story.before, '── 打完後 ──', e.story.after, e.story.ending && (e.eventStage === 'mo-05' ? '── 上卷結尾 ──' : '── 尾聲 ──'), e.story.ending].filter(Boolean).join('\n') : e.story.before); // 異世活動：通關後在關卡頁可以重看整段
+  $('battle-story').hidden = !e.story; if (e.story) setParas($('battle-story'), e.side ? [`${e.code}《${e.title}》`, e.story.before, ...(st?.clears ? ['── 打完後 ──', e.story.after] : [])].join('\n') : e.event && st?.clears ? [e.story.before, '── 打完後 ──', e.story.after, e.story.ending && (['mo-05', 'nl-05'].includes(e.eventStage) ? '── 上卷結尾 ──' : '── 尾聲 ──'), e.story.ending].filter(Boolean).join('\n') : e.story.before); // 異世活動：通關後在關卡頁可以重看整段
   if (e.story && e.event) { // 劇情劇場：開打前隨時看；打完後要先通關
     const row = el('div', 'battle-story__play'); const base = `${e.event}:${e.eventStage}`;
     if (epilogue.has(`${base}:before`)) row.append(epilogueButton(`${base}:before`, '▶ 看開打前劇情'));
@@ -5826,6 +5828,7 @@ async function collectBattle(id) {
   $('battle-result-advice').hidden = !rep.advice; if (rep.advice) setParas($('battle-result-advice'), `💡 ${rep.advice.text}`, 0);
   const storyLines = [...(r.clue ? storyParas(`🔍 線索：${r.clue}`) : []), ...(r.story ? storyParas(`📖 ${r.story}`) : [])];
   const evEpi = r.event?.first && !r.snapshot ? `${r.event.id}:${r.event.stage}:after` : r.side?.first && !r.snapshot && String(r.enemy).startsWith('side:') ? `${r.enemy}:after` : null; // 異世活動：第一次通關播這關的「打完後」劇場
+  if (evEpi === 'nl:nl-07:after') prepNlLetters(r.nos || []); else resetNlLetters(); // 冬日第七章：只播隊上居民的信
   const epi = evEpi && epilogue.has(evEpi) ? evEpi : r.story && !r.snapshot && epilogue.has(r.enemy) ? r.enemy : null; pendingEpilogue = epi;
   pendingKeepsake = r.event?.keepsake && !r.snapshot ? { event: r.event.id, id: r.event.keepsake.id, complete: Boolean(r.event.complete) } : null; // 拾得信物：收下戰報後播演出
   const ksLines = pendingKeepsake ? [`🎐 拾得信物「${r.event.keepsake.name}」！收下戰報後打開看看。`] : null;

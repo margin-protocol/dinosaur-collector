@@ -336,7 +336,7 @@ export function resolveBeats(ep) {
     if (b.note) return { ...cur, kind: 'note', note: b.note, who: null, text: [b.note.title, ...b.note.lines, b.note.by].filter(Boolean).join('\n'), fx: {}, hold: 0 }; // 紙條：整張攤開在舞台上（世界愛滋日故事牆，湘 12/1）
     pulled = b.prop === 'cards' && (pulled || b.fx?.kingCry === 'pulled');
     cur = { ...cur, ...Object.fromEntries(['bg', 'cam', 'cast', 'tone', 'act'].filter((k) => k in b).map((k) => [k, b[k]])) };
-    return { ...cur, kind: b.stamp ? 'stamp' : 'line', who: b.who || null, text: b.text || '', fx: b.fx || {}, prop: b.prop || null, sign: b.sign || null, screen: b.screen || null, flash: b.flash || null, pulled, pan: b.pan || null, voice: Boolean(b.voice), shake: Boolean(b.shake), hold: b.hold || 0, stamp: b.stamp || null, newAct: 'act' in b };
+    return { ...cur, kind: b.stamp ? 'stamp' : 'line', who: b.who || null, as: b.as || null, text: b.text || '', fx: b.fx || {}, prop: b.prop || null, sign: b.sign || null, screen: b.screen || null, flash: b.flash || null, pulled, pan: b.pan || null, voice: Boolean(b.voice), shake: Boolean(b.shake), hold: b.hold || 0, stamp: b.stamp || null, newAct: 'act' in b };
   });
 }
 
@@ -431,7 +431,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     stage.classList.toggle('has-spark', b.fx.dino === 'sparkle');
     stage.classList.remove('is-shake'); if (b.shake && !reduced.matches) { void stage.offsetWidth; stage.classList.add('is-shake'); }
     if (b.kind === 'stamp') { q('.epi__stamp').textContent = b.stamp; full = ''; return finishLine(2600); }
-    const who = b.who ? ACTORS[b.who].name : '';
+    const who = b.who ? (b.as || ACTORS[b.who].name) : ''; // b.as：同一個立繪換名字講話（冬日奇譚：雪人取名後叫小冬）
     const face = q('.epi__face'), src = b.who && ACTORS[b.who].src?.[0]; face.hidden = !src; if (src && !face.src.endsWith(src)) face.src = src; // 說書版：對話框裡的頭像
     q('.epi__name').textContent = who; box.classList.toggle('is-narration', !who); box.classList.toggle('is-voice', b.voice);
     full = b.text; type(b.hold);
@@ -468,7 +468,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
   }
   function openLog() {
     stopTimers();
-    q('.epi__log-list').replaceChildren(...beats.slice(0, index + 1).filter((b) => b.text).map((b) => { const p = el('p'); if (b.who) p.append(el('b', '', ACTORS[b.who].name)); p.append(b.text); return p; }));
+    q('.epi__log-list').replaceChildren(...beats.slice(0, index + 1).filter((b) => b.text).map((b) => { const p = el('p'); if (b.who) p.append(el('b', '', b.as || ACTORS[b.who].name)); p.append(b.text); return p; }));
     q('.epi__log').hidden = false; q('.epi__log [data-a="log-close"]').focus({ preventScroll: true });
   }
   function play(enemyId) {
