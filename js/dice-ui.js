@@ -19,7 +19,7 @@ const nameOf = (no) => CHARACTERS[no]?.name || no;
 const clsName = (no) => CLASSES[dice.classOf(no, CHARACTERS)].name;
 
 export function createDiceBook({ root, getState, update, playTheater, toast = () => {} }) {
-  let mode = null; let pick = []; let filter = 'all'; let busy = false; let lastResult = null; let finalNote = ''; let sel = null; let note = '';
+  let mode = null; let pick = []; let filter = 'all'; let busy = false; let lastResult = null; let finalNote = ''; let sel = null; let note = ''; let scoutFx = false;
 
   const st = () => getState();
   const d = () => st().dice || {};
@@ -247,15 +247,21 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
   }
 
   // ── 岔路、小房間 ──
+  // 鷹眼偵查之後：門上列出成功拿得到的線索／道具，這趟已經有的劃掉
+  function lootHtml(r, id) {
+    const loot = dice.lootOf(id);
+    if (!loot.length) return '<span class="dice-loot is-none">這一格沒有線索</span>';
+    return `<span class="dice-loot"><em>拿得到</em>${loot.map((n) => `<i${dice.has(r, n) ? ' class="is-have" title="這趟已經拿到"' : ''}>${esc(n)}</i>`).join('')}</span>`;
+  }
   function stopHtml(r) {
     const st = r.stop;
     if (st.kind === 'fork') {
       const doors = st.doors.map((id, i) => {
         const e = ENCOUNTERS[id]; const foe = e.foe !== '無' && FOES[e.foe];
         return `<button type="button" class="dice-door" data-door="${i}">${foe ? `<img src="${foeImg(e.foe)}" alt="">` : `<span class="dice-door__glyph" aria-hidden="true" style="background-image:url('assets/scene/dice/${e.scene}.webp')"></span>`}
-          <b>${r.scout ? esc(e.title) : `${i ? '右' : '左'}邊的門`}</b><small>${LAYERS[e.layer]}・${esc(e.type)}・${SCENES[e.scene]}</small>${foe ? `<small class="is-foe">有${esc(e.foe)}的氣息</small>` : ''}</button>`;
+          <b>${r.scout ? esc(e.title) : `${i ? '右' : '左'}邊的門`}</b><small>${LAYERS[e.layer]}・${esc(e.type)}・${SCENES[e.scene]}</small>${foe ? `<small class="is-foe">有${esc(e.foe)}的氣息</small>` : ''}${r.scout ? lootHtml(r, id) : ''}</button>`;
       }).join('');
-      return `${hud(r, 'fork')}<article class="dice-mapcard" style="background-image:url('assets/scene/dice/map.webp')"><h1>岔路</h1><p>地圖在這裡分成兩條路。要走哪一扇門？</p>${r.scout ? '' : '<p class="dice-mapnote">門後是什麼，只看得出大概。隊上有遊俠的話，可以用「鷹眼偵查」看清楚。</p>'}<div class="dice-doors">${doors}</div></article>`;
+      return `${hud(r, 'fork')}<article class="dice-mapcard" style="background-image:url('assets/scene/dice/map.webp')"><h1>岔路</h1><p>地圖在這裡分成兩條路。要走哪一扇門？</p>${r.scout ? `<p class="dice-mapnote is-scout${scoutFx ? ' is-now' : ''}">🦅 遊俠看清了前方的路：門後是哪一格、成功拿得到什麼，這趟的岔路都看得到。</p>` : '<p class="dice-mapnote">門後是什麼，只看得出大概。隊上有遊俠的話，可以用「鷹眼偵查」看清楚。</p>'}<div class="dice-doors${scoutFx ? ' is-scouting' : ''}">${doors}</div></article>`;
     }
     if (!st.type) {
       const doors = st.doors.map((k, i) => {
@@ -429,7 +435,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       const [t, k] = b.dataset.use.split(':'); let out = null;
       await save((s) => { const r = dice.ensureDice(s).run; if (!r) return; out = t === 'i' ? dice.useItem(r, k) : dice.useSkill(r, k, CHARACTERS); });
       sel = null; note = out ? (t === 'i' ? `用了${BAG[k].name}。` : `${CLASSES[k].name}用了「${SKILLS[k].name}」。`) : '現在不能用。';
-      return render();
+      scoutFx = Boolean(out) && k === 'ranger'; render(); scoutFx = false; return;
     }
     if (b.dataset.door) {
       const i = Number(b.dataset.door); sel = null; note = '';

@@ -102,6 +102,12 @@ export function newRun(team, rng = Math.random, now = Date.now(), sideNext = {},
 }
 
 export const has = (run, name) => run.clues.includes(name) || run.items.includes(name);
+// 鷹眼偵查（湘 12/6 選 B）：門後這一格成功時拿得到的線索／道具（照選項順序、不重複）
+export function lootOf(id) {
+  const out = [];
+  for (const o of ENCOUNTERS[id]?.options || []) for (const [k, v] of o.okFx || []) if ((k === 'clue' || k === 'item') && !out.includes(v)) out.push(v);
+  return out;
+}
 
 // 下一個遭遇：E01 的 goto 決定 E02／E03，之後照出發時抽好的路線
 export function nextOf(run, goto) {

@@ -277,3 +277,11 @@ console.log('dice-beta reward ok');
   assert.equal(val('di-n20'), 1); assert.equal(val('di-first'), 1); assert.equal(val('di-unlucky'), 0);
   console.log('dice-achievements ok');
 }
+
+// 鷹眼偵查（湘 12/6 選 B）：門上列出這一格成功拿得到的線索／道具
+{
+  assert.deepEqual(dice.lootOf('E05'), ['古龍法典', '群山古地圖']);
+  assert.deepEqual(dice.lootOf('E08'), ['吞王之牙']);
+  assert.deepEqual(dice.lootOf('nope'), []);
+  console.log('dice-scout-loot ok');
+}
