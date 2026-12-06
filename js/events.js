@@ -86,7 +86,7 @@ export const EVENT_DEFS = {
   // EVENT 002 冬日奇譚（湘 12/2 交皮寶原案、12/4 定上卷 12/20 12:00／下卷 12/25 12:00、12/7 主視覺＋畫面樣式 A）
   // 企劃 /mnt/project-files/winter-tale/DESIGN.md。還沒排正式時間：start null（正式服看不到），testStart＝測試服照樣開。
   // 湘 12/7 交：場景 4 張（大廳 lobby／工會 union／地下第零層 vault／小鎮 town）、NPC 立繪 assets/events/nl/npc-*.webp（劇情還沒接）。
-  // 敵人都是「制度的形狀」（東西／現象，不是壞人），名字是德寶暫定、等皮寶；圖還沒畫，先用 emoji。劇情、商店品項、信物、數值都還沒定。
+  // 敵人都是「制度的形狀」（東西／現象，不是壞人），名字是德寶暫定、等皮寶；圖湘 12/7 交（assets/enemies/event-nl），每隻有敵人技能（side.js SKILL_INFO，湘 12/7 要 debuff）。
   nl: {
     id: 'nl',
     code: 'EVENT 002',
@@ -112,27 +112,27 @@ export const EVENT_DEFS = {
       { id: 'down', name: '下卷・聖誕老人也曾是孩子', opensAfterH: 120, requires: 'up', stages: ['nl-06', 'nl-07', 'nl-08', 'nl-09', 'nl-10'] },
     ],
     stages: {
-      'nl-01': { scene: 'assets/scene/event-nl/nl-lobby.webp', label: 'NL-01', title: '本人已離職', name: '慰留信雪崩', emoji: '✉️', power: 30, minutes: 45, drop: 12, weak: ['holiday', 'daily'] },
-      'nl-02': { scene: 'assets/scene/event-nl/nl-union.webp', label: 'NL-02', title: '馴鹿工會', name: '四十七頁團體協約', emoji: '📑', power: 40, minutes: 45, drop: 14, weak: ['animals', 'friends'] },
-      'nl-03': { scene: 'assets/scene/event-nl/nl-lobby.webp', label: 'NL-03', title: '壞孩子名單', name: '自動審核印章', emoji: '🔖', power: 55, minutes: 60, drop: 16, weak: ['daily', 'holiday'] },
-      'nl-04': { scene: 'assets/scene/event-nl/nl-lobby.webp', label: 'NL-04', title: '奇蹟生產事故', name: '量產奇蹟機', emoji: '⚙️', power: 70, minutes: 60, drop: 18, weak: ['recipe', 'weather'] },
-      'nl-05': { scene: 'assets/scene/event-nl/nl-vault.webp', label: 'NL-05', title: '地下第零層', name: '「無法處理」', emoji: '🗄️', power: 95, minutes: 90, drop: 28, boss: true, weak: ['holiday', 'memorial'] },
-      'nl-06': { scene: 'assets/scene/event-nl/nl-vault.webp', label: 'NL-06', title: '三百年前的信', name: '褪色的字跡', emoji: '📜', power: 100, minutes: 60, drop: 18, weak: ['memorial', 'county'] },
-      'nl-07': { scene: 'assets/scene/event-nl/nl-vault.webp', label: 'NL-07', title: '無法實現的願望', name: '答不出來的信', emoji: '💌', power: 115, minutes: 75, drop: 20, weak: ['friends', 'holiday'] },
-      'nl-08': { scene: 'assets/scene/event-nl/nl-town.webp', label: 'NL-08', title: '沒有聖誕節的小鎮', name: '地圖上沒有的路', emoji: '🗺️', power: 130, minutes: 75, drop: 22, weak: ['county', 'animals'] },
-      'nl-09': { scene: 'assets/scene/event-nl/nl-town.webp', label: 'NL-09', title: '世界上最漫長的一夜', name: '熄滅的諾耶爾', emoji: '🕯️', power: 150, minutes: 90, drop: 24, weak: ['weather', 'daily'] },
-      'nl-10': { scene: 'assets/scene/event-nl/nl-lobby.webp', label: 'NL-10', title: '今年換你收禮物', name: '聖誕老人這個職位', emoji: '🎅', power: 175, minutes: 120, drop: 34, boss: true, weak: ['holiday', 'friends', 'daily'] },
+      'nl-01': { art: 'event-nl/nl-01', skill: 'retain', scene: 'assets/scene/event-nl/nl-lobby.webp', label: 'NL-01', title: '本人已離職', name: '慰留信雪崩', emoji: '✉️', power: 30, minutes: 45, drop: 12, weak: ['holiday', 'daily'] },
+      'nl-02': { art: 'event-nl/nl-02', skill: 'clause', scene: 'assets/scene/event-nl/nl-union.webp', label: 'NL-02', title: '馴鹿工會', name: '四十七頁團體協約', emoji: '📑', power: 40, minutes: 45, drop: 14, weak: ['animals', 'friends'] },
+      'nl-03': { art: 'event-nl/nl-03', skill: 'stamp', scene: 'assets/scene/event-nl/nl-lobby.webp', label: 'NL-03', title: '壞孩子名單', name: '自動審核印章', emoji: '🔖', power: 55, minutes: 60, drop: 16, weak: ['daily', 'holiday'] },
+      'nl-04': { art: 'event-nl/nl-04', skill: 'mass', scene: 'assets/scene/event-nl/nl-lobby.webp', label: 'NL-04', title: '奇蹟生產事故', name: '量產奇蹟機', emoji: '⚙️', power: 70, minutes: 60, drop: 18, weak: ['recipe', 'weather'] },
+      'nl-05': { art: 'event-nl/nl-05', skill: 'unanswered', scene: 'assets/scene/event-nl/nl-vault.webp', label: 'NL-05', title: '地下第零層', name: '「無法處理」', emoji: '🗄️', power: 95, minutes: 90, drop: 28, boss: true, weak: ['holiday', 'memorial'] },
+      'nl-06': { art: 'event-nl/nl-06', skill: 'fade', scene: 'assets/scene/event-nl/nl-vault.webp', label: 'NL-06', title: '三百年前的信', name: '褪色的字跡', emoji: '📜', power: 100, minutes: 60, drop: 18, weak: ['memorial', 'county'] },
+      'nl-07': { art: 'event-nl/nl-07', skill: 'noanswer', scene: 'assets/scene/event-nl/nl-vault.webp', label: 'NL-07', title: '無法實現的願望', name: '答不出來的信', emoji: '💌', power: 115, minutes: 75, drop: 20, weak: ['friends', 'holiday'] },
+      'nl-08': { art: 'event-nl/nl-08', skill: 'nav', scene: 'assets/scene/event-nl/nl-town.webp', label: 'NL-08', title: '沒有聖誕節的小鎮', name: '地圖上沒有的路', emoji: '🗺️', power: 130, minutes: 75, drop: 22, weak: ['county', 'animals'] },
+      'nl-09': { art: 'event-nl/nl-09', skill: 'dark', scene: 'assets/scene/event-nl/nl-town.webp', label: 'NL-09', title: '世界上最漫長的一夜', name: '熄滅的諾耶爾', emoji: '🕯️', power: 150, minutes: 90, drop: 24, weak: ['weather', 'daily'] },
+      'nl-10': { art: 'event-nl/nl-10', skill: 'role', scene: 'assets/scene/event-nl/nl-lobby.webp', label: 'NL-10', title: '今年換你收禮物', name: '聖誕老人這個職位', emoji: '🎅', power: 175, minutes: 120, drop: 34, boss: true, weak: ['holiday', 'friends', 'daily'] },
     },
-    // 冬日信物（皮寶 12/7 WT-001～005；WT-006 橘貓的毛線球是備用、先不放）。圖還沒畫，先用郵戳占位圖
+    // 冬日信物（皮寶 12/7 WT-001～005；WT-006 橘貓的毛線球是備用、先不放）。圖湘 12/7 交
     titles: { 'nl-off': '準時下班' },
     keepsakes: {
       after: 'up', chance: 0.2, pity: 6, completeBonus: 60, completeTitle: 'nl-off',
       list: [
-        { id: 'wt-001', hint: '一封寫得非常有禮貌的信。', art: 'assets/events/nl/keepsakes/placeholder.webp', name: '第一百零七任的辭職信', text: '一封經過三百年慎重考慮的辭職信。字跡工整，措辭禮貌，最後特別註明冰箱裡的布丁不得擅自取用。', story: '離開不代表不曾熱愛。' },
-        { id: 'wt-002', hint: '它打不開寶庫。', art: 'assets/events/nl/keepsakes/placeholder.webp', name: '第二個抽屜的鑰匙', text: '一把磨損得很嚴重的黃銅鑰匙。它打開的是聖誕老人一直沒空整理的私人抽屜。', story: '有些東西不屬於管理局，只屬於他自己。' },
-        { id: 'wt-003', hint: '辭職信裡特別提到的東西。', art: 'assets/events/nl/keepsakes/placeholder.webp', name: '冰箱裡的布丁', text: '被聖誕老人鄭重寫進辭職信的私人財產。管理局盤點了三次，目前仍然下落不明。', story: '小湘表示對此毫不知情。' },
-        { id: 'wt-004', hint: '看過整整四十七頁。', art: 'assets/events/nl/keepsakes/placeholder.webp', name: '魯道夫的眼鏡', text: '陪魯道夫讀完四十七頁團體協約的圓框眼鏡。鏡片上還有凌晨三點的咖啡味。', story: '紅鼻子不是免費的照明設備。' },
-        { id: 'wt-005', hint: '寄出去三百年，還沒有回信。', art: 'assets/events/nl/keepsakes/placeholder.webp', name: '三百年前的信', text: '一封等了三百年才有人回的信。寫信的孩子後來當了聖誕老人，忘了自己也等過禮物。', story: '親愛的艾爾文，今年換你收禮物。' },
+        { id: 'wt-001', hint: '一封寫得非常有禮貌的信。', art: 'assets/events/nl/keepsakes/wt-001.webp', name: '第一百零七任的辭職信', text: '一封經過三百年慎重考慮的辭職信。字跡工整，措辭禮貌，最後特別註明冰箱裡的布丁不得擅自取用。', story: '離開不代表不曾熱愛。' },
+        { id: 'wt-002', hint: '它打不開寶庫。', art: 'assets/events/nl/keepsakes/wt-002.webp', name: '第二個抽屜的鑰匙', text: '一把磨損得很嚴重的黃銅鑰匙。它打開的是聖誕老人一直沒空整理的私人抽屜。', story: '有些東西不屬於管理局，只屬於他自己。' },
+        { id: 'wt-003', hint: '辭職信裡特別提到的東西。', art: 'assets/events/nl/keepsakes/wt-003.webp', name: '冰箱裡的布丁', text: '被聖誕老人鄭重寫進辭職信的私人財產。管理局盤點了三次，目前仍然下落不明。', story: '小湘表示對此毫不知情。' },
+        { id: 'wt-004', hint: '看過整整四十七頁。', art: 'assets/events/nl/keepsakes/wt-004.webp', name: '魯道夫的眼鏡', text: '陪魯道夫讀完四十七頁團體協約的圓框眼鏡。鏡片上還有凌晨三點的咖啡味。', story: '紅鼻子不是免費的照明設備。' },
+        { id: 'wt-005', hint: '寄出去三百年，還沒有回信。', art: 'assets/events/nl/keepsakes/wt-005.webp', name: '三百年前的信', text: '一封等了三百年才有人回的信。寫信的孩子後來當了聖誕老人，忘了自己也等過禮物。', story: '親愛的艾爾文，今年換你收禮物。' },
       ],
     },
     // 湘 12/7：小舖放主題＋系列糖。冬日系列糖等八位冬日限定居民（series 'noel'）上架才打開 soon
@@ -277,7 +277,7 @@ export function eventEnemy(eventId, stageId) {
     key: stageKey(eventId, stageId), event: eventId, eventStage: stageId, stage: s.label, name: s.name, emoji: s.emoji,
     art: s.art || `event-${eventId}/${stageId}`, power: s.power, minutes: s.minutes, weak: s.weak, boss: Boolean(s.boss),
     intro: s.intro || `「${s.title}」——${s.name}擋住了去路。`, win: s.win || `${s.name}退開了。`, lose: s.lose || `${s.name}太難纏了，先撤退再說。`,
-    weakHit: s.weakHit || `${s.name}被看穿了破綻！`, bio: s.bio || '', ...(s.story ? { story: s.story } : {}),
+    weakHit: s.weakHit || `${s.name}被看穿了破綻！`, bio: s.bio || '', skill: s.skill || null, ...(s.story ? { story: s.story } : {}),
   };
 }
 

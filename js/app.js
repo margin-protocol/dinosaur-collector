@@ -5149,7 +5149,10 @@ function sideSkillShort(skill, eff) {
   if (skill === 'rumor' && eff.out) return `📢 ${CHARACTERS[eff.out].name}會被謠言帶走`;
   if (skill === 'evaluate' && eff.low) return `📗 ${CHARACTERS[eff.low].name}會被評為沒價值`;
   const cutN = Object.keys(eff.cut || {}).length;
-  const short = { rename: ' −10%', noBond: '：羈絆不算', sanction: '：掉落減半', silence: '：技能料理信物不算', price: `：${cutN} 位 −30%`, selective: `：${cutN} 位 −20%`, fad: `：${cutN} 位不算戰力`, clearcut: '：同系列、羈絆不算' };
+  if (skill === 'unanswered' && eff.out) return `✉️ ${CHARACTERS[eff.out].name}會被信堆埋住`;
+  if (skill === 'fade' && eff.low) return `🖋️ ${CHARACTERS[eff.low].name}會慢慢變淡`;
+  const short = { rename: ' −10%', noBond: '：羈絆不算', sanction: '：掉落減半', silence: '：技能料理信物不算', price: `：${cutN} 位 −30%`, selective: `：${cutN} 位 −20%`, fad: `：${cutN} 位不算戰力`, clearcut: '：同系列、羈絆不算',
+    retain: `：${cutN} 位戰力減半`, clause: '：羈絆不算', stamp: `：${cutN} 位 −30%`, mass: '：同系列不算、−10%', noanswer: '：技能料理信物不算', nav: ' −15%', dark: ' −20%', role: '：羈絆技能料理信物不算' };
   return `⚔️ ${k.name}${short[skill] || ''}`;
 }
 // ── 主線／副本分頁（湘 11/27 選 A）。停在哪一頁只存在這支手機
@@ -5299,7 +5302,7 @@ function eventStageCard(def, stageId, now) {
   const btn = el('button', `battle-stage-card${e.boss ? ' is-boss' : ''}${lock ? ' is-locked' : ''}`); btn.type = 'button'; btn.disabled = Boolean(lock); btn.dataset.eventStage = stageId;
   btn.append(enemyArt(key));
   const info = el('div', 'battle-stage-card__info'); info.innerHTML = '<small></small><b></b><span></span>';
-  info.querySelector('small').textContent = `${e.stage}${e.boss ? ' · BOSS' : ''}`;
+  info.querySelector('small').textContent = `${e.stage}${e.boss ? ' · BOSS' : ''}${e.skill && side.SKILL_INFO[e.skill] ? ` · ${side.SKILL_INFO[e.skill].name}` : ''}`;
   info.querySelector('b').textContent = lock ? def.stages[stageId].title : e.name;
   info.querySelector('span').textContent = lock ? (/前一關|要先打完/.test(lock) ? '🔒 未解鎖' : '🔒 未開放') : st?.clears ? `${'★'.repeat(st.stars)}${'☆'.repeat(3 - st.stars)} · 最高 ${st.best}` : `建議戰力 ${e.power}`;
   btn.append(info);
@@ -5345,7 +5348,7 @@ function keepsakeShelf(def, prog) {
   const prog_ = el('div', 'event-keepsakes__prog'); const bar = el('span', 'event-keepsakes__bar'); const fill = el('i'); fill.style.width = `${Math.round(count / ks.list.length * 100)}%`; bar.append(fill);
   const unlocked = events.phaseDone(state, def, ks.after); const left = events.keepsakePityLeft(def, prog);
   prog_.append(el('span', null, `信物 ${count} / ${ks.list.length}`), bar, el('span', 'event-keepsakes__left', gotAll ? '五件收齊 ✦' : !unlocked ? `打完${def.phases.find(x => x.id === ks.after)?.name || '上卷'}開始掉落` : `最多再贏 ${left} 場`));
-  const reward = gotAll ? null : el('p', 'event-keepsakes__reward', `收齊得：${ks.completeBonus} ${def.token.name}＋稱號「${def.titles?.[ks.completeTitle] || ''}」＋收齊劇情`);
+  const reward = gotAll ? null : el('p', 'event-keepsakes__reward', `收齊得：${ks.completeBonus} ${def.token.name}＋稱號「${def.titles?.[ks.completeTitle] || ''}」${epilogue.has(`${def.id}:keepsake:complete`) ? '＋收齊劇情' : ''}`);
   const note = el('p', 'event-keepsakes__note', gotAll ? '五件信物都收齊了。點信物重看它們的故事。' : '點信物看它背後的故事。打完上卷後重複討伐，打贏有機會拿到。');
   let open = null; const scroll = el('div', 'ks-scroll'); scroll.hidden = true;
   const show = (k, btn) => {
@@ -5719,7 +5722,7 @@ function renderBattleStage() {
   }
   $('battle-enemy-intro').textContent = e.intro;
   $('battle-gift-hint').hidden = Boolean(e.wild || e.event || (e.side && !e.skill));
-  if (e.side && e.skill) { const k = side.SKILL_INFO[e.skill]; $('battle-gift-hint').textContent = `⚔️ 將軍技能「${k.name}」：${k.text}。破解：${k.counter}`; }
+  if ((e.side || e.event) && e.skill) { const k = side.SKILL_INFO[e.skill]; $('battle-gift-hint').textContent = `⚔️ ${e.side ? '將軍' : '敵人'}技能「${k.name}」：${k.text}。破解：${k.counter}`; }
   document.getElementById('gugu-tower')?.remove();
   if (e.floor) { // 咕咕（湘 11/28 A＋B）：書架層數＋禁書
     const ms = gugu.nextMilestone(state); const top = gugu.shelfCleared(state) >= gugu.SHELF.max;

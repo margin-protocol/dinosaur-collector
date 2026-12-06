@@ -15,7 +15,7 @@ const keyOf = (n) => `nl_${n}`;
 const actors = {};
 for (const [n, no] of Object.entries(RES)) if (CHARACTERS[no]) actors[keyOf(n)] = { name: n, src: characterSources(CHARACTERS[no].image) };
 for (const [n, f] of Object.entries(NPC)) actors[keyOf(n)] = { name: n, src: [`assets/events/nl/${f}.webp`] };
-for (const n of ['審核印章', '聖誕老人這個職位']) actors[keyOf(n)] = { name: n, src: [] };
+for (const [n, sid] of [['審核印章', 'nl-03'], ['聖誕老人這個職位', 'nl-10']]) actors[keyOf(n)] = { name: n, src: [`assets/enemies/event-nl/${sid}.webp`] }; // 會講話的敵人用敵人圖（湘 12/7 交）
 const bg = Object.fromEntries(Object.entries(def.stages).map(([id, s]) => [`nl:${id}`, s.scene]));
 
 function parse(line) {
@@ -72,7 +72,13 @@ export function buildNlStories(skin = '') {
   SKIN = skin; const ids = [];
   for (const [sid, parts] of Object.entries(NL_STORY)) {
     const s = def.stages[sid]; if (!s) continue;
-    if (parts.before) { register(sid, 'before', beatsOf(lines(parts.before), { bgKey: `nl:${sid}`, act: s.title, skin })); ids.push(`nl:${sid}:before`); }
+    if (parts.before) {
+      const beats = beatsOf(lines(parts.before), { bgKey: `nl:${sid}`, act: s.title, skin });
+      // 敵人圖（湘 12/7 交）：開打前最後一句敵人跳出來站右邊、畫面晃一下
+      const fk = `nl_foe_${sid}`; const lastB = beats[beats.length - 1];
+      if (s.art && lastB && !lastB.card && skin !== 'c') { actors[fk] ||= { name: s.name, src: [`assets/enemies/${s.art}.webp`] }; const left = (lastB.cast || []).find(([, side]) => side === 'L') || (lastB.cast || [])[0]; Object.assign(lastB, { cast: [...(left ? [[left[0], 'L']] : []), [fk, 'R']], fx: { [fk]: 'peek' }, shake: true }); }
+      register(sid, 'before', beats); ids.push(`nl:${sid}:before`);
+    }
     if (parts.after) { register(sid, 'after', afterBeats(sid, parts, SEVEN)); ids.push(`nl:${sid}:after`); }
   }
   return ids;

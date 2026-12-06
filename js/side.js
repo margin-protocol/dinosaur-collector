@@ -39,7 +39,20 @@ export const SKILL_INFO = {
   fad: { name: '退流行', text: '好感還沒到 Lv.3 的居民被嫌「退流行」，不算戰力', counter: '好感 Lv.3 以上的居民不會被嫌（喜歡不是一時興起）' },
   clearcut: { name: '剷平森林', text: '同系列、羈絆加成都不算', counter: '三位都是動物小湘：這裡有人住，森林不是空地' },
   evaluate: { name: '效益評鑑', text: '隊上戰力最低的那位被評為「沒有價值」，不算戰力', counter: '三位都是動物小湘：一起拒絕評鑑' },
+  // 冬日奇譚敵人技能（湘 12/7：活動敵人也要有 debuff）。破解多半是劇情裡解決那一關的居民，任何版本都算
+  retain: { name: '慰留信攻勢', text: '好感還沒到 Lv.3 的居民被慰留信留下來加班，戰力減半', counter: '好感 Lv.3 以上的居民不會被留住' },
+  clause: { name: '附件增生', text: '每改一條就多三份附件，羈絆加成不算', counter: '隊上有程不言：「附件還有六頁。」全部看完' },
+  stamp: { name: '自動退件', text: 'N、R 居民被蓋上「不符資格」，戰力 −30%', counter: '隊上有徐汀云：關掉自動判定' },
+  mass: { name: '統一出貨', text: '大家都被換成同一款薑餅，同系列加成不算、全隊戰力 −10%', counter: '隊上有簡牧陽：切斷電源' },
+  unanswered: { name: '你有收到嗎', text: '隊上戰力最高的一位被信堆埋住，不算戰力', counter: '吃過料理或好感 Lv.5 的居民不會被埋住' },
+  fade: { name: '字跡褪色', text: '隊上戰力最低的一位慢慢變淡，不算戰力', counter: '隊上有林晏洄：「牠曾經被你很認真地愛過。」記得的人不會淡掉' },
+  noanswer: { name: '沒有標準答案', text: '居民技能、料理、信物加成都不算', counter: '隊上有兩位以上「聞徐游杜程林簡」：一起回信' },
+  nav: { name: '導航拒絕前往', text: '「目的地不具節慶服務價值」，全隊戰力 −15%', counter: '隊上有聞止水：「關掉導航。」' },
+  dark: { name: '街燈熄滅', text: '城市一盞一盞暗下來，全隊戰力 −20%', counter: '隊上有杜今朝：提燈還亮著' },
+  role: { name: '終身職', text: '羈絆、居民技能、料理、信物加成都不算', counter: '隊上有游未遲：把紅色大衣摺好收起來' },
 };
+const SEVEN = ['聞止水', '徐汀云', '游未遲', '杜今朝', '程不言', '林晏洄', '簡牧陽'];
+const hasWho = (nos, who) => nos.some((no) => (CHARACTERS[no]?.name || '').includes(who));
 // 動物小湘分類（萬物不標價的技能、成就用）
 export const ANIMAL_CATS = ['044', '095']; // 貓咪小湘、Koda 小湘（Koda 是虎斑貓）
 export const ANIMAL_DOGS = ['048', '122']; // 狗狗小湘、柴犬小湘
@@ -267,6 +280,21 @@ export function skillEffect(skill, nos, { level = () => 1, fed = () => false, po
     const out = open.reduce((a, b) => (power(b) > power(a) ? b : a));
     return { out, mult: 1 };
   }
+  // 冬日奇譚
+  const ok = { countered: true, mult: 1 };
+  if (skill === 'retain') return cutOf(nos.filter((no) => level(no) < 3), 0.5);
+  if (skill === 'clause') return hasWho(nos, '程不言') ? ok : { noBond: true, mult: 1 };
+  if (skill === 'stamp') return hasWho(nos, '徐汀云') ? ok : cutOf(nos.filter((no) => ['N', 'R'].includes(CHARACTERS[no]?.rarity)), 0.3);
+  if (skill === 'mass') return hasWho(nos, '簡牧陽') ? ok : { noSeries: true, mult: 0.9 };
+  if (skill === 'unanswered') {
+    const open = nos.filter((no) => !fed(no) && level(no) < 5); if (!open.length) return ok;
+    return { out: open.reduce((a, b) => (power(b) > power(a) ? b : a)), mult: 1 };
+  }
+  if (skill === 'fade') { if (!nos.length || hasWho(nos, '林晏洄')) return ok; const low = nos.reduce((a, b) => (power(b) < power(a) ? b : a)); return { cut: { [low]: 1 }, low, mult: 1 }; }
+  if (skill === 'noanswer') return SEVEN.filter((w) => hasWho(nos, w)).length >= 2 ? ok : { noBuffs: true, mult: 1 };
+  if (skill === 'nav') return hasWho(nos, '聞止水') ? ok : { mult: 0.85 };
+  if (skill === 'dark') return hasWho(nos, '杜今朝') ? ok : { mult: 0.8 };
+  if (skill === 'role') return hasWho(nos, '游未遲') ? ok : { noBuffs: true, noBond: true, mult: 1 };
   return { mult: 1 };
 }
 
@@ -286,6 +314,19 @@ export function skillLines(skill, eff, nos) {
   if (skill === 'fad') return eff.countered ? [`🔍 ${info.name}｜滿櫃拿著放大鏡挑來挑去……`, '✦ 「我們一起很久了，才不是一時興起！」沒有人被嫌退流行！'] : [`🔍 ${info.name}｜「這隻已經退流行了！」${cutNames}這場不算戰力`];
   if (skill === 'clearcut') return eff.countered ? [`📐 ${info.name}｜無林攤開開發藍圖……`, '✦ 三位動物小湘站成一排：「這裡有人住！」森林保住了！'] : [`📐 ${info.name}｜森林被畫成空地，同系列、羈絆加成不算`];
   if (skill === 'evaluate') return eff.countered ? [`📗 ${info.name}｜「請先證明妳的存在價值。」`, '✦ 三位動物小湘一起搖頭：「我們不是為了你才存在的呀。」評鑑作廢！'] : [`📗 ${info.name}｜${name(eff.low)}被評為「沒有價值」，這場不算戰力`];
+  const nl = {
+    retain: ['📨 慰留信攻勢｜「您是本局不可或缺的人才！」', `📨 ${cutNames}被慰留信留下來加班（戰力減半）`, '✦ 「我要下班。」好感夠深的居民沒有被留住'],
+    clause: ['📑 附件增生｜每改一條就長出三份附件……', '📑 羈絆加成被條文淹沒了', '✦ 程不言翻到最後一頁：「附件還有六頁。」全部看完了'],
+    stamp: ['🔴 自動退件｜印章不讀內容就開始蓋……', `🔴 ${cutNames}被蓋上「不符資格」（戰力 −30%）`, '✦ 徐汀云關掉了自動判定，印章停了'],
+    mass: ['🍪 統一出貨｜機器開始量產一模一樣的東西……', '🍪 大家都被換成同一款薑餅（同系列不算、戰力 −10%）', '✦ 簡牧陽拔掉電源：「需求解析得很好，下次不要解析了。」'],
+    unanswered: ['✉️ 你有收到嗎｜沒回過的信一封一封疊上來……', `✉️ ${name(eff.out)}被信堆埋住，這場不算戰力`, '✦ 大家都吃飽了、心也穩，沒有人被埋住'],
+    fade: ['🖋️ 字跡褪色｜墨水一個字一個字淡掉……', `🖋️ ${name(eff.low)}慢慢變淡，這場不算戰力`, '✦ 林晏洄記得每一個人，沒有人淡掉'],
+    noanswer: ['❔ 沒有標準答案｜這封信沒有辦法用奇蹟解決……', '❔ 技能、料理、信物加成都用不上', '✦ 大家一人一句，回信寫好了'],
+    nav: ['🧭 導航拒絕前往｜「目的地不具節慶服務價值。」', '🧭 雪橇繞了遠路（戰力 −15%）', '✦ 聞止水：「關掉導航。」'],
+    dark: ['🕯️ 街燈熄滅｜諾耶爾一盞一盞暗下來……', '🕯️ 看不清路（戰力 −20%）', '✦ 杜今朝的提燈還亮著，大家跟著光走'],
+    role: ['🧥 終身職｜「只要世界上仍有願望，您就有義務繼續回應。」', '🧥 羈絆、技能、料理、信物加成都被大衣壓住了', '✦ 游未遲把紅色大衣摺好：「退休的人就不要搶年輕人的工作了。」'],
+  }[skill];
+  if (nl) return eff.countered ? [nl[0], nl[2]] : [nl[1]];
   return [];
 }
 

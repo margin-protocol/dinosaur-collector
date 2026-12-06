@@ -267,7 +267,7 @@ export function teamPower(state, nos, enemyId) {
   const heroIds = Object.values(BADGE_HEROES);
   const heroParty = heroIds.every(Boolean) && heroIds.every((no) => nos.includes(no));
   // 系列支線：將軍技能（rumor＝最強、沒吃料理也不是 Lv.5 的那位不算戰力）與系列居民加成
-  const sideSkill = enemy?.side && enemy.skill ? skillEffect(enemy.skill, nos, { level: (no) => levelOf(state.affection?.[no]?.pts || 0), fed: (no) => Boolean(state.kitchen?.buffs?.[no]), power: (no) => siangPower(state, no)?.power || 0 }) : null;
+  const sideSkill = (enemy?.side || enemy?.event) && enemy.skill ? skillEffect(enemy.skill, nos, { level: (no) => levelOf(state.affection?.[no]?.pts || 0), fed: (no) => Boolean(state.kitchen?.buffs?.[no]), power: (no) => siangPower(state, no)?.power || 0 }) : null;
   const sideBonus = enemy?.side ? lineSeriesBonus(enemy.side, nos) : { n: 0, power: 0 };
   const cut = sideSkill?.cut || (sideSkill?.out ? { [sideSkill.out]: 1 } : null);
   const rumorOut = cut ? members.reduce((n, m) => n + m.power * (cut[m.no] || 0), 0) : 0;
@@ -276,7 +276,7 @@ export function teamPower(state, nos, enemyId) {
   const skills = sideSkill?.noBuffs ? { speed: 0, power: 0, list: [] } : teamSkills(nos, { level: (no) => levelOf(state.affection?.[no]?.pts || 0), world: worldNo }); // 居民專屬技能（2.0）
   // 異世活動信物：只在該活動關卡有效
   const evDef = enemy?.event ? EVENT_DEFS[enemy.event] : null;
-  const keepsakes = evDef ? keepsakePower(evDef, state.events?.[evDef.id]?.keepsakes, nos, { worldOf: worldNo, eventFood: Boolean(food && isEventRecipe(food.dish)) }) : { power: 0, list: [] };
+  const keepsakes = evDef && !sideSkill?.noBuffs ? keepsakePower(evDef, state.events?.[evDef.id]?.keepsakes, nos, { worldOf: worldNo, eventFood: Boolean(food && isEventRecipe(food.dish)) }) : { power: 0, list: [] };
   // 稱號加成（湘 11/27）：戴著才有效；一統「不容異議」也會關掉
   const tb = sideSkill?.noBuffs ? null : state.title?.buff;
   const titlePower = (Number(tb?.power) || 0) + (tb?.event && enemy?.event === tb.event ? Number(tb.eventPower) || 0 : 0);
