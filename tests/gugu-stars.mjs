@@ -45,3 +45,12 @@ test('星星獎勵表：每 3 顆一份、化石合計 45、滿 90 顆有稱號'
   assert.equal(G.totalStars(s), 90); G.grantStarRewards(s); assert.equal(s.wishEgg.stock, 3);
   assert.ok(ownedTitles(s).find((t) => t.key === 'special:gugu-fullstar').owned);
 });
+
+test('書架三星門檻 1.45 倍（湘 12/6），一般關卡還是 1.6', () => {
+  assert.equal(G.SHELF.three, 1.45);
+  assert.equal(B.threeStarOf({ floor: 30 }), 1.45);
+  assert.equal(B.threeStarOf({}), 1.6);
+  assert.equal(B.starsOf(575.5 / 396, true, B.threeStarOf({ floor: 30 })), 3); // 最強隊全滿剛好三星
+  assert.equal(B.starsOf(537.4 / 396, true, B.threeStarOf({ floor: 30 })), 2); // 重複 4 星還差一點
+  assert.equal(B.starsOf(1.5, true), 2);
+});

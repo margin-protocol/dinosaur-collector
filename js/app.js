@@ -5642,7 +5642,7 @@ function renderBattleStage() {
   if (e.floor) { // 咕咕（湘 11/28 A＋B）：書架層數＋禁書
     const ms = gugu.nextMilestone(state); const top = gugu.shelfCleared(state) >= gugu.SHELF.max;
     if (gugu.guguStarsOn()) { renderGuguStarTower(e.floor); const fs2 = gugu.floorStars(state, e.floor); const nr = gugu.nextStarReward(state); const again = e.floor <= gugu.shelfCleared(state);
-      $('battle-gift-hint').textContent = `📚 ${again ? `重刷第 ${e.floor} 層：${fs2 >= 3 ? '已經三星了，' : `目前 ${fs2} 星，打到更多星就會記下來，`}不會往上爬。` : `打贏就爬上第 ${e.floor} 層。`}${!again && ms ? `第 ${ms.floor} 層里程碑：${gugu.milestoneText(ms)}。` : ''}\n⭐ 書架星星 ${gugu.totalStars(state)} / ${gugu.MAX_STARS}${nr ? `：滿 ${nr.at} 顆送${gugu.starRewardText(nr)}` : '：全部拿到了！'}\n📜 禁書 ${gugu.pagesOwned(state).length} / ${gugu.GUGU_PAGES.length}：打贏有機會掉一頁，連續 4 場沒掉第 5 場一定掉。`;
+      $('battle-gift-hint').textContent = `📚 ${again ? `重刷第 ${e.floor} 層：${fs2 >= 3 ? '已經三星了，' : `目前 ${fs2} 星，打到更多星就會記下來，`}不會往上爬。` : `打贏就爬上第 ${e.floor} 層。`}三星要戰力達對手 ${gugu.SHELF.three} 倍。${!again && ms ? `第 ${ms.floor} 層里程碑：${gugu.milestoneText(ms)}。` : ''}\n⭐ 書架星星 ${gugu.totalStars(state)} / ${gugu.MAX_STARS}${nr ? `：滿 ${nr.at} 顆送${gugu.starRewardText(nr)}` : '：全部拿到了！'}\n📜 禁書 ${gugu.pagesOwned(state).length} / ${gugu.GUGU_PAGES.length}：打贏有機會掉一頁，連續 4 場沒掉第 5 場一定掉。`;
     } else {
     renderGuguTower(e.floor, top); // 湘 12/1 選 A：書架塔
     $('battle-gift-hint').textContent = `📚 ${top ? `已經爬到最頂層（第 ${gugu.SHELF.max} 層）了！` : `打贏就爬上第 ${e.floor} 層，咕咕會變強，獎勵也變多。`}${ms ? `第 ${ms.floor} 層里程碑：${gugu.milestoneText(ms)}。` : ''}\n📜 禁書 ${gugu.pagesOwned(state).length} / ${gugu.GUGU_PAGES.length}：打贏有機會掉一頁，連續 4 場沒掉第 5 場一定掉。`; }

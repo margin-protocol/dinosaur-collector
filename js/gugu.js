@@ -8,7 +8,7 @@ export const GUGU_LIVE = true; // 湘 11/28 下午說直接上
 export const guguOn = () => GUGU_LIVE || Boolean(globalThis.__SIANG_TEST__);
 export { GUGU_PAGES, GUGU_BOOK };
 
-export const SHELF = { base: 48, step: 12, max: 30, every: 5 };
+export const SHELF = { base: 48, step: 12, max: 30, every: 5, three: 1.45 }; // three：書架三星要戰力達對手幾倍（湘 12/6 選 1.45：難度不變、頂層只有滿配拿得到三星；一般關卡是 1.6）
 // 重刷拿三星＋星星獎勵（湘 12/3）：每層記最高星，星星加起來每 3 顆一份獎勵；先只在測試服
 export const GUGU_STARS_LIVE = true; // 湘 12/3 晚上說「上」
 export const guguStarsOn = () => GUGU_STARS_LIVE || Boolean(globalThis.__SIANG_TEST__);

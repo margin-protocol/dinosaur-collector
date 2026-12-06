@@ -11,7 +11,7 @@ import { levelOf } from './affection.js';
 import { ensureGifts } from './gifts.js';
 import { todayKey } from './wishes.js';
 import { GUGU_REVIEWS, REVIEW_ORDER } from './gugu-reviews.js';
-import { guguOn, starRewardText, shelfFloor, floorPower, floorBadges, recordGugu, milestoneText, GUGU_BOOK, GUGU_PAGES } from './gugu.js';
+import { SHELF, guguOn, starRewardText, shelfFloor, floorPower, floorBadges, recordGugu, milestoneText, GUGU_BOOK, GUGU_PAGES } from './gugu.js';
 import { HERO_SHOP, HERO_LINES, PARTY_LINES, PARTY_REPORT, heroOffer } from './badge-heroes.js';
 import { WEATHER_LINES } from './weather-lines.js';
 import { RECIPE_LINES } from './recipe-lines.js';
@@ -320,7 +320,7 @@ export function forecast(state, nos, enemyId) {
   const ratio = team.total / enemyFor(state, enemyId).power;
   const chance = ratio >= 1 ? 1 : ratio < 0.7 ? 0 : (ratio - 0.7) / 0.3;
   const label = ratio >= 1.6 ? '輕鬆勝利' : ratio >= 1.2 ? '穩穩的' : ratio >= 1 ? '勢均力敵' : ratio >= 0.7 ? '有點危險' : '還打不贏';
-  return { ...team, ratio, chance, label, minutes: Math.max(1, Math.round(enemyFor(state, enemyId).minutes * (team.weakHit ? .75 : 1) * (1 - Math.min(SPEED_CAP, (team.bond?.speed || 0) + (team.food?.kind === 'speed' ? team.food.value : 0) + (team.skills?.speed || 0))))), stars: starsOf(ratio, chance === 1) };
+  return { ...team, ratio, chance, label, minutes: Math.max(1, Math.round(enemyFor(state, enemyId).minutes * (team.weakHit ? .75 : 1) * (1 - Math.min(SPEED_CAP, (team.bond?.speed || 0) + (team.food?.kind === 'speed' ? team.food.value : 0) + (team.skills?.speed || 0))))), stars: starsOf(ratio, chance === 1, threeStarOf(enemyFor(state, enemyId))) };
 }
 
 export const scoreOf = (ratio, weakHit, win) => (win ? Math.round(ratio * 1000) + (weakHit ? 150 : 0) : Math.round(ratio * 400));
@@ -332,7 +332,8 @@ export function starGiftFor(chapter, rand = Math.random) {
   return { ...STAR_GIFT, ingredients: pool.length ? [pool[Math.floor(rand() * pool.length) % pool.length].id] : [] };
 }
 export const starGiftText = (g) => [g.badges && `徽章 +${g.badges}`, g.fossils && `+${g.fossils} 化石`, g.ingredients?.length && ingredientText(g.ingredients)].filter(Boolean).join('、');
-export const starsOf = (ratio, win) => (!win ? 0 : ratio >= 1.6 ? 3 : ratio >= 1.2 ? 2 : 1);
+export const starsOf = (ratio, win, three = 1.6) => (!win ? 0 : ratio >= three ? 3 : ratio >= 1.2 ? 2 : 1);
+export const threeStarOf = (enemy) => (enemy?.floor ? SHELF.three : 1.6); // 咕咕書架三星門檻比較低（第 30 層滿配剛好拿得到）
 
 const ACTIONS = {
   daily: '{name}揮了揮湯匙，認真地打了一下！', weather: '{name}招來一陣風，把對手吹得東倒西歪。', animals: '{name}撲上去咬了一口（輕輕的）。',
@@ -435,7 +436,7 @@ export function startBattle(state, enemyId, nos, { now = new Date(), rand = Math
   const f = forecast(state, nos, enemyId);
   const win = rand() < f.chance;
   const score = scoreOf(f.ratio, f.weakHit, win);
-  const stars = starsOf(f.ratio, win);
+  const stars = starsOf(f.ratio, win, threeStarOf(enemy));
   const minutes = f.minutes;
   const discovered = discoverBond(state, nos, now);
   const log = [enemy.intro, ...nos.map(actionLine)];
@@ -470,7 +471,7 @@ export function startBattle(state, enemyId, nos, { now = new Date(), rand = Math
     const sum = { badges: loot.badges, energy: loot.energy, fossils: loot.fossils };
     for (let k = 1; k < runs; k++) {
       const w = rand() < f.chance; if (w) wins += 1;
-      const st2 = starsOf(f.ratio, w);
+      const st2 = starsOf(f.ratio, w, threeStarOf(enemy));
       sum.badges += w ? (enemy.boss ? 3 : enemy.floor ? floorBadges(enemy.floor) : 1) : 0; sum.energy += w ? Math.round(enemy.power * (0.5 + 0.1 * st2)) : 5; sum.fossils += w && enemy.boss ? 3 : 0;
     }
     for (const k of ['badges', 'energy', 'fossils']) loot[k] = Math.round(sum[k] * NIGHT.mult);
