@@ -12,10 +12,17 @@ const nowMs = () => (window.__OS_NOW__ ? Date.parse(window.__OS_NOW__) : Date.no
 const token = () => { try { return localStorage.getItem(REVIEWER_KEY) || ''; } catch { return ''; } };
 const params = new URLSearchParams(location.search);
 
-let events = []; let birthdays = []; let rhythm = [];
+let events = []; let birthdays = []; let rhythm = []; let shipped = [];
 let view = (() => { try { return localStorage.getItem(VIEW_KEY) || 'home'; } catch { return 'home'; } })();
 let detailN = 0; let month = null; let showDone = false;
 
+// 最近上架（湘 12/7 要自動更新）：直接讀遊戲的更新公告 changelog.json，正式服上了什麼就自動出現
+async function loadShipped() {
+  try {
+    const list = window.__OS_CHANGELOG__ || await (await fetch('../changelog.json', { cache: 'no-store' })).json();
+    shipped = list.filter((x) => x && x.version && x.title).slice(0, 40);
+  } catch { shipped = []; }
+}
 async function load() {
   if (window.__OS_DATA__) { events = window.__OS_DATA__.events; birthdays = window.__OS_DATA__.birthdays || []; rhythm = window.__OS_DATA__.rhythm || []; return true; }
   if (!token()) { renderLogin(); return false; }
@@ -95,7 +102,7 @@ function renderLogin(msg = '') {
   document.getElementById('login').addEventListener('submit', async (ev) => {
     ev.preventDefault(); const v = document.getElementById('pw').value.trim(); if (!v) return;
     try { localStorage.setItem(REVIEWER_KEY, v); } catch {}
-    if (await load()) render();
+    if (await load()) { await loadShipped(); render(); }
   });
 }
 
@@ -150,12 +157,21 @@ function renderHome() {
   <section><h2 class="a-h">角色生日 <small>提前一週提醒你準備生日活動</small></h2>
     ${bdays.length ? `<ul class="a-bday">${bdays.map((m) => { const left = C.daysUntil(m.ms, now); return `<li class="${left <= 7 ? 'soon' : ''}"><a href="${esc(m.b.url)}" target="_blank" rel="noopener"><em>${C.md(m.ms)}</em><b>${esc(m.b.name)}</b><span>${left === 0 ? '今天！' : `還有 ${left} 天`}</span></a></li>`; }).join('')}</ul>` : `<p class="note">${birthdays.length ? '接下來三個月沒有人生日。' : '還沒有登記生日。按右下「＋」→生日。'}</p>`}
   </section>
+  ${shippedHtml(now)}
   <section><h2 class="a-h">誰手上有什麼 <small>還沒做的清單項</small></h2><div class="a-who">
     ${Object.entries(who).map(([name, arr]) => `<div><b>${name}<i>${arr.length}</i></b><p>${esc(whoText(arr))}</p></div>`).join('')}
   </div></section>
   <footer class="a-foot"><span>— notes in the margin —</span>
     <button class="btn" id="push-btn">每晚 8 點提醒我</button><span class="note" id="push-note">明天上線、到期要決定、快上線但清單不到八成的、一週後生日的，會推到這支手機；週四再提醒沒過關的上架節奏。</span></footer>`;
   document.getElementById('push-btn').addEventListener('click', enablePush);
+}
+function shippedHtml(now) {
+  const from = C.dayKey(now - 6 * 86400e3);
+  const week = shipped.filter((x) => String(x.date) >= from);
+  if (!week.length) return '';
+  const days = [...new Set(week.map((x) => x.date))];
+  return `<section><h2 class="a-h">最近上架 <small>七天內・讀遊戲更新公告，自動更新</small></h2><ul class="a-ship">
+    ${days.map((d) => `<li><em>${Number(d.slice(5, 7))}/${Number(d.slice(8))}</em><div>${week.filter((x) => x.date === d).map((x) => `<p class="${x.test ? 'tst' : ''}">${esc(x.title)}${x.test ? '<i>測試服</i>' : ''}</p>`).join('')}</div></li>`).join('')}</ul></section>`;
 }
 function kindWord(m) { return { promo: '宣傳', bday: '生日', decide: '要決定', launch: '上線', start: '開始', end: '結束', mark: '節點' }[m.kind] || ''; }
 function alertNote(m) {
@@ -382,4 +398,4 @@ const fab = document.createElement('button'); fab.className = 'fab'; fab.id = 'f
 fab.addEventListener('click', () => openAdd(view === 'home' || view === 'tea' ? 'idea' : 'event')); document.body.append(fab);
 if (params.get('view')) view = params.get('view');
 if (params.get('n')) { view = 'detail'; detailN = Number(params.get('n')); }
-if (await load()) render();
+if (await load()) { await loadShipped(); render(); }

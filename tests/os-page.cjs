@@ -20,7 +20,7 @@ const server = http.createServer((req, res) => { const f = path.join(root, decod
   const width = Number(process.env.WIDTH || 390);
   const page = await browser.newPage({ viewport: { width, height: 844 }, deviceScaleFactor: process.env.SHOT ? 2 : 1 });
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
-  await page.addInitScript((d) => { window.__OS_DATA__ = d; window.__OS_NOW__ = '2026-12-03T17:30:00+08:00'; try { localStorage.removeItem('margin-os:view:v1'); } catch {} }, data);
+  await page.addInitScript((d) => { window.__OS_DATA__ = d; window.__OS_NOW__ = '2026-12-03T17:30:00+08:00'; window.__OS_CHANGELOG__ = [{ version: 'x2', date: '2026-12-03', title: '新居民：測試', test: false }, { version: 'x1', date: '2026-12-02', title: '測試服功能', test: true }, { version: 'x0', date: '2026-11-20', title: '很久以前' }]; try { localStorage.removeItem('margin-os:view:v1'); } catch {} }, data);
   const writes = []; await page.exposeFunction('__osWriteLog', (b) => writes.push(b));
   if (!process.env.OS_DATA) await page.addInitScript(() => { window.__OS_WRITE__ = async (b) => { await window.__osWriteLog(b); return { ok: true, n: 99 }; }; });
   const shot = async (name) => { if (process.env.SHOT) { await page.evaluate(() => { document.querySelector('nav.tabs').style.position = 'static'; }); await page.screenshot({ path: path.join(process.env.SHOT, `${name}.png`), fullPage: true }); await page.evaluate(() => { document.querySelector('nav.tabs').style.position = ''; }); } };
@@ -40,6 +40,7 @@ const server = http.createServer((req, res) => { const f = path.join(root, decod
     if (await page.locator('dialog#add .f-rule').isVisible()) throw new Error('沒選骰命就出現規則'); await page.selectOption('dialog#add [name=line]', '骰命'); if (await page.locator('dialog#add .f-rule').isHidden()) throw new Error('選骰命沒出現規則');
     await page.click('dialog#add [data-close]');
   }
+  if (!process.env.OS_DATA) { const t = await page.textContent('.a-ship'); if (!t.includes('新居民：測試') || t.includes('很久以前')) throw new Error('最近上架不對：' + t); }
   await noScroll('總覽'); await shot('os-home');
   await page.locator('.a-list li button').nth(0).click(); await page.waitForSelector('.d-title');
   await noScroll('活動頁');

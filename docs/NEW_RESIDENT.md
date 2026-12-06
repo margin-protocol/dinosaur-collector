@@ -75,3 +75,7 @@ NO=118 W=360,430 SHOT=/mnt/project-files/previews/new-118/dex node tests/residen
 2. 湘說 OK → 跑相關測試 → `git checkout docs/review` → changelog.json 最上面加一筆（玩家口吻）→ rebase origin/main → 作者「德寶 (Claude)」推 main。
 3. 推 main 後 GitHub Pages 和 betweenthepages.pages.dev 都會自動更新。
 4. 專案記憶更新下一個空號。
+
+## 最後：更新頁邊工作台（湘 12/7）
+上架後在私人 repo `margin-protocol/margin-os` 開一張 Issue（`種類:活動`、`階段:8 結案歸檔`、`大小:小型更新`、`作品:頁間居民`，內文 `<!-- margin-os\nstart: 上線日 -->`）並關掉，當上架紀錄。
+工作台總覽的「最近上架」會自動讀 changelog.json，不用另外填。
