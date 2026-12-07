@@ -136,7 +136,7 @@ export const EGGS = {
     warmthNeeded: 100,
     hatches: null,
     stocked: true, // 見面時掃描湘的約會 QR Code 取得
-    pool: { '014': 20, '042': 20, '083': 20, '084': 20, '107': 20, '100': 20, '129': 20, '134': 20 }, // 約會小湘、蝰蝰♡、蝰蝰睡著版、換我睡著版、府城燈籠、一萬天、埔里飽食記、指尖發表會（湘 11/20：機率都一樣）
+    pool: { '014': 20, '042': 20, '083': 20, '084': 20, '107': 20, '100': 20, '129': 20, '134': 20, '135': 20 }, // 約會小湘、蝰蝰♡、蝰蝰睡著版、換我睡著版、府城燈籠、一萬天、埔里飽食記、指尖發表會、懶惰有理（湘 11/20：機率都一樣）
     // 正式三層素材：assets/eggs/date/{shell,glow,cracks}.webp
   },
   county: {
@@ -485,6 +485,7 @@ const CHARACTER_TABLE = {
   '132': { no: '132', name: '十五年，尚未結案・小湘＆ㄊㄧ', rarity: 'UR', line: '「本案無結案日期。」', image: 'siang-132-fifteen-years', series: 'friends', special: true, pair: true }, // ㄊㄧ生日特別篇：TRUE END 送
   '133': { no: '133', name: '奇怪的公文又增加了・ㄊㄧ', rarity: 'SSR', line: '「奇怪的公文又增加了……我需要一點時間處理這個資訊。」', image: 'siang-133-overload-ti', series: 'friends', special: true, he: true }, // ㄊㄧ生日特別篇：PD 小卡十張收齊送（湘 12/7 文案，docs/SIANG_130-133_TI_BIRTHDAY.md）
   '134': { no: '134', name: '指尖發表會・小湘＆小蝰', rarity: 'SSR', line: '小湘：「你看你看！這個紅色叫酒漬櫻桃！」小蝰：「嗯，跟妳今天的裙子是同一個紅。」小湘：「……你怎麼連這個都看得出來。」', image: 'siang-134-nail-date', series: 'date', special: true, pair: true }, // 美甲約會（湘 12/7）：小湘做了新指甲，第一個跑去給小蝰看。約會蛋池（八位各 20），文案德寶寫，docs/SIANG_134_NAIL_DATE.md
+  '135': { no: '135', name: '懶惰有理・小湘＆小蝰', rarity: 'SSR', line: '小湘：「小蝰～我的腳指甲又長長了。」小蝰：「……明天晚上好不好？」小湘：「你昨天也這樣說。」小蝰：「所以我現在在剪啊。」', image: 'siang-135-lazy-date', series: 'date', special: true, pair: true }, // 剪腳指甲（湘 12/7）：小湘撒嬌叫小蝰剪，他說明天晚上好不好，但真的都會剪。約會蛋池（九位各 20），文案德寶寫，docs/SIANG_135_LAZY_DATE.md
   '127': { no: '127', name: '紅絲帶・小湘', rarity: 'SSR', line: '「我們可以共享一張餐桌，也可以共享一個明天。」', image: 'siang-127-red-ribbon', series: 'memorial', special: true },
   // 異世・骰命之書《以龍之名》（湘 11/29，皮寶文案、湘畫）：DI-001 初生之翼・小龍＝走到 E13 孵化那一刻送（不進任何蛋池）；DI-002～009 封面八位職業卡。
   // 骰命之書 2026-12-01 00:00 正式開放（湘 11/30「推上去」）：sidePreview＝DICE_OPEN，時間到正式服就看得到。開放／內測時改這裡（見 js/dice.js DICE_OPEN_AT）。文案原稿 /mnt 專案資料夾 dice-book/copy/

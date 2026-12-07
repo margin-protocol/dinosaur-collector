@@ -2529,7 +2529,9 @@ function openDexDetail(no) {
   $('dex-detail-stars').replaceChildren(Object.assign(document.createElement('b'), { textContent: starText(stars) }), Object.assign(document.createElement('span'), { textContent: stars >= battle.MAX_STARS ? `星級 ${stars} / ${battle.MAX_STARS} · 已滿星！討伐戰力 +${stars * 10}%，再遇見${pronoun(c.no)}會變成 2 顆 ${c.rarity} 星光糖` : `星級 ${stars} / ${battle.MAX_STARS} · 再孵到${pronoun(c.no)}一次或餵星光糖 +1 星${stars ? `（目前討伐戰力 +${stars * 10}%）` : '（每星討伐戰力 +10%）'}` }));
   renderDexCandy(no, owned); renderSeriesCandy(no, owned);
   $('dex-detail-name').textContent = owned ? c.name : '???';
-  $('dex-detail-line').textContent = owned ? c.line : '';
+  // 雙人卡（pair）台詞一人一行，免得「」小／蝰：」被拆在兩行（湘 12/7 No.135）
+  if (owned && c.pair) $('dex-detail-line').replaceChildren(...c.line.split(/(?<=」)(?=[^「」]{1,6}：「)/).map(t => { const s = el('span', 'para', t); s.style.display = 'block'; return s; }));
+  else $('dex-detail-line').textContent = owned ? c.line : '';
   $('dex-detail-line').hidden = !owned;
   // 居民檔案／原典（湘 11/25）：有原典資料的居民，收集後才看得到
   $('dex-detail-origin').hidden = !(owned && c.origin);
