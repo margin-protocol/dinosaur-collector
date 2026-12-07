@@ -101,3 +101,52 @@
 :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) :is(.sdk-page, .sdk-ms) { background:var(--t-raised); border-color:var(--t-line); color:var(--t-text); }
 :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) :is(.sdk-page small, .sdk-ms b, .sdk-shelf b) { color:var(--t-accent); }
 :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .sdk-page.is-next { border-color:var(--t-accent); background:var(--t-selected); }
+/* ── 解完的完成小卡（湘 12/8）── */
+.sdk-done { text-align:center; }
+.sdk-done__eyebrow { display:block; font:600 10.5px/1 var(--font-latin, serif); letter-spacing:.28em; color:#d2a391; }
+.sdk-done__title { margin:6px 0 2px; font:600 20px/1.4 var(--font-display); color:#f6ede6; }
+.sdk-done__stat { margin:2px 0 12px; font-size:12px; opacity:.72; }
+.sdk-done__stars { display:flex; justify-content:center; gap:6px; margin:4px 0 2px; font-size:28px; line-height:1; }
+.sdk-done__stars i { font-style:normal; color:#ffffff26; }
+.sdk-done__stars i.on { color:#ffd36b; text-shadow:0 0 10px #ffd36b88; }
+.sdk-done.is-in .sdk-done__stars i.on { animation:sdkPop .45s cubic-bezier(.3,1.6,.5,1) calc(.25s + var(--d) * .18s) both; }
+.sdk-done__gifts { list-style:none; margin:0 0 8px; padding:0; display:grid; gap:6px; text-align:left; }
+.sdk-done__gifts li { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:8px; padding:8px 12px; border-radius:12px; background:#ffd9a814; border:1px solid #ffd9a833; }
+.sdk-done__ico { font-size:18px; }
+.sdk-done__gifts b { font-weight:600; color:#ffd9a8; font-size:14px; }
+.sdk-done__gifts small { font-size:11px; opacity:.65; }
+.sdk-done__bond { display:flex; align-items:center; gap:10px; padding:8px 12px; margin:0 0 8px; border-radius:12px; background:#f0a8c014; border:1px solid #f0a8c033; text-align:left; font-size:13px; }
+.sdk-done__bond small { display:block; font-size:11px; opacity:.75; }
+.sdk-done__faces { display:flex; flex:none; }
+.sdk-done__faces i { position:relative; width:24px; height:24px; margin-left:-7px; border-radius:50%; overflow:hidden; border:1.5px solid #2a2230; background:#3a3040; }
+.sdk-done__faces i:first-child { margin-left:0; }
+.sdk-done__faces img { position:absolute; height:auto; max-width:none; pointer-events:none; }
+.sdk-done__none { margin:0 0 10px; font-size:12.5px; opacity:.7; }
+.sdk-done__actions { display:grid; grid-template-columns:1fr 1.5fr; gap:8px; margin-top:6px; }
+.sdk-done__actions .btn { width:100%; min-height:44px; margin:0; }
+.sdk-done__stay { min-height:44px; border-radius:14px; border:1px solid #ffffff2a; background:transparent; color:inherit; font-size:13px; opacity:.85; }
+@keyframes sdkPop { from { transform:scale(.3); opacity:0; } }
+@keyframes sdkRise { from { transform:translateY(24px) scale(.96); opacity:0; } }
+
+/* A：置中證書卡 */
+.sdk-done--a { position:fixed; inset:0; z-index:5; display:grid; place-items:center; padding:20px; background:#0b070a00; transition:background .3s; }
+.sdk-done--a.is-in { background:#0b070aaa; backdrop-filter:blur(2px); }
+.sdk-done--a .sdk-done__panel { width:min(100%, 340px); padding:20px 18px 16px; border-radius:22px; background:linear-gradient(180deg,#2c2331,#221a26); border:1px solid #ffd9a855; box-shadow:0 0 0 4px #ffd9a812, 0 18px 40px #000a; }
+.sdk-done--a.is-in .sdk-done__panel { animation:sdkRise .45s cubic-bezier(.3,1.3,.5,1) both; }
+
+/* 淺色主題 */
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .sdk-done--a .sdk-done__panel { background:var(--t-panel); border-color:var(--t-accent); color:var(--t-text); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .sdk-done--a :is(.sdk-done__title) { color:var(--t-text); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .sdk-done--a .sdk-done__gifts li { background:var(--t-raised); border-color:var(--t-line); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .sdk-done--a :is(.sdk-done__gifts b, .sdk-done__eyebrow) { color:var(--t-accent); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .sdk-done__stay { border-color:var(--t-line); color:var(--t-text); }
+@media (prefers-reduced-motion:reduce) { .sdk-done *, .sdk-done { animation:none !important; } }
+/* 完成小卡微調 */
+.sdk-done :is(.sdk-done__title, .sdk-done__stat, .sdk-done__gifts b, .sdk-done__bond) { font-family:"Noto Serif TC", "Noto Serif CJK TC", serif; font-variant-numeric:lining-nums; }
+.sdk-done__bond { flex-direction:column; align-items:stretch; gap:6px; }
+.sdk-done__bond > span:last-child { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+.sdk-done__bond small { display:inline; }
+.sdk-done__faces { justify-content:flex-start; padding-left:7px; }
+.sdk-done__faces i { width:26px; height:26px; margin-left:-5px; }
+.sdk-done__next { white-space:nowrap; font-size:15px; }
+.sdk-done__bond b { font-weight:600; color:#f0a8c0; }

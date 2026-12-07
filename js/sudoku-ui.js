@@ -158,6 +158,7 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
     $('sudoku-book-note').textContent = `${b.day === date() ? '今天的謎題本能量領過了。' : `今天第一次解完一頁另送 ${BOOK_DAILY} 能量。`}${p && !p.done ? `第 ${p.page} 頁還沒解完，點它接著解。` : ''}`;
   }
   function render() {
+    if (tab === 'book' || !play().done) $('sudoku-done')?.remove();
     renderTabs();
     if (tab === 'book') { stopClock(); renderBook(); return; }
     renderMode(); renderLevels(); renderMeta(); renderGrid(); renderKeys(); renderFoot(); }
@@ -180,12 +181,51 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
         const b = r.book; const extra = [b.bonus && `+${b.bonus} 能量`, ...b.gifts.map((g) => `${g.stars}★ 獎勵：${g.label}`), bond].filter(Boolean).join('，');
         line = `第 ${b.page} 頁 ${'★'.repeat(b.stars)}${'☆'.repeat(3 - b.stars)}${extra ? `，${extra}` : ''}。`;
         if (r.reward || b.gifts.length || r.bond?.length) onReward?.(r);
-        render(); return;
+        render(); showFinish(r); return;
       }
       line = r.reward ? `解開了！今天的${LEVELS[level].label}題 +${r.reward} 能量${bond ? `，${bond}` : ''}。` : bond ? `解開了！${bond}。` : pick(LINES.solved);
       if (r.reward || r.bond?.length) onReward?.(r);
+      render(); showFinish(r); return;
     }
     render();
+  }
+
+  // ── 解完的完成小卡（湘 12/8：要看到獎勵跟下一關）──
+  function nextStep() {
+    const s = getState(); const p = play();
+    if (tab === 'page') {
+      const n = p.page + 1;
+      return n <= BOOK_PAGES && pageOpen(s, n) ? { label: `下一頁：第 ${n} 頁`, go: () => goPage(n) } : { label: '回謎題本', go: () => $('sudoku-back').click() };
+    }
+    const ids = Object.keys(LEVELS); const i = ids.indexOf(level);
+    const left = [...ids.slice(i + 1), ...ids.slice(0, i)].find((id) => !dailyPaid(s, id, date()));
+    if (left) return { label: `下一關：${LEVELS[left].label}`, go: () => $('sudoku-levels').querySelectorAll('.sdk-level')[ids.indexOf(left)].click() };
+    return { label: '再來一盤（練習）', go: () => $('sudoku-more').click() };
+  }
+  function showFinish(r) {
+    $('sudoku-done')?.remove();
+    const p = play();
+    const stars = r.book ? r.book.stars : 0;
+    const gifts = [];
+    if (r.reward) gifts.push({ icon: '⚡', text: `能量 +${r.reward}`, note: r.book ? '今天第一頁' : `${LEVELS[level].label}・今天第一次` });
+    for (const g of r.book?.gifts || []) gifts.push({ icon: g.title ? '🏅' : g.wishEgg ? '🥚' : g.fossils ? '🦴' : '⚡', text: g.label, note: `集滿 ${g.stars}★` });
+    const ups = (r.bond || []).filter((x) => x.up?.length);
+    const next = nextStep();
+    const el = document.createElement('div'); el.id = 'sudoku-done'; el.className = 'sdk-done sdk-done--a'; // 湘 12/8 選 A 置中獎勵卡 el.setAttribute('role', 'status');
+    const title = r.book ? `第 ${r.book.page} 頁 解開了` : p.practice ? '練習題 解開了' : `${LEVELS[level].label}題 解開了`;
+    const statLine = `用時 ${fmtSec(p.sec)}・填錯 ${p.mis} 次・提示 ${p.hint} 次`;
+    const starHtml = r.book ? `<div class="sdk-done__stars">${[1, 2, 3].map((k) => `<i class="${k <= stars ? 'on' : ''}" style="--d:${k}">★</i>`).join('')}</div>` : '';
+    const giftHtml = gifts.length ? `<ul class="sdk-done__gifts">${gifts.map((g) => `<li><span class="sdk-done__ico">${g.icon}</span><b>${g.text}</b><small>${g.note}</small></li>`).join('')}</ul>` : '';
+    const bondHtml = r.bond?.length ? `<div class="sdk-done__bond"><span class="sdk-done__faces">${r.bond.slice(0, 9).map(() => '<i></i>').join('')}</span><span><b>💗 ${r.bond.length} 位居民好感 +3</b>${ups.length ? `<small>${ups.map((x) => `${shortName(x.no)} 升到 Lv.${x.level}`).join('、')}</small>` : '<small>每位每天一次</small>'}</span></div>` : '';
+    const none = !gifts.length && !r.bond?.length ? `<p class="sdk-done__none">${p.practice ? '練習題沒有獎勵，純粹好玩。' : '今天這一關的獎勵領過了。'}</p>` : '';
+    el.innerHTML = `<div class="sdk-done__panel"><small class="sdk-done__eyebrow">SOLVED</small><h3 class="sdk-done__title">${title}</h3>${starHtml}<p class="sdk-done__stat">${statLine}</p>${giftHtml}${bondHtml}${none}<div class="sdk-done__actions"><button type="button" class="sdk-done__stay">看一下盤面</button><button type="button" class="btn sdk-done__next">${next.label}</button></div></div>`;
+    const faces = el.querySelectorAll('.sdk-done__faces i');
+    (r.bond || []).slice(0, 9).forEach((x, k) => faces[k]?.append(faceImg(x.no)));
+    el.querySelector('.sdk-done__stay').addEventListener('click', () => el.remove());
+    el.querySelector('.sdk-done__next').addEventListener('click', () => { el.remove(); next.go(); });
+    dlg.append(el);
+    requestAnimationFrame(() => el.classList.add('is-in'));
+    el.querySelector('.sdk-done__next').focus({ preventScroll: true });
   }
 
   $('sudoku-grid').addEventListener('click', (e) => { const b = e.target.closest('.sdk-cell'); if (!b || play().done) return; sel = Number(b.dataset.i); renderGrid(); });
@@ -222,7 +262,7 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
   });
   $('sudoku-recast').addEventListener('click', async () => { await act((s) => reshuffleCast(s)); line = '換一組居民來排隊。'; render(); });
   $('close-sudoku').addEventListener('click', () => dlg.close());
-  dlg.addEventListener('close', () => { stopClock(); saveTime(); onOpenChange?.(); });
+  dlg.addEventListener('close', () => { $('sudoku-done')?.remove(); stopClock(); saveTime(); onOpenChange?.(); });
 
   return async function openSudoku() {
     level = getState().sudoku?.level || level;

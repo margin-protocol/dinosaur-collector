@@ -1258,6 +1258,7 @@ function renderMaxBondResidents() {
 function renderAll() {
   if ($('open-dice')) $('open-dice').hidden = !diceOn(state);
   if ($('home-dice')) $('home-dice').hidden = !diceOn(state);
+  if (typeof renderHomeSudoku === 'function') try { renderHomeSudoku(); } catch {}
   if ($('home-ribbon')) { $('home-ribbon').hidden = !(state.seenIntro && ribbon.ribbonOn()); $('ribbon-badge').hidden = ribbon.hasKeepsake(state); }
   if ($('open-qh')) $('open-qh').hidden = !qhOn();
   renderHomeEvent();
@@ -4475,6 +4476,15 @@ const openSudoku = setupSudoku({
   onReward: () => { renderResources(); restart($('chip-energy'), 'is-bump'); },
 });
 $('open-sudoku').hidden = !sudokuOn();
+// 首頁捷徑（湘 12/8：放在骰命下面）；今天三種難度都解完就變淡，跟轉盤一樣
+function renderHomeSudoku() {
+  const el = $('home-sudoku'); if (!el) return;
+  el.hidden = !(sudokuOn() && state.seenIntro);
+  el.classList.toggle('is-spent', ['easy', 'normal', 'hard'].every((l) => state.sudoku?.paid?.date === todayKey() && state.sudoku.paid.levels.includes(l)));
+}
+renderHomeSudoku();
+$('home-sudoku').addEventListener('click', () => openSudoku());
+$('sudoku-dialog').addEventListener('close', renderHomeSudoku);
 $('open-sudoku').addEventListener('click', () => { $('function-center').close(); openSudoku(); });
 $('home-wheel').addEventListener('click', openWheel);
 $('home-dice').addEventListener('click', () => showView('dice'));

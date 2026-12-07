@@ -19,6 +19,7 @@ assert.equal(await p.locator('#sudoku-grid .sdk-cell').count(),81);
 const info=()=>p.evaluate(async()=>{const S=await import('/js/sudoku.js');const {todayKey}=await import('/js/wishes.js');const k=Object.keys(localStorage).find(k=>/siang-collector:.*v1$/.test(k)&&localStorage.getItem(k).includes('"sudoku"'));const s=JSON.parse(localStorage.getItem(k));const lv=s.sudoku.level;const pl=s.sudoku.play[lv]||{g:""};return {k,lv,g:pl.g,sol:pl.seed?S.puzzleOf(pl,lv).solution:[],energy:s.energy,pl,paid:s.sudoku.paid,date:todayKey()};});
 let I=await info();assert.equal(I.lv,'easy');const e0=I.energy;
 const empties=[...I.g].map((c,i)=>c==='0'?i:-1).filter(i=>i>=0);
+const dismiss=async()=>{if(await p.isVisible('#sudoku-done'))await p.click('#sudoku-done .sdk-done__stay');await p.waitForTimeout(100);};
 const cell=i=>p.locator(`#sudoku-grid .sdk-cell[data-i="${i}"]`);const key=n=>p.locator(`#sudoku-keys .sdk-key[data-n="${n}"]`);
 // 填錯：標紅、填錯次數 +1
 let i0=empties[0];await cell(i0).click();await key(I.sol[i0]%9+1).click();await p.waitForTimeout(150);
@@ -39,15 +40,16 @@ assert.equal((await cell(i0).textContent()).trim(),String(I.sol[i0]),'重開還�
 for(const i of empties.slice(1)){await cell(i).click();await key(I.sol[i]).click();}
 await p.waitForTimeout(300);I=await info();
 assert.equal(I.energy,e0+10,'簡單 +10 能量');assert.deepEqual(I.paid.levels,['easy']);assert(I.pl.done);
-assert.match(await p.textContent('#sudoku-line'),/\+10 能量/);assert(await p.isVisible('#sudoku-more'));
+assert.match(await p.textContent('#sudoku-line'),/\+10 能量/);
+assert(await p.isVisible('#sudoku-done'),'完成小卡');assert.match(await p.textContent('#sudoku-done'),/能量 \+10/);assert.match(await p.textContent('#sudoku-done .sdk-done__next'),/下一關：普通/);await shot('done');await dismiss();assert(await p.isVisible('#sudoku-more'));
 assert.match(await p.textContent('#sudoku-levels'),/今天解完了/);
 await shot('solved');
 // 練習題：沒有獎勵
-await p.click('#sudoku-more');await p.waitForTimeout(200);I=await info();assert(I.pl.practice);
+await dismiss();await p.click('#sudoku-more');await p.waitForTimeout(200);I=await info();assert(I.pl.practice);
 for(const i of [...I.g].map((c,i)=>c==='0'?i:-1).filter(i=>i>=0)){await cell(i).click();await key(I.sol[i]).click();}
 await p.waitForTimeout(300);I=await info();assert.equal(I.energy,e0+10,'練習題不給能量');
 // 換到困難：新的一盤
-await p.click('.sdk-level:has-text("困難")');await p.waitForTimeout(200);I=await info();assert.equal(I.lv,'hard');assert.equal([...I.g].filter(c=>c!=='0').length,26);
+await dismiss();await p.click('.sdk-level:has-text("困難")');await p.waitForTimeout(200);I=await info();assert.equal(I.lv,'hard');assert.equal([...I.g].filter(c=>c!=='0').length,26);
 await shot('hard');
 // 頭像模式：九位居民頭像、換人、解完九位各 +3 好感（每位每天一次）
 await p.click('#sudoku-mode [data-mode="face"]');await p.waitForTimeout(300);
@@ -65,12 +67,12 @@ await p.waitForTimeout(300);const after=await pts();
 assert.deepEqual(after.map((v,i)=>v-before[i]),Array(9).fill(3),'九位各 +3 好感');
 assert.match(await p.textContent('#sudoku-line'),/9 位居民好感 \+3/);
 await shot('face-solved');
-await p.click('#sudoku-more');await p.waitForTimeout(200);I=await info();
+await dismiss();await p.click('#sudoku-more');await p.waitForTimeout(200);I=await info();
 for(const i of [...I.g].map((c,i)=>c==='0'?i:-1).filter(i=>i>=0)){await cell(i).click();await key(I.sol[i]).click();}
 await p.waitForTimeout(300);assert.deepEqual(await pts(),after,'同一天不再加');
-await p.click('#sudoku-mode [data-mode="num"]');await p.waitForTimeout(200);assert.equal(await p.locator('#sudoku-keys .sdk-key img').count(),0);
+await dismiss();await p.click('#sudoku-mode [data-mode="num"]');await p.waitForTimeout(200);assert.equal(await p.locator('#sudoku-keys .sdk-key img').count(),0);
 // 咕咕的謎題本：第 1 頁開、其他鎖著；三星；第一次解完一頁 +15 能量；下一頁打開；提示讓星星變少
-await p.click('#sudoku-tabs [data-tab="book"]');await p.waitForTimeout(200);
+await dismiss();await p.click('#sudoku-tabs [data-tab="book"]');await p.waitForTimeout(200);
 assert(await p.isVisible('#sudoku-bookview'));assert(!(await p.isVisible('#sudoku-grid')));
 assert.equal(await p.locator('#sudoku-book .sdk-page').count(),30);assert.equal(await p.locator('#sudoku-book .sdk-page:disabled').count(),29);
 await shot('book');
@@ -84,12 +86,12 @@ const solveBook=async(withHint)=>{const sol=await p.evaluate(async k=>{const S=a
 await solveBook(false);let B1=await bk();
 assert.equal(B1.b.stars['1'],3,'第 1 頁三星');assert.equal(B1.e,B0.e+15,'第一次解完 +15 能量');assert.match(await p.textContent('#sudoku-line'),/第 1 頁 ★★★/);
 assert(await p.isVisible('#sudoku-more'));assert.match(await p.textContent('#sudoku-more'),/第 2 頁/);
-await p.click('#sudoku-more');await p.waitForTimeout(200);assert.match(await p.textContent('#sudoku-sub'),/第 2 頁/);
+assert.match(await p.textContent('#sudoku-done .sdk-done__next'),/第 2 頁/);await p.click('#sudoku-done .sdk-done__next');await p.waitForTimeout(300);assert.match(await p.textContent('#sudoku-sub'),/第 2 頁/);
 await solveBook(true);B1=await bk();assert.equal(B1.b.stars['2'],2,'用一次提示是兩星');assert.equal(B1.e,B0.e+15,'一天只送一次');
-await p.click('#sudoku-back');await p.waitForTimeout(200);assert.equal(await p.locator('#sudoku-book .sdk-page:disabled').count(),27);
+await dismiss();await p.click('#sudoku-back');await p.waitForTimeout(200);assert.equal(await p.locator('#sudoku-book .sdk-page:disabled').count(),27);
 assert.match(await p.textContent('#sudoku-book-stars'),/5/);
 await shot('book-after');
-await p.click('#sudoku-tabs [data-tab="daily"]');await p.waitForTimeout(200);assert(await p.isVisible('#sudoku-levels'));
+await dismiss();await p.click('#sudoku-tabs [data-tab="daily"]');await p.waitForTimeout(200);assert(await p.isVisible('#sudoku-levels'));
 // 換日：題目換成今天的、獎勵重新算
 await p.evaluate(async(k)=>{const s=JSON.parse(localStorage.getItem(k));s.sudoku.date='2000-01-01';s.sudoku.paid={date:'2000-01-01',levels:['easy']};for(const l in s.sudoku.play)s.sudoku.play[l].seed='2000-01-01';localStorage.setItem(k,JSON.stringify(s));},I.k);
 await p.reload();await p.waitForTimeout(900);I=await info();assert.deepEqual(I.paid.levels,[]);assert.equal(I.paid.date,I.date);
