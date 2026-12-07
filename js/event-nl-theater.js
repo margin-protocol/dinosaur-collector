@@ -1,5 +1,5 @@
 // 冬日奇譚（EVENT 002）劇場：NL_STORY → 尾聲劇場劇本，跟墨痕的 event-theater.js 同一套舞台。
-// 居民用貓貓系列（棲川市成年版，CH-011～018）的立繪；聖誕老人／雪人／魯道夫／收願員用湘 12/7 畫的 NPC。
+// 居民用冬日限定居民 NL-001～008 的冬裝立繪（湘 12/7 要換；正式服 NL 居民還藏著，所以直接寫圖檔名，不經過 CHARACTERS）；聖誕老人／雪人／魯道夫／收願員用湘 12/7 畫的 NPC。
 // 第七章打完後：七封信只播隊上那幾位的（湘的企劃：帶誰播誰）；隊上一個都沒有就播聞止水、簡牧陽兩封。
 import { registerStory } from './chapter-epilogue.js';
 import { NL_STORY } from './event-nl-story.js';
@@ -7,13 +7,15 @@ import { EVENT_DEFS } from './events.js';
 import { characterSources, CHARACTERS } from './eggs.js';
 
 const def = EVENT_DEFS.nl;
+// 冬裝立繪（assets/characters/<image>.webp）
+const WINTER = { 小湘: 'nl-001-acting-santa-xiang', 聞止水: 'nl-002-winter-chronicler-wen-zhishui', 徐汀云: 'nl-003-starlight-auditor-xu-tingyun', 游未遲: 'nl-004-wayward-messenger-you-weichi', 杜今朝: 'nl-005-winter-guardian-du-jinzhao', 程不言: 'nl-006-union-counsel-cheng-buyan', 林晏洄: 'nl-007-reindeer-keeper-lin-yanhui', 簡牧陽: 'nl-008-miracle-mechanic-jian-muyang' };
 const RES = { 小湘: 'CH-018', 聞止水: 'CH-011', 徐汀云: 'CH-012', 游未遲: 'CH-013', 杜今朝: 'CH-014', 程不言: 'CH-015', 林晏洄: 'CH-016', 簡牧陽: 'CH-017' };
 const NPC = { 聖誕老人: 'npc-santa-107', 雪人: 'npc-snowman', 魯道夫: 'npc-rudolph', 收願員: 'npc-elf-clerk' };
 const ALIAS = { 艾爾文: '聖誕老人', 小冬: '雪人' }; // 同一個立繪，名字揭曉後換名字講話（不然台上會站兩個）
 const SEVEN = ['聞止水', '徐汀云', '游未遲', '杜今朝', '程不言', '林晏洄', '簡牧陽'];
 const keyOf = (n) => `nl_${n}`;
 const actors = {};
-for (const [n, no] of Object.entries(RES)) if (CHARACTERS[no]) actors[keyOf(n)] = { name: n, src: characterSources(CHARACTERS[no].image) };
+for (const [n, no] of Object.entries(RES)) actors[keyOf(n)] = { name: n, src: characterSources(WINTER[n] || CHARACTERS[no]?.image) };
 for (const [n, f] of Object.entries(NPC)) actors[keyOf(n)] = { name: n, src: [`assets/events/nl/${f}.webp`] };
 for (const [n, sid] of [['審核印章', 'nl-03'], ['聖誕老人這個職位', 'nl-10']]) actors[keyOf(n)] = { name: n, src: [`assets/enemies/event-nl/${sid}.webp`] }; // 會講話的敵人用敵人圖（湘 12/7 交）
 const bg = Object.fromEntries(Object.entries(def.stages).map(([id, s]) => [`nl:${id}`, s.scene]));

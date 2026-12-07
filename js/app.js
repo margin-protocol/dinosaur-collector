@@ -5558,10 +5558,11 @@ function nlSnowCard() {
   if (s.friend) { const f = el('img', 'nl-snow__friend'); f.src = 'assets/events/nl/npc-snowman.webp'; f.alt = ''; f.loading = 'lazy'; stage.append(f); }
   const info = el('div', 'nl-snow__info');
   info.append(el('b', null, s.name), el('p', 'nl-snow__say', nlSnowLine || (s.melted ? '（一攤水。明天就會回來。）' : s.heard ? `冰箱語錄 ${s.heard} / ${nlx.SNOW_FRIDGE.length}` : '它好像想找個涼快的地方待著。')));
+  if (s.melted) info.append(el('small', 'nl-snow__back', '融化只是暫時的，明天一早它就會回來。'));
   const acts = el('div', 'nl-snow__acts');
   const act = (label, fn, off) => { const b = el('button', 'btn nl-snow__btn', label); b.type = 'button'; b.disabled = Boolean(off); b.addEventListener('click', () => void nlSnowDo(fn)); acts.append(b); };
   act(s.melted ? '等它回來' : '放進冰箱', nlx.fridgeSnow, s.melted);
-  act('融化', nlx.meltSnow, s.melted);
+  if (!s.melted) act('融化', nlx.meltSnow); // 融化中只留「等它回來」（湘 12/7 以為按了融化就不會回來）
   if (s.canFriend) act('堆個朋友', nlx.buildSnowFriend);
   info.append(acts); card.append(stage, info); return card;
 }
