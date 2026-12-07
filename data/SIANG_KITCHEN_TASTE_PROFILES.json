@@ -2271,6 +2271,81 @@
         "lightning",
         "pudding"
       ]
+    },
+    {
+      "no": "NL-011",
+      "name": "退休的聖誕老人・艾爾文",
+      "like": "奶香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "caramel",
+        "redbean"
+      ]
+    },
+    {
+      "no": "NL-012",
+      "name": "值班最後一夜・第一百零七任",
+      "like": "清涼",
+      "dislike": "綿軟",
+      "secret_combo": [
+        "matcha",
+        "milk",
+        "star"
+      ]
+    },
+    {
+      "no": "NL-013",
+      "name": "無名雪人・小冬",
+      "like": "清涼",
+      "dislike": "刺激",
+      "secret_combo": [
+        "cloud",
+        "milk",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "NL-014",
+      "name": "收願員",
+      "like": "酥脆",
+      "dislike": "菇香",
+      "secret_combo": [
+        "gear",
+        "star",
+        "strawberry"
+      ]
+    },
+    {
+      "no": "NL-015",
+      "name": "工會理事長・魯道夫",
+      "like": "清涼",
+      "dislike": "綿軟",
+      "secret_combo": [
+        "caramel",
+        "matcha",
+        "moon"
+      ]
+    },
+    {
+      "no": "NL-016",
+      "name": "退休的橘貓",
+      "like": "奶香",
+      "dislike": "清涼",
+      "secret_combo": [
+        "pudding",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "NL-017",
+      "name": "薑餅小助手",
+      "like": "酥脆",
+      "dislike": "奶香",
+      "secret_combo": [
+        "gear",
+        "lightning",
+        "star"
+      ]
     }
   ]
 }

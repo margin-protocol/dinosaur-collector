@@ -182,6 +182,13 @@ export const TASTES = {
   "NL-008": { like: "酥脆", dislike: "菇香", secret: ["caramel", "gear", "matcha"] }, // 修機器修到一半配的抹茶焦糖齒輪餅乾
   "NL-009": { like: "綿軟", dislike: "怪味", secret: ["pudding", "star", "tangyuan"] }, // 木屋餐桌上的星星湯圓布丁
   "NL-010": { like: "滑順", dislike: "菇香", secret: ["caramel", "lightning", "pudding"] }, // 逃亡途中補充體力的雷電糖焦糖布丁
+  "NL-011": { like: "奶香", dislike: "刺激", secret: ["caramel", "redbean"] }, // 小時候媽媽煮的焦糖紅豆湯
+  "NL-012": { like: "清涼", dislike: "綿軟", secret: ["matcha", "milk", "star"] }, // 值夜班喝的星星糖抹茶牛奶
+  "NL-013": { like: "清涼", dislike: "刺激", secret: ["cloud", "milk", "tangyuan"] }, // 白白軟軟像一碗雪的雲朵湯圓牛奶
+  "NL-014": { like: "酥脆", dislike: "菇香", secret: ["gear", "star", "strawberry"] }, // 拆信拆到半夜吃的草莓星星餅乾
+  "NL-015": { like: "清涼", dislike: "綿軟", secret: ["caramel", "matcha", "moon"] }, // 下午協商時那杯焦糖抹茶咖啡
+  "NL-016": { like: "奶香", dislike: "清涼", secret: ["pudding", "tangyuan"] }, // 艾爾文分給牠的布丁湯圓（遊戲裡）
+  "NL-017": { like: "酥脆", dislike: "奶香", secret: ["gear", "lightning", "star"] }, // 維修室裡的雷電星星齒輪餅乾
   // 異世・骰命之書《以龍之名》（湘 11/29，皮寶文案、湘交立繪）：DI-001 通關 SSR 小龍＋封面八位職業卡 DI-002～009。原稿 /mnt 專案資料夾 dice-book/copy/
   'DI-001': { like: '濃甜', dislike: '刺激', secret: ["caramel", "redbean", "sakura"] }, // 會噴火卻怕辣；最愛甜甜的焦糖、紅豆和櫻花蜜
   'DI-002': { like: '滑順', dislike: '刺激', secret: ["matcha", "moon", "pudding"] }, // 野外也帶得走的布丁，配一點清涼的月光露和抹茶

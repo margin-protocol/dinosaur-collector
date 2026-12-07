@@ -199,7 +199,7 @@ export const EGGS = {
     hatches: null,
     stocked: true,
     world: 'nl',
-    pool: { 'NL-001': 1, 'NL-002': 1, 'NL-003': 1, 'NL-006': 1, 'NL-004': 2, 'NL-005': 2, 'NL-007': 2, 'NL-008': 2, 'NL-009': 0.3 },
+    pool: { 'NL-001': 1, 'NL-002': 1, 'NL-003': 1, 'NL-006': 1, 'NL-004': 2, 'NL-005': 2, 'NL-007': 2, 'NL-008': 2, 'NL-009': 0.3, 'NL-011': 3, 'NL-012': 3, 'NL-013': 3, 'NL-014': 3, 'NL-015': 3, 'NL-016': 3, 'NL-017': 3 }, // 湘 12/7：NPC 七位做成 R 進冬日蛋（R 3 份）
     mix: { from: 'ordinary', share: 0.3, pity: 10 },
   },
   star: {
@@ -460,6 +460,13 @@ const CHARACTER_TABLE = {
   "NL-008": { no: "NL-008", name: "奇蹟維修師・簡牧陽", rarity: "SR", line: "「我只是按了一下，誰知道它會下薑餅雨。」", image: "nl-008-miracle-mechanic-jian-muyang", series: "noel", origin: {"id": "jian-muyang", "world": "棲川市", "role": "空間設計師"}, worldRole: "諾耶爾・奇蹟維修師", he: true, sidePreview: true },
   "NL-009": { no: "NL-009", name: "奇蹟之外・小湘", rarity: "UR", line: "「今年的奇蹟已經夠多了。剩下的時間，留給我們自己吧。」", image: "nl-009-miracles-can-wait", series: "noel", origin: {"id": "xiang", "world": "棲川市", "role": "創造世界的人"}, worldRole: "諾耶爾・退休的代理局長", quote: "今年的奇蹟已經夠多了。剩下的時間，留給我們自己吧。", sidePreview: true },
   "NL-010": { no: "NL-010", name: "逃跑的聖誕老人・小湘", rarity: "SR", line: "「聖誕快樂！！禮物在雪橇上，離職信在辦公桌上，我在逃跑的路上！！」", image: "nl-010-runaway-santa-xiang", series: "noel", origin: {"id": "xiang", "world": "棲川市", "role": "創造世界的人"}, worldRole: "諾耶爾・逃亡中的聖誕老人", quote: "全世界都在等聖誕老人送來禮物，聖誕老人偷偷許了一個願望：希望有人等她回家。", sidePreview: true },
+  "NL-011": { no: "NL-011", name: "退休的聖誕老人・艾爾文", rarity: "R", line: "「辭職信寫了三百年。今天終於可以只喝一杯熱茶。」", image: "nl-011-elvin-retired", series: "noel", worldRole: "諾耶爾・第一百零七任聖誕老人（已退休）", he: true, npc: true, sidePreview: true },
+  "NL-012": { no: "NL-012", name: "值班最後一夜・第一百零七任", rarity: "R", line: "「名單核對完了。……還有三百封信沒回。」", image: "nl-012-santa-107-onduty", series: "noel", worldRole: "諾耶爾・第一百零七任聖誕老人（在職）", he: true, npc: true, sidePreview: true },
+  "NL-013": { no: "NL-013", name: "無名雪人・小冬", rarity: "R", line: "「我可以待在冰箱裡嗎？裡面有布丁。」", image: "nl-013-snowman-xiaodong", series: "noel", worldRole: "諾耶爾・管理局的雪人", pron: "它", npc: true, sidePreview: true },
+  "NL-014": { no: "NL-014", name: "收願員", rarity: "R", line: "「您好，請問您有意願擔任聖誕老人嗎？」", image: "nl-014-wish-clerk", series: "noel", worldRole: "諾耶爾・聖誕管理局收願員", he: true, npc: true, sidePreview: true },
+  "NL-015": { no: "NL-015", name: "工會理事長・魯道夫", rarity: "R", line: "「團體協約第四十七頁，請您再看一次。」", image: "nl-015-rudolph", series: "noel", worldRole: "諾耶爾・馴鹿工會理事長", he: true, npc: true, sidePreview: true },
+  "NL-016": { no: "NL-016", name: "退休的橘貓", rarity: "R", line: "「喵。」（翻譯：這是我的毯子。）", image: "nl-016-orange-cat", series: "noel", worldRole: "諾耶爾・艾爾文家的貓", pron: "牠", npc: true, sidePreview: true },
+  "NL-017": { no: "NL-017", name: "薑餅小助手", rarity: "R", line: "「我是被修好的！雖然本來沒有壞！」", image: "nl-017-gingerbread", series: "noel", worldRole: "諾耶爾・奇蹟製造部（意外）", pron: "它", npc: true, sidePreview: true },
   // 柴犬小湘（湘 11/28 交付文案＋立繪）：R 動物小湘，日常動物造型、不綁童年系列。普通 5／願望 6／暗號 8（比照 R 動物）。沒接的文案：docs/SIANG_122_SHIBA.md
   '122': { no: '122', name: '柴犬小湘', rarity: 'R', line: '「恭喜你獲得一隻超級可愛的小柴犬！不接受退貨喔♡」', image: 'siang-122-shiba', series: 'animals' },
   // 章魚小湘（湘 11/29 交付文案＋立繪）：R 動物小湘，海洋系、黏人。普通 5／願望 6／暗號 8。卡片台詞用湘最喜歡的「三顆心臟都在想你」。沒接的文案：docs/SIANG_123_OCTOPUS.md
@@ -601,7 +608,7 @@ export const sameOrigin = (id) => Object.values(CHARACTERS).filter((c) => c.orig
 export const noLabel = (no) => { const l = CHARACTERS[no]?.label; if (l) return l; return /^\d+$/.test(String(no)) ? `No.${no}` : String(no); };
 
 // 代名詞（湘 11/29「修修」）：男生角色在 CHARACTER_TABLE 寫 he: true，介面就說「他」
-export const pronoun = (no) => (CHARACTERS[no]?.pair ? '他們' : CHARACTERS[no]?.he ? '他' : '她'); // pair：雙人卡（No.129 小湘＆小蝰）用「他們」
+export const pronoun = (no) => (CHARACTERS[no]?.pron || (CHARACTERS[no]?.pair ? '他們' : CHARACTERS[no]?.he ? '他' : '她')); // pron：冬日 NPC 的雪人、薑餅人用「它」、橘貓用「牠」 // pair：雙人卡（No.129 小湘＆小蝰）用「他們」
 
 // 縣市 → 縣市小湘編號
 export const COUNTY_CHARACTER = Object.fromEntries(Object.values(CHARACTERS).filter((c) => c.county).map((c) => [c.county, c.no]));
