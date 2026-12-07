@@ -232,6 +232,14 @@ body:not([data-view="home"]) .scene { filter: brightness(0.4); }
 .dex-world b { font: 400 13px var(--font-display); letter-spacing: 0.08em; white-space: nowrap; }
 .dex-world small { font: 11px var(--font-mono); color: inherit; }
 .dex-world[aria-selected="true"] { border-color: var(--t-accent, var(--rose-metal)); background: var(--t-light, #e9e2ee); color: var(--t-ink, #2a2333); }
+/* 圖鑑異世分大類（湘 12/8 選 A）：一排方格放得下不用滑，數量少時也平分 */
+.dex-worlds.is-groups { display: grid; width: 100%; box-sizing: border-box; grid-template-columns: repeat(var(--groups, 4), minmax(0, 1fr)); gap: 6px; margin: 0 auto 10px; padding: 0; max-width: 420px; overflow: visible; }
+.dex-group { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; padding: 8px 2px 7px; line-height: 1; border: 1px solid var(--t-line, #ad96b14d); border-radius: 14px; background: #ffffff0d; color: var(--silver); }
+.dex-group__seal { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; border: 1px solid currentColor; font: 700 13px var(--font-display); color: var(--t-accent, var(--rose-metal)); }
+.dex-group b { font: 400 12.5px var(--font-display); letter-spacing: 0.06em; white-space: nowrap; }
+.dex-group small { font: 10px var(--font-mono); color: inherit; }
+.dex-group[aria-selected="true"] { border-color: var(--t-accent, var(--rose-metal)); background: var(--t-light, #e9e2ee); color: var(--t-ink, #2a2333); }
+.dex-group[aria-selected="true"] .dex-group__seal { color: inherit; }
 .dex__tag--mohen { background: var(--t-light, #e9e2ee); color: var(--t-ink, #2a2333); box-shadow: inset 0 0 0 1px var(--t-accent, var(--rose-metal)); }
 
 /* 圖鑑：居民檔案／原典 */

@@ -26,7 +26,8 @@ const realmText=await p.locator('.dex-realm[aria-selected="true"]').textContent(
 assert.equal(await p.locator('#dex-worlds').isVisible(),false);assert.equal(await p.locator('[data-dex-no="117"]').count(),0);assert.match(await p.textContent('#dex-count'),new RegExp(`2 / ${originTotal}`));
 // 異世 → 墨痕江湖：MO-001、MO-002 照顯示編號排
 await p.locator('.dex-realm',{hasText:'異世'}).click();await p.waitForTimeout(200);
-assert.equal(await p.locator('.dex-world[aria-selected="true"]').getAttribute('data-dex-world'),'mo');
+assert.equal(await p.locator('.dex-group[aria-selected="true"]').getAttribute('data-dex-group'),'event'); // 12/8 湘選 A：異世分大類，墨痕江湖在「特殊活動」
+assert(await p.evaluate(()=>document.getElementById('dex-worlds').scrollWidth<=document.getElementById('dex-worlds').clientWidth),'大類一排放得下不用滑');
 {const mo=await p.locator('.dex__card .dex__no').allTextContents();assert.deepEqual(mo.slice(0,8),['MO-001','MO-002','MO-003','MO-004','MO-005','MO-006','MO-007','MO-008']);assert.deepEqual(mo,[...mo].sort((a,b)=>Number(a.slice(3))-Number(b.slice(3))),'墨痕江湖照顯示編號排（之後還有 MO-009 以後的新居民）');}
 {const moCount=await p.locator('.dex__card').count();assert(moCount>=8);for(const mode of ['series','rarity','power']){await p.click(`[data-dex-mode="${mode}"]`);await p.waitForTimeout(100);assert.equal(await p.locator('.dex__card').count(),moCount,`換排序（${mode}）不會多出或少掉居民`);}}
 await p.click('[data-dex-mode="all"]');

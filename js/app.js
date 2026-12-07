@@ -26,7 +26,7 @@ import { featureIcon } from './ui-icons.js';
 import { setupThemes, THEME_KEY, THEMES, applyTheme, saveTheme, readTheme } from './themes.js';
 import * as shop from './shop.js';
 import { createTutorial, startTutorial } from './tutorial.js';
-import { EGGS, SHELF_MAX, CHARACTERS, SERIES, DUPLICATE_FOSSILS, rollFor, limitedTimes, isRandomEgg, isHigh, activePool, JOIN_WHEN_OWNED, NEW_FACE_TIMES, DUP_PITY, SR_PITY, COUNTY_CHARACTER, characterSources, loadWithFallback, eggLayerSources, WORLDS, REALMS, pronoun, worldOf, worldLabel, noLabel, timedHidden, openedSinceLoad } from './eggs.js';
+import { EGGS, SHELF_MAX, CHARACTERS, SERIES, DUPLICATE_FOSSILS, rollFor, limitedTimes, isRandomEgg, isHigh, activePool, JOIN_WHEN_OWNED, NEW_FACE_TIMES, DUP_PITY, SR_PITY, COUNTY_CHARACTER, characterSources, loadWithFallback, eggLayerSources, WORLDS, REALMS, pronoun, worldOf, worldLabel, noLabel, timedHidden, dexGroups, dexKeyOf, openedSinceLoad } from './eggs.js';
 import { createIncubator, createEggView, stageOf, restart, reducedMotion } from './egg-view.js';
 import { loadState, updateState, resetState, newEgg, onSave, saveGuarded, unreadableSave, clearUnreadableSave, checkSaveText } from './state.js';
 import { WISH_STAMPS_PER_EGG } from './wish-egg.js';
@@ -1062,31 +1062,51 @@ document.querySelectorAll('[data-dex-mode]').forEach((button) => button.addEvent
 
 // 圖鑑分世界（頁間居民 2.0，湘 11/25）：創始系列＝小湘們，其他是「異世」的各個世界
 const DEX_WORLD_KEY = 'siang-collector:dex-world:v1';
+// key：'origin'／'ch'（世界）或 'all:<大類 id>'（異世一類全部；湘 12/8：不要細分頁，本來就有「依系列」）。舊存的 'mo' 等 book id 換成它的大類
 function dexWorld() {
-  try { const w = localStorage.getItem(DEX_WORLD_KEY); return WORLDS[w] ? w : 'origin'; } catch { return 'origin'; }
+  let w = 'origin'; try { w = localStorage.getItem(DEX_WORLD_KEY) || 'origin'; } catch {}
+  const g = dexGroups().find((x) => `all:${x.id}` === w || x.books.some((b) => b.id === w));
+  if (g) return `all:${g.id}`;
+  return WORLDS[w] && WORLDS[w].realm !== '異世' ? w : 'origin';
 }
+// 這個 key 底下的居民（異世照 book 順序、每本照顯示編號排）
+function dexMembers(key) {
+  const all = Object.values(CHARACTERS), byNo = (a, b) => noLabel(a.no).localeCompare(noLabel(b.no), 'en', { numeric: true });
+  if (key.startsWith('all:')) { const g = dexGroups().find((x) => `all:${x.id}` === key); return (g?.books || []).flatMap((b) => all.filter((c) => dexKeyOf(c) === b.id).sort(byNo)); }
+  const m = all.filter((c) => dexKeyOf(c) === key);
+  return key === 'origin' ? m : m.sort(byNo); // MO-002 海棠新娘小湘存檔 key 是 117
+}
+const bookName = (id) => dexGroups().flatMap((g) => g.books).find((b) => b.id === id)?.name || '';
+const sectionOf = (c) => { const id = dexKeyOf(c); return dexGroups().some((g) => g.books.some((b) => b.id === id && b.nos)) ? `book:${id}` : c.series; };
 function renderDexWorlds(current) {
-  const all = Object.values(CHARACTERS);
-  const tally = (id) => { const m = all.filter((c) => worldOf(c) === id); return [m.filter((c) => state.dex[c.no]).length, m.length]; };
-  const others = Object.keys(WORLDS).filter((id) => id !== 'origin' && tally(id)[1]);
+  const tally = (key) => { const m = dexMembers(key); return [m.filter((c) => state.dex[c.no]).length, m.length]; };
+  const sum = (keys) => keys.reduce((a, k) => { const [g, n] = tally(k); return [a[0] + g, a[1] + n]; }, [0, 0]);
+  // 異世：有居民的大類、每類有居民的本
+  const groups = dexGroups().filter((g) => tally(`all:${g.id}`)[1]);
+  const groupOf = (key) => groups.find((g) => `all:${g.id}` === key);
+  const yuan = Object.keys(WORLDS).filter((id) => WORLDS[id].realm === '原典' && tally(id)[1]);
   const pick = (id) => { try { localStorage.setItem(DEX_WORLD_KEY, id); } catch {} renderDex(); };
   const tab = (cls, selected, onClick) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(selected)); b.addEventListener('click', onClick); return b; };
+  const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text });
   // 第一層：創始｜原典｜異世（湘 11/25 選兩層、11/28 加原典）；沒有居民的那層不顯示
-  const realmOf = (id) => WORLDS[id]?.realm || '';
-  const realms = $('dex-realms'); realms.hidden = !others.length;
-  const cur = realmOf(current);
-  const realm = (label, [g, n], sel, go) => { const b = tab('dex-realm', sel, go); b.append(label, Object.assign(document.createElement('small'), { textContent: `${g}/${n}` })); return b; };
-  realms.replaceChildren(realm('創始', tally('origin'), !cur, () => pick('origin')), ...REALMS.map((name) => {
-    const ids = others.filter((id) => realmOf(id) === name); if (!ids.length) return '';
-    const sum = ids.reduce((a, id) => { const [g, n] = tally(id); return [a[0] + g, a[1] + n]; }, [0, 0]);
-    return realm(name, sum, cur === name, () => pick(cur === name ? current : ids[0]));
-  }));
-  // 第二層：這一層裡的各個世界，多了可以左右滑
-  const box = $('dex-worlds'); box.hidden = !cur; box.dataset.realm = cur;
-  box.replaceChildren(...(cur ? others.filter((id) => realmOf(id) === cur) : []).map((id) => {
+  const curGroup = groupOf(current), cur = curGroup ? '異世' : (WORLDS[current]?.realm || '');
+  const realms = $('dex-realms'); realms.hidden = !yuan.length && !groups.length;
+  const realm = (label, [g, n], sel, go) => { const b = tab('dex-realm', sel, go); b.append(label, el('small', '', `${g}/${n}`)); return b; };
+  realms.replaceChildren(realm('創始', tally('origin'), !cur, () => pick('origin')),
+    yuan.length ? realm('原典', sum(yuan), cur === '原典', () => pick(cur === '原典' ? current : yuan[0])) : '',
+    groups.length ? realm('異世', sum(groups.map((g) => `all:${g.id}`)), cur === '異世', () => pick(cur === '異世' ? current : `all:${groups[0].id}`)) : '');
+  // 第二層：原典＝各個世界的膠囊；異世＝大類方格（湘 12/8 選 A，一排放得下不用滑）
+  const box = $('dex-worlds'); box.hidden = !cur; box.dataset.realm = cur; box.classList.toggle('is-groups', cur === '異世'); box.style.setProperty('--groups', groups.length);
+  if (cur === '原典') box.replaceChildren(...yuan.map((id) => {
     const w = WORLDS[id], [g, n] = tally(id);
     const b = tab(`dex-world dex-world--${id}`, id === current, () => pick(id)); b.dataset.dexWorld = id;
-    b.append(Object.assign(document.createElement('span'), { className: 'dex-world__seal', textContent: w.seal || w.name[0] }), Object.assign(document.createElement('b'), { textContent: w.name }), Object.assign(document.createElement('small'), { textContent: `${g}/${n}` }));
+    b.append(el('span', 'dex-world__seal', w.seal || w.name[0]), el('b', '', w.name), el('small', '', `${g}/${n}`));
+    return b;
+  }));
+  else box.replaceChildren(...(cur === '異世' ? groups : []).map((gr) => {
+    const [g, n] = tally(`all:${gr.id}`);
+    const b = tab('dex-group', gr === curGroup, () => pick(`all:${gr.id}`)); b.dataset.dexGroup = gr.id;
+    b.append(el('span', 'dex-group__seal', gr.seal), el('b', '', gr.name), el('small', '', `${g}/${n}`));
     return b;
   }));
 }
@@ -1136,8 +1156,7 @@ function dexList(characters) {
 function renderDex() {
   const world = dexWorld();
   renderDexWorlds(world);
-  const all = Object.values(CHARACTERS).filter((c) => worldOf(c) === world);
-  if (world !== 'origin') all.sort((a, b) => noLabel(a.no).localeCompare(noLabel(b.no))); // 異世照顯示編號排（MO-002 海棠新娘小湘存檔 key 是 117）
+  const all = dexMembers(world);
   const owned = all.filter((c) => state.dex[c.no]);
   $('dex-count').textContent = `已收集 ${owned.length} / ${all.length}`;
   const mode = dexMode();
@@ -1155,10 +1174,11 @@ function renderDex() {
   }
   const groups = mode === 'rarity'
     ? RARITY_ORDER.map((r) => [r, { name: r }])
+    : world.startsWith('all:') ? [...new Map(all.map((c) => { const k = sectionOf(c); return [k, [k, { name: k.startsWith('book:') ? bookName(k.slice(5)) : SERIES[c.series]?.name || '' }]]; })).values()] // 異世大類：照本的順序；指定居民收進來的本（本日壽星）用本名當小標
     : Object.entries(SERIES).filter(([id]) => all.some((c) => c.series === id));
   const key = mode === 'rarity' ? 'rarity' : 'series';
   $('dex-grid').replaceChildren(...groups.map(([id, series]) => {
-    const members = all.filter((c) => c[key] === id);
+    const members = all.filter((c) => (key === 'series' && world.startsWith('all:') ? sectionOf(c) : c[key]) === id);
     if (mode === 'rarity' && world === 'origin') members.sort((a, b) => a.no.localeCompare(b.no));
     if (!members.length) return '';
     const section = document.createElement('section');

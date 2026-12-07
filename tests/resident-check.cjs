@@ -19,7 +19,7 @@ if(!list){
     for(const no of ids){const ch=E.CHARACTERS[no];if(!ch){out.push({no,missing:true});continue;}
       const img=new Image();img.src=`/assets/characters/${ch.image}.webp`;let art=null;
       try{await img.decode();const cv=document.createElement('canvas');cv.width=img.naturalWidth;cv.height=img.naturalHeight;const ctx=cv.getContext('2d');ctx.drawImage(img,0,0);const d=ctx.getImageData(0,0,cv.width,cv.height).data;let top=cv.height,bottom=0;for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x+=2)if(d[(y*cv.width+x)*4+3]>20){if(y<top)top=y;if(y>bottom)bottom=y;}art=[img.naturalWidth,img.naturalHeight,top,bottom];}catch{}
-      out.push({no,name:ch.name,label:E.noLabel(no),world:E.worldOf(ch),art});}
+      out.push({no,name:ch.name,label:E.noLabel(no),world:E.dexBookOf(ch)?`all:${E.dexGroups().find(g=>g.books.some(b=>b.id===E.dexBookOf(ch))).id}`:E.worldOf(ch),art});}
     return out;},process.env.NO||'');
   for(const r of list){
     if(r.missing){problems.push(`${r.no}：eggs.js 沒有這位`);continue;}

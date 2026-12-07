@@ -626,6 +626,21 @@ export const WORLDS = {
 // 圖鑑第一層的順序（創始一定在最前面）
 export const REALMS = ['原典', '異世'];
 export const worldOf = (c) => (c && (c.world || SERIES[c.series]?.world)) || 'origin';
+// 圖鑑「異世」分大類（湘 12/8 選 A 方格＋細分頁）：一世界一顆膠囊會滑不完，改成「大類 → 這一本」兩層。
+// book 用 worlds（整個世界）或 nos（指定居民，例如創始編號的ㄊㄧ生日 130～133 也收進「本日壽星」）。存的 key 是 book id（舊的 'mo' 照樣有效），「全部」存 'all:<大類 id>'。
+// 新的異世世界沒寫進這裡也不會不見：dexGroups() 會自己幫它開一類。
+export const DEX_GROUPS = [
+  { id: 'event', name: '特殊活動', seal: '慶', books: [{ id: 'mo', name: '墨痕江湖', worlds: ['mo'] }, { id: 'tibday', name: '本日壽星', nos: ['130', '131', '132', '133'] }, { id: 'nl', name: '冬日奇譚', worlds: ['nl'] }] },
+  { id: 'dice', name: '骰命之書', seal: '骰', books: [{ id: 'di', name: '以龍之名', worlds: ['di'] }] }, // 之後的 COC 等新本加在這
+  { id: 'qh', name: '權衡之書', seal: '衡', books: [{ id: 'qh', name: '千金之重', worlds: ['qh'] }] },
+  { id: 'collect', name: '系列收藏', seal: '藏', books: [{ id: 'sx', name: '十二生肖', worlds: ['sx'] }] },
+];
+// 這位居民在圖鑑哪一本（沒有就 null，照 worldOf 放在創始／原典）
+export const dexBookOf = (c) => { if (!c) return null; for (const g of DEX_GROUPS) for (const b of g.books) if (b.nos?.includes(c.no) || b.worlds?.includes(worldOf(c))) return b.id; return null; };
+// 所有大類（含沒寫進 DEX_GROUPS 的異世世界）
+export const dexGroups = () => { const known = new Set(DEX_GROUPS.flatMap((g) => g.books.flatMap((b) => b.worlds || []))); return DEX_GROUPS.concat(Object.entries(WORLDS).filter(([id, w]) => w.realm === '異世' && !known.has(id)).map(([id, w]) => ({ id: `w-${id}`, name: w.name, seal: w.seal || w.name[0], books: [{ id, name: w.name, worlds: [id] }] }))); };
+// 圖鑑分頁 key：book id，沒有就世界 id（origin／ch）
+export const dexKeyOf = (c) => dexBookOf(c) || worldOf(c);
 export const worldLabel = (id) => { const w = WORLDS[id] || WORLDS.origin; return w.realm ? `${w.realm}・${w.name}` : w.name; };
 // 同源居民：同一個 origin.id 的所有版本
 export const sameOrigin = (id) => Object.values(CHARACTERS).filter((c) => c.origin?.id === id);
