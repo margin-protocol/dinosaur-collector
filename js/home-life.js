@@ -1,5 +1,5 @@
 // 首頁的生活感：跟著真實天氣、時間、節日變化的場景，以及入住小湘之間的對話
-import { URBAN_CHATS, URBAN_RAIN_CHATS, URBAN_NIGHT_CHATS, URBAN_CROSS_CHATS, CAT_CHATS, CAT_RAIN_CHATS, CAT_NIGHT_CHATS, CAT_CROSS_CHATS, CAT_CH_CHATS, QH_CHATS, QH_RAIN_CHATS, QH_NIGHT_CHATS, QH_CROSS_CHATS, isMoVoice, voiceOf, CH_CHATS, CH_RAIN_CHATS, CH_NIGHT_CHATS, CH_CROSS_CHATS, CH_MO_CHATS, MO_CHATS, MO_RAIN_CHATS, MO_NIGHT_CHATS, CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS, DI_CHATS, DI_RAIN_CHATS, DI_NIGHT_CHATS, DI_CROSS_CHATS, DI_MO_CHATS, CH_DI_CHATS } from './world-voice.js';
+import { NOEL_CHATS, NOEL_RAIN_CHATS, NOEL_NIGHT_CHATS, NOEL_CROSS_CHATS, URBAN_CHATS, URBAN_RAIN_CHATS, URBAN_NIGHT_CHATS, URBAN_CROSS_CHATS, CAT_CHATS, CAT_RAIN_CHATS, CAT_NIGHT_CHATS, CAT_CROSS_CHATS, CAT_CH_CHATS, QH_CHATS, QH_RAIN_CHATS, QH_NIGHT_CHATS, QH_CROSS_CHATS, isMoVoice, voiceOf, CH_CHATS, CH_RAIN_CHATS, CH_NIGHT_CHATS, CH_CROSS_CHATS, CH_MO_CHATS, MO_CHATS, MO_RAIN_CHATS, MO_NIGHT_CHATS, CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS, DI_CHATS, DI_RAIN_CHATS, DI_NIGHT_CHATS, DI_CROSS_CHATS, DI_MO_CHATS, CH_DI_CHATS } from './world-voice.js';
 
 const reduceMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -77,6 +77,9 @@ export function chatPick(ids, ctx = {}, rand = Math.random) {
     if (vA !== 'cat') [a, b] = [b, a];
     const other = vA === 'cat' ? vB : vA;
     kind = other === null ? 'catcross' : other === 'ch' ? 'catch' : 'cat';
+  } else if (vA === 'nl' || vB === 'nl') { // 冬日奇譚的居民先開口（12/7）：跟小湘 nlcross；其他都聊諾耶爾的事
+    if (vA !== 'nl') [a, b] = [b, a];
+    kind = (vA === 'nl' ? vB : vA) === null ? 'nlcross' : 'nl';
   } else if (vA === 'urban' || vB === 'urban') { // 城市漫遊的大人先開口（12/7）：跟小湘 urbancross；其他都聊路上的事
     if (vA !== 'urban') [a, b] = [b, a];
     kind = (vA === 'urban' ? vB : vA) === null ? 'urbancross' : 'urban';
@@ -92,7 +95,7 @@ export function chatPick(ids, ctx = {}, rand = Math.random) {
     kind = other === 'di' ? 'di' : other === 'mo' ? 'dimo' : 'dicross';
   } else if (moA && moB) kind = 'mo';
   else if (moA || moB) { kind = 'cross'; if (!moA) [a, b] = [b, a]; }
-  const sets = { origin: [CHATS, RAIN_CHATS, NIGHT_CHATS], mo: [MO_CHATS, MO_RAIN_CHATS, MO_NIGHT_CHATS], cross: [CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS], ch: [CH_CHATS, CH_RAIN_CHATS, CH_NIGHT_CHATS], chcross: [CH_CROSS_CHATS, CH_RAIN_CHATS, CH_NIGHT_CHATS], chmo: [CH_MO_CHATS, [], []], chdi: [CH_DI_CHATS, [], []], di: [DI_CHATS, DI_RAIN_CHATS, DI_NIGHT_CHATS], dicross: [DI_CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS], dimo: [DI_MO_CHATS, DI_RAIN_CHATS, DI_NIGHT_CHATS], qh: [QH_CHATS, QH_RAIN_CHATS, QH_NIGHT_CHATS], qhcross: [QH_CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS], cat: [CAT_CHATS, CAT_RAIN_CHATS, CAT_NIGHT_CHATS], catcross: [CAT_CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS], catch: [CAT_CH_CHATS, [], []], urban: [URBAN_CHATS, URBAN_RAIN_CHATS, URBAN_NIGHT_CHATS], urbancross: [URBAN_CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS] }[kind];
+  const sets = { nl: [NOEL_CHATS, NOEL_RAIN_CHATS, NOEL_NIGHT_CHATS], nlcross: [NOEL_CROSS_CHATS, NOEL_RAIN_CHATS, NOEL_NIGHT_CHATS], origin: [CHATS, RAIN_CHATS, NIGHT_CHATS], mo: [MO_CHATS, MO_RAIN_CHATS, MO_NIGHT_CHATS], cross: [CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS], ch: [CH_CHATS, CH_RAIN_CHATS, CH_NIGHT_CHATS], chcross: [CH_CROSS_CHATS, CH_RAIN_CHATS, CH_NIGHT_CHATS], chmo: [CH_MO_CHATS, [], []], chdi: [CH_DI_CHATS, [], []], di: [DI_CHATS, DI_RAIN_CHATS, DI_NIGHT_CHATS], dicross: [DI_CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS], dimo: [DI_MO_CHATS, DI_RAIN_CHATS, DI_NIGHT_CHATS], qh: [QH_CHATS, QH_RAIN_CHATS, QH_NIGHT_CHATS], qhcross: [QH_CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS], cat: [CAT_CHATS, CAT_RAIN_CHATS, CAT_NIGHT_CHATS], catcross: [CAT_CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS], catch: [CAT_CH_CHATS, [], []], urban: [URBAN_CHATS, URBAN_RAIN_CHATS, URBAN_NIGHT_CHATS], urbancross: [URBAN_CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS] }[kind];
   const pool = [...sets[0], ...(ctx.rain ? sets[1] : []), ...(ctx.night ? sets[2] : [])];
   return { a, b, kind, pool };
 }

@@ -171,6 +171,17 @@ export const TASTES = {
   'CH-026': { like: '酥脆', dislike: '清涼', secret: ["caramel","gear","tangyuan"] }, // 送完快遞獎勵自己的焦糖酥餅配湯圓
   'CH-027': { like: '滑順', dislike: '怪味', secret: ["pudding","rainbow","sakura"] }, // 副駕專屬甜點：布丁加彩虹果凍和櫻花蜜
   'CH-028': { like: '濃甜', dislike: '刺激', secret: ["caramel","pudding","sakura"] }, // 兜風必買的焦糖布丁加櫻花蜜
+  // 異世・冬日奇譚 冬日限定居民 NL-001～009（文案皮寶 12/7，德寶照湘的寫作規則修；UR 在冬日蛋極低機率）
+  "NL-001": { like: "濃甜", dislike: "刺激", secret: ["caramel", "pudding", "tangyuan"] }, // 冬至的湯圓掉進焦糖布丁裡
+  "NL-002": { like: "酥脆", dislike: "濃甜", secret: ["caramel", "gear", "moon"] }, // 暗房外配熱茶的焦糖脆餅，淋一點月光露
+  "NL-003": { like: "濃甜", dislike: "刺激", secret: ["matcha", "milk", "redbean"] }, // 整理登記簿到半夜時喝的抹茶紅豆牛奶
+  "NL-004": { like: "清涼", dislike: "怪味", secret: ["moon", "redbean", "star"] }, // 送信路上喝的月光紅豆露，撒一把星星糖
+  "NL-005": { like: "菇香", dislike: "濃甜", secret: ["milk", "mushroom"] }, // 巡夜回來喝的蘑菇牛奶濃湯
+  "NL-006": { like: "酥脆", dislike: "怪味", secret: ["gear", "matcha", "redbean"] }, // 協商休息時間端出來的抹茶紅豆餅乾
+  "NL-007": { like: "奶香", dislike: "刺激", secret: ["cloud", "milk", "sakura"] }, // 馴鹿棚值班時喝的櫻花蜜雲朵熱牛奶
+  "NL-008": { like: "酥脆", dislike: "菇香", secret: ["caramel", "gear", "matcha"] }, // 修機器修到一半配的抹茶焦糖齒輪餅乾
+  "NL-009": { like: "綿軟", dislike: "怪味", secret: ["pudding", "star", "tangyuan"] }, // 木屋餐桌上的星星湯圓布丁
+  "NL-010": { like: "滑順", dislike: "菇香", secret: ["caramel", "lightning", "pudding"] }, // 逃亡途中補充體力的雷電糖焦糖布丁
   // 異世・骰命之書《以龍之名》（湘 11/29，皮寶文案、湘交立繪）：DI-001 通關 SSR 小龍＋封面八位職業卡 DI-002～009。原稿 /mnt 專案資料夾 dice-book/copy/
   'DI-001': { like: '濃甜', dislike: '刺激', secret: ["caramel", "redbean", "sakura"] }, // 會噴火卻怕辣；最愛甜甜的焦糖、紅豆和櫻花蜜
   'DI-002': { like: '滑順', dislike: '刺激', secret: ["matcha", "moon", "pudding"] }, // 野外也帶得走的布丁，配一點清涼的月光露和抹茶

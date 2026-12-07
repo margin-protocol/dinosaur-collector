@@ -6,7 +6,7 @@ import { progressOf, EVENT_DEFS } from './events.js';
 import { candyOf, CANDY_TIERS } from './candy.js';
 const str = (v) => typeof v === 'string';
 const amountOk = (n, max) => Number.isSafeInteger(n) && n > 0 && n <= max;
-export const GIFT_EGG_IDS = ['wish', 'weather', 'cipher', 'date', 'star', 'mohen'];
+export const GIFT_EGG_IDS = ['wish', 'weather', 'cipher', 'date', 'star', 'mohen', 'nl'];
 export const MAX_REWARDS = 8;
 
 export function ensureGifts(state) {

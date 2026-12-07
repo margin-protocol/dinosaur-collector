@@ -5,6 +5,7 @@ import { createEpilogueTheater } from './chapter-epilogue.js';
 import { buildStories } from './event-theater.js';
 import { buildNlStories, prepNlLetters, resetNlLetters } from './event-nl-theater.js';
 import * as nlx from './event-nl-extras.js';
+import * as nlRun from './nl-runaway.js';
 import { RIBBON_THEATER } from './ribbon-theater.js';
 import { XU_BDAY_THEATER } from './xu-birthday-theater.js';
 import { XU_CARD_THEATER } from './xu-card-theater.js'; // CH-019 徐汀云生日卡好感 Lv.5 劇場（湘 12/3）
@@ -631,7 +632,7 @@ function renderGrowth() {
 }
 
 // 存在 gifts.eggs 裡的蛋（暗號、紀念、約會、星光、墨痕）
-const GIFT_EGGS = ['cipher', 'keepsake', 'date', 'star', 'mohen', 'dice', 'qh']; // dice：骰命蛋（命運書頁送，湘 11/29）
+const GIFT_EGGS = ['cipher', 'keepsake', 'date', 'star', 'mohen', 'dice', 'qh', 'nl']; // dice：骰命蛋（命運書頁送，湘 11/29）
 // 從蛋庫取出的蛋（願望蛋、縣市蛋）
 function eggStock(s, id) {
   if (id === 'wish') return s.wishEgg?.stock || 0;
@@ -692,7 +693,7 @@ function canChooseEgg(current, id) {
 // 選擇蛋：先選六個分類（普通、願望、天氣、縣市、暗號、紀念），再選那一類裡的蛋
 const EGG_CATEGORIES = ['ordinary', 'wish', 'weather', 'county', 'cipher', 'keepsake', 'date', 'star'];
 // 異世活動的蛋：有排活動、或手上／架上有這種蛋才顯示分類
-const eggCategories = () => EGG_CATEGORIES.concat(['mohen', 'dice', 'qh'].filter(id => eggStock(state, id) || state.egg.id === id || state.shelf.some(x => x.id === id) || events.activeEvents(state, Date.now()).some(x => x.def.world === EGGS[id].world)));
+const eggCategories = () => EGG_CATEGORIES.concat(['mohen', 'nl', 'dice', 'qh'].filter(id => eggStock(state, id) || state.egg.id === id || state.shelf.some(x => x.id === id) || events.activeEvents(state, Date.now()).some(x => x.def.world === EGGS[id].world)));
 let eggCategory = null;
 const eggArt = (egg, pct = 0) => { const art = document.createElement('div'); art.className = 'egg-choice__art'; art.setAttribute('aria-hidden', 'true'); const v = createEggView(egg); v.setProgress(pct); art.append(v.el); return art; };
 const swapLabel = () => sideTarget !== null ? (pickBlocked() ? '暫放架滿了，先孵完一顆' : state.shelf[sideTarget] ? '換進這一格副架' : '放進這一格副架') : shelfFull(state) ? '暫放架滿了，先孵完一顆' : state.egg.warmth > 0 ? '換這顆（目前的蛋會暫放）' : '選擇這顆蛋';
@@ -874,7 +875,7 @@ function renderEggChoices() {
   else if (['keepsake', 'date'].includes(eggCategory) && state.gifts.eggs.some(g => g.egg === eggCategory)) fresh = [...(mainHere(eggCategory) ? [eggCard(egg)] : []), ...giftCards(eggCategory)];
   else fresh = [eggCard(egg)];
   if (!fresh.length) fresh = [eggCard(egg)];
-  const detailText = { ordinary: '隨時都能培育的蛋，隨機遇見各種小湘。', wish: '三個願望全部完成的日子各得一枚願望印記，集滿 3 枚換一顆。', weather: '每天第一次感應到天氣時取得（需允許定位），每天最多一顆、最多存 2 顆。孵化時，當天的天氣會讓對應的天氣小湘更容易出現：晴天、陰天、下雨、打雷、起霧、大風、下雪、冰雹；雨後放晴有彩虹、黃昏有夕陽；感應過 4 種天氣後，天氣觀測師也會來。', county: '每天第一次按「探索附近」都會收到一顆蛋，大多是當地的縣市蛋（固定孵出當地的小湘），偶爾是願望蛋或天氣蛋。第一次到新縣市一定是縣市蛋。', cipher: '輸入湘給的暗號、完成她的委託時取得。', keepsake: '節日、小湘生日、走遍臺灣或徽章兌換時收到，固定孵出蛋裡指定的小湘。', mohen: '異世活動「墨痕江湖」的活動卡池：在墨玉閣用墨玉兌換，會遇見墨痕江湖的居民。', dice: '異世副本「骰命之書」：第一次翻到某一頁命運書頁時收到，之後每走完一趟也有機會拿到。會遇見穿上職業裝的封面八位。', date: '見面時掃描湘的約會 QR Code，或到化石交換所用 500 化石換（每週 2 顆），會遇見約會小湘或蝰蝰♡。', star: '月簽到同一個月累積 28 天就會收到，裡面一定是 SR 以上的小湘。' }[eggCategory];
+  const detailText = { ordinary: '隨時都能培育的蛋，隨機遇見各種小湘。', wish: '三個願望全部完成的日子各得一枚願望印記，集滿 3 枚換一顆。', weather: '每天第一次感應到天氣時取得（需允許定位），每天最多一顆、最多存 2 顆。孵化時，當天的天氣會讓對應的天氣小湘更容易出現：晴天、陰天、下雨、打雷、起霧、大風、下雪、冰雹；雨後放晴有彩虹、黃昏有夕陽；感應過 4 種天氣後，天氣觀測師也會來。', county: '每天第一次按「探索附近」都會收到一顆蛋，大多是當地的縣市蛋（固定孵出當地的小湘），偶爾是願望蛋或天氣蛋。第一次到新縣市一定是縣市蛋。', cipher: '輸入湘給的暗號、完成她的委託時取得。', keepsake: '節日、小湘生日、走遍臺灣或徽章兌換時收到，固定孵出蛋裡指定的小湘。', mohen: '異世活動「墨痕江湖」的活動卡池：在墨玉閣用墨玉兌換，會遇見墨痕江湖的居民。', nl: '異世活動「冬日奇譚」的活動卡池：在冬日小舖用星火兌換，會遇見穿上冬裝的諾耶爾居民。', dice: '異世副本「骰命之書」：第一次翻到某一頁命運書頁時收到，之後每走完一趟也有機會拿到。會遇見穿上職業裝的封面八位。', date: '見面時掃描湘的約會 QR Code，或到化石交換所用 500 化石換（每週 2 顆），會遇見約會小湘或蝰蝰♡。', star: '月簽到同一個月累積 28 天就會收到，裡面一定是 SR 以上的小湘。' }[eggCategory];
   $('egg-picker-note').textContent = detailText;
   const odds = egg.pool ? Object.assign(document.createElement('button'), { type: 'button', className: 'egg-odds-link', textContent: '📊 看這種蛋的機率表' }) : null;
   if (odds) odds.dataset.odds = egg.id;
@@ -941,6 +942,7 @@ function eggCard(egg) {
         : egg.id === 'cipher' ? `持有 ${stock} 顆（輸入湘給的暗號、完成她的委託時取得）`
         : egg.id === 'star' ? `持有 ${stock} 顆（月簽到滿 28 天取得，一定是 SR 以上）`
         : egg.id === 'mohen' ? `持有 ${stock} 顆（墨痕江湖活動期間，在墨玉閣用墨玉兌換）`
+        : egg.id === 'nl' ? `持有 ${stock} 顆（冬日奇譚活動期間，在冬日小舖用星火兌換）`
         : egg.id === 'dice' ? `持有 ${stock} 顆（骰命之書：第一次翻到命運書頁時收到）`
         : egg.id === 'qh' ? `持有 ${stock} 顆（權衡之書：第一次翻到終局時收到）`
         : egg.id === 'date' ? (stock ? `持有 ${stock} 顆：${state.gifts.eggs.filter(e => e.egg === 'date').map(e => CHARACTERS[e.character]?.name || '隨機').join('、')}` : '見面時掃描湘的約會 QR Code，或到化石交換所用 500 化石換')
@@ -2448,6 +2450,8 @@ function howToGet(c) {
   if (c.no === ribbon.RIBBON_NO) return '世界愛滋日（12/1）紀念：不必孵化、不必抽卡，隨時都能在這裡免費領取。關懷沒有期限。';
   if (c.no === 'DI-001') return '異世副本「骰命之書」：走到最後一格、小龍孵化的那一刻相遇';
   if (c.no === 'QH-001') return '異世副本「權衡之書」：走到董事會的最後一票時相遇';
+  if (c.no === nlRun.RUNAWAY_NO) return '異世活動「冬日奇譚」：活動期間她會突然從畫面跑過去，抓到三次就會來你家';
+  if (EGGS.nl.pool[c.no]) return '異世活動「冬日奇譚」：冬日蛋（活動卡池），在冬日小舖用星火兌換';
   if (c.no === '117' || c.no === 'MO-001' || EGGS.mohen.pool[c.no]) return c.no === 'MO-001' ? '異世活動「墨痕江湖」：墨痕蛋（活動卡池），或在墨玉閣用 500 墨玉直接兌換' : '異世活動「墨痕江湖」：墨痕蛋（活動卡池）';
   const eggs = Object.values(EGGS).filter(e => (e.mix ? e.pool[c.no] : activePool(e)?.[c.no])).map(e => e.name);
   return eggs.length ? `${eggs.join('、')}可能孵出` : '特殊方式取得';
@@ -4712,6 +4716,36 @@ function tickLeftover() {
   void updateState(current => events.settleLeftovers(current, events.eventNow(structuredClone({ clock: current.clock })))).then(t => { state = t.state; leftoverToast(t.result); });
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { tickOpened(); tickHomeBond(); tickLeftover(); } });
+// 冬日奇譚・逃跑的聖誕老人（湘 12/7）：活動期間偶爾從畫面跑過去，點到三次就寄一顆 NL-010 的蛋（js/nl-runaway.js）
+const RUNAWAY_OPENED = Date.now(); let runawayEl = null;
+function tickRunaway() {
+  if (runawayEl || document.hidden || document.querySelector('dialog[open], .theater.is-on, .chapter-epilogue.is-on')) return;
+  if (!nlRun.canAppear(state, Date.now(), { characters: CHARACTERS, test: IS_TEST, openedMs: RUNAWAY_OPENED })) return;
+  if (!IS_TEST && Math.random() > nlRun.CHANCE) return;
+  void updateState(cur => nlRun.markAppear(cur)).then(t => { state = t.state; showRunaway(); });
+}
+setInterval(tickRunaway, IS_TEST ? 10e3 : 30e3);
+function showRunaway() {
+  const c = CHARACTERS[nlRun.RUNAWAY_NO]; if (!c || runawayEl) return;
+  const b = el('button', 'nl-runaway'); b.type = 'button'; b.setAttribute('aria-label', '抓住逃跑的聖誕老人');
+  const img = document.createElement('img'); img.src = `assets/characters/${c.image}.webp`; img.alt = ''; b.append(img);
+  const caught = nlRun.runawayState(state).caught;
+  b.append(el('small', 'nl-runaway__tag', `抓到我？ ${caught}/${nlRun.NEED}`));
+  if (Math.random() < 0.5) b.classList.add('is-rtl'); // 從右邊跑過來（圖翻面）
+  b.style.setProperty('--y', `${Math.round(22 + Math.random() * 46)}vh`);
+  b.style.setProperty('--dur', `${nlRun.RUN_MS}ms`);
+  runawayEl = b; document.body.append(b);
+  let done = false;
+  const bye = () => { if (done) return; done = true; b.remove(); runawayEl = null; };
+  b.addEventListener('animationend', (e) => { if (e.animationName !== 'nl-runaway-run' || done) return; bye(); toast(nlRun.ESCAPE_LINES[Math.floor(Math.random() * nlRun.ESCAPE_LINES.length)]); });
+  b.addEventListener('click', async () => {
+    if (done) return; done = true; b.classList.add('is-caught'); buzz(30);
+    const t = await updateState(cur => nlRun.catchRunaway(cur)); state = t.state; const r = t.result;
+    if (r) toast(r.gift ? `抓到第三次了！「${r.line}」她跳進了你的蛋架` : `抓到了 ${r.caught}/${r.need}！「${r.line}」`);
+    setTimeout(() => { b.remove(); runawayEl = null; }, 700);
+    if (r?.gift) renderAll();
+  });
+}
 
 // ── 討伐
 let battleEnemy = null; let battlePicked = []; let lastBattleView = null;

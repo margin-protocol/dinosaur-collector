@@ -190,6 +190,18 @@ export const EGGS = {
     pool: { 'QH-002': 1, 'QH-003': 1, 'QH-006': 1, 'QH-004': 2, 'QH-005': 2, 'QH-007': 2, 'QH-008': 2 },
     mix: { from: 'ordinary', share: 0.3, pity: 10 },
   },
+  // 冬日蛋（湘 12/7）：冬日奇譚活動卡池。冬日小舖用星火兌換；八位合計 30%，另外 70% 照普通蛋池；連 9 顆沒出，第 10 顆一定出（做法跟墨痕蛋一樣）。SSR 1 份、SR 2 份、UR（NL-009）0.3 份（湘 12/7 選：冬日蛋裡極低機率）
+  nl: {
+    id: 'nl',
+    name: '冬日蛋',
+    code: 'NL',
+    warmthNeeded: 150,
+    hatches: null,
+    stocked: true,
+    world: 'nl',
+    pool: { 'NL-001': 1, 'NL-002': 1, 'NL-003': 1, 'NL-006': 1, 'NL-004': 2, 'NL-005': 2, 'NL-007': 2, 'NL-008': 2, 'NL-009': 0.3 },
+    mix: { from: 'ordinary', share: 0.3, pity: 10 },
+  },
   star: {
     id: 'star',
     name: '星光蛋',
@@ -437,6 +449,17 @@ const CHARACTER_TABLE = {
   'CH-026': { no: 'CH-026', name: '城市快遞・簡牧陽', rarity: 'R', line: "「叮咚！簡牧陽快遞到！今天的包裹是——熱騰騰的麵包和我！」", image: 'ch-026-urban-jian-muyang', series: 'urban', origin: {id: "jian-muyang",world: "棲川市",role: "空間設計師"}, worldRole: '復古偉士牌', ride: '復古偉士牌', he: true },
   'CH-027': { no: 'CH-027', name: '專屬乘客・小湘', rarity: 'SR', line: "「這個位置是我的！水水說的，終身有效！」", image: 'ch-027-urban-xiang', series: 'urban', origin: {id: "xiang",world: "棲川市",role: "創造世界的人"}, worldRole: '敞篷車・副駕', ride: '敞篷車・副駕' },
   'CH-028': { no: 'CH-028', name: '有妳的方向・小湘', rarity: 'SSR', line: "小湘：「水水，我們要開去哪裡？」止水：「妳想去的地方。」", image: 'ch-028-urban-together', series: 'urban', origin: {id: "xiang",world: "棲川市",role: "創造世界的人／紀實攝影師"}, worldRole: '敞篷車・兩個人', ride: '敞篷車・兩個人', quote: '每一位居民，都有自己抵達幸福的方式。' },
+  // 異世・冬日奇譚 冬日限定居民（湘 12/7 立繪、皮寶文案）：NL-001～009 只從冬日蛋出（冬日小舖 80 星火；UR NL-009 極低機率）
+  "NL-001": { no: "NL-001", name: "臨時聖誕代理人・小湘", rarity: "SSR", line: "「我真的沒有應徵這份工作。」", image: "nl-001-acting-santa-xiang", series: "noel", origin: {"id": "xiang", "world": "棲川市", "role": "創造世界的人"}, worldRole: "諾耶爾・臨時聖誕代理人", sidePreview: true },
+  "NL-002": { no: "NL-002", name: "冬夜紀錄者・聞止水", rarity: "SSR", line: "「今年，也替聖誕老人拍一張照片吧。」", image: "nl-002-winter-chronicler-wen-zhishui", series: "noel", origin: {"id": "wen-zhishui", "world": "棲川市", "role": "紀實攝影師"}, worldRole: "諾耶爾・冬夜紀錄者", sidePreview: true },
+  "NL-003": { no: "NL-003", name: "星火審計官・徐汀云", rarity: "SSR", line: "「消失的不是願望，是回應。」", image: "nl-003-starlight-auditor-xu-tingyun", series: "noel", origin: {"id": "xu-tingyun", "world": "棲川市", "role": "犯罪與人類行為學者"}, worldRole: "諾耶爾・星火審計官", he: true, sidePreview: true },
+  "NL-004": { no: "NL-004", name: "迷途送信人・游未遲", rarity: "SR", line: "「地址寫錯了？那就親自去找。」", image: "nl-004-wayward-messenger-you-weichi", series: "noel", origin: {"id": "you-weichi", "world": "棲川市", "role": "法醫"}, worldRole: "諾耶爾・迷途送信人", he: true, sidePreview: true },
+  "NL-005": { no: "NL-005", name: "冬夜守護者・杜今朝", rarity: "SR", line: "「先進屋取暖，其他事情等一下再說。」", image: "nl-005-winter-guardian-du-jinzhao", series: "noel", origin: {"id": "du-jinzhao", "world": "棲川市", "role": "刑警"}, worldRole: "諾耶爾・冬夜守護者", he: true, sidePreview: true },
+  "NL-006": { no: "NL-006", name: "馴鹿工會特聘顧問・程不言", rarity: "SSR", line: "「請問，貴局的加班費是如何計算的？」", image: "nl-006-union-counsel-cheng-buyan", series: "noel", origin: {"id": "cheng-buyan", "world": "棲川市", "role": "刑事辯護律師"}, worldRole: "諾耶爾・馴鹿工會特聘顧問", he: true, sidePreview: true },
+  "NL-007": { no: "NL-007", name: "馴鹿照護員・林晏洄", rarity: "SR", line: "「今天不用飛了，好好休息吧。」", image: "nl-007-reindeer-keeper-lin-yanhui", series: "noel", origin: {"id": "lin-yanhui", "world": "棲川市", "role": "環境顧問"}, worldRole: "諾耶爾・馴鹿照護員", he: true, sidePreview: true },
+  "NL-008": { no: "NL-008", name: "奇蹟維修師・簡牧陽", rarity: "SR", line: "「我只是按了一下，誰知道它會下薑餅雨。」", image: "nl-008-miracle-mechanic-jian-muyang", series: "noel", origin: {"id": "jian-muyang", "world": "棲川市", "role": "空間設計師"}, worldRole: "諾耶爾・奇蹟維修師", he: true, sidePreview: true },
+  "NL-009": { no: "NL-009", name: "奇蹟之外・小湘", rarity: "UR", line: "「今年的奇蹟已經夠多了。剩下的時間，留給我們自己吧。」", image: "nl-009-miracles-can-wait", series: "noel", origin: {"id": "xiang", "world": "棲川市", "role": "創造世界的人"}, worldRole: "諾耶爾・退休的代理局長", quote: "今年的奇蹟已經夠多了。剩下的時間，留給我們自己吧。", sidePreview: true },
+  "NL-010": { no: "NL-010", name: "逃跑的聖誕老人・小湘", rarity: "SR", line: "「聖誕快樂！！禮物在雪橇上，離職信在辦公桌上，我在逃跑的路上！！」", image: "nl-010-runaway-santa-xiang", series: "noel", origin: {"id": "xiang", "world": "棲川市", "role": "創造世界的人"}, worldRole: "諾耶爾・逃亡中的聖誕老人", quote: "全世界都在等聖誕老人送來禮物，聖誕老人偷偷許了一個願望：希望有人等她回家。", sidePreview: true },
   // 柴犬小湘（湘 11/28 交付文案＋立繪）：R 動物小湘，日常動物造型、不綁童年系列。普通 5／願望 6／暗號 8（比照 R 動物）。沒接的文案：docs/SIANG_122_SHIBA.md
   '122': { no: '122', name: '柴犬小湘', rarity: 'R', line: '「恭喜你獲得一隻超級可愛的小柴犬！不接受退貨喔♡」', image: 'siang-122-shiba', series: 'animals' },
   // 章魚小湘（湘 11/29 交付文案＋立繪）：R 動物小湘，海洋系、黏人。普通 5／願望 6／暗號 8。卡片台詞用湘最喜歡的「三顆心臟都在想你」。沒接的文案：docs/SIANG_123_OCTOPUS.md
@@ -510,6 +533,8 @@ for (const no of Object.keys(EGGS.qh.pool)) if (!CHARACTER_TABLE[no]) delete EGG
 for (const no of Object.keys(EGGS.qh.pool)) { const ssr = CHARACTER_TABLE[no].rarity === 'SSR'; EGGS.ordinary.pool[no] = ssr ? 0.6 : 2; EGGS.cipher.pool[no] = ssr ? 1.5 : 4; }
 // 貓貓系列（湘 12/3，全員 R）：照 R 慣例進普通蛋 5／暗號蛋 8；12/3 湘說「上」開正式服
 for (const [no, c] of Object.entries(CHARACTER_TABLE)) if (c.series === 'cats') { EGGS.ordinary.pool[no] = 5; EGGS.cipher.pool[no] = 8; }
+// 冬日蛋：sidePreview 的冬日居民在正式服不存在，蛋池跟著拿掉（冬日奇譚還沒開，start null）
+for (const no of Object.keys(EGGS.nl.pool)) if (!CHARACTER_TABLE[no]) delete EGGS.nl.pool[no];
 // 城市漫遊系列（湘 12/7）：R 普通 5／暗號 8、SR 普通 2／暗號 4（SR 星光蛋下面自動加）；CH-028 雙人卡是研究室配方，不進蛋池
 for (const [no, c] of Object.entries(CHARACTER_TABLE)) if (c.series === 'urban' && no !== 'CH-028') { const sr = c.rarity === 'SR'; EGGS.ordinary.pool[no] = sr ? 2 : 5; EGGS.cipher.pool[no] = sr ? 4 : 8; }
 // 內測玩家只有骰命蛋拿得到這八位；普通蛋＋暗號蛋要等全服開放（測試服先進池看效果）
@@ -551,6 +576,7 @@ export const SERIES = {
   cats: { name: '貓貓系列', short: '貓貓', world: 'ch', theme: '棲川市的貓' }, // 原典・棲川市（湘 12/3）：大家長大以後和各自的貓，CH-011～018，全員 R
   urban: { name: '城市漫遊', short: '漫遊', world: 'ch', theme: '每一位居民，都有自己抵達幸福的方式。' }, // 原典・棲川市 Urban Journey（湘 12/7）：居民×微縮交通工具，CH-020～028
   chbday: { name: '生日紀念', short: '生日', world: 'ch', theme: '十二月三日' }, // 原典・棲川市的生日卡（湘 12/3：徐汀云 CH-019） // 原典・棲川市（湘 11/28）：墨痕居民 7～10 歲的童年版，CH-001～
+  noel: { name: '冬日奇譚', short: '冬日', world: 'nl', theme: '聖誕老人離職了！' }, // 異世・冬日奇譚（湘 12/7）：NL-001～009 冬日限定居民
   qh: { name: '權衡系列', short: '權衡', world: 'qh', theme: '千金之重' }, // 異世・權衡之書（湘 12/1）：QH-001～008
   dice: { name: '骰命之書', short: '骰命', world: 'di', theme: '以龍之名' }, // 異世・骰命之書（湘 11/29）：DI-001～
 };
@@ -562,7 +588,8 @@ export const WORLDS = {
   mo: { name: '墨痕江湖', short: '墨痕', realm: '異世', code: 'MO', seal: '墨' },
   ch: { name: '棲川市', short: '棲川', realm: '原典', code: 'CH', seal: '棲' }, // 湘 11/28：原典＝大家原本的世界，圖鑑第一層「創始｜原典｜異世」
   di: { name: '骰命之書', short: '骰命', realm: '異世', code: 'DI', seal: '骰' }, // 湘 11/29：《以龍之名》跑團副本的世界
-  qh: { name: '權衡之書', short: '權衡', realm: '異世', code: 'QH', seal: '衡' }, // 湘 12/1：《千金之重》企業決策副本的世界
+  qh: { name: '權衡之書', short: '權衡', realm: '異世', code: 'QH', seal: '衡' },
+  nl: { name: '冬日奇譚', short: '冬日', realm: '異世', code: 'NL', seal: '雪' }, // 湘 12/7：EVENT 002 的世界「諾耶爾」 // 湘 12/1：《千金之重》企業決策副本的世界
 };
 // 圖鑑第一層的順序（創始一定在最前面）
 export const REALMS = ['原典', '異世'];

@@ -1857,3 +1857,17 @@ img.shop-card__ic { width:36px; height:36px; object-fit:contain; }
 .nl-letter-dlg__echo { margin:0; font-size:15px; color:#8a1f25; }
 .nl-letter-dlg__gain { margin:0; font-size:13px; color:#a0701e; }
 .nl-letter-dlg__close { justify-self:center; color:#6a4d47; }
+
+/* 冬日奇譚・逃跑的聖誕老人（湘 12/7）：從畫面一邊跑到另一邊，點到算抓到 */
+.nl-runaway { position: fixed; z-index: 60; top: var(--y, 40vh); left: 0; width: 116px; height: 132px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; animation: nl-runaway-run var(--dur, 6500ms) linear forwards; touch-action: manipulation; }
+.nl-runaway img { display: block; width: 116px; height: 116px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); animation: nl-runaway-hop .42s ease-in-out infinite alternate; pointer-events: none; }
+.nl-runaway.is-rtl { animation-name: nl-runaway-run-rtl; }
+.nl-runaway.is-rtl img { transform: scaleX(-1); }
+.nl-runaway__tag { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #a3312f; color: #fff7ea; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.nl-runaway.is-caught { animation-play-state: paused; }
+.nl-runaway.is-caught img { animation: nl-runaway-caught .6s ease-out forwards; }
+@keyframes nl-runaway-run { 0% { transform: translateX(-130px); } 30% { transform: translateX(28vw) translateY(-18px); } 55% { transform: translateX(52vw) translateY(14px); } 80% { transform: translateX(76vw) translateY(-10px); } 100% { transform: translateX(calc(100vw + 20px)); } }
+@keyframes nl-runaway-run-rtl { 0% { transform: translateX(calc(100vw + 20px)); } 30% { transform: translateX(62vw) translateY(-18px); } 55% { transform: translateX(40vw) translateY(14px); } 80% { transform: translateX(18vw) translateY(-10px); } 100% { transform: translateX(-130px); } }
+@keyframes nl-runaway-hop { from { translate: 0 0; } to { translate: 0 -10px; } }
+@keyframes nl-runaway-caught { 0% { scale: 1; } 40% { scale: 1.18; } 100% { scale: 0; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .nl-runaway img { animation: none; } }

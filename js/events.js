@@ -135,10 +135,11 @@ export const EVENT_DEFS = {
         { id: 'wt-005', hint: '寄出去三百年，還沒有回信。', art: 'assets/events/nl/keepsakes/wt-005.webp', name: '三百年前的信', text: '一封等了三百年才有人回的信。寫信的孩子後來當了聖誕老人，忘了自己也等過禮物。', story: '親愛的艾爾文，今年換你收禮物。' },
       ],
     },
-    // 湘 12/7：小舖放主題＋系列糖。冬日系列糖等八位冬日限定居民（series 'noel'）上架才打開 soon
+    // 湘 12/7：小舖放主題＋冬日蛋＋系列糖（冬日系列 series 'noel'，NL-001～009）
     shop: [
       { id: 'theme', name: '限定主題「雪夜小鎮」', cost: 200, limit: 1, reward: { type: 'theme', id: 'noel' } },
-      { id: 'candy', name: '冬日系列糖 ×1', cost: 40, limit: 15, reward: { type: 'series-candy', series: 'noel', amount: 1 }, soon: true },
+      { id: 'nl-egg', name: '冬日蛋', cost: 80, limit: 0, reward: { type: 'egg', egg: 'nl' } }, // 冬日蛋＝活動卡池（湘 12/7 選照墨痕）
+      { id: 'candy', name: '冬日系列糖 ×1', cost: 40, limit: 15, reward: { type: 'series-candy', series: 'noel', amount: 1 } },
       { id: 'energy', name: '能量 ×20', cost: 20, limit: 0, reward: { type: 'energy', amount: 20 } },
     ],
     leftover: { type: 'energy', rate: 1 },
@@ -231,6 +232,7 @@ function cleanProgress(old) {
   if (isStr(old.wornTitle) && p.titles.includes(old.wornTitle)) p.wornTitle = old.wornTitle;
   // 冬日奇譚：冬夜回郵（信號 → 'a'|'b'）、雪人（今天放冰箱／融化的日子、聽過幾句、堆朋友的時間）
   if (old.letters && typeof old.letters === 'object') { const l = {}; for (const [k, v] of Object.entries(old.letters)) if (v === 'a' || v === 'b') l[k] = v; if (Object.keys(l).length) p.letters = l; }
+  if (old.runaway && typeof old.runaway === 'object') { const r = {}; if (isInt(old.runaway.caught)) r.caught = Math.max(0, Math.min(3, old.runaway.caught)); for (const k of ['lastAt', 'doneAt']) if (isStr(old.runaway[k])) r[k] = old.runaway[k]; if (Object.keys(r).length) p.runaway = r; } // 逃跑的聖誕老人（12/7）
   if (old.snow && typeof old.snow === 'object') { const sn = {}; for (const k of ['fridgeDay', 'meltDay', 'friendAt']) if (isStr(old.snow[k])) sn[k] = old.snow[k]; for (const k of ['fridge', 'melt']) if (isInt(old.snow[k])) sn[k] = old.snow[k]; if (Object.keys(sn).length) p.snow = sn; }
   return p;
 }

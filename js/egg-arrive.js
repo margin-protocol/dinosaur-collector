@@ -5,8 +5,8 @@ import { onSave, loadState } from './state.js';
 
 const SEEN_KEY = 'siang-collector:egg-seen:v1'; // 上次看到的各種蛋數量（這台裝置）
 const NEW_KEY = 'siang-collector:egg-new:v1'; // 還沒打開「選擇蛋」看過的新蛋：[{ id, county?, character? }]
-export const TRACKED = ['wish', 'weather', 'county', 'cipher', 'keepsake', 'date', 'star', 'mohen'];
-const GIFT_KINDS = ['cipher', 'keepsake', 'date', 'star', 'mohen'];
+export const TRACKED = ['wish', 'weather', 'county', 'cipher', 'keepsake', 'date', 'star', 'mohen', 'nl'];
+const GIFT_KINDS = ['cipher', 'keepsake', 'date', 'star', 'mohen', 'nl'];
 const RESYNC_OVER = 12; // 一次多出一大堆（雲端還原存檔、測試服送全滿存檔）當作換存檔，不跳提示
 
 export function holdings(s) {

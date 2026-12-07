@@ -2162,6 +2162,115 @@
         "redbean",
         "tangyuan"
       ]
+    },
+    {
+      "no": "NL-001",
+      "name": "臨時聖誕代理人・小湘",
+      "like": "濃甜",
+      "dislike": "刺激",
+      "secret_combo": [
+        "caramel",
+        "pudding",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "NL-002",
+      "name": "冬夜紀錄者・聞止水",
+      "like": "酥脆",
+      "dislike": "濃甜",
+      "secret_combo": [
+        "caramel",
+        "gear",
+        "moon"
+      ]
+    },
+    {
+      "no": "NL-003",
+      "name": "星火審計官・徐汀云",
+      "like": "濃甜",
+      "dislike": "刺激",
+      "secret_combo": [
+        "matcha",
+        "milk",
+        "redbean"
+      ]
+    },
+    {
+      "no": "NL-004",
+      "name": "迷途送信人・游未遲",
+      "like": "清涼",
+      "dislike": "怪味",
+      "secret_combo": [
+        "moon",
+        "redbean",
+        "star"
+      ]
+    },
+    {
+      "no": "NL-005",
+      "name": "冬夜守護者・杜今朝",
+      "like": "菇香",
+      "dislike": "濃甜",
+      "secret_combo": [
+        "milk",
+        "mushroom"
+      ]
+    },
+    {
+      "no": "NL-006",
+      "name": "馴鹿工會特聘顧問・程不言",
+      "like": "酥脆",
+      "dislike": "怪味",
+      "secret_combo": [
+        "gear",
+        "matcha",
+        "redbean"
+      ]
+    },
+    {
+      "no": "NL-007",
+      "name": "馴鹿照護員・林晏洄",
+      "like": "奶香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "cloud",
+        "milk",
+        "sakura"
+      ]
+    },
+    {
+      "no": "NL-008",
+      "name": "奇蹟維修師・簡牧陽",
+      "like": "酥脆",
+      "dislike": "菇香",
+      "secret_combo": [
+        "caramel",
+        "gear",
+        "matcha"
+      ]
+    },
+    {
+      "no": "NL-009",
+      "name": "奇蹟之外・小湘",
+      "like": "綿軟",
+      "dislike": "怪味",
+      "secret_combo": [
+        "pudding",
+        "star",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "NL-010",
+      "name": "逃跑的聖誕老人・小湘",
+      "like": "滑順",
+      "dislike": "菇香",
+      "secret_combo": [
+        "caramel",
+        "lightning",
+        "pudding"
+      ]
     }
   ]
 }
