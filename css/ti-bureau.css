@@ -62,6 +62,7 @@
 .tib__result-text { margin-top: 14px !important; }
 .tib__wait h3, .tib__ending h3 { margin: 4px 0 6px; font-size: 19px; color: var(--g); }
 .tib__end-no { font-family: 'JetBrains Mono', monospace; color: var(--red); letter-spacing: .15em; }
+.tib__end-gift { font-size: 12px !important; color: #9A7A2E; }
 .tib__renewal h3 { margin: 4px 0 10px; text-align: center; font-size: 18px; letter-spacing: .08em; color: var(--g); }
 .tib__renewal .tib__org { text-align: center; color: #6b6b6b; }
 .tib__rows { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; margin: 0; font-size: 14px; line-height: 1.6; }

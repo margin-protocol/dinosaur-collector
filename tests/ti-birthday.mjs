@@ -21,11 +21,13 @@ const play = (picks, { siang = false } = {}) => {
 };
 // 第一天只能審四件
 { const s = {}; tb.startRun(s); for (let i = 0; i < 4; i++) assert(tb.decide(s, 'reject', t('2026-12-16T10:00:00+08:00'), { test: false })); assert.equal(tb.decide(s, 'reject', t('2026-12-16T10:00:00+08:00'), { test: false }), null, '第五件明天才開'); }
-{ const { r, s } = play('reject'); assert.equal(r.ending, 'END03'); assert(s.tiBday.pd['PD-007'], '小湘兩件都退'); assert(s.tiBday.pd['PD-009']); }
+{ const { r, s } = play('reject'); assert.equal(r.ending, 'END03'); assert.equal(s.fossils, 50, '第一次結局 50 化石'); assert.equal(r.fossils, 50); assert(s.tiBday.pd['PD-007'], '小湘兩件都退'); assert(s.tiBday.pd['PD-009']); }
 { const { r } = play('amend'); assert.equal(r.ending, 'END02'); }
 { const { r, s } = play('approve'); assert.equal(r.ending, 'END04', '一直核准焦慮爆表'); assert(s.tiBday.pd['PD-004']); }
 // 補件拉高默契 → BOSS 可以交給小湘
 { const { r, s } = play('amend', { siang: true }); assert.equal(r.ending, 'TRUE'); assert(s.tiBday.pd['PD-010']); assert(s.tiBday.pd['PD-008']); }
+// 同一個結局第二次不再給
+{ const s = {}; for (let k = 0; k < 2; k++) { tb.startRun(s, now); for (let i = 0; i < 16; i++) { const r = tb.decide(s, 'reject', now, { test: false }); if (r.ending) break; } } assert.equal(s.fossils, 50); }
 // 混著審 → 準時下班
 { const { r } = play((i) => ['reject', 'amend', 'approve', 'reject', 'approve'][i % 5]); assert.equal(r.ending, 'END01'); }
 // 幸福路線

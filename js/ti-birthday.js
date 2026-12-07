@@ -95,6 +95,7 @@ export const ENDINGS = {
   END05: { no: 'END 05', name: 'ㄊㄧ局長的一日特權', text: '局長宣布今日由壽星代理局長。ㄊㄧ的第一個命令：「大家準時下班。」第二個：「蛋糕切小塊一點。」' },
   END01: { no: 'END 01', name: '準時下班', text: '公文審完了，五點五十九分。ㄊㄧ說：「好，下班。」小湘在門口等。' },
 };
+export const ENDING_FOSSILS = 50; // 湘 12/7 選 A：每個結局第一次達成送 50 化石（六個共 300）
 export const ENDING_ORDER = ['END01', 'END02', 'END03', 'END04', 'END05', 'TRUE'];
 
 // TRUE END：湘的原文（只把名字換成ㄊㄧ）
@@ -156,10 +157,10 @@ export function endingFor(run, siang = false) {
   if (run.s.joy >= 80) return 'END05';
   return 'END01';
 }
-function finish(t, run, endId, now, out) {
+function finish(state, t, run, endId, now, out) {
   run.end = endId; out.ending = endId;
   const first = !t.endings[endId];
-  if (first) t.endings[endId] = iso(now);
+  if (first) { t.endings[endId] = iso(now); state.fossils = (state.fossils || 0) + ENDING_FOSSILS; out.fossils = ENDING_FOSSILS; }
   out.newEnding = first;
   if (endId === 'END05') grantPd(t, 'PD-006', now, out);
   if (endId === 'END01' || endId === 'END03') grantPd(t, 'PD-009', now, out);
@@ -193,7 +194,7 @@ export function decide(state, choice, now = Date.now(), { test = IS_TEST } = {})
   const out = { id: cs.id, choice, d: {}, r: '', pd: [], ending: null, newEnding: false };
   if (choice === 'siang') {
     if (!canSiang(state)) return null;
-    out.r = BOSS_SIANG.r; run.i += 1; finish(t, run, 'TRUE', now, out); return out;
+    out.r = BOSS_SIANG.r; run.i += 1; finish(state, t, run, 'TRUE', now, out); return out;
   }
   const opt = cs.opts[choice]; if (!opt) return null;
   for (const [k, v] of Object.entries(opt.d)) { run.s[k] = clamp(run.s[k] + v); }
@@ -207,8 +208,8 @@ export function decide(state, choice, now = Date.now(), { test = IS_TEST } = {})
   if (run.siang.reject >= 2) grantPd(t, 'PD-007', now, out);
   if (cs.id === 'BD-015' && choice === 'amend') grantPd(t, 'PD-008', now, out);
   run.i += 1;
-  if (run.s.anx >= 100) finish(t, run, 'END04', now, out);
-  else if (cs.boss) finish(t, run, endingFor(run), now, out);
+  if (run.s.anx >= 100) finish(state, t, run, 'END04', now, out);
+  else if (cs.boss) finish(state, t, run, endingFor(run), now, out);
   return out;
 }
 

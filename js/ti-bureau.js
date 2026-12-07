@@ -82,6 +82,7 @@ export function openBureau(deps) {
     const r = await act((cur) => tb.decide(cur, k)); if (!r) return draw();
     const gifts = await act((cur) => tb.grantRewards(cur, deps.characters));
     if (gifts?.length) deps.toast?.(`生日限定居民寄到你的蛋架了：${gifts.map((no) => deps.characters[no]?.name || no).join('、')}`);
+    if (r.fossils) deps.toast?.(`🎉 第一次達成結局，得到 ${r.fossils} 化石！`);
     for (const id of r.pd) { const p = tb.PD.find((x) => x.id === id); deps.toast?.(`🐼 隱藏收藏 ${id}「${p.name}」：${p.line}`); }
     last = r; draw();
   }
@@ -104,6 +105,7 @@ export function openBureau(deps) {
     if (id === 'TRUE') return drawRenewal(body, t);
     const card = el('article', 'tib__paper tib__ending');
     card.append(el('small', 'tib__end-no', e.no), el('h3', null, e.name), el('p', null, e.text));
+    card.append(el('p', 'tib__end-gift', `每個結局第一次達成送 ${tb.ENDING_FOSSILS} 化石`));
     body.append(card);
     body.append(el('p', 'tib__hint', `已達成結局 ${Object.keys(t.endings).length}/${tb.ENDING_ORDER.length}`));
     body.append(btn('tib__go', '重新收文，再審一次', async () => { await act((cur) => tb.startRun(cur)); draw(); }));
