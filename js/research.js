@@ -1,6 +1,8 @@
 import { CHARACTERS, SERIES, characterSources, loadWithFallback } from './eggs.js';
 import { RECIPES } from './recipes.js';
-import { labStatuses, labStatusFor, labSlots, freeSlot, fmtLeft, LAB_SLOT_COST, bondReady, recipeHidden } from './lab.js';
+import { labStatuses, labStatusFor, labSlots, freeSlot, fmtLeft, LAB_SLOT_COST, bondReady, recipeHidden, brewDays } from './lab.js';
+// 再調配（湘 12/7 選 A）：配方完成後同一組可以再放進研究室，孵出來算重複遇見（★+1）
+const againCopy = (state, recipe) => `想讓她升星的話，再把兩位放進研究室調配 ${brewDays(state, recipe)} 天，會再送一顆紀念蛋（重複遇見＝★+1，滿 ★5 給星光糖）。`;
 const asset = path => new URL(path, new URL('../', import.meta.url)).href;
 const ownedFor = state => Object.values(CHARACTERS).filter(c => state.dex?.[c.no]);
 
@@ -22,7 +24,7 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
       <div class="research-note-tabs" role="group" aria-label="選擇研究筆記">${RECIPES.map((r, i) => `<button type="button" data-note="${i}" aria-pressed="${i === 0}">NOTE ${String(i + 1).padStart(2, '0')} · ${r.note.title}</button>`).join('')}</div>
       <section class="research-notebook" aria-labelledby="research-note-title"><div class="research-note-meta"><span data-note-no>NOTE 01</span><span class="research-note-state">等待靈感</span></div><h2 id="research-note-title">甜甜的相遇</h2><p class="research-poem">一位喜歡紅色，一位總把點心留給你。<br>兩份小小的偏愛，會不會有新的味道？</p><div class="research-pair" hidden></div><ul class="research-clues"><li data-clue="002">尋找喜歡甜甜紅色的夥伴</li><li data-clue="005">尋找熟悉點心香氣的夥伴</li></ul></section>
       <button type="button" class="research-primary" data-preview disabled>先選好兩位搭檔</button>
-      <p class="research-disclaimer">${onStudy ? "研究不消耗能量或蛋。找到配方後，把兩位小湘放進研究室調配，時間到就會送來紀念蛋。" : "這是獨立示範，不消耗能量或蛋，也不發放角色。"}</p>
+      <p class="research-disclaimer">${onStudy ? "研究不消耗能量或蛋。找到配方後，把兩位小湘放進研究室調配，時間到就會送來紀念蛋。完成的配方可以再調配，再拿一顆讓配方小湘升星。" : "這是獨立示範，不消耗能量或蛋，也不發放角色。"}</p>
       <section class="research-history" ${onStudy ? "" : "hidden"}><h2>研究紀錄 <span class="research-history-count"></span></h2><p class="research-history-intro">每一組搭檔都能留下線索；同一組重新研究不會重複新增紀錄。</p><ol class="research-history-list"></ol></section>
     </div>
     <dialog class="sheet residents-dialog research-picker" aria-labelledby="research-picker-title"><div class="drawer-heading"><div><small>CHOOSE A RESEARCH PARTNER</small><h2 id="research-picker-title">邀請一位夥伴</h2></div><button type="button" class="close-button" data-close-picker aria-label="關閉搭檔選擇">×</button></div><p class="research-picker-copy">只列出你已收集的小湘，同一位只能選一次。</p><div class="research-picker-tools"><input class="presenter-search research-search" type="search" placeholder="找小湘：名字、編號或稀有度" autocomplete="off" enterkeyhint="search" aria-label="搜尋小湘"></div><div class="research-partner-list"></div><button class="research-text-button" type="button" data-clear>清除此位置</button></dialog>
@@ -53,7 +55,7 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
     const [a, b] = recipe.members.map(no => CHARACTERS[no]);
     const target = CHARACTERS[recipe.target], owned = kind === 'done' || state.dex?.[recipe.target];
     const st = labStatusFor(state, recipe.id);
-    const status = kind === 'brewing' && st ? `調配中 · 還要 ${fmtLeft(st.left)}` : kind === 'done' ? `孵出了${short(target)}` : `放進研究室調配 ${recipe.days} 天`;
+    const status = kind === 'brewing' && st ? `調配中 · 還要 ${fmtLeft(st.left)}` : kind === 'done' ? `孵出了${short(target)} · 可以再調配升星` : `放進研究室調配 ${recipe.days} 天`;
     const cell = (c, name, extra = '') => { const d = document.createElement('div'); d.className = `research-pair__cell${extra}`; if (c) d.append(face(c)); else { const e = document.createElement('span'); e.className = 'research-pair__face is-egg'; const i = new Image(); i.src = asset('assets/eggs/keepsake/shell.webp'); i.alt = ''; e.append(i); d.append(e); } const n = document.createElement('b'); n.textContent = name; d.append(n); return d; };
     const op = t => { const o = document.createElement('i'); o.className = 'research-pair__op'; o.textContent = t; return o; };
     const row = document.createElement('div'); row.className = 'research-pair__formula';
@@ -67,12 +69,12 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
     card.innerHTML = `<div class="research-lab__art"></div><div class="research-lab__body"><small></small><h2></h2><p class="research-lab__who"></p><div class="research-lab__bar"><span></span></div><p class="research-lab__left"></p><button type="button" class="research-lab__cancel" data-cancel-brew="${i}">中止調配</button></div>`;
     const art = card.querySelector('.research-lab__art');
     for (const no of st.members) { const img = new Image(); portrait(img, CHARACTERS[no]); art.append(img); }
-    card.querySelector('small').textContent = `LAB ${String(i + 1).padStart(2, '0')} · 調配中`;
+    card.querySelector('small').textContent = `LAB ${String(i + 1).padStart(2, '0')} · ${st.repeat ? '再調配中' : '調配中'}`;
     card.querySelector('h2').textContent = `《${st.recipe.note.title}》`;
     card.querySelector('.research-lab__who').textContent = st.members.map(no => CHARACTERS[no]?.name || '小湘').join(' × ');
-    const total = st.recipe.days * 864e5, pct = Math.min(100, Math.round(100 * (total - st.left) / total));
+    const total = st.days * 864e5, pct = Math.min(100, Math.round(100 * (total - st.left) / total));
     card.querySelector('.research-lab__bar span').style.width = `${pct}%`;
-    card.querySelector('.research-lab__left').textContent = st.ready ? '調配完成！紀念蛋馬上送到～' : `第 ${st.day} / ${st.recipe.days} 天 · 還要 ${fmtLeft(st.left)}`;
+    card.querySelector('.research-lab__left').textContent = st.ready ? '調配完成！紀念蛋馬上送到～' : `第 ${st.day} / ${st.days} 天 · 還要 ${fmtLeft(st.left)}`;
     return card;
   }
   function emptyCard(i, locked) {
@@ -103,13 +105,13 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
   // 研究結果／研究紀錄裡的「放進研究室」按鈕
   function setBrew(recipe, discovered) {
     const btn = find('[data-brew]'); find('.research-brew-status').textContent = '';
-    if (!onBrew || !recipe || discovered) { btn.hidden = true; return; }
+    if (!onBrew || !recipe) { btn.hidden = true; return; }
     const state = getState(), st = labStatusFor(state, recipe.id);
     btn.hidden = false; btn.dataset.brew = recipe.id;
     if (st) { btn.disabled = true; btn.textContent = `調配中 · 還要 ${fmtLeft(st.left)}`; }
     else if (!bondReady(state, recipe)) { btn.disabled = true; btn.textContent = `兩位好感都到 Lv.${recipe.bond} 才能調配`; }
     else if (freeSlot(state) < 0) { btn.disabled = true; btn.textContent = labSlots(state) > 1 ? '研究室兩格都在調配' : '研究室正在調配別組'; }
-    else { btn.disabled = false; btn.textContent = `🧪 放進研究室調配 ${recipe.days} 天`; }
+    else { btn.disabled = false; btn.textContent = discovered ? `🧪 再調配 ${brewDays(state, recipe)} 天（★+1）` : `🧪 放進研究室調配 ${recipe.days} 天`; }
   }
   function update() {
     renderLab();
@@ -198,7 +200,7 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
     find('#research-result-title').textContent = discovered ? CHARACTERS[recipe.target].name : recipe ? '關鍵線索' : trial.kind === 'near' ? '有點接近了' : '研究紀錄';
     if (recipe) {
       find('.research-result-copy').textContent = `《${recipe.note.title}》${recipe.note.poem} ` + (discovered
-        ? '這個配方已完成，成功收藏了研究成果！'
+        ? '這個配方已完成，成功收藏了研究成果！' + againCopy(saved, recipe)
         : `${recipe.note.found.join('')}把${pair}放進研究室調配 ${recipe.days} 天，就能取得紀念蛋。`);
     } else {
       find('.research-result-copy').textContent = trial.kind === 'near'
@@ -323,7 +325,7 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
           find('.research-result-eyebrow').textContent = outcome.repeat ? 'EXISTING NOTES' : recipe ? 'A POSSIBLE RECIPE' : 'RESEARCH LOGGED';
           find('#research-result-title').textContent = discovered ? CHARACTERS[recipe.target].name : recipe ? '找到關鍵線索！' : outcome.record.kind === 'near' ? '有點接近了！' : '留下新的研究紀錄';
           if (recipe) {
-            find('.research-result-copy').textContent = (discovered ? '這個配方已完成，成功收藏了研究成果！' :
+            find('.research-result-copy').textContent = (discovered ? '這個配方已完成，成功收藏了研究成果！' + againCopy(saved, recipe) :
               `這兩位搭檔的組合確實有特別的可能。把她們放進研究室調配 ${recipe.days} 天，就能取得紀念蛋。調配期間她們會待在研究室，不在首頁，也不能出門或討伐。`) +
               (outcome.repeat ? ' 這組配方已經記錄過，不會再新增一筆。' : '');
           } else {

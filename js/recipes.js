@@ -43,6 +43,7 @@ export function ensureRecipes(state) {
   state.recipes = Object.fromEntries(RECIPES.map((r) => [r.id, {
     days: Array.isArray(old[r.id]?.days) ? [...new Set(old[r.id].days.filter(str))] : [],
     done: old[r.id]?.done === true,
+    ...(old[r.id]?.runs > 0 ? { runs: Math.floor(old[r.id].runs) } : {}),
   }]));
   return state.recipes;
 }

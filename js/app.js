@@ -282,7 +282,7 @@ const research = createResearch({
     state = t.state; renderAll();
     if (typeof t.result === 'string') return t.result;
     const names = t.result.recipe.members.map(no => CHARACTERS[no].name).join('和');
-    toast(`🧪 ${names}進研究室了！${t.result.recipe.days} 天後見～`);
+    toast(`🧪 ${names}進研究室了！${t.result.days || t.result.recipe.days} 天後見～${t.result.repeat ? '（再調配：紀念蛋孵出來＝★+1）' : ''}`);
     return null;
   },
   onCancelBrew: async (slot = 0) => { const t = await updateState(current => lab.cancelBrew(current, slot)); state = t.state; renderAll(); },
