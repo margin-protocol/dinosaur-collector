@@ -2511,6 +2511,39 @@
         "matcha",
         "pudding"
       ]
+    },
+    {
+      "no": "SX-001",
+      "name": "銀鼠・小蝰",
+      "like": "星光",
+      "dislike": "清涼",
+      "secret_combo": [
+        "glitch",
+        "star",
+        "strawberry"
+      ]
+    },
+    {
+      "no": "SX-004",
+      "name": "月兔・小湘",
+      "like": "綿軟",
+      "dislike": "怪味",
+      "secret_combo": [
+        "cloud",
+        "moon",
+        "sakura"
+      ]
+    },
+    {
+      "no": "SX-011",
+      "name": "迎福・簡牧陽",
+      "like": "濃甜",
+      "dislike": "清涼",
+      "secret_combo": [
+        "caramel",
+        "star",
+        "tangyuan"
+      ]
     }
   ]
 }
