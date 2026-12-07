@@ -106,6 +106,19 @@ section.block + section.block{border-top:1px solid var(--line)}
 .event dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:0 0 16px;color:var(--soft)}
 .event dt{color:var(--ink)}
 .event dd{margin:0}
+.event__tag{display:inline-block;font-size:12px;letter-spacing:.2em;padding:.15em .9em;border-radius:999px;border:1px solid var(--line);color:var(--soft);margin-left:.5em;vertical-align:middle}
+.event__quote{font-size:14.5px;color:var(--ink);margin:0 0 .6em}
+.event__desc{font-size:14.5px;color:var(--soft)}
+.event__more{display:flex;flex-wrap:wrap;gap:8px}
+.event--island .event__status{color:#b23a3a}
+.event--island .event__status::before{background:#b23a3a;box-shadow:0 0 0 4px rgba(178,58,58,.15)}
+.event--dragon{background:linear-gradient(160deg,#2a1d1f,#1d1416);border-color:#4a3530;color:#f3e6d6}
+.event--dragon .event__desc,.event--dragon dl{color:#c9b6a4}
+.event--dragon dt,.event--dragon .event__quote{color:#f3e6d6}
+.event--dragon .event__status{color:#d8b06a}
+.event--dragon .event__status::before{background:#d8b06a;box-shadow:0 0 0 4px rgba(216,176,106,.18)}
+.event--dragon .event__tag{color:#d8b06a;border-color:#6b5236}
+.event--dragon .btn-line{border-color:#d8b06a;color:#d8b06a}
 .btn-line{display:inline-flex;align-items:center;gap:.5em;min-height:44px;padding:0 1.3em;border-radius:999px;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-size:15px;letter-spacing:.1em}
 
 /* 加入主畫面 */
@@ -173,7 +186,7 @@ footer .latin{font-family:var(--latin);letter-spacing:.2em}
 </header>
 
 <nav class="secnav" id="secnav" aria-label="頁面分區">
-  <a href="#play" data-sec="play">玩法</a><a href="#worlds" data-sec="worlds">世界</a><a href="#event" data-sec="event">活動</a><a href="#install" data-sec="install">加到主畫面</a>
+  <a href="#play" data-sec="play">玩法</a><a href="#worlds" data-sec="worlds">世界</a><a href="#event" data-sec="event">活動・支線</a><a href="#install" data-sec="install">加到主畫面</a>
 </nav>
 
 <main>
@@ -250,10 +263,11 @@ footer .latin{font-family:var(--latin);letter-spacing:.2em}
 <section class="block" id="event">
   <div class="wrap">
     <div class="center">
-      <p class="eyebrow">Event 001</p>
-      <h2>限時活動</h2>
+      <p class="eyebrow">Events &amp; Side Stories</p>
+      <h2>活動與支線</h2>
+      <p class="lede">主線之外，書頁之間也正發生別的故事。</p>
     </div>
-    <article class="event">
+    <article class="event" id="event-mo">
       <img class="event__kv" src="../assets/events/mo/key-visual.webp" alt="墨痕江湖・十萬兩紅妝 主視覺" loading="lazy" width="1600" height="900">
       <div class="event__body">
         <span class="event__status" id="event-status">11/26（四）中午 12:00 開跑</span>
@@ -266,6 +280,35 @@ footer .latin{font-family:var(--latin);letter-spacing:.2em}
         </dl>
         <p style="font-size:14.5px;color:var(--soft)">十關江湖劇情，打下墨玉，到墨玉閣換墨痕蛋，把聞止水和海棠新娘小湘接回家。</p>
         <a class="btn-line" id="event-video" href="https://www.threads.com/share/_fEjuzRke" target="_blank" rel="noopener">▶ 觀看宣傳影片</a>
+      </div>
+    </article>
+    <article class="event event--island">
+      <img class="event__kv" src="../assets/events/side/island-key.webp" alt="系列支線《島嶼不歸檔》主視覺" loading="lazy" width="1600" height="900">
+      <div class="event__body">
+        <span class="event__status" id="island-status">12/5（六）中午 12:00 開放</span>
+        <h3>島嶼不歸檔<span class="event__tag">常駐支線</span></h3>
+        <p class="event__quote">「我們住在這裡，不是因為誰允許我們住在這裡。」</p>
+        <p class="event__desc">頁間世界的東方海域，有一座由各縣市居民一起生活的島。海峽另一端的「赤印帝國」派出五位將軍，要把島嶼重新裝訂進帝國的書冊。於是，全台小湘組成了「島嶼居民守望隊」。</p>
+        <dl>
+          <dt>關卡</dt><dd>五位將軍・漁港、市集到山海步道</dd>
+          <dt>主場</dt><dd>縣市小湘出戰有加成</dd>
+          <dt>獎勵</dt><dd>將軍信物，五關全通送 SSR 島嶼守望・小湘</dd>
+        </dl>
+        <p class="event__desc" style="font-size:12.5px">本故事純屬虛構</p>
+        <a class="btn-line" href="../assets/video/island-pv.mp4" target="_blank" rel="noopener">▶ 觀看預告片</a>
+      </div>
+    </article>
+    <article class="event event--dragon" id="event-dragon">
+      <img class="event__kv" src="../assets/scene/dice/lair.webp" alt="異世・骰命之書《以龍之名》的龍穴" loading="lazy" width="1200" height="900">
+      <div class="event__body">
+        <span class="event__status" id="dragon-status">開放到 12/31（四）23:59</span>
+        <h3>以龍之名<span class="event__tag">異世・骰命之書</span></h3>
+        <p class="event__quote">「你們殺死牠，是為了讓我們活下去。那麼，牠想活下去，又有什麼錯？」</p>
+        <p class="event__desc">跑團副本。選三位同行者，帶三盞燭火走進地城，每一步都擲一顆二十面骰。岔路、小房間、職業招式，還有八頁命運書頁、八種結局，走到最後，會遇見「初生之翼・小龍」。</p>
+        <dl>
+          <dt>獎勵</dt><dd>每頁命運書頁第一次翻到，送化石＋骰命蛋</dd>
+        </dl>
+        <a class="btn-line" href="../assets/video/dragon-pv.mp4" target="_blank" rel="noopener">▶ 觀看宣傳影片</a>
       </div>
     </article>
   </div>
@@ -327,9 +370,16 @@ footer .latin{font-family:var(--latin);letter-spacing:.2em}
     var el = document.getElementById('event-status'); if (!el) return;
     var now = Date.now();
     var start = Date.parse('2026-11-26T12:00:00+08:00'), battleEnd = Date.parse('2026-12-10T12:00:00+08:00'), shopEnd = Date.parse('2026-12-17T12:00:00+08:00');
-    if (now >= shopEnd) el.closest('#event').hidden = true;
+    if (now >= shopEnd) document.getElementById('event-mo').hidden = true;
     else if (now >= battleEnd) el.textContent = '墨玉閣開放中・到 12/17';
     else if (now >= start) el.textContent = '活動進行中';
+    // 島嶼不歸檔：12/5 開放後一直開著
+    var isl = document.getElementById('island-status');
+    if (isl && now >= Date.parse('2026-12-05T12:00:00+08:00')) isl.textContent = '開放中・常駐';
+    // 以龍之名：12/31 23:59 闔上就收起來
+    var dr = document.getElementById('dragon-status');
+    if (dr && now >= Date.parse('2027-01-01T00:00:00+08:00')) document.getElementById('event-dragon').hidden = true;
+    else if (dr) dr.textContent = '開放中・到 12/31（四）23:59';
   })();
 
   // 分區跳轉列：滑到哪一區就亮哪一顆
