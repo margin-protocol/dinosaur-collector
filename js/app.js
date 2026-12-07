@@ -4498,9 +4498,9 @@ function homeXuBday(el) {
 // ㄊㄧ生日特別篇《本日壽星，依法不得上班》（湘 12/7）：12/16～12/19，點了進幸福管理局審公文（js/ti-bureau.js）
 function homeTiBday(el) {
   if (!tiBday.bdayOn()) return;
-  const btn = el('button', 'home-bday home-bday--ti'); btn.type = 'button'; btn.setAttribute('aria-label', 'ㄊㄧ生日特別篇：進入幸福管理局審公文');
+  const btn = el('button', 'home-bday home-bday--ti has-art'); btn.type = 'button'; btn.setAttribute('aria-label', 'ㄊㄧ生日特別篇：進入幸福管理局審公文');
   const q = el('i', 'home-bday__q', '准'); q.setAttribute('aria-hidden', 'true');
-  const txt = el('span', 'home-event__text'); txt.append(el('small', null, '頁間居民幸福管理局・來文'), el('b', null, '《本日壽星，依法不得上班》'), el('small', 'home-bday__tip', '今天ㄊㄧ生日，公文卻卡住了'));
+  const txt = el('span', 'home-event__text'); txt.append(el('small', null, '頁間居民幸福管理局・來文'), el('b', null, '本日壽星，\n依法不得上班'), el('small', 'home-bday__tip', '今天ㄊㄧ生日，公文卻卡住了'));
   btn.append(q, txt, el('span', 'home-bday__go', '審公文'));
   document.querySelector('.view--home .home-actions').before(btn);
   btn.addEventListener('click', () => openBureau({ getState: () => state, update: async (fn) => { const t = await updateState(fn); state = t.state; return t; }, toast, characters: CHARACTERS, onChange: () => renderAll() }));

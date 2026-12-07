@@ -49,6 +49,7 @@ export function openBureau(deps) {
   };
 
   function drawOpening(body, t) {
+    const kv = el('img', 'tib__kv'); kv.src = 'assets/events/ti/keyart.webp'; kv.alt = '《本日壽星，依法不得上班》主視覺'; body.append(kv);
     const paper = el('article', 'tib__paper tib__paper--letter');
     paper.append(el('h3', 'tib__letter-head', tb.OPENING.head), el('p', null, tb.OPENING.to), el('p', 'tib__subject', tb.OPENING.subject));
     const ol = el('div', 'tib__items'); tb.OPENING.items.forEach((x) => ol.append(el('p', null, x))); paper.append(ol);

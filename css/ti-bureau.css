@@ -92,3 +92,15 @@
 .home-bday--ti .home-bday__go { background: #35483C; color: #F3F0E8; }
 .home-bday--ti .home-bday__tip { color: #B95A55 !important; }
 .tib__choice:disabled { opacity: .55; }
+/* 主視覺（湘 12/7 交）：首頁卡整張 16:9，字放在左上空白的羊皮紙框裡 */
+.home-bday--ti.has-art { display:block; aspect-ratio:1672/941; min-height:0; padding:0; border-color:#35483c; background:url('../assets/events/ti/keyart.webp') center/cover no-repeat #f3f0e8; }
+.home-bday--ti.has-art .home-bday__q { display:none; }
+.home-bday--ti.has-art .home-event__text { position:absolute; left:5%; top:7%; width:48%; display:flex; flex-direction:column; gap:2px; }
+.home-bday--ti.has-art .home-event__text small { font-size:clamp(9px,2.6vw,11px); letter-spacing:.04em; }
+.home-bday--ti.has-art .home-event__text b { font-size:clamp(13px,4vw,17px); line-height:1.35; }
+.home-bday--ti.has-art .home-bday__go { position:absolute; left:5%; top:41%; margin:0; }
+.tib__kv { display:block; width:100%; aspect-ratio:1672/941; border-radius:6px; object-fit:cover; box-shadow:0 2px 0 #d6d0bf; }
+.home-bday--ti.has-art .home-event__text b { white-space:pre-line; }
+.home-bday--ti.has-art .home-bday__tip { display:none; }
+.home-bday--ti.has-art .home-event__text { left:7%; top:9%; width:44%; }
+.home-bday--ti.has-art .home-bday__go { left:7%; top:43%; }
