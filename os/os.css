@@ -166,7 +166,6 @@ nav.tabs button:disabled{opacity:.45;cursor:default}
 .d-grp li a{flex:1;border-bottom:0;min-width:0}
 .d-grp li .tx small{display:block;font-size:11.5px;color:var(--mute);line-height:1.5;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cp{flex:none;margin-top:6px;font-size:12px;padding:5px 10px;border:1px solid var(--ink);background:var(--card);min-height:32px;white-space:nowrap}
-.cp-all{margin:8px 0 2px;display:inline-block}
 
 /* 角色生日（湘 12/3） */
 .pin.k-bday{border-color:#c46a8a;color:#a34a6c;background:#fbeef3}

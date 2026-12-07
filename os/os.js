@@ -257,18 +257,13 @@ function renderAssets() {
     .sort((a, b) => (C.parseTime(a.e.launch || a.e.start) || Infinity) - (C.parseTime(b.e.launch || b.e.start) || Infinity));
   $app.innerHTML = `<header class="cal-h"><h1>素材庫<small>美術・文案清單</small></h1></header>
   <div class="seg seg2">${['美術', '文案'].map((c) => `<button data-acat="${c}" class="${c === assetCat ? 'on' : ''}">${c}・${C.WHO_OF[c]}<small>還有 ${left(c)}</small></button>`).join('')}</div>
-  ${groups.length ? groups.map(({ e, items }) => { const copyable = items.filter((i) => i.copy && !i.done);
-    const when = C.parseTime(e.launch || e.start);
-    return `<section class="d-grp"><h3><button class="as-ev" data-open="${e.n}">${esc(e.title)}</button><small>${Number.isNaN(when) ? '未定' : C.md(when)}</small></h3>
-    ${copyable.length > 1 ? `<button class="cp cp-all" data-copyall="${e.n}">複製還沒做的 ${copyable.length} 項</button>` : ''}
+  ${groups.length ? groups.map(({ e, items }) => { const when = C.parseTime(e.launch || e.start);
+    return `<section class="d-grp"><h3><button class="as-ev" data-open="${e.n}">${esc(e.title)}</button><span class="g-r"><button class="g-cp" data-copyev="${e.n}" aria-label="複製這組全部">複製全部</button><small>${Number.isNaN(when) ? '未定' : C.md(when)}</small></span></h3>
     <ul>${items.map(itemHtml).join('')}</ul></section>`; }).join('') : `<p class="empty">${assetCat}清單都做完了。</p>`}
   <button class="d-more" id="as-done">${assetDone ? '只看還沒做的' : '也顯示已完成的'}</button>`;
   $app.querySelectorAll('[data-acat]').forEach((b) => b.addEventListener('click', () => { assetCat = b.dataset.acat; renderAssets(); }));
   document.getElementById('as-done').addEventListener('click', () => { assetDone = !assetDone; renderAssets(); });
-  $app.querySelectorAll('[data-copyall]').forEach((b) => b.addEventListener('click', () => {
-    const e = events.find((x) => x.n === Number(b.dataset.copyall)); const list = e.items.filter((x) => x.cat === assetCat && !x.done && x.copy);
-    copyOut(b, `${e.title}・${assetCat}\n${[...new Set(list.map((x) => x.copy))].join('\n')}\n\n${list.map((x) => `■ ${x.title}\n${x.note || ''}`.trim()).join('\n\n')}`, '已複製整段');
-  }));
+  $app.querySelectorAll('[data-copyev]').forEach((b) => b.addEventListener('click', () => { const e = events.find((x) => x.n === Number(b.dataset.copyev)); if (e) copyOut(b, groupText(e, assetCat), '已複製 ✓'); }));
   bindItems(renderAssets);
 }
 
@@ -309,7 +304,9 @@ function marksHtml(e) {
   const list = String(e.marks || '').split(';').map((p) => { const [s, ...r] = p.trim().split(/\s+/); return { s, name: r.join(' '), ms: C.parseTime(s) }; }).filter((x) => x.s && !Number.isNaN(x.ms));
   return list.length ? `<ul class="d-marks">${list.map((x) => `<li><em>${C.md(x.ms)}</em><b>${esc(x.name)}</b><span>${esc(C.fmt(x.s))}</span></li>`).join('')}</ul>` : '';
 }
-const itemHtml = (i) => `<li class="${i.done ? 'done' : ''}"><button class="box" data-tick="${i.n}" aria-label="${i.done ? '取消打勾' : '打勾'}">${i.done ? '✓' : ''}</button><a href="${esc(i.url)}" target="_blank" rel="noopener"><span class="tx">${esc(i.title)}${i.note ? `<small>${esc(i.note)}</small>` : ''}</span></a>${i.copy ? `<button class="cp" data-copy="${i.n}">複製</button>` : ''}</li>`;
+const itemHtml = (i) => `<li class="${i.done ? 'done' : ''}"><button class="box" data-tick="${i.n}" aria-label="${i.done ? '取消打勾' : '打勾'}">${i.done ? '✓' : ''}</button><a href="${esc(i.url)}" target="_blank" rel="noopener"><span class="tx">${esc(i.title)}${i.note ? `<small>${esc(i.note)}</small>` : ''}</span></a>${canCopy(i) ? `<button class="cp" data-copy="${i.n}">複製</button>` : ''}</li>`;
+// 美術、文案項目有說明就能單張複製（12/7 新清單沒寫 copy 註解也要能複製）
+const canCopy = (i) => Boolean(i.copy || (i.note && (i.cat === '美術' || i.cat === '文案')));
 // 一組清單整段複製（湘 12/7：貼給皮寶用）：還沒做的在前，已完成的打 ✓ 放後面；有共通規則放最上面
 function groupText(e, cat) {
   const items = (e.items || []).filter((x) => x.cat === cat); const todo = items.filter((x) => !x.done); const done = items.filter((x) => x.done);
