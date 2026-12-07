@@ -23,7 +23,7 @@
 .sdk-key { aspect-ratio:.78; padding-bottom:8px; padding:0; border-radius:10px; border:1px solid #ffffff22; background:#ffffff0c; color:#f6ede6; font:500 20px/1 "Noto Serif TC", "Noto Serif CJK TC", serif; position:relative; }
 .sdk-key small { position:absolute; bottom:3px; left:0; right:0; font-size:9px; opacity:.55; }
 .sdk-key.is-full { opacity:.35; }
-.sdk-tools { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; width:min(100%,380px); margin:8px auto 0; }
+.sdk-tools { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; width:min(100%,380px); margin:8px auto 0; }
 .sdk-tool { padding:7px 0; border-radius:12px; border:1px solid #ffffff1c; background:transparent; color:inherit; font-size:12px; opacity:.9; }
 .sdk-tool[aria-pressed="true"] { border-color:#ffd9a8; color:#ffd9a8; }
 .sdk-foot { display:flex; align-items:center; gap:10px; margin:12px 0 0; padding:9px 12px; border-radius:14px; background:#ffffff08; border:1px solid #ffffff14; text-align:left; font-size:12.5px; line-height:1.5; }
@@ -150,3 +150,7 @@
 .sdk-done__faces i { width:26px; height:26px; margin-left:-5px; }
 .sdk-done__next { white-space:nowrap; font-size:15px; }
 .sdk-done__bond b { font-weight:600; color:#f0a8c0; }
+.sdk-tool { white-space:nowrap; }
+.sdk-tool.is-arm { border-color:#ff9aa8; color:#ff9aa8; }
+.sdk-key.is-pen { border-color:#ffd9a8; background:#ffd9a83a; color:#ffd9a8; box-shadow:0 0 0 2px #ffd9a866; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .sdk-key.is-pen { border-color:var(--t-accent); background:var(--t-selected); color:var(--t-accent); box-shadow:0 0 0 2px var(--t-accent); }

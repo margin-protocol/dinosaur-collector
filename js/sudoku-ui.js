@@ -1,5 +1,5 @@
 // 數獨小遊戲的畫面（規則在 sudoku.js）
-import { LEVELS, REWARD, HINTS, playOf, puzzleOf, isGiven, dailyPaid, enter, toggleNote, undo, hint, newPractice, fmtSec, BOOK_PAGES, BOOK_NAME, BOOK_DAILY, BOOK_GIFTS, bookStars, pageOpen, openPage, pageStars, canFace, castOf, setFace, reshuffleCast } from './sudoku.js';
+import { LEVELS, REWARD, HINTS, playOf, puzzleOf, isGiven, dailyPaid, enter, toggleNote, undo, hint, newPractice, restart, fmtSec, BOOK_PAGES, BOOK_NAME, BOOK_DAILY, BOOK_GIFTS, bookStars, pageOpen, openPage, pageStars, canFace, castOf, setFace, reshuffleCast } from './sudoku.js';
 import { CHARACTERS } from './eggs.js';
 
 const faceSrc = (no) => `assets/characters/${CHARACTERS[no].image}.webp`;
@@ -27,6 +27,7 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
   const dlg = $('sudoku-dialog');
   let level = getState().sudoku?.level || 'easy';
   let sel = -1; let noteMode = false; let tick = 0; let sec = 0; let line = '';
+  let quick = false; let pen = 0; // 快填（湘 12/8）：先點數字（pen），再點格子就填
   let tab = 'daily'; let bookLine = ''; // tab：daily 每日一題｜book 謎題本目錄｜page 謎題本的某一頁
   const cur = () => (tab === 'page' ? 'book' : level);
 
@@ -65,7 +66,7 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
   }
   function renderGrid() {
     const p = play(); const { solution } = puzzleOf(p, cur()); const cast = faceOn() ? castOf(getState()) : null;
-    const sv = sel >= 0 ? Number(p.g[sel]) : 0;
+    const sv = quick && pen ? pen : sel >= 0 ? Number(p.g[sel]) : 0;
     const r0 = Math.floor(sel / 9), c0 = sel % 9;
     const peer = (i) => sel >= 0 && (Math.floor(i / 9) === r0 || i % 9 === c0 || (Math.floor(i / 27) === Math.floor(sel / 27) && Math.floor((i % 9) / 3) === Math.floor(c0 / 3)));
     const cells = [...p.g].map((ch, i) => {
@@ -90,13 +91,15 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
       const b = document.createElement('button'); b.type = 'button'; b.className = 'sdk-key'; b.dataset.n = n;
       if (cast) { b.classList.add('sdk-face'); const i = document.createElement('i'); i.textContent = n; b.append(faceImg(cast[n - 1]), i); } else b.textContent = n;
       if (count[n] >= 9) b.classList.add('is-full');
+      if (quick && pen === n) b.classList.add('is-pen');
       b.disabled = Boolean(p.done);
       b.setAttribute('aria-label', `${noteMode ? '筆記' : '填'} ${cast ? shortName(cast[n - 1]) : n}`);
       return b;
     }));
     $('sudoku-note').setAttribute('aria-pressed', String(noteMode));
+    $('sudoku-quick').setAttribute('aria-pressed', String(quick));
     $('sudoku-hint').textContent = `提示 ${Math.max(0, HINTS - p.hint)}`;
-    for (const id of ['sudoku-undo', 'sudoku-erase', 'sudoku-note', 'sudoku-hint']) $(id).disabled = Boolean(p.done);
+    for (const id of ['sudoku-undo', 'sudoku-erase', 'sudoku-note', 'sudoku-quick', 'sudoku-hint', 'sudoku-restart']) $(id).disabled = Boolean(p.done);
     $('sudoku-undo').disabled = Boolean(p.done) || !p.h.length;
     $('sudoku-hint').disabled = Boolean(p.done) || p.hint >= HINTS;
   }
@@ -228,11 +231,36 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
     el.querySelector('.sdk-done__next').focus({ preventScroll: true });
   }
 
-  $('sudoku-grid').addEventListener('click', (e) => { const b = e.target.closest('.sdk-cell'); if (!b || play().done) return; sel = Number(b.dataset.i); renderGrid(); });
-  $('sudoku-keys').addEventListener('click', (e) => { const b = e.target.closest('.sdk-key'); if (b && !b.disabled) put(Number(b.dataset.n)); });
+  $('sudoku-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('.sdk-cell'); const p = play(); if (!b || p.done) return;
+    sel = Number(b.dataset.i);
+    if (quick) {
+      const v = Number(p.g[sel]);
+      if (isGiven(p, cur(), sel) || (v && v === puzzleOf(p, cur()).solution[sel])) { pen = v; renderGrid(); renderKeys(); return; } // 點到已經對的數字＝改拿那個數字
+      if (pen) { put(pen); return; }
+      line = '先在下面點一個數字。'; renderFoot();
+    }
+    renderGrid();
+  });
+  $('sudoku-keys').addEventListener('click', (e) => {
+    const b = e.target.closest('.sdk-key'); if (!b || b.disabled) return;
+    const n = Number(b.dataset.n);
+    if (quick) { pen = pen === n ? 0 : n; sel = -1; renderGrid(); renderKeys(); return; }
+    put(n);
+  });
+  $('sudoku-quick').addEventListener('click', () => { quick = !quick; pen = 0; sel = -1; line = quick ? '快填：先點下面的數字，再點格子。' : ''; renderGrid(); renderKeys(); renderFoot(); });
   $('sudoku-erase').addEventListener('click', async () => { if (sel < 0) return; const t = await act((s) => enter(s, cur(), date(), sel, 0, sec)); line = ''; after(t.result); });
   $('sudoku-undo').addEventListener('click', async () => { await act((s) => undo(s, cur(), date())); line = ''; renderGrid(); renderKeys(); });
   $('sudoku-note').addEventListener('click', () => { noteMode = !noteMode; renderKeys(); });
+  // 重來：按一次變「確定重來？」，3 秒內再按才清掉，免得誤觸
+  let restartArm = 0;
+  $('sudoku-restart').addEventListener('click', async () => {
+    const b = $('sudoku-restart');
+    if (!restartArm) { restartArm = setTimeout(() => { restartArm = 0; b.textContent = '⟲ 重來'; b.classList.remove('is-arm'); }, 3000); b.textContent = '確定？'; b.classList.add('is-arm'); return; }
+    clearTimeout(restartArm); restartArm = 0; b.textContent = '⟲ 重來'; b.classList.remove('is-arm');
+    await act((s) => restart(s, cur(), date()));
+    sel = -1; sec = 0; line = '重新開始！這次慢慢來。'; render(); startClock();
+  });
   $('sudoku-hint').addEventListener('click', async () => { const t = await act((s) => hint(s, cur(), date(), sel)); if (t.result?.ok) { sel = t.result.i; line = '這格給你，其他自己來喔。'; } after(t.result); });
   $('sudoku-more').addEventListener('click', async () => {
     if (tab === 'page') { const next = play().page + 1; return goPage(next); }

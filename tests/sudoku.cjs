@@ -32,6 +32,16 @@ await p.click('#sudoku-note');await key(3).click();await key(7).click();await p.
 assert.match(await cell(i0).textContent(),/3.*7/);await p.click('#sudoku-note');
 // 提示：填選的那格
 await p.click('#sudoku-hint');await p.waitForTimeout(150);assert.equal((await cell(i0).textContent()).trim(),String(I.sol[i0]));assert.match(await p.textContent('#sudoku-hint'),/提示 2/);
+// 重來：按兩下才清，盤面回到原本、填錯歸零
+await cell(empties[1]).click();await key(I.sol[empties[1]]%9+1).click();await p.waitForTimeout(100);
+await p.click('#sudoku-restart');assert.match(await p.textContent('#sudoku-restart'),/確定/);await shot('restart');
+await p.click('#sudoku-restart');await p.waitForTimeout(200);
+let R=await info();assert.equal(R.g,I.g,'回到原本的題目');assert.equal(R.pl.mis,0);assert.equal(R.pl.hint,0);
+await cell(i0).click();await p.click('#sudoku-hint');await p.waitForTimeout(150);
+// 快填：先點數字再點格子
+await p.click('#sudoku-quick');await key(I.sol[empties[2]]).click();assert(await key(I.sol[empties[2]]).evaluate(e=>e.classList.contains('is-pen')));
+await cell(empties[2]).click();await p.waitForTimeout(150);assert.equal((await cell(empties[2]).textContent()).trim(),String(I.sol[empties[2]]),'快填填進去');
+await shot('quick');await p.click('#sudoku-quick');
 // 重開還在
 await p.reload();await p.waitForTimeout(900);if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');
 await p.evaluate(()=>document.getElementById('open-sudoku').click());await p.locator('#sudoku-dialog[open]').waitFor();

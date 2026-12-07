@@ -220,6 +220,15 @@ export function reshuffleCast(state, rand = Math.random) {
   return state.sudoku.cast;
 }
 
+// 重來：盤面回到題目原本的樣子，填錯、提示、時間也歸零（湘 12/8）
+export function restart(state, level, date) {
+  const play = playOf(state, level, date);
+  if (play.done) return false;
+  const { puzzle } = puzzleOf(play, level);
+  Object.assign(play, { g: puzzle.join(''), n: {}, mis: 0, hint: 0, sec: 0, h: [] });
+  return true;
+}
+
 // 解完今天這題之後再來一盤（練習，沒有獎勵）
 export function newPractice(state, level, date) {
   const s = state.sudoku?.date === date ? state.sudoku : ensureSudoku(state, date);
