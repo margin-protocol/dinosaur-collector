@@ -5,7 +5,7 @@
 // 只動 state.tiBday = { run, endings: {id: iso}, pd: {id: iso}, runs, gifted: {key: iso} }；畫面在 js/ti-bureau.js
 import { IS_TEST } from './test-server.js';
 
-export const TI_BDAY_LIVE = false; // 先上測試服，湘說「上」再改 true
+export const TI_BDAY_LIVE = true; // 湘 12/7 16:49 說「上」：12/16 00:00 自動開
 export const START = Date.parse('2026-12-16T00:00:00+08:00');
 export const END = Date.parse('2026-12-20T00:00:00+08:00'); // 湘 12/7：12/16 00:00～12/19 23:59（冬日奇譚 12/20 12:00 開）
 export const DAY_MS = 864e5;
