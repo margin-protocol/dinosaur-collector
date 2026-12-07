@@ -188,9 +188,11 @@ export function grantRewards(state, characters = {}, now = Date.now()) {
   return out;
 }
 // 審一件。choice：approve／reject／amend／siang（只有 BOSS、默契夠才有）
-export function decide(state, choice, now = Date.now(), { test = IS_TEST } = {}) {
+// caseId：畫面上那件公文的編號；跟存檔裡目前那件不同就不審（湘 12/7 抓到連點會把下一件也審掉）
+export function decide(state, choice, now = Date.now(), { test = IS_TEST, caseId = null } = {}) {
   const t = tiState(state); const run = t.run; if (!run || run.end) return null;
   const cs = CASES[run.i]; if (!cs || run.i >= openCount(now, test)) return null;
+  if (caseId && cs.id !== caseId) return null;
   const out = { id: cs.id, choice, d: {}, r: '', pd: [], ending: null, newEnding: false };
   if (choice === 'siang') {
     if (!canSiang(state)) return null;

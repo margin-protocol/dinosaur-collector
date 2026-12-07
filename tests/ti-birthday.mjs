@@ -46,4 +46,6 @@ const play = (picks, { siang = false } = {}) => {
 { const E = await import('../js/eggs.js'); for (const no of ['130', '131', '132', '133']) assert(E.CHARACTERS[no], no); }
 // 稱號：登入送一次；信沒交（body 空）不送
 { const s = { seenIntro: true, letters: { mail: [] } }; assert.deepEqual(tb.checkIn(s, now), { letter: true, title: true }); assert.equal(s.letters.mail[0].from, '小湘'); assert.deepEqual(tb.checkIn(s, now), { letter: false, title: false }, '只送一次'); }
-console.log('ti birthday: daily batches, endings END02/03/04/05/TRUE, PD cards, rewards once, title PASS');
+// 連點：畫面上是 BD-001，第二下帶的還是 BD-001，不能審到 BD-002
+{ const s = {}; tb.startRun(s, now); assert(tb.decide(s, 'approve', now, { test: false, caseId: 'BD-001' })); assert.equal(tb.decide(s, 'approve', now, { test: false, caseId: 'BD-001' }), null, '第二下不審'); assert.equal(s.tiBday.run.i, 1); }
+console.log('ti birthday: double-tap guard, daily batches, endings END02/03/04/05/TRUE, PD cards, rewards once, title PASS');

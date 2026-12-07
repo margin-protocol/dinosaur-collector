@@ -73,13 +73,18 @@ export function openBureau(deps) {
     const inner = el('div', 'tib__inner'); inner.append(el('small', null, '💭 ㄊㄧ的內心小劇場'), el('p', null, cs.inner));
     card.append(formal, inner); body.append(card);
     const row = el('div', 'tib__choices');
-    for (const ch of tb.CHOICES) row.append(btn(`tib__choice tib__choice--${ch.key}`, ch.name, () => choose(ch.key)));
+    for (const ch of tb.CHOICES) row.append(btn(`tib__choice tib__choice--${ch.key}`, ch.name, () => choose(ch.key, cs.id)));
     body.append(row);
-    if (tb.canSiang(state)) body.append(btn('tib__choice tib__choice--siang', `🤝 ${tb.BOSS_SIANG.name}`, () => choose('siang')));
+    if (tb.canSiang(state)) body.append(btn('tib__choice tib__choice--siang', `🤝 ${tb.BOSS_SIANG.name}`, () => choose('siang', cs.id)));
     else if (cs.boss) body.append(el('p', 'tib__hint', `友情默契值到 ${tb.BOSS_SIANG.need}，會多一個選項。`));
   }
-  async function choose(k) {
-    const r = await act((cur) => tb.decide(cur, k)); if (!r) return draw();
+  let busy = false;
+  async function choose(k, caseId) {
+    if (busy) return; busy = true; // 送出後馬上鎖住，連點不會審到下一件
+    dlg.querySelectorAll('.tib__choice').forEach((b) => { b.disabled = true; });
+    let r;
+    try { r = await act((cur) => tb.decide(cur, k, Date.now(), { caseId })); } finally { busy = false; }
+    if (!r) return draw();
     const gifts = await act((cur) => tb.grantRewards(cur, deps.characters));
     if (gifts?.length) deps.toast?.(`生日限定居民寄到你的蛋架了：${gifts.map((no) => deps.characters[no]?.name || no).join('、')}`);
     if (r.fossils) deps.toast?.(`🎉 第一次達成結局，得到 ${r.fossils} 化石！`);

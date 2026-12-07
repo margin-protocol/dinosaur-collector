@@ -91,3 +91,4 @@
 .home-bday--ti .home-bday__q { font: 700 20px 'Noto Serif TC', serif; color: #B95A5540; width: 54px; height: 54px; border: 3px solid #B95A5540; border-radius: 50%; display: grid; place-items: center; transform: rotate(-12deg); right: 92px; top: 8px; }
 .home-bday--ti .home-bday__go { background: #35483C; color: #F3F0E8; }
 .home-bday--ti .home-bday__tip { color: #B95A55 !important; }
+.tib__choice:disabled { opacity: .55; }
