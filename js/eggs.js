@@ -525,7 +525,7 @@ const CHARACTER_TABLE = {
   'SX-010': { no: 'SX-010', name: '銀羽・徐汀云', rarity: 'SR', line: "「甜食並非必要之物……不過，再添一碟也無妨。」", image: 'sx-010-xu-tingyun-rooster', series: 'zodiac', origin: { id: 'xu-tingyun', world: '棲川市', role: '犯罪與人類行為學者' }, worldRole: '酉雞｜晨曦知序', he: true },
   'SX-011': { no: 'SX-011', name: '迎福・簡牧陽', rarity: 'R', line: "「我把今天的好運都帶來啦！分妳一半！不對，全部給妳也可以！」", image: 'sx-011-jian-muyang-dog', series: 'zodiac', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '戌狗｜攜福而來', he: true },
   'SX-012': { no: 'SX-012', name: '瑞豚・程不言', rarity: 'SR', line: "「耳朵不在本次討論範圍內。請回歸正題。」", image: 'sx-012-cheng-buyan-pig', series: 'zodiac', origin: { id: 'cheng-buyan', world: '棲川市', role: '刑事辯護律師' }, worldRole: '亥豬｜持衡納福', he: true },
-  'SX-013': { no: 'SX-013', name: '納祥・ㄊㄧ', rarity: 'SSR', line: "「ㄊㄧ跟貓是不同物種……妳到底有沒有在聽？」", image: 'sx-013-ti-cat', series: 'zodiac', origin: { id: 'ti', world: '棲川市', role: '公務員' }, worldRole: '卯貓｜異鄉納福', he: true }, // 越南生肖的貓（湘 12/8），十二位以外的特例，排在最後
+  'SX-013': { no: 'SX-013', name: '納祥・ㄊㄧ', rarity: 'SSR', line: "「熊貓跟貓是不同物種……妳到底有沒有在聽？」", image: 'sx-013-ti-cat', series: 'zodiac', origin: { id: 'ti', world: '棲川市', role: '公務員' }, worldRole: '卯貓｜異鄉納福', he: true }, // 越南生肖的貓（湘 12/8），十二位以外的特例，排在最後。代表台詞的「熊貓」是梗，湘 12/8 選保留原字（例外，其他地方照規則寫ㄊㄧ）
   '090': { no: '090', name: '再接再厲小湘', rarity: 'SR', line: "「沒關係啦……我本來就沒有很想讀……嗚嗚嗚可是我真的很想讀嘛！！」", image: 'siang-090-rejected', series: 'memorial', special: true },
   // 未完待續小湘（湘 11/19）：研究所小湘＋再接再厲小湘的隱藏配方。台詞：data/characters/recipe-088-dialogue.json（皮寶暫編 088，實際 091）
   '091': { no: '091', name: '未完待續小湘', rarity: 'SSR', line: "「考上了也好，沒考上也好……嘿嘿，我的故事又還沒寫完！」", image: 'siang-091-to-be-continued', series: 'recipe', special: true },
