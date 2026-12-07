@@ -1,7 +1,7 @@
 // 冬日奇譚：冬夜回郵（地下第零層三十封信）＋無名雪人（放冰箱／融化／堆朋友）。文案皮寶 12/7、德寶照湘的寫作規則改了幾句回音。
 // 只動 state.events.nl（letters、snow）；畫面在 app.js nlLettersCard／nlSnowCard。
 // 湘 12/7「做」：回信沒有對錯，A／B 拿到的一樣；雪人融化隔天就回來，不會永久消失。
-import { EVENT_DEFS, progressOf, addTokens, localDay } from './events.js';
+import { EVENT_DEFS, progressOf, addTokens, localDay, schedule } from './events.js';
 
 export const LETTER_TOKENS = 5; // 每回一封 +5 星火（第 30 封不給，那封是寫給玩家的）
 export const LETTERS_PER_DAY = 3; // 打完 NL-05 那天開始，每天多三封，十天收齊
@@ -53,8 +53,16 @@ export function replyLetter(state, no, pick, now = new Date()) {
   const l = LETTERS.find((x) => x.no === no); if (!l || (pick !== 'a' && pick !== 'b')) return null;
   if (no > lettersArrived(state, now)) return null;
   const p = progressOf(state, 'nl'); p.letters ||= {}; if (p.letters[no]) return null;
-  p.letters[no] = pick; const tokens = l.forYou ? 0 : LETTER_TOKENS; if (tokens) addTokens(p, tokens);
-  return { no, pick, tokens, echo: l.echo, done: Object.keys(p.letters).length };
+  p.letters[no] = pick; const reward = l.forYou ? 0 : LETTER_TOKENS;
+  // 湘 12/7：小舖封存後還能回信，但星火已經不能花、也不會再結算，晚到的獎勵直接換成能量（照 leftover 比率）
+  const def = EVENT_DEFS.nl;
+  const archived = Boolean(p.leftoverAt) || schedule(def, now.getTime()).state === 'archived';
+  if (reward && archived) {
+    const energy = Math.floor(reward * (def.leftover?.rate ?? 1)); state.energy = (state.energy || 0) + energy;
+    return { no, pick, tokens: 0, energy, echo: l.echo, done: Object.keys(p.letters).length };
+  }
+  if (reward) addTokens(p, reward);
+  return { no, pick, tokens: reward, energy: 0, echo: l.echo, done: Object.keys(p.letters).length };
 }
 
 // ── 無名雪人 → 小冬（打完 NL-10 改名、可以堆朋友）

@@ -5561,6 +5561,7 @@ function openNlLetter(def, no) {
     if (pick) {
       box.append(el('p', 'nl-letter-dlg__mine', `你的回信：${l[pick]}`), el('p', 'nl-letter-dlg__echo', l.echo));
       if (res?.tokens) box.append(el('p', 'nl-letter-dlg__gain', `✦ ${def.token.name} +${res.tokens}`));
+      if (res?.energy) box.append(el('p', 'nl-letter-dlg__gain', `⚡ 能量 +${res.energy}（冬日小舖已關，星火直接換成能量）`));
       if (l.forYou && res) box.append(el('p', 'nl-letter-dlg__gain', '✦ 一顆星火亮了起來。'));
     } else {
       for (const k of ['a', 'b']) { const b = el('button', 'btn nl-letter-dlg__pick', l[k]); b.type = 'button'; b.addEventListener('click', async () => { const t = await updateState(cur => nlx.replyLetter(cur, no, k)); state = t.state; render(t.result); renderBattle(); }); box.append(b); }
