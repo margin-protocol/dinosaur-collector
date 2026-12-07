@@ -19,7 +19,10 @@ assert.match(await mk('恐龍偷吃草莓','character',{character:'011'}),/完�
 assert.match(await mk('恐龍偷吃草莓','energy:50'),/已經設定/);
 assert.match(await mk('早就過期','energy:100',{expires:'2020-01-01'}),/完成/);
 assert.match(await mk('天天都愛你','energy:50',{reusable:true}),/完成/);
-await r.waitForFunction(()=>document.querySelectorAll('#code-list li').length===3);
+// 審核室已經有、玩家這一版還沒有的新居民（12/7「蝰蝰大舌頭」被說印章不對）
+await r.evaluate(()=>document.querySelector('#code-character').append(Object.assign(document.createElement('option'),{value:'999',textContent:'999 新居民'})));
+assert.match(await mk('剛上架的居民','character',{character:'999'}),/完成/);
+await r.waitForFunction(()=>document.querySelectorAll('#code-list li').length===4);
 if(process.env.SHOT) await r.screenshot({path:process.env.SHOT,fullPage:true});
 // 遊戲
 const gc=await b.newContext(ctxOpts);await gc.route('https://api.github.com/**',fake.handler);
@@ -47,6 +50,7 @@ let s=await save();assert.deepEqual(s.gifts.eggs.filter(e=>e.from!=='civic-2026'
 assert.match(await redeem('恐龍偷吃草莓'),/已經兌換/);
 assert.match(await redeem('早就過期'),/過期/);
 assert.match(await redeem('天天都愛你'),/兌換成功/);s=await save();assert.equal(s.energy,57);
+assert.match(await redeem('剛上架的居民'),/剛上架的新居民.*重新整理/s);assert.equal(await g.locator('#update-pill').isHidden(),false);
 // forged code: valid-looking file with a signature from another key
 const forged=await g.evaluate(async()=>{const {generateKeys,signPayload,sha256Hex,normalizeCode}=await import('/js/sign.js');const k=await generateKeys();const hash=await sha256Hex(normalizeCode('偽造的暗號'));return {hash,signed:await signPayload(k.privateKey,{v:1,type:'code',hash,reward:{type:'energy',amount:999},once:true,expires:null,createdAt:'x'})};});
 fake.write(`codes/${forged.hash}.json`,JSON.stringify(forged.signed));

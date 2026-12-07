@@ -2825,6 +2825,12 @@ function letterGift(r) {
   if (validReward(r, CHARACTERS)) return r;
   return r.type === 'character' && typeof r.no === 'string' && /^[A-Z]{0,3}-?\d{1,4}$/.test(r.no) ? { type: 'character', no: r.no } : null;
 }
+// 暗號／兌換碼的章是對的，但裡面指定的居民這一版還不認得（12/7 玩家兌換剛上架的居民，被當成「印章不對」）：請他重新整理
+function newerGiftText(list) {
+  if (!list.some((r) => r?.type === 'character' && !validReward(r, CHARACTERS) && letterGift(r))) return null;
+  $('update-pill').hidden = false;
+  return '這個禮物裡是剛上架的新居民，這一版遊戲還不認得。\n點上方「頁間居民更新了」重新整理（或把遊戲關掉重開），再兌換一次就好。';
+}
 // 湘從審核室寄來的紙條：letters/<id>.json，驗證印章後存到本機（離線也能看）
 async function fetchMail() {
   const config = cloudConfig();
@@ -3787,7 +3793,8 @@ async function redeemCode(text) {
   if (!file) return state.gifts.redeemed.includes(hash) ? '這個暗號已經兌換過了。' : '暗號好像不對……再想想看？';
   const signed = file.data;
   const p = signed.payload;
-  if (!(await verifySigned(REVIEWER_PUBLIC_JWK, signed)) || p?.type !== 'code' || p.hash !== hash || !validReward(p.reward, CHARACTERS)) return '這個暗號的印章不對，無法兌換。';
+  if (!(await verifySigned(REVIEWER_PUBLIC_JWK, signed)) || p?.type !== 'code' || p.hash !== hash) return '這個暗號的印章不對，無法兌換。';
+  if (!validReward(p.reward, CHARACTERS)) return newerGiftText([p.reward]) || '這個暗號的禮物這一版遊戲讀不懂，請把畫面截圖傳給湘。';
   if (p.expires && Date.now() > Date.parse(p.expires)) return '這個暗號已經過期了。';
   const once = p.once !== false;
   // 一次性暗號：全世界只能兌換一次；可重複的暗號：每天可以兌換一次
@@ -3812,8 +3819,9 @@ async function redeemGiftCode(hash) {
   if (status === 404) return state.gifts.redeemed.includes(mark) ? '這組兌換碼已經領過了。' : null;
   if (status !== 200) return status === 0 && !cloudConfig() ? '網路連線不穩，等一下再試試看。' : null;
   const p = data?.signed?.payload;
+  if (p?.type !== 'giftcode' || p.hash !== hash || !(await verifySigned(REVIEWER_PUBLIC_JWK, data.signed))) return '這組兌換碼的印章不對，無法兌換。';
   const gifts = rewardList(p, CHARACTERS);
-  if (p?.type !== 'giftcode' || p.hash !== hash || !gifts?.length || !(await verifySigned(REVIEWER_PUBLIC_JWK, data.signed))) return '這組兌換碼的印章不對，無法兌換。';
+  if (!gifts?.length) return newerGiftText(Array.isArray(p.rewards) ? p.rewards : [p.reward]) || '這組兌換碼的禮物這一版遊戲讀不懂，請把畫面截圖傳給湘。';
   if (state.gifts.redeemed.includes(mark)) return '這組兌換碼已經領過了，每個人只能領一次喔。';
   if (p.expires && Date.now() > Date.parse(p.expires)) return '這組兌換碼已經過期了。';
   const claim = await publicApi('POST', `/giftcode/${hash}/claim`, { token: claimToken() });
