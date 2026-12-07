@@ -10,6 +10,8 @@ import { RIBBON_THEATER } from './ribbon-theater.js';
 import { XU_BDAY_THEATER } from './xu-birthday-theater.js';
 import { XU_CARD_THEATER } from './xu-card-theater.js'; // CH-019 徐汀云生日卡好感 Lv.5 劇場（湘 12/3）
 import * as xuBday from './xu-birthday.js'; // 徐汀云生日（湘 12/3）
+import * as tiBday from './ti-birthday.js'; // ㄊㄧ生日特別篇（湘 12/7）
+import { openBureau } from './ti-bureau.js';
 import * as ribbon from './ribbon-day.js'; // 世界愛滋日紀念《與你同席》（湘 12/1）
 import { SIANG_100_THEATER } from './siang-100-theater.js'; // No.100 一萬天小湘好感 Lv.5 劇場（湘 11/29）
 const EVENT_THEATER_SKIN = 'b'; // 活動劇情劇場外觀（湘選；a 劇場／b 水墨卷軸／c 說書頭像）
@@ -1260,7 +1262,7 @@ function renderAll() {
   renderHomeEvent();
   if ($('checkin-badge')) $('checkin-badge').hidden = !state.seenIntro || checkedToday(state);
   if (document.getElementById('missions-badge')) renderMissionsBadge();
-  if (document.getElementById('bingo-badge')) { renderBingoBadge(); checkRecipes(); checkDevteam(); checkUnlucky(); checkRibbonCard(); checkXuBirthday(); }
+  if (document.getElementById('bingo-badge')) { renderBingoBadge(); checkRecipes(); checkDevteam(); checkUnlucky(); checkRibbonCard(); checkXuBirthday(); checkTiBirthday(); }
   if (document.getElementById('achievement-badge')) renderAchievementBadge();
   if (document.getElementById('dex-detail')) grantKeepsakes();
   if (document.getElementById('dino-task')) renderDinoTask();
@@ -2140,6 +2142,19 @@ function checkXuBirthday() {
     toast(r.letter && r.title ? '徐汀云寄來一封生日信，還收到稱號「第一百零一個問題」！到首頁的紙條看看吧。' : r.letter ? '徐汀云寄來一封生日信！到首頁的紙條看看吧。' : '今天是徐汀云生日，收到稱號「第一百零一個問題」！');
   }, () => { xuBdayBusy = false; });
 }
+// ㄊㄧ生日（12/16）：生日信（湘寫的原文，還沒交就不送）＋當天登入送稱號「本日壽星」
+let tiBdayBusy = false;
+function checkTiBirthday() {
+  if (navigator.webdriver && !window.__testTiBday) return;
+  if (tiBdayBusy || popupBusy() || !(tiBday.letterDue(state) || tiBday.titleDue(state))) return;
+  tiBdayBusy = true;
+  void updateState(current => tiBday.checkIn(current)).then(t => {
+    state = t.state; tiBdayBusy = false; const r = t.result || {};
+    if (!r.letter && !r.title) return;
+    renderAll();
+    toast(r.letter ? `ㄊㄧ寄來一封生日信${r.title ? `，還收到稱號「${tiBday.TITLE_NAME}」` : ''}！到首頁的紙條看看吧。` : `今天是ㄊㄧ生日，收到稱號「${tiBday.TITLE_NAME}」！`);
+  }, () => { tiBdayBusy = false; });
+}
 // 世界愛滋日：活動期間打開遊戲，紅絲帶・小湘直接加入收藏（不必孵化、不必抽卡）
 let ribbonBusy = false;
 function checkRibbonCard() {
@@ -2159,7 +2174,7 @@ function showRibbonCard() {
   $('reveal').dataset.kind = 'gift';
   welcomeResident(c.no, state.dex); renderAll();
 }
-setInterval(() => { if (state.seenIntro) { checkRibbonCard(); checkXuBirthday(); } }, 4000); // 「有什麼新東西」之類的視窗關掉後也會補送
+setInterval(() => { if (state.seenIntro) { checkRibbonCard(); checkXuBirthday(); checkTiBirthday(); } }, 4000); // 「有什麼新東西」之類的視窗關掉後也會補送
 const ribbonTable = ribbon.initRibbonTable({
   getState: () => state,
   commit: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
@@ -4453,7 +4468,7 @@ function openEventHub(id) {
 function renderHomeEvent() {
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }; // renderAll 很早就會跑，不能用檔尾的 el
   document.querySelectorAll('.home-event,.home-bday').forEach(n => n.remove());
-  if (state.seenIntro) homeXuBday(el);
+  if (state.seenIntro) { homeXuBday(el); homeTiBday(el); }
   if (!state.seenIntro || !guide.isUnlocked(state, 'battle')) return;
   const nowMs = events.eventNow(structuredClone({ clock: state.clock })); const list = events.activeEvents(state, nowMs);
   homeSidePv(el, nowMs);
@@ -4477,6 +4492,16 @@ function homeXuBday(el) {
   btn.append(q, txt, el('span', 'home-bday__go', '翻開看看'));
   document.querySelector('.view--home .home-actions').before(btn);
   btn.addEventListener('click', () => epilogue.play(XU_BDAY_THEATER));
+}
+// ㄊㄧ生日特別篇《本日壽星，依法不得上班》（湘 12/7）：12/16～12/19，點了進幸福管理局審公文（js/ti-bureau.js）
+function homeTiBday(el) {
+  if (!tiBday.bdayOn()) return;
+  const btn = el('button', 'home-bday home-bday--ti'); btn.type = 'button'; btn.setAttribute('aria-label', 'ㄊㄧ生日特別篇：進入幸福管理局審公文');
+  const q = el('i', 'home-bday__q', '壽'); q.setAttribute('aria-hidden', 'true');
+  const txt = el('span', 'home-event__text'); txt.append(el('small', null, '頁間居民幸福管理局・來文'), el('b', null, '《本日壽星，依法不得上班》'), el('small', 'home-bday__tip', '今天ㄊㄧ生日，公文卻卡住了'));
+  btn.append(q, txt, el('span', 'home-bday__go', '審公文'));
+  document.querySelector('.view--home .home-actions').before(btn);
+  btn.addEventListener('click', () => openBureau({ getState: () => state, update: async (fn) => { const t = await updateState(fn); state = t.state; return t; }, toast, characters: CHARACTERS, onChange: () => renderAll() }));
 }
 // 島嶼不歸檔預告片（湘 11/28：12/5 中午開放，先播宣傳影片給玩家看；影片壓小放 assets/video）
 function sidePvConf() { return { src: 'assets/video/island-pv.mp4', poster: 'assets/video/island-pv-poster.jpg', line: 'island' }; } // 函式（renderAll 很早就跑，const 還沒初始化）

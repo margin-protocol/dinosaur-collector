@@ -1,0 +1,92 @@
+/* 頁間居民幸福管理局（ㄊㄧ生日特別篇，js/ti-bureau.js）：復古公文 × 生日。色票：#35483C 墨綠 #A4B69C 灰綠 #F3F0E8 米白 #343434 墨 #B95A55 印泥紅 #D9B675 金 */
+.tib { --g: #35483C; --g2: #A4B69C; --paper: #F3F0E8; --ink: #343434; --red: #B95A55; --gold: #D9B675;
+  width: min(430px, 100vw); max-width: 100vw; height: min(100dvh, 900px); max-height: 100dvh; margin: auto; padding: 0; border: 0; border-radius: 0;
+  background: #E7E3D7; color: var(--ink); font-family: 'Noto Serif TC', serif; overflow: hidden; display: flex; flex-direction: column; }
+.tib:not([open]) { display: none; }
+.tib::backdrop { background: rgba(30, 38, 32, .72); }
+@media (min-width: 460px) { .tib { border-radius: 14px; height: min(92dvh, 860px); } }
+.tib__head { position: relative; background: var(--g); color: var(--paper); padding: 12px 16px 0; flex: none; }
+.tib__org { display: block; font-size: 11px; letter-spacing: .2em; opacity: .8; }
+.tib__sys { display: block; font-size: 17px; letter-spacing: .06em; margin-top: 2px; }
+.tib__x { position: absolute; right: 8px; top: 8px; width: 36px; height: 36px; border: 0; background: none; color: var(--paper); font-size: 18px; }
+.tib__tabs { display: flex; gap: 4px; margin-top: 10px; }
+.tib__tab { flex: 1; padding: 8px 0; border: 0; border-radius: 8px 8px 0 0; background: rgba(243, 240, 232, .14); color: var(--paper); font: inherit; font-size: 14px; }
+.tib__tab.is-on { background: #E7E3D7; color: var(--g); font-weight: 700; }
+.tib__body { flex: 1; overflow-y: auto; padding: 14px 14px 28px; display: flex; flex-direction: column; gap: 12px; }
+.tib__paper { position: relative; background: var(--paper); border: 1px solid #D6D0BF; border-radius: 4px; padding: 16px 16px 14px; box-shadow: 0 2px 0 #D6D0BF, 0 6px 14px rgba(52, 52, 52, .08);
+  background-image: linear-gradient(90deg, transparent 22px, rgba(185, 90, 85, .25) 22px, rgba(185, 90, 85, .25) 23px, transparent 23px); }
+.tib__paper p { margin: .35em 0; line-height: 1.7; font-size: 15px; }
+.tib__letter-head { text-align: center; font-size: 17px; letter-spacing: .15em; margin: 0 0 10px; color: var(--g); }
+.tib__subject { font-weight: 700; }
+.tib__items p { padding-left: 2em; text-indent: -2em; }
+.tib__seal { position: absolute; right: 16px; bottom: 12px; width: 52px; height: 52px; border: 3px solid var(--red); border-radius: 50%; color: var(--red); display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 13px; transform: rotate(-12deg); opacity: .85; }
+.tib__seal--big { width: 96px; height: 96px; font-size: 18px; right: 50%; bottom: 40%; margin-right: -48px; animation: tib-stamp .45s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes tib-stamp { from { transform: scale(2.2) rotate(-4deg); opacity: 0; } to { transform: scale(1) rotate(-12deg); opacity: .9; } }
+.tib__after p, p.tib__after { margin: .3em 0; font-size: 14px; line-height: 1.7; color: #4b4b4b; }
+.tib__go { align-self: center; min-width: 180px; padding: 12px 22px; border: 0; border-radius: 999px; background: var(--g); color: var(--paper); font: inherit; font-size: 15px; font-weight: 700; letter-spacing: .08em; }
+.tib__go--stamp { background: var(--red); }
+.tib__link { align-self: center; border: 0; background: none; color: var(--g); font: inherit; font-size: 13px; text-decoration: underline; }
+.tib__hint { text-align: center; font-size: 12px; color: #6b6b6b; margin: 0; }
+.tib__stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; background: var(--paper); border-radius: 8px; padding: 10px 12px; border: 1px solid #D6D0BF; }
+.tib__stat { position: relative; display: grid; grid-template-columns: 1fr auto; font-size: 12px; row-gap: 3px; }
+.tib__stat-val { font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+.tib__bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: #DDD8CA; overflow: hidden; }
+.tib__fill { display: block; height: 100%; background: var(--g2); transition: width .5s; }
+.tib__stat--anx .tib__fill { background: var(--red); }
+.tib__stat--joy .tib__fill { background: var(--gold); }
+.tib__stat--bond .tib__fill { background: var(--g); }
+.tib__delta { position: absolute; right: 0; top: -14px; font-style: normal; font-size: 11px; font-weight: 700; animation: tib-up 1.6s ease-out both; }
+.tib__delta.is-up { color: var(--g); } .tib__delta.is-down { color: var(--red); }
+@keyframes tib-up { from { transform: translateY(8px); opacity: 0; } 30% { opacity: 1; } to { transform: none; opacity: 1; } }
+.tib__day { margin: 0; font-size: 12px; letter-spacing: .1em; color: var(--g); }
+.tib__case-top { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6b6b6b; }
+.tib__tag { display: inline-block; margin-top: 6px; padding: 1px 8px; border-radius: 3px; background: var(--ink); color: var(--paper); font-size: 11px; letter-spacing: .1em; }
+.tib__case.is-boss .tib__tag { background: var(--red); }
+.tib__case-title { margin: 6px 0 2px; font-size: 19px; }
+.tib__from { font-size: 13px !important; color: #6b6b6b; }
+.tib__formal, .tib__inner { margin-top: 10px; padding: 8px 10px; border-radius: 6px; }
+.tib__formal { background: #E9EEE6; border-left: 3px solid var(--g); }
+.tib__inner { background: #FFF; border: 1.5px dashed var(--gold); border-radius: 16px; }
+.tib__formal small, .tib__inner small { font-size: 11px; color: #6b6b6b; letter-spacing: .05em; }
+.tib__inner p { font-weight: 700; }
+.tib__choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tib__choice { min-height: 48px; border: 2px solid var(--g); border-radius: 10px; background: var(--paper); color: var(--g); font: inherit; font-size: 16px; font-weight: 700; letter-spacing: .15em; }
+.tib__choice--reject { border-color: var(--red); color: var(--red); }
+.tib__choice--amend { border-color: #9A8450; color: #7d6a3c; }
+.tib__choice--siang { width: 100%; border-color: var(--gold); background: var(--gold); color: var(--ink); letter-spacing: .08em; }
+.tib__result { min-height: 140px; padding-top: 22px; }
+.tib__stamp { display: inline-block; padding: 2px 12px; border: 2.5px solid var(--g); color: var(--g); font-style: normal; font-weight: 700; letter-spacing: .3em; transform: rotate(-6deg); animation: tib-stamp .35s both; }
+.tib__stamp--reject { border-color: var(--red); color: var(--red); }
+.tib__stamp--amend { border-color: #9A8450; color: #7d6a3c; }
+.tib__stamp--siang { border-color: var(--gold); color: #9A7A2E; }
+.tib__result-text { margin-top: 14px !important; }
+.tib__wait h3, .tib__ending h3 { margin: 4px 0 6px; font-size: 19px; color: var(--g); }
+.tib__end-no { font-family: 'JetBrains Mono', monospace; color: var(--red); letter-spacing: .15em; }
+.tib__renewal h3 { margin: 4px 0 10px; text-align: center; font-size: 18px; letter-spacing: .08em; color: var(--g); }
+.tib__renewal .tib__org { text-align: center; color: #6b6b6b; }
+.tib__rows { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; margin: 0; font-size: 14px; line-height: 1.6; }
+.tib__rows dt { color: var(--g); font-weight: 700; white-space: nowrap; }
+.tib__rows dd { margin: 0; }
+.tib__box-title { margin: 4px 0 0; font-size: 15px; color: var(--g); }
+.tib__pd { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tib__pd-card { background: #DDD8CA; border-radius: 6px; padding: 8px 10px; min-height: 92px; color: #7a7a7a; }
+.tib__pd-card.is-got { background: var(--paper); color: var(--ink); border: 1px solid var(--gold); box-shadow: 0 2px 0 #D6D0BF; }
+.tib__pd-card small { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--red); }
+.tib__pd-card b { display: block; font-size: 14px; margin: 2px 0; }
+.tib__pd-card p { margin: 0; font-size: 12px; line-height: 1.5; }
+.tib__ends { list-style: none; margin: 0; padding: 0; font-size: 13px; display: grid; gap: 4px; }
+.tib__ends li { padding: 6px 10px; border-radius: 6px; background: #DDD8CA; color: #7a7a7a; }
+.tib__ends li.is-got { background: var(--paper); color: var(--ink); }
+.tib-credits { position: absolute; inset: 0; background: #000; color: #eee; z-index: 2; overflow: hidden; display: grid; place-items: center; }
+.tib-credits__roll { position: absolute; left: 0; right: 0; text-align: center; animation: tib-roll 6s linear both; font-size: 14px; letter-spacing: .15em; }
+@keyframes tib-roll { from { transform: translateY(60vh); } to { transform: translateY(-60vh); opacity: 0; } }
+.tib-credits__lines { padding: 0 28px; text-align: center; }
+.tib-credits__lines p { margin: 1.2em 0; font-size: 16px; line-height: 1.8; opacity: 0; animation: tib-fade 1.6s ease both; }
+@keyframes tib-fade { to { opacity: 1; } }
+/* 首頁生日卡（沿用 .home-bday 版型，換公文色） */
+.home-bday--ti { background: #F3F0E8; border-color: #35483C; color: #343434; }
+.home-bday--ti .home-event__text small { color: #35483C; }
+.home-bday--ti .home-event__text b { color: #343434; }
+.home-bday--ti .home-bday__q { font: 700 20px 'Noto Serif TC', serif; color: #B95A5540; width: 54px; height: 54px; border: 3px solid #B95A5540; border-radius: 50%; display: grid; place-items: center; transform: rotate(-12deg); right: 92px; top: 8px; }
+.home-bday--ti .home-bday__go { background: #35483C; color: #F3F0E8; }
+.home-bday--ti .home-bday__tip { color: #B95A55 !important; }

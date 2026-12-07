@@ -10,6 +10,7 @@ import { guguOn, guguStarsOn, pagesOwned, starsGot, MAX_STARS, STAR_TITLE, GUGU_
 import { diceOn, pagesSeen, UNLUCKY_TITLE } from './dice.js';
 import { WITNESS_TITLE, PAGE_ORDER } from './dice-data.js';
 import { bdayOn, hasTitle, TITLE_KEY as XU_TITLE, TITLE_NAME as XU_TITLE_NAME } from './xu-birthday.js';
+import * as tiB from './ti-birthday.js';
 
 const ACH_GROUP = { 孵化: '孵化', 收藏: '收藏', 願望: '願望', 旅行: '旅行', 陪伴: '陪伴', 廚房: '廚房', 討伐: '討伐', 隱藏: '隱藏' };
 export const TITLE_GROUPS = ['限定', '孵化', '收藏', '願望', '旅行', '陪伴', '廚房', '討伐', '隱藏', '活動', '系列支線', '特別'];
@@ -76,6 +77,8 @@ export function ownedTitles(state) {
   if (diceOn(state)) out.push({ key: 'special:dice-unlucky', name: UNLUCKY_TITLE.name, group: '限定', owned: Number.isFinite(state.dice?.unlucky), how: `${UNLUCKY_TITLE.text}（一天四趟燭火都燒完）` });
   // 徐汀云生日（12/3）：當天登入送；之後沒拿到的人就不顯示
   if (hasTitle(state) || bdayOn()) out.push({ key: XU_TITLE, name: XU_TITLE_NAME, group: '限定', owned: hasTitle(state), how: '徐汀云生日（12/3）當天打開遊戲' });
+  // ㄊㄧ生日（12/16）：當天登入送
+  if (tiB.hasTitle(state) || tiB.bdayOn()) out.push({ key: tiB.TITLE_KEY, name: tiB.TITLE_NAME, group: '限定', owned: tiB.hasTitle(state), how: 'ㄊㄧ生日（12/16）當天打開遊戲' });
   const got = new Set(state.title?.got || []);
   for (const m of TITLE_MILESTONES) if (m.title) out.push({ key: `special:${m.title}`, name: SPECIAL[m.title], group: '特別', owned: got.has(m.n), how: `收集 ${m.n} 個稱號` });
   return out;
