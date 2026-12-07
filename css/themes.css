@@ -94,12 +94,12 @@
   --t-button:#dfe6ef; --t-button-end:#cbd6e4; --t-light:#e8edf3; --t-ink:#26334a;
   --t-mode:light; --t-cta-end:#d3dde9; --t-scene:#f5efe140; --t-page:#fdf9f0e6;
 }
-/* 幸福管理局（ㄊㄧ生日 12/16，化石小舖）：復古公文紙，墨綠＋印泥紅＋金 */
+/* 幸福管理局（ㄊㄧ生日 12/16，化石小舖；湘 12/7 選 C 墨綠辦公室、印章「核准」不要「壽」）：深墨綠＋米白字＋金 */
 :root[data-theme="bureau"], [data-palette="bureau"] {
-  --t-bg:#f3f0e8; --t-panel:#fbf9f3; --t-raised:#ebe7da; --t-selected:#dfe7da;
-  --t-line:#a4b69c; --t-text:#343434; --t-muted:#55605a; --t-accent:#35483c;
-  --t-button:#dfe7da; --t-button-end:#cbd8c4; --t-light:#e9eee6; --t-ink:#343434;
-  --t-mode:light; --t-cta-end:#d3dfcd; --t-scene:#f3f0e800; --t-page:#f3f0e8;
+  --t-bg:#26332b; --t-panel:#2f3e35; --t-raised:#384a3f; --t-selected:#44584b;
+  --t-line:#7f9277; --t-text:#f3f0e8; --t-muted:#c9d1c3; --t-accent:#d9b675;
+  --t-button:#35483c; --t-button-end:#26332b; --t-light:#e9e1cc; --t-ink:#26332b;
+  --t-mode:dark; --t-cta-end:var(--t-accent); --t-scene:#26332b00; --t-page:#26332b;
 }
 :root[data-theme] {
   color-scheme:var(--t-mode); --bg-deep:var(--t-bg); --bg-panel:var(--t-panel); --line:var(--t-line);
@@ -136,10 +136,10 @@ body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var
 :root[data-theme="tingyun"] body[data-view="home"]::before { content:''; position:fixed; z-index:-1; pointer-events:none; top:70px; right:-14px; width:200px; height:300px; opacity:.5; background:url('../assets/scene/xu/tingyun-portrait.webp') center top / contain no-repeat; }
 [data-palette="tingyun"] :is(.theme-choice__preview,.shop-theme__pv) { background:url('../assets/scene/xu/tingyun-thumb.webp') center 30% / cover; }
 :is([data-palette="island"],[data-palette="dragon"],[data-palette="tingyun"]) .shop-theme__pv i { display:none; }
-/* 幸福管理局背景：公文紙（左邊紅色邊線＋淡格線），首頁右上一枚「壽」字印章 */
-:root[data-theme="bureau"] body, :root[data-theme="bureau"] body:not([data-view="home"]), :root[data-theme="bureau"] body[data-view="incubate"] { isolation:isolate; background:linear-gradient(90deg,transparent 18px,#b95a5540 18px,#b95a5540 19px,transparent 19px),repeating-linear-gradient(0deg,transparent 0 31px,#a4b69c33 31px 32px),#f3f0e8; }
-:root[data-theme="bureau"] body[data-view="home"]::before { content:'壽'; position:fixed; z-index:-1; pointer-events:none; top:84px; right:18px; width:92px; height:92px; display:grid; place-items:center; border:5px solid #b95a5547; border-radius:50%; color:#b95a5547; font:700 44px 'Noto Serif TC',serif; transform:rotate(-12deg); }
-[data-palette="bureau"] :is(.theme-choice__preview,.shop-theme__pv) { background:linear-gradient(90deg,transparent 8px,#b95a5566 8px,#b95a5566 9px,transparent 9px),repeating-linear-gradient(0deg,transparent 0 9px,#a4b69c55 9px 10px),#f3f0e8; }
+/* 幸福管理局背景：墨綠辦公室淡格線，首頁右上一枚「核准」印章 */
+:root[data-theme="bureau"] body, :root[data-theme="bureau"] body:not([data-view="home"]), :root[data-theme="bureau"] body[data-view="incubate"] { isolation:isolate; background:repeating-linear-gradient(0deg,transparent 0 31px,#d9b67514 31px 32px),#26332b; }
+:root[data-theme="bureau"] body[data-view="home"]::before { content:'核准'; position:fixed; z-index:-1; pointer-events:none; top:92px; right:16px; padding:6px 12px; border:4px solid #d9b67547; border-radius:6px; color:#d9b67547; font:700 30px 'Noto Serif TC',serif; letter-spacing:.2em; transform:rotate(-12deg); }
+[data-palette="bureau"] :is(.theme-choice__preview,.shop-theme__pv) { background:repeating-linear-gradient(0deg,transparent 0 9px,#d9b67526 9px 10px),#26332b; }
 /* 背景圖比較花：字加一圈底色光暈，看得清楚（湘 11/29） */
 :root:is([data-theme="island"],[data-theme="dragon"],[data-theme="tingyun"]) :is(.topbar,.home-heading,.companion-room) :is(h1,h2,p,span,small,b,.resident-name,.bubble__text,.room-empty) { text-shadow:0 0 2px var(--t-bg),0 0 6px var(--t-bg),0 0 10px var(--t-bg); }
 .theme-choice.is-locked { opacity:.72; }
@@ -202,16 +202,16 @@ body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var
 @media(prefers-reduced-motion:reduce) { .theme-choice { transition:none; } }
 
 /* Keep stage labels legible over the softly lit room, including nighttime ambience. */
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="bureau"],[data-theme="yanyu"]) .companion-room.is-night::before { background:radial-gradient(ellipse 60% 55% at 50% 48%,#d9e8f322,transparent 75%); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="bureau"],[data-theme="yanyu"]) :is(.room-empty,.resident-name,.bubble__text,.wish-dialogue p) { text-shadow:none; }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="bureau"],[data-theme="yanyu"]) :is(.ach-tile.is-ready,.bingo-cell.is-line) { background:var(--t-selected); color:var(--t-text); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="bureau"],[data-theme="yanyu"]) .ach-tile.is-ready small { color:var(--t-accent); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="bureau"],[data-theme="yanyu"]) :is(.room-gift,.letter-new,.incubation-omen) { color:var(--t-accent); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="bureau"],[data-theme="yanyu"]) .topbar__brand { color:var(--t-text); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .companion-room.is-night::before { background:radial-gradient(ellipse 60% 55% at 50% 48%,#d9e8f322,transparent 75%); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) :is(.room-empty,.resident-name,.bubble__text,.wish-dialogue p) { text-shadow:none; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) :is(.ach-tile.is-ready,.bingo-cell.is-line) { background:var(--t-selected); color:var(--t-text); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .ach-tile.is-ready small { color:var(--t-accent); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) :is(.room-gift,.letter-new,.incubation-omen) { color:var(--t-accent); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .topbar__brand { color:var(--t-text); }
 
 .online { color:var(--t-muted); }
 .resident-dex { background:var(--t-panel); color:var(--t-text); border-color:var(--t-line); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="bureau"],[data-theme="yanyu"]) .pips i.is-on { background:var(--t-accent); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .pips i.is-on { background:var(--t-accent); }
 /* Give the document its own canvas so the room keeps painting on tall screens. */
 html { background:var(--t-bg); }
 .egg-select-entry { background:var(--t-raised); color:var(--t-text); border-color:var(--t-line); }
@@ -235,7 +235,7 @@ html { background:var(--t-bg); }
   --font-mono: var(--font-serif-mix);
 }
 body, button, input, select, textarea { font-variant-numeric: lining-nums tabular-nums; }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="bureau"],[data-theme="yanyu"]) .letter-item .letter-star { color:#c0841a; }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="bureau"],[data-theme="yanyu"]) .letter-empty { color:var(--t-muted); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="bureau"],[data-theme="yanyu"]) .letter-tabs small { background:#00000012; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .letter-item .letter-star { color:#c0841a; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .letter-empty { color:var(--t-muted); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .letter-tabs small { background:#00000012; }
 .theme-choice[hidden] { display:none; }

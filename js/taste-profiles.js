@@ -120,6 +120,10 @@ export const TASTES = {
   '126': { like: '果香', dislike: '刺激', secret: ["cloud", "rainbow", "strawberry"] }, // 葡萄小湘：紫色果凍＝彩虹果凍、果香＝草莓、軟軟的＝雲朵棉花糖
   '128': { like: '菇香', dislike: '刺激', secret: ["caramel", "mushroom", "tangyuan"] }, // 吃不到奇拿富小湘：奇拿富＝白玉湯圓（糯糯的米）＋焦糖（醬香的肉餡）＋魔法蘑菇（鹹香）
   '129': { like: '濃甜', dislike: '怪味', secret: ["moon", "redbean", "tangyuan"] }, // 埔里飽食記・小湘＆小蝰：另一個胃的紅豆湯圓冰＝蜜紅豆＋白玉湯圓＋月光露（冰）
+  '133': { like: '奶香', dislike: '刺激', secret: ["glitch", "milk", "moon"] }, // 奇怪的公文又增加了・ㄊㄧ：重開機熱飲＝故障晶片＋牛奶＋月光露
+  '130': { like: '綿軟', dislike: '刺激', secret: ["gear", "matcha", "milk"] }, // 奉公守法・ㄊㄧ：保溫杯熱抹茶拿鐵配米果＝抹茶粉＋牛奶＋齒輪餅乾
+  '131': { like: '濃甜', dislike: '怪味', secret: ["pudding", "rainbow", "star"] }, // 程序外申請人・小湘：三公尺蛋糕試吃版＝布丁＋彩虹糖＋星星糖
+  '132': { like: '奶香', dislike: '刺激', secret: ["caramel", "cloud", "strawberry"] }, // 十五年，尚未結案：長椅上的生日蛋糕＝焦糖＋雲朵棉花糖＋草莓
   '127': { like: '滑順', dislike: '刺激', secret: ["milk", "redbean", "tangyuan"] }, // 紅絲帶・小湘：大家圍著一起吃的紅豆牛奶湯圓
   '109': { like: '酥脆', dislike: '怪味', secret: ["caramel", "gear", "mushroom"] }, // 白虎小湘：金穗豐收飯＝焦糖（金黃）＋齒輪餅乾（烘烤穀物）＋魔法蘑菇（濃郁香氣）
   '110': { like: '濃甜', dislike: '刺激', secret: ["caramel", "cloud", "moon"] }, // 禿小湘：月見糰子＝焦糖（蜜）＋雲朵棉花糖（白白軟軟的糰子）＋月光露（賞月）

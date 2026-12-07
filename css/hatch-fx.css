@@ -2,7 +2,7 @@
 .hfx { --t:1; --gold:#d9a94e; position:fixed; inset:0; z-index:9999; overflow:hidden; cursor:pointer; -webkit-tap-highlight-color:transparent; user-select:none; color:var(--t-text, #4e3040); font-family:"Noto Serif TC","Songti TC","PingFang TC",serif; background:radial-gradient(90% 60% at 50% 45%, var(--t-panel, #fff8fa), var(--t-bg, #fff0f3) 55%, var(--t-selected, #f1ccd9)); animation:hfx-out calc(.32s * var(--t)) ease-in calc(var(--dur) * var(--t)) forwards; }
 .hfx * { box-sizing:border-box; }
 .hfx { --hfx-petal:var(--t-light, #f8dfe8); --hfx-edge:#fffafa; --hfx-outline:transparent; --hfx-haze:.2; }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="bureau"],[data-theme="yanyu"]) .hfx { --hfx-petal:var(--t-selected); --hfx-edge:var(--t-light); --hfx-outline:var(--t-line); --hfx-haze:.5; } /* 淺色主題：花瓣用選取色才不會白成一片 */
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .hfx { --hfx-petal:var(--t-selected); --hfx-edge:var(--t-light); --hfx-outline:var(--t-line); --hfx-haze:.5; } /* 淺色主題：花瓣用選取色才不會白成一片 */
 .hfx__skip { position:absolute; top:max(14px, env(safe-area-inset-top)); right:14px; z-index:30; padding:7px 12px; border:1px solid var(--t-line, #b98094); border-radius:999px; background:var(--t-panel, #fff8fa); color:var(--t-text, #4e3040); font:inherit; font-size:12px; letter-spacing:.12em; }
 .hfx__stage { position:absolute; inset:0; }
 .hfx__glow { position:absolute; inset:0; opacity:0; background:radial-gradient(55% 38% at 50% 52%, #fff 0, #fff0f5cc 40%, transparent 72%); }

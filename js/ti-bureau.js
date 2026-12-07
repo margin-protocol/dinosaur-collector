@@ -145,10 +145,15 @@ export function openBureau(deps) {
       grid.append(card);
     }
     body.append(grid);
+    const pdNo = tb.REWARD_NOS.pd; const pdName = deps.characters[pdNo]?.name;
+    if (pdName) body.append(el('p', 'tib__hint', `十張收齊，${pdName}會來你家。`));
+    const rw = el('ul', 'tib__ends');
+    for (const [k, how] of [['first', '任一結局'], ['three', '收集三種結局'], ['true', 'TRUE END'], ['pd', 'PD 小卡十張']]) { const c = deps.characters[tb.REWARD_NOS[k]]; if (c) rw.append(el('li', (t.gifted || {})[k] ? 'is-got' : '', `${how}　→　${c.rarity} ${c.name}`)); }
     body.append(el('h3', 'tib__box-title', '結局'));
     const ends = el('ul', 'tib__ends');
     for (const id of tb.ENDING_ORDER) { const e = tb.ENDINGS[id]; const got = Boolean(t.endings?.[id]); ends.append(el('li', got ? 'is-got' : '', `${e.no}　${got ? e.name : '？？？'}`)); }
     body.append(ends);
+    if (rw.childElementCount) { body.append(el('h3', 'tib__box-title', '生日限定居民')); body.append(rw); }
   }
 
   draw();

@@ -2346,6 +2346,50 @@
         "lightning",
         "star"
       ]
+    },
+    {
+      "no": "130",
+      "name": "奉公守法・ㄊㄧ",
+      "like": "綿軟",
+      "dislike": "刺激",
+      "secret_combo": [
+        "gear",
+        "matcha",
+        "milk"
+      ]
+    },
+    {
+      "no": "131",
+      "name": "程序外申請人・小湘",
+      "like": "濃甜",
+      "dislike": "怪味",
+      "secret_combo": [
+        "pudding",
+        "rainbow",
+        "star"
+      ]
+    },
+    {
+      "no": "132",
+      "name": "十五年，尚未結案・小湘＆ㄊㄧ",
+      "like": "奶香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "caramel",
+        "cloud",
+        "strawberry"
+      ]
+    },
+    {
+      "no": "133",
+      "name": "奇怪的公文又增加了・ㄊㄧ",
+      "like": "奶香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "glitch",
+        "milk",
+        "moon"
+      ]
     }
   ]
 }

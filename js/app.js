@@ -2142,7 +2142,7 @@ function checkXuBirthday() {
     toast(r.letter && r.title ? '徐汀云寄來一封生日信，還收到稱號「第一百零一個問題」！到首頁的紙條看看吧。' : r.letter ? '徐汀云寄來一封生日信！到首頁的紙條看看吧。' : '今天是徐汀云生日，收到稱號「第一百零一個問題」！');
   }, () => { xuBdayBusy = false; });
 }
-// ㄊㄧ生日（12/16）：生日信（湘寫的原文，還沒交就不送）＋當天登入送稱號「本日壽星」
+// ㄊㄧ生日（12/16）：活動期間打開遊戲收到小湘的紙條（介紹活動）＋12/16 當天登入送稱號「本日壽星」
 let tiBdayBusy = false;
 function checkTiBirthday() {
   if (navigator.webdriver && !window.__testTiBday) return;
@@ -2152,7 +2152,7 @@ function checkTiBirthday() {
     state = t.state; tiBdayBusy = false; const r = t.result || {};
     if (!r.letter && !r.title) return;
     renderAll();
-    toast(r.letter ? `ㄊㄧ寄來一封生日信${r.title ? `，還收到稱號「${tiBday.TITLE_NAME}」` : ''}！到首頁的紙條看看吧。` : `今天是ㄊㄧ生日，收到稱號「${tiBday.TITLE_NAME}」！`);
+    toast(r.letter ? `小湘寄來一張紙條：今天是ㄊㄧ生日${r.title ? `，還收到稱號「${tiBday.TITLE_NAME}」` : ''}！到首頁的紙條看看吧。` : `今天是ㄊㄧ生日，收到稱號「${tiBday.TITLE_NAME}」！`);
   }, () => { tiBdayBusy = false; });
 }
 // 世界愛滋日：活動期間打開遊戲，紅絲帶・小湘直接加入收藏（不必孵化、不必抽卡）
@@ -4497,7 +4497,7 @@ function homeXuBday(el) {
 function homeTiBday(el) {
   if (!tiBday.bdayOn()) return;
   const btn = el('button', 'home-bday home-bday--ti'); btn.type = 'button'; btn.setAttribute('aria-label', 'ㄊㄧ生日特別篇：進入幸福管理局審公文');
-  const q = el('i', 'home-bday__q', '壽'); q.setAttribute('aria-hidden', 'true');
+  const q = el('i', 'home-bday__q', '准'); q.setAttribute('aria-hidden', 'true');
   const txt = el('span', 'home-event__text'); txt.append(el('small', null, '頁間居民幸福管理局・來文'), el('b', null, '《本日壽星，依法不得上班》'), el('small', 'home-bday__tip', '今天ㄊㄧ生日，公文卻卡住了'));
   btn.append(q, txt, el('span', 'home-bday__go', '審公文'));
   document.querySelector('.view--home .home-actions').before(btn);

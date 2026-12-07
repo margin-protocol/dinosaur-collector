@@ -4,6 +4,7 @@
 // 格子有沒有填齊在 tests/residents-all.mjs。
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const ART_PENDING=new Set();
+const FULL_ART=new Set(['133']); // 整張圖當立繪不去背（湘 12/7：133 的宇宙背景是精髓）
 const WIDTHS=(process.env.W||'360').split(',').map(Number);
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const errs=[],problems=[];let list;
@@ -24,7 +25,7 @@ if(!list){
     if(!r.art){problems.push(`${r.label} ${r.name}：立繪讀不到`);continue;}
     const [w,h,top,bottom]=r.art;
     if(w!==1024||h!==1024)problems.push(`${r.label} ${r.name}：立繪是 ${w}×${h}，要 1024×1024`);
-    else if(!ART_PENDING.has(r.no)){if(bottom<936||bottom>941)problems.push(`${r.label} ${r.name}：腳底在 y=${bottom}，要在 936～941（tools/resident-art.py 可以重排）`);
+    else if(!ART_PENDING.has(r.no)&&!FULL_ART.has(r.no)){if(bottom<936||bottom>941)problems.push(`${r.label} ${r.name}：腳底在 y=${bottom}，要在 936～941（tools/resident-art.py 可以重排）`);
       if(top<25)problems.push(`${r.label} ${r.name}：頭頂離上緣只有 ${top}px，要 ≥25`);}
   }
 }

@@ -35,13 +35,15 @@ const play = (picks, { siang = false } = {}) => {
   const { r } = play(joyPick); assert.equal(r.ending, 'END05'); }
 // 結局送居民：還沒上架不送；上架後任一結局送 first、TRUE 送 true
 { const s = { dex: {} }; s.tiBday = { endings: { END01: 'x' } };
-  assert.deepEqual(tb.grantRewards(s, {}, now), []);
-  tb.REWARD_NOS.first = 'X1'; tb.REWARD_NOS.three = 'X2'; tb.REWARD_NOS.true = 'X3';
+  assert.deepEqual(tb.grantRewards(s, {}, now), [], '居民不在就不送');
+  tb.REWARD_NOS.first = 'X1'; tb.REWARD_NOS.three = 'X2'; tb.REWARD_NOS.true = 'X3'; tb.REWARD_NOS.pd = 'X4';
   const ch = { X1: {}, X2: {}, X3: {} };
   assert.deepEqual(tb.grantRewards(s, ch, now), ['X1']); assert.deepEqual(tb.grantRewards(s, ch, now), [], '只送一次');
   s.tiBday.endings.END02 = 'x'; s.tiBday.endings.TRUE = 'x';
   assert.deepEqual(tb.grantRewards(s, ch, now).sort(), ['X2', 'X3']);
-  assert.equal(s.gifts.eggs.length, 3); }
+  assert.equal(s.gifts.eggs.length, 3);
+  for (const p of tb.PD) s.tiBday.pd[p.id] = 'x'; assert.deepEqual(tb.grantRewards(s, { ...ch, X4: {} }, now), ['X4'], 'PD 十張收齊送'); }
+{ const E = await import('../js/eggs.js'); for (const no of ['130', '131', '132', '133']) assert(E.CHARACTERS[no], no); }
 // 稱號：登入送一次；信沒交（body 空）不送
-{ const s = { seenIntro: true, letters: { mail: [] } }; assert.deepEqual(tb.checkIn(s, now), { letter: false, title: true }); assert.deepEqual(tb.checkIn(s, now), { letter: false, title: false }); }
+{ const s = { seenIntro: true, letters: { mail: [] } }; assert.deepEqual(tb.checkIn(s, now), { letter: true, title: true }); assert.equal(s.letters.mail[0].from, '小湘'); assert.deepEqual(tb.checkIn(s, now), { letter: false, title: false }, '只送一次'); }
 console.log('ti birthday: daily batches, endings END02/03/04/05/TRUE, PD cards, rewards once, title PASS');

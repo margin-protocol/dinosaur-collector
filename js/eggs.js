@@ -480,6 +480,10 @@ const CHARACTER_TABLE = {
   // 紅絲帶・小湘（世界愛滋日紀念《與你同席》，湘 12/1）：不進任何蛋池，活動期間登入、之後圖鑑免費領（js/ribbon-day.js）
   '128': { no: '128', name: '吃不到奇拿富小湘', rarity: 'R', line: '「136 封路了啦……我的奇拿富(´；ω；｀)」', image: 'siang-128-cinavu', series: 'daily' },
   '129': { no: '129', name: '埔里飽食記・小湘＆小蝰', rarity: 'SSR', line: '小湘：「不行了，我真的吃不下了。」小蝰：「那邊好像有賣冰。」小湘：「……冰是另外一個胃。」', image: 'siang-129-puli-food', series: 'date', special: true, pair: true }, // PULI FOOD ADVENTURE（湘 12/7）：湘跟小蝰真的去埔里吃了一整天；接 No.128 奇拿富。約會蛋池
+  '130': { no: '130', name: '奉公守法・ㄊㄧ', rarity: 'SSR', line: '「湘，妳先不要，我想一下。」', image: 'siang-130-civil-ti', series: 'friends', special: true, he: true }, // ㄊㄧ生日特別篇（湘 12/7）：不抽卡，幸福管理局任一結局送（js/ti-birthday.js REWARD_NOS）
+  '131': { no: '131', name: '程序外申請人・小湘', rarity: 'SSR', line: '「我們都認識十五年了，通融一下嘛！」', image: 'siang-131-applicant', series: 'friends', special: true }, // ㄊㄧ生日特別篇：收集三種結局送
+  '132': { no: '132', name: '十五年，尚未結案・小湘＆ㄊㄧ', rarity: 'UR', line: '「本案無結案日期。」', image: 'siang-132-fifteen-years', series: 'friends', special: true, pair: true }, // ㄊㄧ生日特別篇：TRUE END 送
+  '133': { no: '133', name: '奇怪的公文又增加了・ㄊㄧ', rarity: 'SSR', line: '「……我需要一點時間處理這個資訊。」', image: 'siang-133-overload-ti', series: 'friends', special: true, he: true }, // ㄊㄧ生日特別篇：PD 小卡十張收齊送（湘 12/7）
   '127': { no: '127', name: '紅絲帶・小湘', rarity: 'SSR', line: '「我們可以共享一張餐桌，也可以共享一個明天。」', image: 'siang-127-red-ribbon', series: 'memorial', special: true },
   // 異世・骰命之書《以龍之名》（湘 11/29，皮寶文案、湘畫）：DI-001 初生之翼・小龍＝走到 E13 孵化那一刻送（不進任何蛋池）；DI-002～009 封面八位職業卡。
   // 骰命之書 2026-12-01 00:00 正式開放（湘 11/30「推上去」）：sidePreview＝DICE_OPEN，時間到正式服就看得到。開放／內測時改這裡（見 js/dice.js DICE_OPEN_AT）。文案原稿 /mnt 專案資料夾 dice-book/copy/

@@ -7,12 +7,12 @@ import { IS_TEST } from './test-server.js';
 
 export const TI_BDAY_LIVE = false; // 先上測試服，湘說「上」再改 true
 export const START = Date.parse('2026-12-16T00:00:00+08:00');
-export const END = Date.parse('2026-12-20T00:00:00+08:00'); // 玩到 12/19 晚上（冬日奇譚 12/20 12:00 開）
+export const END = Date.parse('2026-12-20T00:00:00+08:00'); // 湘 12/7：12/16 00:00～12/19 23:59（冬日奇譚 12/20 12:00 開）
 export const DAY_MS = 864e5;
 export const bdayOn = (now = Date.now()) => IS_TEST || (TI_BDAY_LIVE && now >= START && now < END);
 
 // 生日限定居民（立繪來了再上架，把編號填進來；沒填或還沒上架就先不送）
-export const REWARD_NOS = { first: null, three: null, true: null };
+export const REWARD_NOS = { first: '130', three: '131', true: '132', pd: '133' }; // pd：PD 小卡十張收齊（湘 12/7）
 
 export const STATS = [
   { key: 'eff', name: '行政效率' },
@@ -166,11 +166,11 @@ function finish(state, t, run, endId, now, out) {
   if (endId === 'END01' || endId === 'END03') grantPd(t, 'PD-009', now, out);
   if (endId === 'TRUE') grantPd(t, 'PD-010', now, out);
 }
-// 生日限定居民：任一結局→first、三種結局→three、TRUE END→true（還沒上架的先不送，之後補發）
+// 生日限定居民：任一結局→first（130）、三種結局→three（131）、TRUE END→true（132）、PD 十張→pd（133）（還沒上架的先不送，之後補發）
 export function rewardsDue(state, characters = {}) {
   const t = tiState(state); const n = Object.keys(t.endings).length; const out = [];
-  const want = { first: n >= 1, three: n >= 3, true: Boolean(t.endings.TRUE) };
-  for (const k of ['first', 'three', 'true']) {
+  const want = { first: n >= 1, three: n >= 3, true: Boolean(t.endings.TRUE), pd: PD.every((p) => t.pd[p.id]) };
+  for (const k of ['first', 'three', 'true', 'pd']) {
     const no = REWARD_NOS[k];
     if (!want[k] || !no || !characters[no] || t.gifted[k]) continue;
     out.push({ key: k, no });
@@ -216,7 +216,34 @@ export function decide(state, choice, now = Date.now(), { test = IS_TEST } = {})
 // 生日信（湘寫原文，還沒交；有了填 body 就會送）、12/16 當天登入送稱號
 export const LETTER_ID = 'bday-ti-2026';
 export const LETTER_GIFT = { type: 'fossils', amount: 100 };
-export const LETTER = { title: '', from: 'ㄊㄧ', body: '' };
+// 湘 12/7：12/16 打開遊戲跳一張小湘的紙條，介紹活動
+export const LETTER = {
+  title: '今天要請你幫一個忙',
+  from: '小湘',
+  body: `嗨～是我，小湘！
+
+今天 12 月 16 日，是我認識十五年的好朋友ㄊㄧ的生日！
+
+ㄊㄧ在頁間居民幸福管理局上班，是一個很認真的公務員。認真到什麼程度呢？明天的事，他今天就會先擔心一遍。
+
+所以我寄了一份公文給他：今天，你不准上班。
+
+結果我忘記寫發文字號，整個管理局當機了……現在他桌上卡了一大疊奇怪的公文，要全部審完，才能合法過生日。
+
+可以拜託你去幫他嗎？點首頁那張「審公文」的卡片就能進去。
+
+每份公文都可以核准、退件或補件。他嘴巴上說的話跟心裡想的不太一樣，你兩邊都看得到。這是我們的秘密喔。
+
+審出不同的結局，會有不同的居民來你家；把他心裡的小劇場卡片收齊，也有驚喜。
+
+活動到 12/19 晚上 11:59。
+
+偷偷跟你說：他每次都說「湘，妳先不要」，可是每一年，他都還是會陪我過。
+
+—— 小湘
+
+附上一點化石，是幫忙的謝禮。`,
+};
 export const TITLE_KEY = 'special:ti-bday';
 export const TITLE_NAME = '本日壽星';
 const TITLE_END = Date.parse('2026-12-17T00:00:00+08:00');
