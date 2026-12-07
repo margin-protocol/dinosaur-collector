@@ -177,6 +177,15 @@ export const TASTES = {
   'CH-026': { like: '酥脆', dislike: '清涼', secret: ["caramel","gear","tangyuan"] }, // 送完快遞獎勵自己的焦糖酥餅配湯圓
   'CH-027': { like: '滑順', dislike: '怪味', secret: ["pudding","rainbow","sakura"] }, // 副駕專屬甜點：布丁加彩虹果凍和櫻花蜜
   'CH-028': { like: '濃甜', dislike: '刺激', secret: ["caramel","pudding","sakura"] }, // 兜風必買的焦糖布丁加櫻花蜜
+  'SX-002': { like: '滑順', dislike: '刺激', secret: ["matcha", "redbean", "tangyuan"] }, // 秋收夜田邊煮的紅豆湯圓甜湯
+  'SX-003': { like: '綿軟', dislike: '怪味', secret: ["cloud", "lightning", "milk"] }, // 外面辣、裡面軟的雷電棉花糖牛奶
+  'SX-005': { like: '清涼', dislike: '濃甜', secret: ["matcha", "moon", "star"] }, // 像潭水一樣涼的月光抹茶
+  'SX-006': { like: '濃甜', dislike: '清涼', secret: ["caramel", "glitch", "strawberry"] }, // 甜裡藏一點怪味，像他的圈套
+  'SX-007': { like: '酥脆', dislike: '滑順', secret: ["gear", "lightning", "moon"] }, // 趕夜路的乾糧、提神糖和月光露
+  'SX-008': { like: '果香', dislike: '刺激', secret: ["milk", "sakura", "tangyuan"] }, // 花開那天煮的櫻花湯圓牛奶
+  'SX-009': { like: '果凍', dislike: '清涼', secret: ["gear", "rainbow", "strawberry"] }, // 喀滋又會晃的工坊點心
+  'SX-010': { like: '濃甜', dislike: '怪味', secret: ["redbean", "sakura", "tangyuan"] }, // 書房櫃子裡的紅豆櫻花湯圓
+  'SX-012': { like: '滑順', dislike: '怪味', secret: ["cloud", "matcha", "pudding"] }, // 軟、甜、苦剛好平衡的抹茶布丁
   // 異世・冬日奇譚 冬日限定居民 NL-001～009（文案皮寶 12/7，德寶照湘的寫作規則修；UR 在冬日蛋極低機率）
   "NL-001": { like: "濃甜", dislike: "刺激", secret: ["caramel", "pudding", "tangyuan"] }, // 冬至的湯圓掉進焦糖布丁裡
   "NL-002": { like: "酥脆", dislike: "濃甜", secret: ["caramel", "gear", "moon"] }, // 暗房外配熱茶的焦糖脆餅，淋一點月光露

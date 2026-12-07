@@ -2,6 +2,7 @@
 // NO=118 只檢查一位（逗號分隔可多位）；不給就檢查 101 以後的小湘和所有異世居民。
 // SHOT=路徑前綴 會輸出每位的圖鑑截圖（例：SHOT=/mnt/project-files/previews/new-118/dex），W=360,430 指定寬度（預設 360）。
 // 格子有沒有填齊在 tests/residents-all.mjs。
+// Q=?test 用測試服開（sidePreview 只在測試服的居民要加）
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const ART_PENDING=new Set();
 const FULL_ART=new Set(['133']); // 整張圖當立繪不去背（湘 12/7：133 的宇宙背景是精髓）
@@ -10,7 +11,7 @@ const WIDTHS=(process.env.W||'360').split(',').map(Number);
 const errs=[],problems=[];let list;
 for(const W of WIDTHS){
 const c=await b.newContext({viewport:{width:W,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',deviceScaleFactor:process.env.SHOT?2:1});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000/'+(process.env.Q||''));if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
 if(!list){
   list=await p.evaluate(async(want)=>{const E=await import('/js/eggs.js');
     const ids=want?want.split(',').map(s=>s.trim()):Object.keys(E.CHARACTERS).filter(n=>!/^\d+$/.test(n)||Number(n)>=101);

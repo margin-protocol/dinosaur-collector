@@ -512,6 +512,16 @@ const CHARACTER_TABLE = {
   'DI-010': { no: 'DI-010', name: '首席醫師・伊萊恩', rarity: 'R', line: "「醫師的職責是挽救生命，而不是決定哪條生命更值得活著。」", image: 'di-010-elaine-r', series: 'dice', worldRole: '王都醫療院首席醫師', quote: "我仍然想救每一個人，只是不再認為任何生命理所當然地應該成為代價。", sidePreview: DICE_OPEN },
   'DI-011': { no: 'DI-011', name: '屠龍者・雷格', rarity: 'R', line: "「劍還在，但不是每一次相遇都需要拔劍。」", image: 'di-011-reg-r', series: 'dice', worldRole: '艾瑟蘭最後一位屠龍者', quote: "我不必忘記那些死去的人，才能允許另一條生命活下去。", he: true, sidePreview: DICE_OPEN },
   'DI-012': { no: 'DI-012', name: '龍族學者・薇拉', rarity: 'R', line: "「真正理解一個生命，不代表我們有權擁有它。」", image: 'di-012-vera-r', series: 'dice', worldRole: '龍族研究站研究員', quote: "最好的研究成果，或許是有一天，研究對象能自由地離開我們。", sidePreview: DICE_OPEN },
+  // 十二生肖（湘 12/7）：異世「十二生肖」SX。角色版 SX-001～012 照生肖順序（鼠 001、兔 004、狗 011 先空著），之後的生肖小湘接 SX-013～024 也照子鼠到亥豬。worldRole＝「丑牛｜厚土承歲」。全部 SR。sidePreview：先只在測試服
+  'SX-002': { no: 'SX-002', name: '玄牛・杜今朝', rarity: 'SR', line: "「慢慢來，值得的事，從來不必急於一時。」", image: 'sx-002-du-jinzhao-ox', series: 'zodiac', origin: { id: 'du-jinzhao', world: '棲川市', role: '刑警' }, worldRole: '丑牛｜厚土承歲', he: true, sidePreview: true },
+  'SX-003': { no: 'SX-003', name: '白虎・ㄅㄅ', rarity: 'SR', line: "「有我在，怕什麼？」", image: 'sx-003-bb-tiger', series: 'zodiac', origin: { id: 'bb', world: '棲川市', role: '生物老師' }, worldRole: '寅虎｜霜林鎮歲', he: true, sidePreview: true },
+  'SX-005': { no: 'SX-005', name: '墨龍・聞止水', rarity: 'SR', line: "「過來。我護著妳。」", image: 'sx-005-wen-zhishui-dragon', series: 'zodiac', origin: { id: 'wen-zhishui', world: '棲川市', role: '紀實攝影師' }, worldRole: '辰龍｜墨淵藏月', sidePreview: true },
+  'SX-006': { no: 'SX-006', name: '銀蝰・小蝰', rarity: 'SR', line: "「親愛的，我何時騙過妳呢？」", image: 'sx-006-kuikui-snake', series: 'zodiac', origin: { id: 'kuikui', world: '創始系列', role: '小湘的蝰蝰' }, worldRole: '巳蛇｜銀鱗藏心', he: true, sidePreview: true },
+  'SX-007': { no: 'SX-007', name: '逐風・游未遲', rarity: 'SR', line: "「去哪兒？妳決定，我陪妳。」", image: 'sx-007-you-weichi-horse', series: 'zodiac', origin: { id: 'you-weichi', world: '棲川市', role: '法醫' }, worldRole: '午馬｜乘風赴遠', he: true, sidePreview: true },
+  'SX-008': { no: 'SX-008', name: '玉羊・林晏洄', rarity: 'SR', line: "「不必急著盛開，每朵花都有自己的時節。」", image: 'sx-008-lin-yanhui-goat', series: 'zodiac', origin: { id: 'lin-yanhui', world: '棲川市', role: '環境顧問' }, worldRole: '未羊｜紫藤寄春', he: true, sidePreview: true },
+  'SX-009': { no: 'SX-009', name: '靈猴・簡牧陽', rarity: 'SR', line: "「欸欸！妳快來看，這次真的不會爆炸了！」", image: 'sx-009-jian-muyang-monkey', series: 'zodiac', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '申猴｜巧心造物', he: true, sidePreview: true },
+  'SX-010': { no: 'SX-010', name: '銀羽・徐汀云', rarity: 'SR', line: "「甜食並非必要之物……不過，再添一碟也無妨。」", image: 'sx-010-xu-tingyun-rooster', series: 'zodiac', origin: { id: 'xu-tingyun', world: '棲川市', role: '犯罪與人類行為學者' }, worldRole: '酉雞｜晨曦知序', he: true, sidePreview: true },
+  'SX-012': { no: 'SX-012', name: '瑞豚・程不言', rarity: 'SR', line: "「耳朵不在本次討論範圍內。請回歸正題。」", image: 'sx-012-cheng-buyan-pig', series: 'zodiac', origin: { id: 'cheng-buyan', world: '棲川市', role: '刑事辯護律師' }, worldRole: '亥豬｜持衡納福', he: true, sidePreview: true },
   '090': { no: '090', name: '再接再厲小湘', rarity: 'SR', line: "「沒關係啦……我本來就沒有很想讀……嗚嗚嗚可是我真的很想讀嘛！！」", image: 'siang-090-rejected', series: 'memorial', special: true },
   // 未完待續小湘（湘 11/19）：研究所小湘＋再接再厲小湘的隱藏配方。台詞：data/characters/recipe-088-dialogue.json（皮寶暫編 088，實際 091）
   '091': { no: '091', name: '未完待續小湘', rarity: 'SSR', line: "「考上了也好，沒考上也好……嘿嘿，我的故事又還沒寫完！」", image: 'siang-091-to-be-continued', series: 'recipe', special: true },
@@ -556,6 +566,9 @@ if (!DICE_BETA || Date.now() >= Date.parse(DICE_OPEN)) for (const no of Object.k
   EGGS.ordinary.pool[no] = o; EGGS.cipher.pool[no] = c;
 }
 
+// 十二生肖角色版（湘 12/7：九位都 SR）：普通 2／暗號 4，星光蛋下面自動加；之後的生肖小湘是 R（普通 5／暗號 8）
+for (const [no, c] of Object.entries(CHARACTER_TABLE)) if (c.series === 'zodiac') { const [o, k] = { SR: [2, 4], R: [5, 8] }[c.rarity] || [2, 4]; EGGS.ordinary.pool[no] = o; EGGS.cipher.pool[no] = k; }
+
 // 徐汀云生日卡 CH-019（湘 12/3 選限時進蛋池）：普通 0.6／暗號 1.5，12/3～12/7（poolFrom／poolUntil），星光蛋下面自動加
 if (CHARACTER_TABLE['CH-019']) { EGGS.ordinary.pool['CH-019'] = 0.6; EGGS.cipher.pool['CH-019'] = 1.5; }
 
@@ -589,6 +602,7 @@ export const SERIES = {
   cats: { name: '貓貓系列', short: '貓貓', world: 'ch', theme: '棲川市的貓' }, // 原典・棲川市（湘 12/3）：大家長大以後和各自的貓，CH-011～018，全員 R
   urban: { name: '城市漫遊', short: '漫遊', world: 'ch', theme: '每一位居民，都有自己抵達幸福的方式。' }, // 原典・棲川市 Urban Journey（湘 12/7）：居民×微縮交通工具，CH-020～028
   chbday: { name: '生日紀念', short: '生日', world: 'ch', theme: '十二月三日' }, // 原典・棲川市的生日卡（湘 12/3：徐汀云 CH-019） // 原典・棲川市（湘 11/28）：墨痕居民 7～10 歲的童年版，CH-001～
+  zodiac: { name: '十二生肖', short: '生肖', world: 'sx', theme: '十二生肖' }, // 異世・十二生肖（湘 12/7）：SX-001～012 照生肖順序；老鼠／兔兔／狗狗小湘用 label 搬進來
   noel: { name: '冬日奇譚', short: '冬日', world: 'nl', theme: '聖誕老人離職了！' }, // 異世・冬日奇譚（湘 12/7）：NL-001～009 冬日限定居民
   qh: { name: '權衡系列', short: '權衡', world: 'qh', theme: '千金之重' }, // 異世・權衡之書（湘 12/1）：QH-001～008
   dice: { name: '骰命之書', short: '骰命', world: 'di', theme: '以龍之名' }, // 異世・骰命之書（湘 11/29）：DI-001～
@@ -602,6 +616,7 @@ export const WORLDS = {
   ch: { name: '棲川市', short: '棲川', realm: '原典', code: 'CH', seal: '棲' }, // 湘 11/28：原典＝大家原本的世界，圖鑑第一層「創始｜原典｜異世」
   di: { name: '骰命之書', short: '骰命', realm: '異世', code: 'DI', seal: '骰' }, // 湘 11/29：《以龍之名》跑團副本的世界
   qh: { name: '權衡之書', short: '權衡', realm: '異世', code: 'QH', seal: '衡' },
+  sx: { name: '十二生肖', short: '生肖', realm: '異世', code: 'SX', seal: '肖' }, // 湘 12/7
   nl: { name: '冬日奇譚', short: '冬日', realm: '異世', code: 'NL', seal: '雪' }, // 湘 12/7：EVENT 002 的世界「諾耶爾」 // 湘 12/1：《千金之重》企業決策副本的世界
 };
 // 圖鑑第一層的順序（創始一定在最前面）

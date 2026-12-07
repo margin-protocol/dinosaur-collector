@@ -2412,6 +2412,105 @@
         "milk",
         "moon"
       ]
+    },
+    {
+      "no": "SX-002",
+      "name": "玄牛・杜今朝",
+      "like": "滑順",
+      "dislike": "刺激",
+      "secret_combo": [
+        "matcha",
+        "redbean",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "SX-003",
+      "name": "白虎・ㄅㄅ",
+      "like": "綿軟",
+      "dislike": "怪味",
+      "secret_combo": [
+        "cloud",
+        "lightning",
+        "milk"
+      ]
+    },
+    {
+      "no": "SX-005",
+      "name": "墨龍・聞止水",
+      "like": "清涼",
+      "dislike": "濃甜",
+      "secret_combo": [
+        "matcha",
+        "moon",
+        "star"
+      ]
+    },
+    {
+      "no": "SX-006",
+      "name": "銀蝰・小蝰",
+      "like": "濃甜",
+      "dislike": "清涼",
+      "secret_combo": [
+        "caramel",
+        "glitch",
+        "strawberry"
+      ]
+    },
+    {
+      "no": "SX-007",
+      "name": "逐風・游未遲",
+      "like": "酥脆",
+      "dislike": "滑順",
+      "secret_combo": [
+        "gear",
+        "lightning",
+        "moon"
+      ]
+    },
+    {
+      "no": "SX-008",
+      "name": "玉羊・林晏洄",
+      "like": "果香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "milk",
+        "sakura",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "SX-009",
+      "name": "靈猴・簡牧陽",
+      "like": "果凍",
+      "dislike": "清涼",
+      "secret_combo": [
+        "gear",
+        "rainbow",
+        "strawberry"
+      ]
+    },
+    {
+      "no": "SX-010",
+      "name": "銀羽・徐汀云",
+      "like": "濃甜",
+      "dislike": "怪味",
+      "secret_combo": [
+        "redbean",
+        "sakura",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "SX-012",
+      "name": "瑞豚・程不言",
+      "like": "滑順",
+      "dislike": "怪味",
+      "secret_combo": [
+        "cloud",
+        "matcha",
+        "pudding"
+      ]
     }
   ]
 }
