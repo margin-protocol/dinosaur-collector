@@ -45,7 +45,8 @@ const play = (picks, { siang = false } = {}) => {
   for (const p of tb.PD) s.tiBday.pd[p.id] = 'x'; assert.deepEqual(tb.grantRewards(s, { ...ch, X4: {} }, now), ['X4'], 'PD 十張收齊送'); }
 { const E = await import('../js/eggs.js'); for (const no of ['130', '131', '132', '133']) assert(E.CHARACTERS[no], no); }
 // 稱號：登入送一次；信沒交（body 空）不送
-{ const s = { seenIntro: true, letters: { mail: [] } }; assert.deepEqual(tb.checkIn(s, now), { letter: true, title: true }); assert.equal(s.letters.mail[0].from, '小湘'); assert.deepEqual(tb.checkIn(s, now), { letter: false, title: false }, '只送一次'); }
+{ const s = { seenIntro: true, letters: { mail: [] } }; assert.deepEqual(tb.checkIn(s, now), { letter: true, ti: false, title: true }, '還沒打出 TRUE END 不寄ㄊㄧ的信'); assert.equal(s.letters.mail[0].from, '小湘'); assert.deepEqual(tb.checkIn(s, now), { letter: false, ti: false, title: false }, '只送一次');
+  s.tiBday.endings = { TRUE: 'x' }; assert.deepEqual(tb.checkIn(s, now), { letter: false, ti: true, title: false }, 'TRUE END 後寄ㄊㄧ的信'); assert.equal(s.letters.mail[1].from, 'ㄊㄧ'); assert.equal(s.letters.mail[1].gift.amount, 100); assert.equal(tb.checkIn(s, now).ti, false, 'ㄊㄧ的信只寄一次'); }
 // 連點：畫面上是 BD-001，第二下帶的還是 BD-001，不能審到 BD-002
 { const s = {}; tb.startRun(s, now); assert(tb.decide(s, 'approve', now, { test: false, caseId: 'BD-001' })); assert.equal(tb.decide(s, 'approve', now, { test: false, caseId: 'BD-001' }), null, '第二下不審'); assert.equal(s.tiBday.run.i, 1); }
 console.log('ti birthday: double-tap guard, daily batches, endings END02/03/04/05/TRUE, PD cards, rewards once, title PASS');

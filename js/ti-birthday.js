@@ -246,17 +246,53 @@ export const LETTER = {
 
 附上一點化石，是幫忙的謝禮。`,
 };
+// 湘 12/7：ㄊㄧ本人的生日信（湘寫原文），打出 TRUE END 才寄（信末核准續約申請書），附 100 化石
+export const TI_LETTER_ID = 'bday-ti-2026-ti';
+export const TI_LETTER_GIFT = { type: 'fossils', amount: 100 };
+export const TI_LETTER = {
+  title: '致翻開這一頁的研究者',
+  from: 'ㄊㄧ',
+  body: `致翻開這一頁的研究者：
+
+12 月 16 日是我的生日。
+
+原本沒有特別安排，想說和平常一樣，吃頓喜歡的飯、喝杯飲料，有空就休息一下。畢竟生日每年都有，實在不用特地為我準備什麼。
+
+但顯然，小湘並不接受這個說法。
+
+認識她十五年，我以為自己已經很習慣她突如其來的點子，沒想到今年連幸福管理局都成立了。收到那些申請書的時候，我確實有認真思考過，究竟是哪個環節出了問題，才會讓過生日這件事變成一項行政業務。
+
+也辛苦你了，還要陪她一起處理這些亂七八糟的公文。
+
+不過，仔細想想，能夠被人記得生日，有人願意花時間準備這些事情，確實是一件值得高興的事。
+
+十五年來，我們各自有了不同的生活，見面的時間也不像以前那麼容易安排。有時候光是約一頓飯，就得翻好幾個星期的行事曆。但每次見面，她還是有講不完的事情，我也還是會聽她講完。
+
+大概明年也是這樣吧。
+
+至於你，謝謝你願意翻開這一頁，認識我們，也陪我們過這次生日。
+
+隨信附上一點小禮物，請直接收下，不必填寫申請書，也不用檢附任何證明文件。
+
+如果今天剛好有空，也替自己買一份喜歡的點心吧。就當作我們隔著書頁，一起吃了生日蛋糕。
+
+最後，關於那份長期友好關係續約申請書，我已經核准了。
+
+以後不用再送件，永久有效。
+
+幸福管理局　承辦人 ㄊㄧ`,
+};
 export const TITLE_KEY = 'special:ti-bday';
 export const TITLE_NAME = '本日壽星';
 const TITLE_END = Date.parse('2026-12-17T00:00:00+08:00');
 export const titleDue = (state, now = Date.now()) => bdayOn(now) && (IS_TEST || now < TITLE_END) && Boolean(state.seenIntro) && !state.tiBday?.title;
-export const letterDue = (state, now = Date.now()) => Boolean(LETTER.body) && bdayOn(now) && Boolean(state.seenIntro) && !(state.letters?.mail || []).some((m) => m.id === LETTER_ID);
+const hasMail = (state, id) => (state.letters?.mail || []).some((m) => m.id === id);
+export const letterDue = (state, now = Date.now()) => Boolean(LETTER.body) && bdayOn(now) && Boolean(state.seenIntro) && !hasMail(state, LETTER_ID);
+export const tiLetterDue = (state) => Boolean(state.tiBday?.endings?.TRUE) && Boolean(state.seenIntro) && !hasMail(state, TI_LETTER_ID);
 export function checkIn(state, now = Date.now()) {
-  const out = { letter: false, title: false };
-  if (letterDue(state, now) && Array.isArray(state.letters?.mail)) {
-    state.letters.mail.push({ id: LETTER_ID, title: LETTER.title, from: LETTER.from, body: LETTER.body, at: iso(now), gift: LETTER_GIFT });
-    out.letter = true;
-  }
+  const out = { letter: false, ti: false, title: false };
+  if (letterDue(state, now) && Array.isArray(state.letters?.mail)) { state.letters.mail.push({ id: LETTER_ID, title: LETTER.title, from: LETTER.from, body: LETTER.body, at: iso(now), gift: LETTER_GIFT }); out.letter = true; }
+  if (tiLetterDue(state) && Array.isArray(state.letters?.mail)) { state.letters.mail.push({ id: TI_LETTER_ID, title: TI_LETTER.title, from: TI_LETTER.from, body: TI_LETTER.body, at: iso(now), gift: TI_LETTER_GIFT }); out.ti = true; }
   if (titleDue(state, now)) { tiState(state).title = iso(now); out.title = true; }
   return out;
 }

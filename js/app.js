@@ -2146,13 +2146,15 @@ function checkXuBirthday() {
 let tiBdayBusy = false;
 function checkTiBirthday() {
   if (navigator.webdriver && !window.__testTiBday) return;
-  if (tiBdayBusy || popupBusy() || !(tiBday.letterDue(state) || tiBday.titleDue(state))) return;
+  if (tiBdayBusy || popupBusy() || !(tiBday.letterDue(state) || tiBday.titleDue(state) || tiBday.tiLetterDue(state))) return;
   tiBdayBusy = true;
   void updateState(current => tiBday.checkIn(current)).then(t => {
     state = t.state; tiBdayBusy = false; const r = t.result || {};
-    if (!r.letter && !r.title) return;
+    if (!r.letter && !r.ti && !r.title) return;
     renderAll();
-    toast(r.letter ? `小湘寄來一張紙條：今天是ㄊㄧ生日${r.title ? `，還收到稱號「${tiBday.TITLE_NAME}」` : ''}！到首頁的紙條看看吧。` : `今天是ㄊㄧ生日，收到稱號「${tiBday.TITLE_NAME}」！`);
+    if (r.ti && !r.letter) { toast(`ㄊㄧ寄來一封信：續約申請書，他核准了。到首頁的紙條看看吧。${r.title ? `（也收到稱號「${tiBday.TITLE_NAME}」）` : ''}`); return; }
+    const who = r.letter && r.ti ? '小湘和ㄊㄧ各寄來一封信' : '小湘寄來一張紙條';
+    toast(r.letter ? `${who}：今天是ㄊㄧ生日${r.title ? `，還收到稱號「${tiBday.TITLE_NAME}」` : ''}！到首頁的紙條看看吧。` : `今天是ㄊㄧ生日，收到稱號「${tiBday.TITLE_NAME}」！`);
   }, () => { tiBdayBusy = false; });
 }
 // 世界愛滋日：活動期間打開遊戲，紅絲帶・小湘直接加入收藏（不必孵化、不必抽卡）

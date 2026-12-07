@@ -125,7 +125,7 @@ export const TASTES = {
   '133': { like: '奶香', dislike: '刺激', secret: ["glitch", "milk", "moon"] }, // 奇怪的公文又增加了・ㄊㄧ：重開機熱飲＝故障晶片＋牛奶＋月光露
   '130': { like: '菇香', dislike: '刺激', secret: ["gear", "matcha", "milk"] }, // 奉公守法・ㄊㄧ：皮寶口味方向＝家常、口味適中，討厭刺激怪味；隱藏最愛＝保溫杯熱抹茶拿鐵配米果
   '131': { like: '濃甜', dislike: '怪味', secret: ["pudding", "rainbow", "star"] }, // 程序外申請人・小湘：三公尺蛋糕試吃版＝布丁＋彩虹糖＋星星糖
-  '132': { like: '奶香', dislike: '刺激', secret: ["caramel", "cloud", "strawberry"] }, // 十五年，尚未結案：長椅上的生日蛋糕＝焦糖＋雲朵棉花糖＋草莓
+  '132': { like: '奶香', dislike: '怪味', secret: ["caramel", "cloud", "strawberry"] }, // 十五年，尚未結案：長椅上的生日蛋糕＝焦糖＋雲朵棉花糖＋草莓
   '127': { like: '滑順', dislike: '刺激', secret: ["milk", "redbean", "tangyuan"] }, // 紅絲帶・小湘：大家圍著一起吃的紅豆牛奶湯圓
   '109': { like: '酥脆', dislike: '怪味', secret: ["caramel", "gear", "mushroom"] }, // 白虎小湘：金穗豐收飯＝焦糖（金黃）＋齒輪餅乾（烘烤穀物）＋魔法蘑菇（濃郁香氣）
   '110': { like: '濃甜', dislike: '刺激', secret: ["caramel", "cloud", "moon"] }, // 禿小湘：月見糰子＝焦糖（蜜）＋雲朵棉花糖（白白軟軟的糰子）＋月光露（賞月）
