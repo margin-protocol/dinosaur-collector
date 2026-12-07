@@ -177,6 +177,7 @@ export const TASTES = {
   'CH-026': { like: '酥脆', dislike: '清涼', secret: ["caramel","gear","tangyuan"] }, // 送完快遞獎勵自己的焦糖酥餅配湯圓
   'CH-027': { like: '滑順', dislike: '怪味', secret: ["pudding","rainbow","sakura"] }, // 副駕專屬甜點：布丁加彩虹果凍和櫻花蜜
   'CH-028': { like: '濃甜', dislike: '刺激', secret: ["caramel","pudding","sakura"] }, // 兜風必買的焦糖布丁加櫻花蜜
+  'SX-013': { like: '清涼', dislike: '刺激', secret: ["matcha", "milk", "tangyuan"] }, // 過年包粽子那天院子裡吃的那碗
   'SX-001': { like: '星光', dislike: '清涼', secret: ["glitch", "star", "strawberry"] }, // 錦囊裡藏的星星糖
   'SX-004': { like: '綿軟', dislike: '怪味', secret: ["cloud", "moon", "sakura"] }, // 月宮的味道
   'SX-011': { like: '濃甜', dislike: '清涼', secret: ["caramel", "star", "tangyuan"] }, // 過年吃的好運湯圓

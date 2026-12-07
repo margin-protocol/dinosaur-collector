@@ -2544,6 +2544,17 @@
         "star",
         "tangyuan"
       ]
+    },
+    {
+      "no": "SX-013",
+      "name": "納祥・ㄊㄧ",
+      "like": "清涼",
+      "dislike": "刺激",
+      "secret_combo": [
+        "matcha",
+        "milk",
+        "tangyuan"
+      ]
     }
   ]
 }
