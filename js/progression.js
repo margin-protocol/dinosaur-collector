@@ -10,6 +10,7 @@ import { ensureGifts } from './gifts.js';
 import { ensureShelf, CHARACTERS } from './eggs.js';
 import { ensureErrands, STORIES as ERRAND_STORIES } from './errands.js';
 import { ensureWheel } from './wheel.js';
+import { ensureSudoku } from './sudoku.js';
 import { ensureAffection, levelOf, MAX_LEVEL as BOND_MAX } from './affection.js';
 import { ensureBattle, CHAPTERS as BATTLE_CHAPTERS } from './battle.js';
 import { ensureGuide } from './guide.js';
@@ -97,6 +98,7 @@ export function hydrateProgression(state) {
   step('ensureMissions', () => ensureMissions(state));
   step('ensureErrands', () => ensureErrands(state));
   step('ensureWheel', () => ensureWheel(state));
+  step('ensureSudoku', () => ensureSudoku(state, todayKey()));
   step('ensureAffection', () => ensureAffection(state));
   step('ensureTeamBonds', () => ensureTeamBonds(state));
   step('ensureBattle', () => ensureBattle(state));

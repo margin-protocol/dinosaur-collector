@@ -89,6 +89,7 @@ import { IS_TEST, TEST_EVENT_HOURS_IN } from './test-server.js';
 if (IS_TEST) for (const def of Object.values(events.EVENT_DEFS)) if (def.start || def.testStart) def.start = new Date(Date.now() - (def.testHoursIn ?? TEST_EVENT_HOURS_IN) * 3600e3).toISOString(); // testStart：還沒排正式時間的活動，測試服照樣開
 try { if (navigator.webdriver) for (const id of Object.keys(events.EVENT_DEFS)) { const v = localStorage.getItem(`siang-collector:test-event-start:${id}`); if (v) events.EVENT_DEFS[id].start = v === 'null' ? null : v; } } catch {}
 import { SEGMENTS, STAKES, WHEEL_SPINS, spin as spinWheel, spinsLeft } from './wheel.js';
+import { setupSudoku, sudokuOn } from './sudoku-ui.js';
 import { gain as gainBond, homeTick, bondInfo, bondText, LEVELS, MAX_LEVEL, UNLOCK_LABEL, DAILY_CAP, GAIN as BOND_GAIN, describeLevelReward, cookLeft, COOK_CAP, capLeft, capLeftAll } from './affection.js';
 const GAIN_ERRAND = BOND_GAIN.errand;
 import * as battle from './battle.js';
@@ -4467,6 +4468,14 @@ $('wheel-spin').addEventListener('click', async () => {
   if (payout === 0) say('沒關係，明天再轉一次！', 'normal', 3500);
 });
 $('open-wheel').addEventListener('click', () => { $('function-center').close(); openWheel(); });
+// 每日數獨（湘 12/7，12/8 直接上正式服）
+const openSudoku = setupSudoku({
+  $, getState: () => state, todayKey, showTip, onOpenChange: syncRoomActivity,
+  commit: async (fn) => { const t = await updateState(fn); state = t.state; return t; },
+  onReward: () => { renderResources(); restart($('chip-energy'), 'is-bump'); },
+});
+$('open-sudoku').hidden = !sudokuOn();
+$('open-sudoku').addEventListener('click', () => { $('function-center').close(); openSudoku(); });
 $('home-wheel').addEventListener('click', openWheel);
 $('home-dice').addEventListener('click', () => showView('dice'));
 $('home-ribbon').addEventListener('click', () => ribbonTable.open());
@@ -6471,7 +6480,7 @@ $('today-dialog').addEventListener('close', syncRoomActivity);
 setInterval(() => { if (!document.hidden) { renderToday(); renderHomeEvent(); } }, 60 * 1000); // 首頁活動卡：停在首頁跨過開跑時間也會換成「活動進行中」
 // 玩法指南：各功能說明（還沒解鎖的會寫解鎖條件）
 function renderGuideFeatures() {
-  const avail = { dice: () => diceOn(state) }; // when：還沒開放的玩法不寫進指南
+  const avail = { dice: () => diceOn(state), sudoku: () => sudokuOn() }; // when：還沒開放的玩法不寫進指南
   $('guide-features').replaceChildren(...Object.entries(guide.FEATURES).filter(([, f]) => !f.when || avail[f.when]?.()).map(([id, f]) => {
     const open = guide.isUnlocked(state, id);
     const card = document.createElement('div'); card.className = `guide-feature${open ? '' : ' is-locked'}`;

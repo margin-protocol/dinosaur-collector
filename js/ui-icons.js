@@ -14,6 +14,7 @@ const PATHS = {
   research: '<path d="M10 3v6l-5 10a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V3M8 3h8M7.5 15h9"/>',
   titles: '<circle cx="12" cy="9" r="5.5"/><path d="m9 13.8-1.5 7.2L12 19l4.5 2-1.5-7.2M12 6.5l.8 1.7 1.8.2-1.3 1.2.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.2 1.8-.2Z"/>',
   dice: '<path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7Z"/><path d="M12 2.5 7.5 12h9ZM3.5 7l4 5-4 5m17-10-4 5 4 5M7.5 12 12 21.5l4.5-9.5"/>',
+  sudoku: '<path d="M4 4h16v16H4zM9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16"/>',
   feedback: '<path d="M4 5h16v11H9l-4 3.5V16H4Z"/><path d="M8 9h8M8 12.5h5"/>',
 };
 export function featureIcon(name) {

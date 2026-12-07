@@ -23,6 +23,7 @@
 | 月簽到 | 7／14／21／28 天各有獎勵，28 天送星光蛋 | checkin.js | checkin |
 | 每週賓果 | 3×3 小任務，連成一線領獎 | bingo.js | bingo |
 | 小恐龍轉盤 | 每天 3 次，用能量押注轉盤 | wheel.js、dino.js | wheel、dino |
+| 每日數獨（湘 12/7，12/8 正式服） | 手記「每天」→ 每日數獨：每天全服同一題（種子＝台灣日期＋難度，`makePuzzle` 保證唯一解），簡單 40／普通 32／困難 26 個提示數；填錯標紅＋計次、✎ 筆記、復原、提示每盤 3 次；每個難度今天第一次解完 +10／+20／+30 能量（`REWARD`），之後「再來一盤」是練習題沒獎勵；換日盤面全收掉。之後要加頭像模式（1～9 換居民頭像）和咕咕的謎題本（湘 12/8 三個都要） | sudoku.js（規則＋出題）、sudoku-ui.js（畫面，`sudokuOn`）、css/sudoku.css、index.html `#sudoku-dialog`、入口 `#open-sudoku` | sudoku `{ date, level, play:{難度:{seed, practice, g 81 字, n 筆記位元, mis, hint, sec, done, h 復原}}, paid:{date, levels}, total:{solved, easy, normal, hard, best} }` |
 | 湘的委託／記憶檔案／約會碼 | 照片委託要接雲端；湘蓋章發獎 | commissions.js、missions.js、gifts.js | missions、memories、gifts |
 | 全服信箱／兌換碼 | 領能量、蛋、化石、墨玉、星光糖 | gifts.js | gifts |
 | 定位與天氣探索 | 探索附近、天氣蛋、縣市打卡 | geo.js、weather.js、travel.js | weather、travel |
