@@ -9,15 +9,16 @@ import { diceOn, storyOpen, ensureDice, DICE_SHOP, SUPPLY_ITEMS } from './dice.j
 import { weekKey } from './candy.js';
 import { BAG_SIZE } from './dice-data.js';
 import { IS_TEST } from './test-server.js';
+import { TI_BDAY_LIVE, START as TI_START } from './ti-birthday.js';
 
 export const shopOn = true; // 湘 11/29 晚上：小舖開正式服
 // 支線主題跟著那條線一起開（湘 11/29）：島嶼不歸檔 12/5 中午、以龍之名等骰命之書正式開；測試服全部看得到
 // 徐汀云生日主題（12/3）：先放測試服，湘確認後把 TINGYUN_OPEN 改 true
 export const TINGYUN_OPEN = true; // 湘 12/3 17:00 說「上」
-export const themeOpen = (state, id) => (id === 'island' ? sideOn() : id === 'dragon' ? diceOn(state) : id === 'tingyun' ? (TINGYUN_OPEN || IS_TEST) : SHOP_THEMES.includes(id));
+export const themeOpen = (state, id) => (id === 'island' ? sideOn() : id === 'dragon' ? diceOn(state) : id === 'tingyun' ? (TINGYUN_OPEN || IS_TEST) : id === 'bureau' ? (IS_TEST || (TI_BDAY_LIVE && Date.now() >= TI_START)) : SHOP_THEMES.includes(id));
 export const openThemes = (state) => SHOP_THEMES.filter((id) => themeOpen(state, id));
 
-export const SHOP_THEMES = ['amber', 'seasalt', 'yozakura', 'island', 'dragon', 'tingyun']; // themes.js 裡 shop: true 的主題
+export const SHOP_THEMES = ['amber', 'seasalt', 'yozakura', 'island', 'dragon', 'tingyun', 'bureau']; // themes.js 裡 shop: true 的主題
 export const THEME_PRICE = 200;
 export const BOUQUET = { cost: 10, bond: 5 }; // 好感 +5 寫在 affection.js GAIN.gift
 export const ING_SHOP = { kinds: 3, perKind: 5, price: 4 };
