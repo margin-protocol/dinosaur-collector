@@ -1,4 +1,6 @@
 // 數獨小遊戲：題目產生（固定種子＝同一天大家同一題）與檢查。純函式，不碰畫面。
+import { CHARACTERS } from './eggs.js';
+import { gain as gainBond } from './affection.js';
 export const LEVELS = {
   easy: { label: '簡單', clues: 40 },
   normal: { label: '普通', clues: 32 },
@@ -41,7 +43,7 @@ export function makePuzzle(seed, level = 'normal') {
   const r = rng(`${seed}|${level}`);
   const solution = Array(81).fill(0); fill(solution, r);
   const puzzle = solution.slice();
-  const target = (LEVELS[level] || LEVELS.normal).clues;
+  const target = typeof level === 'number' ? level : (LEVELS[level] || LEVELS.normal).clues;
   let clues = 81;
   for (const i of shuffle([...Array(81).keys()], r)) {
     if (clues <= target) break;
@@ -67,16 +69,17 @@ export const REWARD = { easy: 10, normal: 20, hard: 30 };
 export const HINTS = 3;
 const UNDO_MAX = 60;
 const LEVEL_IDS = Object.keys(LEVELS);
+const SLOTS = [...LEVEL_IDS, 'book'];
 
 const puzzleCache = new Map();
 export function puzzleOf(play, level) {
   const key = `${play.seed}|${level}`;
-  if (!puzzleCache.has(key)) { if (puzzleCache.size > 12) puzzleCache.clear(); puzzleCache.set(key, makePuzzle(play.seed, level)); }
+  if (!puzzleCache.has(key)) { if (puzzleCache.size > 12) puzzleCache.clear(); puzzleCache.set(key, makePuzzle(play.seed, play.page ? pageClues(play.page) : level)); }
   return puzzleCache.get(key);
 }
-const fresh = (seed, level, practice = false) => {
-  const { puzzle } = makePuzzle(seed, level);
-  return { seed, practice, g: puzzle.join(''), n: {}, mis: 0, hint: 0, sec: 0, done: 0, h: [] };
+const fresh = (seed, level, practice = false, page = 0) => {
+  const { puzzle } = makePuzzle(seed, page ? pageClues(page) : level);
+  return { seed, practice, ...(page ? { page } : {}), g: puzzle.join(''), n: {}, mis: 0, hint: 0, sec: 0, done: 0, h: [] };
 };
 
 export function ensureSudoku(state, date) {
@@ -87,12 +90,20 @@ export function ensureSudoku(state, date) {
     level: LEVEL_IDS.includes(old.level) ? old.level : 'easy',
     play: {},
     paid: old.paid && old.paid.date === date && Array.isArray(old.paid.levels) ? { date, levels: old.paid.levels.filter((l) => LEVEL_IDS.includes(l)) } : { date, levels: [] },
+    face: Boolean(old.face),
+    cast: Array.isArray(old.cast) ? old.cast.filter((no) => typeof no === 'string').slice(0, 9) : [],
     total: { solved: total.solved | 0, easy: total.easy | 0, normal: total.normal | 0, hard: total.hard | 0, best: total.best && typeof total.best === 'object' ? total.best : {} },
   };
-  for (const l of LEVEL_IDS) {
+  const ob = old.book && typeof old.book === 'object' ? old.book : {};
+  s.book = {
+    stars: Object.fromEntries(Object.entries(ob.stars || {}).filter(([k, v]) => Number(k) >= 1 && Number(k) <= BOOK_PAGES && v >= 1 && v <= 3)),
+    got: Array.isArray(ob.got) ? ob.got.filter((n) => BOOK_GIFTS.some((g) => g.stars === n)) : [],
+    day: typeof ob.day === 'string' ? ob.day : '',
+  };
+  for (const l of SLOTS) {
     const p = old.play?.[l];
     if (!p || typeof p.g !== 'string' || p.g.length !== 81) continue;
-    if (String(p.seed).split('#')[0] !== date) continue; // 換日：昨天的每日題和練習題都收掉，換今天的題目
+    if (l === 'book' ? !(p.page >= 1 && p.page <= BOOK_PAGES) : String(p.seed).split('#')[0] !== date) continue; // 換日：昨天的每日題和練習題都收掉，換今天的題目
     s.play[l] = { ...p, n: p.n && typeof p.n === 'object' ? p.n : {}, h: Array.isArray(p.h) ? p.h.slice(-UNDO_MAX) : [] };
   }
   state.sudoku = s;
@@ -167,13 +178,46 @@ function finishIfSolved(state, level, date, play) {
   const t = state.sudoku.total;
   t.solved += 1; t[level] += 1;
   if (!t.best[level] || play.sec < t.best[level]) t.best[level] = play.sec;
-  let reward = 0;
-  if (!play.practice && play.seed === date && !dailyPaid(state, level, date)) {
+  let reward = 0; let book = null;
+  if (play.page) book = finishPage(state, play, date);
+  else if (!play.practice && play.seed === date && !dailyPaid(state, level, date)) {
     reward = REWARD[level];
     state.energy = (state.energy || 0) + reward;
     state.sudoku.paid = { date, levels: [...(state.sudoku.paid?.date === date ? state.sudoku.paid.levels : []), level] };
   }
-  return { solved: true, reward };
+  const bond = [];
+  if (state.sudoku.face) for (const no of castOf(state)) { const r = gainBond(state, no, 'sudoku', date); if (r.added) bond.push({ no, ...r }); }
+  return { solved: true, reward: book ? book.bonus : reward, bond, book };
+}
+
+// ── 頭像模式：1～9 換成九位居民 ─────────────────────────────
+export const CAST_SIZE = 9;
+const castable = (state) => Object.keys(state.dex || {}).filter((no) => CHARACTERS[no]?.image && !CHARACTERS[no].sidePreview).sort();
+export const canFace = (state) => castable(state).length >= CAST_SIZE;
+// 現在的九位：存檔裡那組還都在就用，不然挑好感最高的九位
+export function castOf(state) {
+  const own = castable(state);
+  const saved = state.sudoku?.cast || [];
+  if (saved.length === CAST_SIZE && new Set(saved).size === CAST_SIZE && saved.every((no) => own.includes(no))) return saved;
+  const pts = (no) => state.affection?.[no]?.pts || 0;
+  return varied(own.sort((a, b) => pts(b) - pts(a) || a.localeCompare(b)));
+}
+// 同一個人（各種版本的小湘、各世界的聞止水…）先最多兩位，盤面比較好認；不夠再補
+const personOf = (no) => CHARACTERS[no]?.origin?.id || (/^\d/.test(no) ? 'siang' : no);
+function varied(list) {
+  const out = []; const seen = {};
+  for (const no of list) { const k = personOf(no); if ((seen[k] || 0) < 2) { out.push(no); seen[k] = (seen[k] || 0) + 1; } if (out.length === CAST_SIZE) return out; }
+  for (const no of list) { if (!out.includes(no)) out.push(no); if (out.length === CAST_SIZE) break; }
+  return out;
+}
+export function setFace(state, on) { state.sudoku.face = Boolean(on) && canFace(state); if (state.sudoku.face) state.sudoku.cast = castOf(state); return state.sudoku.face; }
+// 換一組：從收藏裡隨機挑九位（先挑這組沒有的）
+export function reshuffleCast(state, rand = Math.random) {
+  const own = castable(state); if (own.length < CAST_SIZE) return castOf(state);
+  const now = new Set(castOf(state));
+  const next = varied([...shuffle(own.filter((no) => !now.has(no)), rand), ...shuffle([...now], rand)]);
+  state.sudoku.cast = shuffle(next, rand);
+  return state.sudoku.cast;
 }
 
 // 解完今天這題之後再來一盤（練習，沒有獎勵）
@@ -184,3 +228,44 @@ export function newPractice(state, level, date) {
   return s.play[level];
 }
 export const fmtSec = (sec) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+
+// ── 咕咕的謎題本（湘 12/8）：一冊 30 頁，越翻越難，每頁 1～3 星 ─────────────
+export const BOOK_PAGES = 30;
+export const BOOK_NAME = '第一冊・數字的房間';
+export const BOOK_DAILY = 15; // 每天第一次解完一頁另送的能量
+export const BOOK_GIFTS = [
+  { stars: 15, fossils: 10, label: '化石 10' },
+  { stars: 30, fossils: 20, label: '化石 20' },
+  { stars: 45, energy: 50, label: '50 能量' },
+  { stars: 60, wishEgg: 1, label: '願望蛋' },
+  { stars: 75, fossils: 30, label: '化石 30' },
+  { stars: 90, title: true, label: '稱號' },
+];
+export const BOOK_TITLE = { name: '咕咕的解題搭檔', text: '謎題本三十頁全部三星' };
+// 第 1 頁 44 個提示數，一路降到第 30 頁 24 個
+export const pageClues = (page) => Math.round(44 - ((page - 1) * 20) / (BOOK_PAGES - 1));
+export const pageStars = (play) => (play.hint === 0 && play.mis === 0 ? 3 : play.hint + play.mis <= 2 ? 2 : 1);
+export const bookStars = (state) => Object.values(state.sudoku?.book?.stars || {}).reduce((n, v) => n + v, 0);
+export const pageOpen = (state, page) => page === 1 || Boolean(state.sudoku?.book?.stars?.[page - 1]);
+export function openPage(state, page, date) {
+  const s = state.sudoku?.date === date ? state.sudoku : ensureSudoku(state, date);
+  if (!(page >= 1 && page <= BOOK_PAGES) || !pageOpen(state, page)) return null;
+  if (s.play.book?.page !== page || s.play.book.done) s.play.book = fresh(`gugu-book-1-${page}`, 'book', false, page);
+  return s.play.book;
+}
+function finishPage(state, play, date) {
+  const b = state.sudoku.book;
+  const stars = pageStars(play);
+  const before = b.stars[play.page] || 0;
+  if (stars > before) b.stars[play.page] = stars;
+  let bonus = 0;
+  if (b.day !== date) { b.day = date; bonus = BOOK_DAILY; state.energy = (state.energy || 0) + bonus; }
+  const total = bookStars(state); const gifts = [];
+  for (const g of BOOK_GIFTS) if (total >= g.stars && !b.got.includes(g.stars)) {
+    b.got.push(g.stars); gifts.push(g);
+    if (g.fossils) state.fossils = (state.fossils || 0) + g.fossils;
+    if (g.energy) state.energy = (state.energy || 0) + g.energy;
+    if (g.wishEgg && state.wishEgg) state.wishEgg.stock = (state.wishEgg.stock || 0) + g.wishEgg;
+  }
+  return { page: play.page, stars, best: Math.max(stars, before), bonus, gifts, total };
+}

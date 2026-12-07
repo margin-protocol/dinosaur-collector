@@ -9,7 +9,7 @@ export const BOND_SCALE = 2; // 存檔裡記這個版本，舊點數只換算一
 export const MAX_LEVEL = LEVELS.length;
 export const DAILY_CAP = 15; // 首頁互動（點、摸、布丁）每位每天最多加這麼多
 export const COOK_CAP = 10; // 小湘廚房餵食另外算，每位每天最多加這麼多
-export const GAIN = { tap: 1, pet: 1, snack: 3, home: 3, errand: 6, story: 3, duplicate: 15, photo: 4, cook: 1, gift: 5, bday: 10 }; // bday：徐汀云生日餵汀云焦糖布丁（12/3，每位每天一次） // gift：化石小舖的小花束，每位每天一束（湘 11/29）； photo：外出合照，每位每天一次；cook：小湘廚房餵食（times 傳評價點數 1/3/5/7）
+export const GAIN = { tap: 1, pet: 1, snack: 3, home: 3, errand: 6, story: 3, duplicate: 15, photo: 4, cook: 1, gift: 5, bday: 10, sudoku: 3 }; // sudoku：頭像模式的數獨解完，盤上九位各 +3（每位每天一次，湘 12/8）; // bday：徐汀云生日餵汀云焦糖布丁（12/3，每位每天一次） // gift：化石小舖的小花束，每位每天一束（湘 11/29）； photo：外出合照，每位每天一次；cook：小湘廚房餵食（times 傳評價點數 1/3/5/7）
 const CAPPED = new Set(['tap', 'pet', 'snack']);
 export const LEVEL_REWARDS = { 2: { energy: 10 }, 3: { fossils: 3 }, 4: { energy: 20 }, 5: { fossils: 10 } };
 
@@ -83,7 +83,7 @@ export function ensureAffection(state) {
   const clean = {};
   for (const [no, v] of Object.entries(old)) {
     if (!CHARACTERS[no] || !v || !Number.isFinite(v.pts)) continue;
-    clean[no] = { pts: Math.max(0, Math.floor(rescale ? Math.round(v.pts * 1.5) : v.pts)), day: typeof v.day === 'string' ? v.day : '', today: Number.isFinite(v.today) ? v.today : 0, home: typeof v.home === 'string' ? v.home : '', ...(typeof v.photo === 'string' ? { photo: v.photo } : {}), ...(typeof v.gift === 'string' ? { gift: v.gift } : {}), ...(typeof v.bday === 'string' ? { bday: v.bday } : {}), ...(typeof v.cookDay === 'string' && Number.isFinite(v.cookToday) ? { cookDay: v.cookDay, cookToday: v.cookToday } : {}) };
+    clean[no] = { pts: Math.max(0, Math.floor(rescale ? Math.round(v.pts * 1.5) : v.pts)), day: typeof v.day === 'string' ? v.day : '', today: Number.isFinite(v.today) ? v.today : 0, home: typeof v.home === 'string' ? v.home : '', ...(typeof v.photo === 'string' ? { photo: v.photo } : {}), ...(typeof v.gift === 'string' ? { gift: v.gift } : {}), ...(typeof v.bday === 'string' ? { bday: v.bday } : {}), ...(typeof v.sudoku === 'string' ? { sudoku: v.sudoku } : {}), ...(typeof v.cookDay === 'string' && Number.isFinite(v.cookToday) ? { cookDay: v.cookDay, cookToday: v.cookToday } : {}) };
   }
   state.affection = clean;
   return clean;
@@ -119,6 +119,7 @@ export function gain(state, no, kind, today, times = 1) {
   if (kind === 'photo') { if (e.photo === today) amount = 0; else e.photo = today; }
   if (kind === 'gift') { if (e.gift === today) amount = 0; else e.gift = today; }
   if (kind === 'bday') { if (e.bday === today) amount = 0; else e.bday = today; }
+  if (kind === 'sudoku') { if (e.sudoku === today) amount = 0; else e.sudoku = today; }
   if (kind === 'cook') {
     if (e.cookDay !== today) { e.cookDay = today; e.cookToday = 0; }
     amount = Math.min(amount, COOK_CAP - e.cookToday);

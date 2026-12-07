@@ -1,6 +1,7 @@
 // 稱號櫃（湘 11/27）：成就稱號＋活動稱號＋系列支線稱號放在一起，全遊戲只戴一個，顯示在研究者等級旁邊
 // key：成就＝`ach:<成就 id>`；活動＝`event:<活動>:<稱號>`；支線＝`side:<線>`；特別＝`special:<id>`
 // 11/27 湘要 A＋B＋C：正式服開放（支線稱號、徽章仍等支線開放）、戴著才有加成（B）、集稱號給獎勵（C）
+import { bookStars, BOOK_PAGES, BOOK_TITLE } from './sudoku.js';
 import { EVENT_DEFS, wearTitle as wearEventTitle, wornTitle as wornEventTitle } from './events.js';
 import { SIDE_LINES, ensureSide, sideOn } from './side.js';
 import { CHARACTERS, SERIES } from './eggs.js';
@@ -73,6 +74,8 @@ export function ownedTitles(state) {
   if (guguStarsOn()) out.push({ key: 'special:gugu-fullstar', name: STAR_TITLE.name, group: '限定', owned: starsGot(state) >= MAX_STARS, how: `${STAR_TITLE.text}（書架 ${MAX_STARS} 顆星星收齊）` });
   // 骰命之書（湘 11/29）：八頁命運書頁收齊
   if (diceOn(state)) out.push({ key: 'special:dice-witness', name: WITNESS_TITLE.name, group: '限定', owned: pagesSeen(state).length >= PAGE_ORDER.length, how: `${WITNESS_TITLE.text}（翻遍《骰命之書》${PAGE_ORDER.length} 頁命運書頁）` });
+  // 咕咕的謎題本（湘 12/8）：三十頁全部三星
+  out.push({ key: 'special:sudoku-book', name: BOOK_TITLE.name, group: '限定', owned: bookStars(state) >= BOOK_PAGES * 3, how: `${BOOK_TITLE.text}（每日數獨裡的《咕咕的謎題本》）` });
   // 冒險卷補償那趟也沒走到結局（湘 12/1）
   if (diceOn(state)) out.push({ key: 'special:dice-unlucky', name: UNLUCKY_TITLE.name, group: '限定', owned: Number.isFinite(state.dice?.unlucky), how: `${UNLUCKY_TITLE.text}（一天四趟燭火都燒完）` });
   // 徐汀云生日（12/3）：當天登入送；之後沒拿到的人就不顯示
