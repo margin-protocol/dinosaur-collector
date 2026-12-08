@@ -26,7 +26,13 @@ await p.evaluate(k=>localStorage.removeItem(k),K);await p.reload();await p.waitF
 assert.equal(await dex(),5,'空存檔沒有蓋掉第二份');
 // 4. 玩家自己還原了比較少的存檔：不救回，第二份跟著換
 await p.evaluate(k=>{localStorage.setItem(k,JSON.stringify({seenIntro:true,dex:{'001':{at:'x'},'002':{at:'x'}},hatched:2}));localStorage.setItem('siang-collector:mirror-reset','1');},K);
-await p.reload();await p.waitForTimeout(2500);
+await p.reload();await p.waitForTimeout(300);
+// 4b. 第二份還沒寫好（約 0.8 秒）就有另一個分頁開遊戲：記號還在，不能把舊的 5 位救回來（湘 12/8 巡查）
+assert.ok(await p.evaluate(()=>localStorage.getItem('siang-collector:mirror-reset')),'第二份寫好之前記號不清');
+const p3=await c.newPage();await p3.goto('http://127.0.0.1:8000/');await p3.waitForTimeout(300);
+assert.equal(await p3.evaluate(k=>Object.keys(JSON.parse(localStorage.getItem(k)).dex).length,K),2,'太快開第二個分頁也不會換回去');
+await p3.close();await p.waitForTimeout(2200);
+assert.equal(await p.evaluate(()=>localStorage.getItem('siang-collector:mirror-reset')),null,'第二份寫好後才清記號');
 assert.equal(await dex(),2,'玩家自己還原的存檔不會被換回去');
 await p.evaluate(k=>localStorage.removeItem(k),K);await p.reload();await p.waitForTimeout(1500);
 assert.equal(await dex(),2,'第二份已經換成還原後的存檔');

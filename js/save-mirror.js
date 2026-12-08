@@ -3,7 +3,7 @@
 // 開遊戲時如果 localStorage 的存檔不見了、或圖鑑比這份少（被當成新玩家重新存過），就先用這份救回來。
 // 規則：
 // - 圖鑑數量正常玩只會變多，所以存檔的圖鑑比這份少時不寫進來（免得新玩家的空存檔把它蓋掉）。
-// - 玩家自己從雲端／檔案還原時（app.js applyBackup）會留 RESET_KEY：下次開遊戲不救、也允許覆蓋這份。
+// - 玩家自己從雲端／檔案還原時（app.js applyBackup）會留 RESET_KEY：開遊戲不救、也允許覆蓋這份；等這份真的寫好才清記號。
 // - 測試服（?test）和自動化測試不使用（測試常直接改存檔再重整）；測試要用時設 __SIANG_MIRROR_TEST__。
 const DB = 'siang-save-mirror';
 const STORE = 'kv';
@@ -60,7 +60,8 @@ let allowDown = false;
 export async function restoreFromMirror(key) {
   if (!enabled()) return false;
   try {
-    if (localStorage.getItem(RESET_KEY)) { localStorage.removeItem(RESET_KEY); allowDown = true; return false; }
+    // 記號要等第二份真的換成還原後的存檔（flush 寫完）才清：太快重開或另一個分頁載入時，才不會把舊的救回來（湘 12/8 巡查）
+    if (localStorage.getItem(RESET_KEY)) { allowDown = true; return false; }
     const m = await timeout(get(), WAIT_MS);
     if (m === undefined) return false; // 等太久
     mirrorDex = m ? m.dex : 0;
@@ -84,7 +85,8 @@ async function flush() {
     if (mirrorDex === null) { const m = await get(); mirrorDex = m ? m.dex : 0; }
     if (dex < mirrorDex && !allowDown) return;
     await put({ raw, dex, at: new Date().toISOString() });
-    mirrorDex = dex; allowDown = false;
+    mirrorDex = dex;
+    if (allowDown) { allowDown = false; try { localStorage.removeItem(RESET_KEY); } catch {} }
   } catch {}
 }
 // 每次存檔後呼叫：等一下再寫（連續存很多次只寫最後一次）；切到背景時馬上寫
