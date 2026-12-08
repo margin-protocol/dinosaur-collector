@@ -1,5 +1,5 @@
 // 數獨小遊戲的畫面（規則在 sudoku.js）
-import { LEVELS, REWARD, HINTS, playOf, puzzleOf, isGiven, dailyPaid, enter, toggleNote, undo, hint, newPractice, restart, fmtSec, BOOK_PAGES, BOOK_NAME, BOOK_DAILY, BOOK_GIFTS, bookStars, pageOpen, openPage, pageStars, canFace, castOf, setFace, reshuffleCast } from './sudoku.js';
+import { LEVELS, REWARD, HINTS, playOf, puzzleOf, isGiven, dailyPaid, enter, toggleNote, undo, hint, newPractice, restart, fmtSec, BOOK_PAGES, BOOK_NAME, BOOK_DAILY, BOOK_GIFTS, bookStars, pageOpen, pageSaved, openPage, pageStars, canFace, castOf, setFace, reshuffleCast } from './sudoku.js';
 import { CHARACTERS } from './eggs.js';
 
 const faceSrc = (no) => `assets/characters/${CHARACTERS[no].image}.webp`;
@@ -41,8 +41,8 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
 
   function startClock() {
     clearInterval(tick); if (tab === 'book') return;
-    const p = play(); sec = p.sec || 0;
-    if (p.done) { renderMeta(); return; }
+    const p = play(); sec = p.sec || 0; renderMeta();
+    if (p.done) return;
     tick = setInterval(() => { if (document.visibilityState === 'visible' && dlg.open) { sec += 1; renderMeta(); } }, 1000);
   }
   const stopClock = () => clearInterval(tick);
@@ -151,14 +151,15 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
       const isNew = open && !st && !firstNew; if (isNew) firstNew = n;
       if (!open) btn.classList.add('is-lock'); if (isNew) btn.classList.add('is-next');
       btn.disabled = !open;
-      btn.innerHTML = `<b>${n}</b><small>${st ? '★'.repeat(st) + '☆'.repeat(3 - st) : isNew ? 'NEW' : open ? '☆☆☆' : '🔒'}</small>`;
-      btn.setAttribute('aria-label', `第 ${n} 頁${st ? `，${st} 星` : open ? '' : '，還沒開'}`);
+      const mid = open && pageSaved(s, n);
+      btn.innerHTML = `<b>${n}</b><small>${mid && !st ? '續玩' : st ? '★'.repeat(st) + '☆'.repeat(3 - st) : isNew ? 'NEW' : open ? '☆☆☆' : '🔒'}</small>${mid && st ? '<i class="sdk-page__mid">續</i>' : ''}`;
+      btn.setAttribute('aria-label', `第 ${n} 頁${st ? `，${st} 星` : open ? '' : '，還沒開'}${mid ? '，解到一半' : ''}`);
       return btn;
     }));
     $('sudoku-gifts').replaceChildren(...BOOK_GIFTS.map((g) => { const d = document.createElement('div'); d.className = 'sdk-ms'; if (b.got.includes(g.stars)) d.classList.add('is-got'); d.innerHTML = `<b>${g.stars}★</b>${g.label}`; return d; }));
     const p = b && s.sudoku.play.book;
     $('sudoku-book-line').textContent = bookLine || (firstNew ? `咕咕：「第 ${firstNew} 頁我折了一角，你應該看得出來我很期待。」` : total >= BOOK_PAGES * 3 ? '咕咕：「全部三星。……好啦，算你厲害。」' : '咕咕：「三十頁都翻過了，星星還沒拿滿的頁可以再解一次。」');
-    $('sudoku-book-note').textContent = `${b.day === date() ? '今天的謎題本能量領過了。' : `今天第一次解完一頁另送 ${BOOK_DAILY} 能量。`}${p && !p.done ? `第 ${p.page} 頁還沒解完，點它接著解。` : ''}`;
+    $('sudoku-book-note').textContent = `${b.day === date() ? '今天的謎題本能量領過了。' : `今天第一次解完一頁另送 ${BOOK_DAILY} 能量。`}${Object.keys(b.saved || {}).length || (p && !p.done && pageSaved(s, p.page)) ? '標「續」的頁解到一半，點進去會接著解。' : ''}`;
   }
   function render() {
     if (tab === 'book' || !play().done) $('sudoku-done')?.remove();

@@ -156,3 +156,5 @@
 :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .sdk-key.is-pen { border-color:var(--t-accent); background:var(--t-selected); color:var(--t-accent); box-shadow:0 0 0 2px var(--t-accent); }
 /* 整列只有筆記（沒有數字）時 iPhone 會把那列壓扁：每列固定等高、格子固定正方形（湘 12/8 回報） */
 .sdk-cell { min-width:0; min-height:0; aspect-ratio:1; overflow:hidden; }
+.sdk-page { position:relative; }
+.sdk-page__mid { position:absolute; top:4px; right:5px; font:600 9.5px/1 var(--font-display); font-style:normal; color:#9fe3c0; }

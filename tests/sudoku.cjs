@@ -101,6 +101,19 @@ await solveBook(true);B1=await bk();assert.equal(B1.b.stars['2'],2,'用一次提
 await dismiss();await p.click('#sudoku-back');await p.waitForTimeout(200);assert.equal(await p.locator('#sudoku-book .sdk-page:disabled').count(),27);
 assert.match(await p.textContent('#sudoku-book-stars'),/5/);
 await shot('book-after');
+// 湘 12/8 巡查：第 3 頁填幾格 → 回目錄重玩第 1 頁 → 再開第 3 頁，進度要還在（每頁各自存盤）
+await p.click('#sudoku-book [data-page="3"]');await p.waitForTimeout(200);
+let P3=await p.evaluate(async k=>{const S=await import('/js/sudoku.js');const s=JSON.parse(localStorage.getItem(k));const pl=s.sudoku.play.book;return {g:pl.g,sol:S.puzzleOf(pl,'book').solution};},I.k);
+const e3=[...P3.g].map((c,i)=>c==='0'?i:-1).filter(i=>i>=0).slice(0,3);
+for(const i of e3){await cell(i).click();await key(P3.sol[i]).click();}await p.waitForTimeout(2300);
+await p.click('#sudoku-back');await p.waitForTimeout(200);
+await p.click('#sudoku-book [data-page="1"]');await p.waitForTimeout(200);assert.match(await p.textContent('#sudoku-sub'),/第 1 頁/);
+await p.click('#sudoku-back');await p.waitForTimeout(200);
+assert.match(await p.textContent('#sudoku-book [data-page="3"]'),/續玩/,'目錄標續玩');
+await p.click('#sudoku-book [data-page="3"]');await p.waitForTimeout(200);
+for(const i of e3)assert.equal((await cell(i).textContent()).trim(),String(P3.sol[i]),'第 3 頁進度還在');
+assert.notEqual((await p.textContent('#sudoku-time')).trim(),'⏱ 00:00','計時沒歸零');
+await p.click('#sudoku-back');await p.waitForTimeout(200);
 await dismiss();await p.click('#sudoku-tabs [data-tab="daily"]');await p.waitForTimeout(200);assert(await p.isVisible('#sudoku-levels'));
 // 換日：題目換成今天的、獎勵重新算
 await p.evaluate(async(k)=>{const s=JSON.parse(localStorage.getItem(k));s.sudoku.date='2000-01-01';s.sudoku.paid={date:'2000-01-01',levels:['easy']};for(const l in s.sudoku.play)s.sudoku.play[l].seed='2000-01-01';localStorage.setItem(k,JSON.stringify(s));},I.k);

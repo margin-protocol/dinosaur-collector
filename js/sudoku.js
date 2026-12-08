@@ -99,6 +99,8 @@ export function ensureSudoku(state, date) {
     stars: Object.fromEntries(Object.entries(ob.stars || {}).filter(([k, v]) => Number(k) >= 1 && Number(k) <= BOOK_PAGES && v >= 1 && v <= 3)),
     got: Array.isArray(ob.got) ? ob.got.filter((n) => BOOK_GIFTS.some((g) => g.stars === n)) : [],
     day: typeof ob.day === 'string' ? ob.day : '',
+    // 其他頁解到一半的盤面（湘 12/8 巡查：換頁會蓋掉進度）。正在玩的那頁在 play.book
+    saved: Object.fromEntries(Object.entries(ob.saved && typeof ob.saved === 'object' ? ob.saved : {}).filter(([k, v]) => Number(k) >= 1 && Number(k) <= BOOK_PAGES && v && typeof v.g === 'string' && v.g.length === 81 && !v.done && v.page === Number(k)).map(([k, v]) => [k, { ...v, n: v.n && typeof v.n === 'object' ? v.n : {}, h: Array.isArray(v.h) ? v.h.slice(-UNDO_MAX) : [] }])),
   };
   for (const l of SLOTS) {
     const p = old.play?.[l];
@@ -255,11 +257,19 @@ export const BOOK_TITLE = { name: '咕咕的解題搭檔', text: '謎題本三�
 export const pageClues = (page) => Math.round(44 - ((page - 1) * 20) / (BOOK_PAGES - 1));
 export const pageStars = (play) => (play.hint === 0 && play.mis === 0 ? 3 : play.hint + play.mis <= 2 ? 2 : 1);
 export const bookStars = (state) => Object.values(state.sudoku?.book?.stars || {}).reduce((n, v) => n + v, 0);
+export const pageSaved = (state, page) => Boolean(state.sudoku?.book?.saved?.[page] || (state.sudoku?.play?.book?.page === page && !state.sudoku.play.book.done && state.sudoku.play.book.g !== puzzleOf(state.sudoku.play.book, 'book').puzzle.join('')));
 export const pageOpen = (state, page) => page === 1 || Boolean(state.sudoku?.book?.stars?.[page - 1]);
 export function openPage(state, page, date) {
   const s = state.sudoku?.date === date ? state.sudoku : ensureSudoku(state, date);
   if (!(page >= 1 && page <= BOOK_PAGES) || !pageOpen(state, page)) return null;
-  if (s.play.book?.page !== page || s.play.book.done) s.play.book = fresh(`gugu-book-1-${page}`, 'book', false, page);
+  const curPlay = s.play.book;
+  if (curPlay?.page === page && !curPlay.done) return curPlay;
+  // 換頁：手上這頁還沒解完就先收進 saved，要開的那頁有存過就接著玩
+  const touched = (q) => q.g !== puzzleOf(q, 'book').puzzle.join('') || Object.keys(q.n || {}).length > 0;
+  if (curPlay && !curPlay.done && curPlay.page !== page && touched(curPlay)) s.book.saved[curPlay.page] = curPlay;
+  const kept = s.book.saved[page];
+  delete s.book.saved[page];
+  s.play.book = kept && !kept.done ? kept : fresh(`gugu-book-1-${page}`, 'book', false, page);
   return s.play.book;
 }
 function finishPage(state, play, date) {
