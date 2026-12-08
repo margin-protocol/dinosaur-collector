@@ -29,6 +29,7 @@ import { createTutorial, startTutorial } from './tutorial.js';
 import { EGGS, SHELF_MAX, CHARACTERS, SERIES, DUPLICATE_FOSSILS, rollFor, limitedTimes, isRandomEgg, isHigh, activePool, JOIN_WHEN_OWNED, NEW_FACE_TIMES, DUP_PITY, SR_PITY, COUNTY_CHARACTER, characterSources, loadWithFallback, eggLayerSources, WORLDS, REALMS, pronoun, worldOf, worldLabel, noLabel, timedHidden, dexGroups, dexKeyOf, openedSinceLoad } from './eggs.js';
 import { createIncubator, createEggView, stageOf, restart, reducedMotion } from './egg-view.js';
 import { loadState, updateState, resetState, newEgg, onSave, saveGuarded, unreadableSave, clearUnreadableSave, checkSaveText } from './state.js';
+import { RESET_KEY as MIRROR_RESET_KEY, RESCUED_KEY as MIRROR_RESCUED_KEY } from './save-mirror.js';
 import { WISH_STAMPS_PER_EGG } from './wish-egg.js';
 import { unlockedMilestones, allLetters, unreadCount, lockedMilestones, stampLetters, starredLetters, isStarred, toggleStar } from './letters.js';
 import { chatterLine, canOffer, makeTask, taskProgress, completeTask, TASK_REWARD } from './dino.js';
@@ -3665,6 +3666,17 @@ async function autoBackup() {
   try { await backupNow({ auto: true }); } catch (err) { if (err.regress) renderCloud(err.message); }
 }
 
+// 12/8 ㄊ一：結果那行字原本固定在視窗最底下，按「從雲端還原」後要滑到底才看得到，以為沒反應。
+// 改成：按了哪一區的按鈕，訊息就搬到那一區下面，並捲到看得到的地方
+{
+  let near = null;
+  $('cloud-dialog').addEventListener('click', (e) => { const b = e.target.closest?.('button'); if (b) near = b.closest('.cloud-backup, .cloud-local, form') || null; }, true);
+  new MutationObserver(() => {
+    const st = $('cloud-status'); if (!st.textContent || !$('cloud-dialog').open) return;
+    if (near && near.nextElementSibling !== st && near.parentNode) near.after(st);
+    try { st.scrollIntoView({ block: 'nearest' }); } catch {}
+  }).observe($('cloud-status'), { childList: true, characterData: true, subtree: true });
+}
 $('open-cloud').addEventListener('click', () => { $('function-center').close(); renderCloud(); $('cloud-dialog').showModal(); syncRoomActivity(); });
 $('close-cloud').addEventListener('click', () => $('cloud-dialog').close());
 $('cloud-dialog').addEventListener('close', syncRoomActivity);
@@ -3704,6 +3716,11 @@ $('cloud-backup-now').addEventListener('click', async () => {
 let pendingRestore = null;
 // 還原後重新整理，打開「雲端與備份」告訴玩家有沒有成功、現在有幾位小湘（11/19 湘：按了還原不知道有沒有成功）
 const RESTORED_KEY = 'siang-collector:restored:v1';
+function showRescued() {
+  let info = null; try { info = JSON.parse(localStorage.getItem(MIRROR_RESCUED_KEY) || 'null'); localStorage.removeItem(MIRROR_RESCUED_KEY); } catch {}
+  if (!info) return;
+  toast(`剛剛的存檔不見了，已經用手機裡的備份救回來（圖鑑 ${Object.keys(state.dex || {}).length} 位）。`);
+}
 function showRestoreResult() {
   let info = null; try { info = JSON.parse(localStorage.getItem(RESTORED_KEY) || 'null'); localStorage.removeItem(RESTORED_KEY); } catch {}
   if (!info) return;
@@ -3734,6 +3751,7 @@ function applyBackup(data) {
     return `還原失敗：手機的儲存空間好像不夠（${err.name || err.message}）。清出一點空間再試一次，原本的進度沒有動到。`;
   }
   try { localStorage.setItem(RESTORED_KEY, JSON.stringify({ from: describeSave(data), expect: progressOf(data.keys['siang-collector:v1']) })); } catch {}
+  try { localStorage.setItem(MIRROR_RESET_KEY, '1'); } catch {} // 玩家自己選的還原：手機裡的第二份別把它換回去（js/save-mirror.js）
   location.reload();
   return '';
 }
@@ -3910,6 +3928,7 @@ renderExplore();
 globalThis.__siangBootDone ? globalThis.__siangBootDone() : (globalThis.__siangBooted = true); // index.html 的開機守門員看這個：首頁畫好了（12/1）
 // 開遊戲後不久，如果今天有相遇紀念日、首頁也沒有別的視窗，就先講紀念日（12/1）
 setTimeout(() => { if (!document.hidden && document.body.dataset.view === 'home' && !document.querySelector('dialog[open]') && !$('bubble').classList.contains('is-open')) void sayAnniversary().catch(() => {}); }, 6000);
+setTimeout(showRescued, 1000); // 12/8：存檔從手機裡的第二份救回來時，告訴玩家一聲
 setTimeout(showRestoreResult, 900); // 等開場切換畫面（showView 會關掉所有彈窗）跑完再打開
 void autoBackup().catch(() => {}).then(() => syncFromCloud(true));
 if (cloudConfig()?.kind === 'siang') void msgPushOn().then((on) => on && refreshPush(cloudConfig().token)).catch(() => {});

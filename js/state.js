@@ -1,10 +1,15 @@
 import { hydrateProgression, reconcileGrowthEnergy } from './progression.js';
 import { IS_TEST, testSeed } from './test-server.js';
+import { restoreFromMirror, mirrorSave, dexCount } from './save-mirror.js';
 // 遊戲進度存在手機本機（Phase 2 會加上備份到私人 repo）
 const KEY = 'siang-collector:v1';
 let volatileState = null;
 // 原本的存檔讀不進來、又沒能另存備份時：這次開遊戲都不寫回 KEY，免得把舊進度蓋成新存檔（12/1）
 let guardRaw = null;
+// 12/8：讀存檔時 localStorage 本身出錯（getItem 丟例外，iPhone 當機重開後可能發生）＝根本沒讀到存檔，不能當新玩家寫回
+let readFailed = false;
+// 12/8：主存檔不見或被新玩家存檔蓋掉時，先從手機裡的第二份（IndexedDB）救回來，再開始讀檔
+await restoreFromMirror(KEY);
 
 export const newEgg = (id) => ({ id, warmth: 0, since: new Date().toISOString() });
 
@@ -31,6 +36,7 @@ export function loadState() {
   } catch (e) {
     // 真的讀不懂（JSON 壞掉）：當作新遊戲，但先把原本那份另存起來（11/19）：不然下一次存檔會把它蓋掉
     if (raw) keepUnreadable(raw, e);
+    else readFailed = true;
     return hydrateProgression(fresh());
   }
   if (!parsed) return hydrateProgression(fresh());
@@ -80,7 +86,11 @@ export function saveState(state) {
       if (still) throw new Error('protect unreadable save');
       guardRaw = null;
     }
-    localStorage.setItem(KEY, JSON.stringify(state));
+    const protect = blankOverwrite(state);
+    if (protect) { guardRaw = protect; throw new Error('protect existing save'); }
+    const text = JSON.stringify(state);
+    localStorage.setItem(KEY, text);
+    mirrorSave(text);
     if (volatileState) notify('siang-save-ok'); // 之前存不進去、現在又可以了
     volatileState = null;
     for (const fn of saveHooks) { try { fn(state); } catch {} }
@@ -91,9 +101,21 @@ export function saveState(state) {
   }
 }
 
+// 12/8 ㄊ一事件：App 當掉重開後，邀請碼和備份時間都還在，只有存檔變成新玩家，代表遊戲自己用空存檔蓋掉了舊的。
+// 要寫入「圖鑑是空的」存檔、或這次開遊戲根本沒讀到存檔時，先看手機裡現在那份：裡面有居民就不准蓋（回傳那份，進入保護模式）
+function blankOverwrite(state) {
+  if (!readFailed && Object.keys(state?.dex || {}).length > 0) return null;
+  let stored = null;
+  try { stored = localStorage.getItem(KEY); } catch { return null; } // 還是讀不到：setItem 多半也會失敗，交給原本的流程
+  if (!stored) { readFailed = false; return null; }
+  if (readFailed) return stored;
+  return dexCount(stored) > 0 ? stored : null;
+}
+
 export function resetState() {
   volatileState = null;
   guardRaw = null;
+  readFailed = false;
   try {
     localStorage.removeItem(KEY);
   } catch {
