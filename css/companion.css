@@ -1877,3 +1877,19 @@ img.shop-card__ic { width:36px; height:36px; object-fit:contain; }
 .room-dice[hidden] ~ .room-sudoku { top:206px; } .room-gift:not([hidden]) ~ .room-dice[hidden] ~ .room-sudoku { top:252px; }
 .room-sudoku:not([hidden]) ~ .room-ribbon { translate:0 46px; }
 .room-sudoku.is-spent { opacity:.55; }
+/* 首頁戴徽章（湘 12/8）：#home-badge 在稱號膠囊前面 */
+.home-badge { display:inline-grid; place-items:center; padding:0; margin:3px 0 0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.home-badge img { display:block; border-radius:50%; box-shadow:0 2px 6px #0005; }
+.home-badge.is-gold img { box-shadow:0 0 0 1.5px #ffd36b,0 0 8px #ffd36b88; }
+.home-badge:active { transform:scale(.95); }
+.home-badge.is-A img { width:26px; height:26px; }
+.home-title-row:has(.home-badge.is-A:not([hidden])) { column-gap:6px; }
+.home-title.has-badge { padding-left:2px; gap:6px; }
+.home-title__badge { width:20px; height:20px; border-radius:50%; box-shadow:0 1px 3px #0005; }
+.home-heading:has(.home-badge.is-C:not([hidden])) { position:relative; padding-right:60px; }
+.home-badge.is-C { position:absolute; top:6px; right:0; gap:2px; margin:0; }
+.home-badge.is-C img { width:46px; height:46px; }
+.home-badge.is-C small { font:10px/1.2 var(--font-display); letter-spacing:.08em; color:var(--pearl); }
+button.series-badge { appearance:none; border:0; background:none; padding:4px 0; margin:0; color:inherit; font:inherit; font-size:11px; border-radius:12px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+button.series-badge[aria-pressed="true"] { background:#ffd9a81f; outline:1px solid #ffd9a866; }
+button.series-badge[aria-pressed="true"] span::after { content:'戴著'; display:block; font-size:10px; color:#ffd9a8; }

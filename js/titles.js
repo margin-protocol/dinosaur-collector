@@ -52,7 +52,7 @@ function titleState(state) {
   const t = state.title && typeof state.title === 'object' ? state.title : {};
   const got = Array.isArray(t.got) ? [...new Set(t.got.filter((n) => Number.isSafeInteger(n)))] : [];
   const buff = t.buff && typeof t.buff === 'object' ? t.buff : null;
-  state.title = { ...(typeof t.worn === 'string' ? { worn: t.worn } : {}), got, ...(buff ? { buff } : {}) };
+  state.title = { ...(typeof t.worn === 'string' ? { worn: t.worn } : {}), ...(typeof t.badge === 'string' ? { badge: t.badge } : {}), got, ...(buff ? { buff } : {}) };
   return state.title;
 }
 
@@ -140,4 +140,16 @@ export function seriesBadges(state) {
     out.push({ series: line.series, name: SERIES[line.series]?.short || line.series, lit, gold: lit && nos.every((no) => state.dex?.[no]) });
   }
   return out;
+}
+// 首頁戴徽章（湘 12/8）：亮著的系列徽章可以挑一枚戴在首頁，存 state.title.badge（系列 id）。純裝飾，不給加成
+export function wornBadge(state) {
+  const sr = state.title?.badge; if (typeof sr !== 'string' || !sideOn()) return null;
+  const x = seriesBadges(state).find((b) => b.series === sr && b.lit);
+  return x ? { ...x, art: badgeArt(sr) } : null;
+}
+// series 為 null＝拿下來；回傳戴上的徽章或 null
+export function wearBadge(state, series) {
+  const t = titleState(state); delete t.badge;
+  if (!series || !seriesBadges(state).some((b) => b.series === series && b.lit)) return null;
+  t.badge = series; return wornBadge(state);
 }
