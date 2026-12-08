@@ -19,6 +19,8 @@ buildStories(EVENT_THEATER_SKIN);
 buildNlStories(''); // 冬日奇譚用一般劇場外觀（不是水墨卷軸）
 import { buildSideStories } from './side-theater.js';
 buildSideStories();
+import { buildMainStories, MAIN_THEATER_LIVE } from './main-story-theater.js';
+buildMainStories();
 import { renderAtlas, renderTeamTools, presetActions } from './team-ui.js';
 import { openBondStory } from './bond-art.js';
 import { TEAM_BONDS, savePreset, ensureTeamBonds, effectText, teamBond } from './team-bonds.js';
@@ -5811,6 +5813,7 @@ function rosterGrid(items) {
 function placeUrl(key) { return new URL(`assets/places/${key}.webp`, document.baseURI).href; } // function：renderAll 可能在這行之前就跑
 // 章節自己有 scene 圖就用它（第 3 章玩具星球），不然借用同名的出門地點圖（第 1 章便利商店、第 2 章山上）
 function sceneOf(ch) { return ch?.scene ? new URL(ch.scene, document.baseURI).href : ch && PLACES[ch.bg] ? placeUrl(ch.bg) : null; }
+function mainTheaterOn() { return IS_TEST || MAIN_THEATER_LIVE; } // 主線小劇場（MAIN_THEATER_LIVE 關掉就只剩測試服）
 function chapterScene(id) { return sceneOf(battle.CHAPTERS.find(c => c.stages.includes(id))); }
 const BOOST_STYLE = 'c'; // 選隊加成樣式（湘 11/28）：a 角落金牌、b 下方小標、c 分區＋金牌
 // 選隊排序（玩家 11/29：想依系列或戰力排），記在這台裝置上；頭像下面寫短名字
@@ -5864,6 +5867,17 @@ function renderBattleStage() {
     if (epilogue.has(`${base}:before`) && !state.side?.seen?.[`${e.sideStage}:before`] && !document.querySelector('dialog.epilogue[open]')) {
       epilogue.play(`${base}:before`);
       void updateState(cur => { side.ensureSide(cur).seen[`${e.sideStage}:before`] ||= new Date().toISOString(); }).then(t => { state = t.state; });
+    }
+  }
+  const mainBase = mainTheaterOn() && !e.wild && !e.event && !e.side && !e.extra ? `main:${id}` : null; // 主線小劇場（湘 12/8）：每關開打前＋打完後
+  if (mainBase && epilogue.has(`${mainBase}:before`)) {
+    const row = el('div', 'battle-story__play');
+    row.append(epilogueButton(`${mainBase}:before`, '▶ 看開打前劇情'));
+    if (st?.clears && epilogue.has(`${mainBase}:after`)) row.append(epilogueButton(`${mainBase}:after`, '▶ 重看打完後'));
+    $('battle-story').replaceChildren(row); $('battle-story').hidden = false; // Boss 開場長文改用劇場看
+    if (!state.battle.story?.[`${mainBase}:before`] && !document.querySelector('dialog.epilogue[open]')) { // 第一次點進這關自動播，看過記在 battle.story['main:<關>:before']
+      epilogue.play(`${mainBase}:before`);
+      void updateState(cur => { cur.battle.story ||= {}; cur.battle.story[`${mainBase}:before`] ||= new Date().toISOString(); }).then(t => { state = t.state; });
     }
   }
   { // 湘 11/28：點進關卡也能直接收這一關的戰報（不用回最上面找）
@@ -6039,7 +6053,7 @@ async function collectBattle(id) {
   if (r.review) { guguAvatar(document.querySelector('#battle-result-review .gugu-review__avatar')); $('battle-review-label').textContent = `咕咕書評 · ${REVIEW_LABEL[r.review.kind] || ''}`; setParas($('battle-review-text'), r.review.text, 0); setParas($('battle-review-note'), r.review.note || '', 0); $('battle-review-note').hidden = !r.review.note; }
   $('battle-result-advice').hidden = !rep.advice; if (rep.advice) setParas($('battle-result-advice'), `💡 ${rep.advice.text}`, 0);
   const storyLines = [...(r.clue ? storyParas(`🔍 線索：${r.clue}`) : []), ...(r.story ? storyParas(`📖 ${r.story}`) : [])];
-  const evEpi = r.event?.first && !r.snapshot ? `${r.event.id}:${r.event.stage}:after` : r.side?.first && !r.snapshot && String(r.enemy).startsWith('side:') ? `${r.enemy}:after` : null; // 異世活動：第一次通關播這關的「打完後」劇場
+  const evEpi = r.event?.first && !r.snapshot ? `${r.event.id}:${r.event.stage}:after` : r.side?.first && !r.snapshot && String(r.enemy).startsWith('side:') ? `${r.enemy}:after` : r.clue && !r.snapshot && !r.event && !r.side && mainTheaterOn() ? `main:${r.enemy}:after` : null; // 異世活動：第一次通關播這關的「打完後」劇場
   if (evEpi === 'nl:nl-07:after') prepNlLetters(r.nos || []); else resetNlLetters(); // 冬日第七章：只播隊上居民的信
   const epi = evEpi && epilogue.has(evEpi) ? evEpi : r.story && !r.snapshot && epilogue.has(r.enemy) ? r.enemy : null; pendingEpilogue = epi;
   pendingKeepsake = r.event?.keepsake && !r.snapshot ? { event: r.event.id, id: r.event.keepsake.id, complete: Boolean(r.event.complete) } : null; // 拾得信物：收下戰報後播演出
@@ -6349,6 +6363,7 @@ function renderArchive() {
           if (!text) { sec.append(lockedCard(key === 'before' ? '挑戰這一章的 Boss 時解鎖。' : '打倒 Boss 後解鎖。')); continue; }
           const det = el('details', 'archive-card archive-story'); const sum = el('summary');
           sum.append(el('b', '', `📖 ${label}${ch.bossStory.bossName ? ` · ${ch.bossStory.bossName}` : ''}`)); det.append(sum, storyBox(text)); sec.append(det);
+          if (key === 'before' && ch.bossId && mainTheaterOn() && epilogue.has(`main:${ch.bossId}:before`)) det.append(epilogueButton(`main:${ch.bossId}:before`, '▶ 用劇場看'));
           if (key === 'after' && ch.bossId && epilogue.has(ch.bossId)) det.append(epilogueButton(ch.bossId, '▶ 重看尾聲劇場'));
           if (key === 'after' && ch.bossId && epilogue.sequelOf(ch.bossId)) det.append(epilogueButton(epilogue.sequelOf(ch.bossId), '▶ 重看後日談'));
         }

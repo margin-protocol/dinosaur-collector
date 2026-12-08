@@ -7,7 +7,7 @@ const key='siang-collector:v1';
 await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.waitForTimeout(400);
 await p.evaluate(async k=>{const {CHARACTERS}=await import('/js/eggs.js');const s=JSON.parse(localStorage.getItem(k));
 const nos=Object.keys(CHARACTERS).slice(0,30);s.dex={};s.affection={};nos.forEach(n=>{s.dex[n]={at:'2026-11-10T00:00:00Z',dup:0};s.affection[n]={pts:0};});
-s.hatched=nos.length;s.tutorial=null;s.battle=s.battle||{};s.battle.badges=4;
+s.hatched=nos.length;s.tutorial=null;s.battle=s.battle||{};s.battle.badges=4;s.battle.story=Object.fromEntries(['mochi','sock','bento','caramel-king','sneeze-cloud','lost-shadow','angry-mushroom','thunder-king','toy-bunny','glitch-gummy','melody-guard','director-giggle','welcome-lantern','wild-taiko','faceless-mirror','faceless-float','nameless-book'].map(k=>['main:'+k+':before','x']));
 s.teamBonds={unlocked:{},presets:[{name:'一隊',nos:nos.slice(0,3)},{name:'二隊',nos:nos.slice(3,6)},{name:'三隊',nos:nos.slice(6,9)},null,null]};
 localStorage.setItem(k,JSON.stringify(s));localStorage.removeItem('siang-collector:battle-fold:v1');},key);
 await p.reload();await p.waitForTimeout(600);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
