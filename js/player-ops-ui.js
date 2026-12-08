@@ -9,7 +9,7 @@ const fmt = (iso) => (iso ? new Date(iso).toLocaleString('zh-TW', { timeZone: 'A
 const num = (n) => Number(n || 0).toLocaleString('en-US');
 const initial = (r) => (r.guest ? '訪' : [...r.name.trim()][0] || '?');
 
-let deps = null; // { admin(), storeFor(id), players(), pending(), goMake(id, what), goInbox(), addBug(draft) }
+let deps = null; // { admin(), storeFor(id), players(), pending(), goMake(id, what), goInbox(), addBug(draft), canSign(), sendGift(id, {title, body, rewards}), giftsText(list) }
 let rows = [];
 let filter = 'todo';
 let sort = 'seen';
@@ -108,7 +108,7 @@ function timelineLi(r, x) {
   li.append(el('time', null, [fmt(x.at), label, x.kind === 'postcard' && x.feedback === 'bug' ? x.device : ''].filter(Boolean).join(' · ')));
   if (x.kind === 'postcard') { li.append(el('p', 'pl-tl__text', (x.text || (x.photo ? '（只有照片）' : '（空白）')).slice(0, 400))); }
   else if (x.kind === 'photo') li.append(el('p', 'pl-tl__text', `「${x.title}」${x.approved == null ? '' : x.approved ? '已通過' : '退回了'}`));
-  else li.append(el('p', 'pl-tl__text', `${x.title}${x.gift ? '（附禮物）' : ''}`));
+  else li.append(el('p', 'pl-tl__text', `${x.title}${x.rewards && deps.giftsText ? `（🎁 ${deps.giftsText(x.rewards)}）` : x.gift ? '（附禮物）' : ''}`));
   const acts = el('div', 'pl-tags');
   if (x.waiting) acts.append(el('span', 'pl-tag is-hot', x.kind === 'photo' ? '待審' : '待回'));
   if (x.kind === 'postcard' && x.feedback === 'bug') {
@@ -117,6 +117,55 @@ function timelineLi(r, x) {
   }
   if (acts.childNodes.length) li.append(acts);
   return li;
+}
+
+// 寄禮物（湘 12/8）：能量／化石／討伐徽章自己填數量，蓋章後當成附禮物的紙條寄給這位玩家
+const GIFT_KINDS = [
+  { type: 'energy', label: '能量', icon: '⚡', max: 9999, quick: [100, 500] },
+  { type: 'fossils', label: '化石', icon: '🦴', max: 9999, quick: [10, 50] },
+  { type: 'badges', label: '討伐徽章', icon: '🛡️', max: 999, quick: [5, 20] },
+];
+export const GIFT_DEFAULT_TITLE = '湘寄來的小禮物';
+export const GIFT_DEFAULT_BODY = '謝謝你一直陪著小湘玩，這是一點小心意，收下吧！';
+function giftPanel(r, onSent) {
+  const box = el('section', 'pl-gift'); box.id = 'pl-gift'; box.hidden = true;
+  box.append(el('h3', null, `🎁 寄禮物給 ${r.name}`));
+  const grid = el('div', 'pl-gift__grid');
+  const inputs = {};
+  for (const k of GIFT_KINDS) {
+    const tile = el('label', 'pl-gift__tile');
+    const head = el('span', 'pl-gift__name'); head.append(el('i', null, k.icon), k.label);
+    const inp = Object.assign(el('input'), { type: 'number', min: '0', max: String(k.max), inputMode: 'numeric', placeholder: '0', id: `pl-gift-${k.type}` });
+    inp.setAttribute('aria-label', `${k.label}數量`);
+    const quick = el('span', 'pl-gift__quick');
+    for (const q of k.quick) quick.append(btn(`+${q}`, 'pl-gift__add', (e) => { e.preventDefault(); inp.value = String(Math.min(k.max, (Math.floor(Number(inp.value)) || 0) + q)); update(); }));
+    tile.append(head, inp, quick); grid.append(tile); inputs[k.type] = inp;
+  }
+  const title = Object.assign(el('input', 'pl-gift__title'), { type: 'text', maxLength: 40, placeholder: `標題（空白＝${GIFT_DEFAULT_TITLE}）`, id: 'pl-gift-title' });
+  const body = Object.assign(el('textarea', 'pl-gift__body'), { rows: 2, maxLength: 600, placeholder: `想說的話（空白＝${GIFT_DEFAULT_BODY}）`, id: 'pl-gift-body' });
+  const preview = el('p', 'pl-gift__preview'); preview.id = 'pl-gift-preview';
+  const send = btn('蓋章寄出', 'btn btn--small', () => void submit()); send.id = 'pl-gift-send';
+  const status = el('p', 'hint pl-gift__status'); status.id = 'pl-gift-status'; status.setAttribute('aria-live', 'polite');
+  const rewards = () => GIFT_KINDS.map((k) => ({ type: k.type, amount: Math.min(k.max, Math.floor(Number(inputs[k.type].value)) || 0) })).filter((x) => x.amount > 0);
+  let armed = 0;
+  function update() { armed = 0; send.textContent = '蓋章寄出'; const list = rewards(); preview.textContent = list.length ? `${r.name}會收到：${deps.giftsText(list)}` : '填上數量（可以只填一樣）'; send.disabled = !list.length || !deps.canSign?.(); if (!deps.canSign?.()) status.textContent = '要先到「設定」準備好印章才能寄。'; }
+  grid.addEventListener('input', update);
+  async function submit() {
+    const list = rewards(); if (!list.length) return;
+    // 寄出去就收不回已領的禮物，按兩次才寄
+    if (Date.now() - armed > 6000) { armed = Date.now(); send.textContent = `再按一次寄給${r.name}`; status.textContent = `確認：${deps.giftsText(list)}`; return; }
+    armed = 0; send.disabled = true; send.textContent = '蓋章中…'; status.textContent = '';
+    try {
+      await deps.sendGift(r.id, { title: title.value.trim() || GIFT_DEFAULT_TITLE, body: body.value.trim() || GIFT_DEFAULT_BODY, rewards: list });
+      for (const i of Object.values(inputs)) i.value = ''; title.value = ''; body.value = '';
+      update(); status.textContent = `寄出了！${r.name}下次打開遊戲會收到紙條，拆開領${deps.giftsText(list)}。`;
+      onSent?.();
+    } catch (err) { send.textContent = '蓋章寄出'; send.disabled = false; status.textContent = `寄送失敗：${err.message}`; }
+  }
+  box.append(grid, title, body, preview, el('div', 'row', null), status);
+  box.querySelector('.row').append(send);
+  update();
+  return box;
 }
 
 async function renderDetail(id) {
@@ -146,16 +195,27 @@ async function renderDetail(id) {
   parts.push(tlHead, tl);
   const acts = el('div', 'row pl-acts');
   if (todoCount(r)) acts.append(btn('去審核', 'btn btn--small', () => deps.goInbox()));
-  if (!r.guest && !r.revoked) acts.append(btn('寄紙條', `btn ${todoCount(r) ? 'btn--quiet ' : ''}btn--small`, () => deps.goMake(r.id, 'letter')), btn('出委託', 'btn btn--quiet btn--small', () => deps.goMake(r.id, 'mission')));
+  let gift = null;
+  if (!r.guest && !r.revoked) {
+    gift = giftPanel(r, () => void reloadTimeline());
+    const g = btn('🎁 寄禮物', 'btn btn--quiet btn--small', () => { gift.hidden = !gift.hidden; g.setAttribute('aria-expanded', String(!gift.hidden)); if (!gift.hidden) gift.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+    g.id = 'pl-gift-open'; g.setAttribute('aria-expanded', 'false');
+    acts.append(g, btn('寄紙條', `btn ${todoCount(r) ? 'btn--quiet ' : ''}btn--small`, () => deps.goMake(r.id, 'letter')), btn('出委託', 'btn btn--quiet btn--small', () => deps.goMake(r.id, 'mission')));
+  }
   if (acts.childNodes.length) parts.push(acts);
+  if (gift) parts.push(gift);
   box.replaceChildren(...parts);
-  try {
-    const items = await detailData(r);
-    if (openId !== id) return;
-    const waiting = items.filter((x) => x.waiting).length;
-    if (waiting) tlHead.append(el('small', null, `${waiting} 則待處理`));
-    tl.replaceChildren(...(items.length ? items.slice(0, 40).map((x) => timelineLi(r, x)) : [el('li', 'ops-empty', '還沒有寄過東西。')]));
-  } catch (err) { if (openId === id) tl.replaceChildren(el('li', 'ops-empty', `讀不到：${err.message}`)); }
+  async function reloadTimeline() {
+    try {
+      const items = await detailData(r);
+      if (openId !== id) return;
+      const waiting = items.filter((x) => x.waiting).length;
+      tlHead.querySelector('small')?.remove();
+      if (waiting) tlHead.append(el('small', null, `${waiting} 則待處理`));
+      tl.replaceChildren(...(items.length ? items.slice(0, 40).map((x) => timelineLi(r, x)) : [el('li', 'ops-empty', '還沒有寄過東西。')]));
+    } catch (err) { if (openId === id) tl.replaceChildren(el('li', 'ops-empty', `讀不到：${err.message}`)); }
+  }
+  await reloadTimeline();
 }
 
 export function initPlayers(d) {

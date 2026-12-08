@@ -2780,13 +2780,14 @@ const MAIL_STYLE = globalThis.__MAIL_STYLE || 'c'; // 湘 11/27 選 C
 const GIFT_SVG = {
   energy: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 4 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>',
   fossils: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 6-3 11H8L5 9zM5 9h14"/></svg>',
+  badges: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg>',
 };
 function giftChip(r) {
   const chip = document.createElement('span'); chip.className = 'gift-chip';
   const icon = document.createElement('i'); icon.className = 'gift-chip__icon';
   const img = (src) => { const im = document.createElement('img'); im.src = src; im.alt = ''; im.loading = 'lazy'; icon.append(im); };
   let n = r.amount; let name = describeReward(r, CHARACTERS, EGGS);
-  if (r.type === 'energy' || r.type === 'fossils') { icon.innerHTML = GIFT_SVG[r.type]; name = r.type === 'energy' ? '能量' : '化石碎片'; }
+  if (r.type === 'energy' || r.type === 'fossils' || r.type === 'badges') { icon.innerHTML = GIFT_SVG[r.type]; name = { energy: '能量', fossils: '化石碎片', badges: '討伐徽章' }[r.type]; }
   else if (r.type === 'token') { const t = events.eventDef(r.event)?.token; if (t?.art) img(t.art); else icon.textContent = t?.icon || '🪙'; name = t?.name || '活動代幣'; }
   else if (r.type === 'candy') { icon.textContent = '🍬'; name = `${r.rarity} 星光糖`; }
   else if (r.type === 'egg') { icon.classList.add('is-egg'); img(`assets/eggs/${r.egg}/shell.webp`); n = r.count || 1; name = EGGS[r.egg]?.name || '蛋'; }
@@ -2802,7 +2803,7 @@ function renderGiftChips(box, gifts, got) {
 function renderLetterGift(letter) {
   const mail = state.letters.mail.find(m => m.id === letter.id);
   const gifts = mailGifts(mail);
-  const chips = MAIL_STYLE !== 'a' && mail?.all;
+  const chips = MAIL_STYLE !== 'a' && Boolean(mail?.all || mail?.gifts); // 12/8 後台寄的禮物紙條也用禮物格子＋「收下禮物」
   $('letter-read-gift').hidden = !gifts.length || chips;
   if (gifts.length && !chips) $('letter-read-gift').textContent = `🎁 隨信附上：${giftText(gifts)}${mail.giftAt ? '（已收下）' : ''}`;
   renderGiftChips($('letter-read-chips'), chips ? gifts : [], mail?.giftAt);
@@ -2836,7 +2837,7 @@ function readLetter(letter) {
   renderLetterGift(letter);
   renderLetterStar();
   $('letter-read').showModal();
-  if (MAIL_STYLE === 'a' || !letter.all) void claimLetterGift(letter);
+  if (MAIL_STYLE === 'a' || !(letter.all || state.letters.mail.find(m => m.id === letter.id)?.gifts)) void claimLetterGift(letter);
   if (letter.kind !== 'intro' && !state.letters.read.includes(letter.id)) {
     void updateState(current => { if (!current.letters.read.includes(letter.id)) current.letters.read.push(letter.id); }).then(t => { state = t.state; renderLetterBadge(); });
   }
@@ -2878,28 +2879,30 @@ async function fetchMail() {
   for (const f of files) {
     const id = f.name.slice(0, -5);
     const old = byId.get(id);
-    if (old && (old.gift || old.giftScan)) continue;
+    if (old && (old.gift || old.gifts || old.giftScan && old.rwScan)) continue;
     const file = await cloud.getJSON(f.path);
     const p = file?.data?.payload;
     if (!file || p?.type !== 'letter' || p.id !== id || typeof p.body !== 'string' || p.body.length > 3000) continue;
     if (!(await verifySigned(REVIEWER_PUBLIC_JWK, file.data))) continue;
     // 禮物先照原樣收著，拆的時候才檢查（還不認得的居民等遊戲更新後再拆，不會不見）
-    const gift = letterGift(p.reward);
-    if (old) { regift.push({ id, gift }); continue; }
-    fresh.push({ id, title: typeof p.title === 'string' ? p.title.slice(0, 40) : '', body: p.body, at: p.createdAt || new Date().toISOString(), giftScan: true, ...(gift ? { gift } : {}) });
+    // 12/8 後台寄禮物：一張紙條附好幾樣（rewards 陣列，能量／化石／討伐徽章…），存成 gifts；舊版遊戲看不懂 rewards 時會收成沒禮物的紙條，rwScan 讓新版再看一次
+    const many = Array.isArray(p.rewards) && p.rewards.length <= 8 ? p.rewards.map(letterGift).filter(Boolean) : [];
+    const gift = many.length ? null : letterGift(p.reward);
+    if (old) { regift.push({ id, gift, gifts: many.length ? many : null }); continue; }
+    fresh.push({ id, title: typeof p.title === 'string' ? p.title.slice(0, 40) : '', body: p.body, at: p.createdAt || new Date().toISOString(), giftScan: true, rwScan: true, ...(many.length ? { gifts: many } : gift ? { gift } : {}) });
   }
   if (regift.length) {
     const t = await updateState(current => {
-      for (const r of regift) { const m = current.letters.mail.find(x => x.id === r.id); if (!m || m.gift || m.giftScan) continue; m.giftScan = true; if (r.gift && !m.giftAt) m.gift = r.gift; }
+      for (const r of regift) { const m = current.letters.mail.find(x => x.id === r.id); if (!m || m.gift || m.gifts || m.giftScan && m.rwScan) continue; m.giftScan = true; m.rwScan = true; if (!m.giftAt) { if (r.gifts) m.gifts = r.gifts; else if (r.gift) m.gift = r.gift; } }
     });
     state = t.state;
-    const found = regift.filter(r => r.gift);
+    const found = regift.filter(r => r.gift || r.gifts);
     if (found.length && !fresh.length) { renderAll(); toast(`湘之前紙條附的禮物找回來了🎁 到首頁的紙條打開「${state.letters.mail.find(m => m.id === found[0].id)?.title || '紙條'}」收下吧。`); }
   }
   if (!fresh.length) return 0;
   const t = await updateState(current => { const ids = new Set(current.letters.mail.map(m => m.id)); for (const m of fresh) if (!ids.has(m.id)) current.letters.mail.push(m); });
   state = t.state; renderAll();
-  const gifts = fresh.filter(m => m.gift).length;
+  const gifts = fresh.filter(m => m.gift || m.gifts).length;
   toast(fresh.length > 1 ? `湘寄來 ${fresh.length} 張新紙條！${gifts ? '裡面還附了禮物🎁' : ''}` : `湘寄來一張新紙條！${gifts ? '還附了禮物🎁 ' : ''}到首頁的紙條看看吧。`);
   say('有一張新紙條送到了！', 'happy', 3000);
   return fresh.length;

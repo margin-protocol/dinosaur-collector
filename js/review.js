@@ -401,7 +401,7 @@ async function refreshLetters() {
     $('letter-list').replaceChildren(...items.map(({ f, data }) => {
       const li = document.createElement('li');
       const b = document.createElement('b'); b.textContent = data?.title || '（無標題）';
-      const small = document.createElement('small'); small.textContent = [data?.createdAt ? new Date(data.createdAt).toLocaleString('zh-TW') : '', data?.reward ? `附上${describeReward(data.reward, CHARACTERS, EGGS)}` : ''].filter(Boolean).join(' · ');
+      const small = document.createElement('small'); small.textContent = [data?.createdAt ? new Date(data.createdAt).toLocaleString('zh-TW') : '', data?.rewards?.length ? `附上${giftsText(data.rewards)}` : data?.reward ? `附上${describeReward(data.reward, CHARACTERS, EGGS)}` : ''].filter(Boolean).join(' · ');
       const pre = document.createElement('pre'); pre.textContent = data?.body || '';
       const row = document.createElement('div'); row.className = 'row';
       const del = Object.assign(document.createElement('button'), { className: 'btn btn--quiet', type: 'button', textContent: '收回（他已收到的不會消失）' });
@@ -419,7 +419,7 @@ const GIFT_EGG_OPTIONS = [['', '不送蛋'], ['wish', '願望蛋'], ['weather', 
 function buildGiftFields(box, prefix) {
   const num = (id, label, max, ph = '') => `<label>${label}<input id="${prefix}-${id}" type="number" min="1" max="${max}" inputmode="numeric" placeholder="${ph}"></label>`;
   box.insertAdjacentHTML('beforeend', [
-    num('energy', '能量', 9999), num('moyu', '墨玉', 9999), num('fossils', '化石碎片', 9999),
+    num('energy', '能量', 9999), num('moyu', '墨玉', 9999), num('fossils', '化石碎片', 9999), num('badges', '討伐徽章', 999),
     `<label>星光糖<span class="gift-duo"><select id="${prefix}-candy-r" aria-label="星光糖稀有度">${['N', 'R', 'SR', 'SSR', 'UR'].map((r) => `<option>${r}</option>`).join('')}</select><input id="${prefix}-candy" type="number" min="1" max="50" inputmode="numeric" placeholder="顆" aria-label="星光糖顆數"></span></label>`,
     `<label class="gift-wide">蛋<span class="gift-duo"><select id="${prefix}-egg">${GIFT_EGG_OPTIONS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select><input id="${prefix}-egg-n" type="number" min="1" max="20" inputmode="numeric" placeholder="1 顆" aria-label="幾顆蛋"></span></label>`,
     `<label class="gift-wide">指定居民的暗號蛋<select id="${prefix}-char"><option value="">不送</option></select></label>`,
@@ -434,6 +434,7 @@ function giftsFrom(prefix) {
   if (n('energy')) out.push({ type: 'energy', amount: Math.min(9999, n('energy')) });
   if (n('moyu')) out.push({ type: 'token', event: 'mo', amount: Math.min(9999, n('moyu')) });
   if (n('fossils')) out.push({ type: 'fossils', amount: Math.min(9999, n('fossils')) });
+  if (n('badges')) out.push({ type: 'badges', amount: Math.min(999, n('badges')) });
   if (n('candy')) out.push({ type: 'candy', rarity: $(`${prefix}-candy-r`).value, amount: Math.min(50, n('candy')) });
   if ($(`${prefix}-egg`).value) out.push({ type: 'egg', egg: $(`${prefix}-egg`).value, ...(n('egg-n') > 1 ? { count: Math.min(20, n('egg-n')) } : {}) });
   if ($(`${prefix}-char`).value) out.push({ type: 'character', no: $(`${prefix}-char`).value });
@@ -713,6 +714,16 @@ async function openOps() {
       inboxReady: () => inboxJob,
       refreshInbox: () => maybeRefreshInbox(true),
       goInbox: () => { showTab('inbox'); window.scrollTo({ top: 0 }); },
+      // 寄禮物（湘 12/8）：個人頁直接填能量／化石／討伐徽章，蓋章寫進那位玩家的 letters/，遊戲當成附禮物的紙條收
+      canSign: () => Boolean(privateKey),
+      sendGift: async (id, { title, body, rewards }) => {
+        if (!privateKey) throw new Error('請先到「設定」準備好印章');
+        const lid = `${new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14)}-${Math.random().toString(36).slice(2, 6)}`;
+        const payload = { v: 1, type: 'letter', id: lid, title, body, rewards, createdAt: new Date().toISOString() };
+        await createCloud({ kind: 'siang', token: reviewerToken, player: id }).putJSON(`letters/${lid}.json`, await signPayload(privateKey, payload), 'send gift');
+        return payload;
+      },
+      giftsText: (list) => giftsText(list),
       // 寄紙條／出委託：換成這位玩家，跳到「出題」對應的卡片
       goMake: (id, what) => { players.active = `cf:${id}`; savePlayers(); renderCloud(); switched(); showTab('make'); $(what === 'mission' ? 'sec-mission' : 'sec-letter').scrollIntoView({ block: 'start' }); },
     } });

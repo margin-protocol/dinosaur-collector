@@ -2,6 +2,7 @@
 // 獎勵格式：{ type: 'energy', amount } | { type: 'egg', egg: 'wish' | 'weather' | 'cipher' | 'date' | 'star' | 'mohen' } | { type: 'character', no }
 // 內測資格（湘 11/29）：{ type: 'beta', feature: 'dice' }＝這份存檔可以玩骰命之書（state.dice.beta），領完重新整理才會看到 DI 居民
 // 全服信箱／兌換碼（湘 11/27）另外加：{ type: 'fossils', amount } | { type: 'token', event: 'mo', amount }（墨玉）| { type: 'candy', rarity, amount }（星光糖）
+// 後台寄禮物（湘 12/8）：{ type: 'badges', amount }＝討伐徽章（state.battle.badges，特訓／兌換用）
 import { progressOf, EVENT_DEFS } from './events.js';
 import { candyOf, CANDY_TIERS } from './candy.js';
 const str = (v) => typeof v === 'string';
@@ -27,6 +28,7 @@ export function validReward(r, characters) {
   if (r.type === 'egg') return GIFT_EGG_IDS.includes(r.egg) && (r.count === undefined || amountOk(r.count, 20));
   if (r.type === 'character') return Boolean(characters[r.no]);
   if (r.type === 'fossils') return amountOk(r.amount, 9999);
+  if (r.type === 'badges') return amountOk(r.amount, 999);
   if (r.type === 'token') return Boolean(EVENT_DEFS[r.event]?.token) && amountOk(r.amount, 9999);
   if (r.type === 'candy') return CANDY_TIERS.includes(r.rarity) && amountOk(r.amount, 50);
   if (r.type === 'beta') return r.feature === 'dice';
@@ -51,6 +53,7 @@ export function applyReward(state, reward, from) {
   }
   else if (reward.type === 'character') g.eggs.push({ egg: 'cipher', character: reward.no, from, at });
   else if (reward.type === 'fossils') state.fossils = (state.fossils || 0) + reward.amount;
+  else if (reward.type === 'badges') { state.battle = state.battle && typeof state.battle === 'object' ? state.battle : {}; state.battle.badges = (Number.isSafeInteger(state.battle.badges) ? state.battle.badges : 0) + reward.amount; }
   else if (reward.type === 'token') { const p = progressOf(state, reward.event); p.tokens += reward.amount; p.earned += reward.amount; }
   else if (reward.type === 'candy') candyOf(state)[reward.rarity] += reward.amount;
   else if (reward.type === 'beta' && reward.feature === 'dice') state.dice = { ...(state.dice && typeof state.dice === 'object' ? state.dice : {}), beta: true };
@@ -63,6 +66,7 @@ export function describeReward(reward, characters, eggs) {
   if (reward.type === 'egg') return `${reward.count > 1 ? `${reward.count} 顆` : '一顆'}${eggs[reward.egg]?.name || '蛋'}`;
   if (reward.type === 'character') return `一顆暗號蛋（裡面是${characters[reward.no]?.name || '某位小湘'}）`;
   if (reward.type === 'fossils') return `${reward.amount} 化石碎片`;
+  if (reward.type === 'badges') return `${reward.amount} 枚討伐徽章`;
   if (reward.type === 'token') return `${reward.amount} ${EVENT_DEFS[reward.event]?.token?.name || '活動代幣'}`;
   if (reward.type === 'candy') return `${reward.amount} 顆 ${reward.rarity} 星光糖`;
   if (reward.type === 'beta') return '骰命之書內測資格';

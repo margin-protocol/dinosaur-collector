@@ -88,7 +88,7 @@ export function timelineItems({ postcards = [], replies = new Set(), photos = []
   const items = [
     ...postcards.map((c) => ({ kind: 'postcard', id: c.id, at: c.at, feedback: c.kind === 'life' ? 'life' : 'bug', text: c.text || '', device: c.device || '', photo: !c.noPhoto, waiting: !replies.has(c.id) })),
     ...photos.map((x) => ({ kind: 'photo', id: `${x.mission}/${x.sid}`, at: x.at, title: x.title || '照片委託', waiting: x.approved == null, approved: x.approved })),
-    ...letters.map((l) => ({ kind: 'letter', id: l.id, at: l.createdAt, title: l.title || '紙條', gift: Boolean(l.reward) })),
+    ...letters.map((l) => ({ kind: 'letter', id: l.id, at: l.createdAt, title: l.title || '紙條', gift: Boolean(l.reward || l.rewards?.length), ...(Array.isArray(l.rewards) && l.rewards.length ? { rewards: l.rewards } : {}) })),
   ];
   return items.filter((x) => Number.isFinite(Date.parse(x.at || ''))).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
