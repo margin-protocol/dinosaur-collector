@@ -542,6 +542,10 @@ export function osDigest(events, now = Date.now(), birthdays = []) {
     const total = e.items.length; const done = e.items.filter((x) => x.done).length;
     if (!Number.isNaN(launch) && osDay(launch) === tomorrow) lines.push(`明天上線：${e.title}${total && done < total ? `（清單還有 ${total - done} 項）` : ''}`);
     else if (!Number.isNaN(launch) && launch > now && launch - now <= 7 * 86400e3 && total && done / total < 0.8) lines.push(`${e.title} ${Math.ceil((launch - now) / 86400e3)} 天後上線，清單才 ${done}/${total}`);
+    // 湘 12/8：開始前一週內還沒到「5 測試中」就提醒
+    const go = osTime(e.launch || e.start); const stageNo = Number(String(e.stage).match(/^\d/)?.[0] || 0);
+    const goDays = Number.isNaN(go) ? NaN : Math.round((Date.parse(osDay(go)) - Date.parse(osDay(now))) / 86400e3);
+    if (goDays >= 1 && goDays <= 7 && stageNo < 5) lines.push(`${e.title} ${goDays} 天後開始，還沒進測試中（現在：${String(e.stage).replace(/^\d\s*/, '') || '沒標階段'}）`);
     if (!Number.isNaN(decide) && (osDay(decide) === tomorrow || osDay(decide) === today)) lines.push(`${osDay(decide) === today ? '今天' : '明天'}要決定：${e.title}`);
   }
   if (new Date(now + 8 * 3600e3).getUTCDay() === 4) for (const r of osRhythm(events, now)) if (!r.ok) lines.push(`節奏・${r.name}：${r.text}`);

@@ -18,8 +18,11 @@ assert.equal(ev[0].note, '要決定：日期');
 assert.deepEqual(ev[0].items.map((i) => [i.n, i.done]), [[2, true], [3, false]]);
 // 12/4 20:00 台灣：明天要決定；12/12 20:00：三天後上線、清單 1/2 不到八成；12/14 20:00：明天上線
 assert.deepEqual(osDigest(ev, Date.parse('2026-12-04T12:00:00Z')), ['明天要決定：冬天']);
-assert.deepEqual(osDigest(ev, Date.parse('2026-12-12T12:00:00Z')), ['冬天 3 天後上線，清單才 1/2']);
-assert.deepEqual(osDigest(ev, Date.parse('2026-12-14T12:00:00Z')), ['明天上線：冬天（清單還有 1 項）']);
+assert.deepEqual(osDigest(ev, Date.parse('2026-12-12T12:00:00Z')), ['冬天 3 天後上線，清單才 1/2', '冬天 3 天後開始，還沒進測試中（現在：企劃中）']);
+assert.deepEqual(osDigest([{ ...ev[0], stage: '5 測試中' }], Date.parse('2026-12-12T12:00:00Z')), ['冬天 3 天後上線，清單才 1/2']);
+assert.deepEqual(osDigest([{ ...ev[0], items: [] }], Date.parse('2026-12-08T12:00:00Z')), ['冬天 7 天後開始，還沒進測試中（現在：企劃中）']);
+assert.deepEqual(osDigest([{ ...ev[0], items: [] }], Date.parse('2026-12-07T12:00:00Z')), []);
+assert.deepEqual(osDigest(ev, Date.parse('2026-12-14T12:00:00Z')), ['明天上線：冬天（清單還有 1 項）', '冬天 1 天後開始，還沒進測試中（現在：企劃中）']);
 assert.deepEqual(osDigest([{ ...ev[0], open: false }], Date.parse('2026-12-14T12:00:00Z')), []);
 // 角色生日：種類:生日 的 Issue，birthday: MM-DD；提前一週提醒
 const bd = osBirthdays([{ number: 9, title: '徐汀云', state: 'open', html_url: 'b9', labels: [{ name: '種類:生日' }], body: '<!-- margin-os\nbirthday: 12-3\n-->' }, ...issues]);

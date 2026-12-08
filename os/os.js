@@ -162,7 +162,7 @@ function renderHome() {
     ${Object.entries(who).map(([name, arr]) => `<div><b>${name}<i>${arr.length}</i></b><p>${esc(whoText(arr))}</p></div>`).join('')}
   </div></section>
   <footer class="a-foot"><span>— notes in the margin —</span>
-    <button class="btn" id="push-btn">每晚 8 點提醒我</button><span class="note" id="push-note">明天上線、到期要決定、快上線但清單不到八成的、一週後生日的，會推到這支手機；週四再提醒沒過關的上架節奏。</span></footer>`;
+    <button class="btn" id="push-btn">每晚 8 點提醒我</button><span class="note" id="push-note">明天上線、到期要決定、快上線但清單不到八成的、一週內要開始卻還沒進測試中的、一週後生日的，會推到這支手機；週四再提醒沒過關的上架節奏。</span></footer>`;
   document.getElementById('push-btn').addEventListener('click', enablePush);
 }
 function shippedHtml(now) {
@@ -179,6 +179,7 @@ function alertNote(m) {
   const e = m.e; const p = C.progress(e);
   if (m.kind === 'promo') return m.label.includes('（') ? `明天${m.label.match(/（(.*)）/)[1]}，今天記得 Po 文` : `明天${m.e.start && !m.e.launch ? '開始' : '上線'}，今天記得 Po 文`;
   if (m.kind === 'decide') { const open = (e.items || []).filter((i) => i.cat === '決定' && !i.done); return open.length ? `還有 ${open.length} 件：${open.slice(0, 2).map((i) => i.title).join('、')}${open.length > 2 ? '…' : ''}` : '到期了'; }
+  if ((m.kind === 'launch' || m.kind === 'start') && C.stageIndex(e) < 4) return `還沒進測試中（現在：${C.stageName(e) || '沒標階段'}）`;
   if (m.kind === 'launch' || m.kind === 'start') return p.total ? (p.done === p.total ? '清單全部做完了' : `清單還有 ${p.total - p.done} 項沒做`) : C.fmt(m.s);
   return C.fmt(m.s);
 }
