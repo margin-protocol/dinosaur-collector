@@ -5458,9 +5458,11 @@ function keepsakeShelf(def, prog) {
   const box = el('div', 'event-keepsakes'); const row = el('div', 'event-keepsakes__row');
   const prog_ = el('div', 'event-keepsakes__prog'); const bar = el('span', 'event-keepsakes__bar'); const fill = el('i'); fill.style.width = `${Math.round(count / ks.list.length * 100)}%`; bar.append(fill);
   const unlocked = events.phaseDone(state, def, ks.after); const left = events.keepsakePityLeft(def, prog);
-  prog_.append(el('span', null, `信物 ${count} / ${ks.list.length}`), bar, el('span', 'event-keepsakes__left', gotAll ? '五件收齊 ✦' : !unlocked ? `打完${def.phases.find(x => x.id === ks.after)?.name || '上卷'}開始掉落` : `最多再贏 ${left} 場`));
-  const reward = gotAll ? null : el('p', 'event-keepsakes__reward', `收齊得：${ks.completeBonus} ${def.token.name}＋稱號「${def.titles?.[ks.completeTitle] || ''}」${epilogue.has(`${def.id}:keepsake:complete`) ? '＋收齊劇情' : ''}`);
-  const note = el('p', 'event-keepsakes__note', gotAll ? '五件信物都收齊了。點信物重看它們的故事。' : '點信物看它背後的故事。打完上卷後重複討伐，打贏有機會拿到。');
+  // 討伐收掉後（墨玉閣期／封存）不再掉信物：別再顯示「最多再贏 N 場」「打完上卷開始掉落」（湘 12/8）
+  const ended = ['shop', 'archived'].includes(events.schedule(def, events.eventNow(state)).state);
+  prog_.append(el('span', null, `信物 ${count} / ${ks.list.length}`), bar, el('span', 'event-keepsakes__left', gotAll ? '五件收齊 ✦' : ended ? '討伐已結束' : !unlocked ? `打完${def.phases.find(x => x.id === ks.after)?.name || '上卷'}開始掉落` : `最多再贏 ${left} 場`));
+  const reward = gotAll || ended ? null : el('p', 'event-keepsakes__reward', `收齊得：${ks.completeBonus} ${def.token.name}＋稱號「${def.titles?.[ks.completeTitle] || ''}」${epilogue.has(`${def.id}:keepsake:complete`) ? '＋收齊劇情' : ''}`);
+  const note = el('p', 'event-keepsakes__note', gotAll ? '五件信物都收齊了。點信物重看它們的故事。' : ended ? '討伐已結束，已取得的信物故事仍可重看。' : '點信物看它背後的故事。打完上卷後重複討伐，打贏有機會拿到。');
   let open = null; const scroll = el('div', 'ks-scroll'); scroll.hidden = true;
   const show = (k, btn) => {
     if (open === k.id) { open = null; btn.classList.remove('is-on'); scroll.hidden = true; note.hidden = false; return; }
@@ -5468,7 +5470,7 @@ function keepsakeShelf(def, prog) {
     const got = Boolean(owned[k.id]); scroll.classList.toggle('is-locked', !got); scroll.replaceChildren();
     const head = el('div', 'ks-scroll__head'); const img = el('img'); img.src = k.art; img.alt = ''; head.append(img);
     const txt = el('div'); txt.append(el('h4', null, got ? k.name : '？？？'), el('p', null, got ? k.text : `謎面：${k.hint || '還不知道是什麼。'}`)); head.append(txt); scroll.append(head);
-    if (!got) { scroll.append(el('p', 'ks-scroll__perk', '還沒拿到。打完上卷後重複討伐，打贏有機會掉落。')); return; }
+    if (!got) { scroll.append(el('p', 'ks-scroll__perk', ended ? '討伐已結束，這件信物沒能拿到。' : '還沒拿到。打完上卷後重複討伐，打贏有機會掉落。')); return; }
     if (k.perk) scroll.append(el('p', 'ks-scroll__perk', `✦ 加成：${keepsakePerkText(k.perk)}（只在活動關卡）`));
     if (k.story) { const st = el('div', 'ks-scroll__story'); st.append(keepsakeLines(k.story)); scroll.append(st); }
     const foot = el('div', 'ks-scroll__foot'); const d = new Date(owned[k.id]); foot.append(el('span', null, Number.isNaN(d.getTime()) ? '' : `${d.getMonth() + 1}/${d.getDate()} 拾得`));
@@ -5699,9 +5701,11 @@ function eventShop(def, now) {
   }));
   const status = el('p', 'cloud-status'); status.id = 'event-shop-status'; status.setAttribute('role', 'status');
   if (def.poolArt) {
-    const down = events.schedule(def, now).phases?.find(x => x.id === 'down')?.open;
-    const img = el('img', 'event-shop__pool'); img.alt = down ? '下卷卡池：游未遲、徐汀云、程不言、林晏洄' : '上卷卡池：杜今朝、聞止水、簡牧陽'; img.loading = 'lazy'; img.src = down ? def.poolArt.down : def.poolArt.up;
-    const fig = el('figure', 'event-shop__banner'); fig.append(img, el('figcaption', null, down ? '墨痕蛋 · 下卷居民加入卡池' : '墨痕蛋 · 上卷卡池（下卷居民 11/29 12:00 加入）'));
+    // 討伐結束後 phase.open 會變 false，但墨痕蛋池還有下卷居民：改看「下卷開過了沒」（湘 12/8）
+    const sch = events.schedule(def, now); const ended = sch.state === 'shop' || sch.state === 'archived';
+    const down = ended || sch.phases?.find(x => x.id === 'down')?.open;
+    const img = el('img', 'event-shop__pool'); img.alt = ended ? '墨痕蛋卡池：上、下卷居民' : down ? '下卷卡池：游未遲、徐汀云、程不言、林晏洄' : '上卷卡池：杜今朝、聞止水、簡牧陽'; img.loading = 'lazy'; img.src = down ? def.poolArt.down : def.poolArt.up;
+    const fig = el('figure', 'event-shop__banner'); fig.append(img, el('figcaption', null, ended ? '墨痕蛋 · 含上、下卷居民' : down ? '墨痕蛋 · 下卷居民加入卡池' : '墨痕蛋 · 上卷卡池（下卷居民 11/29 12:00 加入）'));
     sec.append(back, head, fig, list, status); return sec;
   }
   sec.append(back, head, list, status); return sec;
