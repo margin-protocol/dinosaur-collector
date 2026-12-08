@@ -1,0 +1,30 @@
+// 首頁戴徽章（湘 12/8 選 A）：稱號櫃點亮著的系列徽章 → 首頁標題旁小圓章；再點拿下；沒亮的不能戴
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
+const width=Number(process.env.W||360);
+const c=await b.newContext({viewport:{width,height:800},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const key='siang-collector:v1';const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+const fresh=async()=>{await p.reload();await p.waitForTimeout(1500);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));await p.waitForTimeout(300);};
+await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.waitForTimeout(400);
+await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.dex={'001':{at:'2026-11-10T00:00:00Z'}};s.hatched=40;s.tutorial=null;s.guide={seen:['battle','errand'],unlocked:['errand','wheel','battle','archive']};
+  s.achievements={...(s.achievements||{}),claimed:['hatch-1','hatch-10']};s.title={worn:'ach:hatch-10',got:[]};s.side={...(s.side||{}),lines:{...(s.side?.lines||{}),island:{...(s.side?.lines?.island||{}),doneAt:'2026-12-06T00:00:00Z'}}};localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:residents:v1',JSON.stringify(['001']));},key);
+await fresh();
+const hb=p.locator('#home-badge');assert.ok(await hb.isHidden(),'no badge worn yet');
+await p.click('#home-title');await p.locator('#title-sheet[open]').waitFor({timeout:3000});
+assert.equal(await p.locator('#title-sheet div.series-badge').count()>0,true,'unlit badges are not buttons');
+await p.locator('#title-sheet button.series-badge').first().click();await p.waitForTimeout(500);
+assert.equal((await save()).title.badge,'county');assert.equal((await save()).title.worn,'ach:hatch-10','title stays worn');
+assert.equal(await p.locator('#title-sheet button.series-badge[aria-pressed="true"]').count(),1);
+await p.evaluate(()=>document.getElementById('title-sheet')?.close());await p.waitForTimeout(200);
+assert.ok(await hb.isVisible(),'badge on home');assert.match(await hb.locator('img').getAttribute('src'),/badges\/county\.webp/);
+const [h,t,r]=await Promise.all([p.locator('.home-heading h1').boundingBox(),p.locator('#home-title').boundingBox(),hb.boundingBox()]);
+assert.ok(r.x>h.x+h.width-1&&r.x+r.width<=t.x+1,'badge sits between heading and title');
+assert(!(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth)),'no horizontal scroll');
+await fresh();assert.ok(await hb.isVisible(),'persists after reload');
+await hb.click();await p.locator('#title-sheet[open]').waitFor({timeout:3000});
+await p.locator('#title-sheet button.series-badge[aria-pressed="true"]').click();await p.waitForTimeout(500);
+assert.equal((await save()).title.badge,undefined,'removed');
+await p.evaluate(()=>document.getElementById('title-sheet')?.close());assert.ok(await hb.isHidden());
+// 存檔塞沒亮的徽章 → 不顯示
+await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.title.badge='weather';localStorage.setItem(k,JSON.stringify(s));},key);await fresh();assert.ok(await hb.isHidden(),'unlit badge not shown');
+assert.equal(errs.length,0,errs.join('\n'));console.log('home-badge: wear lit series badge on home, persists, remove, unlit ignored PASS');await b.close();})().catch(e=>{console.error(e);process.exit(1)});

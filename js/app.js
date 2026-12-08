@@ -532,6 +532,17 @@ function renderPlayer() {
       if (chip.querySelector('.title-chip__dot')) { const dot = document.createElement('i'); dot.className = 'title-chip__dot'; home.append(dot); }
       if (!home.dataset.bound) { home.dataset.bound = '1'; home.addEventListener('click', openTitleSheet); }
     }
+    // 首頁戴徽章（湘 12/8）：亮著的系列徽章挑一枚戴著，點一下打開稱號櫃換
+    const hb = $('home-badge');
+    if (hb) {
+      const wb = titles.wornBadge(state);
+      hb.hidden = !wb; hb.className = `home-badge${wb?.gold ? ' is-gold' : ''}`;
+      if (wb) {
+        hb.setAttribute('aria-label', `戴著的徽章：${wb.name}徽章，點一下更換`);
+        const img = document.createElement('img'); img.src = wb.art || ''; img.alt = ''; img.decoding = 'async'; hb.replaceChildren(img);
+      }
+      if (!hb.dataset.bound) { hb.dataset.bound = '1'; hb.addEventListener('click', (e) => { e.stopPropagation(); openTitleSheet(); }); }
+    }
   }
   $('player-xp').textContent = `${xp} / ${XP_PER_LEVEL} XP`;
   $('xp-fill').style.width = `${xp / XP_PER_LEVEL * 100}%`;
@@ -5247,8 +5258,9 @@ function openTitleSheet() {
   const badges = titles.seriesBadges(state);
   body.push(el('small', 'title-sheet__group', `圖鑑系列徽章 · ${badges.filter(x => x.lit).length} / ${badges.length}`));
   const grid = el('div', 'title-sheet__badges');
-  for (const x of badges) { const b = el('div', `series-badge${x.lit ? ' is-lit' : ''}${x.gold ? ' is-gold' : ''}${x.soon ? ' is-soon' : ''}`); const art = titles.badgeArt(x.series); const ic = el('i', art ? 'has-art' : null, art ? '' : BADGE_ICON[x.series] || '✦'); if (art) { const img = el('img'); img.src = art; img.alt = ''; img.loading = 'lazy'; ic.append(img); } b.append(ic, el('span', null, x.name)); if (x.soon) b.append(el('small', null, '之後開放')); b.title = x.soon ? `${x.name}：支線之後開放` : x.lit ? `${x.name}：支線已打通` : `${x.name}：打通支線就會亮`; grid.append(b); }
-  body.push(grid, el('p', 'residents-intro', '亮＝打通那個系列的支線；金框＝系列居民也收齊了'));
+  const wornB = state.title?.badge;
+  for (const x of badges) { const b = el(x.lit ? 'button' : 'div', `series-badge${x.lit ? ' is-lit' : ''}${x.gold ? ' is-gold' : ''}${x.soon ? ' is-soon' : ''}`); if (x.lit) { b.type = 'button'; b.setAttribute('aria-pressed', String(wornB === x.series)); b.addEventListener('click', () => void updateState(cur => ({ b: titles.wearBadge(cur, wornB === x.series ? null : x.series) })).then(r => { state = r.state; toast(r.result.b ? `把「${r.result.b.name}」徽章戴在首頁了` : '拿下徽章了'); renderPlayer(); openTitleSheet(); })); } const art = titles.badgeArt(x.series); const ic = el('i', art ? 'has-art' : null, art ? '' : BADGE_ICON[x.series] || '✦'); if (art) { const img = el('img'); img.src = art; img.alt = ''; img.loading = 'lazy'; ic.append(img); } b.append(ic, el('span', null, x.name)); if (x.soon) b.append(el('small', null, '之後開放')); b.title = x.soon ? `${x.name}：支線之後開放` : x.lit ? `${x.name}：支線已打通` : `${x.name}：打通支線就會亮`; grid.append(b); }
+  body.push(grid, el('p', 'residents-intro', '亮＝打通那個系列的支線；金框＝系列居民也收齊了。點亮著的徽章可以戴在首頁，再點一次拿下'));
   }
   d.replaceChildren(...body); if (!d.open) d.showModal();
   showTip('titles', h, 'after');
