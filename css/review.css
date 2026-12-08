@@ -127,12 +127,30 @@ body.has-batch .review { padding-bottom: 150px; }
 .np-dot--cf { background: #914e6a; }
 
 /* 全服信箱、兌換碼（湘 11/27） */
-.gift-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; margin: 0; padding: 10px 12px 12px; border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
-.gift-grid legend { padding: 0 6px; font-size: 13px; color: var(--pearl); }
-.gift-grid label { min-width: 0; }
-.gift-grid .gift-wide { grid-column: 1 / -1; }
-.gift-grid input, .gift-grid select, .gift-pair input { width: 100%; min-width: 0; box-sizing: border-box; }
-.gift-duo { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 6px; }
+.gift-pair input { width: 100%; min-width: 0; box-sizing: border-box; }
+/* 共用禮物格子（js/gift-form.js，湘 12/8 統一）：出題寄紙條、全服信、兌換碼、玩家個人頁 */
+.gift-box { margin: 0; padding: 8px 10px 10px; border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.gift-box legend { padding: 0 6px; font-size: 13px; color: var(--pearl); }
+.gf { min-width: 0; }
+.gf__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.gf .gf__tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px 6px; border-radius: 10px; background: #fff; border: 1px solid #f0d6df; text-align: center; font-size: 12px; }
+.gf .gf__tile--wide { grid-column: span 2; justify-content: center; }
+.gf__name { display: flex; align-items: center; justify-content: center; gap: 3px; font-size: 12px; color: var(--pearl); white-space: nowrap; }
+.gf__name i { font-style: normal; }
+.gf__name img { width: 20px; height: 20px; object-fit: contain; }
+.gf input[type=number], .gf select { width: 100%; min-width: 0; min-height: 40px; box-sizing: border-box; padding: 0 4px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--sakura-accent); }
+.gf input[type=number] { text-align: center; font: 18px var(--font-display); }
+.gf select { font: 16px var(--font-body); color: var(--ivory); padding: 0 6px; }
+.gf__quick { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.gf__add { min-width: 0; min-height: 32px; padding: 0; border: 1px solid #d6a9ba; border-radius: 16px; background: none; color: var(--sakura-accent); font: 12px var(--font-body); }
+.gf__duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px; gap: 4px; }
+.gf__sub { margin: 10px 0 6px; font: 400 14px var(--font-display); color: var(--pearl); }
+.gf .gf__tile.is-egg { gap: 4px; padding: 6px; }
+.gf__eggrow { display: grid; grid-template-columns: minmax(0, 1fr) 36px; gap: 4px; }
+.gf__eggs input[type=number] { min-height: 34px; font-size: 16px; }
+.gf .gf__field { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; font-size: 12px; color: var(--pearl); }
+.gf .gf__check { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; color: var(--pearl); }
+.gf__check input { width: 18px; height: 18px; }
 .gift-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 /* iPhone Safari：date 輸入框有自己的最小寬度，會撐破格子跟隔壁疊在一起（湘 11/29） */
 .gift-pair label { min-width: 0; grid-template-columns: minmax(0, 1fr); overflow: hidden; padding: 2px; margin: -2px; }
@@ -204,8 +222,6 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; }
 .ops-acts .ops-link:nth-last-child(2) { margin-left: auto; }
 .list .ops-steps li { padding: 16px 2px 0; border: 0; border-radius: 0; background: none; font-size: 11px; }
 .list .ops-steps li small { display: block; margin-top: 1px; font: 10.5px/1.3 var(--font-mono); color: var(--silver); overflow-wrap: anywhere; }
-.gift-grid .gift-check { display: flex; align-items: center; gap: 8px; min-height: 44px; }
-.gift-grid .gift-check input { width: 20px; height: 20px; flex: none; }
 
 /* ---------- 營運「玩家」：名冊 → 個人頁（湘 12/1 選 A） ---------- */
 .ops-views { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 14px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-panel); }
@@ -256,20 +272,6 @@ button.pl-tag.is-link { min-height: 28px; line-height: 26px; padding: 0 10px; bo
 .pl-acts { margin-top: 8px; }
 .pl-gift { margin-top: 10px; padding: 12px; border-radius: 14px; background: var(--sakura-raised); border: 1px solid var(--line); }
 .pl-gift h3 { margin: 0 0 8px; }
-.pl-gift__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.pl-gift__tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px 6px; border-radius: 10px; background: #fff; text-align: center; }
-.pl-gift__name { display: flex; align-items: center; justify-content: center; gap: 3px; font-size: 12px; color: var(--pearl); white-space: nowrap; }
-.pl-gift__name i { font-style: normal; }
-.pl-gift__tile input { width: 100%; min-width: 0; min-height: 40px; box-sizing: border-box; padding: 0 4px; border: 1px solid var(--line); border-radius: 8px; text-align: center; font: 18px var(--font-display); color: var(--sakura-accent); background: #fff; }
-.pl-gift__quick { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-.pl-gift__add { min-width: 0; min-height: 32px; padding: 0; border: 1px solid #d6a9ba; border-radius: 16px; background: none; color: var(--sakura-accent); font: 12px var(--font-body); }
-.pl-gift__sub { margin: 10px 0 6px; font: 400 14px var(--font-display); color: var(--pearl); }
-.pl-gift__tile.is-egg { gap: 4px; padding: 6px; }
-.pl-gift__name img { width: 20px; height: 20px; object-fit: contain; }
-.pl-gift__eggrow { display: grid; grid-template-columns: minmax(0, 1fr) 36px; gap: 4px; }
-.pl-gift__eggs .pl-gift__tile input { min-height: 34px; font-size: 16px; }
-.pl-gift__char { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; font-size: 12px; color: var(--pearl); }
-.pl-gift__char select { width: 100%; min-height: 40px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: 16px var(--font-body); color: var(--ivory); }
 .pl-gift__preview.is-warn { color: #b0413e; }
 .pl-gift__title, .pl-gift__body { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: 16px var(--font-body); background: #fff; }
 .pl-gift__body { resize: vertical; }

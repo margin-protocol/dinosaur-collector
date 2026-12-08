@@ -66,13 +66,14 @@ await r.locator('#ops-views [data-ops-view=board]').click();await r.locator('#op
 assert.match(await r.textContent('#ops-bug-list'),/討伐打完沒有跳戰報/);
 // 寄紙條：換成這位玩家、跳到出題
 await r.locator('#ops-views [data-ops-view=players]').click();await r.locator('#pl-list .pl',{hasText:'朋朋'}).locator('.pl-row').click();
-await r.getByRole('button',{name:'寄紙條'}).click();
-assert.equal(await r.getAttribute('#tab-make','aria-selected'),'true');assert.match(await r.textContent('#sec-letter h2'),/朋朋/);
+await r.getByRole('button',{name:'✉️ 寄紙條／禮物'}).click();await r.locator('#pl-gift').waitFor();assert.match(await r.textContent('#pl-gift h3'),/寄紙條給 朋朋/);
+await r.getByRole('button',{name:'出委託'}).click();
+assert.equal(await r.getAttribute('#tab-make','aria-selected'),'true');assert.match(await r.textContent('#sec-mission h2'),/朋朋/);
 // 訪客個人頁：沒有進度格子
 await r.locator('#tab-ops').click();await r.locator('#pl-detail .pl-back').click();
 await r.locator('#pl-list .pl',{hasText:'訪客'}).locator('.pl-row').click();await r.waitForFunction(()=>document.querySelectorAll('.pl-tl__item').length===1);
 assert.equal(await r.locator('.pl-stats').count(),0);assert.match(await r.textContent('#pl-detail'),/訪客沒有遊戲進度/);
 assert.deepEqual(errs,[]);
-await b.close();console.log('review-ops-players: roster filters, backup progress, player-days, timeline, add bug, jump to letter, guest PASS');
+await b.close();console.log('review-ops-players: roster filters, backup progress, player-days, timeline, add bug, letter panel, jump to mission, guest PASS');
 }finally{api.kill();}
 })().catch(e=>{console.error(e);process.exit(1);});

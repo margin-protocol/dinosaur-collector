@@ -3,6 +3,7 @@ import { cloudConfig, saveCloudConfig, createCloud, claimReviewer, reviewerClaim
 import { generateKeys, exportJwk, importPrivate, publicFromPrivate, signPayload, normalizeCode, sha256Hex } from './sign.js';
 import { CHARACTERS, EGGS, noLabel } from './eggs.js';
 import { describeReward } from './gifts.js';
+import { createGiftForm, letterRewardFields } from './gift-form.js';
 import { REVIEWER_PUBLIC_JWK } from './reviewer-key.js';
 import qrcode from './vendor/qrcode.mjs';
 import { newDateCode } from './commissions.js';
@@ -365,15 +366,14 @@ async function refreshCodes() {
 $('code-refresh').addEventListener('click', refreshCodes);
 
 /* ---------- 寄紙條（湘 11/21：可以附禮物） ---------- */
-$('letter-character').append(...Object.values(CHARACTERS).map((c) => Object.assign(document.createElement('option'), { value: c.no, textContent: `${noLabel(c.no)} ${c.name}` })));
-$('letter-reward').addEventListener('change', () => { $('letter-character-row').hidden = $('letter-reward').value !== 'character'; });
-function letterReward() {
-  const v = $('letter-reward').value;
-  if (!v) return null;
-  if (v === 'character') return { type: 'character', no: $('letter-character').value };
-  const [type, x] = v.split(':');
-  return type === 'energy' ? { type, amount: Number(x) } : { type, egg: x };
+// 12/8 湘選「全部統一」：跟全服信、兌換碼、玩家個人頁同一套禮物格子
+const CHAR_OPTIONS = Object.values(CHARACTERS).map((c) => [c.no, `${noLabel(c.no)} ${c.name}`]);
+const giftsText = (list) => (list?.length ? list.map((r) => describeReward(r, CHARACTERS, EGGS)).join('、') : '');
+function mountGifts(box, id, preview, say) {
+  const f = createGiftForm({ id, characters: CHAR_OPTIONS, onChange: () => { const list = f.rewards(); $(preview).textContent = f.tooMany() ? `⚠️ 一次最多 ${f.max} 樣，現在 ${list.length} 樣` : list.length ? say(giftsText(list)) : ''; } });
+  $(box).append(f.el); return f;
 }
+const letterGifts = mountGifts('letter-giftbox', 'letter', 'letter-preview', (g) => `🎁 他會收到：${g}`);
 $('letter-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const body = $('letter-body').value.trim();
@@ -382,12 +382,13 @@ $('letter-form').addEventListener('submit', async (e) => {
   $('letter-send').disabled = true; $('letter-status').textContent = '蓋章中…';
   try {
     const id = `${new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14)}-${Math.random().toString(36).slice(2, 6)}`;
-    const reward = letterReward();
-    const payload = { v: 1, type: 'letter', id, title: $('letter-title').value.trim(), body, ...(reward ? { reward } : {}), createdAt: new Date().toISOString() };
+    const gifts = letterGifts.rewards();
+    if (letterGifts.tooMany()) { $('letter-status').textContent = `禮物一次最多 ${letterGifts.max} 樣。`; return; }
+    const payload = { v: 1, type: 'letter', id, title: $('letter-title').value.trim(), body, ...letterRewardFields(gifts), createdAt: new Date().toISOString() };
     const signed = await signPayload(privateKey, payload);
     if (reviewerToken && $('letter-everyone').checked) $('letter-status').textContent = everyoneText(await putForEveryone(`letters/${id}.json`, signed, 'send letter'), '寄');
-    else { await cloud().putJSON(`letters/${id}.json`, signed, 'send letter'); $('letter-status').textContent = `寄出了！${reward ? `附上${describeReward(reward, CHARACTERS, EGGS)}，` : ''}他下次打開遊戲就會收到。`; }
-    $('letter-title').value = ''; $('letter-body').value = ''; $('letter-reward').value = ''; $('letter-character-row').hidden = true;
+    else { await cloud().putJSON(`letters/${id}.json`, signed, 'send letter'); $('letter-status').textContent = `寄出了！${gifts.length ? `附上${giftsText(gifts)}，` : ''}他下次打開遊戲就會收到。`; }
+    $('letter-title').value = ''; $('letter-body').value = ''; letterGifts.clear();
     void refreshLetters();
   } catch (err) { $('letter-status').textContent = `寄送失敗：${err.message}`; }
   finally { $('letter-send').disabled = !privateKey; }
@@ -414,43 +415,11 @@ async function refreshLetters() {
 
 
 /* ---------- 全服信箱、全服兌換碼（湘 11/27）：不用邀請碼，所有玩家都收得到 ---------- */
-// 禮物欄位：數字留空＝不給。兩張表單共用同一種欄位
-const GIFT_EGG_OPTIONS = [['', '不送蛋'], ['wish', '願望蛋'], ['weather', '天氣蛋'], ['cipher', '暗號蛋（隨機小湘）'], ['star', '星光蛋'], ['mohen', '墨痕蛋']];
-function buildGiftFields(box, prefix) {
-  const num = (id, label, max, ph = '') => `<label>${label}<input id="${prefix}-${id}" type="number" min="1" max="${max}" inputmode="numeric" placeholder="${ph}"></label>`;
-  box.insertAdjacentHTML('beforeend', [
-    num('energy', '能量', 9999), num('moyu', '墨玉', 9999), num('fossils', '化石碎片', 9999), num('badges', '討伐徽章', 999),
-    `<label>星光糖<span class="gift-duo"><select id="${prefix}-candy-r" aria-label="星光糖稀有度">${['N', 'R', 'SR', 'SSR', 'UR'].map((r) => `<option>${r}</option>`).join('')}</select><input id="${prefix}-candy" type="number" min="1" max="50" inputmode="numeric" placeholder="顆" aria-label="星光糖顆數"></span></label>`,
-    `<label class="gift-wide">蛋<span class="gift-duo"><select id="${prefix}-egg">${GIFT_EGG_OPTIONS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select><input id="${prefix}-egg-n" type="number" min="1" max="20" inputmode="numeric" placeholder="1 顆" aria-label="幾顆蛋"></span></label>`,
-    `<label class="gift-wide">指定居民的暗號蛋<select id="${prefix}-char"><option value="">不送</option></select></label>`,
-    // 骰命之書內測（湘 11/29）：勾了＝兌換的人可以先玩骰命之書。用兌換碼的「名額」控制幾個人
-    `<label class="gift-wide gift-check"><input id="${prefix}-beta" type="checkbox"> 骰命之書內測資格</label>`,
-  ].join(''));
-  $(`${prefix}-char`).append(...Object.values(CHARACTERS).map((c) => Object.assign(document.createElement('option'), { value: c.no, textContent: `${noLabel(c.no)} ${c.name}` })));
-}
-function giftsFrom(prefix) {
-  const n = (id) => { const v = Math.floor(Number($(`${prefix}-${id}`).value)); return Number.isFinite(v) && v > 0 ? v : 0; };
-  const out = [];
-  if (n('energy')) out.push({ type: 'energy', amount: Math.min(9999, n('energy')) });
-  if (n('moyu')) out.push({ type: 'token', event: 'mo', amount: Math.min(9999, n('moyu')) });
-  if (n('fossils')) out.push({ type: 'fossils', amount: Math.min(9999, n('fossils')) });
-  if (n('badges')) out.push({ type: 'badges', amount: Math.min(999, n('badges')) });
-  if (n('candy')) out.push({ type: 'candy', rarity: $(`${prefix}-candy-r`).value, amount: Math.min(50, n('candy')) });
-  if ($(`${prefix}-egg`).value) out.push({ type: 'egg', egg: $(`${prefix}-egg`).value, ...(n('egg-n') > 1 ? { count: Math.min(20, n('egg-n')) } : {}) });
-  if ($(`${prefix}-char`).value) out.push({ type: 'character', no: $(`${prefix}-char`).value });
-  if ($(`${prefix}-beta`)?.checked) out.push({ type: 'beta', feature: 'dice' });
-  return out;
-}
-const giftsText = (list) => (list?.length ? list.map((r) => describeReward(r, CHARACTERS, EGGS)).join('、') : '');
-function clearGifts(prefix) { for (const el of $(`${prefix}-gifts`).querySelectorAll('input, select')) { if (el.type === 'checkbox') { el.checked = false; continue; } el.value = el.tagName === 'SELECT' && el.id.endsWith('-candy-r') ? 'N' : ''; } }
 const dayEnd = (v) => (v ? new Date(`${v}T23:59:59+08:00`).toISOString() : null);
 const fmtDay = (iso) => new Date(iso).toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei' });
 const expired = (p) => Boolean(p?.expires && Date.now() > Date.parse(p.expires));
-buildGiftFields($('bc-gifts'), 'bc'); buildGiftFields($('gc-gifts'), 'gc');
-const bcPreview = () => { const g = giftsText(giftsFrom('bc')); $('bc-preview').textContent = g ? `🎁 每個人會收到：${g}` : ''; };
-const gcPreview = () => { const g = giftsText(giftsFrom('gc')); $('gc-preview').textContent = g ? `🎁 兌換到：${g}` : ''; };
-$('bc-gifts').addEventListener('input', bcPreview); $('bc-gifts').addEventListener('change', bcPreview);
-$('gc-gifts').addEventListener('input', gcPreview); $('gc-gifts').addEventListener('change', gcPreview);
+const bcGifts = mountGifts('bc-giftbox', 'bc', 'bc-preview', (g) => `🎁 每個人會收到：${g}`);
+const gcGifts = mountGifts('gc-giftbox', 'gc', 'gc-preview', (g) => `🎁 兌換到：${g}`);
 function renderAllLock() {
   const ok = Boolean(reviewerToken && privateKey);
   $('all-locked').dataset.ok = ok ? '1' : '';
@@ -464,7 +433,8 @@ $('bc-form').addEventListener('submit', async (e) => {
   const title = $('bc-title').value.trim(); const body = $('bc-body').value.trim();
   if (!body) { $('bc-status').textContent = '先寫點什麼吧。'; return; }
   if (!reviewerToken || !privateKey) { $('bc-status').textContent = '要先到「設定」登入審核員通行碼、準備好印章。'; return; }
-  const gifts = giftsFrom('bc');
+  const gifts = bcGifts.rewards();
+  if (bcGifts.tooMany()) { $('bc-status').textContent = `禮物一次最多 ${bcGifts.max} 樣。`; return; }
   // 寄出去所有人都會收到，按兩次才寄（湘 11/27）
   if (Date.now() - bcArmed > 6000) { bcArmed = Date.now(); $('bc-send').textContent = '再按一次確認寄給所有人'; $('bc-status').textContent = `確認一下：「${title || '給大家'}」${gifts.length ? `，附上${giftsText(gifts)}` : '，沒有附禮物'}。`; return; }
   bcArmed = 0; $('bc-send').textContent = '蓋章並寄給所有人';
@@ -474,7 +444,7 @@ $('bc-form').addEventListener('submit', async (e) => {
     const payload = { v: 1, type: 'broadcast', id, title, body, rewards: gifts, expires: dayEnd($('bc-expires').value), createdAt: new Date().toISOString() };
     await admin().putJSON(`shared/broadcast/${id}.json`, await signPayload(privateKey, payload), 'broadcast');
     $('bc-status').textContent = `寄出了！所有玩家下次打開遊戲就會收到${gifts.length ? `，拆開領${giftsText(gifts)}` : ''}。`;
-    $('bc-title').value = ''; $('bc-body').value = ''; $('bc-expires').value = ''; clearGifts('bc'); bcPreview();
+    $('bc-title').value = ''; $('bc-body').value = ''; $('bc-expires').value = ''; bcGifts.clear();
     void refreshBroadcast();
   } catch (err) { $('bc-status').textContent = `寄送失敗：${err.message}`; }
   finally { renderAllLock(); }
@@ -515,7 +485,8 @@ $('gc-form').addEventListener('submit', async (e) => {
   const phrase = normalizeCode(label);
   if (phrase.length < 2) { $('gc-status').textContent = '兌換碼至少要兩個字。'; return; }
   if (!reviewerToken || !privateKey) { $('gc-status').textContent = '要先到「設定」登入審核員通行碼、準備好印章。'; return; }
-  const gifts = giftsFrom('gc');
+  const gifts = gcGifts.rewards();
+  if (gcGifts.tooMany()) { $('gc-status').textContent = `禮物一次最多 ${gcGifts.max} 樣。`; return; }
   if (!gifts.length) { $('gc-status').textContent = '至少要選一樣禮物。'; return; }
   $('gc-create').disabled = true; $('gc-status').textContent = '蓋章中…';
   try {
@@ -526,7 +497,7 @@ $('gc-form').addEventListener('submit', async (e) => {
     const payload = { v: 1, type: 'giftcode', hash, label, rewards: gifts, expires: dayEnd($('gc-expires').value), limit: limit && limit > 0 ? limit : null, createdAt: new Date().toISOString() };
     await a.putJSON(`shared/giftcodes/${hash}.json`, await signPayload(privateKey, payload), 'add gift code');
     $('gc-status').textContent = `完成！兌換碼「${label}」可以換${giftsText(gifts)}${payload.limit ? `，限 ${payload.limit} 人` : ''}。`;
-    $('gc-phrase').value = ''; $('gc-limit').value = ''; $('gc-expires').value = ''; clearGifts('gc'); gcPreview();
+    $('gc-phrase').value = ''; $('gc-limit').value = ''; $('gc-expires').value = ''; gcGifts.clear();
     void refreshGiftCodes();
   } catch (err) { $('gc-status').textContent = `建立失敗：${err.message}`; }
   finally { renderAllLock(); }
@@ -719,12 +690,12 @@ async function openOps() {
       sendGift: async (id, { title, body, rewards }) => {
         if (!privateKey) throw new Error('請先到「設定」準備好印章');
         const lid = `${new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14)}-${Math.random().toString(36).slice(2, 6)}`;
-        const payload = { v: 1, type: 'letter', id: lid, title, body, rewards, createdAt: new Date().toISOString() };
+        const payload = { v: 1, type: 'letter', id: lid, title, body, ...letterRewardFields(rewards), createdAt: new Date().toISOString() };
         await createCloud({ kind: 'siang', token: reviewerToken, player: id }).putJSON(`letters/${lid}.json`, await signPayload(privateKey, payload), 'send gift');
         return payload;
       },
       giftsText: (list) => giftsText(list),
-      characterOptions: () => Object.values(CHARACTERS).map((c) => [c.no, `${noLabel(c.no)} ${c.name}`]),
+      characterOptions: () => CHAR_OPTIONS,
       // 寄紙條／出委託：換成這位玩家，跳到「出題」對應的卡片
       goMake: (id, what) => { players.active = `cf:${id}`; savePlayers(); renderCloud(); switched(); showTab('make'); $(what === 'mission' ? 'sec-mission' : 'sec-letter').scrollIntoView({ block: 'start' }); },
     } });

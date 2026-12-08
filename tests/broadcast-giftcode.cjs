@@ -14,8 +14,8 @@ const pub=JSON.parse(await r.inputValue('#key-public'));
 await r.click('#tab-all');assert.ok(await r.locator('#all-locked').isHidden(),'登入又有印章就不顯示鎖住提示');
 // 全服信：100 墨玉＋50 化石＋2 顆星光蛋；按兩次才寄
 await r.fill('#bc-title','謝謝大家一起闖江湖');await r.fill('#bc-body','各位飼養員：\n墨痕江湖開跑啦！\n—— 湘 ♡');
-await r.fill('#bc-moyu','100');await r.fill('#bc-fossils','50');await r.selectOption('#bc-egg','star');await r.fill('#bc-egg-n','2');
-assert.match(await r.textContent('#bc-preview'),/100 墨玉、50 化石碎片、2 顆星光蛋/);
+await r.fill('#bc-moyu','100');await r.fill('#bc-fossils','50');await r.fill('#bc-egg-star','2');
+assert.match(await r.textContent('#bc-preview'),/50 化石碎片、100 墨玉、2 顆星光蛋/);
 await r.click('#bc-send');assert.match(await r.textContent('#bc-status'),/確認一下/);
 await r.click('#bc-send');await r.waitForFunction(()=>/寄出了/.test(document.getElementById('bc-status').textContent));
 await r.waitForFunction(()=>/已經有 0 人領了禮物/.test(document.getElementById('bc-list').textContent));
@@ -52,7 +52,7 @@ await g.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.clos
 await g.click('#home-letter');await g.locator('#letter-box[open]').waitFor();
 assert.match(await g.textContent('#letter-list'),/湘寄給大家的/);
 await g.locator('.letter-item',{hasText:'謝謝大家一起闖江湖'}).click();await g.locator('#letter-read[open]').waitFor();
-if(STYLE==='a'){await g.waitForFunction(()=>/已收下/.test(document.getElementById('letter-read-gift').textContent));assert.match(await g.textContent('#letter-read-gift'),/100 墨玉、50 化石碎片、2 顆星光蛋/);}
+if(STYLE==='a'){await g.waitForFunction(()=>/已收下/.test(document.getElementById('letter-read-gift').textContent));assert.match(await g.textContent('#letter-read-gift'),/50 化石碎片、100 墨玉、2 顆星光蛋/);}
 else{
   if(STYLE==='b'){assert.equal(await g.textContent('#letter-read-claim'),'收下禮物');if(process.env.SHOT_LETTER_BEFORE)await g.screenshot({path:process.env.SHOT_LETTER_BEFORE});await g.click('#letter-read-claim');}
   await g.waitForFunction(()=>/已收下/.test(document.getElementById('letter-read-claim').textContent));

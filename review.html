@@ -49,7 +49,7 @@
     <form id="bc-form" class="form">
       <label>標題<input id="bc-title" maxlength="40" placeholder="例如：謝謝大家一起闖江湖"></label>
       <label>內容<textarea id="bc-body" class="letter-text" rows="6" maxlength="3000" placeholder="各位飼養員：&#10;&#10;……&#10;&#10;—— 湘 ♡"></textarea></label>
-      <fieldset class="gift-grid" id="bc-gifts"><legend>附上禮物（都可以不填）</legend></fieldset>
+      <fieldset class="gift-box" id="bc-giftbox"><legend>附上禮物（都可以不填）</legend></fieldset>
       <label>收信期限（可不填；過了期限，還沒收到的人就不會再收到）<input id="bc-expires" type="date"></label>
       <p class="gift-preview" id="bc-preview"></p>
       <button class="btn" type="submit" id="bc-send">蓋章並寄給所有人</button>
@@ -63,7 +63,7 @@
     <p class="hint">在脆或 LINE 公布，玩家到「研究者手記 → 兌換碼・暗號」輸入。每份存檔只能領一次；可以設名額，先搶先贏。</p>
     <form id="gc-form" class="form">
       <label>兌換碼<span class="inline"><input id="gc-phrase" autocomplete="off" maxlength="40" placeholder="例如：墨痕江湖開跑"><button class="btn btn--quiet" type="button" id="gc-random">隨機</button></span></label>
-      <fieldset class="gift-grid" id="gc-gifts"><legend>兌換到的禮物（至少一樣）</legend></fieldset>
+      <fieldset class="gift-box" id="gc-giftbox"><legend>兌換到的禮物（至少一樣）</legend></fieldset>
       <div class="gift-pair">
         <label>期限（可不填）<input id="gc-expires" type="date"></label>
         <label>名額（可不填＝不限）<input id="gc-limit" type="number" min="1" max="100000" inputmode="numeric" placeholder="不限"></label>
@@ -241,15 +241,8 @@
     <form id="letter-form" class="form">
       <label>標題（可不填）<input id="letter-title" maxlength="40" placeholder="例如：今天好想你"></label>
       <label>內容<textarea id="letter-body" class="letter-text" rows="7" maxlength="3000" placeholder="致親愛的飼養員：&#10;&#10;……&#10;&#10;—— 小湘 ♡"></textarea></label>
-      <label>附上禮物（可不選，他拆開紙條時收下）<select id="letter-reward">
-        <option value="">不附禮物</option>
-        <option value="energy:50">50 能量</option>
-        <option value="energy:100">100 能量</option>
-        <option value="egg:cipher">暗號蛋（隨機小湘）</option>
-        <option value="egg:wish">願望蛋</option>
-        <option value="character">暗號蛋（指定小湘）</option>
-      </select></label>
-      <label id="letter-character-row" hidden>指定小湘<select id="letter-character"></select></label>
+      <fieldset class="gift-box" id="letter-giftbox"><legend>附上禮物（都可以不填，他拆開紙條時收下）</legend></fieldset>
+      <p class="gift-preview" id="letter-preview"></p>
       <label class="check everyone-row" id="letter-everyone-row" hidden><input id="letter-everyone" type="checkbox"> 寄給所有玩家（小湘雲端的每位玩家都會收到一封）</label>
       <button class="btn" type="submit" id="letter-send">蓋章並寄出</button>
     </form>

@@ -27,13 +27,13 @@ assert.ok(await r.locator('#pl-gift').isHidden(),'預設收起');
 await r.click('#pl-gift-open');await r.locator('#pl-gift').waitFor();
 assert.ok(await r.locator('#pl-gift-send').isDisabled(),'沒填數量不能寄');
 await r.fill('#pl-gift-energy','150');
-await r.locator('#pl-gift .pl-gift__tile',{hasText:'化石'}).getByRole('button',{name:'+50'}).click();
-await r.locator('#pl-gift .pl-gift__tile',{hasText:'化石'}).getByRole('button',{name:'+10'}).click();
-await r.locator('#pl-gift .pl-gift__tile',{hasText:'討伐徽章'}).getByRole('button',{name:'+20'}).click();
+await r.locator('#pl-gift .gf__tile',{hasText:'化石'}).getByRole('button',{name:'+50'}).click();
+await r.locator('#pl-gift .gf__tile',{hasText:'化石'}).getByRole('button',{name:'+10'}).click();
+await r.locator('#pl-gift .gf__tile',{hasText:'討伐徽章'}).getByRole('button',{name:'+20'}).click();
 assert.equal(await r.inputValue('#pl-gift-fossils'),'60');
 assert.match(await r.textContent('#pl-gift-preview'),/朋朋會收到：150 能量、60 化石碎片、20 枚討伐徽章/);
 // 蛋：約會蛋 2 顆、暗號蛋 +1、指定居民 001
-await r.fill('#pl-gift-egg-date','2');await r.locator('#pl-gift .pl-gift__tile',{hasText:'暗號蛋'}).getByRole('button',{name:'+1'}).click();await r.selectOption('#pl-gift-char','001');
+await r.fill('#pl-gift-egg-date','2');await r.locator('#pl-gift .gf__tile',{hasText:'暗號蛋'}).getByRole('button',{name:'+1'}).click();await r.selectOption('#pl-gift-char','001');
 assert.match(await r.textContent('#pl-gift-preview'),/一顆暗號蛋、2 顆約會蛋、一顆暗號蛋（裡面是.+）/);
 // 超過 8 樣不能寄
 for(const id of ['wish','weather','star','mohen'])await r.fill(`#pl-gift-egg-${id}`,'1');
