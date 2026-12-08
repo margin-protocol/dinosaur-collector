@@ -724,6 +724,7 @@ async function openOps() {
         return payload;
       },
       giftsText: (list) => giftsText(list),
+      characterOptions: () => Object.values(CHARACTERS).map((c) => [c.no, `${noLabel(c.no)} ${c.name}`]),
       // 寄紙條／出委託：換成這位玩家，跳到「出題」對應的卡片
       goMake: (id, what) => { players.active = `cf:${id}`; savePlayers(); renderCloud(); switched(); showTab('make'); $(what === 'mission' ? 'sec-mission' : 'sec-letter').scrollIntoView({ block: 'start' }); },
     } });

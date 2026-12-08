@@ -125,6 +125,9 @@ const GIFT_KINDS = [
   { type: 'fossils', label: '化石', icon: '🦴', max: 9999, quick: [10, 50] },
   { type: 'badges', label: '討伐徽章', icon: '🛡️', max: 999, quick: [5, 20] },
 ];
+// 蛋（湘 12/8 加）：顆數留空＝不送；冬日蛋活動還沒開先不放
+const GIFT_EGGS = [['wish', '願望蛋'], ['weather', '天氣蛋'], ['cipher', '暗號蛋'], ['date', '約會蛋'], ['star', '星光蛋'], ['mohen', '墨痕蛋']];
+const MAX_GIFTS = 8; // 一張紙條最多 8 樣（gifts.js MAX_REWARDS）
 export const GIFT_DEFAULT_TITLE = '湘寄來的小禮物';
 export const GIFT_DEFAULT_BODY = '謝謝你一直陪著小湘玩，這是一點小心意，收下吧！';
 function giftPanel(r, onSent) {
@@ -141,14 +144,33 @@ function giftPanel(r, onSent) {
     for (const q of k.quick) quick.append(btn(`+${q}`, 'pl-gift__add', (e) => { e.preventDefault(); inp.value = String(Math.min(k.max, (Math.floor(Number(inp.value)) || 0) + q)); update(); }));
     tile.append(head, inp, quick); grid.append(tile); inputs[k.type] = inp;
   }
+  const eggHead = el('h4', 'pl-gift__sub', '蛋'); const eggGrid = el('div', 'pl-gift__grid pl-gift__eggs');
+  const eggInputs = {};
+  for (const [id, name] of GIFT_EGGS) {
+    const tile = el('label', 'pl-gift__tile is-egg');
+    const head = el('span', 'pl-gift__name'); const img = Object.assign(el('img'), { src: `assets/eggs/${id}/shell.webp`, alt: '', loading: 'lazy' }); head.append(img, name);
+    const row = el('span', 'pl-gift__eggrow');
+    const inp = Object.assign(el('input'), { type: 'number', min: '0', max: '20', inputMode: 'numeric', placeholder: '0', id: `pl-gift-egg-${id}` }); inp.setAttribute('aria-label', `${name}顆數`);
+    row.append(inp, btn('+1', 'pl-gift__add', (e) => { e.preventDefault(); inp.value = String(Math.min(20, (Math.floor(Number(inp.value)) || 0) + 1)); update(); }));
+    tile.append(head, row); eggGrid.append(tile); eggInputs[id] = inp;
+  }
+  const charLbl = el('label', 'pl-gift__char'); charLbl.append(el('span', null, '指定居民的暗號蛋'));
+  const charSel = el('select'); charSel.id = 'pl-gift-char'; charSel.append(Object.assign(el('option', null, '不送'), { value: '' }), ...(deps.characterOptions?.() || []).map(([v, t]) => Object.assign(el('option', null, t), { value: v })));
+  charLbl.append(charSel);
+  eggGrid.addEventListener('input', () => update()); charSel.addEventListener('change', () => update());
   const title = Object.assign(el('input', 'pl-gift__title'), { type: 'text', maxLength: 40, placeholder: `標題（空白＝${GIFT_DEFAULT_TITLE}）`, id: 'pl-gift-title' });
   const body = Object.assign(el('textarea', 'pl-gift__body'), { rows: 2, maxLength: 600, placeholder: `想說的話（空白＝${GIFT_DEFAULT_BODY}）`, id: 'pl-gift-body' });
   const preview = el('p', 'pl-gift__preview'); preview.id = 'pl-gift-preview';
   const send = btn('蓋章寄出', 'btn btn--small', () => void submit()); send.id = 'pl-gift-send';
   const status = el('p', 'hint pl-gift__status'); status.id = 'pl-gift-status'; status.setAttribute('aria-live', 'polite');
-  const rewards = () => GIFT_KINDS.map((k) => ({ type: k.type, amount: Math.min(k.max, Math.floor(Number(inputs[k.type].value)) || 0) })).filter((x) => x.amount > 0);
+  const rewards = () => {
+    const out = GIFT_KINDS.map((k) => ({ type: k.type, amount: Math.min(k.max, Math.floor(Number(inputs[k.type].value)) || 0) })).filter((x) => x.amount > 0);
+    for (const [id] of GIFT_EGGS) { const n = Math.min(20, Math.floor(Number(eggInputs[id].value)) || 0); if (n > 0) out.push({ type: 'egg', egg: id, ...(n > 1 ? { count: n } : {}) }); }
+    if (charSel.value) out.push({ type: 'character', no: charSel.value });
+    return out;
+  };
   let armed = 0;
-  function update() { armed = 0; send.textContent = '蓋章寄出'; const list = rewards(); preview.textContent = list.length ? `${r.name}會收到：${deps.giftsText(list)}` : '填上數量（可以只填一樣）'; send.disabled = !list.length || !deps.canSign?.(); if (!deps.canSign?.()) status.textContent = '要先到「設定」準備好印章才能寄。'; }
+  function update() { armed = 0; send.textContent = '蓋章寄出'; const list = rewards(); const tooMany = list.length > MAX_GIFTS; preview.textContent = tooMany ? `一張紙條最多 ${MAX_GIFTS} 樣，現在 ${list.length} 樣，拿掉幾樣或分兩張寄` : list.length ? `${r.name}會收到：${deps.giftsText(list)}` : '填上數量（可以只填一樣）'; preview.classList.toggle('is-warn', tooMany); send.disabled = !list.length || tooMany || !deps.canSign?.(); if (!deps.canSign?.()) status.textContent = '要先到「設定」準備好印章才能寄。'; }
   grid.addEventListener('input', update);
   async function submit() {
     const list = rewards(); if (!list.length) return;
@@ -157,12 +179,12 @@ function giftPanel(r, onSent) {
     armed = 0; send.disabled = true; send.textContent = '蓋章中…'; status.textContent = '';
     try {
       await deps.sendGift(r.id, { title: title.value.trim() || GIFT_DEFAULT_TITLE, body: body.value.trim() || GIFT_DEFAULT_BODY, rewards: list });
-      for (const i of Object.values(inputs)) i.value = ''; title.value = ''; body.value = '';
+      for (const i of [...Object.values(inputs), ...Object.values(eggInputs)]) i.value = ''; charSel.value = ''; title.value = ''; body.value = '';
       update(); status.textContent = `寄出了！${r.name}下次打開遊戲會收到紙條，拆開領${deps.giftsText(list)}。`;
       onSent?.();
     } catch (err) { send.textContent = '蓋章寄出'; send.disabled = false; status.textContent = `寄送失敗：${err.message}`; }
   }
-  box.append(grid, title, body, preview, el('div', 'row', null), status);
+  box.append(grid, eggHead, eggGrid, charLbl, title, body, preview, el('div', 'row', null), status);
   box.querySelector('.row').append(send);
   update();
   return box;
