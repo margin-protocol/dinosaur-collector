@@ -4599,10 +4599,10 @@ function sidePvList() {
   ];
 }
 const sidePvOf = (lineId) => sidePvList().find(p => p.line === lineId) || null;
-// 首頁一次只放一張：清單前面的優先（萬物預告一上，島嶼入口卡就讓位）
-function homeSidePvConf(nowMs) { return sidePvList().find(p => nowMs >= p.showMs && nowMs < p.openMs + 7 * 24 * 3600e3) || null; }
-function homeSidePv(el, nowMs) {
-  const SIDE_PV = homeSidePvConf(nowMs); if (!SIDE_PV) return;
+// 湘 12/9：兩張都放，萬物在上、島嶼在下；島嶼是常駐線，入口卡一直留著
+function homeSidePvConfs(nowMs) { return sidePvList().filter(p => nowMs >= p.showMs && (side.SIDE_LINES[p.line]?.permanent || nowMs < p.openMs + 7 * 24 * 3600e3)); }
+function homeSidePv(el, nowMs) { homeSidePvConfs(nowMs).forEach(c => homeSidePvCard(el, nowMs, c)); }
+function homeSidePvCard(el, nowMs, SIDE_PV) {
   const open = nowMs >= SIDE_PV.openMs; const line = side.SIDE_LINES[SIDE_PV.line];
   const btn = el('button', 'home-event home-event--c home-event--pv has-art'); btn.type = 'button'; btn.dataset.sidePv = SIDE_PV.line;
   btn.style.setProperty('--key-art', `url("${new URL(SIDE_PV.card || SIDE_PV.poster, document.baseURI).href}")`);
