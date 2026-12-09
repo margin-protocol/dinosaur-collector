@@ -1,7 +1,7 @@
 // 《潮汐之下》劇場：用尾聲劇場（chapter-epilogue.js）演出，人物立繪站在場景圖前。只演出，不讀寫存檔。
-// 外觀 data-skin：tide-a 原樣／tide-b 霧化場景＋人物腳下光圈／tide-c 舞台框（湘 12/9 挑樣式中）
+// 外觀 data-skin：tide-b 霧化場景＋人物腳下光圈（湘 12/9 選）；tide-b-clear＝已重畫成人物畫風的場景（SCENE_CLEAR），不霧化
 import { registerStory } from './chapter-epilogue.js';
-import { BOOK, NPCS, NPC_SHORT, SCENES, sceneArt, npcArt } from './tide-data.js';
+import { BOOK, NPCS, NPC_SHORT, SCENES, SCENE_CLEAR, sceneArt, npcArt } from './tide-data.js';
 import { parseLine } from './dice-theater.js';
 
 const keyOf = (no) => `mw_${no}`;
@@ -49,6 +49,6 @@ export function feedStory(feed, { title = '', bg = null, min = 2 } = {}) {
     const cast = Object.entries(slots).filter(([, x]) => x).map(([side, x]) => [x, side]);
     return { ...(i === 0 ? { bg: `mw:${scene}`, act: head, newAct: true, cam: [50, 50, 1], tone: '' } : {}), cast, ...(k ? { who: k } : {}), text: l.text };
   });
-  registerStory('mw:feed', { chapter: 'mw', skin: 'tide-b', noEnd: true, title: head || BOOK.title, subtitle: '', endTitle: '', endSmall: '', closeLabel: '繼續', beats }, { actors: acts, bg: bgMap() });
+  registerStory('mw:feed', { chapter: 'mw', skin: SCENE_CLEAR.has(scene) ? 'tide-b-clear' : 'tide-b', noEnd: true, title: head || BOOK.title, subtitle: '', endTitle: '', endSmall: '', closeLabel: '繼續', beats }, { actors: acts, bg: bgMap() });
   return 'mw:feed';
 }

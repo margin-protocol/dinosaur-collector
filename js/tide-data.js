@@ -44,9 +44,11 @@ export const ITEMS = {
 };
 
 // 場景圖：有圖的用圖，還沒有的用同章的圖代替（#250：沒交就用同章其他圖）
+// 已照人物畫風（Chibi Diorama）重畫的場景：劇場裡不霧化（湘 12/9：會一張一張重畫，畫好就加進來）
+export const SCENE_CLEAR = new Set(['BG-MW-001', 'BG-MW-002', 'BG-MW-003', 'BG-MW-004', 'BG-MW-005', 'BG-MW-006', 'BG-MW-007']);
 export const SCENES = {
-  'BG-MW-001': 'bg-mw-001-v2', 'BG-MW-002': 'bg-mw-002', 'BG-MW-003': 'bg-mw-003', 'BG-MW-004': 'bg-mw-004',
-  'BG-MW-005': 'bg-mw-005', 'BG-MW-006': 'bg-mw-006', 'BG-MW-007': 'bg-mw-007', 'BG-MW-008': 'bg-mw-008',
+  'BG-MW-001': 'bg-mw-001-v2', 'BG-MW-002': 'bg-mw-002-v2', 'BG-MW-003': 'bg-mw-003-v2', 'BG-MW-004': 'bg-mw-004-v2',
+  'BG-MW-005': 'bg-mw-005-v2', 'BG-MW-006': 'bg-mw-006-v2', 'BG-MW-007': 'bg-mw-007-v2', 'BG-MW-008': 'bg-mw-008',
   'BG-MW-009': 'bg-mw-009', 'BG-MW-010': 'bg-mw-010', 'BG-MW-011': 'bg-mw-011', 'BG-MW-012': 'bg-mw-012', 'BG-MW-013': 'bg-mw-013',
   'BG-MW-014': 'bg-mw-014', 'BG-MW-015': 'bg-mw-015', 'BG-MW-016': 'bg-mw-016', 'BG-MW-017': 'bg-mw-017',
   'BG-MW-018': 'bg-mw-018', 'BG-MW-019': 'bg-mw-019', 'BG-MW-020': 'bg-mw-020', 'BG-MW-021': 'bg-mw-021', 'BG-MW-022': 'bg-mw-022', 'BG-MW-023': 'bg-mw-023',
@@ -57,8 +59,8 @@ export const SCENES = {
   'BG-MW-039': 'bg-mw-039', 'BG-MW-040': 'bg-mw-040', 'BG-MW-041': 'bg-mw-041', 'BG-MW-042': 'bg-mw-042',
   'BG-MW-043': 'bg-mw-043', 'BG-MW-044': 'bg-mw-044', 'BG-MW-045': 'bg-mw-045', 'BG-MW-046': 'bg-mw-046',
 };
-export const FALLBACK_BG = { '01': 'bg-mw-002', '02': 'bg-mw-006' };
-export const sceneArt = (bg, ch) => ART + (SCENES[bg] || FALLBACK_BG[ch] || 'bg-mw-006') + '.webp';
+export const FALLBACK_BG = { '01': 'bg-mw-002-v2', '02': 'bg-mw-006-v2' };
+export const sceneArt = (bg, ch) => ART + (SCENES[bg] || FALLBACK_BG[ch] || 'bg-mw-006-v2') + '.webp';
 export const npcArt = (id) => ART + NPCS[id].art + '.webp';
 export const profArt = (p) => ART + 'job-' + PROFS[p].key + '.webp';
 
