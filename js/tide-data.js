@@ -45,7 +45,7 @@ export const ITEMS = {
 
 // 場景圖：有圖的用圖，還沒有的用同章的圖代替（#250：沒交就用同章其他圖）
 export const SCENES = {
-  'BG-MW-001': 'bg-mw-001', 'BG-MW-002': 'bg-mw-002', 'BG-MW-003': 'bg-mw-003', 'BG-MW-004': 'bg-mw-004',
+  'BG-MW-001': 'bg-mw-001-v2', 'BG-MW-002': 'bg-mw-002', 'BG-MW-003': 'bg-mw-003', 'BG-MW-004': 'bg-mw-004',
   'BG-MW-005': 'bg-mw-005', 'BG-MW-006': 'bg-mw-006', 'BG-MW-007': 'bg-mw-007', 'BG-MW-008': 'bg-mw-008',
   'BG-MW-009': 'bg-mw-009', 'BG-MW-010': 'bg-mw-010', 'BG-MW-011': 'bg-mw-011', 'BG-MW-012': 'bg-mw-012', 'BG-MW-013': 'bg-mw-013',
   'BG-MW-014': 'bg-mw-014', 'BG-MW-015': 'bg-mw-015', 'BG-MW-016': 'bg-mw-016', 'BG-MW-017': 'bg-mw-017',
