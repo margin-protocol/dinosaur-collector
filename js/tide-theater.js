@@ -1,13 +1,13 @@
 // 《潮汐之下》劇場：用尾聲劇場（chapter-epilogue.js）演出，人物立繪站在場景圖前。只演出，不讀寫存檔。
 // 外觀 data-skin：tide-b 霧化場景＋人物腳下光圈（湘 12/9 選）；tide-b-clear＝已重畫成人物畫風的場景（SCENE_CLEAR），不霧化
 import { registerStory } from './chapter-epilogue.js';
-import { BOOK, NPCS, NPC_SHORT, SCENES, SCENE_CLEAR, sceneArt, npcArt } from './tide-data.js';
+import { BOOK, NPCS, NPC_SHORT, SCENES, SCENE_CLEAR, SCENE_RES, resTier, sceneArt, npcArt } from './tide-data.js';
 import { parseLine } from './dice-theater.js';
 
 const keyOf = (no) => `mw_${no}`;
 const byName = () => ({ ...Object.fromEntries(Object.entries(NPCS).map(([no, n]) => [n.name, no])), ...NPC_SHORT });
 function actors() { return Object.fromEntries(Object.entries(NPCS).map(([no, n]) => [keyOf(no), { name: Object.keys(NPC_SHORT).find((k) => NPC_SHORT[k] === no) || n.name, src: [npcArt(no)] }])); }
-const bgMap = () => Object.fromEntries(Object.keys(SCENES).map((k) => [`mw:${k}`, sceneArt(k)]));
+const bgMap = () => ({ ...Object.fromEntries(Object.keys(SCENES).map((k) => [`mw:${k}`, sceneArt(k)])), ...Object.fromEntries(Object.entries(SCENE_RES).flatMap(([k, v]) => v.map((_, t) => [`mw:${k}@${t}`, sceneArt(k, null, [0, 30, 60][t])]))) });
 
 // 「旁白：……」＝旁白；「名字：「……」」＝台詞（名字可用短名）
 export function stage(text, bg, title) {
@@ -31,7 +31,7 @@ export function tideStory(id, { title, sub = '', bg, text, skin = 'tide-b', clos
 // 誰說的：轉檔時從 dice-book-2/theater/CHNN-speakers.json 帶進來（p.who＝MW-00N／YOU／NAME:路人）
 const YOU = 'mw_you';
 const keyFor = (w) => (w === 'YOU' ? YOU : /^MW-/.test(w) ? keyOf(w) : `mw_n_${w.slice(5)}`);
-export function feedStory(feed, { title = '', bg = null, min = 2 } = {}) {
+export function feedStory(feed, { title = '', bg = null, min = 2, res = null } = {}) {
   const lines = []; let scene = bg; let head = title;
   for (const e of feed) {
     if (e.scene != null) { if (e.bg) scene = e.bg; if (e.scene) head = e.scene; continue; }
@@ -47,7 +47,7 @@ export function feedStory(feed, { title = '', bg = null, min = 2 } = {}) {
     if (k && acts[k]?.src.length && !Object.values(slots).includes(k)) { const side = !slots.L ? 'L' : !slots.R ? 'R' : (lastAt[slots.L] || 0) <= (lastAt[slots.R] || 0) ? 'L' : 'R'; slots[side] = k; }
     if (k) lastAt[k] = ++n;
     const cast = Object.entries(slots).filter(([, x]) => x).map(([side, x]) => [x, side]);
-    return { ...(i === 0 ? { bg: `mw:${scene}`, act: head, newAct: true, cam: [50, 50, 1], tone: '' } : {}), cast, ...(k ? { who: k } : {}), text: l.text };
+    return { ...(i === 0 ? { bg: SCENE_RES[scene] && res != null ? `mw:${scene}@${resTier(res)}` : `mw:${scene}`, act: head, newAct: true, cam: [50, 50, 1], tone: '' } : {}), cast, ...(k ? { who: k } : {}), text: l.text };
   });
   registerStory('mw:feed', { chapter: 'mw', skin: SCENE_CLEAR.has(scene) ? 'tide-b-clear' : 'tide-b', noEnd: true, title: head || BOOK.title, subtitle: '', endTitle: '', endSmall: '', closeLabel: '繼續', beats }, { actors: acts, bg: bgMap() });
   return 'mw:feed';

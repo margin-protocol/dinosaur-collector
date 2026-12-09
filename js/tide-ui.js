@@ -21,7 +21,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
   const stageFeed = (r) => new Promise((done) => {
     if (!playTheater || !theaterOn() || !r?.feed) return done();
     const scs = [...(r.frames || [])].reverse().map((f) => tide.sceneOf(chap, f.id)).filter(Boolean); const sc = scs.find((x) => x.bg) || scs[0];
-    const id = feedStory(r.feed, { title: sc?.title || '', bg: sc?.bg || null });
+    const id = feedStory(r.feed, { title: sc?.title || '', bg: sc?.bg || null, res: r.res });
     if (!id) return done(); playTheater(id, done);
   });
   let mode = 'cover'; let prof = null; let pick = []; let slot = null; let busy = false; let notes = false; let chap = null; let chapId = null; let lastSnap = null;
@@ -94,8 +94,8 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
   function feedHtml(r) {
     return r.feed.map((e) => {
       if (e.chapter) return `<header class="tide-chapter"><small>${esc(e.chapter)}${e.date ? `｜${esc(e.date)}` : ''}</small><h1>${esc(e.title)}</h1>${e.en ? `<p>${esc(e.en)}</p>` : ''}</header>`;
-      if (e.scene != null) return `<div class="tide-scene">${e.bg ? `<div class="tide-scene__img" style="background-image:url('${sceneArt(e.bg, r.ch)}')"></div>` : ''}${e.scene ? `<h2>${esc(e.scene)}${e.en ? `<small>${esc(e.en)}</small>` : ''}</h2>` : ''}${e.time ? `<small class="tide-time">${esc(e.time)}</small>` : ''}</div>`;
-      if (e.bg) return `<div class="tide-scene"><div class="tide-scene__img" style="background-image:url('${sceneArt(e.bg, r.ch)}')"></div></div>`;
+      if (e.scene != null) return `<div class="tide-scene">${e.bg ? `<div class="tide-scene__img" style="background-image:url('${sceneArt(e.bg, r.ch, r.res)}')"></div>` : ''}${e.scene ? `<h2>${esc(e.scene)}${e.en ? `<small>${esc(e.en)}</small>` : ''}</h2>` : ''}${e.time ? `<small class="tide-time">${esc(e.time)}</small>` : ''}</div>`;
+      if (e.bg) return `<div class="tide-scene"><div class="tide-scene__img" style="background-image:url('${sceneArt(e.bg, r.ch, r.res)}')"></div></div>`;
       if (e.p != null) return `<p class="tide-p${/^[「『]/.test(e.p) ? ' is-say' : ''}${/^\*.*\*$/.test(e.p) ? ' is-em' : ''}">${rich(e.p)}</p>`;
       if (e.h) return `<h3 class="tide-h">${esc(e.h)}</h3>`;
       if (e.doc) return docHtml(e.doc);
