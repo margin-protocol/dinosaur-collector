@@ -60,12 +60,12 @@ export const SCENES = {
   'BG-MW-043': 'bg-mw-043', 'BG-MW-044': 'bg-mw-044', 'BG-MW-045': 'bg-mw-045', 'BG-MW-046': 'bg-mw-046',
   'BG-MW-052': 'bg-mw-052-v2', 'BG-MW-053': 'bg-mw-053-v2', 'BG-MW-054': 'bg-mw-054-v2', 'BG-MW-055': 'bg-mw-055-v2',
   'BG-MW-056': 'bg-mw-056-v2', 'BG-MW-057': 'bg-mw-057-v2', 'BG-MW-058': 'bg-mw-058-v2', 'BG-MW-059': 'bg-mw-059-v2',
-  'BG-MW-060': 'bg-mw-061-v2', 'BG-MW-061': 'bg-mw-061-v2', 'BG-MW-062': 'bg-mw-062-v2', 'BG-MW-063': 'bg-mw-063-v2', 'BG-MW-064': 'bg-mw-064-v2', 'BG-MW-065': 'bg-mw-065-v2', 'BG-MW-066': 'bg-mw-066-v2',
+  'BG-MW-060': 'bg-mw-060-v2', 'BG-MW-061': 'bg-mw-061-v2', 'BG-MW-062': 'bg-mw-062-v2', 'BG-MW-063': 'bg-mw-063-v2', 'BG-MW-064': 'bg-mw-064-v2', 'BG-MW-065': 'bg-mw-065-v2', 'BG-MW-066': 'bg-mw-066-v2',
 };
 // 依共振換天氣的場景（CH08「雨／晴圖層依 RES」）：RES 0-29 雨、30-59 雨晴疊在一起、60+ 晴
 export const SCENE_RES = { 'BG-MW-054': ['bg-mw-054-v2', 'bg-mw-054-mix-v2', 'bg-mw-054-sun-v2'], 'BG-MW-055': ['bg-mw-055-v2', 'bg-mw-055-mix-v2', 'bg-mw-055-sun-v2'] };
 export const resTier = (res) => (res >= 60 ? 2 : res >= 30 ? 1 : 0);
-export const FALLBACK_BG = { '01': 'bg-mw-002-v2', '02': 'bg-mw-006-v2', '08': 'bg-mw-053-v2', '09': 'bg-mw-063-v2' }; // 還沒交的圖先用同章的（CH09 060 全景湘 12/10 說用床鋪那張）
+export const FALLBACK_BG = { '01': 'bg-mw-002-v2', '02': 'bg-mw-006-v2', '08': 'bg-mw-053-v2', '09': 'bg-mw-060-v2' }; // 還沒交的圖先用同章的
 export const sceneArt = (bg, ch, res = null) => ART + ((res != null && SCENE_RES[bg]?.[resTier(res)]) || SCENES[bg] || FALLBACK_BG[ch] || 'bg-mw-006-v2') + '.webp';
 export const npcArt = (id) => ART + NPCS[id].art + '.webp';
 export const profArt = (p) => ART + 'job-' + PROFS[p].key + '.webp';
