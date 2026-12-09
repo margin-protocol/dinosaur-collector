@@ -12,6 +12,7 @@ async function playChapter(label){let n=0;
 
 for(;n<200;n++){
   await unstage();
+  if(await p.locator('.tide-endfx').count()){if(!globalThis.endShot&&process.env.SHOT){globalThis.endShot=1;await p.waitForTimeout(11000);await shot('endfx');}await p.locator('.tide-endfx').click();await p.waitForTimeout(80);if(await p.locator('.tide-endfx').count()){await p.locator('.tide-endfx').click();}await p.waitForTimeout(800);}
   if(await p.locator('#tide-root [data-act="rest"]').count()){break;}
   if(await p.locator('#tide-root [data-push="1"]').count()){await p.click('#tide-root [data-push="1"]');}
   else if(await p.locator('#tide-root [data-loc]:not([disabled])').count()){await p.locator('#tide-root [data-loc]:not([disabled])').first().click();}

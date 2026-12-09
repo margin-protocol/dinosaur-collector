@@ -4,7 +4,7 @@
   --t-ink: #e9e6de; --t-muted: #aeb6bd; --t-fog: #6f8494; --t-sea: #2f4a4a; --t-paper: #ede6d6; --t-brass: #b08d57; --t-amber: #d9a55b;
   --t-panel: #172124; --t-panel2: #1e2b2e; --t-line: #354649; --t-bad: #e3917f; --t-ok: #9ccfb3;
   display: grid; gap: 14px; color: var(--t-ink); font-family: var(--font-display);
-  max-width: 560px; margin: 0 auto; padding: 14px 14px 0; background: linear-gradient(180deg, #121a1c, #0e1416 60%); min-height: 100vh;
+  max-width: 560px; margin: 0 auto; padding: 14px 14px 0; background: linear-gradient(180deg, #121a1c, #0e1416 60%); min-height: 100vh; align-content: start; /* 內容短時不要把每一列撐高（湘 12/10 選項格子變好高） */
 }
 .tide h1, .tide h2, .tide h3 { margin: 0; font-weight: 700; letter-spacing: .02em; }
 .tide p { margin: 0; line-height: 1.85; }
@@ -46,11 +46,10 @@
 .tide-prof small { display: block; font: 12px var(--font-mono); color: var(--t-amber); margin: 2px 0 4px; }
 .tide-prof em { display: block; font-style: normal; font-size: 12px; color: var(--t-muted); line-height: 1.6; }
 
-.tide-chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; margin: 0 -2px; scrollbar-width: none; }
-.tide-chips::-webkit-scrollbar { display: none; }
-.tide-chip { flex: none; display: inline-flex; align-items: baseline; gap: 4px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--t-line); background: rgba(255,255,255,.03); color: var(--t-ink); font: 13px/1.3 inherit; font-family: inherit; cursor: pointer; white-space: nowrap; }
-.tide-chip small { font-size: 11px; opacity: .6; }
-.tide-chip.is-on { border-color: var(--t-amber); color: var(--t-amber); background: rgba(217,165,91,.1); }
+.tide-clsbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0 8px; }
+.tide-cls { flex: none; display: inline-flex; align-items: baseline; gap: 4px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--t-line); background: rgba(255,255,255,.03); color: var(--t-ink); font: 13px/1.3 inherit; font-family: inherit; cursor: pointer; white-space: nowrap; }
+.tide-cls small { font-size: 11px; opacity: .6; }
+.tide-cls.is-on { border-color: var(--t-amber); color: var(--t-amber); background: rgba(217,165,91,.1); }
 .tide-picked { margin: 0 0 8px; font-size: 13px; color: var(--t-amber); }
 .tide-res { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; max-height: 52vh; overflow: auto; padding: 2px; }
 .tide-pick { display: grid; justify-items: center; gap: 2px; padding: 6px 4px 8px; border-radius: 12px; border: 1px solid var(--t-line); background: rgba(255,255,255,.03); color: var(--t-ink); font: inherit; cursor: pointer; }
@@ -72,7 +71,7 @@
 .tide-tools > span { margin-right: auto; font: 11px var(--font-mono); color: var(--t-amber); letter-spacing: .06em; }
 
 /* 故事 */
-.tide-feed { display: grid; gap: 12px; padding-bottom: 4px; }
+.tide-feed { display: grid; gap: 12px; padding-bottom: 4px; align-content: start; }
 .tide-chapter { text-align: center; padding: 26px 8px 10px; display: grid; gap: 6px; }
 .tide-chapter small { font: 12px var(--font-mono); color: var(--t-amber); letter-spacing: .1em; }
 .tide-chapter h1 { font-size: 24px; }
@@ -187,3 +186,34 @@
 .epi__stage[data-skin="tide-b-clear"] .epi__bg { filter: brightness(.9); transform: none; } /* 已照新畫風重畫的場景：不霧化，只留一點暗化（tide-data SCENE_CLEAR） */
 .epi__stage[data-skin="tide-b-clear"]::after { background: linear-gradient(180deg, transparent 55%, #0b1416cc); }
 /* C 說書：場景整張、不站立繪；講話的人放進對話框（沿用尾聲劇場的 c） */
+
+/* 擲骰動畫（湘 12/10）：轉的時候灰色、停了才上色；心神檢定沒撐住會震一下、四周泛紅 */
+.tide-roll > div { transition: opacity .45s; }
+.tide-roll.is-pending > div { opacity: .12; }
+.tide-roll.is-pending .tide-roll__die { color: var(--t-muted) !important; border-color: var(--t-line) !important; box-shadow: none !important; }
+.tide-roll.is-rolling .tide-roll__die { animation: tideDieShake .14s linear infinite; }
+.tide-roll.is-landed .tide-roll__die { animation: tideDieLand .55s cubic-bezier(.2, 1.7, .4, 1); }
+.tide-sanity.is-landed.is-ok .tide-roll__die { box-shadow: 0 0 18px rgba(156,207,179,.45); }
+.tide-sanity.is-shock { animation: tideShock .55s ease-in-out; border-color: rgba(227,145,127,.6); }
+.tide-flash { position: fixed; inset: 0; z-index: 60; pointer-events: none; background: radial-gradient(ellipse at center, transparent 35%, rgba(110,10,14,.55) 100%); animation: tideFlash 1.4s ease-out forwards; }
+@keyframes tideDieShake { 0% { transform: rotate(-6deg) translateY(-1px); } 50% { transform: rotate(6deg) translateY(1px); } 100% { transform: rotate(-6deg) translateY(-1px); } }
+@keyframes tideDieLand { 0% { transform: scale(1.4); } 100% { transform: scale(1); } }
+@keyframes tideShock { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+@keyframes tideFlash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+
+/* 章末動畫（湘 12/10）：黑底白字，一句一句慢慢浮出來；CH02 紅色 */
+.tide-endfx { position: fixed; inset: 0; z-index: 80; background: #000; color: #f2efe8; display: grid; place-items: center; padding: 32px 26px; text-align: center; opacity: 0; transition: opacity .9s; cursor: pointer; font-family: var(--font-display); }
+.tide-endfx.is-on { opacity: 1; } .tide-endfx.is-off { opacity: 0; transition-duration: .7s; }
+.tide-endfx__in { display: grid; gap: 18px; max-width: 420px; }
+.tide-endfx p, .tide-endfx__tap { opacity: 0; filter: blur(6px); transform: translateY(6px); animation: tideRise 2.6s ease-out forwards; animation-delay: var(--d); }
+.tide-endfx.is-all p, .tide-endfx.is-all .tide-endfx__tap { animation-delay: 0s; animation-duration: .6s; }
+.tide-endfx .is-head { font: 12px var(--font-mono); letter-spacing: .32em; color: #8d8a84; }
+.tide-endfx .is-title { font-size: 20px; letter-spacing: .06em; }
+.tide-endfx .is-rhyme { font-size: 17px; line-height: 1.8; }
+.tide-endfx .is-rhyme.is-en { font: italic 19px Georgia, 'Times New Roman', serif; margin-top: 18px; }
+.tide-endfx .is-rhyme em { font-style: inherit; color: inherit; }
+.tide-endfx .is-next { font: 11px var(--font-mono); letter-spacing: .18em; color: #6d6a65; margin-top: 26px; }
+.tide-endfx__tap { font-size: 12px; color: #5e5b57; margin-top: 10px; }
+.tide-endfx--ch02 .is-head, .tide-endfx--ch02 .is-rhyme { color: #c0262d; text-shadow: 0 0 18px rgba(192,38,45,.35); }
+@keyframes tideRise { to { opacity: 1; filter: blur(0); transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tide-endfx p, .tide-endfx__tap { animation-duration: .01s; } }
