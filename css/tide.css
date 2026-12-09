@@ -46,6 +46,12 @@
 .tide-prof small { display: block; font: 12px var(--font-mono); color: var(--t-amber); margin: 2px 0 4px; }
 .tide-prof em { display: block; font-style: normal; font-size: 12px; color: var(--t-muted); line-height: 1.6; }
 
+.tide-chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; margin: 0 -2px; scrollbar-width: none; }
+.tide-chips::-webkit-scrollbar { display: none; }
+.tide-chip { flex: none; display: inline-flex; align-items: baseline; gap: 4px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--t-line); background: rgba(255,255,255,.03); color: var(--t-ink); font: 13px/1.3 inherit; font-family: inherit; cursor: pointer; white-space: nowrap; }
+.tide-chip small { font-size: 11px; opacity: .6; }
+.tide-chip.is-on { border-color: var(--t-amber); color: var(--t-amber); background: rgba(217,165,91,.1); }
+.tide-picked { margin: 0 0 8px; font-size: 13px; color: var(--t-amber); }
 .tide-res { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; max-height: 52vh; overflow: auto; padding: 2px; }
 .tide-pick { display: grid; justify-items: center; gap: 2px; padding: 6px 4px 8px; border-radius: 12px; border: 1px solid var(--t-line); background: rgba(255,255,255,.03); color: var(--t-ink); font: inherit; cursor: pointer; }
 .tide-pick img { width: 72px; height: 72px; object-fit: contain; }
@@ -53,6 +59,7 @@
 .tide-pick small { font-size: 10px; color: var(--t-muted); text-align: center; line-height: 1.3; }
 
 /* 調查中：上面一條四大數值 */
+.tide-bar::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 100vh; background: rgb(14,20,22); pointer-events: none; } /* iPhone Safari 頂端狀態列底下不露出文字（湘 12/10） */
 .tide-bar { position: sticky; top: 0; z-index: 5; margin: -14px -14px 0; padding: 10px 14px 8px; background: rgba(14,20,22,.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--t-line); display: grid; gap: 6px; }
 .tide-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
 .tide-stat { display: grid; grid-template-columns: 30px 1fr 26px; gap: 6px; align-items: center; font-size: 11px; color: var(--t-muted); }
@@ -123,6 +130,12 @@
 .tide-get--frag b { color: #c8b8f0; }
 .tide-npc { display: grid; grid-template-columns: 84px 1fr; gap: 10px; align-items: center; padding: 8px 12px 8px 4px; border-radius: 12px; border: 1px solid var(--t-line); background: linear-gradient(90deg, rgba(217,165,91,.08), transparent); }
 .tide-npc img { width: 84px; height: 84px; object-fit: contain; }
+.tide-npc__pic { position: relative; display: block; width: 84px; height: 84px; }
+.tide-npc__pic .tide-ghost, .epi__actor .epi__ghost { position: absolute; left: 0; top: 0; pointer-events: none; mix-blend-mode: screen; animation: tideGhost 5.5s ease-in-out infinite; }
+.epi__actor .epi__ghost { width: 100%; filter: saturate(.3) brightness(1.15) !important; }
+.tide-npc__pic .tide-ghost { filter: saturate(.3) brightness(1.15); }
+@keyframes tideGhost { 0%, 100% { opacity: 0; transform: translate(0, 0); } 30% { opacity: .5; transform: translate(4%, -1%); } 55% { opacity: .3; transform: translate(-3%, .5%) scaleX(1.03); } 80% { opacity: .45; transform: translate(2.5%, 0); } }
+@media (prefers-reduced-motion: reduce) { .tide-ghost, .epi__ghost { animation: none; opacity: .3; transform: translate(3%, 0); } }
 .tide-npc small { display: block; font: 11px var(--font-mono); color: var(--t-amber); }
 .tide-npc b { display: block; font-size: 15px; }
 .tide-npc em { display: block; font-style: normal; font-size: 12px; color: var(--t-muted); }

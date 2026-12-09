@@ -26,7 +26,7 @@ export const CLASS_SKILLS = {
 export const NPCS = {
   'MW-001': { name: '艾德蒙・韋爾', en: 'Edmund Vale', role: '醫師', age: 46, art: 'npc-mw-001-edmund-v3', alt: 'npc-mw-001-edmund-alt' },
   'MW-002': { name: '維克多・布萊克伍德', en: 'Victor Blackwood', role: '鎮長', age: 58, art: 'npc-mw-002-victor-v3' },
-  'MW-003': { name: '伊芙琳・布萊克伍德', en: 'Evelyn Blackwood', role: '鎮長夫人', age: 49, art: 'npc-mw-003-evelyn-v3', alt: 'npc-mw-003-evelyn-alt' },
+  'MW-003': { name: '伊芙琳・布萊克伍德', en: 'Evelyn Blackwood', role: '鎮長夫人', age: 49, art: 'npc-mw-003-evelyn-v3', alt: 'npc-mw-003-evelyn-alt', ghost: true },
   'MW-004': { name: '馬修・阿什福德', en: 'Matthew Ashford', role: '神父', age: 37, art: 'npc-mw-004-matthew-v3' },
   'MW-005': { name: '塞繆爾・里德', en: 'Samuel Reed', role: '燈塔管理員', age: 63, art: 'npc-mw-005-samuel-v3' },
   'MW-006': { name: '比阿特麗斯・芬奇', en: 'Beatrice Finch', role: '海洋生物研究員', age: 29, art: 'npc-mw-006-beatrice-v3' },
@@ -71,6 +71,8 @@ export const resTier = (res) => (res >= 60 ? 2 : res >= 30 ? 1 : 0);
 export const FALLBACK_BG = { '01': 'bg-mw-002-v2', '02': 'bg-mw-006-v2', '08': 'bg-mw-053-v2', '09': 'bg-mw-060-v2' }; // 還沒交的圖先用同章的
 export const sceneArt = (bg, ch, res = null) => ART + ((res != null && SCENE_RES[bg]?.[resTier(res)]) || SCENES[bg] || FALLBACK_BG[ch] || 'bg-mw-006-v2') + '.webp';
 // 解體版（湘 12/10 交艾德蒙、伊芙琳、艾莉絲）：理智 ≤30 不穩定感知時換這張，其他人維持原圖
+// ghost：解體版差異太小，理智低時再疊錯位分身（湘 12/10 選程式效果）
+export const npcGhost = (id, san = null) => !!(san != null && san <= 30 && NPCS[id].ghost);
 export const npcArt = (id, san = null) => ART + ((san != null && san <= 30 && NPCS[id].alt) || NPCS[id].art) + '.webp';
 export const profArt = (p) => ART + 'job-' + PROFS[p].key + '.webp';
 

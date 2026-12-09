@@ -367,8 +367,8 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     const node = el('div', 'epi__actor is-out'); node.dataset.key = key;
     const img = el('img'); img.alt = a.name; img.decoding = 'async'; node.append(img); castBox.append(node); actors[key] = { node, img, loaded: false };
   }
-  function ensureActor(key) { if (!actors[key] && ACTORS[key]) { const node = el('div', 'epi__actor is-out'); node.dataset.key = key; const img = el('img'); img.alt = ACTORS[key].name; img.decoding = 'async'; node.append(img); castBox.append(node); actors[key] = { node, img, loaded: false }; } return actors[key]; }
-  function loadActor(key) { const a = ensureActor(key); if (a && !a.loaded && ACTORS[key].src?.length) { loadWithFallback(a.img, ACTORS[key].src); a.loaded = true; } }
+  function ensureActor(key) { if (!actors[key] && ACTORS[key]) { const node = el('div', 'epi__actor is-out'); node.dataset.key = key; const img = el('img'); img.alt = ACTORS[key].name; img.decoding = 'async'; node.append(img); if (ACTORS[key].ghost) { const g = el('img', 'epi__ghost'); g.alt = ''; g.decoding = 'async'; node.append(g); } castBox.append(node); actors[key] = { node, img, loaded: false }; } return actors[key]; } // ghost：同一張圖疊半透明錯位分身（潮汐之下理智低）
+  function loadActor(key) { const a = ensureActor(key); if (a && !a.loaded && ACTORS[key].src?.length) { loadWithFallback(a.img, ACTORS[key].src); const g = a.node.querySelector('.epi__ghost'); if (g) loadWithFallback(g, ACTORS[key].src); a.loaded = true; } }
   let ep = null, beats = [], index = 0, typing = null, autoTimer = null, auto = false, full = '', panTimer = null;
 
   let countTimer = null;

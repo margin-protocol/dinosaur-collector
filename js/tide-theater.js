@@ -1,12 +1,12 @@
 // 《潮汐之下》劇場：用尾聲劇場（chapter-epilogue.js）演出，人物立繪站在場景圖前。只演出，不讀寫存檔。
 // 外觀 data-skin：tide-b 霧化場景＋人物腳下光圈（湘 12/9 選）；tide-b-clear＝已重畫成人物畫風的場景（SCENE_CLEAR），不霧化
 import { registerStory } from './chapter-epilogue.js';
-import { BOOK, NPCS, NPC_SHORT, SCENES, SCENE_CLEAR, SCENE_RES, resTier, sceneArt, npcArt } from './tide-data.js';
+import { BOOK, NPCS, NPC_SHORT, SCENES, SCENE_CLEAR, SCENE_RES, resTier, sceneArt, npcArt, npcGhost } from './tide-data.js';
 import { parseLine } from './dice-theater.js';
 
 const keyOf = (no) => `mw_${no}`;
 const byName = () => ({ ...Object.fromEntries(Object.entries(NPCS).map(([no, n]) => [n.name, no])), ...NPC_SHORT });
-function actors(san = null) { return Object.fromEntries(Object.entries(NPCS).map(([no, n]) => [keyOf(no), { name: Object.keys(NPC_SHORT).find((k) => NPC_SHORT[k] === no) || n.name, src: [npcArt(no, san)] }])); }
+function actors(san = null) { return Object.fromEntries(Object.entries(NPCS).map(([no, n]) => [keyOf(no), { name: Object.keys(NPC_SHORT).find((k) => NPC_SHORT[k] === no) || n.name, src: [npcArt(no, san)], ...(npcGhost(no, san) ? { ghost: true } : {}) }])); }
 const bgMap = () => ({ ...Object.fromEntries(Object.keys(SCENES).map((k) => [`mw:${k}`, sceneArt(k)])), ...Object.fromEntries(Object.entries(SCENE_RES).flatMap(([k, v]) => v.map((_, t) => [`mw:${k}@${t}`, sceneArt(k, null, [0, 30, 60][t])]))) });
 
 // 「旁白：……」＝旁白；「名字：「……」」＝台詞（名字可用短名）

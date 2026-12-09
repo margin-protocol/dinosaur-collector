@@ -4,7 +4,7 @@
 import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
 import { classOf } from './dice.js';
 import { CLASSES } from './dice-data.js';
-import { BOOK, ART, PROFS, PROF_ORDER, NPCS, ITEMS, HATCH, CHAPTERS, SLOTS, CLASS_SKILLS, loadChapter, sceneArt, npcArt, profArt } from './tide-data.js';
+import { BOOK, ART, PROFS, PROF_ORDER, NPCS, ITEMS, HATCH, CHAPTERS, SLOTS, CLASS_SKILLS, loadChapter, sceneArt, npcArt, npcGhost, profArt } from './tide-data.js';
 import * as tide from './tide.js';
 import { feedStory } from './tide-theater.js';
 
@@ -24,7 +24,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     const id = feedStory(r.feed, { title: sc?.title || '', bg: sc?.bg || null, res: r.res, san: r.san });
     if (!id) return done(); playTheater(id, done);
   });
-  let mode = 'cover'; let prof = null; let pick = []; let slot = null; let busy = false; let notes = false; let chap = null; let chapId = null; let lastSnap = null;
+  let mode = 'cover'; let prof = null; let pick = []; let teamCls = 'all'; let slot = null; let busy = false; let notes = false; let chap = null; let chapId = null; let lastSnap = null;
   const t = () => getState().tide || {};
   const run = () => t().run || null;
 
@@ -56,8 +56,15 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
 
   function teamHtml() {
     const s = getState(); const owned = Object.keys(CHARACTERS).filter((no) => s.dex?.[no]);
+    // 依職業分（湘 12/10）：上面一排職業小標籤，點了只看那個職業；已選的三位不管在哪一類都留著
+    const clsOf = (no) => classOf(no, CHARACTERS); const groups = [...new Set(owned.map(clsOf))].filter(Boolean);
+    if (teamCls !== 'all' && !groups.includes(teamCls)) teamCls = 'all';
+    const shown = teamCls === 'all' ? owned : owned.filter((no) => clsOf(no) === teamCls);
+    const chip = (k, label, n) => `<button type="button" class="tide-chip${teamCls === k ? ' is-on' : ''}" data-tcls="${esc(k)}" aria-pressed="${teamCls === k}">${esc(label)}<small>${n}</small></button>`;
     return `<section class="tide-panel"><h2>同行的三位居民 <span>${pick.length}／3</span></h2><p class="tide-note">他們不會走進霧汐鎮的事件裡，只在章節之間陪你說話。擅長的技能對上了，那次檢定多擲一顆十位骰（取小）。</p>
-      <div class="tide-res">${owned.map((no) => { const c = CLASSES[classOf(no, CHARACTERS)]; const sk = CLASS_SKILLS[classOf(no, CHARACTERS)] || []; const on = pick.includes(no);
+      ${groups.length > 1 ? `<div class="tide-chips">${chip('all', '全部', owned.length)}${groups.map((g) => chip(g, `${CLASSES[g]?.name || g}・${(CLASS_SKILLS[g] || []).join('、')}`, owned.filter((no) => clsOf(no) === g).length)).join('')}</div>` : ''}
+      ${pick.length ? `<p class="tide-picked">已選：${pick.map((no) => esc(CHARACTERS[no]?.name || no)).join('、')}</p>` : ''}
+      <div class="tide-res">${shown.map((no) => { const c = CLASSES[classOf(no, CHARACTERS)]; const sk = CLASS_SKILLS[classOf(no, CHARACTERS)] || []; const on = pick.includes(no);
         return `<button type="button" class="tide-pick${on ? ' is-on' : ''}" data-pick="${esc(no)}" aria-pressed="${on}"><img data-no="${esc(no)}" alt=""><b>${esc(CHARACTERS[no].name)}</b><small>${esc(c?.name || '')}・${sk.join('、')}</small></button>`; }).join('') || '<p class="tide-note">還沒有居民可以同行。</p>'}</div>
       <div class="tide-row"><button type="button" class="tide-text" data-act="prof">返回</button><button type="button" class="tide-primary" data-act="slot" ${pick.length === 3 || (owned.length < 3 && pick.length === owned.length) ? '' : 'disabled'}>下一步</button></div></section>`;
   }
@@ -121,7 +128,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       if (e.stat) return `<span class="tide-chip tide-chip--${e.stat}">${STAT[e.stat]} ${signed(e.d)}</span>`;
       if (e.clue) return `<div class="tide-get"><b>${e.main ? '主線線索' : '線索'}${e.partial ? '（殘缺）' : ''}</b>${esc(e.id ? `${e.id} ` : '')}${esc(e.clue)}</div>`;
       if (e.item) { const it = ITEMS[e.item]; return `<div class="tide-get tide-get--item">${it ? `<img src="${ART}${it.art}.webp" alt="">` : ''}<span><b>道具</b>${esc(e.item)}</span></div>`; }
-      if (e.npc) { const n = NPCS[e.npc]; return n ? `<div class="tide-npc"><img src="${npcArt(e.npc, r.san)}" alt=""><span><small>人物檔案・${esc(e.npc)}</small><b>${esc(n.name)}</b><em>${esc(n.en)}・${n.age} 歲・${esc(n.role)}</em></span></div>` : ''; }
+      if (e.npc) { const n = NPCS[e.npc]; return n ? `<div class="tide-npc"><i class="tide-npc__pic"><img src="${npcArt(e.npc, r.san)}" alt="">${npcGhost(e.npc, r.san) ? `<img class="tide-ghost" src="${npcArt(e.npc, r.san)}" alt="">` : ''}</i><span><small>人物檔案・${esc(e.npc)}</small><b>${esc(n.name)}</b><em>${esc(n.en)}・${n.age} 歲・${esc(n.role)}</em></span></div>` : ''; }
       if (e.frag) return `<div class="tide-get tide-get--frag"><b>未辨識的旋律 0${e.frag}／04</b>收進了調查筆記。</div>`;
       if (e.trust) return `<span class="tide-chip">${esc(e.trust)} 的信任 ${e.d > 0 ? '↑' : '↓'}</span>`;
       if (e.said) return `<span class="tide-chip">證詞簿：${esc(e.who)}</span>`;
@@ -198,6 +205,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     if (d.act === 'team') { mode = 'team'; return render(); }
     if (d.act === 'slot') { mode = 'slot'; return render(); }
     if (d.prof) { prof = d.prof; return render(); }
+    if (d.tcls) { teamCls = d.tcls; return render(); }
     if (d.pick) { pick = pick.includes(d.pick) ? pick.filter((x) => x !== d.pick) : pick.length < 3 ? [...pick, d.pick] : pick; return render(); }
     if (d.slot) { slot = Number(d.slot); return render(); }
     if (d.act === 'start') {
