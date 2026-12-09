@@ -6,7 +6,7 @@ import { parseLine } from './dice-theater.js';
 
 const keyOf = (no) => `mw_${no}`;
 const byName = () => ({ ...Object.fromEntries(Object.entries(NPCS).map(([no, n]) => [n.name, no])), ...NPC_SHORT });
-function actors() { return Object.fromEntries(Object.entries(NPCS).map(([no, n]) => [keyOf(no), { name: Object.keys(NPC_SHORT).find((k) => NPC_SHORT[k] === no) || n.name, src: [npcArt(no)] }])); }
+function actors(san = null) { return Object.fromEntries(Object.entries(NPCS).map(([no, n]) => [keyOf(no), { name: Object.keys(NPC_SHORT).find((k) => NPC_SHORT[k] === no) || n.name, src: [npcArt(no, san)] }])); }
 const bgMap = () => ({ ...Object.fromEntries(Object.keys(SCENES).map((k) => [`mw:${k}`, sceneArt(k)])), ...Object.fromEntries(Object.entries(SCENE_RES).flatMap(([k, v]) => v.map((_, t) => [`mw:${k}@${t}`, sceneArt(k, null, [0, 30, 60][t])]))) });
 
 // 「旁白：……」＝旁白；「名字：「……」」＝台詞（名字可用短名）
@@ -31,7 +31,7 @@ export function tideStory(id, { title, sub = '', bg, text, skin = 'tide-b', clos
 // 誰說的：轉檔時從 dice-book-2/theater/CHNN-speakers.json 帶進來（p.who＝MW-00N／YOU／NAME:路人）
 const YOU = 'mw_you';
 const keyFor = (w) => (w === 'YOU' ? YOU : /^MW-/.test(w) ? keyOf(w) : `mw_n_${w.slice(5)}`);
-export function feedStory(feed, { title = '', bg = null, min = 2, res = null } = {}) {
+export function feedStory(feed, { title = '', bg = null, min = 2, res = null, san = null } = {}) {
   const lines = []; let scene = bg; let head = title;
   for (const e of feed) {
     if (e.scene != null) { if (e.bg) scene = e.bg; if (e.scene) head = e.scene; continue; }
@@ -39,7 +39,7 @@ export function feedStory(feed, { title = '', bg = null, min = 2, res = null } =
     if (e.p != null && !/^\||^#|^-{3}/.test(e.p)) lines.push({ text: e.p.replace(/\*/g, ''), who: e.who || null });
   }
   if (lines.filter((l) => l.who && /^MW-/.test(l.who)).length < min || !scene) return null;
-  const acts = actors(); acts[YOU] = { name: '你', src: [] };
+  const acts = actors(san); acts[YOU] = { name: '你', src: [] };
   for (const l of lines) if (l.who && /^NAME:/.test(l.who)) acts[keyFor(l.who)] = { name: l.who.slice(5), src: [] };
   const slots = { L: null, R: null }; const lastAt = {}; let n = 0;
   const beats = lines.map((l, i) => {

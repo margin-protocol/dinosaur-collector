@@ -24,13 +24,13 @@ export const CLASS_SKILLS = {
 };
 
 export const NPCS = {
-  'MW-001': { name: '艾德蒙・韋爾', en: 'Edmund Vale', role: '醫師', age: 46, art: 'npc-mw-001-edmund-v3' },
+  'MW-001': { name: '艾德蒙・韋爾', en: 'Edmund Vale', role: '醫師', age: 46, art: 'npc-mw-001-edmund-v3', alt: 'npc-mw-001-edmund-alt' },
   'MW-002': { name: '維克多・布萊克伍德', en: 'Victor Blackwood', role: '鎮長', age: 58, art: 'npc-mw-002-victor-v3' },
-  'MW-003': { name: '伊芙琳・布萊克伍德', en: 'Evelyn Blackwood', role: '鎮長夫人', age: 49, art: 'npc-mw-003-evelyn-v3' },
+  'MW-003': { name: '伊芙琳・布萊克伍德', en: 'Evelyn Blackwood', role: '鎮長夫人', age: 49, art: 'npc-mw-003-evelyn-v3', alt: 'npc-mw-003-evelyn-alt' },
   'MW-004': { name: '馬修・阿什福德', en: 'Matthew Ashford', role: '神父', age: 37, art: 'npc-mw-004-matthew-v3' },
   'MW-005': { name: '塞繆爾・里德', en: 'Samuel Reed', role: '燈塔管理員', age: 63, art: 'npc-mw-005-samuel-v3' },
   'MW-006': { name: '比阿特麗斯・芬奇', en: 'Beatrice Finch', role: '海洋生物研究員', age: 29, art: 'npc-mw-006-beatrice-v3' },
-  'MW-007': { name: '艾莉絲・莫羅', en: 'Alice Morrow', role: '灰鷗旅館老闆娘', age: 34, art: 'npc-mw-007-alice-v3' },
+  'MW-007': { name: '艾莉絲・莫羅', en: 'Alice Morrow', role: '灰鷗旅館老闆娘', age: 34, art: 'npc-mw-007-alice-v3', alt: 'npc-mw-007-alice-alt' },
   'MW-008': { name: '奧利弗・莫羅', en: 'Oliver Morrow', role: '艾莉絲的孩子', age: 9, art: 'npc-mw-008-oliver-v3' },
 };
 // 劇本裡用短名（信任 馬修 +1）
@@ -70,7 +70,8 @@ export const SCENE_RES = { 'BG-MW-054': ['bg-mw-054-v2', 'bg-mw-054-mix-v2', 'bg
 export const resTier = (res) => (res >= 60 ? 2 : res >= 30 ? 1 : 0);
 export const FALLBACK_BG = { '01': 'bg-mw-002-v2', '02': 'bg-mw-006-v2', '08': 'bg-mw-053-v2', '09': 'bg-mw-060-v2' }; // 還沒交的圖先用同章的
 export const sceneArt = (bg, ch, res = null) => ART + ((res != null && SCENE_RES[bg]?.[resTier(res)]) || SCENES[bg] || FALLBACK_BG[ch] || 'bg-mw-006-v2') + '.webp';
-export const npcArt = (id) => ART + NPCS[id].art + '.webp';
+// 解體版（湘 12/10 交艾德蒙、伊芙琳、艾莉絲）：理智 ≤30 不穩定感知時換這張，其他人維持原圖
+export const npcArt = (id, san = null) => ART + ((san != null && san <= 30 && NPCS[id].alt) || NPCS[id].art) + '.webp';
 export const profArt = (p) => ART + 'job-' + PROFS[p].key + '.webp';
 
 export const CHAPTERS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10']; // 十章全開（測試服）

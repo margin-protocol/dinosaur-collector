@@ -21,7 +21,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
   const stageFeed = (r) => new Promise((done) => {
     if (!playTheater || !theaterOn() || !r?.feed) return done();
     const scs = [...(r.frames || [])].reverse().map((f) => tide.sceneOf(chap, f.id)).filter(Boolean); const sc = scs.find((x) => x.bg) || scs[0];
-    const id = feedStory(r.feed, { title: sc?.title || '', bg: sc?.bg || null, res: r.res });
+    const id = feedStory(r.feed, { title: sc?.title || '', bg: sc?.bg || null, res: r.res, san: r.san });
     if (!id) return done(); playTheater(id, done);
   });
   let mode = 'cover'; let prof = null; let pick = []; let slot = null; let busy = false; let notes = false; let chap = null; let chapId = null; let lastSnap = null;
@@ -121,7 +121,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       if (e.stat) return `<span class="tide-chip tide-chip--${e.stat}">${STAT[e.stat]} ${signed(e.d)}</span>`;
       if (e.clue) return `<div class="tide-get"><b>${e.main ? '主線線索' : '線索'}${e.partial ? '（殘缺）' : ''}</b>${esc(e.id ? `${e.id} ` : '')}${esc(e.clue)}</div>`;
       if (e.item) { const it = ITEMS[e.item]; return `<div class="tide-get tide-get--item">${it ? `<img src="${ART}${it.art}.webp" alt="">` : ''}<span><b>道具</b>${esc(e.item)}</span></div>`; }
-      if (e.npc) { const n = NPCS[e.npc]; return n ? `<div class="tide-npc"><img src="${npcArt(e.npc)}" alt=""><span><small>人物檔案・${esc(e.npc)}</small><b>${esc(n.name)}</b><em>${esc(n.en)}・${n.age} 歲・${esc(n.role)}</em></span></div>` : ''; }
+      if (e.npc) { const n = NPCS[e.npc]; return n ? `<div class="tide-npc"><img src="${npcArt(e.npc, r.san)}" alt=""><span><small>人物檔案・${esc(e.npc)}</small><b>${esc(n.name)}</b><em>${esc(n.en)}・${n.age} 歲・${esc(n.role)}</em></span></div>` : ''; }
       if (e.frag) return `<div class="tide-get tide-get--frag"><b>未辨識的旋律 0${e.frag}／04</b>收進了調查筆記。</div>`;
       if (e.trust) return `<span class="tide-chip">${esc(e.trust)} 的信任 ${e.d > 0 ? '↑' : '↓'}</span>`;
       if (e.said) return `<span class="tide-chip">證詞簿：${esc(e.who)}</span>`;
