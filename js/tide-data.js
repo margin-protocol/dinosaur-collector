@@ -24,14 +24,14 @@ export const CLASS_SKILLS = {
 };
 
 export const NPCS = {
-  'MW-001': { name: '艾德蒙・韋爾', en: 'Edmund Vale', role: '醫師', age: 46, art: 'npc-mw-001-edmund-v2' },
-  'MW-002': { name: '維克多・布萊克伍德', en: 'Victor Blackwood', role: '鎮長', age: 58, art: 'npc-mw-002-victor-v2' },
-  'MW-003': { name: '伊芙琳・布萊克伍德', en: 'Evelyn Blackwood', role: '鎮長夫人', age: 49, art: 'npc-mw-003-evelyn-v2' },
-  'MW-004': { name: '馬修・阿什福德', en: 'Matthew Ashford', role: '神父', age: 37, art: 'npc-mw-004-matthew-v2' },
-  'MW-005': { name: '塞繆爾・里德', en: 'Samuel Reed', role: '燈塔管理員', age: 63, art: 'npc-mw-005-samuel-v2' },
-  'MW-006': { name: '比阿特麗斯・芬奇', en: 'Beatrice Finch', role: '海洋生物研究員', age: 29, art: 'npc-mw-006-beatrice-v2' },
-  'MW-007': { name: '艾莉絲・莫羅', en: 'Alice Morrow', role: '灰鷗旅館老闆娘', age: 34, art: 'npc-mw-007-alice-v2' },
-  'MW-008': { name: '奧利弗・莫羅', en: 'Oliver Morrow', role: '艾莉絲的孩子', age: 9, art: 'npc-mw-008-oliver-v2' },
+  'MW-001': { name: '艾德蒙・韋爾', en: 'Edmund Vale', role: '醫師', age: 46, art: 'npc-mw-001-edmund-v3' },
+  'MW-002': { name: '維克多・布萊克伍德', en: 'Victor Blackwood', role: '鎮長', age: 58, art: 'npc-mw-002-victor-v3' },
+  'MW-003': { name: '伊芙琳・布萊克伍德', en: 'Evelyn Blackwood', role: '鎮長夫人', age: 49, art: 'npc-mw-003-evelyn-v3' },
+  'MW-004': { name: '馬修・阿什福德', en: 'Matthew Ashford', role: '神父', age: 37, art: 'npc-mw-004-matthew-v3' },
+  'MW-005': { name: '塞繆爾・里德', en: 'Samuel Reed', role: '燈塔管理員', age: 63, art: 'npc-mw-005-samuel-v3' },
+  'MW-006': { name: '比阿特麗斯・芬奇', en: 'Beatrice Finch', role: '海洋生物研究員', age: 29, art: 'npc-mw-006-beatrice-v3' },
+  'MW-007': { name: '艾莉絲・莫羅', en: 'Alice Morrow', role: '灰鷗旅館老闆娘', age: 34, art: 'npc-mw-007-alice-v3' },
+  'MW-008': { name: '奧利弗・莫羅', en: 'Oliver Morrow', role: '艾莉絲的孩子', age: 9, art: 'npc-mw-008-oliver-v3' },
 };
 // 劇本裡用短名（信任 馬修 +1）
 export const NPC_SHORT = { 韋爾: 'MW-001', 艾德蒙: 'MW-001', 維克多: 'MW-002', 伊芙琳: 'MW-003', 馬修: 'MW-004', 塞繆爾: 'MW-005', 芬奇: 'MW-006', 比阿特麗斯: 'MW-006', 艾莉絲: 'MW-007', 奧利弗: 'MW-008' };
@@ -45,11 +45,11 @@ export const ITEMS = {
 
 // 場景圖：有圖的用圖，還沒有的用同章的圖代替（#250：沒交就用同章其他圖）
 // 已照人物畫風（Chibi Diorama）重畫的場景：劇場裡不霧化（湘 12/9：會一張一張重畫，畫好就加進來）
-export const SCENE_CLEAR = new Set(['BG-MW-001', 'BG-MW-002', 'BG-MW-003', 'BG-MW-004', 'BG-MW-005', 'BG-MW-006', 'BG-MW-007']);
+export const SCENE_CLEAR = new Set(['BG-MW-001', 'BG-MW-002', 'BG-MW-003', 'BG-MW-004', 'BG-MW-005', 'BG-MW-006', 'BG-MW-007', 'BG-MW-008', 'BG-MW-009', 'BG-MW-010']);
 export const SCENES = {
   'BG-MW-001': 'bg-mw-001-v2', 'BG-MW-002': 'bg-mw-002-v2', 'BG-MW-003': 'bg-mw-003-v2', 'BG-MW-004': 'bg-mw-004-v2',
-  'BG-MW-005': 'bg-mw-005-v2', 'BG-MW-006': 'bg-mw-006-v2', 'BG-MW-007': 'bg-mw-007-v2', 'BG-MW-008': 'bg-mw-008',
-  'BG-MW-009': 'bg-mw-009', 'BG-MW-010': 'bg-mw-010', 'BG-MW-011': 'bg-mw-011', 'BG-MW-012': 'bg-mw-012', 'BG-MW-013': 'bg-mw-013',
+  'BG-MW-005': 'bg-mw-005-v2', 'BG-MW-006': 'bg-mw-006-v2', 'BG-MW-007': 'bg-mw-007-v2', 'BG-MW-008': 'bg-mw-008-v2',
+  'BG-MW-009': 'bg-mw-009-v2', 'BG-MW-010': 'bg-mw-010-v2', 'BG-MW-011': 'bg-mw-011', 'BG-MW-012': 'bg-mw-012', 'BG-MW-013': 'bg-mw-013',
   'BG-MW-014': 'bg-mw-014', 'BG-MW-015': 'bg-mw-015', 'BG-MW-016': 'bg-mw-016', 'BG-MW-017': 'bg-mw-017',
   'BG-MW-018': 'bg-mw-018', 'BG-MW-019': 'bg-mw-019', 'BG-MW-020': 'bg-mw-020', 'BG-MW-021': 'bg-mw-021', 'BG-MW-022': 'bg-mw-022', 'BG-MW-023': 'bg-mw-023',
   'BG-MW-024': 'bg-mw-024', 'BG-MW-025': 'bg-mw-025', 'BG-MW-026': 'bg-mw-026',
