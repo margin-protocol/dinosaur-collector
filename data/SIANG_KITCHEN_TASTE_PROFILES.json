@@ -2093,8 +2093,8 @@
       "dislike": "怪味",
       "secret_combo": [
         "caramel",
-        "matcha",
-        "milk"
+        "cloud",
+        "matcha"
       ]
     },
     {
@@ -2183,6 +2183,39 @@
         "gear",
         "matcha",
         "pudding"
+      ]
+    },
+    {
+      "no": "136",
+      "name": "沙發告急・小湘",
+      "like": "清涼",
+      "dislike": "怪味",
+      "secret_combo": [
+        "cloud",
+        "gear",
+        "moon"
+      ]
+    },
+    {
+      "no": "137",
+      "name": "棉花雪崩・小湘",
+      "like": "綿軟",
+      "dislike": "刺激",
+      "secret_combo": [
+        "cloud",
+        "milk",
+        "sakura"
+      ]
+    },
+    {
+      "no": "138",
+      "name": "立即購買・網購小湘",
+      "like": "濃甜",
+      "dislike": "酥脆",
+      "secret_combo": [
+        "caramel",
+        "cloud",
+        "matcha"
       ]
     },
     {

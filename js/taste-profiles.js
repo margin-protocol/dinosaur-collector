@@ -122,6 +122,9 @@ export const TASTES = {
   '129': { like: '濃甜', dislike: '怪味', secret: ["moon", "redbean", "tangyuan"] }, // 埔里飽食記・小湘＆小蝰：另一個胃的紅豆湯圓冰＝蜜紅豆＋白玉湯圓＋月光露（冰）
   '134': { like: '果香', dislike: '刺激', secret: ["caramel", "milk", "strawberry"] }, // 指尖發表會・小湘＆小蝰：下午茶的草莓蛋糕＋焦糖奶茶
   '135': { like: '滑順', dislike: '刺激', secret: ["gear", "matcha", "pudding"] }, // 懶惰有理・小湘＆小蝰：沙發邊的布丁＋小餅乾＋一杯茶
+  '136': { like: '清涼', dislike: '怪味', secret: ["cloud", "gear", "moon"] }, // 沙發告急・小湘：雲朵棉花糖＋月光露＋齒輪餅乾：洗完沙發套坐在地板上吃的那一組
+  '137': { like: '綿軟', dislike: '刺激', secret: ["cloud", "milk", "sakura"] }, // 棉花雪崩・小湘：雲朵棉花糖＋牛奶＋櫻花蜜：白白粉粉軟軟，像抱在手上的棉花
+  '138': { like: '濃甜', dislike: '酥脆', secret: ["caramel", "cloud", "matcha"] }, // 立即購買・網購小湘：焦糖＋抹茶＋上面一層雲朵（奶泡）：按下立即購買那天喝的那杯
   '133': { like: '奶香', dislike: '刺激', secret: ["glitch", "milk", "moon"] }, // 奇怪的公文又增加了・ㄊㄧ：重開機熱飲＝故障晶片＋牛奶＋月光露
   '130': { like: '菇香', dislike: '刺激', secret: ["gear", "matcha", "milk"] }, // 奉公守法・ㄊㄧ：皮寶口味方向＝家常、口味適中，討厭刺激怪味；隱藏最愛＝保溫杯熱抹茶拿鐵配米果
   '131': { like: '濃甜', dislike: '怪味', secret: ["pudding", "rainbow", "star"] }, // 程序外申請人・小湘：三公尺蛋糕試吃版＝布丁＋彩虹糖＋星星糖

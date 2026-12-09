@@ -45,6 +45,7 @@ export const EGGS = {
       '125': 8, // N 蘋果小湘（湘 11/29，日常）
       '126': 8, // N 葡萄小湘（湘 11/29，日常）
       '128': 5, // R 吃不到奇拿富小湘（湘 12/6，日常）
+      '136': 2, '137': 2, // SR 沙發告急・棉花雪崩小湘（湘 12/9，動物；兩位調配出 138 網購小湘）
     },
     // 正式三層素材：assets/eggs/ordinary/{shell,glow,cracks}.webp
   },
@@ -67,6 +68,7 @@ export const EGGS = {
       '122': 6, // R 柴犬小湘
       '123': 6, // R 章魚小湘
       '124': 6, // R 蝦子小湘
+      '136': 5, '137': 5, // SR 沙發告急・棉花雪崩小湘（比照 SR 動物）
     },
     // 正式三層素材：assets/eggs/wish/{shell,glow,cracks}.webp
   },
@@ -117,6 +119,7 @@ export const EGGS = {
       '125': 6, // N 蘋果小湘
       '126': 6, // N 葡萄小湘
       '128': 8, // R 吃不到奇拿富小湘
+      '136': 5, '137': 5, // SR 沙發告急・棉花雪崩小湘
     },
     // 正式三層素材：assets/eggs/cipher/{shell,glow,cracks}.webp
   },
@@ -486,6 +489,10 @@ const CHARACTER_TABLE = {
   '133': { no: '133', name: '奇怪的公文又增加了・ㄊㄧ', rarity: 'SSR', line: '「奇怪的公文又增加了……我需要一點時間處理這個資訊。」', image: 'siang-133-overload-ti', series: 'friends', special: true, he: true }, // ㄊㄧ生日特別篇：PD 小卡十張收齊送（湘 12/7 文案，docs/SIANG_130-133_TI_BIRTHDAY.md）
   '134': { no: '134', name: '指尖發表會・小湘＆小蝰', rarity: 'SSR', line: '小湘：「你看你看！這個紅色叫酒漬櫻桃！」小蝰：「嗯，跟妳今天的裙子是同一個紅。」小湘：「……你怎麼連這個都看得出來。」', image: 'siang-134-nail-date', series: 'date', special: true, pair: true }, // 美甲約會（湘 12/7）：小湘做了新指甲，第一個跑去給小蝰看。約會蛋池（八位各 20），文案德寶寫，docs/SIANG_134_NAIL_DATE.md
   '135': { no: '135', name: '懶惰有理・小湘＆小蝰', rarity: 'SSR', line: '小湘：「小蝰～幫我剪腳指甲～」小蝰：「……」小蝰：「腳伸過來。」', image: 'siang-135-lazy-date', series: 'date', special: true, pair: true }, // 剪腳指甲（湘 12/7）：小湘撒嬌叫小蝰剪，他說明天晚上好不好，但真的都會剪。約會蛋池（九位各 20），文案德寶寫，docs/SIANG_135_LAZY_DATE.md
+  // Koda 沙發三部曲（湘 12/9 立繪；名字、文案德寶寫，docs/SIANG_136-138_KODA_SOFA.md）：136／137 是 SR 動物（普通 2／願望 5／暗號 5，比照 SR 動物），兩位放進研究室調配 3 天 → 138 SSR 配方小湘
+  '136': { no: '136', name: '沙發告急・小湘', rarity: 'SR', line: '「Koda，妳看著我。……妳現在站的位置，是我昨天才洗好的沙發套。」', image: 'siang-136-sofa-alert', series: 'animals' },
+  '137': { no: '137', name: '棉花雪崩・小湘', rarity: 'SR', line: '「Koda！那是扶手，不是貓抓板！……妳的貓抓板在旁邊，全新的，我買給妳的！」', image: 'siang-137-cotton-storm', series: 'animals' },
+  '138': { no: '138', name: '立即購買・網購小湘', rarity: 'SSR', line: '「這張綠色的防潑水、防貓抓，外套還可以拆下來洗……嗚，立即購買。」', image: 'siang-138-buy-now', series: 'recipe', special: true },
   '127': { no: '127', name: '紅絲帶・小湘', rarity: 'SSR', line: '「我們可以共享一張餐桌，也可以共享一個明天。」', image: 'siang-127-red-ribbon', series: 'memorial', special: true },
   // 異世・骰命之書《以龍之名》（湘 11/29，皮寶文案、湘畫）：DI-001 初生之翼・小龍＝走到 E13 孵化那一刻送（不進任何蛋池）；DI-002～009 封面八位職業卡。
   // 骰命之書 2026-12-01 00:00 正式開放（湘 11/30「推上去」）：sidePreview＝DICE_OPEN，時間到正式服就看得到。開放／內測時改這裡（見 js/dice.js DICE_OPEN_AT）。文案原稿 /mnt 專案資料夾 dice-book/copy/
