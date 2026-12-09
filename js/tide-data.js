@@ -45,7 +45,7 @@ export const ITEMS = {
 
 // 場景圖：有圖的用圖，還沒有的用同章的圖代替（#250：沒交就用同章其他圖）
 // 已照人物畫風（Chibi Diorama）重畫的場景：劇場裡不霧化（湘 12/9：會一張一張重畫，畫好就加進來）
-export const SCENE_CLEAR = new Set(['BG-MW-001', 'BG-MW-002', 'BG-MW-003', 'BG-MW-004', 'BG-MW-005', 'BG-MW-006', 'BG-MW-007', 'BG-MW-008', 'BG-MW-009', 'BG-MW-010', 'BG-MW-011', 'BG-MW-012', 'BG-MW-013', 'BG-MW-014', 'BG-MW-015', 'BG-MW-016', 'BG-MW-017', 'BG-MW-018', 'BG-MW-019', 'BG-MW-020', 'BG-MW-021', 'BG-MW-022', 'BG-MW-023', 'BG-MW-024', 'BG-MW-025', 'BG-MW-026', 'BG-MW-027', 'BG-MW-028', 'BG-MW-029', 'BG-MW-030', 'BG-MW-031', 'BG-MW-032', 'BG-MW-033', 'BG-MW-034', 'BG-MW-035', 'BG-MW-036', 'BG-MW-037', 'BG-MW-038', 'BG-MW-039', 'BG-MW-040', 'BG-MW-041', 'BG-MW-042', 'BG-MW-052', 'BG-MW-053', 'BG-MW-054', 'BG-MW-055', 'BG-MW-056', 'BG-MW-057', 'BG-MW-058', 'BG-MW-059', 'BG-MW-060', 'BG-MW-061', 'BG-MW-062', 'BG-MW-063', 'BG-MW-064', 'BG-MW-065', 'BG-MW-066']);
+export const SCENE_CLEAR = new Set(['BG-MW-001', 'BG-MW-002', 'BG-MW-003', 'BG-MW-004', 'BG-MW-005', 'BG-MW-006', 'BG-MW-007', 'BG-MW-008', 'BG-MW-009', 'BG-MW-010', 'BG-MW-011', 'BG-MW-012', 'BG-MW-013', 'BG-MW-014', 'BG-MW-015', 'BG-MW-016', 'BG-MW-017', 'BG-MW-018', 'BG-MW-019', 'BG-MW-020', 'BG-MW-021', 'BG-MW-022', 'BG-MW-023', 'BG-MW-024', 'BG-MW-025', 'BG-MW-026', 'BG-MW-027', 'BG-MW-028', 'BG-MW-029', 'BG-MW-030', 'BG-MW-031', 'BG-MW-032', 'BG-MW-033', 'BG-MW-034', 'BG-MW-035', 'BG-MW-036', 'BG-MW-037', 'BG-MW-038', 'BG-MW-039', 'BG-MW-040', 'BG-MW-041', 'BG-MW-042', 'BG-MW-043', 'BG-MW-046', 'BG-MW-048', 'BG-MW-052', 'BG-MW-053', 'BG-MW-054', 'BG-MW-055', 'BG-MW-056', 'BG-MW-057', 'BG-MW-058', 'BG-MW-059', 'BG-MW-060', 'BG-MW-061', 'BG-MW-062', 'BG-MW-063', 'BG-MW-064', 'BG-MW-065', 'BG-MW-066']);
 export const SCENES = {
   'BG-MW-001': 'bg-mw-001-v2', 'BG-MW-002': 'bg-mw-002-v2', 'BG-MW-003': 'bg-mw-003-v2', 'BG-MW-004': 'bg-mw-004-v2',
   'BG-MW-005': 'bg-mw-005-v2', 'BG-MW-006': 'bg-mw-006-v2', 'BG-MW-007': 'bg-mw-007-v2', 'BG-MW-008': 'bg-mw-008-v2',
@@ -57,7 +57,7 @@ export const SCENES = {
   'BG-MW-030': 'bg-mw-030-v2', 'BG-MW-031': 'bg-mw-031-v2', 'BG-MW-032': 'bg-mw-032-v2', 'BG-MW-033': 'bg-mw-033-v2',
   'BG-MW-034': 'bg-mw-034-v2', 'BG-MW-035': 'bg-mw-035-v2', 'BG-MW-036': 'bg-mw-036-v2', 'BG-MW-037': 'bg-mw-037-v2', 'BG-MW-038': 'bg-mw-038-v2',
   'BG-MW-039': 'bg-mw-039-v2', 'BG-MW-040': 'bg-mw-040-v2', 'BG-MW-041': 'bg-mw-041-v2', 'BG-MW-042': 'bg-mw-042-v2',
-  'BG-MW-043': 'bg-mw-043', 'BG-MW-044': 'bg-mw-044', 'BG-MW-045': 'bg-mw-045', 'BG-MW-046': 'bg-mw-046',
+  'BG-MW-043': 'bg-mw-043-v2', 'BG-MW-044': 'bg-mw-044', 'BG-MW-045': 'bg-mw-045', 'BG-MW-046': 'bg-mw-046-v2', 'BG-MW-048': 'bg-mw-048-v2',
   'BG-MW-052': 'bg-mw-052-v2', 'BG-MW-053': 'bg-mw-053-v2', 'BG-MW-054': 'bg-mw-054-v2', 'BG-MW-055': 'bg-mw-055-v2',
   'BG-MW-056': 'bg-mw-056-v2', 'BG-MW-057': 'bg-mw-057-v2', 'BG-MW-058': 'bg-mw-058-v2', 'BG-MW-059': 'bg-mw-059-v2',
   'BG-MW-060': 'bg-mw-060-v2', 'BG-MW-061': 'bg-mw-061-v2', 'BG-MW-062': 'bg-mw-062-v2', 'BG-MW-063': 'bg-mw-063-v2', 'BG-MW-064': 'bg-mw-064-v2', 'BG-MW-065': 'bg-mw-065-v2', 'BG-MW-066': 'bg-mw-066-v2',
