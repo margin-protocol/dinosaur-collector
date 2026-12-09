@@ -45,14 +45,14 @@ export const ITEMS = {
 
 // 場景圖：有圖的用圖，還沒有的用同章的圖代替（#250：沒交就用同章其他圖）
 // 已照人物畫風（Chibi Diorama）重畫的場景：劇場裡不霧化（湘 12/9：會一張一張重畫，畫好就加進來）
-export const SCENE_CLEAR = new Set(['BG-MW-001', 'BG-MW-002', 'BG-MW-003', 'BG-MW-004', 'BG-MW-005', 'BG-MW-006', 'BG-MW-007', 'BG-MW-008', 'BG-MW-009', 'BG-MW-010', 'BG-MW-011', 'BG-MW-012', 'BG-MW-013', 'BG-MW-014', 'BG-MW-015', 'BG-MW-016', 'BG-MW-017', 'BG-MW-018', 'BG-MW-019', 'BG-MW-020', 'BG-MW-021', 'BG-MW-022', 'BG-MW-023']);
+export const SCENE_CLEAR = new Set(['BG-MW-001', 'BG-MW-002', 'BG-MW-003', 'BG-MW-004', 'BG-MW-005', 'BG-MW-006', 'BG-MW-007', 'BG-MW-008', 'BG-MW-009', 'BG-MW-010', 'BG-MW-011', 'BG-MW-012', 'BG-MW-013', 'BG-MW-014', 'BG-MW-015', 'BG-MW-016', 'BG-MW-017', 'BG-MW-018', 'BG-MW-019', 'BG-MW-020', 'BG-MW-021', 'BG-MW-022', 'BG-MW-023', 'BG-MW-024', 'BG-MW-025', 'BG-MW-026']);
 export const SCENES = {
   'BG-MW-001': 'bg-mw-001-v2', 'BG-MW-002': 'bg-mw-002-v2', 'BG-MW-003': 'bg-mw-003-v2', 'BG-MW-004': 'bg-mw-004-v2',
   'BG-MW-005': 'bg-mw-005-v2', 'BG-MW-006': 'bg-mw-006-v2', 'BG-MW-007': 'bg-mw-007-v2', 'BG-MW-008': 'bg-mw-008-v2',
   'BG-MW-009': 'bg-mw-009-v2', 'BG-MW-010': 'bg-mw-010-v2', 'BG-MW-011': 'bg-mw-011-v2', 'BG-MW-012': 'bg-mw-012-v2', 'BG-MW-013': 'bg-mw-013-v2',
   'BG-MW-014': 'bg-mw-014-v2', 'BG-MW-015': 'bg-mw-015-v2', 'BG-MW-016': 'bg-mw-016-v2', 'BG-MW-017': 'bg-mw-017-v2',
   'BG-MW-018': 'bg-mw-018-v2', 'BG-MW-019': 'bg-mw-019-v2', 'BG-MW-020': 'bg-mw-020-v2', 'BG-MW-021': 'bg-mw-021-v2', 'BG-MW-022': 'bg-mw-022-v2', 'BG-MW-023': 'bg-mw-023-v2',
-  'BG-MW-024': 'bg-mw-024', 'BG-MW-025': 'bg-mw-025', 'BG-MW-026': 'bg-mw-026',
+  'BG-MW-024': 'bg-mw-024-v2', 'BG-MW-025': 'bg-mw-025-v2', 'BG-MW-026': 'bg-mw-026-v2',
   'BG-MW-027': 'bg-mw-027', 'BG-MW-028': 'bg-mw-028', 'BG-MW-029': 'bg-mw-029',
   'BG-MW-030': 'bg-mw-030', 'BG-MW-031': 'bg-mw-031', 'BG-MW-032': 'bg-mw-032', 'BG-MW-033': 'bg-mw-033',
   'BG-MW-034': 'bg-mw-034', 'BG-MW-035': 'bg-mw-035', 'BG-MW-036': 'bg-mw-036', 'BG-MW-037': 'bg-mw-037', 'BG-MW-038': 'bg-mw-038',
