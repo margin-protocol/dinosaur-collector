@@ -1,6 +1,8 @@
 /* A shared home for collected companions; incubation keeps its own scene. */
 body[data-view="home"] .app { height:auto; min-height:max(760px,100svh); overflow:visible; }
-.view--home { display:grid; grid-template-rows:auto minmax(360px,1fr) 84px; gap:0; padding:38px 0 20px; flex:1 0 auto; min-height:620px; }
+.view--home { display:grid; grid-template-rows:auto minmax(360px,1fr); grid-auto-rows:auto; gap:0; padding:38px 0 20px; flex:1 0 auto; min-height:620px; }
+/* 12/9：首頁卡（生日、支線、活動）插在 home-actions 前面，第三列不能寫死 84px，不然高的卡會被壓扁、下面的卡疊上去 */
+.view--home > .home-actions { min-height:84px; }
 .home-eyebrow { font:10px var(--font-body); letter-spacing:.23em; color:var(--pearl); }
 .home-heading h1 { font:400 28px/1.5 var(--font-display); letter-spacing:.12em; margin:8px 0 3px; }
 .home-heading p { font:12px var(--font-display); color:var(--pearl); letter-spacing:.12em; margin:0; }
