@@ -40,6 +40,12 @@ await open('side:island:isl-1:before');assert.ok(await btn.isVisible(),'島嶼�
 await p.waitForFunction(async()=>(await import('/js/theater-music.js')).musicDebug().playing,null,{timeout:8000});
 m=await M();assert.equal(m.want,'island');
 await p.evaluate(()=>document.getElementById('music-test').close());await p.waitForTimeout(100);assert.equal((await M()).playing,false);
+// 萬物不標價支線（12/9）：有 ♪、播宣傳片那首 Little Story
+const ani=await p.request.get('http://127.0.0.1:8000/assets/music/animals-little-story.mp3');assert.equal(ani.status(),200);assert.ok((await ani.body()).length<1500*1024,'萬物配樂要小於 1.5MB');
+await open('side:animals:ani-1:before');assert.ok(await btn.isVisible(),'萬物支線劇情有 ♪');
+await p.waitForFunction(async()=>(await import('/js/theater-music.js')).musicDebug().playing,null,{timeout:8000});
+m=await M();assert.equal(m.want,'animals');
+await p.evaluate(()=>document.getElementById('music-test').close());await p.waitForTimeout(100);assert.equal((await M()).playing,false);
 // 一般章節劇場：沒有 ♪、不播
 await p.evaluate(()=>{window.__next=window.__plain;document.getElementById('go').click();});
 assert.equal(await btn.isVisible(),false,'一般劇場沒有配樂按鈕');await p.waitForTimeout(400);assert.equal((await M()).playing,false);
