@@ -48,7 +48,8 @@ function atom(t, ch) {
     if (k === 'care' && /[>=]/.test(v)) { const c = v.match(/^(.+?)>=(\d+)$/); return { careAt: c[1], min: Number(c[2]) }; }
     return { [k]: v };
   }
-  if ((m = t.match(/^信任\s*[:：]\s*(.+?)\s*(>=|<=|>|<)\s*(-?\d+)$/))) return { trust: m[1], op: m[2], v: Number(m[3]) };
+  if ((m = t.match(/^信任\s*[:：]?\s*(\S+?)\s*(>=|<=|>|<)\s*(-?\d+)$/))) return { trust: m[1], op: m[2], v: Number(m[3]) };
+  if ((m = t.match(/^信任\s*[:：]?\s*(\S+)\s+(-?\d+)\s*[-–～~]\s*(-?\d+)$/))) return { trust: m[1], op: 'in', v: [Number(m[2]), Number(m[3])] };
   if ((m = t.match(/^(SAN|RES|HP|FAT|疲勞)\s*(>=|<=|>|<|=)\s*(\d+)$/))) return { stat: STAT[m[1]], op: m[2], v: Number(m[3]) };
   if ((m = t.match(/^(SAN|RES|HP|FAT)\s+(\d+)\s*[-–～~]\s*(\d+)$/))) return { stat: STAT[m[1]], op: 'in', v: [Number(m[2]), Number(m[3])] };
   if ((m = t.match(/^沒有計數\s+(.+)$/))) return { noCount: m[1].trim() };
@@ -199,6 +200,7 @@ function option(key, lines, ch, sceneId) {
       else if (head === '加骰' || head === '減骰') { const mm = v.match(/^(.*?)時?(?:加骰|減骰)?\s*(\d+)?$/); const c = v.match(/旗標「(.+?)」/); o.bonus = { d: (head === '加骰' ? 1 : -1) * Number(v.match(/(\d+)\s*$/)?.[1] || 1), if: c ? { flag: c[1] } : null }; void mm; }
       i++; continue;
     }
+    if ((m = t.match(/^場景圖[：:]\s*(BG-MW-\d+)/))) { o.bg = m[1]; i++; continue; }
     if (/^(醫師|偵探|神秘學者|記者|神職人員|航海員)可見[：:]/.test(t)) { const [p, v] = t.split(/可見[：:]/); o.extra.push({ if: { prof: p }, then: [{ p: v.trim() }] }); i++; continue; }
     if ((m = t.match(/^\[([^\]]+)\]/))) {
       // 選項層的分版（成敗都播）：收集縮排子行
@@ -210,6 +212,7 @@ function option(key, lines, ch, sceneId) {
     warn(ch, `${sceneId} 選項 ${key} 看不懂的行「${t}」`); i++;
   }
   for (const [k, v] of Object.entries(o.out)) o.out[k] = v ? blocks(v.map((x) => ({ ...x, ind: Math.max(0, x.ind - 2) })), ch) : null;
+  if (o.bg) { const k = o.out.intro ? 'intro' : 'ok'; o.out[k] = [{ bg: o.bg }, ...(o.out[k] || [])]; delete o.bg; }
   if (!o.label) warn(ch, `${sceneId} 選項 ${key} 沒有按鈕文字`);
   return { o, rest: lines.slice(i) };
 }
@@ -301,6 +304,11 @@ function chapter(ch) {
     const parent = scenes.find((x) => x.id === sc.id.split('-')[0]);
     const move = sc.options.filter((o) => /^[A-Z]$/.test(o.key));
     if (parent && move.length) { sc.options = sc.options.filter((o) => !move.includes(o)); parent.options.push(...move); }
+  }
+  // 場景層的「共同結尾：」寫在最後一個選項後面 → 每個選項都要播
+  for (const sc of scenes) {
+    const os = sc.options; const last = os[os.length - 1];
+    if (os.length >= 2 && last.out.common && os.slice(0, -1).every((o) => !o.out.common)) for (const o of os.slice(0, -1)) o.out.common = last.out.common;
   }
   // 「只顯示 E01 的 A／B／D」
   for (const sc of scenes) {

@@ -29,7 +29,7 @@ export function createTideBook({ root, getState, update, toast = () => {} }) {
       <section class="tide-panel">
         ${r && r.ch ? `<button type="button" class="tide-primary" data-act="resume">繼續調查｜CH${esc(r.ch)}</button>` : ''}
         <button type="button" class="${r ? 'tide-text' : 'tide-primary'}" data-act="new">開始新的調查</button>
-        <p class="tide-note">試玩版開放第一～三章。每章結束可以存進調查檔；同一格一路玩下去，才算同一次調查。</p>
+        <p class="tide-note">試玩版開放第一～五章。每章結束可以存進調查檔；同一格一路玩下去，才算同一次調查。</p>
       </section>
       <section class="tide-panel"><h2>調查檔</h2>
         <div class="tide-files">${Array.from({ length: SLOTS }, (_, i) => { const f = files[i]; const last = f ? Object.keys(f.snaps || {}).sort().pop() : null; const s = last ? f.snaps[last] : null;

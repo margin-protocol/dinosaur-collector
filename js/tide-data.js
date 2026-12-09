@@ -59,7 +59,7 @@ export const sceneArt = (bg, ch) => ART + (SCENES[bg] || FALLBACK_BG[ch] || 'bg-
 export const npcArt = (id) => ART + NPCS[id].art + '.webp';
 export const profArt = (p) => ART + 'job-' + PROFS[p].key + '.webp';
 
-export const CHAPTERS = ['01', '02', '03']; // 試玩版：先開三章
+export const CHAPTERS = ['01', '02', '03', '04', '05']; // 試玩版：先開五章
 export const loadChapter = (ch) => import(`./tide-ch${ch}.js`).then((m) => m.default);
 
 export const START = { san: 80, hp: 12, res: 0, fat: 0 };
