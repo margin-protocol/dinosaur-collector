@@ -6045,8 +6045,10 @@ qhBook = createQhBook({
   playTheater: (id, done) => { if (!epilogue.play(id)) return done(); $('chapter-epilogue').addEventListener('close', () => done(), { once: true }); },
 });
 if (document.body.dataset.view === 'qh') qhBook.update();
+if (globalThis.__SIANG_TEST__) globalThis.__epilogue = epilogue; // 測試服：給劇場樣式截圖用
 tideBook = createTideBook({
   root: $('tide-root'), getState: () => state, toast,
+  playTheater: (id, done) => { if (!epilogue.play(id)) return done(); $('chapter-epilogue').addEventListener('close', () => done(), { once: true }); },
   update: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
 });
 if (document.body.dataset.view === 'tide') tideBook.update();

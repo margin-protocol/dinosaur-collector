@@ -1,0 +1,54 @@
+// 《潮汐之下》劇場：用尾聲劇場（chapter-epilogue.js）演出，人物立繪站在場景圖前。只演出，不讀寫存檔。
+// 外觀 data-skin：tide-a 原樣／tide-b 霧化場景＋人物腳下光圈／tide-c 舞台框（湘 12/9 挑樣式中）
+import { registerStory } from './chapter-epilogue.js';
+import { BOOK, NPCS, NPC_SHORT, SCENES, sceneArt, npcArt } from './tide-data.js';
+import { parseLine } from './dice-theater.js';
+
+const keyOf = (no) => `mw_${no}`;
+const byName = () => ({ ...Object.fromEntries(Object.entries(NPCS).map(([no, n]) => [n.name, no])), ...NPC_SHORT });
+function actors() { return Object.fromEntries(Object.entries(NPCS).map(([no, n]) => [keyOf(no), { name: Object.keys(NPC_SHORT).find((k) => NPC_SHORT[k] === no) || n.name, src: [npcArt(no)] }])); }
+const bgMap = () => Object.fromEntries(Object.keys(SCENES).map((k) => [`mw:${k}`, sceneArt(k)]));
+
+// 「旁白：……」＝旁白；「名字：「……」」＝台詞（名字可用短名）
+export function stage(text, bg, title) {
+  const names = byName(); const slots = { L: null, R: null }; const last = {}; let n = 0;
+  return text.split('\n').map((l) => l.trim()).filter(Boolean).map((l, i) => {
+    const m = l.match(/^旁白：(.*)$/); const p = m ? { text: m[1] } : parseLine(l);
+    const no = p.name ? names[p.name] : null; const who = no ? keyOf(no) : null;
+    if (who && !Object.values(slots).includes(who)) { const side = !slots.L ? 'L' : !slots.R ? 'R' : (last[slots.L] || 0) <= (last[slots.R] || 0) ? 'L' : 'R'; slots[side] = who; }
+    if (who) last[who] = ++n;
+    const cast = Object.entries(slots).filter(([, k]) => k).map(([side, k]) => [k, side]);
+    return { ...(i === 0 ? { bg: `mw:${bg}`, act: title, newAct: true, cam: [50, 50, 1], tone: '' } : {}), cast, ...(who ? { who } : {}), text: p.text };
+  });
+}
+
+export function tideStory(id, { title, sub = '', bg, text, skin = 'tide-b', closeLabel = '繼續' }) {
+  registerStory(id, { chapter: 'mw', skin, title, subtitle: sub, endTitle: `《${title}》`, endSmall: `異世 ${BOOK.code} · ${BOOK.name}`, closeLabel, beats: stage(text, bg, title) }, { actors: actors(), bg: bgMap() });
+  return id;
+}
+
+// ── 章節裡的劇場：把這一步的文字（run.feed）裡有人說話的段落搬上舞台（湘 12/9 選 B 霧化樣式）──
+// 誰說的：轉檔時從 dice-book-2/theater/CHNN-speakers.json 帶進來（p.who＝MW-00N／YOU／NAME:路人）
+const YOU = 'mw_you';
+const keyFor = (w) => (w === 'YOU' ? YOU : /^MW-/.test(w) ? keyOf(w) : `mw_n_${w.slice(5)}`);
+export function feedStory(feed, { title = '', bg = null, min = 2 } = {}) {
+  const lines = []; let scene = bg; let head = title;
+  for (const e of feed) {
+    if (e.scene != null) { if (e.bg) scene = e.bg; if (e.scene) head = e.scene; continue; }
+    if (e.bg) { scene = e.bg; continue; }
+    if (e.p != null && !/^\||^#|^-{3}/.test(e.p)) lines.push({ text: e.p.replace(/\*/g, ''), who: e.who || null });
+  }
+  if (lines.filter((l) => l.who && /^MW-/.test(l.who)).length < min || !scene) return null;
+  const acts = actors(); acts[YOU] = { name: '你', src: [] };
+  for (const l of lines) if (l.who && /^NAME:/.test(l.who)) acts[keyFor(l.who)] = { name: l.who.slice(5), src: [] };
+  const slots = { L: null, R: null }; const lastAt = {}; let n = 0;
+  const beats = lines.map((l, i) => {
+    const k = l.who ? keyFor(l.who) : null;
+    if (k && acts[k]?.src.length && !Object.values(slots).includes(k)) { const side = !slots.L ? 'L' : !slots.R ? 'R' : (lastAt[slots.L] || 0) <= (lastAt[slots.R] || 0) ? 'L' : 'R'; slots[side] = k; }
+    if (k) lastAt[k] = ++n;
+    const cast = Object.entries(slots).filter(([, x]) => x).map(([side, x]) => [x, side]);
+    return { ...(i === 0 ? { bg: `mw:${scene}`, act: head, newAct: true, cam: [50, 50, 1], tone: '' } : {}), cast, ...(k ? { who: k } : {}), text: l.text };
+  });
+  registerStory('mw:feed', { chapter: 'mw', skin: 'tide-b', noEnd: true, title: head || BOOK.title, subtitle: '', endTitle: '', endSmall: '', closeLabel: '繼續', beats }, { actors: acts, bg: bgMap() });
+  return 'mw:feed';
+}

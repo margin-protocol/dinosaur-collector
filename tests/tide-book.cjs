@@ -7,9 +7,11 @@ async function serve(ctx){await ctx.route('http://127.0.0.1:8000/**',r=>{const u
 const ctx=await b.newContext({viewport:{width:375,height:780},deviceScaleFactor:Number(process.env.DPR||1),isMobile:true,hasTouch:true,serviceWorkers:'block'});await serve(ctx);
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const shot=async(n,full=false)=>{if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}-${n}.png`,fullPage:full});};
+let staged=0;const unstage=async()=>{if(await p.evaluate(()=>document.getElementById('chapter-epilogue')?.open)){staged++;if(staged===1&&process.env.SHOT){await p.waitForTimeout(700);for(let i=0;i<40;i++){if(await p.evaluate(()=>{const n=document.querySelector('#chapter-epilogue .epi__name');return n&&n.offsetParent&&n.textContent.trim()&&n.textContent.trim()!=='你';}))break;await p.locator('#chapter-epilogue .epi__stage').click();await p.waitForTimeout(250);}await p.waitForTimeout(600);await shot('theater');}await p.locator('#chapter-epilogue [data-a="skip"]').click();await p.waitForTimeout(80);}};
 async function playChapter(label){let n=0;
 
 for(;n<200;n++){
+  await unstage();
   if(await p.locator('#tide-root [data-act="rest"]').count()){break;}
   if(await p.locator('#tide-root [data-push="1"]').count()){await p.click('#tide-root [data-push="1"]');}
   else if(await p.locator('#tide-root [data-loc]:not([disabled])').count()){await p.locator('#tide-root [data-loc]:not([disabled])').first().click();}
@@ -47,5 +49,5 @@ for(const [id,title] of [['CH02',null],['CH03','二十三份病歷'],['CH04',nul
 }
 await shot('ch10-end');assert.ok(await p.locator('#tide-root .tide-hatch').count(),'孵化卡');await p.locator('#tide-root .tide-hatch').scrollIntoViewIfNeeded();await shot('hatch');await shot('notes');
 assert.deepEqual(errs,[]);
-console.log('潮汐之下試玩：CH01 走了',n,'步，CH01～10 都走得完、孵化、存檔接得上');
+console.log('潮汐之下試玩：CH01 走了',n,'步，劇場演了',staged,'次，CH01～10 都走得完、孵化、存檔接得上');
 await b.close();})().catch(e=>{console.error(e);process.exit(1);});

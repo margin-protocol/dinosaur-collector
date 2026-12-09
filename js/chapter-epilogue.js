@@ -325,7 +325,7 @@ export const EPILOGUES = {
 };
 export const epilogueFor = (enemyId) => EPILOGUES[enemyId] || null;
 // 其他劇情（異世活動）借用這個劇場：登記劇本＋演員＋背景。演員節點在播放時才補建。
-// ep.skin：劇場外觀（data-skin）；ep.endNote：結尾卡說明文字；ep.chapter 可以是字串（例如 'mo'）
+// ep.skin：劇場外觀（data-skin）；ep.noEnd：演完直接關、不出結尾卡；ep.endNote：結尾卡說明文字；ep.chapter 可以是字串（例如 'mo'）
 export function registerStory(id, ep, { actors = {}, bg = {} } = {}) { Object.assign(ACTORS, actors); Object.assign(BG, bg); EPILOGUES[id] = ep; }
 
 // 把沿用規則展開成每一句完整的畫面設定（測試也用這個檢查）
@@ -452,6 +452,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     index += 1; render(); onActivity();
   }
   function showEnd() {
+    if (ep.noEnd) { stopTimers(); return dialog.close(); } // 章節中途的小劇場（潮汐之下）：演完直接回書頁，不出結尾卡
     stopTimers(); const b = beats[beats.length - 1];
     if (beats[index] !== b) { index = beats.length - 1; render(); stopTimers(); }
     stage.dataset.kind = 'end'; q('.epi__end').hidden = false;

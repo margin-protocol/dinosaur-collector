@@ -6,6 +6,7 @@ import { classOf } from './dice.js';
 import { CLASSES } from './dice-data.js';
 import { BOOK, ART, PROFS, PROF_ORDER, NPCS, ITEMS, HATCH, CHAPTERS, SLOTS, CLASS_SKILLS, loadChapter, sceneArt, npcArt, profArt } from './tide-data.js';
 import * as tide from './tide.js';
+import { feedStory } from './tide-theater.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const rich = (s) => esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>');
@@ -13,7 +14,16 @@ const STAT = { san: '理智', hp: '生命', res: '共振', fat: '疲勞' };
 const signed = (v) => (v > 0 ? `+${v}` : `${v}`);
 const when = (t) => { if (!t) return ''; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
-export function createTideBook({ root, getState, update, toast = () => {} }) {
+export function createTideBook({ root, getState, update, toast = () => {}, playTheater = null }) {
+  // 劇場：這一步有兩句以上居民台詞就先演一次（霧化場景＋金框），演完再看文字；調查筆記旁可以關
+  const THEATER_KEY = 'siang-collector:tide-theater:v1';
+  const theaterOn = () => { try { return localStorage.getItem(THEATER_KEY) !== 'off'; } catch { return true; } };
+  const stageFeed = (r) => new Promise((done) => {
+    if (!playTheater || !theaterOn() || !r?.feed) return done();
+    const scs = [...(r.frames || [])].reverse().map((f) => tide.sceneOf(chap, f.id)).filter(Boolean); const sc = scs.find((x) => x.bg) || scs[0];
+    const id = feedStory(r.feed, { title: sc?.title || '', bg: sc?.bg || null });
+    if (!id) return done(); playTheater(id, done);
+  });
   let mode = 'cover'; let prof = null; let pick = []; let slot = null; let busy = false; let notes = false; let chap = null; let chapId = null; let lastSnap = null;
   const t = () => getState().tide || {};
   const run = () => t().run || null;
@@ -63,7 +73,7 @@ export function createTideBook({ root, getState, update, toast = () => {} }) {
   function barHtml(r) {
     const bar = (k, max) => `<div class="tide-stat tide-stat--${k}${k === 'san' && r.san <= 30 ? ' is-low' : ''}${k === 'fat' && r.fat >= 80 ? ' is-low' : ''}"><span>${STAT[k]}</span><i><b style="width:${Math.round((r[k] / max) * 100)}%"></b></i><em>${k === 'san' && r.san <= 0 ? '—' : r[k]}</em></div>`;
     return `<div class="tide-bar"><div class="tide-stats">${bar('san', 100)}${bar('hp', 12)}${bar('res', 100)}${bar('fat', 100)}</div>
-      <div class="tide-tools"><span>CH${esc(r.ch)}・${esc(PROFS[r.prof].name)}</span>${r.prof === '神職人員' && !r.chUsed?.pray && ['opts', 'locs'].includes(r.wait?.kind) ? '<button type="button" class="tide-mini" data-act="pray">祈禱</button>' : ''}<button type="button" class="tide-mini" data-act="notes">調查筆記</button><button type="button" class="tide-mini" data-act="cover">離開</button></div></div>`;
+      <div class="tide-tools"><span>CH${esc(r.ch)}・${esc(PROFS[r.prof].name)}</span>${r.prof === '神職人員' && !r.chUsed?.pray && ['opts', 'locs'].includes(r.wait?.kind) ? '<button type="button" class="tide-mini" data-act="pray">祈禱</button>' : ''}<button type="button" class="tide-mini" data-act="theater">劇場${theaterOn() ? '開' : '關'}</button><button type="button" class="tide-mini" data-act="notes">調查筆記</button><button type="button" class="tide-mini" data-act="cover">離開</button></div></div>`;
   }
 
   // 文件裡的欄位：{name} 研究者名字、{prof} 職業、{sleep} 昨晚睡法、{obs} 依睡法的臨床觀察
@@ -160,6 +170,7 @@ export function createTideBook({ root, getState, update, toast = () => {} }) {
     const res = await mutate((x) => fn(x, chap));
     if (!res) return;
     await render(); if (top) scrollTop();
+    await stageFeed(run());
   }
 
   root?.addEventListener('click', async (ev) => {
@@ -177,15 +188,16 @@ export function createTideBook({ root, getState, update, toast = () => {} }) {
       const first = CHAPTERS[0]; await ensureChapter(first);
       const teamSkills = tide.teamSkillsOf(pick.map((no) => classOf(no, CHARACTERS)));
       await save((s) => { const tt = tide.ensureTide(s); const r = tide.newRun({ prof, team: pick, teamSkills, slot }); tt.run = r; tt.runs++; tide.startChapter(r, chap); return true; });
-      mode = 'play'; lastSnap = null; await render(); return scrollTop();
+      mode = 'play'; lastSnap = null; await render(); scrollTop(); return stageFeed(run());
     }
     if (d.act === 'resume') { mode = 'play'; return render(); }
     if (d.file != null) {
       const f = t().files[Number(d.file)]; const last = Object.keys(f.snaps).sort().pop(); const n = nextCh(last);
       await ensureChapter(n);
       await save((s) => { const tt = tide.ensureTide(s); const r = tide.runFromFile(tt.files[Number(d.file)], n); if (!r) return null; r.slot = Number(d.file); tt.run = r; tide.startChapter(r, chap); return true; });
-      mode = 'play'; lastSnap = null; await render(); return scrollTop();
+      mode = 'play'; lastSnap = null; await render(); scrollTop(); return stageFeed(run());
     }
+    if (d.act === 'theater') { try { localStorage.setItem(THEATER_KEY, theaterOn() ? 'off' : 'on'); } catch {} toast(theaterOn() ? '劇場打開了，有人說話的段落會先演一次。' : '劇場關掉了，只看文字。'); return render(); }
     if (d.act === 'notes') { notes = !notes; await render(); return window.scrollTo(0, 0); }
     if (d.act === 'pray') return act((r) => tide.pray(r), { top: false });
     if (d.opt) return act((r, c) => tide.choose(r, c, d.opt));
@@ -206,7 +218,7 @@ export function createTideBook({ root, getState, update, toast = () => {} }) {
     if (d.act === 'next') {
       const n = run().ch; await ensureChapter(n);
       await mutate((r, s) => { delete r.chDone; tide.startChapter(r, chap); return true; });
-      await render(); return scrollTop();
+      await render(); scrollTop(); return stageFeed(run());
     }
   });
 

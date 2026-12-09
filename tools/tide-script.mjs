@@ -348,9 +348,29 @@ function verify(chd, ch) {
   }
 }
 
+// 說話者：dice-book-2/theater/CHNN-speakers.json（照 tools/tide-lines.mjs 的段落編號標的）→ 每句台詞加 who
+// 用「上一行＋這一行」對回去，劇本改動、段落順序變了也對得上；對不到的列出來
+function speakers(chd, ch) {
+  const dir = path.join(DIR, '..', 'theater');
+  const sp = path.join(dir, `CH${ch}-speakers.json`); const ps = path.join(dir, `CH${ch}-passages.json`);
+  if (!fs.existsSync(sp) || !fs.existsSync(ps)) return;
+  const tags = JSON.parse(fs.readFileSync(sp, 'utf8')); const passages = JSON.parse(fs.readFileSync(ps, 'utf8'));
+  const map = new Map(); const loose = new Map();
+  passages.forEach((lines, i) => lines.forEach((l, j) => { const w = tags[`P${i}`]?.[j]; if (!w) return; map.set(`${lines[j - 1] || ''}|${l}`, w); if (!loose.has(l)) loose.set(l, w); }));
+  let miss = 0;
+  const walk = (bs) => { let prev = ''; for (const b of bs || []) {
+    if (b.p != null) { if (/^[「『]/.test(b.p)) { const w = map.get(`${prev}|${b.p}`) || loose.get(b.p); if (w && w !== 'NONE') b.who = w; else if (!w) miss++; } prev = b.p; continue; }
+    prev = ''; if (b.then) walk(b.then); if (b.else) walk(b.else); if (b.out) Object.values(b.out).forEach(walk);
+  } };
+  for (const s of chd.scenes) { walk(s.body); walk(s.tail); walk(s.done); for (const o of [...s.options, ...s.locs.flatMap((l) => l.options)]) { Object.values(o.out).forEach(walk); walk(o.extra); } }
+  if (chd.night) walk(chd.night);
+  if (miss) warn(ch, `${miss} 句台詞沒標說話者（重跑 tools/tide-lines.mjs 再標）`);
+}
+
 for (const ch of CHS) {
   const data = chapter(ch);
   verify(data, ch);
+  speakers(data, ch);
   const js = `// 自動產生，不要手改：node tools/tide-script.mjs（來源 dice-book-2/script/CH${ch}.md）\nexport default ${JSON.stringify(data)};\n`;
   fs.writeFileSync(path.join(OUT, `tide-ch${ch}.js`), js);
   console.log(`CH${ch}：${data.scenes.length} 個場景、${data.scenes.reduce((n, s) => n + s.options.length + s.locs.reduce((a, l) => a + l.options.length, 0), 0)} 個選項 → js/tide-ch${ch}.js`);

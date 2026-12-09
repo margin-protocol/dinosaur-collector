@@ -178,7 +178,7 @@ function exec(run, blocks, rng, { mode = 'collect', from = 0, snap = null, ctx =
   let out = null;
   for (let i = from; i < (blocks || []).length; i++) {
     const b = blocks[i];
-    if (b.p != null) { run.feed.push({ p: b.p }); continue; }
+    if (b.p != null) { run.feed.push(b.who ? { p: b.p, who: b.who } : { p: b.p }); continue; }
     if (b.h) { run.feed.push({ h: b.h }); continue; }
     if (b.doc) { run.feed.push({ doc: b.doc }); continue; }
     if (b.bg) { run.feed.push({ bg: b.bg }); continue; }
