@@ -15,7 +15,7 @@ const signed = (v) => (v > 0 ? `+${v}` : `${v}`);
 const when = (t) => { if (!t) return ''; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
 export function createTideBook({ root, getState, update, toast = () => {}, playTheater = null }) {
-  // 劇場：這一步有兩句以上居民台詞就先演一次（霧化場景＋金框），演完再看文字；調查筆記旁可以關
+  // 劇場：每一步都先演一次（湘 12/10「全部都用演的」，原本兩句以上居民台詞才演），演完再看文字；調查筆記旁可以關
   const THEATER_KEY = 'siang-collector:tide-theater:v1';
   const theaterOn = () => { try { return localStorage.getItem(THEATER_KEY) !== 'off'; } catch { return true; } };
   const stageFeed = (r) => new Promise((done) => {
@@ -163,7 +163,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
 
   function notesHtml(r) {
     const clues = Object.entries(r.clues).filter(([, c]) => !c.hidden);
-    const rhyme = ['*One for the box beneath the ground,*｜一是埋在地下的盒子，', '*Two for the voices, one for the sound.*｜二是兩個聲音，卻只有一聲。'];
+    const rhyme = ['*One for the box beneath the ground,*｜一是埋在地下的盒子，', '*Two for the voices, one for the sound.*｜二是兩張嘴在說話，只有一個聲音。'];
     return `<div class="tide-notes"><div class="tide-notes__in"><header><h2>調查筆記</h2><button type="button" class="tide-mini" data-act="notes">關上</button></header>
       <h3>線索 ${clues.length}</h3>${clues.length ? `<ul>${clues.map(([id, c]) => `<li><b>${/^CL-/.test(id) ? esc(id) : ''}</b> ${esc(c.name)}${c.partial ? '（殘缺）' : ''}${c.main ? '<em>主線</em>' : ''}</li>`).join('')}</ul>` : '<p class="tide-note">還沒有。</p>'}
       <h3>道具</h3>${r.items.length ? `<div class="tide-items">${r.items.map((i) => `<span>${ITEMS[i] ? `<img src="${ART}${ITEMS[i].art}.webp" alt="">` : ''}${esc(i)}</span>`).join('')}</div>` : '<p class="tide-note">還沒有。</p>'}

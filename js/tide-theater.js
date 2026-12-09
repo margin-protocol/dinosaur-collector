@@ -31,14 +31,14 @@ export function tideStory(id, { title, sub = '', bg, text, skin = 'tide-b', clos
 // 誰說的：轉檔時從 dice-book-2/theater/CHNN-speakers.json 帶進來（p.who＝MW-00N／YOU／NAME:路人）
 const YOU = 'mw_you';
 const keyFor = (w) => (w === 'YOU' ? YOU : /^MW-/.test(w) ? keyOf(w) : `mw_n_${w.slice(5)}`);
-export function feedStory(feed, { title = '', bg = null, min = 2, res = null, san = null } = {}) {
+export function feedStory(feed, { title = '', bg = null, min = 0, res = null, san = null } = {}) {
   const lines = []; let scene = bg; let head = title;
   for (const e of feed) {
     if (e.scene != null) { if (e.bg) scene = e.bg; if (e.scene) head = e.scene; continue; }
     if (e.bg) { scene = e.bg; continue; }
     if (e.p != null && !/^\||^#|^-{3}/.test(e.p)) lines.push({ text: e.p.replace(/\*/g, ''), who: e.who || null });
   }
-  if (lines.filter((l) => l.who && /^MW-/.test(l.who)).length < min || !scene) return null;
+  if (!lines.length || lines.filter((l) => l.who && /^MW-/.test(l.who)).length < min || !scene) return null; // 湘 12/10：每一步都用演的（min 0），只有旁白也演
   const acts = actors(san); acts[YOU] = { name: '你', src: [] };
   for (const l of lines) if (l.who && /^NAME:/.test(l.who)) acts[keyFor(l.who)] = { name: l.who.slice(5), src: [] };
   const slots = { L: null, R: null }; const lastAt = {}; let n = 0;
