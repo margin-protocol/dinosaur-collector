@@ -1,7 +1,7 @@
 // 《潮汐之下》劇場：用尾聲劇場（chapter-epilogue.js）演出，人物立繪站在場景圖前。只演出，不讀寫存檔。
 // 外觀 data-skin：tide-b 霧化場景＋人物腳下光圈（湘 12/9 選）；tide-b-clear＝已重畫成人物畫風的場景（SCENE_CLEAR），不霧化
 import { registerStory } from './chapter-epilogue.js';
-import { BOOK, NPCS, NPC_SHORT, SCENES, SCENE_CLEAR, SCENE_RES, resTier, sceneArt, npcArt, npcGhost } from './tide-data.js';
+import { BOOK, NPCS, NPC_SHORT, SCENES, SCENE_CLEAR, SCENE_RES, resTier, sceneArt, npcArt, npcGhost, musicFor } from './tide-data.js';
 import { parseLine } from './dice-theater.js';
 
 const keyOf = (no) => `mw_${no}`;
@@ -31,7 +31,7 @@ export function tideStory(id, { title, sub = '', bg, text, skin = 'tide-b', clos
 // 誰說的：轉檔時從 dice-book-2/theater/CHNN-speakers.json 帶進來（p.who＝MW-00N／YOU／NAME:路人）
 const YOU = 'mw_you';
 const keyFor = (w) => (w === 'YOU' ? YOU : /^MW-/.test(w) ? keyOf(w) : `mw_n_${w.slice(5)}`);
-export function feedStory(feed, { title = '', bg = null, min = 0, res = null, san = null } = {}) {
+export function feedStory(feed, { title = '', bg = null, min = 0, res = null, san = null, id = '' } = {}) {
   const lines = []; let scene = bg; let head = title;
   for (const e of feed) {
     if (e.scene != null) { if (e.bg) scene = e.bg; if (e.scene) head = e.scene; continue; }
@@ -49,6 +49,6 @@ export function feedStory(feed, { title = '', bg = null, min = 0, res = null, sa
     const cast = Object.entries(slots).filter(([, x]) => x).map(([side, x]) => [x, side]);
     return { ...(i === 0 ? { bg: SCENE_RES[scene] && res != null ? `mw:${scene}@${resTier(res)}` : `mw:${scene}`, act: head, newAct: true, cam: [50, 50, 1], tone: '' } : {}), cast, ...(k ? { who: k } : {}), text: l.text };
   });
-  registerStory('mw:feed', { chapter: 'mw', skin: SCENE_CLEAR.has(scene) ? 'tide-b-clear' : 'tide-b', noEnd: true, music: 'tide', musicKeep: true, title: head || BOOK.title, subtitle: '', endTitle: '', endSmall: '', closeLabel: '繼續', beats }, { actors: acts, bg: bgMap() });
+  registerStory('mw:feed', { chapter: 'mw', skin: SCENE_CLEAR.has(scene) ? 'tide-b-clear' : 'tide-b', noEnd: true, music: musicFor(scene, id), musicKeep: true, title: head || BOOK.title, subtitle: '', endTitle: '', endSmall: '', closeLabel: '繼續', beats }, { actors: acts, bg: bgMap() });
   return 'mw:feed';
 }

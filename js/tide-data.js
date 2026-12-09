@@ -72,6 +72,10 @@ export const FALLBACK_BG = { '01': 'bg-mw-002-v2', '02': 'bg-mw-006-v2', '08': '
 export const sceneArt = (bg, ch, res = null) => ART + ((res != null && SCENE_RES[bg]?.[resTier(res)]) || SCENES[bg] || FALLBACK_BG[ch] || 'bg-mw-006-v2') + '.webp';
 // 解體版（湘 12/10 交艾德蒙、伊芙琳、艾莉絲）：理智 ≤30 不穩定感知時換這張，其他人維持原圖
 // ghost：解體版差異太小，理智低時再疊錯位分身（湘 12/10 選程式效果）
+// 配樂依場景換（湘 12/10 挑三首）：海底房間 060～065 用水下那首，結局／孵化用音樂盒，其他用鋼琴
+export const SEA_BG = new Set(['BG-MW-060', 'BG-MW-061', 'BG-MW-062', 'BG-MW-063', 'BG-MW-064', 'BG-MW-065']);
+// 結局、BAD END、孵化、全章完結用音樂盒那首（tideEnding）
+export const musicFor = (bg, id = '') => (/^(END|BAD|HATCH|FIN)/.test(id || '') ? 'tideEnding' : SEA_BG.has(bg) ? 'tideSea' : 'tide');
 export const npcGhost = (id, san = null) => !!(san != null && san <= 30 && NPCS[id].ghost);
 export const npcArt = (id, san = null) => ART + ((san != null && san <= 30 && NPCS[id].alt) || NPCS[id].art) + '.webp';
 export const profArt = (p) => ART + 'job-' + PROFS[p].key + '.webp';

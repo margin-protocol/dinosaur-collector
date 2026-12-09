@@ -6,7 +6,9 @@
 // animals：萬物不標價支線（12/9 湘：宣傳片那首 Little Story）
 // tide：潮汐之下（12/10 湘挑 Crime Piano）；書頁和劇場一路接著播，不會每開一次劇場就重來
 // tideEnd：潮汐之下章末黑底童謠（12/10 湘挑 The Devil Sleeps Upstairs），關掉章末畫面再換回 tide
-const TRACKS = { tide: 'assets/music/tide-crime-piano.mp3', tideEnd: 'assets/music/tide-devil-sleeps-upstairs.mp3', mo: 'assets/music/mohen-guzheng.mp3', island: 'assets/music/island-mambo.mp3', animals: 'assets/music/animals-little-story.mp3' };
+// tideSea：潮汐之下海底房間（12/10 湘挑 Underwater Cavern）
+// tideEnding：潮汐之下結局／孵化（12/10 湘挑 Whispered Orchestration for Music Box and Celesta）
+const TRACKS = { tide: 'assets/music/tide-crime-piano.mp3', tideEnding: 'assets/music/tide-music-box-celesta.mp3', tideSea: 'assets/music/tide-underwater-cavern.mp3', tideEnd: 'assets/music/tide-devil-sleeps-upstairs.mp3', mo: 'assets/music/mohen-guzheng.mp3', island: 'assets/music/island-mambo.mp3', animals: 'assets/music/animals-little-story.mp3' };
 const KEY = 'siang-collector:theater-music:v1';
 const VOLUME = 0.42; // 淡淡的，不蓋過看字的節奏
 const FADE_IN = 1.6, FADE_OUT = 0.7;
@@ -61,3 +63,18 @@ export function nudgeTheaterMusic() { if (ctx && ctx.state === 'suspended' && wa
 export function pauseForHidden(hidden) { if (!ctx) return; if (hidden) ctx.suspend().catch(() => {}); else if (want && musicOn()) ctx.resume().catch(() => {}); }
 // 測試用：看現在有沒有在播
 export const musicDebug = () => ({ playing: Boolean(source), want, ctx: ctx?.state || null, gain: gain ? gain.gain.value : null });
+
+// 短音效（12/10 潮汐之下心神檢定）：跟配樂共用開關，播的時候把配樂壓小 3 秒
+const SFX = { tideSanity: 'assets/music/tide-sanity-sting.mp3' };
+const sfxBuf = {};
+export function playSfx(id) {
+  if (!SFX[id] || !musicOn()) return;
+  const ac = context(); if (!ac) return;
+  if (ac.state === 'suspended') ac.resume().catch(() => {});
+  (sfxBuf[id] ||= fetch(SFX[id]).then((r) => r.arrayBuffer()).then((d) => new Promise((ok, fail) => ac.decodeAudioData(d, ok, fail))).catch((e) => { delete sfxBuf[id]; throw e; }))
+    .then((buffer) => {
+      const s = ac.createBufferSource(); s.buffer = buffer; const g = ac.createGain(); g.gain.value = 0.8; s.connect(g); g.connect(ac.destination);
+      const t = ac.currentTime + 0.02; s.start(t);
+      if (source) { gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(VOLUME * 0.3, t + 0.3); gain.gain.setValueAtTime(VOLUME * 0.3, t + 3); gain.gain.linearRampToValueAtTime(VOLUME, t + 4.5); }
+    }).catch(() => {});
+}

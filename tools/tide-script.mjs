@@ -346,7 +346,7 @@ function chapter(ch) {
 
 // CH10 劇本只在章首列了 067～071，德寶照內容配（12/10）；其他章沒標的會跟前一個場景
 const BG_FILL = {
-  '09': { E00: 'BG-MW-059', R01: 'BG-MW-013', R02: 'BG-MW-006', R03: 'BG-MW-033', R04: 'BG-MW-010' },
+  '09': { E00: 'BG-MW-059', R01: 'BG-MW-013', R02: 'BG-MW-006', R03: 'BG-MW-033', R04: 'BG-MW-010', E15: 'BG-MW-010' },
   '10': { E01: 'BG-MW-067', E02: 'BG-MW-068', E03: 'BG-MW-069', E04: 'BG-MW-069', E05: 'BG-MW-045', E07: 'BG-MW-070', E08: 'BG-MW-033', E09: 'BG-MW-071',
     'E10-A': 'BG-MW-067', 'E10-B': 'BG-MW-070', 'E10-C': 'BG-MW-045', 'E10-D': 'BG-MW-047', 'E10-E': 'BG-MW-063', 'E10-F': 'BG-MW-070', 'E10-G': 'BG-MW-065',
     END01: 'CG-MW-END01', END02: 'CG-MW-END02', END03: 'CG-MW-END03', END04: 'CG-MW-END04', END05: 'CG-MW-END05', END06: 'CG-MW-END06', END07: 'CG-MW-END07', END08: 'CG-MW-END08', BAD: 'BG-MW-071', HATCH: 'BG-MW-033' },

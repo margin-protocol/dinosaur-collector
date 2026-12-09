@@ -4,10 +4,10 @@
 import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
 import { classOf } from './dice.js';
 import { CLASSES } from './dice-data.js';
-import { BOOK, ART, PROFS, PROF_ORDER, NPCS, ITEMS, HATCH, CHAPTERS, SLOTS, CLASS_SKILLS, loadChapter, sceneArt, npcArt, npcGhost, profArt } from './tide-data.js';
+import { BOOK, ART, PROFS, PROF_ORDER, NPCS, ITEMS, HATCH, CHAPTERS, SLOTS, CLASS_SKILLS, loadChapter, sceneArt, npcArt, npcGhost, musicFor, profArt } from './tide-data.js';
 import * as tide from './tide.js';
 import { feedStory } from './tide-theater.js';
-import { startTheaterMusic, stopTheaterMusic, musicOn, setMusicOn, pauseForHidden } from './theater-music.js';
+import { startTheaterMusic, stopTheaterMusic, musicOn, setMusicOn, pauseForHidden, playSfx } from './theater-music.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const rich = (s) => esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>');
@@ -19,10 +19,13 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
   // 劇場：每一步都先演一次（湘 12/10「全部都用演的」，原本兩句以上居民台詞才演），演完再看文字；調查筆記旁可以關
   const THEATER_KEY = 'siang-collector:tide-theater:v1';
   const theaterOn = () => { try { return localStorage.getItem(THEATER_KEY) !== 'off'; } catch { return true; } };
+  const curScene = (r) => { const scs = [...(r?.frames || [])].reverse().map((f) => chap && tide.sceneOf(chap, f.id)).filter(Boolean); return scs.find((x) => x.bg) || scs[0] || null; };
+  const curBg = (r) => { let bg = curScene(r)?.bg || null; for (const e of r?.feed || []) if (e.bg) bg = e.bg; return bg; };
+  const track = () => musicFor(curBg(run()), curScene(run())?.id);
   const stageFeed = (r) => new Promise((done) => {
     if (!playTheater || !theaterOn() || !r?.feed) return done();
-    const scs = [...(r.frames || [])].reverse().map((f) => tide.sceneOf(chap, f.id)).filter(Boolean); const sc = scs.find((x) => x.bg) || scs[0];
-    const id = feedStory(r.feed, { title: sc?.title || '', bg: sc?.bg || null, res: r.res, san: r.san });
+    const sc = curScene(r);
+    const id = feedStory(r.feed, { title: sc?.title || '', bg: sc?.bg || null, res: r.res, san: r.san, id: sc?.id || '' });
     if (!id) return done(); playTheater(id, done);
   });
   document.addEventListener('visibilitychange', () => { if (mode === 'play' && !root?.hidden) pauseForHidden(document.hidden); });
@@ -195,6 +198,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     const res = await mutate((x) => fn(x, chap));
     if (!res) return;
     fresh = true; await render(); fresh = false; if (top) scrollTop();
+    startTheaterMusic(track()); // 走進／走出海底房間就換曲
     await stageFeed(run());
     spinRolls();
     if (!wasEnd && run()?.wait?.kind === 'end') await playEnd(chap);
@@ -207,7 +211,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     const go = (el, delay) => setTimeout(() => {
       const die = el.querySelector('.tide-roll__die'); const final = die.textContent; const sanity = el.classList.contains('tide-sanity');
       if (still) { el.classList.remove('is-pending'); return; }
-      el.classList.add('is-rolling'); const t0 = performance.now();
+      el.classList.add('is-rolling'); const t0 = performance.now(); if (sanity) playSfx('tideSanity'); // 湘 12/10 挑的心神檢定音效
       const tick = setInterval(() => { die.textContent = String(1 + Math.floor(Math.random() * 100)); if (performance.now() - t0 > (sanity ? 1300 : 900)) { clearInterval(tick); die.textContent = final; el.classList.remove('is-pending', 'is-rolling'); el.classList.add('is-landed'); if (sanity && el.classList.contains('is-bad')) shock(el); } }, 60);
     }, delay);
     const io = new IntersectionObserver((ents) => { let k = 0; for (const e of ents) if (e.isIntersecting) { io.unobserve(e.target); go(e.target, 250 + 380 * k++); } }, { threshold: 0.6 });
@@ -229,7 +233,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       const t0 = Date.now();
       ov.addEventListener('click', () => {
         if (!ov.classList.contains('is-all') && Date.now() - t0 < 10500) { ov.classList.add('is-all'); return; }
-        ov.classList.add('is-off'); startTheaterMusic('tide'); setTimeout(() => { ov.remove(); done(); }, 700);
+        ov.classList.add('is-off'); startTheaterMusic(track()); setTimeout(() => { ov.remove(); done(); }, 700);
       });
     });
   }
@@ -237,7 +241,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
   root?.addEventListener('click', async (ev) => {
     const b = ev.target.closest('button'); if (!b || b.disabled || busy) return;
     // 配樂（12/10 湘挑 Crime Piano）：在書裡點任何按鈕就接著播（手機要在點擊裡才能出聲）；回封面就停
-    if (b.dataset.act === 'cover') stopTheaterMusic(); else if (mode === 'play' || ['start', 'next', 'resume'].includes(b.dataset.act) || b.dataset.file != null) startTheaterMusic('tide');
+    if (b.dataset.act === 'cover') stopTheaterMusic(); else if (mode === 'play' || ['start', 'next', 'resume'].includes(b.dataset.act) || b.dataset.file != null) startTheaterMusic(track());
     const d = b.dataset;
     if (d.act === 'new') { mode = 'prof'; prof = null; pick = []; slot = null; return render(); }
     if (d.act === 'cover') { mode = 'cover'; notes = false; return render(); }
@@ -262,7 +266,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       mode = 'play'; lastSnap = null; await render(); scrollTop(); return stageFeed(run());
     }
     if (d.act === 'theater') { try { localStorage.setItem(THEATER_KEY, theaterOn() ? 'off' : 'on'); } catch {} toast(theaterOn() ? '劇場打開了，每一步都會先演一次。' : '劇場關掉了，只看文字。'); return render(); }
-    if (d.act === 'music') { const on = !musicOn(); setMusicOn(on); if (on) startTheaterMusic('tide'); return render(); }
+    if (d.act === 'music') { const on = !musicOn(); setMusicOn(on); if (on) startTheaterMusic(track()); return render(); }
     if (d.act === 'notes') { notes = !notes; await render(); return window.scrollTo(0, 0); }
     if (d.act === 'pray') return act((r) => tide.pray(r), { top: false });
     if (d.opt) return act((r, c) => tide.choose(r, c, d.opt));

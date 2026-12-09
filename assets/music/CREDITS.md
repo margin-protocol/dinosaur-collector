@@ -17,4 +17,13 @@
 - tide-devil-sleeps-upstairs.mp3：《潮汐之下》章末童謠畫面配樂。
   原曲「Terrorwave - The Devil Sleeps Upstairs」（Pixabay 編號 561326，上傳者 slimeyfox，依湘給的檔名），Pixabay Content License（可商用、可剪輯、不需標示作者）。
   湘 2026-12-10 選定。剪輯：去頭尾空白、尾端補 1.2 秒靜音循環、音量 -17 LUFS、64k MP3。
+- tide-underwater-cavern.mp3：《潮汐之下》海底房間（BG-MW-060～065）配樂。
+  原曲「Underwater Cavern」（Pixabay 編號 482364，上傳者 purrplecat，依湘給的檔名），Pixabay Content License（可商用、可剪輯、不需標示作者）。
+  湘 2026-12-10 選定。剪輯：去頭尾空白、尾端補 1.2 秒靜音循環、音量 -17 LUFS、64k MP3。
+- tide-music-box-celesta.mp3：《潮汐之下》結局／孵化配樂。
+  原曲「Whispered Orchestration for Music Box and Celesta」（Pixabay 編號 625897，上傳者 ondrosik，依湘給的檔名），Pixabay Content License（可商用、可剪輯、不需標示作者）。
+  湘 2026-12-10 選定。剪輯同上。
+- tide-sanity-sting.mp3：《潮汐之下》心神檢定音效。
+  原曲「Horror Music」（Pixabay 編號 629101，上傳者 yevhenastafiev，依湘給的檔名）開頭 4.6 秒，Pixabay Content License（可商用、可剪輯、不需標示作者）。
+  湘 2026-12-10 選定。剪輯：取開頭重擊、尾端 1.4 秒淡出、-16 LUFS、64k MP3。
 - 這些檔案的權利屬於原作者，不在本專案 LICENSE 的範圍內，請勿單獨取用或轉售。
