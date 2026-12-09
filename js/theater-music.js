@@ -4,7 +4,9 @@
 // 開關只存在這台裝置（localStorage），不進存檔。檔案第一次要播才下載，不拖慢開遊戲。
 // island：島嶼不歸檔支線（12/5 湘：用宣傳片那首 Moonlight Mambo）
 // animals：萬物不標價支線（12/9 湘：宣傳片那首 Little Story）
-const TRACKS = { mo: 'assets/music/mohen-guzheng.mp3', island: 'assets/music/island-mambo.mp3', animals: 'assets/music/animals-little-story.mp3' };
+// tide：潮汐之下（12/10 湘挑 Crime Piano）；書頁和劇場一路接著播，不會每開一次劇場就重來
+// tideEnd：潮汐之下章末黑底童謠（12/10 湘挑 The Devil Sleeps Upstairs），關掉章末畫面再換回 tide
+const TRACKS = { tide: 'assets/music/tide-crime-piano.mp3', tideEnd: 'assets/music/tide-devil-sleeps-upstairs.mp3', mo: 'assets/music/mohen-guzheng.mp3', island: 'assets/music/island-mambo.mp3', animals: 'assets/music/animals-little-story.mp3' };
 const KEY = 'siang-collector:theater-music:v1';
 const VOLUME = 0.42; // 淡淡的，不蓋過看字的節奏
 const FADE_IN = 1.6, FADE_OUT = 0.7;

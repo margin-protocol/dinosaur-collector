@@ -7,6 +7,7 @@ import { CLASSES } from './dice-data.js';
 import { BOOK, ART, PROFS, PROF_ORDER, NPCS, ITEMS, HATCH, CHAPTERS, SLOTS, CLASS_SKILLS, loadChapter, sceneArt, npcArt, npcGhost, profArt } from './tide-data.js';
 import * as tide from './tide.js';
 import { feedStory } from './tide-theater.js';
+import { startTheaterMusic, stopTheaterMusic, musicOn, setMusicOn, pauseForHidden } from './theater-music.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const rich = (s) => esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>');
@@ -24,6 +25,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     const id = feedStory(r.feed, { title: sc?.title || '', bg: sc?.bg || null, res: r.res, san: r.san });
     if (!id) return done(); playTheater(id, done);
   });
+  document.addEventListener('visibilitychange', () => { if (mode === 'play' && !root?.hidden) pauseForHidden(document.hidden); });
   let mode = 'cover'; let prof = null; let pick = []; let teamCls = 'all'; let slot = null; let busy = false; let notes = false; let chap = null; let chapId = null; let lastSnap = null; let fresh = false; // fresh：這次 render 是剛擲完骰，骰子要先轉再停（湘 12/10 要動畫）
   const t = () => getState().tide || {};
   const run = () => t().run || null;
@@ -80,7 +82,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
   function barHtml(r) {
     const bar = (k, max) => `<div class="tide-stat tide-stat--${k}${k === 'san' && r.san <= 30 ? ' is-low' : ''}${k === 'fat' && r.fat >= 80 ? ' is-low' : ''}"><span>${STAT[k]}</span><i><b style="width:${Math.round((r[k] / max) * 100)}%"></b></i><em>${k === 'san' && r.san <= 0 ? '—' : r[k]}</em></div>`;
     return `<div class="tide-bar"><div class="tide-stats">${bar('san', 100)}${bar('hp', 12)}${bar('res', 100)}${bar('fat', 100)}</div>
-      <div class="tide-tools"><span>CH${esc(r.ch)}・${esc(PROFS[r.prof].name)}</span>${r.prof === '神職人員' && !r.chUsed?.pray && ['opts', 'locs'].includes(r.wait?.kind) ? '<button type="button" class="tide-mini" data-act="pray">祈禱</button>' : ''}<button type="button" class="tide-mini" data-act="theater">劇場${theaterOn() ? '開' : '關'}</button><button type="button" class="tide-mini" data-act="notes">調查筆記</button><button type="button" class="tide-mini" data-act="cover">離開</button></div></div>`;
+      <div class="tide-tools"><span>CH${esc(r.ch)}・${esc(PROFS[r.prof].name)}</span>${r.prof === '神職人員' && !r.chUsed?.pray && ['opts', 'locs'].includes(r.wait?.kind) ? '<button type="button" class="tide-mini" data-act="pray">祈禱</button>' : ''}<button type="button" class="tide-mini" data-act="theater">劇場${theaterOn() ? '開' : '關'}</button><button type="button" class="tide-mini tide-mini--icon${musicOn() ? '' : ' is-off'}" data-act="music" aria-pressed="${musicOn()}" aria-label="配樂">♪</button><button type="button" class="tide-mini" data-act="notes">調查筆記</button><button type="button" class="tide-mini" data-act="cover">離開</button></div></div>`;
   }
 
   // 文件裡的欄位：{name} 研究者名字、{prof} 職業、{sleep} 昨晚睡法、{obs} 依睡法的臨床觀察
@@ -223,16 +225,19 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       const ov = document.createElement('div'); ov.className = `tide-endfx tide-endfx--${String(ch.id).toLowerCase()}`; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', lines[0]);
       ov.innerHTML = `<div class="tide-endfx__in">${lines.map((l, i) => `<p class="${i === 0 ? 'is-head' : /^\*/.test(l) ? 'is-rhyme is-en' : /^NEXT/.test(l) ? 'is-next' : i >= 2 ? 'is-rhyme' : 'is-title'}" style="--d:${[0.6, 2.2, 4.4, 7, 9.8][Math.min(i, 4)] + (i > 4 ? (i - 4) * 1.2 : 0)}s">${i === 1 ? rich(l).replace('／', '<br>') : rich(l)}</p>`).join('')}<small class="tide-endfx__tap" style="--d:${lines.length > 4 ? 11.5 : 9}s">點一下繼續</small></div>`;
       document.body.append(ov); requestAnimationFrame(() => ov.classList.add('is-on'));
+      startTheaterMusic('tideEnd');
       const t0 = Date.now();
       ov.addEventListener('click', () => {
         if (!ov.classList.contains('is-all') && Date.now() - t0 < 10500) { ov.classList.add('is-all'); return; }
-        ov.classList.add('is-off'); setTimeout(() => { ov.remove(); done(); }, 700);
+        ov.classList.add('is-off'); startTheaterMusic('tide'); setTimeout(() => { ov.remove(); done(); }, 700);
       });
     });
   }
 
   root?.addEventListener('click', async (ev) => {
     const b = ev.target.closest('button'); if (!b || b.disabled || busy) return;
+    // 配樂（12/10 湘挑 Crime Piano）：在書裡點任何按鈕就接著播（手機要在點擊裡才能出聲）；回封面就停
+    if (b.dataset.act === 'cover') stopTheaterMusic(); else if (mode === 'play' || ['start', 'next', 'resume'].includes(b.dataset.act) || b.dataset.file != null) startTheaterMusic('tide');
     const d = b.dataset;
     if (d.act === 'new') { mode = 'prof'; prof = null; pick = []; slot = null; return render(); }
     if (d.act === 'cover') { mode = 'cover'; notes = false; return render(); }
@@ -256,7 +261,8 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       await save((s) => { const tt = tide.ensureTide(s); const r = tide.runFromFile(tt.files[Number(d.file)], n); if (!r) return null; r.slot = Number(d.file); tt.run = r; tide.startChapter(r, chap); return true; });
       mode = 'play'; lastSnap = null; await render(); scrollTop(); return stageFeed(run());
     }
-    if (d.act === 'theater') { try { localStorage.setItem(THEATER_KEY, theaterOn() ? 'off' : 'on'); } catch {} toast(theaterOn() ? '劇場打開了，有人說話的段落會先演一次。' : '劇場關掉了，只看文字。'); return render(); }
+    if (d.act === 'theater') { try { localStorage.setItem(THEATER_KEY, theaterOn() ? 'off' : 'on'); } catch {} toast(theaterOn() ? '劇場打開了，每一步都會先演一次。' : '劇場關掉了，只看文字。'); return render(); }
+    if (d.act === 'music') { const on = !musicOn(); setMusicOn(on); if (on) startTheaterMusic('tide'); return render(); }
     if (d.act === 'notes') { notes = !notes; await render(); return window.scrollTo(0, 0); }
     if (d.act === 'pray') return act((r) => tide.pray(r), { top: false });
     if (d.opt) return act((r, c) => tide.choose(r, c, d.opt));

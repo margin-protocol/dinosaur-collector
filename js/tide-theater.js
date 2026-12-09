@@ -49,6 +49,6 @@ export function feedStory(feed, { title = '', bg = null, min = 0, res = null, sa
     const cast = Object.entries(slots).filter(([, x]) => x).map(([side, x]) => [x, side]);
     return { ...(i === 0 ? { bg: SCENE_RES[scene] && res != null ? `mw:${scene}@${resTier(res)}` : `mw:${scene}`, act: head, newAct: true, cam: [50, 50, 1], tone: '' } : {}), cast, ...(k ? { who: k } : {}), text: l.text };
   });
-  registerStory('mw:feed', { chapter: 'mw', skin: SCENE_CLEAR.has(scene) ? 'tide-b-clear' : 'tide-b', noEnd: true, title: head || BOOK.title, subtitle: '', endTitle: '', endSmall: '', closeLabel: '繼續', beats }, { actors: acts, bg: bgMap() });
+  registerStory('mw:feed', { chapter: 'mw', skin: SCENE_CLEAR.has(scene) ? 'tide-b-clear' : 'tide-b', noEnd: true, music: 'tide', musicKeep: true, title: head || BOOK.title, subtitle: '', endTitle: '', endSmall: '', closeLabel: '繼續', beats }, { actors: acts, bg: bgMap() });
   return 'mw:feed';
 }

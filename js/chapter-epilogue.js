@@ -499,7 +499,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     next();
   });
   stage.addEventListener('keydown', (e) => { if (e.target === stage && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight')) { e.preventDefault(); next(); } });
-  dialog.addEventListener('close', () => { stopTimers(); stopTheaterMusic(); onActivity(); });
+  dialog.addEventListener('close', () => { stopTimers(); if (!ep?.musicKeep) stopTheaterMusic(); onActivity(); }); // musicKeep：關劇場後音樂接著播（潮汐之下書頁）
   document.addEventListener('visibilitychange', () => { if (!dialog.open) return; pauseForHidden(document.hidden); if (document.hidden) clearTimeout(autoTimer); else if (!typing) finishLine(); });
   return { play, has: (id) => Boolean(epilogueFor(id)), sequelOf: (id) => epilogueFor(id)?.sequel || null };
 }
