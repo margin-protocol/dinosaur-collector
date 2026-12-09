@@ -1,0 +1,205 @@
+// 骰命之書 II《潮汐之下》的畫面（12/9 試玩版：CH01～02，測試服）。
+// 封面（調查檔三格）→ 選職業 → 選三位同行居民 → 選存檔格 → 章節（場景正文、文件、擲骰、選項）→ 章末休息、存進調查檔。
+// 規則在 tide.js，劇本在 tide-chNN.js（tools/tide-script.mjs 轉的）。存檔一律走 update(fn)，擲骰先存再畫，重開不能重擲。
+import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
+import { classOf } from './dice.js';
+import { CLASSES } from './dice-data.js';
+import { BOOK, ART, PROFS, PROF_ORDER, NPCS, ITEMS, CHAPTERS, SLOTS, CLASS_SKILLS, loadChapter, sceneArt, npcArt, profArt } from './tide-data.js';
+import * as tide from './tide.js';
+
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const rich = (s) => esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>');
+const STAT = { san: '理智', hp: '生命', res: '共振', fat: '疲勞' };
+const signed = (v) => (v > 0 ? `+${v}` : `${v}`);
+const when = (t) => { if (!t) return ''; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+
+export function createTideBook({ root, getState, update, toast = () => {} }) {
+  let mode = 'cover'; let prof = null; let pick = []; let slot = null; let busy = false; let notes = false; let chap = null; let chapId = null; let lastSnap = null;
+  const t = () => getState().tide || {};
+  const run = () => t().run || null;
+
+  async function save(fn) { if (busy) return null; busy = true; try { return await update(fn); } finally { busy = false; } }
+  async function ensureChapter(id) { if (chapId !== id) { chap = await loadChapter(id); chapId = id; } return chap; }
+  const mutate = (fn) => save((s) => { const r = tide.ensureTide(s).run; if (r) return fn(r, s); });
+
+  // ── 封面 ──
+  function coverHtml() {
+    const r = run(); const files = t().files || [];
+    return `<header class="tide-cover"><img src="${ART}cover.webp" alt=""><div><small>異世 ${BOOK.code}・${esc(BOOK.en)}</small><h1>${BOOK.name}《${BOOK.title}》</h1><p>${esc(BOOK.year)}，${esc(BOOK.town)}。一封死者寄來的信，請你在大潮之前抵達。</p></div></header>
+      <section class="tide-panel">
+        ${r && r.ch ? `<button type="button" class="tide-primary" data-act="resume">繼續調查｜CH${esc(r.ch)}</button>` : ''}
+        <button type="button" class="${r ? 'tide-text' : 'tide-primary'}" data-act="new">開始新的調查</button>
+        <p class="tide-note">試玩版開放第一、二章。每章結束可以存進調查檔；同一格一路玩下去，才算同一次調查。</p>
+      </section>
+      <section class="tide-panel"><h2>調查檔</h2>
+        <div class="tide-files">${Array.from({ length: SLOTS }, (_, i) => { const f = files[i]; const last = f ? Object.keys(f.snaps || {}).sort().pop() : null; const s = last ? f.snaps[last] : null;
+          return f && s ? `<div class="tide-file"><img src="${profArt(f.prof)}" alt=""><div><b>${esc(f.name)}</b><small>CH${esc(last)} 結束・理智 ${s.san}・共振 ${s.res}・生命 ${s.hp}</small><small>${when(f.saved)}</small></div>${CHAPTERS.includes(nextCh(last)) ? `<button type="button" class="tide-mini" data-file="${i}">接著玩 CH${nextCh(last)}</button>` : '<span class="tide-mini is-off">下一章準備中</span>'}</div>`
+            : `<div class="tide-file is-empty"><span>第 ${i + 1} 格・空</span></div>`; }).join('')}</div></section>`;
+  }
+  const nextCh = (c) => CHAPTERS[CHAPTERS.indexOf(c) + 1] || String(Number(c) + 1).padStart(2, '0');
+
+  function profHtml() {
+    return `<section class="tide-panel"><h2>你的職業</h2><p class="tide-note">調查員就是你。職業決定你擅長的技能（其他技能都是 20）。</p>
+      <div class="tide-profs">${PROF_ORDER.map((k) => { const p = PROFS[k]; return `<button type="button" class="tide-prof${prof === k ? ' is-on' : ''}" data-prof="${k}" aria-pressed="${prof === k}"><img src="${profArt(k)}" alt=""><span><b>${esc(p.name)}</b><small>${Object.entries(p.skills).map(([s, v]) => `${s} ${v}`).join('・')}</small><em>${esc(p.gift)}：${esc(p.giftText)}</em></span></button>`; }).join('')}</div>
+      <div class="tide-row"><button type="button" class="tide-text" data-act="cover">返回</button><button type="button" class="tide-primary" data-act="team" ${prof ? '' : 'disabled'}>下一步</button></div></section>`;
+  }
+
+  function teamHtml() {
+    const s = getState(); const owned = Object.keys(CHARACTERS).filter((no) => s.dex?.[no]);
+    return `<section class="tide-panel"><h2>同行的三位居民 <span>${pick.length}／3</span></h2><p class="tide-note">他們不會走進霧汐鎮的事件裡，只在章節之間陪你說話。擅長的技能對上了，那次檢定多擲一顆十位骰（取小）。</p>
+      <div class="tide-res">${owned.map((no) => { const c = CLASSES[classOf(no, CHARACTERS)]; const sk = CLASS_SKILLS[classOf(no, CHARACTERS)] || []; const on = pick.includes(no);
+        return `<button type="button" class="tide-pick${on ? ' is-on' : ''}" data-pick="${esc(no)}" aria-pressed="${on}"><img data-no="${esc(no)}" alt=""><b>${esc(CHARACTERS[no].name)}</b><small>${esc(c?.name || '')}・${sk.join('、')}</small></button>`; }).join('') || '<p class="tide-note">還沒有居民可以同行。</p>'}</div>
+      <div class="tide-row"><button type="button" class="tide-text" data-act="prof">返回</button><button type="button" class="tide-primary" data-act="slot" ${pick.length === 3 || (owned.length < 3 && pick.length === owned.length) ? '' : 'disabled'}>下一步</button></div></section>`;
+  }
+
+  function slotHtml() {
+    const files = t().files || [];
+    return `<section class="tide-panel"><h2>存在哪一格？</h2><p class="tide-note">每章結束會存進這一格。選有資料的格子，舊的調查會被這次覆蓋（第一章打完存檔時才會真的蓋掉）。</p>
+      <div class="tide-files">${Array.from({ length: SLOTS }, (_, i) => { const f = files[i]; return `<button type="button" class="tide-file tide-slot${slot === i ? ' is-on' : ''}" data-slot="${i}"><b>第 ${i + 1} 格</b><small>${f ? `${esc(f.name)}（會被覆蓋）` : '空'}</small></button>`; }).join('')}</div>
+      <div class="tide-row"><button type="button" class="tide-text" data-act="team">返回</button><button type="button" class="tide-primary" data-act="start" ${slot != null ? '' : 'disabled'}>出發前往霧汐鎮</button></div></section>`;
+  }
+
+  // ── 調查中 ──
+  function barHtml(r) {
+    const bar = (k, max) => `<div class="tide-stat tide-stat--${k}${k === 'san' && r.san <= 30 ? ' is-low' : ''}${k === 'fat' && r.fat >= 80 ? ' is-low' : ''}"><span>${STAT[k]}</span><i><b style="width:${Math.round((r[k] / max) * 100)}%"></b></i><em>${k === 'san' && r.san <= 0 ? '—' : r[k]}</em></div>`;
+    return `<div class="tide-bar"><div class="tide-stats">${bar('san', 100)}${bar('hp', 12)}${bar('res', 100)}${bar('fat', 100)}</div>
+      <div class="tide-tools"><span>CH${esc(r.ch)}・${esc(PROFS[r.prof].name)}</span>${r.prof === '神職人員' && !r.chUsed?.pray && ['opts', 'locs'].includes(r.wait?.kind) ? '<button type="button" class="tide-mini" data-act="pray">祈禱</button>' : ''}<button type="button" class="tide-mini" data-act="notes">調查筆記</button><button type="button" class="tide-mini" data-act="cover">離開</button></div></div>`;
+  }
+
+  function docHtml(d) {
+    return `<figure class="tide-doc">${d.title ? `<figcaption>${esc(d.title)}</figcaption>` : ''}${d.en.length ? `<div class="tide-doc__en">${d.en.map((l) => `<p>${rich(l)}</p>`).join('')}</div>` : ''}${d.zh.length ? `<div class="tide-doc__zh">${d.zh.map((l) => `<p>${rich(l)}</p>`).join('')}</div>` : ''}</figure>`;
+  }
+  function rollHtml(x) {
+    const ok = x.ok; const dice = x.tens.length > 1 ? `十位擲了 ${x.tens.join('、')}，${x.net > 0 ? '取小' : '取大'}` : '';
+    return `<div class="tide-roll ${ok ? 'is-ok' : 'is-bad'}${x.grade === 4 ? ' is-crit' : ''}${x.grade === -1 ? ' is-fumble' : ''}"><span class="tide-roll__die">${x.roll}</span><div><b>${esc(x.skill)} ${x.value}${x.need > 1 ? `｜要${tide.LEVEL_NAME[x.need]}` : ''}</b><small>${tide.GRADE_NAME[x.grade]}${x.pushed ? '（孤注一擲）' : ''}${x.why.length ? `・${x.why.join('、')}` : ''}${dice ? `・${dice}` : ''}${x.gift ? '・蛛絲馬跡：線索還是到手了' : ''}</small></div></div>`;
+  }
+  function feedHtml(r) {
+    return r.feed.map((e) => {
+      if (e.chapter) return `<header class="tide-chapter"><small>${esc(e.chapter)}${e.date ? `｜${esc(e.date)}` : ''}</small><h1>${esc(e.title)}</h1>${e.en ? `<p>${esc(e.en)}</p>` : ''}</header>`;
+      if (e.scene != null) return `<div class="tide-scene">${e.bg ? `<div class="tide-scene__img" style="background-image:url('${sceneArt(e.bg, r.ch)}')"></div>` : ''}${e.scene ? `<h2>${esc(e.scene)}${e.en ? `<small>${esc(e.en)}</small>` : ''}</h2>` : ''}${e.time ? `<small class="tide-time">${esc(e.time)}</small>` : ''}</div>`;
+      if (e.bg) return `<div class="tide-scene"><div class="tide-scene__img" style="background-image:url('${sceneArt(e.bg, r.ch)}')"></div></div>`;
+      if (e.p != null) return `<p class="tide-p${/^[「『]/.test(e.p) ? ' is-say' : ''}${/^\*.*\*$/.test(e.p) ? ' is-em' : ''}">${rich(e.p)}</p>`;
+      if (e.h) return `<h3 class="tide-h">${esc(e.h)}</h3>`;
+      if (e.doc) return docHtml(e.doc);
+      if (e.you) return `<p class="tide-you">${e.pushed ? '孤注一擲：' : ''}${esc(e.you)}</p>`;
+      if (e.roll) return rollHtml(e.roll);
+      if (e.sanity) { const s = e.sanity; return `<div class="tide-roll tide-sanity ${s.pass ? 'is-ok' : 'is-bad'}"><span class="tide-roll__die">${s.roll}</span><div><b>心神檢定｜理智 ${s.san}</b><small>${s.pass ? '撐住了' : '動搖了'}（${s.a}／${s.b}）${s.loss ? `・理智 −${s.loss}` : ''}</small>${s.say ? `<em>${esc(s.say)}</em>` : ''}</div></div>`; }
+      if (e.stat) return `<span class="tide-chip tide-chip--${e.stat}">${STAT[e.stat]} ${signed(e.d)}</span>`;
+      if (e.clue) return `<div class="tide-get"><b>${e.main ? '主線線索' : '線索'}${e.partial ? '（殘缺）' : ''}</b>${esc(e.id ? `${e.id} ` : '')}${esc(e.clue)}</div>`;
+      if (e.item) { const it = ITEMS[e.item]; return `<div class="tide-get tide-get--item">${it ? `<img src="${ART}${it.art}.webp" alt="">` : ''}<span><b>道具</b>${esc(e.item)}</span></div>`; }
+      if (e.npc) { const n = NPCS[e.npc]; return n ? `<div class="tide-npc"><img src="${npcArt(e.npc)}" alt=""><span><small>人物檔案・${esc(e.npc)}</small><b>${esc(n.name)}</b><em>${esc(n.en)}・${n.age} 歲・${esc(n.role)}</em></span></div>` : ''; }
+      if (e.frag) return `<div class="tide-get tide-get--frag"><b>未辨識的旋律 0${e.frag}／04</b>收進了調查筆記。</div>`;
+      if (e.trust) return `<span class="tide-chip">${esc(e.trust)} 的信任 ${e.d > 0 ? '↑' : '↓'}</span>`;
+      if (e.said) return `<span class="tide-chip">證詞簿：${esc(e.who)}</span>`;
+      if (e.note) return `<p class="tide-note-line is-${e.kind || 'x'}">${esc(e.note)}</p>`;
+      return '';
+    }).join('').replace(/(<span class="tide-chip[^]*?<\/span>)+/g, (m) => `<div class="tide-chips">${m}</div>`);
+  }
+
+  function choicesHtml(r) {
+    const w = r.wait || {};
+    if (w.kind === 'locs') {
+      const sc = tide.sceneOf(chap, w.scene); const seen = (r.visited[w.scene] || []).length;
+      return `<div class="tide-choices"><p class="tide-note">要去哪裡？（${sc.leave ? `${sc.locs.length} 處可以去 ${sc.leave} 處，` : ''}已經去過 ${seen} 處）</p>${tide.locsOf(r, chap).map((l) => `<button type="button" class="tide-opt" data-loc="${l.key}" ${l.seen ? 'disabled' : ''}>${esc(l.name)}${l.seen ? '（去過了）' : ''}</button>`).join('')}</div>`;
+    }
+    if (w.kind === 'opts') {
+      const os = tide.optionsOf(r, chap);
+      const btn = (o) => `<button type="button" class="tide-opt${o.locked ? ' is-locked' : ''}" data-opt="${esc(o.key)}" ${o.locked ? 'disabled' : ''}>${esc(o.label)}${o.check ? `<small>${o.check.skills.map((s) => `${s} ${tide.skillOf(r, s)}`).join('／')}${o.check.lv > 1 ? `｜${tide.LEVEL_NAME[o.check.lv]}` : ''}${r.teamSkills.some((s) => o.check.skills.includes(s)) ? '・同行者加骰' : ''}</small>` : ''}${o.locked ? '<small>還缺一些線索</small>' : ''}${o.note ? `<small>${esc(o.note)}</small>` : ''}</button>`;
+      return `<div class="tide-choices">${os.map(btn).join('')}${r.loc ? `<button type="button" class="tide-opt is-leave" data-act="leaveloc">離開這裡</button>` : ''}</div>`;
+    }
+    if (w.kind === 'push') return `<div class="tide-choices"><p class="tide-note">沒成功。要硬來一次嗎？再擲一次，疲勞 +10；再失敗的後果會更重。</p><button type="button" class="tide-opt" data-push="1">孤注一擲：${esc(w.label)}</button><button type="button" class="tide-opt is-leave" data-push="0">算了</button></div>`;
+    if (w.kind === 'dead') return `<div class="tide-choices"><p class="tide-note-line is-broken">你的生命歸零了。這一章從頭開始，前面章節的調查都還在。</p><button type="button" class="tide-primary" data-act="restart">從這章開頭重新開始</button></div>`;
+    if (w.kind === 'end') return `<div class="tide-choices"><div class="tide-end">${(chap.end || []).map((l) => `<p>${rich(l)}</p>`).join('')}</div><button type="button" class="tide-primary" data-act="rest">回灰鷗旅館休息</button></div>`;
+    if (w.kind === 'rested') {
+      const files = t().files || [];
+      return `<div class="tide-choices"><div class="tide-end"><p>你回到灰鷗旅館。</p><div class="tide-chips">${w.rec.map((x) => `<span class="tide-chip tide-chip--${x.stat}">${STAT[x.stat]} ${signed(x.d)}</span>`).join('')}</div></div>
+        ${lastSnap ? `<p class="tide-note">存進調查檔（建議存回你出發時選的第 ${r.slot + 1} 格）</p><div class="tide-files">${Array.from({ length: SLOTS }, (_, i) => `<button type="button" class="tide-file tide-slot${i === r.slot ? ' is-on' : ''}" data-save="${i}"><b>第 ${i + 1} 格</b><small>${files[i] ? esc(files[i].name) : '空'}</small></button>`).join('')}</div>`
+          : (r.ch && CHAPTERS.includes(r.ch) ? `<button type="button" class="tide-primary" data-act="next">前往 CH${esc(r.ch)}</button>` : '<p class="tide-note">試玩版到這裡。下一章準備中，調查檔會留著，開放之後可以接著玩。</p><button type="button" class="tide-primary" data-act="cover">回到封面</button>')}</div>`;
+    }
+    return '';
+  }
+
+  function notesHtml(r) {
+    const clues = Object.entries(r.clues).filter(([, c]) => !c.hidden);
+    const rhyme = ['*One for the box beneath the ground,*｜一是埋在地下的盒子，', '*Two for the voices, one for the sound.*｜二是兩個聲音，卻只有一聲。'];
+    return `<div class="tide-notes"><div class="tide-notes__in"><header><h2>調查筆記</h2><button type="button" class="tide-mini" data-act="notes">關上</button></header>
+      <h3>線索 ${clues.length}</h3>${clues.length ? `<ul>${clues.map(([id, c]) => `<li><b>${/^CL-/.test(id) ? esc(id) : ''}</b> ${esc(c.name)}${c.partial ? '（殘缺）' : ''}${c.main ? '<em>主線</em>' : ''}</li>`).join('')}</ul>` : '<p class="tide-note">還沒有。</p>'}
+      <h3>道具</h3>${r.items.length ? `<div class="tide-items">${r.items.map((i) => `<span>${ITEMS[i] ? `<img src="${ART}${ITEMS[i].art}.webp" alt="">` : ''}${esc(i)}</span>`).join('')}</div>` : '<p class="tide-note">還沒有。</p>'}
+      <h3>人物檔案</h3>${r.npcs.length ? `<div class="tide-items">${r.npcs.map((n) => `<span><img src="${npcArt(n)}" alt="">${esc(NPCS[n].name)}</span>`).join('')}</div>` : '<p class="tide-note">還沒有。</p>'}
+      ${r.rhyme ? `<h3>《晚安，霧汐鎮》</h3>${rhyme.slice(0, CHAPTERS.indexOf(r.ch) + (r.wait?.kind === 'rested' ? 0 : 1) || 1).map((l) => `<p class="tide-p">${rich(l.replace('｜', '　'))}</p>`).join('')}` : ''}
+      ${r.frags.length ? `<h3>未辨識的旋律</h3>${r.frags.map((n) => `<p class="tide-p">0${n}／04　<em>The sea has no eyes, / But it watches you sleep.</em></p>`).join('')}` : ''}
+      <h3>技能</h3><div class="tide-skills">${tide.PROF_SKILLS(r.prof).map((x) => `<span${x.v > 20 ? ' class="is-on"' : ''}>${x.k} ${x.v}</span>`).join('')}</div></div></div>`;
+  }
+
+  async function render() {
+    if (!root) return;
+    const r = run();
+    if (mode === 'play' && r) {
+      await ensureChapter(r.wait?.kind === 'rested' ? r.chDone || chapId || r.ch : r.ch);
+      root.innerHTML = notes ? `<div class="tide">${barHtml(r)}${notesHtml(r)}</div>` : `<div class="tide">${barHtml(r)}<article class="tide-feed">${feedHtml(r)}</article>${choicesHtml(r)}</div>`;
+    } else {
+      if (mode === 'play') mode = 'cover';
+      root.innerHTML = `<div class="tide">${mode === 'prof' ? profHtml() : mode === 'team' ? teamHtml() : mode === 'slot' ? slotHtml() : coverHtml()}</div>`;
+      for (const img of root.querySelectorAll('img[data-no]')) { const ch = CHARACTERS[img.dataset.no]; if (ch) loadWithFallback(img, characterSources(ch.image)); }
+    }
+  }
+  const scrollTop = () => { const f = root.querySelector('.tide-feed'); (f || root).scrollIntoView({ block: 'start' }); window.scrollTo(0, 0); };
+
+  async function act(fn, { top = true } = {}) {
+    const r = run(); if (!r) return;
+    const id = r.ch; await ensureChapter(id);
+    const res = await mutate((x) => fn(x, chap));
+    if (!res) return;
+    await render(); if (top) scrollTop();
+  }
+
+  root?.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('button'); if (!b || b.disabled || busy) return;
+    const d = b.dataset;
+    if (d.act === 'new') { mode = 'prof'; prof = null; pick = []; slot = null; return render(); }
+    if (d.act === 'cover') { mode = 'cover'; notes = false; return render(); }
+    if (d.act === 'prof') { mode = 'prof'; return render(); }
+    if (d.act === 'team') { mode = 'team'; return render(); }
+    if (d.act === 'slot') { mode = 'slot'; return render(); }
+    if (d.prof) { prof = d.prof; return render(); }
+    if (d.pick) { pick = pick.includes(d.pick) ? pick.filter((x) => x !== d.pick) : pick.length < 3 ? [...pick, d.pick] : pick; return render(); }
+    if (d.slot) { slot = Number(d.slot); return render(); }
+    if (d.act === 'start') {
+      const first = CHAPTERS[0]; await ensureChapter(first);
+      const teamSkills = tide.teamSkillsOf(pick.map((no) => classOf(no, CHARACTERS)));
+      await save((s) => { const tt = tide.ensureTide(s); const r = tide.newRun({ prof, team: pick, teamSkills, slot }); tt.run = r; tt.runs++; tide.startChapter(r, chap); return true; });
+      mode = 'play'; lastSnap = null; await render(); return scrollTop();
+    }
+    if (d.act === 'resume') { mode = 'play'; return render(); }
+    if (d.file != null) {
+      const f = t().files[Number(d.file)]; const last = Object.keys(f.snaps).sort().pop(); const n = nextCh(last);
+      await ensureChapter(n);
+      await save((s) => { const tt = tide.ensureTide(s); const r = tide.runFromFile(tt.files[Number(d.file)], n); if (!r) return null; r.slot = Number(d.file); tt.run = r; tide.startChapter(r, chap); return true; });
+      mode = 'play'; lastSnap = null; await render(); return scrollTop();
+    }
+    if (d.act === 'notes') { notes = !notes; await render(); return window.scrollTo(0, 0); }
+    if (d.act === 'pray') return act((r) => tide.pray(r), { top: false });
+    if (d.opt) return act((r, c) => tide.choose(r, c, d.opt));
+    if (d.push) return act((r, c) => tide.push(r, c, d.push === '1'));
+    if (d.loc) return act((r, c) => tide.goLoc(r, c, d.loc));
+    if (d.act === 'leaveloc') return act((r, c) => tide.leaveLoc(r, c));
+    if (d.act === 'restart') return act((r, c) => tide.restartChapter(r, c));
+    if (d.act === 'rest') {
+      await ensureChapter(run().ch);
+      const res = await mutate((r) => { const out = tide.finishChapter(r); if (!out) return null; r.chDone = out.done; r.pendingSnap = out.snap; return out; });
+      if (res?.result) lastSnap = res.result.snap;
+      return render();
+    }
+    if (d.save != null) {
+      await save((s) => { const tt = tide.ensureTide(s); const r = tt.run; if (!r?.pendingSnap) return null; tide.saveFile(s, Number(d.save), r.pendingSnap, r.chDone); r.slot = Number(d.save); delete r.pendingSnap; return true; });
+      lastSnap = null; toast(`存進第 ${Number(d.save) + 1} 格調查檔了。`); return render();
+    }
+    if (d.act === 'next') {
+      const n = run().ch; await ensureChapter(n);
+      await mutate((r, s) => { delete r.chDone; tide.startChapter(r, chap); return true; });
+      await render(); return scrollTop();
+    }
+  });
+
+  return { update: () => { if (run()?.pendingSnap) lastSnap = run().pendingSnap; return render(); } };
+}

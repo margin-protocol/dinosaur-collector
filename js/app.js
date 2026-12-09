@@ -76,6 +76,8 @@ import { diceOn, repairHatchGift, tixLeft as diceTixLeft, storyOpen as diceStory
 import { BAG as DICE_BAG, BAG_SIZE as DICE_BAG_SIZE } from './dice-data.js';
 import { createQhBook } from './qh-ui.js';
 import { qhOn, urLine as qhUrLine } from './qh.js';
+import { createTideBook } from './tide-ui.js';
+import { tideOn } from './tide.js';
 import { studyPair } from './research-notes.js';
 import { DAILY_XP, GROWTH_XP, GROWTH_ENERGY, XP_PER_LEVEL, playerLevel, rankTitle, ensureDaily, completeDaily, wishEnergy, growthGoals, goalProgress, claimGrowth, describeChapterReward, todaysWishList, swapTodayWish } from './progression.js';
 import * as install from './install.js';
@@ -173,7 +175,8 @@ let toastTimer = 0;
 let sayTimer = 0;
 let bubbleTimer = 0;
 let sayOverride = null; // 小恐龍暫時要說的話（提醒、歡呼），幾秒後回到平常的提示
-const VIEWS = ['home', 'incubate', 'wish', 'dex', 'research', 'dice', 'qh'];
+const VIEWS = ['home', 'incubate', 'wish', 'dex', 'research', 'dice', 'qh', 'tide'];
+let tideBook = null; // 骰命之書 II《潮汐之下》（12/9 試玩版，測試服）
 let qhBook = null; // 權衡之書《千金之重》（湘 12/1，測試服）
 let diceBook = null; // 骰命之書（湘 11/29，測試服），劇場建好之後才掛上
 const STAGE_NAMES = ['', '蛋有動靜了', '蛋殼裂開了', '就快出來了', '可以破殼了'];
@@ -1295,6 +1298,7 @@ function renderAll() {
   if (typeof renderHomeSudoku === 'function') try { renderHomeSudoku(); } catch {}
   if ($('home-ribbon')) { $('home-ribbon').hidden = !(state.seenIntro && ribbon.ribbonOn()); $('ribbon-badge').hidden = ribbon.hasKeepsake(state); }
   if ($('open-qh')) $('open-qh').hidden = !qhOn();
+  if ($('open-tide')) $('open-tide').hidden = !tideOn();
   renderHomeEvent();
   if ($('checkin-badge')) $('checkin-badge').hidden = !state.seenIntro || checkedToday(state);
   if (document.getElementById('missions-badge')) renderMissionsBadge();
@@ -1319,7 +1323,7 @@ function renderAll() {
 }
 
 function showView(name, options = {}) {
-  if (!VIEWS.includes(name) || (name === 'dice' && !diceOn(state)) || (name === 'qh' && !qhOn())) name = 'home';
+  if (!VIEWS.includes(name) || (name === 'dice' && !diceOn(state)) || (name === 'qh' && !qhOn()) || (name === 'tide' && !tideOn())) name = 'home';
   if (name === 'dice' && diceBetaPending()) { location.hash = '#dice'; location.reload(); return; }
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
   for (const view of document.querySelectorAll('.view')) view.hidden = view.dataset.view !== name;
@@ -1330,7 +1334,7 @@ function showView(name, options = {}) {
   if ($('function-center').open) $('function-center').close();
   $('back-home').hidden = name === 'home';
   if (['wish', 'incubate', 'dex'].includes(name)) setTimeout(() => showTip(name, document.querySelector(`.view[data-view="${name}"]`)), 50);
-  $('location-label').textContent = { home: '書頁之間 / HOME', incubate: '培育 / INCUBATION', wish: '願望 / WISHES', dex: '圖鑑 / COLLECTION', research: '研究 / RESEARCH', dice: '骰命之書 / DICE', qh: '權衡之書 / QH' }[name];
+  $('location-label').textContent = { home: '書頁之間 / HOME', incubate: '培育 / INCUBATION', wish: '願望 / WISHES', dex: '圖鑑 / COLLECTION', research: '研究 / RESEARCH', dice: '骰命之書 / DICE', qh: '權衡之書 / QH', tide: '潮汐之下 / MW' }[name];
   const nextHash = name === 'home' ? '#home' : `#${name}`;
   if (location.hash !== nextHash) history[options.replace ? 'replaceState' : 'pushState'](null, '', nextHash);
   $('header').hidden = !TITLES[name];
@@ -1341,6 +1345,7 @@ function showView(name, options = {}) {
   // 骰命之書整頁會重畫，解說放在頁面外面；離開就收起來
   if (name === 'dice') setTimeout(() => showTip('dice', $('dice-root'), 'before'), 50); else document.querySelector('.guide-tip[data-tip="dice"]')?.remove();
   if (name === 'qh') qhBook?.update();
+  if (name === 'tide') tideBook?.update();
   if (name === 'incubate') setTimeout(showEggOffer, 60);
   window.scrollTo(0, 0);
   syncRoomActivity();
@@ -6040,6 +6045,11 @@ qhBook = createQhBook({
   playTheater: (id, done) => { if (!epilogue.play(id)) return done(); $('chapter-epilogue').addEventListener('close', () => done(), { once: true }); },
 });
 if (document.body.dataset.view === 'qh') qhBook.update();
+tideBook = createTideBook({
+  root: $('tide-root'), getState: () => state, toast,
+  update: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
+});
+if (document.body.dataset.view === 'tide') tideBook.update();
 let pendingEpilogue = null; let pendingKeepsake = null;
 $('battle-result').addEventListener('close', () => { const id = pendingEpilogue; pendingEpilogue = null; const ks = pendingKeepsake; pendingKeepsake = null; if (id) epilogue.play(id); else if (ks && events.EVENT_DEFS[ks.event]) showKeepsakeReveal(events.EVENT_DEFS[ks.event], ks.id, ks.complete); });
 function epilogueButton(id, label, before) { const btn = el('button', 'epilogue-cta', label); btn.type = 'button'; btn.addEventListener('click', () => { before?.(); epilogue.play(id); }); return btn; }

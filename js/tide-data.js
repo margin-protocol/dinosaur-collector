@@ -1,0 +1,65 @@
+// 骰命之書 II《潮汐之下》的固定資料（職業、技能、NPC、場景圖）。劇本本身在 tide-chNN.js（tools/tide-script.mjs 轉出來的）。
+// 規格 /mnt/project-files/dice-book-2/RULES.md。遊戲內不寫克蘇魯／CoC／Pushed Roll。
+export const BOOK = { code: 'MW', name: '骰命之書 II', title: '潮汐之下', en: 'Beneath the Tide', town: '霧汐鎮 Mistwick', year: '1926 年 11 月' };
+export const ART = 'assets/storybooks/tide/';
+
+export const SKILLS = ['偵查', '心理學', '追蹤', '醫學', '急救', '神秘學', '圖書館', '歷史', '說服', '導航', '聆聽', '體能'];
+export const BASE_SKILL = 20;
+
+// 職業（RULES 3-2）：擅長 65／55／50，其他 20
+export const PROFS = {
+  偵探: { key: 'detective', name: '私家偵探', skills: { 偵查: 65, 追蹤: 55, 心理學: 50 }, gift: '蛛絲馬跡', giftText: '每章第一次偵查失敗時，該拿的線索還是會拿到（附加線索只拿到殘缺版）。' },
+  醫師: { key: 'doctor', name: '醫師', skills: { 醫學: 65, 急救: 55, 心理學: 50 }, gift: '臨床觀察', giftText: '看得到身體上的細節；每章結束多回 2 點理智。' },
+  神秘學者: { key: 'occultist', name: '神秘學者', skills: { 神秘學: 65, 圖書館: 55, 歷史: 50 }, gift: '禁忌解讀', giftText: '共振增加 ×1.5。' },
+  記者: { key: 'reporter', name: '記者', skills: { 說服: 65, 圖書館: 55, 心理學: 50 }, gift: '追問到底', giftText: '訪談時多看到一點別人忽略的東西。' },
+  神職人員: { key: 'clergy', name: '神職人員', skills: { 說服: 65, 神秘學: 55, 心理學: 50 }, gift: '信仰錨點', giftText: '每章可以祈禱一次：理智 +1d6+2。' },
+  航海員: { key: 'sailor', name: '航海員', skills: { 導航: 65, 聆聽: 55, 體能: 50 }, gift: '潮汐直覺', giftText: '靠海的場景，理智與生命的損失減半。' },
+};
+export const PROF_ORDER = ['偵探', '醫師', '神秘學者', '記者', '神職人員', '航海員'];
+
+// 同行居民：第一卷的職業（dice.js classOf）→ 對應技能，對上了加骰 1（三位都對上也只加 1，RULES 3-3）
+export const CLASS_SKILLS = {
+  ranger: ['追蹤', '導航'], druid: ['急救', '醫學'], wizard: ['圖書館', '歷史'], bard: ['聆聽', '說服'],
+  artificer: ['偵查'], paladin: ['體能'], necromancer: ['神秘學'], warlock: ['心理學'],
+};
+
+export const NPCS = {
+  'MW-001': { name: '艾德蒙・韋爾', en: 'Edmund Vale', role: '醫師', age: 46, art: 'npc-mw-001-edmund' },
+  'MW-002': { name: '維克多・布萊克伍德', en: 'Victor Blackwood', role: '鎮長', age: 58, art: 'npc-mw-002-victor' },
+  'MW-003': { name: '伊芙琳・布萊克伍德', en: 'Evelyn Blackwood', role: '鎮長夫人', age: 49, art: 'npc-mw-003-evelyn' },
+  'MW-004': { name: '馬修・阿什福德', en: 'Matthew Ashford', role: '神父', age: 37, art: 'npc-mw-004-matthew' },
+  'MW-005': { name: '塞繆爾・里德', en: 'Samuel Reed', role: '燈塔管理員', age: 63, art: 'npc-mw-005-samuel' },
+  'MW-006': { name: '比阿特麗斯・芬奇', en: 'Beatrice Finch', role: '海洋生物研究員', age: 29, art: 'npc-mw-006-beatrice' },
+  'MW-007': { name: '艾莉絲・莫羅', en: 'Alice Morrow', role: '灰鷗旅館老闆娘', age: 34, art: 'npc-mw-007-alice' },
+  'MW-008': { name: '奧利弗・莫羅', en: 'Oliver Morrow', role: '艾莉絲的孩子', age: 9, art: 'npc-mw-008-oliver' },
+};
+// 劇本裡用短名（信任 馬修 +1）
+export const NPC_SHORT = { 韋爾: 'MW-001', 艾德蒙: 'MW-001', 維克多: 'MW-002', 伊芙琳: 'MW-003', 馬修: 'MW-004', 塞繆爾: 'MW-005', 芬奇: 'MW-006', 比阿特麗斯: 'MW-006', 艾莉絲: 'MW-007', 奧利弗: 'MW-008' };
+
+// 道具圖（劇本寫中文名）
+export const ITEMS = {
+  韋爾的懷錶: { id: 'ITEM-MW-001', art: 'item-mw-001-watch' },
+  韋爾的私人筆記: { id: 'ITEM-MW-002', art: 'item-mw-002-notes' },
+  海底房間平面圖: { id: 'ITEM-MW-003', art: 'item-mw-003-sea-room-plan' },
+};
+
+// 場景圖：有圖的用圖，還沒有的用同章的圖代替（#250：沒交就用同章其他圖）
+export const SCENES = {
+  'BG-MW-001': 'bg-mw-001', 'BG-MW-002': 'bg-mw-002', 'BG-MW-003': 'bg-mw-003', 'BG-MW-004': 'bg-mw-004',
+  'BG-MW-005': 'bg-mw-005', 'BG-MW-006': 'bg-mw-006', 'BG-MW-007': 'bg-mw-007', 'BG-MW-008': 'bg-mw-008',
+  'BG-MW-009': 'bg-mw-009', 'BG-MW-010': 'bg-mw-010', 'BG-MW-011': 'bg-mw-011', 'BG-MW-012': 'bg-mw-012', 'BG-MW-013': 'bg-mw-013',
+  'BG-MW-014': 'bg-mw-014', 'BG-MW-015': 'bg-mw-015', 'BG-MW-016': 'bg-mw-016', 'BG-MW-017': 'bg-mw-017',
+  'BG-MW-018': 'bg-mw-018', 'BG-MW-019': 'bg-mw-019', 'BG-MW-020': 'bg-mw-020', 'BG-MW-021': 'bg-mw-021', 'BG-MW-022': 'bg-mw-022', 'BG-MW-023': 'bg-mw-023',
+  'BG-MW-024': 'bg-mw-024', 'BG-MW-025': 'bg-mw-025', 'BG-MW-026': 'bg-mw-026',
+};
+export const FALLBACK_BG = { '01': 'bg-mw-002', '02': 'bg-mw-006' };
+export const sceneArt = (bg, ch) => ART + (SCENES[bg] || FALLBACK_BG[ch] || 'bg-mw-006') + '.webp';
+export const npcArt = (id) => ART + NPCS[id].art + '.webp';
+export const profArt = (p) => ART + 'job-' + PROFS[p].key + '.webp';
+
+export const CHAPTERS = ['01', '02']; // 試玩版：先開兩章
+export const loadChapter = (ch) => import(`./tide-ch${ch}.js`).then((m) => m.default);
+
+export const START = { san: 80, hp: 12, res: 0, fat: 0 };
+export const MAX = { san: 100, hp: 12, res: 100, fat: 100 };
+export const SLOTS = 3;

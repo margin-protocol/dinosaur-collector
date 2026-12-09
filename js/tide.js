@@ -1,0 +1,427 @@
+// 骰命之書 II《潮汐之下》的規則：純函式，不碰畫面。資料在 tide-data.js，劇本在 tide-chNN.js。
+// 規格 /mnt/project-files/dice-book-2/RULES.md（D100、心神檢定、四大數值、調查檔），劇本格式 SCRIPT_FORMAT.md。
+//
+// 一章的跑法：場景（scene）一層一層疊在 run.frames 上。
+// - 場景正文（body）照順序播；正文中間的「→ 前往」＝插播子場景，播完回來接著播；正文最後的「→ 前往」＝換場景。
+// - 正文播完有選項就停下來等玩家（run.wait）。
+//   自由調查／對話（hub）：選項各一次，選完回到選項，直到某個選項「前往」別處。
+//   其他類型：選一個，沒寫前往就照檔案順序到下一個主場景（E01→E02…，跳過 E01-xx 這種子場景）。
+//   子場景沒寫前往：回到叫它的場景。
+// - 每次選擇後 run.feed 重來：這次選擇之後發生的事（文字、文件、擲骰、數值變化），畫面照著畫。
+// - 擲骰先存檔再顯示（app 的 updateState），重開不能重擲。
+//
+// 存檔 state.tide = { run, files: [3 格調查檔], seen: { npcs, frags, docs }, runs }
+// 調查檔 files[i] = { name, prof, team, saved, snaps: { '01': 第一章結束時的 run 快照, … } }（RULES 11-1）
+import { PROFS, SKILLS, BASE_SKILL, CLASS_SKILLS, NPC_SHORT, START, MAX, SLOTS, CHAPTERS } from './tide-data.js';
+
+export const HUB = { '01:E03': true }; // 劇情類型但要當成 hub 的場景（E03 葬禮：A～D 可以都看，E 等儀式結束才往下）
+export const tideOn = () => Boolean(globalThis.__SIANG_TEST__); // 試玩版只開測試服
+
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const isMain = (id) => /^E\d+$/.test(id);
+
+export function ensureTide(state) {
+  const t = state.tide && typeof state.tide === 'object' ? state.tide : {};
+  const files = Array.from({ length: SLOTS }, (_, i) => (t.files?.[i] && typeof t.files[i] === 'object' ? t.files[i] : null));
+  state.tide = {
+    ...(t.run && typeof t.run === 'object' && t.run.ch ? { run: t.run } : {}),
+    files,
+    seen: { npcs: [...new Set(t.seen?.npcs || [])], frags: [...new Set(t.seen?.frags || [])], docs: [...new Set(t.seen?.docs || [])] },
+    runs: Number.isSafeInteger(t.runs) ? t.runs : 0,
+  };
+  return state.tide;
+}
+
+// ── 擲骰 ──
+const d = (n, rng) => 1 + Math.floor(rng() * n);
+export function rollAmount(a, rng = Math.random) {
+  if (a == null) return 0;
+  if (typeof a === 'number') return a;
+  let v = a.plus || 0; for (let i = 0; i < a.n; i++) v += d(a.d, rng);
+  return a.sign * v;
+}
+export const amountText = (a) => (typeof a === 'number' ? String(Math.abs(a)) : `${a.n}d${a.d}${a.plus ? `+${a.plus}` : ''}`);
+// D100：加骰／減骰＝十位數多擲一顆，加骰取小、減骰取大（RULES 2-2）
+export function d100(net = 0, rng = Math.random) {
+  const unit = Math.floor(rng() * 10);
+  const tens = Array.from({ length: 1 + Math.min(2, Math.abs(net)) }, () => Math.floor(rng() * 10));
+  const vals = tens.map((t) => (t * 10 + unit) || 100);
+  const v = net > 0 ? Math.min(...vals) : net < 0 ? Math.max(...vals) : vals[0];
+  return { v, tens, unit };
+}
+export function skillOf(run, sk) { return PROFS[run.prof]?.skills[sk] || BASE_SKILL; }
+export function grade(roll, skill) {
+  if (roll === 1) return 4; // 大成功
+  if (skill < 50 ? roll >= 96 : roll === 100) return -1; // 大失敗
+  if (roll <= Math.floor(skill / 5)) return 3;
+  if (roll <= Math.floor(skill / 2)) return 2;
+  if (roll <= skill) return 1;
+  return 0;
+}
+export const GRADE_NAME = { 4: '大成功', 3: '極難成功', 2: '困難成功', 1: '普通成功', 0: '失敗', '-1': '大失敗' };
+export const LEVEL_NAME = { 1: '普通', 2: '困難', 3: '極難' };
+
+export function diceFor(run, sk, opt = null) {
+  let up = 0; let down = 0; const why = [];
+  if (run.teamSkills?.includes(sk)) { up++; why.push('同行者'); }
+  if (opt?.bonus && (!opt.bonus.if || test(run, opt.bonus.if))) { if (opt.bonus.d > 0) up += opt.bonus.d; else down -= opt.bonus.d; why.push(opt.bonus.d > 0 ? '劇情加骰' : '劇情減骰'); }
+  const st = stateOf(run);
+  if (st === 'unstable') { if (['神秘學', '聆聽'].includes(sk)) { up++; why.push('不穩定感知'); } if (['心理學', '偵查'].includes(sk)) { down++; why.push('不穩定感知'); } }
+  if (st === 'broken') { if (['神秘學', '聆聽'].includes(sk)) { up += 2; why.push('解體'); } if (['偵查', '心理學', '說服'].includes(sk)) { down += 2; why.push('解體'); } }
+  if (run.res >= 80 && ['神秘學', '聆聽'].includes(sk)) { up++; why.push('深度共振'); }
+  if (run.fat >= 80) { down++; why.push('極度疲勞'); }
+  return { net: Math.max(-2, Math.min(2, Math.min(2, up) - Math.min(2, down))), why };
+}
+export const stateOf = (run) => (run.san <= 0 ? 'broken' : run.san <= 30 ? 'unstable' : run.res >= 80 ? 'deep' : 'ok');
+
+// ── 條件 ──
+const cmp = (a, op, b) => (op === '>=' ? a >= b : op === '<=' ? a <= b : op === '>' ? a > b : op === '<' ? a < b : op === 'in' ? a >= b[0] && a <= b[1] : a === b);
+export function test(run, c, snap = run) {
+  if (!c) return true;
+  if (c.all) return c.all.every((x) => test(run, x, snap));
+  if (c.any) return c.any.some((x) => test(run, x, snap));
+  if (c.flag) return run.flags.includes(c.flag);
+  if (c.clue) return Boolean(run.clues[c.clue]) || Object.values(run.clues).some((x) => x.name === c.clue);
+  if (c.item) return run.items.includes(c.item);
+  if (c.frag) return run.frags.includes(Number(c.frag));
+  if (c.prof) return run.prof === c.prof || PROFS[run.prof]?.name === c.prof;
+  if (c.count) return String(run.counts[c.count]) === String(c.v);
+  if (c.noCount) return run.counts[c.noCount] == null;
+  if (c.stat) return cmp(snap[c.stat], c.op, c.v);
+  if (c.trust) return cmp(run.trust[NPC_SHORT[c.trust] || c.trust] || 0, c.op, c.v);
+  if (c.taboo) return run.taboo.includes(c.taboo);
+  if (c.care) return run.care?.last === c.care;
+  if (c.state) return stateOf({ ...run, ...snap }) === c.state;
+  return false;
+}
+
+// ── 開一趟 ──
+export function newRun({ prof, team = [], teamSkills = [], slot = 0, name = '' }, now = Date.now()) {
+  if (!PROFS[prof]) return null;
+  return {
+    v: 1, prof, team: team.slice(0, 3), teamSkills: [...new Set(teamSkills)], slot, name: name || `${PROFS[prof].name}・調查員`, start: now,
+    ch: CHAPTERS[0], ...START,
+    clues: {}, flags: [], items: [], counts: {}, taboo: [], trust: {}, said: {}, frags: [], npcs: [], rhyme: false, care: {}, log: [],
+    frames: [], done: {}, visited: {}, asked: {}, loc: null, feed: [], wait: null, chStart: null, chUsed: {},
+  };
+}
+// 調查檔快照：只留跨章要帶走的東西
+const KEEP = ['v', 'prof', 'team', 'teamSkills', 'slot', 'name', 'start', 'ch', 'san', 'hp', 'res', 'fat', 'clues', 'flags', 'items', 'counts', 'taboo', 'trust', 'said', 'frags', 'npcs', 'rhyme', 'care', 'log'];
+export const snapshot = (run) => clone(Object.fromEntries(KEEP.map((k) => [k, run[k]])));
+
+// ── 數值 ──
+function stat(run, k, delta, feed = true) {
+  if (!delta) return 0;
+  if (k === 'res' && delta > 0 && run.prof === '神秘學者') delta = Math.floor(delta * 1.5);
+  const b = run[k]; run[k] = Math.max(0, Math.min(MAX[k], b + delta));
+  const got = run[k] - b;
+  if (feed && got) run.feed.push({ stat: k, d: got });
+  if (k === 'san' && b > 0 && run.san === 0) run.feed.push({ note: '你的理智歸零了。接下來，你看見的東西會不一樣。', kind: 'broken' });
+  if (k === 'hp' && run.hp <= 0) run.dead = true;
+  return got;
+}
+function sanity(run, fx, rng, tag) {
+  if (run.san <= 0) { const g = rollAmount(fx.sanity[1], rng); stat(run, 'res', Math.abs(g)); return; } // 解體：動搖改成共振
+  const r = d(100, rng); const pass = r <= run.san;
+  let loss = Math.abs(rollAmount(fx.sanity[pass ? 0 : 1], rng));
+  if (loss && run.res >= 80) loss = Math.max(1, Math.floor(loss / 2));
+  if (loss && tag === '海域' && run.prof === '航海員') loss = Math.max(1, Math.floor(loss / 2));
+  run.feed.push({ sanity: { roll: r, san: run.san, pass, loss, say: fx.say, a: amountText(fx.sanity[0]), b: amountText(fx.sanity[1]) } });
+  stat(run, 'san', -loss, false);
+  if (run.san === 0) run.feed.push({ note: '你的理智歸零了。接下來，你看見的東西會不一樣。', kind: 'broken' });
+}
+
+// 一個結果行
+function apply(run, fx, rng, ctx = {}) {
+  if (fx.stat) { const v = rollAmount(fx.d, rng); stat(run, fx.stat, ctx.tag === '海域' && run.prof === '航海員' && v < 0 && ['san', 'hp'].includes(fx.stat) ? Math.min(-1, Math.ceil(v / 2)) : v); return; }
+  if (fx.sanity) { sanity(run, fx, rng, ctx.tag); return; }
+  if (fx.clue) {
+    const had = run.clues[fx.clue];
+    if (had && !had.partial) return;
+    if (had && fx.partial) return;
+    run.clues[fx.clue] = { name: fx.name, ...(fx.main ? { main: true } : {}), ...(fx.partial ? { partial: true } : {}), ...(fx.hidden ? { hidden: true } : {}), ch: run.ch };
+    if (!fx.hidden) run.feed.push({ clue: fx.name, id: /^CL-/.test(fx.clue) ? fx.clue : '', partial: Boolean(fx.partial), main: Boolean(fx.main) });
+    return;
+  }
+  if (fx.flag) { if (!run.flags.includes(fx.flag)) run.flags.push(fx.flag); return; }
+  if (fx.item) { if (!run.items.includes(fx.item)) { run.items.push(fx.item); run.feed.push({ item: fx.item }); } return; }
+  if (fx.trust) { const id = NPC_SHORT[fx.trust] || fx.trust; run.trust[id] = (run.trust[id] || 0) + fx.d; run.feed.push({ trust: fx.trust, d: fx.d }); return; }
+  if (fx.count) { run.counts[fx.count] = fx.v; return; }
+  if (fx.taboo) { if (!run.taboo.includes(fx.taboo)) run.taboo.push(fx.taboo); return; }
+  if (fx.frag) { if (!run.frags.includes(fx.frag)) { run.frags.push(fx.frag); run.feed.push({ frag: fx.frag }); } return; }
+  if (fx.npc) { if (!run.npcs.includes(fx.npc)) { run.npcs.push(fx.npc); run.feed.push({ npc: fx.npc }); } return; }
+  if (fx.rhyme) { if (!run.rhyme) { run.rhyme = true; run.feed.push({ note: '公開童謠《晚安，霧汐鎮》收進了調查筆記。', kind: 'rhyme' }); } return; }
+  if (fx.said) { (run.said[fx.said] ||= []); if (!run.said[fx.said].includes(fx.who)) { run.said[fx.said].push(fx.who); run.feed.push({ said: fx.said, who: fx.who }); } return; }
+  if (fx.care) { run.care.last = fx.care; if (fx.care !== 'skip') run.care[fx.care] = (run.care[fx.care] || 0) + (fx.d || 0); }
+}
+
+// 播一串區塊。mode 'stop'：碰到前往就停（正文用）；'collect'：記下第一個前往、其他照播（選項結果用）
+function exec(run, blocks, rng, { mode = 'collect', from = 0, snap = null, ctx = {} } = {}) {
+  const s = snap || { san: run.san, hp: run.hp, res: run.res, fat: run.fat };
+  let out = null;
+  for (let i = from; i < (blocks || []).length; i++) {
+    const b = blocks[i];
+    if (b.p != null) { run.feed.push({ p: b.p }); continue; }
+    if (b.h) { run.feed.push({ h: b.h }); continue; }
+    if (b.doc) { run.feed.push({ doc: b.doc }); continue; }
+    if (b.bg) { run.feed.push({ bg: b.bg }); continue; }
+    if (b.if) {
+      const pick = test(run, b.if, s) ? b.then : b.else;
+      if (!pick) continue;
+      const r = exec(run, pick, rng, { mode, snap: s, ctx });
+      if (r) { if (mode === 'stop' || r.end || r.die) return { ...r, idx: i + 1 }; out ||= r; }
+      continue;
+    }
+    if (b.fx) {
+      const fx = b.fx;
+      if (fx.go || fx.end || fx.die) {
+        const r = fx.go ? { go: fx.go } : fx.end ? { end: true } : { die: true };
+        if (mode === 'stop' || r.end || r.die) return { ...r, idx: i + 1 };
+        out ||= r; continue;
+      }
+      apply(run, fx, rng, ctx);
+      if (run.dead) return { die: true, idx: i + 1 };
+    }
+  }
+  return out;
+}
+
+// ── 場景推進 ──
+export const sceneOf = (ch, id) => ch.scenes.find((s) => s.id === id);
+const hasChoices = (sc) => sc.options.length > 0 || sc.locs.length > 0;
+export const isHub = (ch, sc) => Boolean(HUB[`${ch.id.slice(2)}:${sc.id}`] || /自由|對話/.test(sc.type || '') || sc.ask || sc.locs.length);
+const top = (run) => run.frames[run.frames.length - 1];
+const hasContent = (bs) => (bs || []).some((b) => b.p != null || b.doc || b.fx || b.if || b.h);
+
+function enter(run, ch, id, ret) {
+  const sc = sceneOf(ch, id);
+  if (!sc) throw new Error(`找不到場景 ${id}`);
+  const f = { id, pc: 0, phase: 'body', ret: Boolean(ret) };
+  if (sc.title || sc.bg) run.feed.push({ scene: sc.title || '', en: sc.en || '', bg: sc.bg || null, time: sc.time || '' });
+  return f;
+}
+function jump(run, ch, id) {
+  if (isMain(id)) { run.frames = [enter(run, ch, id, false)]; return; }
+  const old = run.frames.pop();
+  run.frames.push(enter(run, ch, id, old ? old.ret : false));
+}
+function call(run, ch, id) { run.frames.push(enter(run, ch, id, true)); }
+function nextMain(ch, id) {
+  const i = ch.scenes.findIndex((s) => s.id === id);
+  return ch.scenes.slice(i + 1).find((s) => isMain(s.id))?.id || null;
+}
+function leave(run, ch) {
+  const f = run.frames.pop();
+  if (f.ret && run.frames.length) return;
+  const n = nextMain(ch, f.id);
+  if (n) run.frames = [enter(run, ch, n, false)]; else run.frames = [];
+}
+
+// 推到下一個要玩家做決定的地方
+function advance(run, ch, rng) {
+  for (let guard = 0; guard < 200; guard++) {
+    if (run.dead) { run.wait = { kind: 'dead' }; return run; }
+    const f = top(run);
+    if (!f) { run.wait = { kind: 'end' }; return run; }
+    const sc = sceneOf(ch, f.id);
+    if (f.phase === 'body') {
+      const r = exec(run, sc.body, rng, { mode: 'stop', from: f.pc });
+      if (r?.die) continue;
+      if (r?.end) { run.frames = []; run.wait = { kind: 'end' }; return run; }
+      if (r?.go) {
+        f.pc = r.idx;
+        const more = hasContent(sc.body.slice(r.idx)) || hasChoices(sc) || hasContent(sc.tail);
+        if (more) call(run, ch, r.go); else jump(run, ch, r.go);
+        continue;
+      }
+      f.phase = hasChoices(sc) ? 'opts' : 'tail';
+      continue;
+    }
+    if (f.phase === 'tail') {
+      const r = exec(run, sc.tail, rng, { mode: 'stop' });
+      if (r?.die) continue;
+      if (r?.end) { run.frames = []; run.wait = { kind: 'end' }; return run; }
+      if (r?.go) { jump(run, ch, r.go); continue; }
+      leave(run, ch); continue;
+    }
+    if (f.phase === 'opts') {
+      if (f.chosen && !isHub(ch, sc)) { leave(run, ch); continue; }
+      if (sc.ask && (run.asked[sc.id] || 0) >= sc.ask) { f.phase = 'done'; continue; }
+      if (sc.locs.length && !run.loc && (run.visited[sc.id] || []).length >= (sc.leave || sc.locs.length)) { leave(run, ch); continue; }
+      if (isHub(ch, sc) && !sc.locs.length && !optionsOf(run, ch).length) { leave(run, ch); continue; }
+      run.wait = sc.locs.length && !run.loc ? { kind: 'locs', scene: sc.id } : { kind: 'opts', scene: sc.id, loc: run.loc };
+      return run;
+    }
+    if (f.phase === 'done') {
+      const r = exec(run, sc.done, rng);
+      if (r?.end) { run.frames = []; run.wait = { kind: 'end' }; return run; }
+      if (r?.go) { jump(run, ch, r.go); continue; }
+      leave(run, ch); continue;
+    }
+  }
+  throw new Error('場景推進繞圈了');
+}
+
+// 這一章從頭開始（新開、死亡重來、讀調查檔）
+export function startChapter(run, ch, rng = Math.random) {
+  if (run.ch !== ch.id.slice(2)) run.ch = ch.id.slice(2);
+  run.chStart = snapshot(run);
+  run.frames = []; run.done = {}; run.visited = {}; run.asked = {}; run.loc = null; run.dead = false; run.chUsed = {};
+  run.feed = [{ chapter: ch.id, title: ch.title, en: ch['英文'] || '', date: ch['日期'] || '' }];
+  run.frames = [enter(run, ch, ch.scenes[0].id, false)];
+  return advance(run, ch, rng);
+}
+export function restartChapter(run, ch, rng = Math.random) {
+  const s = clone(run.chStart);
+  Object.assign(run, s);
+  run.feed = []; run.dead = false;
+  return startChapter(run, ch, rng);
+}
+
+// 目前看得到的選項（含鎖住可見的）
+export function optionsOf(run, ch) {
+  const f = top(run); if (!f) return [];
+  const sc = sceneOf(ch, f.id);
+  const list = run.loc ? sc.locs.find((l) => l.key === run.loc)?.options || [] : sc.options;
+  const done = run.done[sc.id] || [];
+  const hub = isHub(ch, sc);
+  return list.filter((o) => !(hub && done.includes(o.key))).map((o) => ({ ...o, locked: !test(run, o.if) })).filter((o) => !o.locked || o.lockVisible);
+}
+export const locsOf = (run, ch) => { const sc = sceneOf(ch, top(run)?.id); return sc ? sc.locs.map((l) => ({ ...l, seen: (run.visited[sc.id] || []).includes(l.key) })) : []; };
+
+function outcomeBlocks(o, kind) {
+  const pick = (k) => o.out[k];
+  let main;
+  if (kind === 'crit') main = pick('crit') ? [...(pick('ok') || []).filter((b) => b.fx), ...pick('crit')] : pick('ok');
+  else if (kind === 'fumble') main = pick('fumble') || pick('fail');
+  else if (kind === 'push') main = pick('push') || pick('fail');
+  else main = pick(kind);
+  if (kind === 'crit' && pick('crit')) main = [...(pick('ok') || [])];
+  return [...(pick('intro') || []), ...(main || pick('ok') || []), ...(pick('common') || []), ...(o.extra || [])];
+}
+
+// 玩家選了一個選項
+export function choose(run, ch, key, rng = Math.random) {
+  if (run.wait?.kind !== 'opts') return null;
+  const o = optionsOf(run, ch).find((x) => x.key === key);
+  if (!o || o.locked) return null;
+  const f = top(run); const sc = sceneOf(ch, f.id);
+  run.feed = [{ you: o.label }];
+  (run.done[sc.id] ||= []).push(o.key);
+  if (o.log) run.log.push(o.log);
+  if (sc.ask) run.asked[sc.id] = (run.asked[sc.id] || 0) + 1;
+  if (!o.check) return resolve(run, ch, o, 'ok', rng);
+  const fat = o.fat != null ? rollAmount(o.fat, rng) : (o.check.skills.some((s) => ['體能', '導航'].includes(s)) ? 10 : 5);
+  stat(run, 'fat', fat, false);
+  const r = rollCheck(run, o, rng);
+  if (r.kind === 'fail' && (o.push || o.check.isPush) && !run.dead) {
+    if (o.check.isPush) return resolve(run, ch, o, 'push', rng, r);
+    run.wait = { kind: 'push', scene: sc.id, key: o.key, label: o.push };
+    return run;
+  }
+  return resolve(run, ch, o, r.kind, rng, r);
+}
+function rollCheck(run, o, rng, pushed = false) {
+  const sk = o.check.skills.reduce((a, b) => (skillOf(run, b) >= skillOf(run, a) ? b : a));
+  const skill = skillOf(run, sk);
+  const { net, why } = diceFor(run, sk, o);
+  const { v, tens } = d100(net, rng);
+  const g = grade(v, skill);
+  const ok = g === 4 || g >= o.check.lv;
+  let kind = g === 4 ? 'crit' : g === -1 ? 'fumble' : ok ? 'ok' : 'fail';
+  // 偵探：每章第一次偵查失敗，線索還是拿得到（RULES 3-2）
+  let gift = false;
+  if (kind === 'fail' && !pushed && sk === '偵查' && run.prof === '偵探' && !run.chUsed.gift && (o.out.ok || []).some((b) => b.fx?.clue)) { run.chUsed.gift = true; gift = true; }
+  const r = { skill: sk, value: skill, need: o.check.lv, roll: v, tens, net, why, grade: g, ok, kind, pushed, gift };
+  run.feed.push({ roll: r });
+  return r;
+}
+function resolve(run, ch, o, kind, rng, roll = null) {
+  const f = top(run); const sc = sceneOf(ch, f.id);
+  const r = exec(run, outcomeBlocks(o, kind), rng, { ctx: { tag: o.tag } });
+  if (roll?.gift) for (const b of o.out.ok || []) if (b.fx?.clue && !run.clues[b.fx.clue]) apply(run, { ...b.fx, partial: !b.fx.main }, rng);
+  f.chosen = true;
+  run.wait = null;
+  if (run.dead || r?.die) { run.dead = true; run.wait = { kind: 'dead' }; return run; }
+  if (r?.end) { run.frames = []; run.wait = { kind: 'end' }; return run; }
+  if (r?.go) {
+    if (isMain(r.go)) jump(run, ch, r.go); else call(run, ch, r.go);
+  }
+  return advance(run, ch, rng);
+}
+// 孤注一擲：再擲一次，疲勞 +10；不能孤注就照失敗
+export function push(run, ch, yes, rng = Math.random) {
+  if (run.wait?.kind !== 'push') return null;
+  const sc = sceneOf(ch, run.wait.scene); const all = run.loc ? sc.locs.find((l) => l.key === run.loc).options : sc.options;
+  const o = all.find((x) => x.key === run.wait.key);
+  if (!yes) return resolve(run, ch, o, 'fail', rng);
+  run.feed.push({ you: o.push, pushed: true });
+  stat(run, 'fat', 10, false);
+  const r = rollCheck(run, o, rng, true);
+  return resolve(run, ch, o, r.ok ? (r.kind === 'crit' ? 'crit' : 'ok') : 'push', rng, r);
+}
+// 自由調查的地點
+export function goLoc(run, ch, key, rng = Math.random) {
+  if (run.wait?.kind !== 'locs') return null;
+  const sc = sceneOf(ch, top(run).id); const l = sc.locs.find((x) => x.key === key);
+  if (!l || (run.visited[sc.id] || []).includes(key)) return null;
+  run.loc = key; (run.visited[sc.id] ||= []).push(key);
+  run.feed = [{ scene: l.name, bg: l.bg || sc.bg || null }];
+  exec(run, l.body, rng);
+  if (run.dead) { run.wait = { kind: 'dead' }; return run; }
+  run.wait = { kind: 'opts', scene: sc.id, loc: key };
+  return run;
+}
+export function leaveLoc(run, ch, rng = Math.random) {
+  if (!run.loc) return null;
+  run.loc = null; run.feed = [];
+  return advance(run, ch, rng);
+}
+// 神職人員：每章一次祈禱
+export function pray(run, rng = Math.random) {
+  if (run.prof !== '神職人員' || run.chUsed.pray) return null;
+  run.chUsed.pray = true;
+  const v = rollAmount({ n: 1, d: 6, plus: 2, sign: 1 }, rng);
+  run.feed.push({ note: '你閉上眼睛，把今天的事情交託出去。', kind: 'pray' });
+  stat(run, 'san', v);
+  return run;
+}
+
+// 一章打完：回旅館休息（SAN +1d6、醫師再 +2、HP +2、疲勞 −50），存快照
+export function finishChapter(run, rng = Math.random) {
+  if (run.wait?.kind !== 'end') return null;
+  const rec = [];
+  const before = { san: run.san, hp: run.hp, fat: run.fat };
+  if (run.san > 0) stat(run, 'san', rollAmount({ n: 1, d: 6, plus: run.prof === '醫師' ? 2 : 0, sign: 1 }, rng), false);
+  stat(run, 'hp', 2, false); stat(run, 'fat', -50, false);
+  for (const k of ['san', 'hp', 'fat']) if (run[k] !== before[k]) rec.push({ stat: k, d: run[k] - before[k] });
+  const done = run.ch;
+  const i = CHAPTERS.indexOf(done);
+  const snap = snapshot(run);
+  run.ch = CHAPTERS[i + 1] || null;
+  run.wait = { kind: 'rested', done, rec };
+  return { run, snap, done };
+}
+
+// 存進調查檔
+export function saveFile(state, slot, snap, done, now = Date.now()) {
+  const t = ensureTide(state);
+  const f = t.files[slot] && t.files[slot].prof === snap.prof && t.files[slot].start === snap.start ? t.files[slot] : { name: snap.name, prof: snap.prof, team: snap.team, start: snap.start, snaps: {} };
+  // 覆蓋舊章：這格後面章節的快照清掉（RULES 11-1）
+  for (const k of Object.keys(f.snaps)) if (k > done) delete f.snaps[k];
+  f.snaps[done] = snap; f.saved = now;
+  t.files[slot] = f;
+  for (const n of snap.npcs) if (!t.seen.npcs.includes(n)) t.seen.npcs.push(n);
+  for (const n of snap.frags) if (!t.seen.frags.includes(n)) t.seen.frags.push(n);
+  return f;
+}
+// 從調查檔接著玩第 ch 章（用第 ch−1 章結束的快照）
+export function runFromFile(file, ch) {
+  const prev = CHAPTERS[CHAPTERS.indexOf(ch) - 1];
+  const s = prev ? file.snaps[prev] : null;
+  if (!s) return null;
+  return { ...newRun({ prof: s.prof, team: s.team, teamSkills: s.teamSkills, slot: s.slot, name: s.name }), ...clone(s), ch };
+}
+
+export const PROF_SKILLS = (prof) => SKILLS.map((k) => ({ k, v: PROFS[prof]?.skills[k] || BASE_SKILL }));
+export function teamSkillsOf(classes) { return [...new Set(classes.flatMap((c) => CLASS_SKILLS[c] || []))]; }
