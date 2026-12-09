@@ -91,10 +91,26 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     const ok = x.ok; const dice = x.tens.length > 1 ? `十位擲了 ${x.tens.join('、')}，${x.net > 0 ? '取小' : '取大'}` : '';
     return `<div class="tide-roll ${ok ? 'is-ok' : 'is-bad'}${x.grade === 4 ? ' is-crit' : ''}${x.grade === -1 ? ' is-fumble' : ''}"><span class="tide-roll__die">${x.roll}</span><div><b>${esc(x.skill)} ${x.value}${x.need > 1 ? `｜要${tide.LEVEL_NAME[x.need]}` : ''}</b><small>${tide.GRADE_NAME[x.grade]}${x.pushed ? '（孤注一擲）' : ''}${x.why.length ? `・${x.why.join('、')}` : ''}${dice ? `・${dice}` : ''}${x.gift ? '・蛛絲馬跡：線索還是到手了' : ''}</small></div></div>`;
   }
+  // 場景特效（湘 12/10 交四張）：疊在場景圖上。002 第六座位、007 人形輪廓看共振，RES 不夠就不出現；沒有圖的編號略過。
+  function fxHtml(fx, res = 0) {
+    const out = [];
+    for (const id of fx || []) {
+      if (id === 'FX-MW-002' && res >= 30) out.push(`<img class="tide-fx tide-fx--chair${res >= 45 ? ' is-strong' : ''}" src="${ART}fx-mw-002.webp" alt="">`);
+      if (id === 'FX-MW-007' && res >= 15) out.push(`<img class="tide-fx tide-fx--outline" src="${ART}fx-mw-007.webp" alt="">`);
+      if (id === 'FX-MW-014') out.push(`<img class="tide-fx tide-fx--shadow" src="${ART}fx-mw-014.webp" alt="">`);
+      if (id === 'FX-MW-013') {
+        for (let k = 1; k <= 8; k++) {
+          const top = 12 + ((k * 37) % 68); const w = 12 + ((k * 7) % 4) * 4; const dur = 14 + ((k * 5) % 9); const delay = -((k * 3.7) % dur);
+          out.push(`<img class="tide-fx tide-fx--fish${k % 3 === 0 ? ' is-back' : ''}" src="${ART}fx-mw-013-${k}.webp" alt="" style="top:${top}%;width:${w}%;animation-duration:${dur}s;animation-delay:${delay.toFixed(1)}s">`);
+        }
+      }
+    }
+    return out.length ? `<div class="tide-fx-layer" aria-hidden="true">${out.join('')}</div>` : '';
+  }
   function feedHtml(r) {
     return r.feed.map((e) => {
       if (e.chapter) return `<header class="tide-chapter"><small>${esc(e.chapter)}${e.date ? `｜${esc(e.date)}` : ''}</small><h1>${esc(e.title)}</h1>${e.en ? `<p>${esc(e.en)}</p>` : ''}</header>`;
-      if (e.scene != null) return `<div class="tide-scene">${e.bg ? `<div class="tide-scene__img" style="background-image:url('${sceneArt(e.bg, r.ch, r.res)}')"></div>` : ''}${e.scene ? `<h2>${esc(e.scene)}${e.en ? `<small>${esc(e.en)}</small>` : ''}</h2>` : ''}${e.time ? `<small class="tide-time">${esc(e.time)}</small>` : ''}</div>`;
+      if (e.scene != null) return `<div class="tide-scene">${e.bg ? `<div class="tide-scene__img" style="background-image:url('${sceneArt(e.bg, r.ch, r.res)}')">${fxHtml(e.fx, r.res)}</div>` : ''}${e.scene ? `<h2>${esc(e.scene)}${e.en ? `<small>${esc(e.en)}</small>` : ''}</h2>` : ''}${e.time ? `<small class="tide-time">${esc(e.time)}</small>` : ''}</div>`;
       if (e.bg) return `<div class="tide-scene"><div class="tide-scene__img" style="background-image:url('${sceneArt(e.bg, r.ch, r.res)}')"></div></div>`;
       if (e.p != null) return `<p class="tide-p${/^[「『]/.test(e.p) ? ' is-say' : ''}${/^\*.*\*$/.test(e.p) ? ' is-em' : ''}">${rich(e.p)}</p>`;
       if (e.h) return `<h3 class="tide-h">${esc(e.h)}</h3>`;

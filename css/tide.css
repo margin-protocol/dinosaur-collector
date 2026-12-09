@@ -71,6 +71,22 @@
 .tide-chapter h1 { font-size: 24px; }
 .tide-chapter p { font-size: 13px; color: var(--t-muted); font-style: italic; }
 .tide-scene { display: grid; gap: 8px; margin-top: 6px; }
+/* 場景特效疊層（fx-mw-*） */
+.tide-scene__img { position: relative; overflow: hidden; }
+.tide-fx-layer { position: absolute; inset: 0; pointer-events: none; }
+.tide-fx--shadow { z-index: 1; } .tide-fx--fish { z-index: 2; } .tide-fx--fish.is-back { z-index: 0; }
+.tide-fx { position: absolute; display: block; pointer-events: none; }
+.tide-fx--chair { left: 50%; bottom: 4%; width: 34%; transform: translateX(-50%); opacity: .22; animation: tideFxPulse 7s ease-in-out infinite; --fx-lo: .14; --fx-hi: .28; }
+.tide-fx--chair.is-strong { --fx-lo: .3; --fx-hi: .5; }
+.tide-fx--outline { left: 50%; top: 50%; height: 86%; transform: translate(-50%, -50%); filter: invert(1) brightness(1.4) drop-shadow(0 0 4px rgba(190,220,255,.6)); animation: tideFxFlicker 6s steps(1) infinite; }
+.tide-fx--shadow { left: 18%; top: 4%; width: 66%; filter: brightness(.22) saturate(.5) blur(1.5px); opacity: .7; animation: tideFxDrift 26s ease-in-out infinite alternate; }
+.tide-fx--fish { left: 0; opacity: .85; animation: tideFxSwim 18s linear infinite; }
+.tide-fx--fish.is-back { opacity: .45; filter: blur(.8px); }
+@keyframes tideFxPulse { 0%, 100% { opacity: var(--fx-lo); } 50% { opacity: var(--fx-hi); } }
+@keyframes tideFxFlicker { 0%, 100% { opacity: .5; } 18% { opacity: .15; } 22% { opacity: .55; } 61% { opacity: .35; } 64% { opacity: .6; } }
+@keyframes tideFxDrift { from { transform: translateX(-4%) scale(1); } to { transform: translateX(4%) scale(1.05); } }
+@keyframes tideFxSwim { from { left: 104%; } to { left: -26%; } }
+@media (prefers-reduced-motion: reduce) { .tide-fx { animation: none !important; } .tide-fx--fish { left: 20%; } }
 .tide-scene__img { aspect-ratio: 4 / 3; border-radius: 12px; background: #20292b center / cover no-repeat; border: 1px solid var(--t-line); box-shadow: 0 10px 26px rgba(0,0,0,.35); }
 .tide-scene h2 { font-size: 18px; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
 .tide-scene h2 small { font: italic 400 12px var(--font-display); color: var(--t-muted); }

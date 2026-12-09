@@ -223,7 +223,7 @@ function enter(run, ch, id, ret) {
   if (!sc) throw new Error(`找不到場景 ${id}`);
   const f = { id, pc: 0, phase: 'body', ret: Boolean(ret) };
   if (/^END\d+$/.test(id)) run.ending = id;
-  if (sc.title || sc.bg) run.feed.push({ scene: sc.title || '', en: sc.en || '', bg: sc.bg || null, time: sc.time || '' });
+  if (sc.title || sc.bg) run.feed.push({ scene: sc.title || '', en: sc.en || '', bg: sc.bg || null, time: sc.time || '', ...(sc.fx ? { fx: sc.fx } : {}) });
   return f;
 }
 function jump(run, ch, id) {

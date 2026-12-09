@@ -251,6 +251,7 @@ function scene(head, body, ch) {
     if ((mm = L.t.match(/^類型[：:]\s*(.+)$/)) && L.ind === 0) sc.type = mm[1];
     if ((mm = L.t.match(/^離開條件[：:]\s*去過\s*(\d+)/))) sc.leave = Number(mm[1]);
     if ((mm = L.t.match(/^時間[：:]\s*(.+)$/)) && L.ind === 0) sc.time = mm[1];
+    if (/^特效[：:]/.test(L.t) && L.ind === 0 && !sc.fx) { const ids = [...L.t.matchAll(/(?:FX-MW-)?(\d{3})(?=[、，,\s]|$)/g)].map((x) => `FX-MW-${x[1]}`); if (ids.length) sc.fx = ids; }
   }
   // 切段：選項／### 小節
   let i = 0; let target = sc.body; let loc = null; let pending = [];
@@ -267,7 +268,7 @@ function scene(head, body, ch) {
     }
     if (L.ind === 0 && /^地點\s*[A-Z]\s*[｜|]/.test(L.t)) { i++; continue; }
     if (L.ind === 0 && /^問完.*[：:]\s*$/.test(L.t)) { flush(); sc.done = blocks(lines.slice(i + 1).map((x) => ({ ...x, ind: Math.max(0, x.ind - 2) })), ch); break; }
-    if (L.ind === 0 && /^(英文|場景圖|類型|離開條件|時間)[：:]\s*\S/.test(L.t)) {
+    if (L.ind === 0 && /^(英文|場景圖|類型|離開條件|時間|特效)[：:]\s*\S/.test(L.t)) {
       if (loc && /^場景圖/.test(L.t)) loc.bg = L.t.match(/BG-MW-\d+/)?.[0];
       i++; continue;
     }
@@ -322,6 +323,12 @@ function chapter(ch) {
     else if (sc.id === '全章完結畫面') { sc.id = 'FIN'; sc.fin = true; }
   }
   if (scenes.some((x) => x.id === 'HATCH')) for (const sc of scenes) if (/^END\d+$/.test(sc.id)) sc.tail.push({ fx: { go: 'HATCH' } });
+  // 場景圖補齊（12/10）：劇本沒標的場景 ① 照 BG_FILL（CH10 劇本只有章首總表）② 子場景（E01-信）跟母場景 ③ 其他主線跟前一個有圖的主線
+  const fill = BG_FILL[ch] || {};
+  for (const sc of scenes) if (!sc.bg && fill[sc.id]) sc.bg = fill[sc.id];
+  for (const sc of scenes) if (!sc.bg && sc.id.includes('-')) { const par = scenes.find((x) => x.id === sc.id.split('-').slice(0, -1).join('-')) || scenes.find((x) => x.id === sc.id.split('-')[0]); if (par?.bg) sc.bg = par.bg; }
+  { let last = null; for (const sc of scenes) { if (sc.fin) continue; if (sc.bg) last = sc.bg; else if (last) sc.bg = last; } }
+  for (const [id, fx] of Object.entries(FX_FILL[ch] || {})) { const sc = scenes.find((x) => x.id === id); if (sc) sc.fx = [...new Set([...(sc.fx || []), ...fx])]; }
   // 場景層的「共同結尾：」寫在最後一個選項後面 → 每個選項都要播
   for (const sc of scenes) {
     const os = sc.options; const last = os[os.length - 1];
@@ -336,6 +343,16 @@ function chapter(ch) {
   }
   return { ...meta, scenes, end, night };
 }
+
+// CH10 劇本只在章首列了 067～071，德寶照內容配（12/10）；其他章沒標的會跟前一個場景
+const BG_FILL = {
+  '09': { E00: 'BG-MW-059', R01: 'BG-MW-013', R02: 'BG-MW-006', R03: 'BG-MW-033', R04: 'BG-MW-010' },
+  '10': { E01: 'BG-MW-067', E02: 'BG-MW-068', E03: 'BG-MW-069', E04: 'BG-MW-069', E05: 'BG-MW-045', E07: 'BG-MW-070', E08: 'BG-MW-033', E09: 'BG-MW-071',
+    'E10-A': 'BG-MW-067', 'E10-B': 'BG-MW-070', 'E10-C': 'BG-MW-045', 'E10-D': 'BG-MW-047', 'E10-E': 'BG-MW-063', 'E10-F': 'BG-MW-070', 'E10-G': 'BG-MW-065',
+    END01: 'CG-MW-END01', END02: 'CG-MW-END02', END03: 'CG-MW-END03', END04: 'CG-MW-END04', END05: 'CG-MW-END05', END06: 'CG-MW-END06', END07: 'CG-MW-END07', END08: 'CG-MW-END08', BAD: 'BG-MW-071', HATCH: 'BG-MW-033' },
+};
+// 特效：劇本章首有列、場景沒標的，德寶照劇情放（第六座位在 CH04 E04；巨大輪廓在 CH10 牠們的到來、最後的選擇）
+const FX_FILL = { '04': { E04: ['FX-MW-002'], E05: ['FX-MW-002'] }, 10: { E07: ['FX-MW-014'], E09: ['FX-MW-014'] } };
 
 // 檢查：前往的場景要存在
 function verify(chd, ch) {

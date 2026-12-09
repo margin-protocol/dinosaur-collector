@@ -45,7 +45,7 @@ export const ITEMS = {
 
 // 場景圖：有圖的用圖，還沒有的用同章的圖代替（#250：沒交就用同章其他圖）
 // 已照人物畫風（Chibi Diorama）重畫的場景：劇場裡不霧化（湘 12/9：會一張一張重畫，畫好就加進來）
-export const SCENE_CLEAR = new Set(['BG-MW-001', 'BG-MW-002', 'BG-MW-003', 'BG-MW-004', 'BG-MW-005', 'BG-MW-006', 'BG-MW-007', 'BG-MW-008', 'BG-MW-009', 'BG-MW-010', 'BG-MW-011', 'BG-MW-012', 'BG-MW-013', 'BG-MW-014', 'BG-MW-015', 'BG-MW-016', 'BG-MW-017', 'BG-MW-018', 'BG-MW-019', 'BG-MW-020', 'BG-MW-021', 'BG-MW-022', 'BG-MW-023', 'BG-MW-024', 'BG-MW-025', 'BG-MW-026', 'BG-MW-027', 'BG-MW-028', 'BG-MW-029', 'BG-MW-030', 'BG-MW-031', 'BG-MW-032', 'BG-MW-033', 'BG-MW-034', 'BG-MW-035', 'BG-MW-036', 'BG-MW-037', 'BG-MW-038', 'BG-MW-039', 'BG-MW-040', 'BG-MW-041', 'BG-MW-042', 'BG-MW-043', 'BG-MW-044', 'BG-MW-045', 'BG-MW-046', 'BG-MW-047', 'BG-MW-048', 'BG-MW-049', 'BG-MW-050', 'BG-MW-051', 'BG-MW-052', 'BG-MW-053', 'BG-MW-054', 'BG-MW-055', 'BG-MW-056', 'BG-MW-057', 'BG-MW-058', 'BG-MW-059', 'BG-MW-060', 'BG-MW-061', 'BG-MW-062', 'BG-MW-063', 'BG-MW-064', 'BG-MW-065', 'BG-MW-066', 'BG-MW-067', 'BG-MW-068', 'BG-MW-069', 'BG-MW-070', 'BG-MW-071']);
+export const SCENE_CLEAR = new Set(['BG-MW-001', 'BG-MW-002', 'BG-MW-003', 'BG-MW-004', 'BG-MW-005', 'BG-MW-006', 'BG-MW-007', 'BG-MW-008', 'BG-MW-009', 'BG-MW-010', 'BG-MW-011', 'BG-MW-012', 'BG-MW-013', 'BG-MW-014', 'BG-MW-015', 'BG-MW-016', 'BG-MW-017', 'BG-MW-018', 'BG-MW-019', 'BG-MW-020', 'BG-MW-021', 'BG-MW-022', 'BG-MW-023', 'BG-MW-024', 'BG-MW-025', 'BG-MW-026', 'BG-MW-027', 'BG-MW-028', 'BG-MW-029', 'BG-MW-030', 'BG-MW-031', 'BG-MW-032', 'BG-MW-033', 'BG-MW-034', 'BG-MW-035', 'BG-MW-036', 'BG-MW-037', 'BG-MW-038', 'BG-MW-039', 'BG-MW-040', 'BG-MW-041', 'BG-MW-042', 'BG-MW-043', 'BG-MW-044', 'BG-MW-045', 'BG-MW-046', 'BG-MW-047', 'BG-MW-048', 'BG-MW-049', 'BG-MW-050', 'BG-MW-051', 'BG-MW-052', 'BG-MW-053', 'BG-MW-054', 'BG-MW-055', 'BG-MW-056', 'BG-MW-057', 'BG-MW-058', 'BG-MW-059', 'BG-MW-060', 'BG-MW-061', 'BG-MW-062', 'BG-MW-063', 'BG-MW-064', 'BG-MW-065', 'BG-MW-066', 'BG-MW-067', 'BG-MW-068', 'BG-MW-069', 'BG-MW-070', 'BG-MW-071', 'CG-MW-END01', 'CG-MW-END02', 'CG-MW-END03', 'CG-MW-END04', 'CG-MW-END05', 'CG-MW-END06', 'CG-MW-END07', 'CG-MW-END08']);
 export const SCENES = {
   'BG-MW-001': 'bg-mw-001-v2', 'BG-MW-002': 'bg-mw-002-v2', 'BG-MW-003': 'bg-mw-003-v2', 'BG-MW-004': 'bg-mw-004-v2',
   'BG-MW-005': 'bg-mw-005-v2', 'BG-MW-006': 'bg-mw-006-v2', 'BG-MW-007': 'bg-mw-007-v2', 'BG-MW-008': 'bg-mw-008-v2',
@@ -62,6 +62,8 @@ export const SCENES = {
   'BG-MW-056': 'bg-mw-056-v2', 'BG-MW-057': 'bg-mw-057-v2', 'BG-MW-058': 'bg-mw-058-v2', 'BG-MW-059': 'bg-mw-059-v2',
   'BG-MW-060': 'bg-mw-060-v2', 'BG-MW-061': 'bg-mw-061-v2', 'BG-MW-062': 'bg-mw-062-v2', 'BG-MW-063': 'bg-mw-063-v2', 'BG-MW-064': 'bg-mw-064-v2', 'BG-MW-065': 'bg-mw-065-v2', 'BG-MW-066': 'bg-mw-066-v2',
   'BG-MW-067': 'bg-mw-067-v2', 'BG-MW-068': 'bg-mw-068-v2', 'BG-MW-069': 'bg-mw-069-v2', 'BG-MW-070': 'bg-mw-070-v2', 'BG-MW-071': 'bg-mw-071-v2',
+  'CG-MW-END01': 'cg-mw-end01', 'CG-MW-END02': 'cg-mw-end02', 'CG-MW-END03': 'cg-mw-end03', 'CG-MW-END04': 'cg-mw-end04',
+  'CG-MW-END05': 'cg-mw-end05', 'CG-MW-END06': 'cg-mw-end06', 'CG-MW-END07': 'cg-mw-end07', 'CG-MW-END08': 'cg-mw-end08',
 };
 // 依共振換天氣的場景（CH08「雨／晴圖層依 RES」）：RES 0-29 雨、30-59 雨晴疊在一起、60+ 晴
 export const SCENE_RES = { 'BG-MW-054': ['bg-mw-054-v2', 'bg-mw-054-mix-v2', 'bg-mw-054-sun-v2'], 'BG-MW-055': ['bg-mw-055-v2', 'bg-mw-055-mix-v2', 'bg-mw-055-sun-v2'] };
