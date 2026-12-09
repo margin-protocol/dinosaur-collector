@@ -5885,6 +5885,8 @@ function renderBattleStage() {
     const row = el('div', 'battle-story__play');
     row.append(epilogueButton(`${mainBase}:before`, '▶ 看開打前劇情'));
     if (st?.clears && epilogue.has(`${mainBase}:after`)) row.append(epilogueButton(`${mainBase}:after`, '▶ 重看打完後'));
+    if (st?.clears && e.boss && epilogue.has(id)) row.append(epilogueButton(id, '▶ 重看尾聲劇場')); // Boss：打完後＝章節尾聲（湘 12/9：第四章找不到後日談）
+    if (st?.clears && e.boss && epilogue.sequelOf(id)) row.append(epilogueButton(epilogue.sequelOf(id), '▶ 重看後日談'));
     $('battle-story').replaceChildren(row); $('battle-story').hidden = false; // Boss 開場長文改用劇場看
     if (!state.battle.story?.[`${mainBase}:before`] && !document.querySelector('dialog.epilogue[open]')) { // 第一次點進這關自動播，看過記在 battle.story['main:<關>:before']
       epilogue.play(`${mainBase}:before`);

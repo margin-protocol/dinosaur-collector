@@ -41,7 +41,9 @@ assert.equal(await p.locator('#battle-story .epilogue-cta').count(),2);
 if(SHOT)await p.screenshot({path:`${SHOT}/stage-2-2-${w}.png`});
 await p.locator('#battle-story .epilogue-cta').nth(1).click();const t=await playThrough(SHOT?'after-2-2':null);assert.match(t,/2-2《迷路影子》・完/);
 if(w===360)for(const code of ['1-1','1-3','3-2','3-3','4-2','4-4']){await openStage(code);await p.locator('#battle-story .epilogue-cta').nth(1).click();await playThrough(SHOT?`after-${code}`:null);}
-if(w===360){await openStage('1-B');assert.equal(await p.locator('#battle-story .epilogue-cta').count(),1,'Boss 只有開打前（打完後是尾聲劇場）');
+if(w===360){await openStage('1-B');assert.equal(await p.locator('#battle-story .epilogue-cta').count(),2,'Boss：開打前＋重看尾聲（打完後是尾聲劇場）');
+ await openStage('4-B');assert.deepEqual(await p.locator('#battle-story .epilogue-cta').allTextContents(),['▶ 看開打前劇情','▶ 重看尾聲劇場','▶ 重看後日談']);
+ await p.locator('#battle-story .epilogue-cta').nth(2).click();assert.match(await playThrough(null),/後日談/);
 const after=await p.evaluate(K=>JSON.parse(localStorage.getItem(K)),K);delete after.lastSaved;delete save.lastSaved;
 assert.deepEqual(after.battle.story,save.battle.story,'重看不動存檔');}
 assert.deepEqual(errs,[]);await c.close();}
