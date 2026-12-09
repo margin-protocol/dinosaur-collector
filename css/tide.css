@@ -150,7 +150,7 @@
 .epi__stage[data-skin^="tide-b"] .epi__bg { filter: saturate(.62) brightness(.72) contrast(.95) blur(1.5px); transform: scale(1.03); }
 .epi__stage[data-skin^="tide-b"]::after { background: radial-gradient(120% 80% at 50% 45%, transparent 40%, #0b1416cc), linear-gradient(180deg, #2f4a4a33, transparent 30%, transparent 55%, #0b1416ee); }
 .epi__stage[data-skin^="tide-b"] .epi__actor::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 3%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, #ede6d655, transparent); z-index: -1; }
-.epi__stage[data-skin^="tide-b"] .epi__actor img { filter: var(--dim) drop-shadow(0 0 1.5px #ede6d6cc) drop-shadow(0 10px 12px #000a); }
+.epi__stage[data-skin^="tide-b"] .epi__actor img { filter: var(--dim) drop-shadow(0 10px 12px #000a); }
 .epi__stage[data-skin^="tide-b"] .epi__box { background: linear-gradient(180deg, #1e2b2ef2, #172124f7); border: 1px solid #b08d57; border-radius: 10px; color: #e9e6de; box-shadow: 0 10px 28px #000a, inset 0 0 0 3px #172124, inset 0 0 0 4px #b08d5755; }
 .epi__stage[data-skin^="tide-b"] .epi__name { background: #b08d57; color: #172124; border-radius: 4px; letter-spacing: .12em; }
 .epi__stage[data-skin^="tide-b"] .epi__text { color: #e9e6de; }
