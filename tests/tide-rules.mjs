@@ -1,4 +1,4 @@
-// 《潮汐之下》規則：CH01～05 隨機走 3000 趟，每趟都要走得完；主線線索一定拿得到；擲骰、心神檢定照 RULES 第 2 節
+// 《潮汐之下》規則：CH01～10 隨機走 3000 趟，每趟都要走得完；主線線索一定拿得到；擲骰、心神檢定照 RULES 第 2 節
 import assert from 'node:assert/strict';
 import * as tide from '../js/tide.js';
 import { PROF_ORDER } from '../js/tide-data.js';
@@ -7,7 +7,12 @@ import ch02 from '../js/tide-ch02.js';
 import ch03 from '../js/tide-ch03.js';
 import ch04 from '../js/tide-ch04.js';
 import ch05 from '../js/tide-ch05.js';
-const CH = { '01': ch01, '02': ch02, '03': ch03, '04': ch04, '05': ch05 };
+import ch06 from '../js/tide-ch06.js';
+import ch07 from '../js/tide-ch07.js';
+import ch08 from '../js/tide-ch08.js';
+import ch09 from '../js/tide-ch09.js';
+import ch10 from '../js/tide-ch10.js';
+const CH = { '01': ch01, '02': ch02, '03': ch03, '04': ch04, '05': ch05, '06': ch06, '07': ch07, '08': ch08, '09': ch09, '10': ch10 };
 
 assert.equal(tide.grade(1, 20), 4); assert.equal(tide.grade(96, 40), -1); assert.equal(tide.grade(96, 60), 0); assert.equal(tide.grade(100, 60), -1);
 assert.equal(tide.grade(12, 60), 3); assert.equal(tide.grade(30, 60), 2); assert.equal(tide.grade(60, 60), 1); assert.equal(tide.grade(61, 60), 0);
@@ -21,7 +26,7 @@ const stats = { runs: 0, frag01: 0, res: [], dead: 0, profFrag: {} };
 for (let n = 0; n < 3000; n++) {
   const prof = PROF_ORDER[n % 6];
   const run = tide.newRun({ prof, teamSkills: n % 2 ? ['聆聽'] : [] });
-  for (const id of ['01', '02', '03', '04', '05']) {
+  for (const id of Object.keys(CH).sort()) {
     run.ch = id;
     tide.startChapter(run, CH[id], rng);
     let steps = 0;
@@ -42,7 +47,7 @@ for (let n = 0; n < 3000; n++) {
     for (const c of mains[id]) if (run.clues[c]) got[c] = (got[c] || 0) + 1;
     const fin = tide.finishChapter(run, rng); assert.ok(fin);
   }
-  stats.runs++; stats.res.push(run.res);
+  stats.runs++; if (run.flags.includes('童謠完整')) stats.full = (stats.full || 0) + 1; stats.end = stats.end || {}; stats.end[run.ending || '無'] = (stats.end[run.ending || '無'] || 0) + 1; stats.hatch = stats.hatch || {}; stats.hatch[run.hatch || '沒孵'] = (stats.hatch[run.hatch || '沒孵'] || 0) + 1; stats.res.push(run.res);
   for (const f of run.frags) stats['frag' + f] = (stats['frag' + f] || 0) + 1;
   if (run.frags.includes(1)) { stats.frag01++; stats.profFrag[prof] = (stats.profFrag[prof] || 0) + 1; }
 }
@@ -50,3 +55,6 @@ const avg = stats.res.reduce((a, b) => a + b, 0) / stats.res.length;
 console.log(`3000 趟走完：碎片 01 ${(stats.frag01 / 30).toFixed(1)}%、平均 RES ${avg.toFixed(1)}、死亡重來 ${stats.dead} 次`, stats.profFrag);
 const miss = Object.entries(mains).flatMap(([id, set]) => [...set].map((c) => [id, c, ((got[c] || 0) / 30).toFixed(1)])).filter((x) => x[2] !== '100.0');
 console.log('碎片 02', ((stats.frag2 || 0) / 30).toFixed(1) + '%', '主線線索沒拿滿：', miss.map((x) => `CH${x[0]} ${x[1]} ${x[2]}%`).join('、') || '沒有');
+console.log('碎片', [1, 2, 3, 4].map((f) => ((stats['frag' + f] || 0) / 30).toFixed(1) + '%').join(' '), '童謠完整', ((stats.full || 0) / 30).toFixed(1) + '%');
+console.log('孵化', stats.hatch);
+console.log('結局', stats.end);

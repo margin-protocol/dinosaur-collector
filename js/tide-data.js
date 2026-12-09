@@ -53,15 +53,28 @@ export const SCENES = {
   'BG-MW-024': 'bg-mw-024', 'BG-MW-025': 'bg-mw-025', 'BG-MW-026': 'bg-mw-026',
   'BG-MW-027': 'bg-mw-027', 'BG-MW-028': 'bg-mw-028', 'BG-MW-029': 'bg-mw-029',
   'BG-MW-030': 'bg-mw-030', 'BG-MW-031': 'bg-mw-031', 'BG-MW-032': 'bg-mw-032', 'BG-MW-033': 'bg-mw-033',
+  'BG-MW-034': 'bg-mw-034', 'BG-MW-035': 'bg-mw-035', 'BG-MW-036': 'bg-mw-036', 'BG-MW-037': 'bg-mw-037', 'BG-MW-038': 'bg-mw-038',
+  'BG-MW-039': 'bg-mw-039', 'BG-MW-040': 'bg-mw-040', 'BG-MW-041': 'bg-mw-041', 'BG-MW-042': 'bg-mw-042',
+  'BG-MW-043': 'bg-mw-043', 'BG-MW-044': 'bg-mw-044', 'BG-MW-045': 'bg-mw-045', 'BG-MW-046': 'bg-mw-046',
 };
 export const FALLBACK_BG = { '01': 'bg-mw-002', '02': 'bg-mw-006' };
 export const sceneArt = (bg, ch) => ART + (SCENES[bg] || FALLBACK_BG[ch] || 'bg-mw-006') + '.webp';
 export const npcArt = (id) => ART + NPCS[id].art + '.webp';
 export const profArt = (p) => ART + 'job-' + PROFS[p].key + '.webp';
 
-export const CHAPTERS = ['01', '02', '03', '04', '05']; // 試玩版：先開五章
+export const CHAPTERS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10']; // 十章全開（測試服）
 export const loadChapter = (ch) => import(`./tide-ch${ch}.js`).then((m) => m.default);
 
 export const START = { san: 80, hp: 12, res: 0, fat: 0 };
 export const MAX = { san: 100, hp: 12, res: 100, fat: 100 };
 export const SLOTS = 3;
+
+// 孵化（RULES 8）：照護最高傾向 → 深海居民（全部 SSR）；文字照 CH10〈一個新的生命〉
+export const HATCH = {
+  親近: { no: 'MW-010', name: '聆夢種', en: 'Somniloquy', art: 'mw-010-somniloquy', text: '偶爾會在飼主睡著以前，發出飼主即將說出的夢話。' },
+  探索: { no: 'MW-011', name: '拾光種', en: 'Lumen', art: 'mw-011-lumen', text: '喜歡收集光線。有時候，牠的收藏中會出現房間裡不存在的光源。' },
+  音律: { no: 'MW-012', name: '潮歌種', en: 'Canticle', art: 'mw-012-canticle', text: '能夠模仿熟悉的旋律。即使飼主只在心裡哼唱過一次。' },
+  觀察: { no: 'MW-013', name: '擬態種', en: 'Mimic', art: 'mw-013-mimic', text: '喜歡模仿飼主的動作。偶爾會比飼主早一點完成。' },
+  守護: { no: 'MW-014', name: '守眠種', en: 'Lull', art: 'mw-014-lull', text: '會替睡著的居民整理被褥。即使對方原本並沒有蓋被子。' },
+  界線: { no: 'MW-015', name: '星淵種', en: 'Abyssal', art: 'mw-015-abyssal', text: '大部分時間都安靜地待在角落。當你望向牠時，牠通常已經在看著你了。' },
+};

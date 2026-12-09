@@ -39,13 +39,13 @@ await shot('saved');
 await p.click('#tide-root [data-act="next"]');await p.waitForTimeout(400);
 assert.match(await p.textContent('#tide-root'),/七號房/);await shot('ch02');
 await p.click('#tide-root [data-act="notes"]');await p.click('#tide-root [data-act="notes"]');
-for(const [id,title] of [['CH02',null],['CH03','二十三份病歷'],['CH04',null],['CH05',null]]){
+for(const [id,title] of [['CH02',null],['CH03','二十三份病歷'],['CH04',null],['CH05',null],['CH06',null],['CH07',null],['CH08',null],['CH09',null],['CH10',null]]){
   if(title)assert.match(await p.textContent('#tide-root'),new RegExp(title));
-  await playChapter(id);if(id==='CH05')break;
+  await playChapter(id);if(id==='CH10')break;
   await p.click('#tide-root [data-act="rest"]');await p.waitForTimeout(200);await p.click('#tide-root [data-save="0"]');await p.waitForTimeout(200);
   await p.click('#tide-root [data-act="next"]');await p.waitForTimeout(400);
 }
-await shot('ch05-end');await shot('notes');
+await shot('ch10-end');assert.ok(await p.locator('#tide-root .tide-hatch').count(),'孵化卡');await p.locator('#tide-root .tide-hatch').scrollIntoViewIfNeeded();await shot('hatch');await shot('notes');
 assert.deepEqual(errs,[]);
-console.log('潮汐之下試玩：CH01 走了',n,'步，CH01～05 都走得完、存檔接得上');
+console.log('潮汐之下試玩：CH01 走了',n,'步，CH01～10 都走得完、孵化、存檔接得上');
 await b.close();})().catch(e=>{console.error(e);process.exit(1);});

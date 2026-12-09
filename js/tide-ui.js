@@ -4,7 +4,7 @@
 import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
 import { classOf } from './dice.js';
 import { CLASSES } from './dice-data.js';
-import { BOOK, ART, PROFS, PROF_ORDER, NPCS, ITEMS, CHAPTERS, SLOTS, CLASS_SKILLS, loadChapter, sceneArt, npcArt, profArt } from './tide-data.js';
+import { BOOK, ART, PROFS, PROF_ORDER, NPCS, ITEMS, HATCH, CHAPTERS, SLOTS, CLASS_SKILLS, loadChapter, sceneArt, npcArt, profArt } from './tide-data.js';
 import * as tide from './tide.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -29,7 +29,7 @@ export function createTideBook({ root, getState, update, toast = () => {} }) {
       <section class="tide-panel">
         ${r && r.ch ? `<button type="button" class="tide-primary" data-act="resume">繼續調查｜CH${esc(r.ch)}</button>` : ''}
         <button type="button" class="${r ? 'tide-text' : 'tide-primary'}" data-act="new">開始新的調查</button>
-        <p class="tide-note">試玩版開放第一～五章。每章結束可以存進調查檔；同一格一路玩下去，才算同一次調查。</p>
+        <p class="tide-note">十章都開了（測試服）。每章結束可以存進調查檔；同一格一路玩下去，才算同一次調查。</p>
       </section>
       <section class="tide-panel"><h2>調查檔</h2>
         <div class="tide-files">${Array.from({ length: SLOTS }, (_, i) => { const f = files[i]; const last = f ? Object.keys(f.snaps || {}).sort().pop() : null; const s = last ? f.snaps[last] : null;
@@ -99,6 +99,7 @@ export function createTideBook({ root, getState, update, toast = () => {} }) {
       if (e.frag) return `<div class="tide-get tide-get--frag"><b>未辨識的旋律 0${e.frag}／04</b>收進了調查筆記。</div>`;
       if (e.trust) return `<span class="tide-chip">${esc(e.trust)} 的信任 ${e.d > 0 ? '↑' : '↓'}</span>`;
       if (e.said) return `<span class="tide-chip">證詞簿：${esc(e.who)}</span>`;
+      if (e.hatch) { const h = HATCH[e.hatch]; return h ? `<div class="tide-hatch"><img src="${ART}${h.art}.webp" alt=""><small>${esc(h.no)}・SSR・${esc(e.hatch)}型</small><b>${esc(h.name)}<em>${esc(h.en)}</em></b><p>${esc(h.text)}</p></div>` : ''; }
       if (e.note) return `<p class="tide-note-line is-${e.kind || 'x'}">${esc(e.note)}</p>`;
       return '';
     }).join('').replace(/(<span class="tide-chip[^]*?<\/span>)+/g, (m) => `<div class="tide-chips">${m}</div>`);
@@ -117,12 +118,12 @@ export function createTideBook({ root, getState, update, toast = () => {} }) {
     }
     if (w.kind === 'push') return `<div class="tide-choices"><p class="tide-note">沒成功。要硬來一次嗎？再擲一次，疲勞 +10；再失敗的後果會更重。</p><button type="button" class="tide-opt" data-push="1">孤注一擲：${esc(w.label)}</button><button type="button" class="tide-opt is-leave" data-push="0">算了</button></div>`;
     if (w.kind === 'dead') return `<div class="tide-choices"><p class="tide-note-line is-broken">你的生命歸零了。這一章從頭開始，前面章節的調查都還在。</p><button type="button" class="tide-primary" data-act="restart">從這章開頭重新開始</button></div>`;
-    if (w.kind === 'end') return `<div class="tide-choices"><div class="tide-end">${(chap.end || []).filter((l) => !/^（/.test(l)).map((l) => `<p>${rich(l)}</p>`).join('')}</div><button type="button" class="tide-primary" data-act="rest">回灰鷗旅館休息</button></div>`;
+    if (w.kind === 'end') return `<div class="tide-choices"><div class="tide-end">${(chap.end || []).filter((l) => !/^（/.test(l)).map((l) => `<p>${rich(l)}</p>`).join('')}</div><button type="button" class="tide-primary" data-act="rest">${chap.id === 'CH10' ? '闔上這本書' : '回灰鷗旅館休息'}</button></div>`;
     if (w.kind === 'rested') {
       const files = t().files || [];
-      return `<div class="tide-choices"><div class="tide-end"><p>你回到灰鷗旅館。</p><div class="tide-chips">${w.rec.map((x) => `<span class="tide-chip tide-chip--${x.stat}">${STAT[x.stat]} ${signed(x.d)}</span>`).join('')}</div></div>
+      return `<div class="tide-choices"><div class="tide-end"><p>${r.ending ? '你離開了霧汐鎮。' : '你回到灰鷗旅館。'}</p><div class="tide-chips">${w.rec.map((x) => `<span class="tide-chip tide-chip--${x.stat}">${STAT[x.stat]} ${signed(x.d)}</span>`).join('')}</div></div>
         ${lastSnap ? `<p class="tide-note">存進調查檔（建議存回你出發時選的第 ${r.slot + 1} 格）</p><div class="tide-files">${Array.from({ length: SLOTS }, (_, i) => `<button type="button" class="tide-file tide-slot${i === r.slot ? ' is-on' : ''}" data-save="${i}"><b>第 ${i + 1} 格</b><small>${files[i] ? esc(files[i].name) : '空'}</small></button>`).join('')}</div>`
-          : (r.ch && CHAPTERS.includes(r.ch) ? `<button type="button" class="tide-primary" data-act="next">前往 CH${esc(r.ch)}</button>` : '<p class="tide-note">試玩版到這裡。下一章準備中，調查檔會留著，開放之後可以接著玩。</p><button type="button" class="tide-primary" data-act="cover">回到封面</button>')}</div>`;
+          : (r.ch && CHAPTERS.includes(r.ch) ? `<button type="button" class="tide-primary" data-act="next">前往 CH${esc(r.ch)}</button>` : (r.ending ? '<p class="tide-note">這一次調查結束了。調查檔會留著；想走別的路，可以從任何一章的快照重新翻開。</p>' : '<p class="tide-note">試玩版到這裡。下一章準備中，調查檔會留著，開放之後可以接著玩。</p>')+'<button type="button" class="tide-primary" data-act="cover">回到封面</button>')}</div>`;
     }
     return '';
   }

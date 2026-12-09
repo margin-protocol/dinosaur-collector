@@ -137,3 +137,10 @@
 .tide-skills { display: flex; flex-wrap: wrap; gap: 6px; }
 .tide-skills span { font: 12px var(--font-mono); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--t-line); color: var(--t-muted); }
 .tide-skills span.is-on { color: var(--t-amber); border-color: rgba(217,165,91,.5); }
+/* 孵化：深海居民 */
+.tide-hatch { margin: 18px 0; padding: 18px 16px; border: 1px solid var(--t-brass, #b89b5e); border-radius: 18px; background: radial-gradient(circle at 50% 30%, rgba(143,199,193,.18), transparent 70%), var(--t-panel); text-align: center; display: grid; gap: 6px; justify-items: center; }
+.tide-hatch img { width: 72%; max-width: 280px; aspect-ratio: 1; object-fit: contain; }
+.tide-hatch small { font-size: 11px; letter-spacing: .08em; color: #8fc7c1; }
+.tide-hatch b { font-size: 20px; }
+.tide-hatch b em { font-style: normal; font-size: 13px; margin-left: 8px; opacity: .7; }
+.tide-hatch p { margin: 0; font-size: 14px; line-height: 1.7; }

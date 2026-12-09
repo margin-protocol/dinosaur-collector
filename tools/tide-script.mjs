@@ -12,7 +12,7 @@ const STAT = { SAN: 'san', HP: 'hp', RES: 'res', 疲勞: 'fat', FAT: 'fat' };
 const SKILLS = ['偵查', '心理學', '追蹤', '醫學', '急救', '神秘學', '圖書館', '歷史', '說服', '導航', '聆聽', '體能'];
 const LEVEL = { 普通: 1, 困難: 2, 極難: 3 };
 const OUTCOME = { 成功: 'ok', 失敗: 'fail', 大成功: 'crit', 大失敗: 'fumble', 結果: 'ok', 開場: 'intro', 孤注失敗: 'push', 共同結尾: 'common' };
-const FIELD = new Set(['按鈕', '條件', '檢定', '記錄', '疲勞', '加骰', '減骰', '說明', '可孤注', '職業標籤', '標籤']);
+const FIELD = new Set(['按鈕', '條件', '檢定', '記錄', '疲勞', '加骰', '減骰', '說明', '可孤注', '職業標籤', '標籤', '標記']);
 
 let warns = [];
 const warn = (ch, msg) => warns.push(`CH${ch} ${msg}`);
@@ -53,6 +53,12 @@ function atom(t, ch) {
   if ((m = t.match(/^(SAN|RES|HP|FAT|疲勞)\s*(>=|<=|>|<|=)\s*(\d+)$/))) return { stat: STAT[m[1]], op: m[2], v: Number(m[3]) };
   if ((m = t.match(/^(SAN|RES|HP|FAT)\s+(\d+)\s*[-–～~]\s*(\d+)$/))) return { stat: STAT[m[1]], op: 'in', v: [Number(m[2]), Number(m[3])] };
   if ((m = t.match(/^沒有計數\s+(.+)$/))) return { noCount: m[1].trim() };
+  if ((m = t.match(/^計數\s+(\S+)\s+(\d+)\s*[-–～~]\s*(\d+)$/))) return { countIn: m[1], v: [Number(m[2]), Number(m[3])] };
+  if ((m = t.match(/^計數\s+(\S+)\s+(\d+)$/))) return { countIn: m[1], v: [Number(m[2]), Number(m[2])] };
+  if ((m = t.match(/^照護\s+CH(\d+)\s*=\s*(\S+)$/))) return { careCh: m[1], care: m[2] };
+  if ((m = t.match(/^主線線索\s*[:：]\s*(.+)$/))) return { clue: clueId(m[1]) };
+  if ((m = t.match(/^(SAN|RES|HP|FAT)\s+(\d+)$/))) return { stat: STAT[m[1]], op: '=', v: Number(m[2]) };
+  if (t === '童謠完整') return { flag: '童謠完整' };
   if ((m = t.match(/^計數\s+(.+?)\s*[:：]\s*(.+)$/))) return { count: m[1].trim(), v: m[2].trim() };
   if ((m = t.match(/^破禁\s*[:：]?\s*(\d+)$/))) return { taboo: Number(m[1]) };
   if (t === '不穩定') return { state: 'unstable' };
@@ -69,7 +75,11 @@ function effect(t, ch) {
   const s = t.replace(/^→\s*/, '').trim();
   let m;
   if ((m = s.match(/^前往\s+([^\s（(]+)/))) return { go: m[1] };
-  if (/^回到\s+E\d+/.test(s)) return null; // 子場景播完本來就回呼叫它的場景
+  if (/^回到\s+E\d+/.test(s)) return null;
+  if ((m = s.match(/^計數\s+(\S+)\s+([+＋−-])\s*(\d+)/))) return { countAdd: m[1], d: (/[-−]/.test(m[2]) ? -1 : 1) * Number(m[3]) };
+  if (/^童謠完整/.test(s)) return { flag: '童謠完整' };
+  if (/^孵化/.test(s)) return { hatch: true };
+  if ((m = s.match(/^證詞\s+(\S+)\s+([^\s（(]+)/))) return { said: m[1], who: m[2] }; // 子場景播完本來就回呼叫它的場景
   if (/^結束本關/.test(s)) return { end: true };
   if (/^死亡/.test(s)) return { die: true };
   if ((m = s.match(/^(主線線索|線索|隱藏線索)「(.+?)」(?:（(.*)）)?/))) {
@@ -106,6 +116,7 @@ function blocks(lines, ch) {
     const base = L.ind;
     const kids = () => { const k = []; let j = i + 1; while (j < lines.length && (!lines[j].t || lines[j].ind > base)) { k.push(lines[j]); j++; } while (k.length && !k[k.length - 1].t) { k.pop(); j--; } i = j; return k; };
     let m;
+    if (/^→\s*孵化/.test(t)) { out.push({ fx: effect(t, ch) }); kids(); continue; } // 底下六種的說明放 tide-data HATCH
     if (/^→/.test(t)) { out.push({ fx: effect(t, ch) }); i++; continue; }
     if ((m = t.match(/^\[([^\]]+)\]\s*(?:（[^）]*）)?\s*(.*)$/))) {
       const c = cond(m[1], ch); const rest = m[2].trim();
@@ -196,7 +207,7 @@ function option(key, lines, ch, sceneId) {
       else if (head === '疲勞') o.fat = amount(v);
       else if (head === '說明') o.note = v;
       else if (head === '可孤注') o.push = v;
-      else if (head === '標籤' || head === '職業標籤') o.tag = v;
+      else if (head === '標籤' || head === '職業標籤' || head === '標記') o.tag = v;
       else if (head === '加骰' || head === '減骰') { const mm = v.match(/^(.*?)時?(?:加骰|減骰)?\s*(\d+)?$/); const c = v.match(/旗標「(.+?)」/); o.bonus = { d: (head === '加骰' ? 1 : -1) * Number(v.match(/(\d+)\s*$/)?.[1] || 1), if: c ? { flag: c[1] } : null }; void mm; }
       i++; continue;
     }
@@ -229,7 +240,7 @@ function scene(head, body, ch) {
   const m = head.match(/^##\s+(\S+?)(?:（(.*?)）)?(?:\s+(.*))?$/);
   const id = m[1].replace(/（.*$/, ''); const sc = { id, title: (m[3] || '').trim(), body: [], options: [], tail: [], locs: [] };
   const paren = head.match(/（(.*?)）/); if (paren) sc.note = paren[1];
-  const pk = (head + body.slice(0, 400)).match(/[五四六三七]選(一|二|兩|三)/); if (pk) sc.pick = { 一: 1, 二: 2, 兩: 2, 三: 3 }[pk[1]];
+  const pk = (head + body.slice(0, 400)).match(/[五四六三七]選(一|二|兩|三)|最多(一|二|兩|三)項/); if (pk) sc.pick = { 一: 1, 二: 2, 兩: 2, 三: 3 }[pk[1] || pk[2]];
   const am = head.match(/最多問(兩|二|三|\d)題/); if (am) sc.ask = { 兩: 2, 二: 2, 三: 3 }[am[1]] || Number(am[1]);
   const lines = lineObjs(body);
   // 開頭的欄位
@@ -305,6 +316,12 @@ function chapter(ch) {
     const move = sc.options.filter((o) => /^[A-Z]$/.test(o.key));
     if (parent && move.length) { sc.options = sc.options.filter((o) => !move.includes(o)); parent.options.push(...move); }
   }
+  // CH10：八個結局 → 〈一個新的生命〉孵化 → 全章完結；BAD END 只在 HP 0 時播（引擎另外處理）
+  for (const sc of scenes) {
+    if (/^結局後事件/.test(sc.id)) { sc.title = sc.id.split('：')[1] || ''; sc.id = 'HATCH'; sc.body = sc.body.filter((b) => !/^條件：/.test(b.p || '')); sc.tail.push({ fx: { go: 'FIN' } }); }
+    else if (sc.id === '全章完結畫面') { sc.id = 'FIN'; sc.fin = true; }
+  }
+  if (scenes.some((x) => x.id === 'HATCH')) for (const sc of scenes) if (/^END\d+$/.test(sc.id)) sc.tail.push({ fx: { go: 'HATCH' } });
   // 場景層的「共同結尾：」寫在最後一個選項後面 → 每個選項都要播
   for (const sc of scenes) {
     const os = sc.options; const last = os[os.length - 1];

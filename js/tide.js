@@ -18,7 +18,7 @@ export const HUB = { '01:E03': true }; // 劇情類型但要當成 hub 的場景
 export const tideOn = () => Boolean(globalThis.__SIANG_TEST__); // 試玩版只開測試服
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
-const isMain = (id) => /^E\d+$/.test(id);
+const isMain = (id) => /^(E|R|END)\d+$/.test(id); // R：CH09 拒絕路線；END：CH10 結局
 
 export function ensureTide(state) {
   const t = state.tide && typeof state.tide === 'object' ? state.tide : {};
@@ -91,9 +91,23 @@ export function test(run, c, snap = run) {
   if (c.stat) return cmp(snap[c.stat], c.op, c.v);
   if (c.trust) return cmp(run.trust[NPC_SHORT[c.trust] || c.trust] || 0, c.op, c.v);
   if (c.taboo) return run.taboo.includes(c.taboo);
+  if (c.careCh) return run.care?.['@' + c.careCh] === c.care;
   if (c.care) return run.care?.last === c.care;
+  if (c.countIn) { const n = Number(run.counts[c.countIn]) || 0; return n >= c.v[0] && n <= c.v[1]; }
   if (c.state) return stateOf({ ...run, ...snap }) === c.state;
   return false;
+}
+
+// 孵化（RULES 8-1）：最高傾向；平手看平手者中最近一次照護；沒有照護＝星淵種
+export const CARE_KINDS = ['親近', '探索', '音律', '觀察', '守護', '界線'];
+export function hatchOf(care = {}) {
+  const top = Math.max(0, ...CARE_KINDS.map((k) => care[k] || 0));
+  if (!top) return '界線';
+  const tied = CARE_KINDS.filter((k) => (care[k] || 0) === top);
+  if (tied.length === 1) return tied[0];
+  const order = care.order || [];
+  for (let i = order.length - 1; i >= 0; i--) if (tied.includes(order[i])) return order[i];
+  return tied[0];
 }
 
 // ── 開一趟 ──
@@ -107,7 +121,7 @@ export function newRun({ prof, team = [], teamSkills = [], slot = 0, name = '' }
   };
 }
 // 調查檔快照：只留跨章要帶走的東西
-const KEEP = ['v', 'prof', 'team', 'teamSkills', 'slot', 'name', 'start', 'ch', 'san', 'hp', 'res', 'fat', 'clues', 'flags', 'items', 'counts', 'taboo', 'trust', 'said', 'frags', 'npcs', 'rhyme', 'care', 'log'];
+const KEEP = ['v', 'prof', 'team', 'teamSkills', 'slot', 'name', 'start', 'ch', 'san', 'hp', 'res', 'fat', 'clues', 'flags', 'items', 'counts', 'taboo', 'trust', 'said', 'frags', 'npcs', 'rhyme', 'care', 'log', 'hatch', 'ending'];
 export const snapshot = (run) => clone(Object.fromEntries(KEEP.map((k) => [k, run[k]])));
 
 // ── 數值 ──
@@ -153,7 +167,9 @@ function apply(run, fx, rng, ctx = {}) {
   if (fx.npc) { if (!run.npcs.includes(fx.npc)) { run.npcs.push(fx.npc); run.feed.push({ npc: fx.npc }); } return; }
   if (fx.rhyme) { if (!run.rhyme) { run.rhyme = true; run.feed.push({ note: '公開童謠《晚安，霧汐鎮》收進了調查筆記。', kind: 'rhyme' }); } return; }
   if (fx.said) { (run.said[fx.said] ||= []); if (!run.said[fx.said].includes(fx.who)) { run.said[fx.said].push(fx.who); run.feed.push({ said: fx.said, who: fx.who }); } return; }
-  if (fx.care) { run.care.last = fx.care; if (fx.care !== 'skip') run.care[fx.care] = (run.care[fx.care] || 0) + (fx.d || 0); }
+  if (fx.countAdd) { run.counts[fx.countAdd] = (Number(run.counts[fx.countAdd]) || 0) + fx.d; return; }
+  if (fx.hatch) { if (!run.hatch) { run.hatch = hatchOf(run.care); run.feed.push({ hatch: run.hatch }); } return; }
+  if (fx.care) { run.care.last = fx.care; run.care['@' + run.ch] = fx.care; (run.care.order ||= []).push(fx.care); if (fx.care !== 'skip') run.care[fx.care] = (run.care[fx.care] || 0) + (fx.d || 0); }
 }
 
 // 播一串區塊。mode 'stop'：碰到前往就停（正文用）；'collect'：記下第一個前往、其他照播（選項結果用）
@@ -206,6 +222,7 @@ function enter(run, ch, id, ret) {
   const sc = sceneOf(ch, id);
   if (!sc) throw new Error(`找不到場景 ${id}`);
   const f = { id, pc: 0, phase: 'body', ret: Boolean(ret) };
+  if (/^END\d+$/.test(id)) run.ending = id;
   if (sc.title || sc.bg) run.feed.push({ scene: sc.title || '', en: sc.en || '', bg: sc.bg || null, time: sc.time || '' });
   return f;
 }
@@ -254,11 +271,11 @@ function advance(run, ch, rng) {
       leave(run, ch); continue;
     }
     if (f.phase === 'opts') {
-      if (f.chosen && !isHub(ch, sc)) { leave(run, ch); continue; }
+      if (f.chosen && !isHub(ch, sc)) { f.phase = 'tail'; continue; }
       if (sc.ask && (run.asked[sc.id] || 0) >= sc.ask) { f.phase = 'done'; continue; }
-      if (sc.pick && (run.done[sc.id] || []).length >= sc.pick) { leave(run, ch); continue; }
+      if (sc.pick && (run.done[sc.id] || []).length >= sc.pick) { f.phase = 'tail'; continue; }
       if (sc.locs.length && !run.loc && (run.visited[sc.id] || []).length >= (sc.leave || sc.locs.length)) { leave(run, ch); continue; }
-      if (isHub(ch, sc) && !sc.locs.length && !optionsOf(run, ch).length) { leave(run, ch); continue; }
+      if (isHub(ch, sc) && !sc.locs.length && !optionsOf(run, ch).length) { f.phase = 'tail'; continue; }
       run.wait = sc.locs.length && !run.loc ? { kind: 'locs', scene: sc.id } : { kind: 'opts', scene: sc.id, loc: run.loc };
       return run;
     }
