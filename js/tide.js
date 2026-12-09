@@ -80,6 +80,7 @@ export function test(run, c, snap = run) {
   if (!c) return true;
   if (c.all) return c.all.every((x) => test(run, x, snap));
   if (c.any) return c.any.some((x) => test(run, x, snap));
+  if (c.not) return !test(run, c.not, snap);
   if (c.flag) return run.flags.includes(c.flag);
   if (c.clue) return Boolean(run.clues[c.clue]) || Object.values(run.clues).some((x) => x.name === c.clue);
   if (c.item) return run.items.includes(c.item);
@@ -165,6 +166,14 @@ function exec(run, blocks, rng, { mode = 'collect', from = 0, snap = null, ctx =
     if (b.h) { run.feed.push({ h: b.h }); continue; }
     if (b.doc) { run.feed.push({ doc: b.doc }); continue; }
     if (b.bg) { run.feed.push({ bg: b.bg }); continue; }
+    if (b.check) {
+      // 段落中的檢定：直接擲、不能孤注、不加疲勞
+      const r = rollCheck(run, { check: b.check, out: b.out }, rng);
+      const pick = outcomeBlocks({ out: b.out }, r.kind);
+      const rr = exec(run, pick, rng, { mode, snap: s, ctx });
+      if (rr) { if (mode === 'stop' || rr.end || rr.die) return { ...rr, idx: i + 1 }; out ||= rr; }
+      continue;
+    }
     if (b.if) {
       const pick = test(run, b.if, s) ? b.then : b.else;
       if (!pick) continue;
@@ -247,6 +256,7 @@ function advance(run, ch, rng) {
     if (f.phase === 'opts') {
       if (f.chosen && !isHub(ch, sc)) { leave(run, ch); continue; }
       if (sc.ask && (run.asked[sc.id] || 0) >= sc.ask) { f.phase = 'done'; continue; }
+      if (sc.pick && (run.done[sc.id] || []).length >= sc.pick) { leave(run, ch); continue; }
       if (sc.locs.length && !run.loc && (run.visited[sc.id] || []).length >= (sc.leave || sc.locs.length)) { leave(run, ch); continue; }
       if (isHub(ch, sc) && !sc.locs.length && !optionsOf(run, ch).length) { leave(run, ch); continue; }
       run.wait = sc.locs.length && !run.loc ? { kind: 'locs', scene: sc.id } : { kind: 'opts', scene: sc.id, loc: run.loc };

@@ -7,6 +7,20 @@ async function serve(ctx){await ctx.route('http://127.0.0.1:8000/**',r=>{const u
 const ctx=await b.newContext({viewport:{width:375,height:780},deviceScaleFactor:Number(process.env.DPR||1),isMobile:true,hasTouch:true,serviceWorkers:'block'});await serve(ctx);
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const shot=async(n,full=false)=>{if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}-${n}.png`,fullPage:full});};
+async function playChapter(label){let n=0;
+
+for(;n<200;n++){
+  if(await p.locator('#tide-root [data-act="rest"]').count()){break;}
+  if(await p.locator('#tide-root [data-push="1"]').count()){await p.click('#tide-root [data-push="1"]');}
+  else if(await p.locator('#tide-root [data-loc]:not([disabled])').count()){await p.locator('#tide-root [data-loc]:not([disabled])').first().click();}
+  else if(await p.locator('#tide-root [data-opt]:not([disabled])').count()){await p.locator('#tide-root [data-opt]:not([disabled])').first().click();}
+  else if(await p.locator('#tide-root [data-act="leaveloc"]').count()){await p.click('#tide-root [data-act="leaveloc"]');}
+  else if(await p.locator('#tide-root [data-act="restart"]').count()){await p.click('#tide-root [data-act="restart"]');}
+  else throw new Error('卡住了：'+(await p.textContent('.tide-choices')));
+  await p.waitForTimeout(60);
+  if(n===3&&label==='CH01')await shot('mid',true);
+}
+assert.ok(n<200,label+' 走得完');return n;}
 await p.goto('http://127.0.0.1:8000/');await p.waitForTimeout(800);
 assert.equal(await p.evaluate(()=>document.getElementById('open-tide').hidden),true,'正式服沒有入口');
 await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(900);
@@ -19,24 +33,15 @@ const picks=await p.locator('#tide-root [data-pick]').all();for(const x of picks
 assert.equal(await p.locator('#tide-root .tide-pick.is-on').count(),3,'最多三位');await shot('team');
 await p.click('#tide-root [data-act="slot"]');await p.click('#tide-root [data-slot="0"]');await p.click('#tide-root [data-act="start"]');await p.waitForTimeout(500);
 assert.match(await p.textContent('#tide-root'),/最後一班客車/);await shot('ch01');
-let n=0;
-for(;n<200;n++){
-  if(await p.locator('#tide-root [data-act="rest"]').count()){break;}
-  if(await p.locator('#tide-root [data-push="1"]').count()){await p.click('#tide-root [data-push="1"]');}
-  else if(await p.locator('#tide-root [data-loc]:not([disabled])').count()){await p.locator('#tide-root [data-loc]:not([disabled])').first().click();}
-  else if(await p.locator('#tide-root [data-opt]:not([disabled])').count()){await p.locator('#tide-root [data-opt]:not([disabled])').first().click();}
-  else if(await p.locator('#tide-root [data-act="leaveloc"]').count()){await p.click('#tide-root [data-act="leaveloc"]');}
-  else if(await p.locator('#tide-root [data-act="restart"]').count()){await p.click('#tide-root [data-act="restart"]');}
-  else throw new Error('卡住了：'+(await p.textContent('.tide-choices')));
-  await p.waitForTimeout(60);
-  if(n===3)await shot('mid',true);
-}
-assert.ok(n<200,'CH01 走得完');await shot('end');
+const n=await playChapter('CH01');await shot('end');
 await p.click('#tide-root [data-act="rest"]');await p.waitForTimeout(200);await p.click('#tide-root [data-save="0"]');await p.waitForTimeout(200);
 await shot('saved');
 await p.click('#tide-root [data-act="next"]');await p.waitForTimeout(400);
 assert.match(await p.textContent('#tide-root'),/七號房/);await shot('ch02');
-await p.click('#tide-root [data-act="notes"]');await shot('notes');
+await p.click('#tide-root [data-act="notes"]');await p.click('#tide-root [data-act="notes"]');
+await playChapter('CH02');await p.click('#tide-root [data-act="rest"]');await p.waitForTimeout(200);await p.click('#tide-root [data-save="0"]');await p.waitForTimeout(200);
+await p.click('#tide-root [data-act="next"]');await p.waitForTimeout(400);assert.match(await p.textContent('#tide-root'),/二十三份病歷/);
+await playChapter('CH03');await shot('ch03-end');await shot('notes');
 assert.deepEqual(errs,[]);
-console.log('潮汐之下試玩：CH01 走了',n,'步，存檔、進 CH02 都正常');
+console.log('潮汐之下試玩：CH01 走了',n,'步，CH01～03 都走得完、存檔接得上');
 await b.close();})().catch(e=>{console.error(e);process.exit(1);});

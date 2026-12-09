@@ -29,7 +29,7 @@ export function createTideBook({ root, getState, update, toast = () => {} }) {
       <section class="tide-panel">
         ${r && r.ch ? `<button type="button" class="tide-primary" data-act="resume">繼續調查｜CH${esc(r.ch)}</button>` : ''}
         <button type="button" class="${r ? 'tide-text' : 'tide-primary'}" data-act="new">開始新的調查</button>
-        <p class="tide-note">試玩版開放第一、二章。每章結束可以存進調查檔；同一格一路玩下去，才算同一次調查。</p>
+        <p class="tide-note">試玩版開放第一～三章。每章結束可以存進調查檔；同一格一路玩下去，才算同一次調查。</p>
       </section>
       <section class="tide-panel"><h2>調查檔</h2>
         <div class="tide-files">${Array.from({ length: SLOTS }, (_, i) => { const f = files[i]; const last = f ? Object.keys(f.snaps || {}).sort().pop() : null; const s = last ? f.snaps[last] : null;
@@ -66,7 +66,15 @@ export function createTideBook({ root, getState, update, toast = () => {} }) {
       <div class="tide-tools"><span>CH${esc(r.ch)}・${esc(PROFS[r.prof].name)}</span>${r.prof === '神職人員' && !r.chUsed?.pray && ['opts', 'locs'].includes(r.wait?.kind) ? '<button type="button" class="tide-mini" data-act="pray">祈禱</button>' : ''}<button type="button" class="tide-mini" data-act="notes">調查筆記</button><button type="button" class="tide-mini" data-act="cover">離開</button></div></div>`;
   }
 
+  // 文件裡的欄位：{name} 研究者名字、{prof} 職業、{sleep} 昨晚睡法、{obs} 依睡法的臨床觀察
+  function fill(l) {
+    const r = run(); if (!r || !/\{/.test(l)) return l;
+    const f = r.flags; const sleep = f.includes('睡法:清醒') ? 'Remained awake' : f.includes('睡法:休息') ? 'Brief rest' : 'Slept';
+    const obs = f.includes('夢過海底房間') ? 'Patient has described a dream-space consistent with existing cases.' : f.includes('睡法:清醒') ? 'Patient remained awake throughout observation. Provisionally listed as a control case.' : f.includes('睡法:休息') ? 'Patient rested briefly. Data insufficient to confirm dream content.' : 'Patient completed a night of rest. No comparable dream description provided yet.';
+    return l.replace('{name}', r.name).replace('{prof}', ({ detective: 'Private Investigator', doctor: 'Physician', occultist: 'Occultist', reporter: 'Journalist', clergy: 'Clergy', sailor: 'Sailor' })[PROFS[r.prof]?.key] || '').replace('{sleep}', sleep).replace('{obs}', obs);
+  }
   function docHtml(d) {
+    d = { ...d, en: d.en.map(fill), zh: d.zh.map(fill) };
     return `<figure class="tide-doc">${d.title ? `<figcaption>${esc(d.title)}</figcaption>` : ''}${d.en.length ? `<div class="tide-doc__en">${d.en.map((l) => `<p>${rich(l)}</p>`).join('')}</div>` : ''}${d.zh.length ? `<div class="tide-doc__zh">${d.zh.map((l) => `<p>${rich(l)}</p>`).join('')}</div>` : ''}</figure>`;
   }
   function rollHtml(x) {
@@ -109,7 +117,7 @@ export function createTideBook({ root, getState, update, toast = () => {} }) {
     }
     if (w.kind === 'push') return `<div class="tide-choices"><p class="tide-note">沒成功。要硬來一次嗎？再擲一次，疲勞 +10；再失敗的後果會更重。</p><button type="button" class="tide-opt" data-push="1">孤注一擲：${esc(w.label)}</button><button type="button" class="tide-opt is-leave" data-push="0">算了</button></div>`;
     if (w.kind === 'dead') return `<div class="tide-choices"><p class="tide-note-line is-broken">你的生命歸零了。這一章從頭開始，前面章節的調查都還在。</p><button type="button" class="tide-primary" data-act="restart">從這章開頭重新開始</button></div>`;
-    if (w.kind === 'end') return `<div class="tide-choices"><div class="tide-end">${(chap.end || []).map((l) => `<p>${rich(l)}</p>`).join('')}</div><button type="button" class="tide-primary" data-act="rest">回灰鷗旅館休息</button></div>`;
+    if (w.kind === 'end') return `<div class="tide-choices"><div class="tide-end">${(chap.end || []).filter((l) => !/^（/.test(l)).map((l) => `<p>${rich(l)}</p>`).join('')}</div><button type="button" class="tide-primary" data-act="rest">回灰鷗旅館休息</button></div>`;
     if (w.kind === 'rested') {
       const files = t().files || [];
       return `<div class="tide-choices"><div class="tide-end"><p>你回到灰鷗旅館。</p><div class="tide-chips">${w.rec.map((x) => `<span class="tide-chip tide-chip--${x.stat}">${STAT[x.stat]} ${signed(x.d)}</span>`).join('')}</div></div>

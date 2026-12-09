@@ -51,13 +51,15 @@ export const SCENES = {
   'BG-MW-014': 'bg-mw-014', 'BG-MW-015': 'bg-mw-015', 'BG-MW-016': 'bg-mw-016', 'BG-MW-017': 'bg-mw-017',
   'BG-MW-018': 'bg-mw-018', 'BG-MW-019': 'bg-mw-019', 'BG-MW-020': 'bg-mw-020', 'BG-MW-021': 'bg-mw-021', 'BG-MW-022': 'bg-mw-022', 'BG-MW-023': 'bg-mw-023',
   'BG-MW-024': 'bg-mw-024', 'BG-MW-025': 'bg-mw-025', 'BG-MW-026': 'bg-mw-026',
+  'BG-MW-027': 'bg-mw-027', 'BG-MW-028': 'bg-mw-028', 'BG-MW-029': 'bg-mw-029',
+  'BG-MW-030': 'bg-mw-030', 'BG-MW-031': 'bg-mw-031', 'BG-MW-032': 'bg-mw-032', 'BG-MW-033': 'bg-mw-033',
 };
 export const FALLBACK_BG = { '01': 'bg-mw-002', '02': 'bg-mw-006' };
 export const sceneArt = (bg, ch) => ART + (SCENES[bg] || FALLBACK_BG[ch] || 'bg-mw-006') + '.webp';
 export const npcArt = (id) => ART + NPCS[id].art + '.webp';
 export const profArt = (p) => ART + 'job-' + PROFS[p].key + '.webp';
 
-export const CHAPTERS = ['01', '02']; // 試玩版：先開兩章
+export const CHAPTERS = ['01', '02', '03']; // 試玩版：先開三章
 export const loadChapter = (ch) => import(`./tide-ch${ch}.js`).then((m) => m.default);
 
 export const START = { san: 80, hp: 12, res: 0, fat: 0 };

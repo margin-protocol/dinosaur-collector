@@ -37,6 +37,10 @@ export function cond(s, ch = '') {
 }
 function atom(t, ch) {
   let m;
+  if ((m = t.match(/^沒有(旗標|線索|道具|碎片)\s*[:=：]?\s*(.+)$/))) { const a = atom(`${m[1]}:${m[2]}`, ch); return a && { not: a }; }
+  if ((m = t.match(/^已有(旗標|線索|道具|碎片)\s*[:=：]?\s*(.+)$/))) return atom(`${m[1]}:${m[2]}`, ch);
+  if ((m = t.match(/^碎片\s+(\d+)$/))) return { frag: m[1] };
+  if ((m = t.match(/^(SAN|RES|HP|FAT)\s*(\d+)\s*\+$/))) return { stat: STAT[m[1]], op: '>=', v: Number(m[2]) };
   if ((m = t.match(/^(旗標|線索|道具|碎片|照護|象限|職業|潮相)\s*[:=：]\s*(.+)$/))) {
     const k = { 旗標: 'flag', 線索: 'clue', 道具: 'item', 碎片: 'frag', 照護: 'care', 象限: 'quad', 職業: 'prof', 潮相: 'tide' }[m[1]];
     let v = m[2].trim();
@@ -64,6 +68,7 @@ function effect(t, ch) {
   const s = t.replace(/^→\s*/, '').trim();
   let m;
   if ((m = s.match(/^前往\s+([^\s（(]+)/))) return { go: m[1] };
+  if (/^回到\s+E\d+/.test(s)) return null; // 子場景播完本來就回呼叫它的場景
   if (/^結束本關/.test(s)) return { end: true };
   if (/^死亡/.test(s)) return { die: true };
   if ((m = s.match(/^(主線線索|線索|隱藏線索)「(.+?)」(?:（(.*)）)?/))) {
@@ -111,7 +116,21 @@ function blocks(lines, ch) {
       const k = []; let j = i + 1; while (j < lines.length && lines[j].t && lines[j].ind === base && !/^\[/.test(lines[j].t)) { k.push(lines[j]); j++; }
       i = j; out.push({ if: c, then: blocks(k, ch) }); continue;
     }
-    if ((m = t.match(/^（沒(.+?)）(.+)$/)) && out.length && out[out.length - 1].if) { out[out.length - 1].else = [{ p: m[2].trim() }]; i++; continue; }
+    if ((m = t.match(/^（沒(.+?)）(.+)$/)) && out.length && out[out.length - 1].if) { const r = m[2].trim(); out[out.length - 1].else = [/^→/.test(r) ? { fx: effect(r, ch) } : { p: r }]; i++; continue; }
+    if ((m = t.match(/^檢定[：:]\s*(.+)$/))) {
+      // 段落中間的檢定（不能孤注）：後面同層的 成功／失敗／大成功／大失敗 各帶縮排內容
+      const b = { check: check(m[1], ch, '段落', '檢定'), out: {} }; let j = i + 1;
+      while (j < lines.length) {
+        const n = lines[j]; if (!n.t) { j++; continue; }
+        const hm = n.ind === base && n.t.match(/^(成功|失敗|大成功|大失敗)[：:]\s*(.*)$/);
+        if (!hm) break;
+        const k = OUTCOME[hm[1]]; const kk = []; let q = j + 1;
+        while (q < lines.length && (!lines[q].t || lines[q].ind > base)) { kk.push(lines[q]); q++; }
+        b.out[k] = /^（沿用/.test(hm[2]) ? null : blocks(kk, ch);
+        j = q;
+      }
+      out.push(b); i = j; continue;
+    }
     if ((m = t.match(/^文件[：:]\s*(.+)$/))) {
       const doc = { title: m[1].replace(/（.*?）/g, '').trim(), en: [], zh: [] };
       const idm = m[1].match(/(DOC-MW-\d+)/); if (idm) doc.id = idm[1];
@@ -127,6 +146,12 @@ function blocks(lines, ch) {
         break;
       }
       while (j > i + 1 && !lines[j - 1].t) j--;
+      if (doc.id === 'DOC-MW-025') { // 第二十四份病歷：欄位照這一輪填
+        const at = doc.en.findIndex((l) => /^Clinical observations/.test(l));
+        doc.en = doc.en.map((l) => l.replace(/^Name:.*$/, 'Name: {name}').replace(/^Occupation:.*$/, 'Occupation: {prof}').replace(/^Sleep:.*$/, 'Sleep: {sleep}'));
+        if (at >= 0) doc.en.splice(at, 5, 'Clinical observations: {obs}');
+      }
+      if (/AUDIO FRAGMENT/.test(doc.title) && !doc.en.length && !doc.zh.length) { i = j; continue; } // 沿用碎片卡
       // 只有中文、像英文的那幾行放英文
       out.push({ doc }); i = j; continue;
     }
@@ -201,6 +226,7 @@ function scene(head, body, ch) {
   const m = head.match(/^##\s+(\S+?)(?:（(.*?)）)?(?:\s+(.*))?$/);
   const id = m[1].replace(/（.*$/, ''); const sc = { id, title: (m[3] || '').trim(), body: [], options: [], tail: [], locs: [] };
   const paren = head.match(/（(.*?)）/); if (paren) sc.note = paren[1];
+  const pk = (head + body.slice(0, 400)).match(/[五四六三七]選(一|二|兩|三)/); if (pk) sc.pick = { 一: 1, 二: 2, 兩: 2, 三: 3 }[pk[1]];
   const am = head.match(/最多問(兩|二|三|\d)題/); if (am) sc.ask = { 兩: 2, 二: 2, 三: 3 }[am[1]] || Number(am[1]);
   const lines = lineObjs(body);
   // 開頭的欄位
