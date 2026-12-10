@@ -282,3 +282,10 @@ dialog.sheet::backdrop{background:rgba(29,27,24,.35)}
 .tea-room .tea-msg.is-long:not(.open) .tea-body{max-height:5em}
 
 .w-o header i{background:var(--gold)} .tea-room .w-o{align-self:flex-start;background:var(--gold-soft);border-color:#e6d9bd}
+/* 靈感池往左滑刪除（湘 12/10） */
+.tea-ideas li{position:relative;overflow:hidden;padding:0}
+.tea-ideas .sw-row{display:flex;gap:8px;align-items:flex-start;padding:8px 0;background:var(--paper);position:relative;z-index:1;width:100%;touch-action:pan-y}
+.tea-ideas .sw-del{position:absolute;top:0;right:0;bottom:0;width:84px;background:var(--red);color:#fff;font-size:13px;font-weight:700;text-align:center;letter-spacing:.06em}
+.tea-hint{font-size:11px;color:var(--mute);text-align:right;margin-top:4px}
+#toast.undo{pointer-events:auto;display:flex;gap:14px;align-items:center;white-space:nowrap}
+#toast .toast-undo{color:var(--gold-soft);font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:32px}

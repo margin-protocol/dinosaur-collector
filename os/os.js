@@ -286,7 +286,7 @@ function renderTea() {
   <section><h2 class="a-h">本月工作量 <small>${t.m} 月還沒做的清單項</small></h2>
     ${row(`${t.m} 月要上線的（${month.length} 個）`, month)}${row(`全部進行中的（${active.length} 個）`, active)}</section>
   <section><h2 class="a-h">靈感池 <small>${ideas.length} 個</small></h2>
-    ${ideas.length ? `<ul class="tea-ideas">${ideas.map((e) => `<li><button class="tx" data-open="${e.n}"><b>${esc(e.title)}</b>${e.note ? `<span>${esc(e.note.split('\n')[0])}</span>` : ''}</button><button class="cp" data-promote="${e.n}">升級成企劃</button></li>`).join('')}</ul>` : '<p class="empty">靈感池是空的。</p>'}
+    ${ideas.length ? `<ul class="tea-ideas">${ideas.map((e) => `<li data-n="${e.n}"><button class="sw-del" data-drop="${e.n}" tabindex="-1">刪除</button><div class="sw-row"><button class="tx" data-open="${e.n}"><b>${esc(e.title)}</b>${e.note ? `<span>${esc(e.note.split('\n')[0])}</span>` : ''}</button><button class="cp" data-promote="${e.n}">升級成企劃</button></div></li>`).join('')}</ul><p class="tea-hint">往左滑可以刪除點子</p>` : '<p class="empty">靈感池是空的。</p>'}
   </section>`;
   loadTeaRoom();
   const f = document.getElementById('tea-quick');
@@ -296,12 +296,46 @@ function renderTea() {
     if (r.error) { document.getElementById('tea-err').textContent = r.error; btn.disabled = false; return; }
     toast('放進靈感池了'); renderTea();
   });
+  swipeIdeas();
   $app.querySelectorAll('[data-promote]').forEach((b) => b.addEventListener('click', async (ev) => {
     ev.stopPropagation(); b.disabled = true; b.textContent = '升級中…';
     const r = await write({ op: 'stage', n: Number(b.dataset.promote), stage: C.STAGES[1] });
     if (r.error) { toast(r.error, true); b.disabled = false; b.textContent = '升級成企劃'; return; }
     toast('升級成企劃了'); renderTea();
   }));
+}
+
+// 靈感池往左滑刪除（湘 12/10）：滑開露出「刪除」，按下＝把卡關成「不做」，可以馬上復原
+function swipeIdeas() {
+  const W = 84; let open = null;
+  const set = (li, x, anim = true) => { const row = li.querySelector('.sw-row'); row.style.transition = anim ? 'transform .18s' : 'none'; row.style.transform = x ? `translateX(${x}px)` : ''; li.classList.toggle('sw-open', x <= -W); };
+  const closeOpen = () => { if (open) { set(open, 0); open = null; } };
+  $app.querySelectorAll('.tea-ideas li').forEach((li) => {
+    let x0 = 0; let y0 = 0; let dx = 0; let mode = '';
+    li.addEventListener('touchstart', (ev) => { const t = ev.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; mode = ''; if (open && open !== li) closeOpen(); }, { passive: true });
+    li.addEventListener('touchmove', (ev) => {
+      const t = ev.touches[0]; const mx = t.clientX - x0; const my = t.clientY - y0;
+      if (!mode) { if (Math.abs(mx) < 8 && Math.abs(my) < 8) return; mode = Math.abs(mx) > Math.abs(my) ? 'x' : 'y'; }
+      if (mode !== 'x') return;
+      ev.preventDefault(); dx = Math.max(-W - 24, Math.min(0, mx + (li.classList.contains('sw-open') ? -W : 0))); set(li, dx, false);
+    }, { passive: false });
+    li.addEventListener('touchend', () => { if (mode !== 'x') return; if (dx < -W / 2) { set(li, -W); open = li; } else { set(li, 0); if (open === li) open = null; } });
+    li.addEventListener('click', (ev) => { if (li.classList.contains('sw-open') && !ev.target.closest('.sw-del')) { ev.preventDefault(); ev.stopPropagation(); closeOpen(); } }, true);
+  });
+  $app.querySelectorAll('[data-drop]').forEach((b) => b.addEventListener('click', async (ev) => {
+    ev.stopPropagation(); const n = Number(b.dataset.drop); const title = events.find((e) => e.n === n)?.title || '';
+    b.disabled = true; b.textContent = '刪除中…';
+    const r = await write({ op: 'drop', n });
+    if (r.error) { toast(r.error, true); b.disabled = false; b.textContent = '刪除'; return; }
+    renderTea();
+    undoToast(`刪掉了「${title.slice(0, 12)}」`, async () => { const u = await write({ op: 'done', n, done: false }); if (u.error) toast(u.error, true); else { toast('放回靈感池了'); renderTea(); } });
+  }));
+}
+function undoToast(msg, onUndo) {
+  let t = document.getElementById('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.append(t); }
+  t.innerHTML = `${esc(msg)}<button type="button" class="toast-undo">復原</button>`; t.className = 'on undo';
+  t.querySelector('.toast-undo').addEventListener('click', () => { t.className = ''; onUndo(); }, { once: true });
+  clearTimeout(toast.t); toast.t = setTimeout(() => { t.className = ''; }, 6000);
 }
 
 // ── 茶水間會議室（湘 12/10）：ai-collaboration Issue #2 最新 20 則，湘可以直接回 ──

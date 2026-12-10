@@ -658,6 +658,7 @@ export async function osWrite(env, b, gh = osGh) {
     return { ok: true, n: r.number };
   }
   if (!okN) return { error: '少了編號' };
+  if (b.op === 'drop') { await gh(env, 'PATCH', `/issues/${n}`, { state: 'closed', state_reason: 'not_planned' }); return { ok: true, n }; } // 湘 12/10：靈感池往左滑刪除＝關成「不做」，GitHub 上還找得到
   if (b.op === 'done') { await gh(env, 'PATCH', `/issues/${n}`, { state: b.done ? 'closed' : 'open', ...(b.done ? { state_reason: 'completed' } : {}) }); return { ok: true, n }; }
   if (b.op === 'stage') {
     if (!OS_STAGES.includes(b.stage)) return { error: '沒有這個階段' };

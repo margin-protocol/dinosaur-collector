@@ -61,6 +61,7 @@ calls.length = 0; await osWrite({}, { op: 'item', n: 1, title: '畫圖', cat: '�
 assert.deepEqual(calls[0][2].labels, ['種類:清單', '類別:美術', '誰:湘']); assert.deepEqual(calls[1], ['POST', '/issues/1/sub_issues', { sub_issue_id: 999 }]);
 calls.length = 0; await osWrite({}, { op: 'stage', n: 1, stage: '4 製作中' }, gh);
 assert.deepEqual(calls[1], ['PUT', '/issues/1/labels', { labels: ['種類:活動', '階段:4 製作中'] }]);
+calls.length = 0; await osWrite({}, { op: 'drop', n: 3 }, gh); assert.equal(calls[0][2].state_reason, 'not_planned');
 calls.length = 0; await osWrite({}, { op: 'done', n: 3, done: true }, gh); assert.equal(calls[0][2].state, 'closed');
 calls.length = 0; await osWrite({}, { op: 'dates', n: 1, meta: { end: '2026-12-31' } }, gh); assert.match(calls[1][2].body, /start: 2026-12-01\nend: 2026-12-31/);
 calls.length = 0; await osWrite({}, { op: 'birthday', title: '杜今朝', date: '1/17' }, gh); assert.match(calls[0][2].body, /birthday: 01-17/);
