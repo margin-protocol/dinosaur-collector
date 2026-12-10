@@ -95,6 +95,7 @@ export const EVENT_DEFS = {
     subtitle: '聖誕老人離職了！',
     tagline: '「好的，已為您完成入職程序。」',
     start: null, // 正式開放時改 '2026-12-20T12:00:00+08:00'
+    teaseStart: '2026-12-20T12:00:00+08:00', // 湘 12/10：墨痕討伐結束，首頁宣傳換成冬日預告。只給首頁預告卡用，不會自己開跑（start 還是 null）
     testStart: true,
     testHoursIn: 121, // 測試服：當作開跑 121 小時（下卷 120 小時後開）
     keyArt: 'assets/events/nl/key-visual.webp', // 湘 12/7：聖誕小湘坐郵筒旁吃布丁（16:9，人物在右）
@@ -204,6 +205,11 @@ export function schedule(def, nowMs, startOverride) {
     return { id: p.id, name: p.name, opensMs, open: nowMs >= opensMs && nowMs < battleEndMs, leftMs: Math.max(0, opensMs - nowMs) };
   });
   return { state: st, startMs, battleEndMs, shopEndMs, phases };
+}
+// 首頁預告（湘 12/10）：start 還沒填、只有 teaseStart 的活動，在開始前放預告卡；不算進 activeEvents（蛋池分類、討伐頁都看不到）
+export function teaserEvents(nowMs) {
+  return Object.values(EVENT_DEFS).filter((def) => !def.start && def.teaseStart && nowMs < Date.parse(def.teaseStart))
+    .map((def) => ({ def, sch: { state: 'upcoming', startMs: Date.parse(def.teaseStart), teaser: true, phases: [] } }));
 }
 export function activeEvents(state, nowMs) {
   return Object.values(EVENT_DEFS).map((def) => ({ def, sch: schedule(def, nowMs) })).filter((x) => x.sch.state !== 'unscheduled');

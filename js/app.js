@@ -4569,7 +4569,9 @@ function renderHomeEvent() {
   const nowMs = events.eventNow(structuredClone({ clock: state.clock })); const list = events.activeEvents(state, nowMs);
   homeSidePv(el, nowMs);
   // 開跑前 7 天內：首頁放預告卡（湘 11/25），寫開始時間（台北時間）
-  const live = list.find(x => x.sch.state === 'battle' || x.sch.state === 'shop') || list.find(x => x.sch.state === 'upcoming' && x.sch.startMs - nowMs <= 7 * 24 * 3600e3);
+  // 湘 12/10：討伐結束只剩商店的活動，讓位給下一檔的預告（商店入口在討伐頁活動區）；teaser＝只有首頁預告、還沒排正式開跑（14 天內）
+  const live = list.find(x => x.sch.state === 'battle') || list.find(x => x.sch.state === 'upcoming' && x.sch.startMs - nowMs <= 7 * 24 * 3600e3)
+    || events.teaserEvents(nowMs).find(x => x.sch.startMs - nowMs <= 14 * 24 * 3600e3) || list.find(x => x.sch.state === 'shop');
   if (!live) return;
   const { def, sch } = live; const name = def.name.replace(/^異世・/, ''); const soon = sch.state === 'upcoming';
   const btn = el('button', `home-event home-event--c home-event--${def.id}`); btn.type = 'button'; btn.dataset.event = def.id; if (def.keyArt) { btn.classList.add('has-art'); btn.style.setProperty('--key-art', `url("${new URL(def.keyArt, document.baseURI).href}")`); } btn.setAttribute('aria-label', `前往活動：${name}`);
@@ -4577,7 +4579,7 @@ function renderHomeEvent() {
   const sub = soon ? '活動預告' : sch.state === 'shop' ? `${def.shopName || '墨玉閣'}開放中` : '活動進行中';
   const txt = el('span', 'home-event__text'); txt.append(el('small', null, `${name} · ${sub}`), el('b', null, def.subtitle));
   if (soon) { btn.classList.add('is-soon'); txt.append(el('small', 'home-event__when', `${new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(sch.startMs)} 開始`)); } btn.append(seal, txt, el('span', 'home-event__go', '⟶')); document.querySelector('.view--home .home-actions').before(btn);
-  btn.addEventListener('click', () => openEventHub(def.id));
+  btn.addEventListener('click', () => sch.teaser ? toast(`${name}《${def.subtitle}》${txt.lastChild.textContent}，敬請期待！`) : openEventHub(def.id));
 }
 // 徐汀云生日橫幅（湘 12/3 改選 C 筆記本紙條，配主題 A）：12/3～12/7，點了播生日小劇場
 function homeXuBday(el) {
