@@ -183,6 +183,20 @@ export const EGGS = {
     pool: { 'DI-002': 1, 'DI-003': 1, 'DI-004': 1, 'DI-006': 1, 'DI-005': 2, 'DI-007': 2, 'DI-008': 2, 'DI-009': 2, 'DI-010': 3, 'DI-011': 3, 'DI-012': 3 }, // R 3 份（12/1）
     mix: { from: 'ordinary', share: 0.3, pity: 10 },
   },
+  // 潮汐蛋（湘 12/10）：骰命之書 II《潮汐之下》的蛋，圖沿用骰命蛋（assets/eggs/tide 是複製的）。每天第一次打完一章送 1 顆（js/tide.js chapterEgg）。
+  // 池子＝封面八位 1926 版 MW-016～023（NPC R 卡之後加）；做法跟骰命蛋一樣：合計 30%、另外 70% 照普通蛋池、第 10 顆保底。SSR 1 份、SR 2 份。
+  // 深海居民／ㄊㄧ（special）不在池子裡：遇到ㄊㄧ、孵化結局會送「指定居民」的潮汐蛋（gifts.eggs character）。
+  tide: {
+    id: 'tide',
+    name: '潮汐蛋',
+    code: 'MW',
+    warmthNeeded: 150,
+    hatches: null,
+    stocked: true,
+    world: 'mw',
+    pool: { 'MW-018': 1, 'MW-020': 1, 'MW-021': 1, 'MW-023': 1, 'MW-016': 2, 'MW-017': 2, 'MW-019': 2, 'MW-022': 2 },
+    mix: { from: 'ordinary', share: 0.3, pity: 10 },
+  },
   // 權衡蛋（湘 12/1）：權衡之書七位顧問卡的蛋。每頁終局第一次翻到送 1 顆、之後每走完一趟 20%（js/qh.js）。
   // 七位合計 30%，另外 70% 照普通蛋池；連 9 顆沒出，第 10 顆一定出（跟骰命蛋一樣）。SSR 1 份、SR 2 份。
   qh: {
@@ -535,6 +549,17 @@ const CHARACTER_TABLE = {
   'MW-021': { no: 'MW-021', name: '雨巷過客・游未遲', rarity: 'SSR', line: "「這地方挺有意思的。連下雨都能挑人下。」", image: 'mw-021-you-weichi-1926', series: 'tide', origin: { id: 'you-weichi', world: '棲川市', role: '法醫' }, worldRole: '雨巷過客', quote: "欸，靠近一點。這把傘本來就只夠遮兩個人。", he: true, sidePreview: TIDE_OPEN },
   'MW-022': { no: 'MW-022', name: '微光機巧師・簡牧陽', rarity: 'SR', line: "「壞掉的東西可以慢慢修嘛！不過……沒有壞掉就自己動起來的東西，要怎麼修呀？」", image: 'mw-022-jian-muyang-1926', series: 'tide', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '微光機巧師', quote: "我替大家做了回家的指路燈！你看，它們全都朝著同一個方向呢！", he: true, sidePreview: TIDE_OPEN },
   'MW-023': { no: 'MW-023', name: '深霧研讀者・徐汀云', rarity: 'SSR', line: "「未知不值得崇拜，也不值得輕視。至於那盒糖，請還給我。」", image: 'mw-023-xu-tingyun-1926', series: 'tide', origin: { id: 'xu-tingyun', world: '棲川市', role: '犯罪與人類行為學者' }, worldRole: '深霧研讀者', quote: "研究可以無限期延續。但今天，我答應了要陪你吃甜點。", he: true, sidePreview: TIDE_OPEN },
+  // 《潮汐之下》深海居民＋ㄊㄧ（湘 12/10）：全部 sidePreview＝TIDE_OPEN（開放前只有測試服）、special＝不進任何蛋池（普通／暗號／星光都不進），取得方式另外做。文案 docs/MW_TIDE_HATCH_TI.md
+  // MW-010～015 深海居民（SSR，結局後孵化，js/tide-data.js HATCH；牠）；MW-024 港口老水手・ㄊㄧ、MW-025 旅館幽靈・ㄊㄧ（SSR，js/tide-ti.js 彩蛋）；MW-026 萬象歸檔者・ㄊㄧ（UR，研究室配方 tide-archivist：024＋025）
+  'MW-010': { no: 'MW-010', name: '深海居民・聆夢種', rarity: 'SSR', line: "「晚安。這兩個字，我們等你先說。」", image: 'mw-010-somniloquy', series: 'tide', worldRole: '霧汐鎮深海・親近型', quote: "你的夢話，我們不會說給別人聽。", pron: '牠', special: true, sidePreview: TIDE_OPEN },
+  'MW-011': { no: 'MW-011', name: '深海居民・拾光種', rarity: 'SSR', line: "「這個光，可以收嗎？我們會先問。」", image: 'mw-011-lumen', series: 'tide', worldRole: '霧汐鎮深海・探索型', quote: "房間裡最亮的那一個，我們留給你。", pron: '牠', special: true, sidePreview: TIDE_OPEN },
+  'MW-012': { no: 'MW-012', name: '深海居民・潮歌種', rarity: 'SSR', line: "「這首歌，你只在心裡唱過一次。我們可以唱出來嗎？」", image: 'mw-012-canticle', series: 'tide', worldRole: '霧汐鎮深海・音律型', quote: "你哼到一半停下來的地方，我們會等你。", pron: '牠', special: true, sidePreview: TIDE_OPEN },
+  'MW-013': { no: 'MW-013', name: '深海居民・擬態種', rarity: 'SSR', line: "「你在做什麼？我們也想做。你先。」", image: 'mw-013-mimic', series: 'tide', worldRole: '霧汐鎮深海・觀察型', quote: "這一次，我們等你先完成。", pron: '牠', special: true, sidePreview: TIDE_OPEN },
+  'MW-014': { no: 'MW-014', name: '深海居民・守眠種', rarity: 'SSR', line: "「被子，要蓋嗎？我們先問。」", image: 'mw-014-lull', series: 'tide', worldRole: '霧汐鎮深海・守護型', quote: "今天的被子，是你自己說要蓋的。我們只是幫忙拉好。", pron: '牠', special: true, sidePreview: TIDE_OPEN },
+  'MW-015': { no: 'MW-015', name: '深海居民・星淵種', rarity: 'SSR', line: "「我們在這裡。你想靠近的時候，再過來。」", image: 'mw-015-abyssal', series: 'tide', worldRole: '霧汐鎮深海・界線型', quote: "角落是我們的。你想來坐的話，我們讓一半給你。", pron: '牠', special: true, sidePreview: TIDE_OPEN },
+  'MW-024': { no: 'MW-024', name: '港口老水手・ㄊㄧ', rarity: 'SSR', line: "「外地人？沒事別往海裡看。」", image: 'mw-024-ti-sailor', series: 'tide', worldRole: '港口老水手', quote: "有事情請在上班時間再來。", he: true, special: true, sidePreview: TIDE_OPEN },
+  'MW-025': { no: 'MW-025', name: '旅館幽靈・ㄊㄧ', rarity: 'SSR', line: "「……怎麼還沒放假。」", image: 'mw-025-ti-ghost', series: 'tide', worldRole: '旅館幽靈', quote: "如果是公事，請重新提出申請。", he: true, special: true, sidePreview: TIDE_OPEN },
+  'MW-026': { no: 'MW-026', name: '萬象歸檔者・ㄊㄧ', rarity: 'UR', line: "「不可名狀不代表可以不填姓名。請補件。」", image: 'mw-026-ti-archivist', series: 'tide', worldRole: '萬象歸檔者', quote: "世界的盡頭沒有時間，也沒有死亡。所以我在那裡設置了服務時間。下午五點以後，概不受理。", he: true, special: true, sidePreview: TIDE_OPEN },
   // 十二生肖（湘 12/7）：異世「十二生肖」SX。角色版 SX-001～012 照生肖順序（001／004／011 是 R，其他 SR），SX-013 是越南生肖的貓（特例）。worldRole＝「丑牛｜厚土承歲」。湘 12/7「直接上正式服」
   'SX-001': { no: 'SX-001', name: '銀鼠・小蝰', rarity: 'R', line: "「算計？親愛的，我只是恰好知道妳會喜歡什麼。」", image: 'sx-001-kuikui-rat', series: 'zodiac', origin: { id: 'kuikui', world: '創始系列', role: '小湘的蝰蝰' }, worldRole: '子鼠｜藏巧於心', he: true },
   'SX-002': { no: 'SX-002', name: '玄牛・杜今朝', rarity: 'SR', line: "「慢慢來，值得的事，從來不必急於一時。」", image: 'sx-002-du-jinzhao-ox', series: 'zodiac', origin: { id: 'du-jinzhao', world: '棲川市', role: '刑警' }, worldRole: '丑牛｜厚土承歲', he: true },
@@ -595,7 +620,9 @@ if (!DICE_BETA || Date.now() >= Date.parse(DICE_OPEN)) for (const no of Object.k
 
 // 潮汐之下系列（湘 12/10）：《潮汐之下》開放（TIDE_OPEN）起進普通蛋＋暗號蛋，照稀有度慣例 SR 2／4、SSR 0.6／1.5（SR 以上下面自動進星光蛋）。
 // 開放前正式服沒有這八位（sidePreview 藏起來），這段什麼都不做；測試服先進池看效果。專屬的潮汐蛋另外做。
-for (const [no, c] of Object.entries(CHARACTER_TABLE)) if (c.series === 'tide') { const [o, k] = { SSR: [0.6, 1.5], SR: [2, 4], R: [5, 8] }[c.rarity] || [2, 4]; EGGS.ordinary.pool[no] = o; EGGS.cipher.pool[no] = k; }
+// special＝深海居民 MW-010～015、ㄊㄧ MW-024～026 不進蛋池（湘 12/10）
+for (const [no, c] of Object.entries(CHARACTER_TABLE)) if (c.series === 'tide' && !c.special) { const [o, k] = { SSR: [0.6, 1.5], SR: [2, 4], R: [5, 8] }[c.rarity] || [2, 4]; EGGS.ordinary.pool[no] = o; EGGS.cipher.pool[no] = k; }
+for (const no of Object.keys(EGGS.tide.pool)) if (!CHARACTER_TABLE[no]) delete EGGS.tide.pool[no]; // 潮汐蛋：開放前正式服沒有這八位
 
 // 十二生肖角色版（湘 12/7：九位都 SR）：普通 2／暗號 4，星光蛋下面自動加；之後的生肖小湘是 R（普通 5／暗號 8）
 for (const [no, c] of Object.entries(CHARACTER_TABLE)) if (c.series === 'zodiac') { const [o, k] = { SSR: [0.6, 1.5], SR: [2, 4], R: [5, 8] }[c.rarity] || [2, 4]; EGGS.ordinary.pool[no] = o; EGGS.cipher.pool[no] = k; }

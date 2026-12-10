@@ -41,9 +41,11 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     const kind = tiDue(r, where, where === 'rest' ? null : curBg(r), force); if (!kind) return;
     const seen = { ...(t().seen?.ti || {}) };
     const id = tiStory(kind, seen, where === 'rest' ? TI.ghost.bg : curBg(r));
-    await update((s) => { const tt = tide.ensureTide(s); if (!tt.run) return null; (tt.run.ti ||= {})[kind] = 1; const st = (tt.seen.ti ||= {}); if (!st[kind]) st[kind] = Date.now(); return true; });
+    let gift = null; // 遇到就送那一位的潮汐蛋（湘 12/10「遇到ㄊㄧ就可以獲得ㄊㄧ」）
+    await update((s) => { const tt = tide.ensureTide(s); if (!tt.run) return null; (tt.run.ti ||= {})[kind] = 1; const st = (tt.seen.ti ||= {}); if (!st[kind]) st[kind] = Date.now(); gift = tide.tiEgg(s, kind); return true; });
     await new Promise((done) => playTheater(id, done));
     if (!seen[kind]) toast(`調查筆記多了一頁：${TI[kind].name}`);
+    if (gift) setTimeout(() => toast(`收到一顆潮汐蛋：${CHARACTERS[gift]?.name || 'ㄊㄧ'}會從這顆蛋出來。`), seen[kind] ? 0 : 2600);
   }
 
   async function save(fn) { if (busy) return null; busy = true; try { return await update(fn); } finally { busy = false; } }
@@ -228,8 +230,10 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
   async function act(fn, { top = true } = {}) {
     const r = run(); if (!r) return; const wasEnd = r.wait?.kind === 'end';
     const id = r.ch; await ensureChapter(id);
-    const res = await mutate((x) => fn(x, chap));
+    let gift = null; // 孵化：每天第一次送深海居民的潮汐蛋（湘 12/10）
+    const res = await mutate((x, s) => { const had = x.hatch; const out = fn(x, chap); if (out && !had && x.hatch) gift = tide.hatchEgg(s, x.hatch); return out; });
     if (!res) return;
+    if (gift) toast(`收到一顆潮汐蛋：${CHARACTERS[gift]?.name || '深海居民'}會從這顆蛋出來。`);
     fresh = true; await render(); fresh = false; if (top) scrollTop();
     startTheaterMusic(track()); // 走進／走出海底房間就換曲
     await stageFeed(run()); await tiCheck('step');
@@ -310,13 +314,15 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     if (d.act === 'restart') return act((r, c) => tide.restartChapter(r, c));
     if (d.act === 'rest') {
       await ensureChapter(run().ch); const bg = curBg(run());
-      const res = await mutate((r) => { const out = tide.finishChapter(r); if (!out) return null; r.chDone = out.done; r.pendingSnap = out.snap; return out; });
+      let egg = false; // 每天第一次讀完一章送潮汐蛋（湘 12/10）
+      const res = await mutate((r, s) => { const out = tide.finishChapter(r); if (!out) return null; r.chDone = out.done; r.pendingSnap = out.snap; egg = tide.chapterEgg(s); return out; });
       if (res?.result) lastSnap = res.result.snap;
       await render();
       // 章末：同行的三位用劇場各說一句（湘 12/10）
       const r = run(); const sid = r?.wait?.kind === 'rested' && playTheater && theaterOn() ? compStory(r.team || [], r.wait.done, bg) : null;
       if (sid) await new Promise((done) => playTheater(sid, done));
       await tiCheck('rest');
+      if (egg) toast('今天第一次讀完一章，收到一顆潮汐蛋。到「選擇蛋」就能放上培養架。');
       return;
     }
     if (d.save != null) {

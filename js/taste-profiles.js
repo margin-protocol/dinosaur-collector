@@ -231,6 +231,16 @@ export const TASTES = {
   'MW-021': { like: '濃甜', dislike: '清涼', secret: ["cloud","redbean","star"] }, // 雨天的紅豆湯，丟幾顆棉花糖和星星糖，甜到不想出門
   'MW-022': { like: '酥脆', dislike: '怪味', secret: ["cloud", "gear", "star"] }, // 工具箱裡的點心：齒輪餅乾夾棉花糖，撒幾顆星星糖
   'MW-023': { like: '濃甜', dislike: '怪味', secret: ["caramel","star","strawberry"] }, // 糖果盒裡的那幾顆：草莓、焦糖、星星糖
+  // 異世・骰命之書 II《潮汐之下》（湘 12/10）：深海居民 MW-010～015（結局後孵化）、ㄊㄧ MW-024／025（隱藏彩蛋）、MW-026（研究室配方）。文案記錄 docs/MW_TIDE_HATCH_TI.md
+  'MW-010': { like: '綿軟', dislike: '刺激', secret: ["cloud","moon","tangyuan"] }, // 睡前的宵夜：月光露煮白玉湯圓，放一顆雲朵棉花糖
+  'MW-011': { like: '星光', dislike: '怪味', secret: ["milk","rainbow","star"] }, // 一盤會反光的點心：牛奶彩虹果凍，撒星星糖
+  'MW-012': { like: '果凍', dislike: '酥脆', secret: ["rainbow","sakura","tangyuan"] }, // 咬下去沒有聲音的點心：彩虹果凍、白玉湯圓，淋櫻花蜜
+  'MW-013': { like: '滑順', dislike: '怪味', secret: ["pudding","redbean","tangyuan"] }, // 照著飼主的點法：布丁、蜜紅豆、白玉湯圓
+  'MW-014': { like: '奶香', dislike: '刺激', secret: ["cloud","milk","redbean"] }, // 睡前的熱紅豆牛奶，放一顆雲朵棉花糖
+  'MW-015': { like: '清涼', dislike: '濃甜', secret: ["matcha","mushroom","star"] }, // 一個人慢慢吃的：洞裡長的魔法蘑菇配抹茶，放一顆星星糖
+  'MW-024': { like: '酥脆', dislike: '刺激', secret: ["gear","matcha"] }, // 船上那種硬餅乾，配一壺濃茶
+  'MW-025': { like: '清涼', dislike: '刺激', secret: ["milk","moon","sakura"] }, // 旅館深夜的熱飲：牛奶兌櫻花蜜和月光露
+  'MW-026': { like: '奶香', dislike: '刺激', secret: ["gear","glitch","milk"] }, // 辦公桌上那杯：牛奶配齒輪餅乾，加一點故障糖漿（他說是墨水味）
   'QH-001': { like: '滑順', dislike: '怪味', secret: ["milk", "pudding", "tangyuan"] }, // 滑順的布丁和湯圓；皮寶依十二種口味定「滑順／怪味」
   'QH-002': { like: '菇香', dislike: '濃甜', secret: ["matcha", "mushroom", "tangyuan"] }, // 清淡、有鮮味的湯；討厭過甜（皮寶：清淡、鮮味／過甜、重辣）
   'QH-003': { like: '奶香', dislike: '刺激', secret: ["caramel", "milk"] }, // 焦糖布丁；討厭重辣（皮寶：甜味、奶香／重辣、過鹹）

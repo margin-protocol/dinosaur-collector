@@ -1,7 +1,7 @@
 // node tests/world-voice.mjs — 異世居民不說小湘的通用台詞（湘 11/27：杜今朝在首頁說小湘的話很怪）
 import assert from 'node:assert/strict';
 import { CHARACTERS } from '../js/eggs.js';
-import { isMoVoice, voiceOf, DI_CHATS, DI_CROSS_CHATS, DI_MO_CHATS, CH_DI_CHATS, MO_CHATS, CROSS_CHATS, MO_HOME_REPORTS, MO_NOTE_TEXTS, MO_SERIES_REPORTS } from '../js/world-voice.js';
+import { archivistNight, isMoVoice, voiceOf, DI_CHATS, DI_CROSS_CHATS, DI_MO_CHATS, CH_DI_CHATS, MO_CHATS, CROSS_CHATS, MO_HOME_REPORTS, MO_NOTE_TEXTS, MO_SERIES_REPORTS } from '../js/world-voice.js';
 import { chatPick } from '../js/home-life.js';
 import { depart, PLACES, HOME_TASKS } from '../js/errands.js';
 import { PLACE_REPORTS, HOME_REPORTS, NOTE_TEXTS } from '../js/errand-copy.js';
@@ -31,6 +31,14 @@ for (const r of [0, 0.99]) {
   p = chatPick(['CH-001', 'DI-005'], {}, seq(r, 0)); assert.equal(p.kind, 'chdi'); assert.equal(p.a, 'CH-001'); assert.ok(p.pool.every((c) => CH_DI_CHATS.includes(c)));
 }
 assert.ok(![...DI_CHATS, ...DI_CROSS_CHATS, ...DI_MO_CHATS, ...CH_DI_CHATS].flat().some((l) => /江湖/.test(l) && !/江湖上的路數/.test(l)), '冒險者自己不講江湖');
+
+// 萬象歸檔者・ㄊㄧ深夜彩蛋（12/10）：22:00～04:59、他在首頁才有；一個人也會播；有小湘才有「十五年」那段，有別人才有「請假」那段
+assert.equal(archivistNight(['MW-026', '001'], 12, seq(0)), null, '白天不播');
+assert.equal(archivistNight(['001', '002'], 23, seq(0)), null, '沒有 MW-026 不播');
+assert.equal(archivistNight(['MW-026'], 23, seq(0.5)), null, '沒擲中不播');
+for (const r of [0, 0.5, 0.99]) { const n = archivistNight(['MW-026'], 1, seq(0, r)); assert.ok(n && n.script.every(([who]) => who === 'MW-026'), '一個人只播他自己的段落'); }
+let night = archivistNight(['MW-026', '001'], 23, seq(0, 0.99, 0, 0)); assert.equal(night.id, 'fifteen'); assert.deepEqual(night.script.map(([w]) => w), ['001', 'MW-026', '001', 'MW-026', '001', 'MW-026']);
+night = archivistNight(['MW-026', 'MO-005'], 23, seq(0, 0.99, 0, 0)); assert.equal(night.id, 'leave'); assert.equal(night.script[1][0], 'MO-005');
 
 // 出門／在家幫忙：異世居民不用小湘的通用回報
 const allPlace = new Set(Object.values(PLACE_REPORTS).flat());

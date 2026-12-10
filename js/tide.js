@@ -12,7 +12,7 @@
 //
 // 存檔 state.tide = { run, files: [5 格調查檔], seen: { npcs, frags, docs, ti: {sailor, ghost: 第一次遇到的時間} }, runs }；run.ti＝這份調查遇過的ㄊㄧ彩蛋
 // 調查檔 files[i] = { name, prof, team, saved, snaps: { '01': 第一章結束時的 run 快照, … } }（RULES 11-1）
-import { PROFS, SKILLS, BASE_SKILL, CLASS_SKILLS, NPC_SHORT, START, MAX, SLOTS, CHAPTERS } from './tide-data.js';
+import { PROFS, SKILLS, BASE_SKILL, CLASS_SKILLS, NPC_SHORT, START, MAX, SLOTS, CHAPTERS, HATCH } from './tide-data.js';
 
 export const HUB = { '01:E03': true }; // 劇情類型但要當成 hub 的場景（E03 葬禮：A～D 可以都看，E 等儀式結束才往下）
 // 開放（湘 12/10）：2027-01-01 00:00 開 CH01～03，之後每天 00:00 多開一章，1/8 開完 CH10。測試服全開。
@@ -35,6 +35,7 @@ export function ensureTide(state) {
     files,
     seen: { npcs: [...new Set(t.seen?.npcs || [])], frags: [...new Set(t.seen?.frags || [])], docs: [...new Set(t.seen?.docs || [])], ...(t.seen?.ti ? { ti: { ...t.seen.ti } } : {}) },
     runs: Number.isSafeInteger(t.runs) ? t.runs : 0,
+    ...(t.eggDay ? { eggDay: t.eggDay } : {}), ...(t.hatchDay ? { hatchDay: t.hatchDay } : {}), // 潮汐蛋／深海居民蛋：台灣日期，一天各一次
   };
   return state.tide;
 }
@@ -128,7 +129,7 @@ export function newRun({ prof, team = [], teamSkills = [], slot = 0, name = '' }
   };
 }
 // 調查檔快照：只留跨章要帶走的東西
-const KEEP = ['v', 'prof', 'team', 'teamSkills', 'slot', 'name', 'start', 'ch', 'san', 'hp', 'res', 'fat', 'clues', 'flags', 'items', 'counts', 'taboo', 'trust', 'said', 'frags', 'npcs', 'rhyme', 'care', 'log', 'hatch', 'ending'];
+const KEEP = ['v', 'prof', 'team', 'teamSkills', 'slot', 'name', 'start', 'ch', 'san', 'hp', 'res', 'fat', 'clues', 'flags', 'items', 'counts', 'taboo', 'trust', 'said', 'frags', 'npcs', 'rhyme', 'care', 'log', 'hatch', 'ending', 'ti', 'tiEgg'];
 export const snapshot = (run) => clone(Object.fromEntries(KEEP.map((k) => [k, run[k]])));
 
 // ── 數值 ──
@@ -435,6 +436,35 @@ export function finishChapter(run, rng = Math.random) {
   run.ch = CHAPTERS[i + 1] || null;
   run.wait = { kind: 'rested', done, rec };
   return { run, snap, done };
+}
+
+// ── 送蛋（湘 12/10）：都放進 state.gifts.eggs，egg:'tide'（潮汐蛋，圖沿用骰命蛋） ──
+// 台灣日期 YYYY-MM-DD
+export const dayKey = (now = Date.now()) => new Date(now + 8 * 3600e3).toISOString().slice(0, 10);
+const giftEgg = (state, character, from, now) => {
+  state.gifts ||= {}; state.gifts.eggs ||= [];
+  state.gifts.eggs.push({ egg: 'tide', ...(character ? { character } : {}), from, at: new Date(now).toISOString() });
+};
+// 每天第一次讀完一章：潮汐蛋 1 顆（池子＝1926 封面八位＋普通蛋）
+export function chapterEgg(state, now = Date.now()) {
+  const t = ensureTide(state); const today = dayKey(now);
+  if (t.eggDay === today) return false;
+  t.eggDay = today; giftEgg(state, null, 'tide-chapter', now); return true;
+}
+// 結局孵化：每天第一次孵化送那一型深海居民（MW-010～015）的專屬潮汐蛋；同一天再孵只看故事、不送蛋
+export function hatchEgg(state, kind, now = Date.now()) {
+  const h = HATCH[kind]; if (!h) return null;
+  const t = ensureTide(state); const today = dayKey(now);
+  if (t.hatchDay === today) return null;
+  t.hatchDay = today; giftEgg(state, h.no, `tide-hatch-${kind}`, now); return h.no;
+}
+// 遇到ㄊㄧ：送那一位（水手 MW-024／幽靈 MW-025）的專屬潮汐蛋；一份調查一位最多一次（遇到本來就一份調查一次）
+export const TI_NO = { sailor: 'MW-024', ghost: 'MW-025' };
+export function tiEgg(state, kind, now = Date.now()) {
+  const no = TI_NO[kind]; if (!no) return null;
+  const r = ensureTide(state).run; if (!r) return null;
+  const got = (r.tiEgg ||= {}); if (got[kind]) return null;
+  got[kind] = 1; giftEgg(state, no, `tide-ti-${kind}`, now); return no;
 }
 
 // 存進調查檔

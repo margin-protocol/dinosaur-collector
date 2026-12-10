@@ -2003,6 +2003,104 @@
       ]
     },
     {
+      "no": "MW-010",
+      "name": "深海居民・聆夢種",
+      "like": "綿軟",
+      "dislike": "刺激",
+      "secret_combo": [
+        "cloud",
+        "moon",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "MW-011",
+      "name": "深海居民・拾光種",
+      "like": "星光",
+      "dislike": "怪味",
+      "secret_combo": [
+        "milk",
+        "rainbow",
+        "star"
+      ]
+    },
+    {
+      "no": "MW-012",
+      "name": "深海居民・潮歌種",
+      "like": "果凍",
+      "dislike": "酥脆",
+      "secret_combo": [
+        "rainbow",
+        "sakura",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "MW-013",
+      "name": "深海居民・擬態種",
+      "like": "滑順",
+      "dislike": "怪味",
+      "secret_combo": [
+        "pudding",
+        "redbean",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "MW-014",
+      "name": "深海居民・守眠種",
+      "like": "奶香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "cloud",
+        "milk",
+        "redbean"
+      ]
+    },
+    {
+      "no": "MW-015",
+      "name": "深海居民・星淵種",
+      "like": "清涼",
+      "dislike": "濃甜",
+      "secret_combo": [
+        "matcha",
+        "mushroom",
+        "star"
+      ]
+    },
+    {
+      "no": "MW-024",
+      "name": "港口老水手・ㄊㄧ",
+      "like": "酥脆",
+      "dislike": "刺激",
+      "secret_combo": [
+        "gear",
+        "matcha"
+      ]
+    },
+    {
+      "no": "MW-025",
+      "name": "旅館幽靈・ㄊㄧ",
+      "like": "清涼",
+      "dislike": "刺激",
+      "secret_combo": [
+        "milk",
+        "moon",
+        "sakura"
+      ]
+    },
+    {
+      "no": "MW-026",
+      "name": "萬象歸檔者・ㄊㄧ",
+      "like": "奶香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "gear",
+        "glitch",
+        "milk"
+      ]
+    },
+    {
       "no": "QH-001",
       "name": "執衡之人・小湘",
       "like": "滑順",
