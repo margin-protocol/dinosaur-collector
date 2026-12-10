@@ -277,7 +277,10 @@ function renderTea() {
   const count = (list, cat) => list.reduce((n, e) => n + (e.items || []).filter((i) => i.cat === cat && !i.done).length, 0);
   const month = active.filter(inMonth);
   const row = (label, list) => `<div class="tea-load"><small>${label}</small>${C.CATS.map((c) => `<div><b>${count(list, c)}</b><span>${c}・${C.WHO_OF[c]}</span></div>`).join('')}</div>`;
-  $app.innerHTML = `<header class="cal-h"><h1>茶水間<small>靈感收容所</small></h1></header>
+  $app.innerHTML = `<header class="cal-h"><h1>茶水間<small>會議室・靈感收容所</small></h1></header>
+  <section class="tea-room look-${teaLook()}" id="tea-room"><h2 class="a-h">皮寶 × 德寶 會議室 <small id="tea-count"></small></h2><div id="tea-list"><p class="empty">讀取中…</p></div>
+    <form class="f tea-reply" id="tea-reply"><label>湘回一句<textarea name="text" rows="2" maxlength="3000" required placeholder="寫給皮寶、德寶…"></textarea></label>
+    <div class="f-act"><input name="title" maxlength="40" placeholder="標題（可空）"><button class="btn solid" type="submit">送出</button></div><p class="err" id="tea-reply-err"></p></form></section>
   <form class="f tea-quick" id="tea-quick"><label>丟一句點子<textarea name="title" rows="2" maxlength="120" required placeholder="想到什麼先記下來…"></textarea></label>
     <div class="f-act"><button class="btn solid" type="submit">放進靈感池</button></div><p class="err" id="tea-err"></p></form>
   <section><h2 class="a-h">本月工作量 <small>${t.m} 月還沒做的清單項</small></h2>
@@ -285,6 +288,7 @@ function renderTea() {
   <section><h2 class="a-h">靈感池 <small>${ideas.length} 個</small></h2>
     ${ideas.length ? `<ul class="tea-ideas">${ideas.map((e) => `<li><button class="tx" data-open="${e.n}"><b>${esc(e.title)}</b>${e.note ? `<span>${esc(e.note.split('\n')[0])}</span>` : ''}</button><button class="cp" data-promote="${e.n}">升級成企劃</button></li>`).join('')}</ul>` : '<p class="empty">靈感池是空的。</p>'}
   </section>`;
+  loadTeaRoom();
   const f = document.getElementById('tea-quick');
   f.addEventListener('submit', async (ev) => {
     ev.preventDefault(); const btn = f.querySelector('[type=submit]'); btn.disabled = true;
@@ -298,6 +302,65 @@ function renderTea() {
     if (r.error) { toast(r.error, true); b.disabled = false; b.textContent = '升級成企劃'; return; }
     toast('升級成企劃了'); renderTea();
   }));
+}
+
+// ── 茶水間會議室（湘 12/10）：ai-collaboration Issue #2 最新 20 則，湘可以直接回 ──
+const TEA_LOOKS = ['a', 'b', 'c'];
+const teaLook = () => { const q = new URLSearchParams(location.search).get('tealook'); return TEA_LOOKS.includes(q) ? q : 'a'; };
+const TEA_FACE = { 湘: '湘', 皮寶: '皮', 德寶: '德' };
+// 很小的 Markdown：標題、粗體、行內碼、清單、引用、連結；其他照原樣
+function teaMd(src) {
+  const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const out = []; let list = null;
+  const flush = () => { if (list) { out.push(`<${list.tag}>${list.items.map((x) => `<li>${x}</li>`).join('')}</${list.tag}>`); list = null; } };
+  for (const line of String(src || '').split('\n')) {
+    const ul = line.match(/^\s*[-*]\s+(?:\[[ x]\]\s*)?(.*)$/); const ol = line.match(/^\s*\d+[.)]\s+(.*)$/);
+    if (ul || ol) { const tag = ul ? 'ul' : 'ol'; if (!list || list.tag !== tag) { flush(); list = { tag, items: [] }; } list.items.push(inline((ul || ol)[1])); continue; }
+    flush();
+    if (!line.trim()) continue;
+    const h = line.match(/^#{1,6}\s+(.*)$/); if (h) { out.push(`<h4>${inline(h[1])}</h4>`); continue; }
+    const q = line.match(/^>\s?(.*)$/); if (q) { out.push(`<blockquote>${inline(q[1])}</blockquote>`); continue; }
+    if (/^-{3,}$/.test(line.trim())) continue;
+    out.push(`<p>${inline(line)}</p>`);
+  }
+  flush(); return out.join('');
+}
+const teaWhen = (iso) => { const ms = Date.parse(iso); if (Number.isNaN(ms)) return ''; const t = C.tw(ms); const n = C.tw(nowMs()); const hm = new Date(ms + 8 * 3600e3).toISOString().slice(11, 16); return t.y === n.y && t.m === n.m && t.d === n.d ? `今天 ${hm}` : `${t.m}/${t.d} ${hm}`; };
+async function teaGet() {
+  if (window.__OS_TEA__) return window.__OS_TEA__;
+  const res = await fetch(`${SIANG_API}/admin/os/tea`, { headers: { Authorization: `Bearer ${token()}` }, cache: 'no-store' });
+  const data = await res.json().catch(() => ({})); if (!res.ok) throw new Error(data.error || `讀不到（${res.status}）`); return data;
+}
+async function teaPost(body) {
+  if (window.__OS_TEA_POST__) return window.__OS_TEA_POST__(body);
+  const res = await fetch(`${SIANG_API}/admin/os/tea`, { method: 'POST', headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({})); if (!res.ok) throw new Error(data.error || `送不出去（${res.status}）`); return data;
+}
+function teaItem(c) {
+  const long = c.body.length > 160 || c.body.split('\n').filter(Boolean).length > 4;
+  return `<article class="tea-msg w-${({ 湘: 'x', 皮寶: 'p', 德寶: 'd' }[c.who] || 'o')}${long ? ' is-long' : ''}">
+    <header><i>${esc(TEA_FACE[c.who] || [...c.who][0] || '・')}</i><b>${esc(c.who)}</b>${c.dept ? `<small>${esc(c.dept)}</small>` : ''}<time>${esc(teaWhen(c.at))}</time></header>
+    ${c.title ? `<h3>${esc(c.title)}</h3>` : ''}<div class="tea-body">${teaMd(c.body)}</div>
+    ${long ? '<button class="tea-more" type="button">展開</button>' : ''}</article>`;
+}
+async function loadTeaRoom() {
+  const box = document.getElementById('tea-list'); if (!box) return;
+  let data;
+  try { data = await teaGet(); } catch (err) { box.innerHTML = `<p class="empty">${esc(err.message)}</p>`; return; }
+  if (!document.getElementById('tea-list')) return;
+  const list = data.comments || []; const look = teaLook();
+  document.getElementById('tea-count').textContent = `最新 ${list.length} 則・共 ${data.total || list.length} 則`;
+  const ordered = look === 'a' ? list : [...list].reverse();
+  box.innerHTML = ordered.length ? `<div class="tea-feed">${ordered.map(teaItem).join('')}</div><a class="tea-gh" href="${esc(data.url || '#')}" target="_blank" rel="noopener">到 GitHub 看全部 →</a>` : '<p class="empty">會議室還沒有人說話。</p>';
+  box.querySelectorAll('.tea-more').forEach((b) => b.addEventListener('click', () => { const m = b.closest('.tea-msg'); m.classList.toggle('open'); b.textContent = m.classList.contains('open') ? '收起' : '展開'; }));
+  if (look === 'a') { const feed = box.querySelector('.tea-feed'); if (feed) feed.scrollTop = feed.scrollHeight; }
+  const f = document.getElementById('tea-reply');
+  if (f && !f.dataset.on) { f.dataset.on = '1'; f.addEventListener('submit', async (ev) => {
+    ev.preventDefault(); const btn = f.querySelector('[type=submit]'); btn.disabled = true; document.getElementById('tea-reply-err').textContent = '';
+    try { await teaPost({ text: f.text.value, title: f.title.value }); f.reset(); toast('送到會議室了'); await loadTeaRoom(); }
+    catch (err) { document.getElementById('tea-reply-err').textContent = err.message; }
+    btn.disabled = false;
+  }); }
 }
 
 // 節點（分卷、討伐結束…）：活動頁列成一排
