@@ -432,6 +432,7 @@ export function startBattle(state, enemyId, nos, { now = new Date(), rand = Math
   if (slotFull(state, enemyId)) { const nx = nextTeamSlot(state); return `同時最多 ${teamSlots(state)} 隊，等她們回來吧。${nx ? `收集 ${nx.need} 位小湘可以開第 ${nx.slots} 隊。` : ''}`; }
   const free = available(state, now.getTime(), busy);
   if (nos.some((no) => !free.includes(no))) return '有小湘正在忙或休息中。';
+  if (enemy.sealed && nos.includes(enemy.sealed)) return `${CHARACTERS[enemy.sealed]?.name || '這位小湘'}被收藏家封存了，這一關不能出戰。`;
   if (night) { const ns = nightStatus(state, enemyId, now); if (!ns.ok) return `${ns.reason}。`; }
   const f = forecast(state, nos, enemyId);
   const win = rand() < f.chance;

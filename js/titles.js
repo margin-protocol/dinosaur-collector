@@ -3,7 +3,7 @@
 // 11/27 湘要 A＋B＋C：正式服開放（支線稱號、徽章仍等支線開放）、戴著才有加成（B）、集稱號給獎勵（C）
 import { bookStars, BOOK_PAGES, BOOK_TITLE } from './sudoku.js';
 import { EVENT_DEFS, wearTitle as wearEventTitle, wornTitle as wornEventTitle } from './events.js';
-import { SIDE_LINES, ensureSide, sideOn } from './side.js';
+import { SIDE_LINES, ensureSide, sideOn, shownLines } from './side.js';
 import { CHARACTERS, SERIES } from './eggs.js';
 import { ACHIEVEMENTS } from './achievements.js';
 import { candyOf } from './candy.js';
@@ -81,7 +81,7 @@ export function ownedTitles(state) {
     const owned = Boolean(state.events?.[eid]?.titles?.includes(tid));
     if (owned) out.push({ key: `event:${eid}:${tid}`, name, group: '活動', owned: true, how: def.name });
   }
-  if (sideOn()) for (const [id, line] of Object.entries(SIDE_LINES)) if (line.title) out.push({ key: `side:${id}`, name: line.title, group: '系列支線', owned: Boolean(state.side?.lines?.[id]?.titleAt), how: `「${line.name}」全部三星` });
+  if (sideOn()) for (const line of shownLines()) if (line.title) { const id = line.id; out.push({ key: `side:${id}`, name: line.title, group: '系列支線', owned: Boolean(state.side?.lines?.[id]?.titleAt), how: `「${line.name}」全部三星` }); }
   // 咕咕禁書收齊的限定稱號（湘 11/28）
   if (guguOn()) out.push({ key: 'special:gugu-accomplice', name: GUGU_BOOK.title_reward.name, group: '限定', owned: pagesOwned(state).length >= GUGU_PAGES.length, how: `${GUGU_BOOK.title_reward.text}（收齊 ${GUGU_PAGES.length} 頁《咕咕禁書》）` });
   // 咕咕書架三十層全部三星（湘 12/3 重刷星級）
@@ -150,12 +150,12 @@ const BADGE_ART = new Set(['county', 'animals', 'weather', 'friends']); // 有 a
 export const badgeArt = (series) => (BADGE_ART.has(series) ? `assets/badges/${series}.webp` : null);
 export function seriesBadges(state) {
   const seen = new Set(); const out = [];
-  const series = [...new Set([...BADGE_SERIES, ...Object.values(SIDE_LINES).map((l) => l.series)])];
+  const series = [...new Set([...BADGE_SERIES, ...shownLines().map((l) => l.series)])];
   for (const sr of series) {
     if (seen.has(sr)) continue; seen.add(sr);
-    const line = Object.values(SIDE_LINES).find((l) => l.series === sr);
+    const line = shownLines().find((l) => l.series === sr);
     if (!line) { out.push({ series: sr, name: SERIES[sr]?.short || sr, lit: false, gold: false, soon: true }); continue; }
-    const lines = Object.values(SIDE_LINES).filter((l) => l.series === line.series);
+    const lines = shownLines().filter((l) => l.series === line.series);
     const lit = lines.some((l) => state.side?.lines?.[l.id]?.doneAt);
     const nos = Object.keys(CHARACTERS).filter((no) => CHARACTERS[no].series === line.series);
     out.push({ series: line.series, name: SERIES[line.series]?.short || line.series, lit, gold: lit && nos.every((no) => state.dex?.[no]) });

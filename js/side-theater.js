@@ -8,6 +8,7 @@ import { characterSources, CHARACTERS } from './eggs.js';
 // 每條線：敵人名字→關卡（用敵人圖）、有立繪的居民名字→編號
 const CAST = {
   island: { foes: { 朱筆: 'isl-1', 絕信: 'isl-2', 斂財: 'isl-3', 千聲: 'isl-4', 一統: 'isl-5' }, residents: { 小湘: '001', 島嶼守望・小湘: '118' } },
+  weather: { foes: { 凝日守衛: 'wea-1', 瓶中雨靈: 'wea-2', 發條雷獸: 'wea-3', 永冬之偶: 'wea-4', 無名收藏家: 'wea-5' }, residents: { 小湘: '001', 晴天小湘: '068', 下雨小湘: '071', 打雷小湘: '067', 下雪小湘: '072', 彩虹小湘: '074' } },
   animals: { foes: { 金秤: 'ani-1', 善善: 'ani-2', 滿櫃: 'ani-3', 無林: 'ani-4', 唯用: 'ani-5' }, residents: { 小湘: '001', 虎斑小湘: '044', 守宮小湘: '052', 萬物共生・小湘: '119' } },
 };
 
@@ -16,7 +17,7 @@ function buildLine(line) {
   const pre = line.id === 'island' ? 'isl' : line.id;
   const key = (name) => `${pre}_${name}`;
   const actors = {};
-  for (const [name, sid] of Object.entries(cast.foes)) actors[key(name)] = { name, src: [`assets/enemies/side/${line.id}/${sid}.webp`] };
+  for (const [name, sid] of Object.entries(cast.foes)) actors[key(name)] = { name, src: line.foeArt === false ? [] : [`assets/enemies/side/${line.id}/${sid}.webp`] }; // foeArt:false＝敵人圖還沒畫，只顯示名字
   for (const [name, no] of Object.entries(cast.residents)) if (CHARACTERS[no]) actors[key(name)] = { name, src: characterSources(CHARACTERS[no].image) };
   const foeKeys = new Set(Object.keys(cast.foes).map(key));
   const bg = {};
@@ -55,6 +56,10 @@ function buildLine(line) {
     for (const part of ['before', 'after']) {
       if (!s.story[part]) continue;
       const beats = beatsOf(s.story[part], { bgKey: `side:${s.id}`, act: s.title });
+      if (part === 'after' && s.sealed && CHARACTERS[s.sealed]) { // 天候缺席：第一次打贏播「解除封存」（沒有這位居民也看得到，但不會因此拿到卡）
+        const c = CHARACTERS[s.sealed]; const quote = (s.story.after.split('\n').reverse().find((l) => l.startsWith(`${c.name}：`)) || '').replace(/^[^：]+：/, '');
+        beats.push({ card: `${c.name}・解除封存`, sub: quote, img: characterSources(c.image)[0], unseal: true });
+      }
       if (part === 'after' && s.keepsake) beats.push({ card: `獲得信物：${s.keepsake.name}`, sub: s.keepsake.text, img: s.keepsake.art });
       const id = `side:${line.id}:${s.id}:${part}`;
       const toFinale = part === 'after' && s === last && line.finale;

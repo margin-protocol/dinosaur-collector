@@ -4,7 +4,7 @@
 // 關卡 key＝`side:<線>:<關>`；進度存在 state.side.lines[線]
 // 開放時間（湘 11/28 定 12/5）：之前只有測試服（?test）看得到；時間用 app 設的可信時間（events.eventNow），不用重新推版。
 import { CHARACTERS } from './eggs.js';
-import { ISLAND_STORY, ISLAND_KEEPSAKE_TEXT, ANIMALS_STORY, ANIMALS_KEEPSAKE_TEXT } from './side-story.js';
+import { ISLAND_STORY, ISLAND_KEEPSAKE_TEXT, ANIMALS_STORY, ANIMALS_KEEPSAKE_TEXT, WEATHER_STORY, WEATHER_KEEPSAKE_TEXT } from './side-story.js';
 import { nextStarCost, MAX_CANDY_STARS } from './candy.js';
 
 export const SIDE_OPEN_AT = '2026-12-05T12:00:00+08:00';
@@ -135,6 +135,40 @@ export const SIDE_LINES = {
         keepsake: { id: 'life-heart', art: 'assets/keepsakes/side/animals/life-heart.webp', name: '無價的生命之心', text: '活著，本身就不需要理由。' } },
     ],
   },
+  // 天氣支線《偷走天空的人》（湘 12/10 企劃）：12/21 那週輪到。testOnly＝只有測試服看得到，湘說「上」拿掉
+  // 支線機制「天候缺席」：每關鎖一位對應的天氣居民（stage.sealed），那一關不能出戰；重打照樣鎖、只鎖那一關、不累積
+  // 敵人台詞、信物說明是德寶暫稿，等皮寶劇本；圖還沒畫先用 emoji
+  weather: {
+    id: 'weather',
+    series: 'weather',
+    name: '偷走天空的人',
+    title: '不收藏天空的人',
+    kicker: '本週支線 · 天氣小湘',
+    tagline: '「我只是想讓美好的事物，再多停留一會兒。」',
+    intro: '世界的盡頭有一座不受時間影響的玻璃莊園。莊園的主人是一位沒有名字的收藏家，他把陽光封進琥珀、把雨水盛進水晶瓶、把雷鳴收進音樂盒、把雪花藏進不會升溫的玻璃球，最後連彩虹也收走了。某天研究者翻開圖鑑，幾位天氣小湘的立繪失去了色彩，夾頁裡多了一張燙金邀請函。',
+    mechanic: { name: '天候缺席', text: '每一章都有一位天氣小湘被收藏家封存，那一章不能出戰；打贏就把她救回來，下一章她就能一起去救別人。' },
+    seriesBonus: { per: 0.2, cap: 0.6 },
+    reward: { first: 10, firstBoss: 25, repeat: 2, repeatBoss: 4 },
+    testOnly: true,
+    foeArt: false, // 五位敵人圖還沒畫：劇場只顯示名字、關卡用 emoji。湘交圖放 assets/enemies/side/weather/wea-N.webp 後拿掉這行
+    stages: [
+      { id: 'wea-1', code: 'EX-01', label: '★', name: '凝日守衛', emoji: '🌻', power: 60, minutes: 45, sealed: '068',
+        intro: '「午後不會結束。請保持安靜，不要驚動藏品。」', win: '「琥珀……裂開了？」', lose: '「很好。這個午後會一直維持原樣。」',
+        keepsake: { id: 'still-sun', name: '凝固的日光', text: '' } },
+      { id: 'wea-2', code: 'EX-02', label: '★★', name: '瓶中雨靈', emoji: '🫙', power: 85, minutes: 60, sealed: '071',
+        intro: '「這一瓶是十年前的午後雷陣雨。請勿打開。」', win: '「瓶塞……全都彈開了。」', lose: '「每一場雨都已經編好號碼了。」',
+        keepsake: { id: 'unfallen-rain', name: '未落之雨', text: '' } },
+      { id: 'wea-3', code: 'EX-03', label: '★★★', name: '發條雷獸', emoji: '⛈️', power: 115, minutes: 60, sealed: '067',
+        intro: '「發條還沒轉完。誰都不准離開。」', win: '「……發條停了。」', lose: '「再轉一圈。再等一次。」',
+        keepsake: { id: 'last-thunder', name: '未盡的雷聲', text: '' } },
+      { id: 'wea-4', code: 'EX-04', label: '★★★★', name: '永冬之偶', emoji: '❄️', power: 150, minutes: 75, sealed: '072',
+        intro: '「這場雪不會停。停了，他們就要走了。」', win: '「屋簷……在滴水。」', lose: '「腳印會一直留在這裡。」',
+        keepsake: { id: 'first-snow', name: '不融的初雪', text: '' } },
+      { id: 'wea-5', code: 'EX-05', label: '★★★★★', name: '無名收藏家', emoji: '🌈', power: 190, minutes: 90, boss: true, sealed: '074',
+        intro: '「你的圖鑑裡，不也收藏著許多你所喜愛的居民嗎？」', win: '「它會消失的。」\n系統提示：玻璃莊園的門打開了。', lose: '「留下來吧。這裡的天氣永遠不會變。」',
+        keepsake: { id: 'free-light', name: '自由的七色光', text: '' } },
+    ],
+  },
 };
 
 // 本週支線的輪替順序（湘 12/10 定）：12/14 動物 → 12/21 天氣 → 12/28 摯友 → 1/4 日常，之後照這個順序重來
@@ -158,6 +192,14 @@ SIDE_LINES.animals.stages.forEach((st) => {
   if (st.keepsake && ANIMALS_KEEPSAKE_TEXT[st.keepsake.id]) st.keepsake.text = ANIMALS_KEEPSAKE_TEXT[st.keepsake.id];
 });
 SIDE_LINES.animals.finale = ANIMALS_STORY.finale;
+// 湘 12/10 的《偷走天空的人》企劃（細劇本等皮寶）
+SIDE_LINES.weather.stages.forEach((st) => {
+  const story = WEATHER_STORY[st.id]; if (!story) return;
+  Object.assign(st, { title: story.title, story: { before: story.before, after: story.after } });
+  if (st.keepsake && WEATHER_KEEPSAKE_TEXT[st.keepsake.id]) st.keepsake.text = WEATHER_KEEPSAKE_TEXT[st.keepsake.id];
+});
+SIDE_LINES.weather.finale = WEATHER_STORY.finale;
+SIDE_LINES.weather.finaleEnd = '「可是下一次下雨的時候，我們還可以一起等。」';
 SIDE_LINES.island.finaleEnd = '本島正常營業，恕不接受強制裝訂。';
 SIDE_LINES.animals.finaleEnd = '「你不必可愛、不必聽話，也不必為誰帶來快樂。能夠好好活著，就已經很好了。」';
 export const stageDef = (lineId, stageId) => SIDE_LINES[lineId]?.stages.find((s) => s.id === stageId) || null;
@@ -179,10 +221,14 @@ export function nextMondayMs(nowMs) {
   const TPE = 8 * 3600e3; const day = Math.floor((nowMs + TPE) / 864e5); const dow = (day + 3) % 7; // 0＝週一
   return (day - dow + 7) * 864e5 - TPE;
 }
+// 這條每週線做好了沒：testOnly 的線只有測試服算
+export const lineReady = (id) => Boolean(SIDE_LINES[id] && !SIDE_LINES[id].permanent && (!SIDE_LINES[id].testOnly || globalThis.__SIANG_TEST__));
+// 測試服預覽：還沒輪到、但已經寫好的每週線（測試服才有），讓湘先跑跑看
+export const previewLines = (nowMs) => (globalThis.__SIANG_TEST__ ? WEEKLY_ORDER.filter((id) => lineReady(id) && weeklyNow(nowMs)?.line?.id !== id).map((id) => SIDE_LINES[id]) : []);
 // 第 i 週實際開哪一條：排到的線還沒做好，就往前找最近一條做好的
 function builtLineAt(i) {
   const n = WEEKLY_ORDER.length;
-  for (let k = 0; k < n; k++) { const id = WEEKLY_ORDER[(((i - k) % n) + n) % n]; if (SIDE_LINES[id] && !SIDE_LINES[id].permanent) return id; }
+  for (let k = 0; k < n; k++) { const id = WEEKLY_ORDER[(((i - k) % n) + n) % n]; if (lineReady(id)) return id; }
   return null;
 }
 export function weeklyNow(nowMs) {
@@ -195,7 +241,11 @@ export function weeklyNow(nowMs) {
   return { line: SIDE_LINES[id], endsMs: Math.max(ends, nowMs + 1), next: SIDE_LINES[builtLineAt(i + 1)], repeat: id !== planned, planned };
 }
 // 線現在開著嗎：常駐一直開；本週支線只有輪到的那週開（已經派出去的隊伍照樣能回來領）
-export const lineOpen = (lineId, nowMs) => Boolean(SIDE_LINES[lineId]?.permanent) || weeklyNow(nowMs)?.line?.id === lineId;
+export const lineOpen = (lineId, nowMs) => Boolean(SIDE_LINES[lineId]?.permanent) || weeklyNow(nowMs)?.line?.id === lineId || (Boolean(globalThis.__SIANG_TEST__) && lineReady(lineId));
+// 玩家看得到的線（testOnly 的線只有測試服有：稱號櫃、徽章用）
+export const shownLines = () => Object.values(SIDE_LINES).filter((l) => !l.testOnly || globalThis.__SIANG_TEST__);
+// 天候缺席（天氣支線）：這一關被封存、不能出戰的居民編號
+export const sealedOf = (lineId, stageId) => stageDef(lineId, stageId)?.sealed || null;
 
 const NORMALIZED = new WeakSet(); // 同一個存檔物件只整理一次，避免中途換掉 state.side 讓手上的參照失效
 export function ensureSide(state) {
@@ -241,7 +291,7 @@ export function sideEnemy(lineId, stageId) {
   return { key: stageKey(lineId, stageId), stage: s.label, name: s.name, emoji: s.emoji, art: s.art || `side/${lineId}/${stageId}`,
     power: s.power, minutes: s.minutes, boss: Boolean(s.boss), weak: [line.series], intro: s.intro, win: s.win.split('\n')[0], winNote: s.win.split('\n').slice(1).join(' ') || null, lose: s.lose,
     weakTag: line.id === 'island' ? '島嶼守望' : '系列主場', weakHit: line.id === 'island' ? '「這是我們的家，我們自己守。」' : '「這裡是我們的主場！」',
-    side: lineId, sideStage: stageId, skill: s.skill || null, scene: s.scene || line.scene || null, ...(s.story ? { story: s.story, title: s.title, code: s.code } : {}) };
+    side: lineId, sideStage: stageId, skill: s.skill || null, sealed: s.sealed || null, scene: s.scene || line.scene || null, ...(s.story ? { story: s.story, title: s.title, code: s.code } : {}) };
 }
 
 // 同行獎勵（湘 12/5 選 A）：打贏時隊上每位系列居民（島嶼＝縣市小湘）+1 化石，重複打也有；經濟制裁照樣減半

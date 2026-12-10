@@ -5378,10 +5378,10 @@ function sideFaces(series) {
   for (const no of nos) { const w = el('span', state.dex[no] ? '' : 'is-off'); const img = document.createElement('img'); img.src = `assets/characters/${CHARACTERS[no].image}.webp`; img.alt = state.dex[no] ? CHARACTERS[no].name : '還沒遇見'; img.loading = 'lazy'; w.append(img); box.append(w); }
   return box;
 }
-function sideLineSection(line, now, { weekly = null } = {}) {
+function sideLineSection(line, now, { weekly = null, preview = false } = {}) {
   const sec = el('section', 'battle-chapter side-line'); sec.dataset.group = 'side'; sec.dataset.sideLine = line.id;
   const hero = el('div', `side-line__hero${line.keyArt ? ' has-key' : ''}`); const heroArt = line.keyArt || line.scene; if (heroArt) hero.style.setProperty('--scene', `url("${new URL(heroArt, document.baseURI).href}")`);
-  const time = weekly ? `剩 ${leftText(weekly.endsMs - now)} · 每週一換系列` : '常駐 · 隨時都能打';
+  const time = weekly ? `剩 ${leftText(weekly.endsMs - now)} · 每週一換系列` : preview ? '測試服預覽 · 正式服照輪替日期開' : '常駐 · 隨時都能打';
   hero.append(el('small', null, line.kicker), el('b', null, line.name), el('span', null, time));
   if (line.disclaimer) hero.append(el('em', 'side-line__note', line.disclaimer));
   if (sidePvOf(line.id)) { const pv = el('button', 'side-line__pv', '▶ 宣傳影片'); pv.type = 'button'; pv.addEventListener('click', () => openSidePv(line.id, true)); hero.append(pv); } // 湘 12/5：首頁卡改成入口，影片留在這
@@ -5389,6 +5389,7 @@ function sideLineSection(line, now, { weekly = null } = {}) {
   const h = el('h3', 'egg-choices__heading', line.permanent ? '五位將軍' : '本週關卡');
   const body = [];
   const intro = el('p', 'residents-intro side-line__intro', line.intro || line.tagline || ''); body.push(intro);
+  if (line.mechanic) body.push(el('p', 'side-line__mechanic', `⛓ ${line.mechanic.name}：${line.mechanic.text}`)); // 天氣支線（湘 12/10）
   const sn = SERIES[line.series]?.short || '';
   const bonus = line.countyBonus || line.seriesBonus;
   const box = el('div', 'side-line__bonus'); box.append(el('span', null, `🏝️ ${sn}小湘出戰：每位戰力 +${Math.round(bonus.per * 100)}%（最多 +${Math.round(bonus.cap * 100)}%），其他居民也能上${side.homeFossilOn() ? `；打贏時每位${sn}小湘再 +${side.HOME_FOSSIL} 化石` : ''}`), sideFaces(line.series)); body.push(box);
@@ -5460,6 +5461,7 @@ function sideSections(now) {
   const out = [];
   const wk = side.weeklyNow(now);
   if (wk) out.push(sideLineSection(wk.line, now, { weekly: wk }));
+  for (const l of side.previewLines(now)) out.push(sideLineSection(l, now, { preview: true })); // 測試服：還沒輪到的新線先給湘跑
   for (const l of Object.values(side.SIDE_LINES)) if (l.permanent) out.push(sideLineSection(l, now));
   return out;
 }
@@ -5936,7 +5938,8 @@ function renderBattleStage() {
     box.replaceChildren(...mine.sort((a, b2) => Number(battle.isBack(b2, now0)) - Number(battle.isBack(a, now0))).map(a => battleTripRow(a, now0)));
   }
   $('battle-enemy-intro').textContent = e.intro;
-  $('battle-gift-hint').hidden = Boolean(e.wild || e.event || (e.side && !e.skill));
+  $('battle-gift-hint').hidden = Boolean(e.wild || e.event || (e.side && !e.skill && !e.sealed));
+  if (e.side && e.sealed) $('battle-gift-hint').textContent = `⛓ 天候缺席：${CHARACTERS[e.sealed]?.name || ''}已被收藏家封存，這一章不能出戰。打贏就能把她救回來。`;
   if ((e.side || e.event) && e.skill) { const k = side.SKILL_INFO[e.skill]; $('battle-gift-hint').textContent = `⚔️ ${e.side ? '將軍' : '敵人'}技能「${k.name}」：${k.text}。破解：${k.counter}`; }
   document.getElementById('gugu-tower')?.remove();
   if (e.floor) { // 咕咕（湘 11/28 A＋B）：書架層數＋禁書
@@ -5949,6 +5952,8 @@ function renderBattleStage() {
   } else if (!e.wild && !e.event && !e.side) $('battle-gift-hint').textContent = (st?.stars || 0) >= 3 ? `⭐ 已經三星了！之後每次再打到三星 +${battle.STAR_BONUS.fossils} 化石` : `🎁 第一次打到三星，收下戰報時自動送：${battle.starGiftText({ ...battle.STAR_GIFT, ingredients: [] })}、本章食材 1 份`;
   const busy = allBusy(); const now = Date.now();
   const owned = Object.keys(CHARACTERS).filter(no => state.dex[no]);
+  if (e.sealed) battlePicked = battlePicked.filter(no => no !== e.sealed); // 天候缺席：封存的那位不能選
+  const sealedCell = e.sealed && owned.includes(e.sealed); if (sealedCell) owned.splice(owned.indexOf(e.sealed), 1); // 封存的那位放最前面、灰階＋鎖鏈
   // 可以出戰的排前面（照戰力），休息、忙碌的放後面，進關卡就能直接挑還在家的
   const offRank = no => busy.has(no) ? 2 : battle.restLeft(state, no, now) > 0 ? 1 : 0;
   // 湘 11/28：同樣能出戰的，這一關有加成的排前面（加成高的先），再照戰力
@@ -5975,12 +5980,13 @@ function renderBattleStage() {
       return [...heads, siangCell(no)];
     }));
   }
+  if (sealedCell) grid.prepend(siangCell(e.sealed));
   function siangCell(no) {
-    const p = battle.siangPower(state, no); const rest = battle.restLeft(state, no, now); const off = busy.has(no) || rest > 0;
-    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'errand-siang'; btn.dataset.siang = no; btn.disabled = off;
+    const p = battle.siangPower(state, no); const rest = battle.restLeft(state, no, now); const sealed = e.sealed === no; const off = busy.has(no) || rest > 0 || sealed;
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = `errand-siang${sealed ? ' is-sealed' : ''}`; btn.dataset.siang = no; btn.disabled = off;
     btn.setAttribute('aria-pressed', String(battlePicked.includes(no)));
-    btn.append(siangImg(no), el('b', 'errand-siang__name', pickName(no)), Object.assign(document.createElement('span'), { textContent: off ? (rest > 0 ? `休息 ${battle.fmtMinutes(rest)}` : '忙碌中') : `戰力 ${p.power}` }));
-    const bo = boosts[no];
+    btn.append(siangImg(no), el('b', 'errand-siang__name', pickName(no)), Object.assign(document.createElement('span'), { textContent: sealed ? '⛓ 已封存' : off ? (rest > 0 ? `休息 ${battle.fmtMinutes(rest)}` : '忙碌中') : `戰力 ${p.power}` }));
+    const bo = boosts[no] || battle.stageBoosts(state, no, id);
     if (bo.tags.length) { // 這一關的加成：角落小牌（總加成）＋格子下面一排小標
       btn.classList.add('has-boost'); btn.title = bo.tags.map(t => t.t).join('\n');
       btn.append(el('b', 'errand-siang__boost', bo.pct ? `+${bo.pct}%` : bo.tags[0].s));

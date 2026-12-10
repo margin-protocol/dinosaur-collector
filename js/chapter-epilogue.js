@@ -394,7 +394,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     q('.epi__count').textContent = `${String(index + 1).padStart(2, '0')} / ${String(beats.length).padStart(2, '0')}`;
     if (b.kind === 'card') {
       q('.epi__card b').textContent = b.card; q('.epi__card small').textContent = b.sub || ''; const ci = q('.epi__card-img'); ci.hidden = !b.img; if (b.img) ci.src = b.img; // 信物開場卡：字卡上方放信物圖
-      stage.dataset.card = b.boom ? 'boom' : b.over ? 'over' : '';
+      stage.dataset.card = b.boom ? 'boom' : b.over ? 'over' : b.unseal ? 'unseal' : ''; // unseal：天氣支線解除封存（湘 12/10）
       stage.classList.remove('is-shake'); if (b.boom && !reduced.matches) { void stage.offsetWidth; stage.classList.add('is-shake'); }
       full = ''; return finishLine(1800);
     }
