@@ -42,15 +42,16 @@ export const SERIES_CLASS = {
 
 // 封面八位：職業卡（DI）和墨痕版（MO）都穿上自己的職業、劇場裡會說封面台詞；棲川往昔的童年版（CH）不算（德寶 11/29 建議）。
 // 小湘：任何一位創始系列的小湘、海棠新娘（117）、吟遊詩人小湘都算。
+// 潮汐之下系列 MW-016～023（湘 12/10）是同一批人的 1926 版，也算封面八位：《潮汐之下》同行時用這八位的職業、1926 立繪和封面台詞。
 export const COVER = {
-  聞止水: { cls: 'ranger', nos: ['DI-002', 'MO-001'], art: 'di-002-wen-zhishui-ranger-v3' },
-  徐汀云: { cls: 'wizard', nos: ['DI-003', 'MO-004'], art: 'di-003-xu-tingyun-wizard-v3' },
-  游未遲: { cls: 'necromancer', nos: ['DI-004', 'MO-003'], art: 'di-004-you-weichi-necromancer-v3' },
-  杜今朝: { cls: 'paladin', nos: ['DI-005', 'MO-005'], art: 'di-005-du-jinzhao-paladin-v3' },
-  程不言: { cls: 'warlock', nos: ['DI-006', 'MO-006'], art: 'di-006-cheng-buyan-warlock-v3' },
-  林晏洄: { cls: 'druid', nos: ['DI-007', 'MO-007'], art: 'di-007-lin-yanhui-druid-v3' },
-  簡牧陽: { cls: 'artificer', nos: ['DI-008', 'MO-008'], art: 'di-008-jian-muyang-artificer-v3' },
-  小湘: { cls: 'bard', nos: ['DI-009', '117'], origin: true, art: 'di-009-siang-bard-v3' },
+  聞止水: { cls: 'ranger', nos: ['DI-002', 'MO-001', 'MW-020'], art: 'di-002-wen-zhishui-ranger-v3' },
+  徐汀云: { cls: 'wizard', nos: ['DI-003', 'MO-004', 'MW-023'], art: 'di-003-xu-tingyun-wizard-v3' },
+  游未遲: { cls: 'necromancer', nos: ['DI-004', 'MO-003', 'MW-021'], art: 'di-004-you-weichi-necromancer-v3' },
+  杜今朝: { cls: 'paladin', nos: ['DI-005', 'MO-005', 'MW-019'], art: 'di-005-du-jinzhao-paladin-v3' },
+  程不言: { cls: 'warlock', nos: ['DI-006', 'MO-006', 'MW-018'], art: 'di-006-cheng-buyan-warlock-v3' },
+  林晏洄: { cls: 'druid', nos: ['DI-007', 'MO-007', 'MW-017'], art: 'di-007-lin-yanhui-druid-v3' },
+  簡牧陽: { cls: 'artificer', nos: ['DI-008', 'MO-008', 'MW-022'], art: 'di-008-jian-muyang-artificer-v3' },
+  小湘: { cls: 'bard', nos: ['DI-009', '117', 'MW-016'], origin: true, art: 'di-009-siang-bard-v3' },
 };
 
 // 劇場裡有立繪的副本人物（湘 11/29 畫）

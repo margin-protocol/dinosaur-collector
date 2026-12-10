@@ -15,6 +15,10 @@ import * as tiB from './ti-birthday.js';
 import { tideOn } from './tide.js';
 import { TI_TITLE, tiTitleOwned } from './tide-ti.js';
 
+// 潮汐之下系列收藏稱號（湘 12/10）：集齊 MW-016～023 八位旅人
+export const TIDE_SET_TITLE = { key: 'special:tide-passengers', name: '返程人數未定', en: 'Passengers Unaccounted For', text: '八位旅人抵達了霧汐鎮。返程車票已全數使用。感謝各位搭乘。', nos: ['MW-016', 'MW-017', 'MW-018', 'MW-019', 'MW-020', 'MW-021', 'MW-022', 'MW-023'] };
+export const tideSetOwned = (state) => TIDE_SET_TITLE.nos.every((no) => state.dex?.[no]);
+
 const ACH_GROUP = { 孵化: '孵化', 收藏: '收藏', 願望: '願望', 旅行: '旅行', 陪伴: '陪伴', 廚房: '廚房', 討伐: '討伐', 隱藏: '隱藏' };
 export const TITLE_GROUPS = ['限定', '孵化', '收藏', '願望', '旅行', '陪伴', '廚房', '討伐', '隱藏', '活動', '系列支線', '特別'];
 // 限定稱號：畫面上本來就寫「稱號「…」」的成就
@@ -79,6 +83,7 @@ export function ownedTitles(state) {
   // 咕咕的謎題本（湘 12/8）：三十頁全部三星
   // 潮汐之下隱藏稱號（湘 12/10）：沒拿到前不露名字
   if (tideOn()) { const own = tiTitleOwned(state); out.push({ key: 'special:tide-on-duty', name: own ? TI_TITLE.name : '？？？', group: '限定', owned: own, how: own ? TI_TITLE.text : '《潮汐之下》的隱藏稱號' }); }
+  if (tideOn() || tideSetOwned(state)) out.push({ key: TIDE_SET_TITLE.key, name: TIDE_SET_TITLE.name, group: '限定', owned: tideSetOwned(state), how: `${TIDE_SET_TITLE.text}（集齊潮汐之下系列 MW-016～023 八位旅人）` });
   out.push({ key: 'special:sudoku-book', name: BOOK_TITLE.name, group: '限定', owned: bookStars(state) >= BOOK_PAGES * 3, how: `${BOOK_TITLE.text}（每日數獨裡的《咕咕的謎題本》）` });
   // 冒險卷補償那趟也沒走到結局（湘 12/1）
   if (diceOn(state)) out.push({ key: 'special:dice-unlucky', name: UNLUCKY_TITLE.name, group: '限定', owned: Number.isFinite(state.dice?.unlucky), how: `${UNLUCKY_TITLE.text}（一天四趟燭火都燒完）` });

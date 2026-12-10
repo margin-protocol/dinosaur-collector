@@ -16,7 +16,7 @@ const m=await p.evaluate(async()=>{const e=await import('/js/eggs.js'),r=await i
   moLast:keys.at(-1).startsWith('MO-')&&keys.indexOf('MO-001')>keys.indexOf('116'),same:e.sameOrigin('wen-zhishui').map(c=>c.no),pool:Object.values(e.EGGS).some(g=>g.id!=='mohen'&&g.pool?.['MO-001']),
   lineBride:r.residentLine('MO-001',{residents:['117']},()=>0.1),lineLong:r.residentLine('MO-001',{idleMs:r.LONG_IDLE_MS},()=>0.9),lineMax:r.residentLine('MO-001',{level:5},()=>0.999),none:r.residentLine('001')};});
 assert.deepEqual([m.label117,m.label001,m.labelMo],['MO-002','No.001','MO-001']);assert.deepEqual([m.w117,m.wMo,m.w001],['mo','mo','origin']);
-assert(m.moLast,'異世排在最後');assert.deepEqual(m.same,['CH-001','DI-002','MO-001']); // 11/28 棲川往昔 CH-001 是聞止水小時候（同源）；12/1 骰命之書開放，DI-002 遊俠・聞止水也同源
+assert(m.moLast,'異世排在最後');assert.deepEqual(m.same.filter(n=>!n.startsWith('MW-')),['CH-001','DI-002','MO-001']); // 11/28 棲川往昔 CH-001 是聞止水小時候（同源）；12/1 骰命之書開放，DI-002 遊俠・聞止水也同源；2027/1/1 起 MW-020 霧海攝影師・聞止水（潮汐之下）也同源，日期型開放所以先濾掉
 assert(!m.pool,'聞止水只在墨痕蛋（活動卡池）');
 assert.match(m.lineBride,/嫁衣|海棠|夫人/);assert.match(m.lineLong,/睡著|守著/);assert.equal(m.lineMax,'「今日不做護衛。做你的妻子。」');assert.equal(m.none,null);
 // 圖鑑：預設創始，只列創始居民

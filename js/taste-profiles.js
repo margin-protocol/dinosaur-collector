@@ -222,6 +222,15 @@ export const TASTES = {
   'DI-007': { like: '菇香', dislike: '濃甜', secret: ["matcha", "mushroom", "sakura"] }, // 菌菇、野菜與保留原味的料理；討厭口味湘 11/29 定為濃甜（原稿刺激，避免跟游未遲一樣）
   'DI-008': { like: '奶香', dislike: '怪味', secret: ["gear", "milk", "tangyuan"] }, // 奶油餅乾、牛奶甜點，可以帶進工坊隨手吃的東西
   'DI-009': { like: '濃甜', dislike: '刺激', secret: ["pudding", "sakura", "strawberry"] }, // 旅途中收集各地的布丁，最愛草莓櫻花布丁
+  // 異世・骰命之書 II《潮汐之下》潮汐之下系列 Beneath the Tide（湘 12/10 文案、立繪）：封面八位穿 1926 年裝，MW-016～023。文案記錄 docs/MW_TIDE_1926.md
+  'MW-016': { like: '滑順', dislike: '怪味', secret: ["moon","pudding","star"] }, // 霧夜裡的星光布丁：布丁配月光露，撒幾顆星星糖
+  'MW-017': { like: '果香', dislike: '刺激', secret: ["moon","sakura","tangyuan"] }, // 花茶湯圓：櫻花蜜兌月光露，煮幾顆白玉湯圓
+  'MW-018': { like: '清涼', dislike: '濃甜', secret: ["gear","matcha","moon"] }, // 準時的下午茶：冷泡抹茶兌月光露，配一片齒輪餅乾
+  'MW-019': { like: '菇香', dislike: '怪味', secret: ["gear", "mushroom", "tangyuan"] }, // 旅館的蘑菇濃湯，配烤硬的餅乾，再加幾顆湯圓，吃得飽
+  'MW-020': { like: '清涼', dislike: '刺激', secret: ["matcha", "milk", "moon"] }, // 暗房外的抹茶牛奶，兌一點月光露放涼了喝
+  'MW-021': { like: '濃甜', dislike: '清涼', secret: ["cloud","redbean","star"] }, // 雨天的紅豆湯，丟幾顆棉花糖和星星糖，甜到不想出門
+  'MW-022': { like: '酥脆', dislike: '怪味', secret: ["cloud", "gear", "star"] }, // 工具箱裡的點心：齒輪餅乾夾棉花糖，撒幾顆星星糖
+  'MW-023': { like: '濃甜', dislike: '怪味', secret: ["caramel","star","strawberry"] }, // 糖果盒裡的那幾顆：草莓、焦糖、星星糖
   'QH-001': { like: '滑順', dislike: '怪味', secret: ["milk", "pudding", "tangyuan"] }, // 滑順的布丁和湯圓；皮寶依十二種口味定「滑順／怪味」
   'QH-002': { like: '菇香', dislike: '濃甜', secret: ["matcha", "mushroom", "tangyuan"] }, // 清淡、有鮮味的湯；討厭過甜（皮寶：清淡、鮮味／過甜、重辣）
   'QH-003': { like: '奶香', dislike: '刺激', secret: ["caramel", "milk"] }, // 焦糖布丁；討厭重辣（皮寶：甜味、奶香／重辣、過鹹）

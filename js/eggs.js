@@ -242,6 +242,7 @@ export function rollHatch(egg) {
 }
 
 export const DICE_OPEN = '2026-12-01T00:00:00+08:00'; // 跟 js/dice.js DICE_OPEN_AT 同一個時間
+export const TIDE_OPEN = '2027-01-01T00:00:00+08:00'; // 跟 js/tide.js TIDE_OPEN_AT 同一個時間（湘 12/10）：潮汐之下系列 MW-016～023 這時候才在正式服出現
 const CHARACTER_TABLE = {
   '001': {
     no: '001',
@@ -524,6 +525,16 @@ const CHARACTER_TABLE = {
   'DI-010': { no: 'DI-010', name: '首席醫師・伊萊恩', rarity: 'R', line: "「醫師的職責是挽救生命，而不是決定哪條生命更值得活著。」", image: 'di-010-elaine-r', series: 'dice', worldRole: '王都醫療院首席醫師', quote: "我仍然想救每一個人，只是不再認為任何生命理所當然地應該成為代價。", sidePreview: DICE_OPEN },
   'DI-011': { no: 'DI-011', name: '屠龍者・雷格', rarity: 'R', line: "「劍還在，但不是每一次相遇都需要拔劍。」", image: 'di-011-reg-r', series: 'dice', worldRole: '艾瑟蘭最後一位屠龍者', quote: "我不必忘記那些死去的人，才能允許另一條生命活下去。", he: true, sidePreview: DICE_OPEN },
   'DI-012': { no: 'DI-012', name: '龍族學者・薇拉', rarity: 'R', line: "「真正理解一個生命，不代表我們有權擁有它。」", image: 'di-012-vera-r', series: 'dice', worldRole: '龍族研究站研究員', quote: "最好的研究成果，或許是有一天，研究對象能自由地離開我們。", sidePreview: DICE_OPEN },
+  // 異世・骰命之書 II《潮汐之下》潮汐之下系列 Beneath the Tide（湘 12/10）：封面八位穿 1926 年裝，MW-016～023（001～015 是劇本 NPC／深海居民）。
+  // sidePreview＝TIDE_OPEN（2027-01-01 00:00，跟 js/tide.js TIDE_OPEN_AT 同一個時間）：之前只有測試服，時間到進普通蛋＋暗號蛋（下面依稀有度加池）。潮汐蛋另外做。文案 docs/MW_TIDE_1926.md
+  'MW-016': { no: 'MW-016', name: '霧中旅人・小湘', rarity: 'SR', line: "「可是，如果不打開來看看，我們就永遠不知道裡面有什麼了耶！」", image: 'mw-016-siang-1926', series: 'tide', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '霧中旅人', quote: "這一次，我有好好數過了。回來的是我喔。", sidePreview: TIDE_OPEN },
+  'MW-017': { no: 'MW-017', name: '海岸花信・林晏洄', rarity: 'SR', line: "「花不需要知道自己為誰盛開。不過，收花的人總該先敲個門吧？」", image: 'mw-017-lin-yanhui-1926', series: 'tide', origin: { id: 'lin-yanhui', world: '棲川市', role: '環境顧問' }, worldRole: '海岸花信', quote: "送給你的花，當然只會寫你的名字。", he: true, sidePreview: TIDE_OPEN },
+  'MW-018': { no: 'MW-018', name: '潮刻紀錄者・程不言', rarity: 'SSR', line: "「紀錄與事實不符時，應當重新查證，而非要求事實配合紀錄。」", image: 'mw-018-cheng-buyan-1926', series: 'tide', origin: { id: 'cheng-buyan', world: '棲川市', role: '刑事辯護律師' }, worldRole: '潮刻紀錄者', quote: "本次紀錄確認完畢。歸來者，與出發者為同一人。", he: true, sidePreview: TIDE_OPEN },
+  'MW-019': { no: 'MW-019', name: '歸途引路人・杜今朝', rarity: 'SR', line: "「別急著弄懂那些東西。先把飯吃了，活著才有機會慢慢想。」", image: 'mw-019-du-jinzhao-1926', series: 'tide', origin: { id: 'du-jinzhao', world: '棲川市', role: '刑警' }, worldRole: '歸途引路人', quote: "走吧。行李給我，這次別再回頭了。", he: true, sidePreview: TIDE_OPEN },
+  'MW-020': { no: 'MW-020', name: '霧海攝影師・聞止水', rarity: 'SSR', line: "「照片只能證明光曾經抵達這裡。其他的，別急著下結論。」", image: 'mw-020-wen-zhishui-1926', series: 'tide', origin: { id: 'wen-zhishui', world: '棲川市', role: '紀實攝影師' }, worldRole: '霧海攝影師', quote: "這張留給我。只有我看過就好。", sidePreview: TIDE_OPEN },
+  'MW-021': { no: 'MW-021', name: '雨巷過客・游未遲', rarity: 'SSR', line: "「這地方挺有意思的。連下雨都能挑人下。」", image: 'mw-021-you-weichi-1926', series: 'tide', origin: { id: 'you-weichi', world: '棲川市', role: '法醫' }, worldRole: '雨巷過客', quote: "欸，靠近一點。這把傘本來就只夠遮兩個人。", he: true, sidePreview: TIDE_OPEN },
+  'MW-022': { no: 'MW-022', name: '微光機巧師・簡牧陽', rarity: 'SR', line: "「壞掉的東西可以慢慢修嘛！不過……沒有壞掉就自己動起來的東西，要怎麼修呀？」", image: 'mw-022-jian-muyang-1926', series: 'tide', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '微光機巧師', quote: "我替大家做了回家的指路燈！你看，它們全都朝著同一個方向呢！", he: true, sidePreview: TIDE_OPEN },
+  'MW-023': { no: 'MW-023', name: '深霧研讀者・徐汀云', rarity: 'SSR', line: "「未知不值得崇拜，也不值得輕視。至於那盒糖，請還給我。」", image: 'mw-023-xu-tingyun-1926', series: 'tide', origin: { id: 'xu-tingyun', world: '棲川市', role: '犯罪與人類行為學者' }, worldRole: '深霧研讀者', quote: "研究可以無限期延續。但今天，我答應了要陪你吃甜點。", he: true, sidePreview: TIDE_OPEN },
   // 十二生肖（湘 12/7）：異世「十二生肖」SX。角色版 SX-001～012 照生肖順序（001／004／011 是 R，其他 SR），SX-013 是越南生肖的貓（特例）。worldRole＝「丑牛｜厚土承歲」。湘 12/7「直接上正式服」
   'SX-001': { no: 'SX-001', name: '銀鼠・小蝰', rarity: 'R', line: "「算計？親愛的，我只是恰好知道妳會喜歡什麼。」", image: 'sx-001-kuikui-rat', series: 'zodiac', origin: { id: 'kuikui', world: '創始系列', role: '小湘的蝰蝰' }, worldRole: '子鼠｜藏巧於心', he: true },
   'SX-002': { no: 'SX-002', name: '玄牛・杜今朝', rarity: 'SR', line: "「慢慢來，值得的事，從來不必急於一時。」", image: 'sx-002-du-jinzhao-ox', series: 'zodiac', origin: { id: 'du-jinzhao', world: '棲川市', role: '刑警' }, worldRole: '丑牛｜厚土承歲', he: true },
@@ -582,6 +593,10 @@ if (!DICE_BETA || Date.now() >= Date.parse(DICE_OPEN)) for (const no of Object.k
   EGGS.ordinary.pool[no] = o; EGGS.cipher.pool[no] = c;
 }
 
+// 潮汐之下系列（湘 12/10）：《潮汐之下》開放（TIDE_OPEN）起進普通蛋＋暗號蛋，照稀有度慣例 SR 2／4、SSR 0.6／1.5（SR 以上下面自動進星光蛋）。
+// 開放前正式服沒有這八位（sidePreview 藏起來），這段什麼都不做；測試服先進池看效果。專屬的潮汐蛋另外做。
+for (const [no, c] of Object.entries(CHARACTER_TABLE)) if (c.series === 'tide') { const [o, k] = { SSR: [0.6, 1.5], SR: [2, 4], R: [5, 8] }[c.rarity] || [2, 4]; EGGS.ordinary.pool[no] = o; EGGS.cipher.pool[no] = k; }
+
 // 十二生肖角色版（湘 12/7：九位都 SR）：普通 2／暗號 4，星光蛋下面自動加；之後的生肖小湘是 R（普通 5／暗號 8）
 for (const [no, c] of Object.entries(CHARACTER_TABLE)) if (c.series === 'zodiac') { const [o, k] = { SSR: [0.6, 1.5], SR: [2, 4], R: [5, 8] }[c.rarity] || [2, 4]; EGGS.ordinary.pool[no] = o; EGGS.cipher.pool[no] = k; }
 
@@ -622,6 +637,7 @@ export const SERIES = {
   noel: { name: '冬日奇譚', short: '冬日', world: 'nl', theme: '聖誕老人離職了！' }, // 異世・冬日奇譚（湘 12/7）：NL-001～009 冬日限定居民
   qh: { name: '權衡系列', short: '權衡', world: 'qh', theme: '千金之重' }, // 異世・權衡之書（湘 12/1）：QH-001～008
   dice: { name: '骰命之書', short: '骰命', world: 'di', theme: '以龍之名' }, // 異世・骰命之書（湘 11/29）：DI-001～
+  tide: { name: '潮汐之下系列', short: '潮汐', world: 'mw', theme: '霧汐鎮，一九二六' }, // 異世・骰命之書 II《潮汐之下》Beneath the Tide（湘 12/10）：封面八位 1926 年裝，MW-016～023
 };
 
 // 頁間居民 2.0（湘 11/25）：小湘們是「創始系列」，其他世界的居民統稱「異世」，每個世界自己一套編號（MO-001…）。
@@ -634,6 +650,7 @@ export const WORLDS = {
   qh: { name: '權衡之書', short: '權衡', realm: '異世', code: 'QH', seal: '衡' },
   sx: { name: '十二生肖', short: '生肖', realm: '異世', code: 'SX', seal: '肖' }, // 湘 12/7
   nl: { name: '冬日奇譚', short: '冬日', realm: '異世', code: 'NL', seal: '雪' }, // 湘 12/7：EVENT 002 的世界「諾耶爾」 // 湘 12/1：《千金之重》企業決策副本的世界
+  mw: { name: '潮汐之下', short: '潮汐', realm: '異世', code: 'MW', seal: '潮' }, // 湘 12/10：骰命之書 II《潮汐之下》調查副本的世界（霧汐鎮，1926）；MW-001～015 是劇本 NPC／深海居民，收藏卡從 MW-016 開始
 };
 // 圖鑑第一層的順序（創始一定在最前面）
 export const REALMS = ['原典', '異世'];
@@ -643,7 +660,7 @@ export const worldOf = (c) => (c && (c.world || SERIES[c.series]?.world)) || 'or
 // 新的異世世界沒寫進這裡也不會不見：dexGroups() 會自己幫它開一類。
 export const DEX_GROUPS = [
   { id: 'event', name: '特殊活動', seal: '慶', books: [{ id: 'mo', name: '墨痕江湖', worlds: ['mo'] }, { id: 'tibday', name: '本日壽星', nos: ['130', '131', '132', '133'] }, { id: 'nl', name: '冬日奇譚', worlds: ['nl'] }] },
-  { id: 'dice', name: '骰命之書', seal: '骰', books: [{ id: 'di', name: '以龍之名', worlds: ['di'] }] }, // 之後的 COC 等新本加在這
+  { id: 'dice', name: '骰命之書', seal: '骰', books: [{ id: 'di', name: '以龍之名', worlds: ['di'] }, { id: 'mw', name: '潮汐之下', worlds: ['mw'] }] }, // 之後的新本加在這（湘 12/10：《潮汐之下》）
   { id: 'qh', name: '權衡之書', seal: '衡', books: [{ id: 'qh', name: '千金之重', worlds: ['qh'] }] },
   { id: 'collect', name: '系列收藏', seal: '藏', books: [{ id: 'sx', name: '十二生肖', worlds: ['sx'] }] },
 ];

@@ -1915,6 +1915,94 @@
       ]
     },
     {
+      "no": "MW-016",
+      "name": "霧中旅人・小湘",
+      "like": "滑順",
+      "dislike": "怪味",
+      "secret_combo": [
+        "moon",
+        "pudding",
+        "star"
+      ]
+    },
+    {
+      "no": "MW-017",
+      "name": "海岸花信・林晏洄",
+      "like": "果香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "moon",
+        "sakura",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "MW-018",
+      "name": "潮刻紀錄者・程不言",
+      "like": "清涼",
+      "dislike": "濃甜",
+      "secret_combo": [
+        "gear",
+        "matcha",
+        "moon"
+      ]
+    },
+    {
+      "no": "MW-019",
+      "name": "歸途引路人・杜今朝",
+      "like": "菇香",
+      "dislike": "怪味",
+      "secret_combo": [
+        "gear",
+        "mushroom",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "MW-020",
+      "name": "霧海攝影師・聞止水",
+      "like": "清涼",
+      "dislike": "刺激",
+      "secret_combo": [
+        "matcha",
+        "milk",
+        "moon"
+      ]
+    },
+    {
+      "no": "MW-021",
+      "name": "雨巷過客・游未遲",
+      "like": "濃甜",
+      "dislike": "清涼",
+      "secret_combo": [
+        "cloud",
+        "redbean",
+        "star"
+      ]
+    },
+    {
+      "no": "MW-022",
+      "name": "微光機巧師・簡牧陽",
+      "like": "酥脆",
+      "dislike": "怪味",
+      "secret_combo": [
+        "cloud",
+        "gear",
+        "star"
+      ]
+    },
+    {
+      "no": "MW-023",
+      "name": "深霧研讀者・徐汀云",
+      "like": "濃甜",
+      "dislike": "怪味",
+      "secret_combo": [
+        "caramel",
+        "star",
+        "strawberry"
+      ]
+    },
+    {
       "no": "QH-001",
       "name": "執衡之人・小湘",
       "like": "滑順",
