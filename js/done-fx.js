@@ -28,11 +28,39 @@ export function showDone(opts, style = 'a') {
   if (!showing) { showing = true; setTimeout(next, 120); }
 }
 
+// 12/10 湘：剛上架的居民第一次孵到，iPhone 的圖鑑登錄小卡中間空白（圖還沒下載完卡片就跳出來，
+// 載入失敗也沒有重試）。現在先把立繪載好（失敗隔 1.2 秒重試、再換下一種格式），最多等 5 秒；
+// 真的載不到就改放 icon，不會出現空的卡片。o.img 可以是一個網址或候選網址陣列。
+function loadOne(src) {
+  return new Promise((ok, bad) => {
+    const im = new Image();
+    im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => ok(src));
+    im.onerror = () => bad(new Error(src));
+    im.src = src;
+  });
+}
+async function preload(o) {
+  const list = [].concat(o.img || []).filter(Boolean);
+  if (!list.length) return;
+  const tryAll = async () => {
+    for (const [i, src] of list.entries()) {
+      try { return await loadOne(src); } catch {
+        if (i === 0) { await new Promise((r) => setTimeout(r, 1200)); try { return await loadOne(src); } catch {} }
+      }
+    }
+    return null;
+  };
+  const got = await Promise.race([tryAll(), new Promise((r) => setTimeout(() => r(undefined), 5000))]);
+  o.img = got === undefined ? list[0] : got; // 超時：照放第一個（瀏覽器還在下載，到了就會出現）
+}
+
 function next() {
   if (!queue.length) { showing = false; return; }
   showing = true;
   if (isBusy() || document.hidden) { setTimeout(next, 800); return; }
-  const o = queue.shift();
+  const o = queue[0];
+  if (o.img && !o.ready) { o.ready = true; preload(o).finally(next); return; }
+  queue.shift();
   o.sealDate ??= today();
   const done = () => setTimeout(next, 260);
   if (o.style === 'b') stampCard(o, done);

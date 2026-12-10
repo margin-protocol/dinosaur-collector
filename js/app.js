@@ -3966,8 +3966,8 @@ setupDoneFx({ busy: popupBusy });
       const all = Object.values(CHARACTERS).filter(x => worldOf(x) === w);
       const owned = all.filter(x => s.dex[x.no]).length;
       showDone(newDex.length > 1
-        ? { kind: 'dex', img: characterSources(c.image)[0], title: `${newDex.length} 位居民收進圖鑑了`, sub: newDex.map(no => CHARACTERS[no].name).join('、'), go: () => showView('dex') }
-        : { kind: 'dex', img: characterSources(c.image)[0], tag: `${noLabel(c.no)} · ${c.rarity}`, title: `${c.name} 收進圖鑑了`, sub: `圖鑑 ${owned} / ${all.length} ·「相遇的故事」打開了`, go: () => { showView('dex'); setTimeout(() => openDexDetail(c.no), 80); } }, 'a');
+        ? { kind: 'dex', img: characterSources(c.image).filter(u => !/_placeholder/.test(u)), title: `${newDex.length} 位居民收進圖鑑了`, sub: newDex.map(no => CHARACTERS[no].name).join('、'), go: () => showView('dex') }
+        : { kind: 'dex', img: characterSources(c.image).filter(u => !/_placeholder/.test(u)), tag: `${noLabel(c.no)} · ${c.rarity}`, title: `${c.name} 收進圖鑑了`, sub: `圖鑑 ${owned} / ${all.length} ·「相遇的故事」打開了`, go: () => { showView('dex'); setTimeout(() => openDexDetail(c.no), 80); } }, 'a');
     }
     if (newTitles.length && newTitles.length <= 6 && !tutoring) {
       showDone({ kind: 'title', title: newTitles.length > 1 ? `獲得 ${newTitles.length} 個稱號` : `獲得稱號「${newTitles[0].name}」`, sub: newTitles.length > 1 ? newTitles.map(t => `「${t.name}」`).join('') : '到研究者手記的「稱號櫃」戴上，戴著才有加成', go: openTitleSheet }, 'a');
