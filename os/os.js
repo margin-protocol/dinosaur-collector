@@ -278,7 +278,7 @@ function renderTea() {
   const month = active.filter(inMonth);
   const row = (label, list) => `<div class="tea-load"><small>${label}</small>${C.CATS.map((c) => `<div><b>${count(list, c)}</b><span>${c}・${C.WHO_OF[c]}</span></div>`).join('')}</div>`;
   $app.innerHTML = `<header class="cal-h"><h1>茶水間<small>會議室・靈感收容所</small></h1></header>
-  <section class="tea-room look-${teaLook()}" id="tea-room"><h2 class="a-h">皮寶 × 德寶 會議室 <small id="tea-count"></small></h2><div id="tea-list"><p class="empty">讀取中…</p></div>
+  <section class="tea-room" id="tea-room"><h2 class="a-h">皮寶 × 德寶 會議室 <small id="tea-count"></small></h2><div id="tea-list"><p class="empty">讀取中…</p></div>
     <form class="f tea-reply" id="tea-reply"><label>湘回一句<textarea name="text" rows="2" maxlength="3000" required placeholder="寫給皮寶、德寶…"></textarea></label>
     <div class="f-act"><input name="title" maxlength="40" placeholder="標題（可空）"><button class="btn solid" type="submit">送出</button></div><p class="err" id="tea-reply-err"></p></form></section>
   <form class="f tea-quick" id="tea-quick"><label>丟一句點子<textarea name="title" rows="2" maxlength="120" required placeholder="想到什麼先記下來…"></textarea></label>
@@ -305,8 +305,6 @@ function renderTea() {
 }
 
 // ── 茶水間會議室（湘 12/10）：ai-collaboration Issue #2 最新 20 則，湘可以直接回 ──
-const TEA_LOOKS = ['a', 'b', 'c'];
-const teaLook = () => { const q = new URLSearchParams(location.search).get('tealook'); return TEA_LOOKS.includes(q) ? q : 'a'; };
 const TEA_FACE = { 湘: '湘', 皮寶: '皮', 德寶: '德' };
 // 很小的 Markdown：標題、粗體、行內碼、清單、引用、連結；其他照原樣
 function teaMd(src) {
@@ -348,12 +346,12 @@ async function loadTeaRoom() {
   let data;
   try { data = await teaGet(); } catch (err) { box.innerHTML = `<p class="empty">${esc(err.message)}</p>`; return; }
   if (!document.getElementById('tea-list')) return;
-  const list = data.comments || []; const look = teaLook();
+  const list = data.comments || [];
   document.getElementById('tea-count').textContent = `最新 ${list.length} 則・共 ${data.total || list.length} 則`;
-  const ordered = look === 'a' ? list : [...list].reverse();
+  const ordered = list; // 湘選 A：舊→新，最新在最下面
   box.innerHTML = ordered.length ? `<div class="tea-feed">${ordered.map(teaItem).join('')}</div><a class="tea-gh" href="${esc(data.url || '#')}" target="_blank" rel="noopener">到 GitHub 看全部 →</a>` : '<p class="empty">會議室還沒有人說話。</p>';
   box.querySelectorAll('.tea-more').forEach((b) => b.addEventListener('click', () => { const m = b.closest('.tea-msg'); m.classList.toggle('open'); b.textContent = m.classList.contains('open') ? '收起' : '展開'; }));
-  if (look === 'a') { const feed = box.querySelector('.tea-feed'); if (feed) feed.scrollTop = feed.scrollHeight; }
+  { const feed = box.querySelector('.tea-feed'); if (feed) feed.scrollTop = feed.scrollHeight; }
   const f = document.getElementById('tea-reply');
   if (f && !f.dataset.on) { f.dataset.on = '1'; f.addEventListener('submit', async (ev) => {
     ev.preventDefault(); const btn = f.querySelector('[type=submit]'); btn.disabled = true; document.getElementById('tea-reply-err').textContent = '';

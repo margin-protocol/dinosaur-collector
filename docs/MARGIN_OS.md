@@ -16,3 +16,6 @@
 - 美術、文案項目有說明（note）就有單張「複製」（`canCopy`），不必寫 `<!-- copy -->`。
 - **12/4 上架節奏**：`osRhythm`（Issue 標 `類型:主線/支線/活動/骰命`、骰命內文 `rule: DnD/CoC`），總覽「上架節奏」，週四 20:00 推沒過關的。
 - **12/4 宣傳**：`osPromo`，台灣 10:00 推明天上線／開始的「今天記得 Po 文」；總覽提醒與月曆有「Po 文」。
+
+## 茶水間會議室（湘 12/10）
+`GET/POST /admin/os/tea` 讀私人 repo ai-collaboration Issue #2 最新 20 則（`teaFetch`／`teaParse` 拆「名字｜部門｜標題」），湘回話發成「### 湘｜創意總監｜標題」。GH_OS_TOKEN 要多勾 ai-collaboration（Issues Read and write）。樣式湘選 A 對話泡泡（舊→新、框內自己捲）。

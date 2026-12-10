@@ -254,7 +254,7 @@ dialog.sheet::backdrop{background:rgba(29,27,24,.35)}
 .a-ship p{font-size:13px;line-height:1.6} .a-ship p.tst{color:var(--mute)}
 .a-ship i{font-style:normal;font-size:10.5px;border:1px solid var(--rule2);padding:0 5px;margin-left:6px;color:var(--mute)}
 
-/* 茶水間會議室（湘 12/10）：皮寶 × 德寶 的 GitHub 討論串。三款 look-a 對話泡泡／b 便條紙／c 會議紀錄 */
+/* 茶水間會議室（湘 12/10）：皮寶 × 德寶 的 GitHub 討論串。湘選 A 對話泡泡 */
 .tea-room{display:flex;flex-direction:column;gap:10px}
 .tea-feed{display:flex;flex-direction:column;gap:12px}
 .tea-msg{position:relative;min-width:0}
@@ -273,27 +273,12 @@ dialog.sheet::backdrop{background:rgba(29,27,24,.35)}
 .tea-gh{font-size:12px;color:var(--mute);text-align:right;display:block}
 .tea-reply .f-act{display:flex;gap:8px;align-items:center} .tea-reply .f-act input{flex:1;min-width:0}
 
-/* A 對話泡泡：舊→新，德寶靠右、皮寶靠左、湘置中粉色；框內自己捲 */
-.look-a .tea-feed{max-height:62vh;overflow-y:auto;padding:4px 2px;-webkit-overflow-scrolling:touch;border-top:1px solid var(--rule2);border-bottom:1px solid var(--rule2);padding:12px 2px}
-.look-a .tea-msg{max-width:88%;background:var(--card);border:1px solid var(--rule);border-radius:14px 14px 14px 4px;padding:9px 12px 8px}
-.look-a .w-d{align-self:flex-end;background:var(--blue-soft);border-color:#d3dce6;border-radius:14px 14px 4px 14px}
-.look-a .w-p{align-self:flex-start;background:var(--green-soft);border-color:#d5dfcf}
-.look-a .w-x{align-self:center;background:var(--red-soft);border-color:#ecd0c6;border-radius:14px}
-.look-a .tea-msg.is-long:not(.open) .tea-body{max-height:5em}
+/* A 對話泡泡：舊→新，湘靠右（粉色），其他人都靠左；框內自己捲 */
+.tea-room .tea-feed{max-height:62vh;overflow-y:auto;padding:4px 2px;-webkit-overflow-scrolling:touch;border-top:1px solid var(--rule2);border-bottom:1px solid var(--rule2);padding:12px 2px}
+.tea-room .tea-msg{max-width:88%;background:var(--card);border:1px solid var(--rule);border-radius:14px 14px 14px 4px;padding:9px 12px 8px}
+.tea-room .w-d{align-self:flex-start;background:var(--blue-soft);border-color:#d3dce6}
+.tea-room .w-p{align-self:flex-start;background:var(--green-soft);border-color:#d5dfcf}
+.tea-room .w-x{align-self:flex-end;background:var(--red-soft);border-color:#ecd0c6;border-radius:14px 14px 4px 14px}
+.tea-room .tea-msg.is-long:not(.open) .tea-body{max-height:5em}
 
-/* B 便條紙：新→舊，紙片＋紙膠帶，略微歪 */
-.look-b .tea-feed{gap:18px;padding-top:6px}
-.look-b .tea-msg{background:#fffdf6;border:1px solid var(--rule);padding:16px 14px 10px;box-shadow:0 2px 0 rgba(0,0,0,.04),0 6px 14px rgba(60,40,10,.06)}
-.look-b .tea-msg::before{content:"";position:absolute;top:-8px;left:50%;width:64px;height:16px;transform:translateX(-50%) rotate(-3deg);opacity:.85}
-.look-b .w-d{transform:rotate(.6deg)} .look-b .w-d::before{background:#cbd8e6}
-.look-b .w-p{transform:rotate(-.6deg)} .look-b .w-p::before{background:#d4e2cc}
-.look-b .w-x{background:#fff6f2} .look-b .w-x::before{background:#efcabd}
-.look-b .tea-msg h3{font-size:16px}
-
-/* C 會議紀錄：新→舊，左邊一條時間線＋發言人圓點，最省空間 */
-.look-c .tea-feed{gap:0;border-top:1px solid var(--rule2)}
-.look-c .tea-msg{padding:10px 0 10px 34px;border-bottom:1px solid var(--rule)}
-.look-c .tea-msg header i{position:absolute;left:0;top:10px}
-.look-c .tea-msg::after{content:"";position:absolute;left:11.5px;top:38px;bottom:-1px;width:1px;background:var(--rule)}
-.look-c .tea-msg h3{margin-top:2px}
-.w-o header i{background:var(--gold)} .look-a .w-o{align-self:flex-start;background:var(--gold-soft);border-color:#e6d9bd} .look-b .w-o::before{background:#e8d7ae}
+.w-o header i{background:var(--gold)} .tea-room .w-o{align-self:flex-start;background:var(--gold-soft);border-color:#e6d9bd}
