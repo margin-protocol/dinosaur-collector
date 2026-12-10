@@ -398,7 +398,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
       stage.classList.remove('is-shake'); if (b.boom && !reduced.matches) { void stage.offsetWidth; stage.classList.add('is-shake'); }
       full = ''; return finishLine(1800);
     }
-    if (!bg.src.endsWith(BG[b.bg])) bg.src = BG[b.bg];
+    { const src = BG[b.bg]; bg.style.visibility = src ? '' : 'hidden'; if (src && !bg.src.endsWith(src)) bg.src = src; } // 場景圖還沒畫（天氣支線）就不放背景，免得出現破圖
     if (b.kind === 'note') {
       q('.epi__paper-title').textContent = b.note.title || ''; q('.epi__paper-by').textContent = b.note.by || '';
       q('.epi__paper-body').replaceChildren(...b.note.lines.map((t) => el('p', t.startsWith('「') && b.note.quote ? 'is-quote' : '', t)));
