@@ -7,11 +7,12 @@ async function serve(ctx){await ctx.route('http://127.0.0.1:8000/**',r=>{const u
 const ctx=await b.newContext({viewport:{width:375,height:780},deviceScaleFactor:Number(process.env.DPR||1),isMobile:true,hasTouch:true,serviceWorkers:'block'});await serve(ctx);
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const shot=async(n,full=false)=>{if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}-${n}.png`,fullPage:full});};
-let comps=0;const compStage=async()=>{await p.waitForTimeout(300);if(await p.evaluate(()=>document.getElementById('chapter-epilogue')?.open)){comps++;if(comps===1)await shot('comp');await p.locator('#chapter-epilogue [data-a="skip"]').click();await p.waitForTimeout(80);}};let staged=0;const unstage=async()=>{if(await p.evaluate(()=>document.getElementById('chapter-epilogue')?.open)){staged++;if(staged===1&&process.env.SHOT){await p.waitForTimeout(700);for(let i=0;i<40;i++){if(await p.evaluate(()=>{const n=document.querySelector('#chapter-epilogue .epi__name');return n&&n.offsetParent&&n.textContent.trim()&&n.textContent.trim()!=='你';}))break;await p.locator('#chapter-epilogue .epi__stage').click();await p.waitForTimeout(250);}await p.waitForTimeout(600);await shot('theater');}await p.locator('#chapter-epilogue [data-a="skip"]').click();await p.waitForTimeout(80);}};
+let comps=0;const compStage=async()=>{await p.waitForTimeout(300);if(await p.evaluate(()=>document.getElementById('chapter-epilogue')?.open)){comps++;if(comps===1)await shot('comp');await p.locator('#chapter-epilogue [data-a="skip"]').click();await p.waitForTimeout(300);}await unstage();};let staged=0;const unstage=async()=>{for(let k=0;k<5;k++){if(!(await p.evaluate(()=>document.getElementById('chapter-epilogue')?.open)))break;await unstage1();await p.waitForTimeout(250);}};const unstage1=async()=>{await p.evaluate(()=>document.querySelectorAll('dialog.dfx-card[open]').forEach((x)=>x.close()));if(await p.evaluate(()=>document.getElementById('chapter-epilogue')?.open)){staged++;if(staged===1&&process.env.SHOT){await p.waitForTimeout(700);for(let i=0;i<40;i++){if(await p.evaluate(()=>{const n=document.querySelector('#chapter-epilogue .epi__name');return n&&n.offsetParent&&n.textContent.trim()&&n.textContent.trim()!=='你';}))break;await p.locator('#chapter-epilogue .epi__stage').click();await p.waitForTimeout(250);}await p.waitForTimeout(600);await shot('theater');}await p.locator('#chapter-epilogue [data-a="skip"]').click();await p.waitForTimeout(80);}};
 async function playChapter(label){let n=0;
 
 for(;n<200;n++){
   await unstage();await p.waitForTimeout(300);await unstage();
+  if(await p.evaluate(()=>{const d=[...document.querySelectorAll('dialog.dfx-card[open]')];d.forEach((x)=>x.close());return d.length;}))globalThis.dfx=(globalThis.dfx||0)+1;
   if(await p.locator('.tide-endfx').count()){if(!globalThis.endShot&&process.env.SHOT){globalThis.endShot=1;await p.waitForTimeout(11000);await shot('endfx');}await p.locator('.tide-endfx').click();await p.waitForTimeout(80);if(await p.locator('.tide-endfx').count()){await p.locator('.tide-endfx').click();}await p.waitForTimeout(800);}
   if(await p.locator('#tide-root [data-act="rest"]').count()){break;}
   if(await p.locator('#tide-root [data-push="1"]').count()){await p.click('#tide-root [data-push="1"]');}
@@ -26,7 +27,7 @@ for(;n<200;n++){
 assert.ok(n<200,label+' 走得完');return n;}
 await p.goto('http://127.0.0.1:8000/');await p.waitForTimeout(800);
 assert.equal(await p.evaluate(()=>document.getElementById('open-tide').hidden),true,'正式服沒有入口');
-await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(900);
+await p.goto('http://127.0.0.1:8000/?test');await p.evaluate(()=>localStorage.setItem('tide-ti-force','sailor,ghost'));await p.waitForTimeout(900);
 if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');
 assert.equal(await p.evaluate(()=>document.getElementById('open-tide').hidden),false,'測試服有入口');
 await p.evaluate(()=>document.getElementById('open-tide').click());await p.waitForTimeout(400);
@@ -60,5 +61,5 @@ assert.match(await p.textContent('#tide-root .tide-file'),/調查結束/);
 await p.click('#tide-root .tide-replay summary');await p.click('#tide-root [data-file="0"][data-from="05"]');await p.waitForTimeout(500);await unstage();await p.waitForTimeout(300);await unstage();
 assert.match(await p.textContent('#tide-root .tide-tools'),/CH05/,'從舊章重新翻開');
 assert.deepEqual(errs,[]);
-assert.ok(comps>0,'章末同行居民劇場有演');console.log('潮汐之下試玩：CH01 走了',n,'步，劇場演了',staged,'次，CH01～10 都走得完、孵化、存檔接得上、重整後能補存、能從舊章重玩、章末同行居民演了',comps,'次');
+assert.ok(comps>0,'章末同行居民劇場有演');assert.ok(await p.evaluate(()=>Object.values(localStorage).some((v)=>/"ti":\{[^}]*"ghost"/.test(v))),'旅館幽靈ㄊㄧ有遇到、記在 seen.ti');console.log('潮汐之下試玩：CH01 走了',n,'步，劇場演了',staged,'次，CH01～10 都走得完、孵化、存檔接得上、重整後能補存、能從舊章重玩、章末同行居民演了',comps,'次');
 await b.close();})().catch(e=>{console.error(e);process.exit(1);});

@@ -232,3 +232,8 @@
 .tide-comp__line img { width: 52px; height: 52px; object-fit: cover; object-position: 50% 12%; border-radius: 50%; background: rgba(0, 0, 0, .25); }
 .tide-comp__line p { margin: 0; font-size: 14px; line-height: 1.6; }
 .tide-comp__line b { display: block; font-size: 12px; color: #d6b878; font-weight: 600; }
+
+/* ㄊㄧ彩蛋（編制外，湘 12/10） */
+.tide-ti { display: grid; grid-template-columns: 72px 1fr; gap: 10px; margin: 8px 0; padding: 10px; border-radius: 12px; background: rgba(255, 255, 255, .04); border: 1px dashed rgba(214, 184, 120, .35); }
+.tide-ti img { width: 72px; height: 72px; object-fit: contain; }
+.tide-ti b { display: block; } .tide-ti small { color: #a99; font-style: italic; } .tide-ti p { margin: 4px 0 0; font-size: 13px; line-height: 1.6; }

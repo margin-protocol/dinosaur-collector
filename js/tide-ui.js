@@ -6,6 +6,7 @@ import { classOf } from './dice.js';
 import { BOOK, ART, PROFS, PROF_ORDER, NPCS, ITEMS, HATCH, CHAPTERS, SLOTS, COMP_PROF, COMP_SKILLS, loadChapter, sceneArt, npcArt, npcGhost, musicFor, profArt } from './tide-data.js';
 import * as tide from './tide.js';
 import { feedStory, recapStory, compStory, compSay, compArt, coverName } from './tide-theater.js';
+import { TI, tiDue, tiStory } from './tide-ti.js';
 import { startTheaterMusic, stopTheaterMusic, musicOn, setMusicOn, pauseForHidden, playSfx } from './theater-music.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -32,6 +33,18 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
   let mode = 'cover'; let prof = null; let pick = []; let teamCls = 'all'; let slot = null; let busy = false; let notes = false; let chap = null; let chapId = null; let lastSnap = null; let fresh = false; // fresh：這次 render 是剛擲完骰，骰子要先轉再停（湘 12/10 要動畫）
   const t = () => getState().tide || {};
   const run = () => t().run || null;
+
+  // ㄊㄧ彩蛋（湘 12/10）：劇場開著才演；遇到就記在這一份調查（run.ti）跟跨調查的 seen.ti。測試服可用 localStorage tide-ti-force=sailor,ghost 強制
+  async function tiCheck(where) {
+    const r = run(); if (!r || !playTheater || !theaterOn()) return;
+    let force = null; try { const f = globalThis.__SIANG_TEST__ ? localStorage.getItem('tide-ti-force') || '' : ''; if (f) force = (k) => f.split(',').includes(k); } catch {}
+    const kind = tiDue(r, where, where === 'rest' ? null : curBg(r), force); if (!kind) return;
+    const seen = { ...(t().seen?.ti || {}) };
+    const id = tiStory(kind, seen, where === 'rest' ? TI.ghost.bg : curBg(r));
+    await update((s) => { const tt = tide.ensureTide(s); if (!tt.run) return null; (tt.run.ti ||= {})[kind] = 1; const st = (tt.seen.ti ||= {}); if (!st[kind]) st[kind] = Date.now(); return true; });
+    await new Promise((done) => playTheater(id, done));
+    if (!seen[kind]) toast(`調查筆記多了一頁：${TI[kind].name}`);
+  }
 
   async function save(fn) { if (busy) return null; busy = true; try { return await update(fn); } finally { busy = false; } }
   async function ensureChapter(id) { if (chapId !== id) { chap = await loadChapter(id); chapId = id; } return chap; }
@@ -180,6 +193,11 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     return '';
   }
 
+  function tiNotes() {
+    const seen = t().seen?.ti || {}; const got = Object.keys(TI).filter((k) => seen[k]); if (!got.length) return '';
+    return `<h3>編制外</h3>${got.map((k) => `<div class="tide-ti"><img src="${ART}${TI[k].art}.webp" alt=""><div><b>${esc(TI[k].name)}</b><small>${esc(TI[k].en)}</small>${TI[k].dex.map((l) => `<p>${esc(l)}</p>`).join('')}</div></div>`).join('')}`;
+  }
+
   function notesHtml(r) {
     const clues = Object.entries(r.clues).filter(([, c]) => !c.hidden);
     const rhyme = ['*One for the box beneath the ground,*｜一是埋在地下的盒子，', '*Two for the voices, one for the sound.*｜二是兩張嘴在說話，只有一個聲音。'];
@@ -189,6 +207,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       <h3>人物檔案</h3>${r.npcs.length ? `<div class="tide-items">${r.npcs.map((n) => `<span><img src="${npcArt(n)}" alt="">${esc(NPCS[n].name)}</span>`).join('')}</div>` : '<p class="tide-note">還沒有。</p>'}
       ${r.rhyme ? `<h3>《晚安，霧汐鎮》</h3>${rhyme.slice(0, CHAPTERS.indexOf(r.ch) + (r.wait?.kind === 'rested' ? 0 : 1) || 1).map((l) => `<p class="tide-p">${rich(l.replace('｜', '　'))}</p>`).join('')}` : ''}
       ${r.frags.length ? `<h3>未辨識的旋律</h3>${r.frags.map((n) => `<p class="tide-p">0${n}／04　<em>The sea has no eyes, / But it watches you sleep.</em></p>`).join('')}` : ''}
+      ${tiNotes()}
       <h3>技能</h3><div class="tide-skills">${tide.PROF_SKILLS(r.prof).map((x) => `<span${x.v > 20 ? ' class="is-on"' : ''}>${x.k} ${x.v}</span>`).join('')}</div></div></div>`;
   }
 
@@ -213,7 +232,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     if (!res) return;
     fresh = true; await render(); fresh = false; if (top) scrollTop();
     startTheaterMusic(track()); // 走進／走出海底房間就換曲
-    await stageFeed(run());
+    await stageFeed(run()); await tiCheck('step');
     spinRolls();
     if (!wasEnd && run()?.wait?.kind === 'end') await playEnd(chap);
   }
@@ -270,7 +289,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       const first = CHAPTERS[0]; await ensureChapter(first);
       const teamSkills = tide.teamSkillsOf(pick.map((no) => classOf(no, CHARACTERS)));
       await save((s) => { const tt = tide.ensureTide(s); const r = tide.newRun({ prof, team: pick, teamSkills, slot }); tt.run = r; tt.runs++; tide.startChapter(r, chap); return true; });
-      mode = 'play'; lastSnap = null; await render(); scrollTop(); return stageFeed(run());
+      mode = 'play'; lastSnap = null; await render(); scrollTop(); await stageFeed(run()); return tiCheck('step');
     }
     if (d.act === 'resume') { mode = 'play'; lastSnap = run()?.pendingSnap || null; return render(); } // 休息完還沒存檔就重整：回到存檔畫面
     if (d.file != null) {
@@ -278,7 +297,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       if (!tide.chapterOpen(n)) { toast(`CH${n} ${tide.openLabel(n)}。`); return render(); }
       await ensureChapter(n);
       await save((s) => { const tt = tide.ensureTide(s); const r = tide.runFromFile(tt.files[Number(d.file)], n); if (!r) return null; r.slot = Number(d.file); tt.run = r; tide.startChapter(r, chap); return true; });
-      mode = 'play'; lastSnap = null; await render(); scrollTop(); await recap(run()); return stageFeed(run());
+      mode = 'play'; lastSnap = null; await render(); scrollTop(); await recap(run()); await stageFeed(run()); return tiCheck('step');
     }
     if (d.act === 'theater') { try { localStorage.setItem(THEATER_KEY, theaterOn() ? 'off' : 'on'); } catch {} toast(theaterOn() ? '劇場打開了，每一步都會先演一次。' : '劇場關掉了，只看文字。'); return render(); }
     if (d.act === 'music') { const on = !musicOn(); setMusicOn(on); if (on) startTheaterMusic(track()); return render(); }
@@ -297,6 +316,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       // 章末：同行的三位用劇場各說一句（湘 12/10）
       const r = run(); const sid = r?.wait?.kind === 'rested' && playTheater && theaterOn() ? compStory(r.team || [], r.wait.done, bg) : null;
       if (sid) await new Promise((done) => playTheater(sid, done));
+      await tiCheck('rest');
       return;
     }
     if (d.save != null) {
@@ -306,7 +326,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     if (d.act === 'next') {
       const n = run().ch; if (!tide.chapterOpen(n)) { toast(`CH${n} ${tide.openLabel(n)}。`); return render(); } await ensureChapter(n);
       await mutate((r, s) => { delete r.chDone; tide.startChapter(r, chap); return true; });
-      await render(); scrollTop(); await recap(run()); return stageFeed(run());
+      await render(); scrollTop(); await recap(run()); await stageFeed(run()); return tiCheck('step');
     }
   });
 
