@@ -85,7 +85,7 @@ export const loadChapter = (ch) => import(`./tide-ch${ch}.js`).then((m) => m.def
 
 export const START = { san: 80, hp: 12, res: 0, fat: 0 };
 export const MAX = { san: 100, hp: 12, res: 100, fat: 100 };
-export const SLOTS = 3;
+export const SLOTS = 5;
 
 // 孵化（RULES 8）：照護最高傾向 → 深海居民（全部 SSR）；文字照 CH10〈一個新的生命〉
 export const HATCH = {

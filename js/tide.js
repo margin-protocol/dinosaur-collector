@@ -10,7 +10,7 @@
 // - 每次選擇後 run.feed 重來：這次選擇之後發生的事（文字、文件、擲骰、數值變化），畫面照著畫。
 // - 擲骰先存檔再顯示（app 的 updateState），重開不能重擲。
 //
-// 存檔 state.tide = { run, files: [3 格調查檔], seen: { npcs, frags, docs }, runs }
+// 存檔 state.tide = { run, files: [5 格調查檔], seen: { npcs, frags, docs }, runs }
 // 調查檔 files[i] = { name, prof, team, saved, snaps: { '01': 第一章結束時的 run 快照, … } }（RULES 11-1）
 import { PROFS, SKILLS, BASE_SKILL, CLASS_SKILLS, NPC_SHORT, START, MAX, SLOTS, CHAPTERS } from './tide-data.js';
 

@@ -1,5 +1,5 @@
 // 骰命之書 II《潮汐之下》的畫面（12/9 試玩版：CH01～02，測試服）。
-// 封面（調查檔三格）→ 選職業 → 選三位同行居民 → 選存檔格 → 章節（場景正文、文件、擲骰、選項）→ 章末休息、存進調查檔。
+// 封面（調查檔五格）→ 選職業 → 選三位同行居民 → 選存檔格 → 章節（場景正文、文件、擲骰、選項）→ 章末休息、存進調查檔。
 // 規則在 tide.js，劇本在 tide-chNN.js（tools/tide-script.mjs 轉的）。存檔一律走 update(fn)，擲骰先存再畫，重開不能重擲。
 import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
 import { classOf } from './dice.js';
