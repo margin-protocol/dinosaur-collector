@@ -41,12 +41,14 @@ export function feedStory(feed, { title = '', bg = null, min = 0, res = null, sa
   for (const e of feed) {
     if (e.scene != null) { if (e.bg) scene = e.bg; if (e.scene) head = e.scene; continue; }
     if (e.bg) { scene = e.bg; continue; }
-    if (e.p != null && !/^\||^#|^-{3}/.test(e.p)) lines.push({ text: e.p.replace(/\*/g, ''), who: e.who || null });
+    if (e.p != null && !/^\||^#|^-{3}/.test(e.p)) lines.push({ text: e.p.replace(/\*/g, ''), who: e.who || null, scene, head });
     // 湘 12/10 試玩：選了卻沒反應、直接跳檢定卡 → 劇場先演「你做了什麼」和擲骰結果
-    else if (e.you) lines.push({ text: `（${e.pushed ? '孤注一擲：' : ''}${e.you.replace(/\*/g, '')}）`, who: null });
-    else if (e.roll) lines.push({ text: `【${e.roll.skill} ${e.roll.value}】擲出 ${e.roll.roll}・${GRADE_NAME[e.roll.grade]}`, who: null });
-    else if (e.sanity) lines.push({ text: `【心神檢定｜理智 ${e.sanity.san}】擲出 ${e.sanity.roll}・${e.sanity.pass ? '撐住了' : '動搖了'}${e.sanity.loss ? `，理智 −${e.sanity.loss}` : ''}`, who: null });
+    else if (e.you) lines.push({ text: `（${e.pushed ? '孤注一擲：' : ''}${e.you.replace(/\*/g, '')}）`, who: null, scene, head });
+    else if (e.roll) lines.push({ text: `【${e.roll.skill} ${e.roll.value}】擲出 ${e.roll.roll}・${GRADE_NAME[e.roll.grade]}`, who: null, scene, head });
+    else if (e.sanity) lines.push({ text: `【心神檢定｜理智 ${e.sanity.san}】擲出 ${e.sanity.roll}・${e.sanity.pass ? '撐住了' : '動搖了'}${e.sanity.loss ? `，理智 −${e.sanity.loss}` : ''}`, who: null, scene, head });
   }
+  // 每句記下當時的場景：中途換場景（選項自己的場景圖、走進下一個事件）劇場也跟著換，不是整段都用最後一張（湘 12/10 第二輪試玩：書房演成走廊、標題變下一段）
+  for (const l of lines) { l.scene ||= scene; l.head ||= head; }
   if (!lines.length || lines.filter((l) => l.who && /^MW-/.test(l.who)).length < min || !scene) return null; // 湘 12/10：每一步都用演的（min 0），只有旁白也演
   const acts = actors(san); acts[YOU] = { name: '你', src: [] };
   for (const l of lines) if (l.who && /^NAME:/.test(l.who)) acts[keyFor(l.who)] = { name: l.who.slice(5), src: [] };
@@ -56,9 +58,12 @@ export function feedStory(feed, { title = '', bg = null, min = 0, res = null, sa
     if (k && acts[k]?.src.length && !Object.values(slots).includes(k)) { const side = !slots.L ? 'L' : !slots.R ? 'R' : (lastAt[slots.L] || 0) <= (lastAt[slots.R] || 0) ? 'L' : 'R'; slots[side] = k; }
     if (k) lastAt[k] = ++n;
     const cast = Object.entries(slots).filter(([, x]) => x).map(([side, x]) => [x, side]);
-    return { ...(i === 0 ? { bg: SCENE_RES[scene] && res != null ? `mw:${scene}@${resTier(res)}` : `mw:${scene}`, act: head, newAct: true, cam: [50, 50, 1], tone: '' } : {}), cast, ...(k ? { who: k } : {}), text: l.text };
+    const prev = lines[i - 1]; const sc = l.scene;
+    const newHead = i === 0 || l.head !== prev.head; const turn = newHead || sc !== prev.scene;
+    return { ...(turn ? { bg: SCENE_RES[sc] && res != null ? `mw:${sc}@${resTier(res)}` : `mw:${sc}`, cam: [50, 50, 1], tone: '' } : {}), ...(newHead ? { act: l.head, newAct: true } : {}), cast, ...(k ? { who: k } : {}), text: l.text };
   });
-  registerStory('mw:feed', { chapter: 'mw', skin: SCENE_CLEAR.has(scene) ? 'tide-b-clear' : 'tide-b', noEnd: true, music: musicFor(scene, id), musicKeep: true, title: head || BOOK.title, subtitle: '', endTitle: '', endSmall: '', closeLabel: '繼續', beats }, { actors: acts, bg: bgMap() });
+  const first = lines[0].scene;
+  registerStory('mw:feed', { chapter: 'mw', skin: SCENE_CLEAR.has(first) ? 'tide-b-clear' : 'tide-b', noEnd: true, music: musicFor(first, id), musicKeep: true, title: lines[0].head || BOOK.title, subtitle: '', endTitle: '', endSmall: '', closeLabel: '繼續', beats }, { actors: acts, bg: bgMap() });
   return 'mw:feed';
 }
 

@@ -77,7 +77,8 @@ import { BAG as DICE_BAG, BAG_SIZE as DICE_BAG_SIZE } from './dice-data.js';
 import { createQhBook } from './qh-ui.js';
 import { qhOn, urLine as qhUrLine } from './qh.js';
 import { createTideBook } from './tide-ui.js';
-import { tideOn } from './tide.js';
+import { tideOn, chapterOpen as tideChapterOpen, openLabel as tideOpenLabel } from './tide.js';
+import { CHAPTERS as TIDE_CHAPTERS } from './tide-data.js';
 import { studyPair } from './research-notes.js';
 import { DAILY_XP, GROWTH_XP, GROWTH_ENERGY, XP_PER_LEVEL, playerLevel, rankTitle, ensureDaily, completeDaily, wishEnergy, growthGoals, goalProgress, claimGrowth, describeChapterReward, todaysWishList, swapTodayWish } from './progression.js';
 import * as install from './install.js';
@@ -4582,7 +4583,7 @@ function openEventHub(id) {
 function renderHomeEvent() {
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }; // renderAll 很早就會跑，不能用檔尾的 el
   document.querySelectorAll('.home-event,.home-bday').forEach(n => n.remove());
-  if (state.seenIntro) { homeXuBday(el); homeTiBday(el); }
+  if (state.seenIntro) { homeXuBday(el); homeTiBday(el); homeTide(el); }
   if (!state.seenIntro || !guide.isUnlocked(state, 'battle')) return;
   const nowMs = events.eventNow(structuredClone({ clock: state.clock })); const list = events.activeEvents(state, nowMs);
   homeSidePv(el, nowMs);
@@ -4612,6 +4613,18 @@ function homeXuBday(el) {
   btn.append(q, txt, el('span', 'home-bday__go', '翻開看看'));
   document.querySelector('.view--home .home-actions').before(btn);
   btn.addEventListener('click', () => epilogue.play(XU_BDAY_THEATER));
+}
+// 骰命之書 II《潮汐之下》首頁入口卡（湘 12/10 第二輪試玩：首頁找不到，只能從研究者手記進）：開放後一直留著，寫今天開到第幾章
+function homeTide(el) {
+  if (!tideOn()) return;
+  const open = TIDE_CHAPTERS.filter((c) => tideChapterOpen(c)); const next = TIDE_CHAPTERS.find((c) => !tideChapterOpen(c));
+  const btn = el('button', 'home-event home-event--c home-event--tide has-art'); btn.type = 'button'; btn.style.setProperty('--key-art', `url("${new URL('assets/storybooks/tide/cover.webp', document.baseURI).href}")`); btn.setAttribute('aria-label', '前往骰命之書《潮汐之下》');
+  const seal = el('i', 'home-event__seal', '潮'); seal.setAttribute('aria-hidden', 'true');
+  const txt = el('span', 'home-event__text'); txt.append(el('small', null, '骰命之書・卷二'), el('b', null, '潮汐之下'));
+  txt.append(el('small', 'home-event__when', next ? `已開放到第 ${Number(open[open.length - 1] || '01')} 章・${tideOpenLabel(next)}第 ${Number(next)} 章` : '十章全部開放'));
+  btn.append(seal, txt, el('span', 'home-event__go', '⟶'));
+  document.querySelector('.view--home .home-actions').before(btn);
+  btn.addEventListener('click', () => showView('tide'));
 }
 // ㄊㄧ生日特別篇《本日壽星，依法不得上班》（湘 12/7）：12/16～12/19，點了進幸福管理局審公文（js/ti-bureau.js）
 function homeTiBday(el) {

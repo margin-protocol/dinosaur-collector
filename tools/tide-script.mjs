@@ -11,7 +11,7 @@ const OUT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../js
 const STAT = { SAN: 'san', HP: 'hp', RES: 'res', 疲勞: 'fat', FAT: 'fat' };
 const SKILLS = ['偵查', '心理學', '追蹤', '醫學', '急救', '神秘學', '圖書館', '歷史', '說服', '導航', '聆聽', '體能'];
 const LEVEL = { 普通: 1, 困難: 2, 極難: 3 };
-const OUTCOME = { 成功: 'ok', 失敗: 'fail', 大成功: 'crit', 大失敗: 'fumble', 結果: 'ok', 開場: 'intro', 孤注失敗: 'push', 共同結尾: 'common' };
+const OUTCOME = { 成功: 'ok', 失敗: 'fail', 大成功: 'crit', 大失敗: 'fumble', 結果: 'ok', 開場: 'intro', 孤注失敗: 'push', 孤注成功: 'pushok', 共同結尾: 'common' };
 const FIELD = new Set(['按鈕', '條件', '檢定', '記錄', '疲勞', '加骰', '減骰', '說明', '可孤注', '職業標籤', '標籤', '標記']);
 
 let warns = [];

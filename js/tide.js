@@ -25,6 +25,8 @@ export const chapterOpen = (ch, now = Date.now()) => CHAPTERS.includes(ch) && (i
 export const openLabel = (ch) => { const d = new Date(chapterOpenAt(ch) + 8 * 3600e3); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} 開放`; };
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
+// 劇本標題裡給工程看的括號備註（「職業專屬觀察（不用檢定、不占次數…）」）不給玩家看（湘 12/10 第二輪試玩）
+export const cleanTitle = (t = '') => String(t || '').replace(/（[^）]*(檢定|次數|RES|播|隱藏)[^）]*）?$/, '').trim();
 const isMain = (id) => /^(E|R|END)\d+$/.test(id); // R：CH09 拒絕路線；END：CH10 結局
 
 export function ensureTide(state) {
@@ -231,7 +233,7 @@ function enter(run, ch, id, ret) {
   if (!sc) throw new Error(`找不到場景 ${id}`);
   const f = { id, pc: 0, phase: 'body', ret: Boolean(ret) };
   if (/^END\d+$/.test(id)) run.ending = id;
-  if (sc.title || sc.bg) run.feed.push({ scene: sc.title || '', en: sc.en || '', bg: sc.bg || null, time: sc.time || '', ...(sc.fx ? { fx: sc.fx } : {}) });
+  if (sc.title || sc.bg) run.feed.push({ scene: cleanTitle(sc.title), en: sc.en || '', bg: sc.bg || null, time: sc.time || '', ...(sc.fx ? { fx: sc.fx } : {}) });
   return f;
 }
 function jump(run, ch, id) {
@@ -393,7 +395,7 @@ export function push(run, ch, yes, rng = Math.random) {
   run.feed.push({ you: o.push, pushed: true });
   stat(run, 'fat', 10, false);
   const r = rollCheck(run, o, rng, true);
-  return resolve(run, ch, o, r.ok ? (r.kind === 'crit' ? 'crit' : 'ok') : 'push', rng, r);
+  return resolve(run, ch, o, r.ok ? (r.kind === 'crit' ? 'crit' : o.out.pushok ? 'pushok' : 'ok') : 'push', rng, r); // pushok：劇本「孤注成功：」
 }
 // 自由調查的地點
 export function goLoc(run, ch, key, rng = Math.random) {

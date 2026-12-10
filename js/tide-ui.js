@@ -28,7 +28,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
   const stageFeed = (r) => new Promise((done) => {
     if (!playTheater || !theaterOn() || !r?.feed) return done();
     const sc = curScene(r);
-    const id = feedStory(r.feed, { title: sc?.title || '', bg: locBg(r) || sc?.bg || null, // 地點（診所、港口…）用地點自己的圖（湘 12/10 試玩：劇場一直是教堂）
+    const id = feedStory(r.feed, { title: tide.cleanTitle(sc?.title), bg: locBg(r) || sc?.bg || null, // 地點（診所、港口…）用地點自己的圖（湘 12/10 試玩：劇場一直是教堂）
       res: r.res, san: r.san, id: sc?.id || '' });
     if (!id) return done(); playTheater(id, done);
   });
@@ -184,7 +184,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       return `<div class="tide-choices"><p class="tide-note">要去哪裡？（${sc.leave ? `${sc.locs.length} 處可以去 ${sc.leave} 處，` : ''}已經去過 ${seen} 處）</p>${tide.locsOf(r, chap).map((l) => `<button type="button" class="tide-opt" data-loc="${l.key}" ${l.seen ? 'disabled' : ''}>${esc(l.name)}${l.seen ? '（去過了）' : ''}</button>`).join('')}</div>`;
     }
     if (w.kind === 'opts') {
-      const os = tide.optionsOf(r, chap);
+      const os = tide.optionsOf(r, chap).filter((o) => !(o.locked && /^？+$/.test(o.label))); // 隱藏結局「？？？」沒達成條件就不顯示（湘 12/10 第二輪試玩）
       const btn = (o) => `<button type="button" class="tide-opt${o.locked ? ' is-locked' : ''}" data-opt="${esc(o.key)}" ${o.locked ? 'disabled' : ''}>${esc(o.label)}${o.check ? `<small>${o.check.skills.map((s) => `${s} ${tide.skillOf(r, s)}`).join('／')}${o.check.lv > 1 ? `｜${tide.LEVEL_NAME[o.check.lv]}` : ''}${r.teamSkills.some((s) => o.check.skills.includes(s)) ? '・同行者加骰' : ''}</small>` : ''}${o.locked ? '<small>還缺一些線索</small>' : ''}${o.note ? `<small>${esc(o.note)}</small>` : ''}</button>`;
       return `<div class="tide-choices">${os.map(btn).join('')}${r.loc ? `<button type="button" class="tide-opt is-leave" data-act="leaveloc">離開這裡</button>` : ''}</div>`;
     }
@@ -265,10 +265,12 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       const die = el.querySelector('.tide-roll__die'); const final = die.dataset.final || die.textContent; const sanity = el.classList.contains('tide-sanity');
       if (still) { el.classList.remove('is-pending'); return; }
       el.classList.add('is-rolling'); const t0 = performance.now(); if (sanity) playSfx('tideSanity'); // 湘 12/10 挑的心神檢定音效
-      const tick = setInterval(() => { die.textContent = String(1 + Math.floor(Math.random() * 100)); if (performance.now() - t0 > (sanity ? 1300 : 900)) { clearInterval(tick); die.textContent = final; el.classList.remove('is-pending', 'is-rolling'); el.classList.add('is-landed'); if (sanity && el.classList.contains('is-bad')) shock(el); } }, 60);
+      die.textContent = '?'; // 湘 12/10 第二輪試玩：轉動中跳亂數會被當成結果 → 轉的時候只顯示 ?，停下來才出真正的點數
+      const tick = setInterval(() => { if (performance.now() - t0 > (sanity ? 1300 : 900)) { clearInterval(tick); die.textContent = final; el.classList.remove('is-pending', 'is-rolling'); el.classList.add('is-landed'); if (sanity && el.classList.contains('is-bad')) shock(el); } }, 60);
     }, delay);
     const io = new IntersectionObserver((ents) => { let k = 0; for (const e of ents) if (e.isIntersecting) { io.unobserve(e.target); go(e.target, 250 + 380 * k++); } }, { threshold: 0.6 });
     list.forEach((el) => io.observe(el));
+    setTimeout(() => { for (const el of list) if (el.isConnected && !el.dataset.spun) { el.dataset.spun = '1'; io.unobserve(el); el.classList.remove('is-pending'); } }, 4000); // 沒捲到的卡（例如被劇場蓋著）4 秒後直接亮出結果，不要一直半透明
   }
   function shock(el) {
     el.classList.add('is-shock'); const f = document.createElement('div'); f.className = 'tide-flash'; document.body.append(f);
@@ -283,7 +285,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       ov.innerHTML = `<div class="tide-endfx__in">${lines.map((l, i) => `<p class="${i === 0 ? 'is-head' : /^\*/.test(l) ? 'is-rhyme is-en' : /^NEXT/.test(l) ? 'is-next' : i >= 2 ? 'is-rhyme' : 'is-title'}" style="--d:${[0.3, 1.2, 2.4, 3.6, 4.8][Math.min(i, 4)] + (i > 4 ? (i - 4) * 1 : 0)}s">${i === 1 ? rich(l).replace('／', '<br>') : rich(l)}</p>`).join('')}<small class="tide-endfx__tap" style="--d:${lines.length > 4 ? 5.8 : 4.8}s">點一下繼續</small></div>`;
       document.body.append(ov); requestAnimationFrame(() => ov.classList.add('is-on'));
       startTheaterMusic('tideEnd');
-      const t0 = Date.now();
+      const t0 = Date.now(); setTimeout(() => ov.classList.add('is-all'), 6500); // 動畫被暫停（切到背景）也一定會亮出來
       ov.addEventListener('click', () => {
         if (!ov.classList.contains('is-all') && Date.now() - t0 < 5000) { ov.classList.add('is-all'); return; } // 湘 12/10 試玩：淡入太慢、要點兩次 → 縮短，5 秒後一點就關
         ov.classList.add('is-off'); startTheaterMusic(track()); setTimeout(() => { ov.remove(); done(); }, 700);
