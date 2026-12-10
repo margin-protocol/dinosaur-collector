@@ -336,8 +336,8 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       const res = await mutate((r, s) => { const out = tide.finishChapter(r); if (!out) return null; r.chDone = out.done; r.pendingSnap = out.snap; egg = tide.chapterEgg(s); return out; });
       if (res?.result) lastSnap = res.result.snap;
       await render();
-      // 章末：同行的三位用劇場各說一句（湘 12/10）
-      const r = run(); const sid = r?.wait?.kind === 'rested' && playTheater && theaterOn() ? compStory(r.team || [], r.wait.done, bg) : null;
+      // 章末：同行的三位用劇場各說一句（湘 12/10）；回旅館一律用灰鷗旅館櫃檯那張（湘 12/10 試玩：各章背景不一樣），CH10 沒有回旅館照原場景
+      const r = run(); const sid = r?.wait?.kind === 'rested' && playTheater && theaterOn() ? compStory(r.team || [], r.wait.done, r.wait.done === '10' ? bg : 'BG-MW-006') : null;
       if (sid) await new Promise((done) => playTheater(sid, done));
       await tiCheck('rest');
       if (egg) toast(egg === 'first' ? '今天第一次讀完一章，收到一顆潮汐蛋。到「選擇蛋」就能放上培養架。' : '旅館房門口多了一顆潮汐蛋。');

@@ -398,7 +398,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
       stage.classList.remove('is-shake'); if (b.boom && !reduced.matches) { void stage.offsetWidth; stage.classList.add('is-shake'); }
       full = ''; return finishLine(1800);
     }
-    { const src = BG[b.bg]; bg.style.visibility = src ? '' : 'hidden'; if (src && !bg.src.endsWith(src)) bg.src = src; } // 場景圖還沒畫（天氣支線）就不放背景，免得出現破圖
+    { const src = BG[b.bg]; bg.style.visibility = src ? '' : 'hidden'; if (src && !bg.src.endsWith(src)) { bg.style.visibility = 'hidden'; bg.onload = () => { bg.style.visibility = ''; }; bg.src = src; if (bg.complete && bg.naturalWidth) bg.style.visibility = ''; } } // 換圖時先藏、載好才顯示，不會閃上一張（湘 12/10 潮汐試玩） // 場景圖還沒畫（天氣支線）就不放背景，免得出現破圖
     if (b.kind === 'note') {
       q('.epi__paper-title').textContent = b.note.title || ''; q('.epi__paper-by').textContent = b.note.by || '';
       q('.epi__paper-body').replaceChildren(...b.note.lines.map((t) => el('p', t.startsWith('「') && b.note.quote ? 'is-quote' : '', t)));
@@ -439,11 +439,11 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
   function type(hold = 0) {
     if (reduced.matches) { text.textContent = full; return finishLine(hold); }
     let n = 0; text.textContent = ''; q('.epi__hint').hidden = true;
-    typing = setInterval(() => { n += 1; text.textContent = full.slice(0, n); if (n >= full.length) { clearInterval(typing); typing = null; finishLine(hold); } }, 42);
+    typing = setInterval(() => { n += 1; text.textContent = full.slice(0, n); if (n >= full.length) { clearInterval(typing); typing = null; finishLine(hold); } }, Math.round(42 * (ep?.pace || 1))); // pace：劇本自己的速度倍率（潮汐之下結局 0.6，湘 12/10）
   }
   function finishLine(hold = 0) {
     q('.epi__hint').hidden = false;
-    if (auto && !document.hidden && q('.epi__log').hidden) autoTimer = setTimeout(next, 1300 + full.length * 55 + hold);
+    if (auto && !document.hidden && q('.epi__log').hidden) autoTimer = setTimeout(next, (1300 + full.length * 55) * (ep?.pace || 1) + hold);
   }
   function next() {
     if (!q('.epi__end').hidden) return;
