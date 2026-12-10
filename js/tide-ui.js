@@ -5,7 +5,7 @@ import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
 import { classOf } from './dice.js';
 import { BOOK, ART, PROFS, PROF_ORDER, NPCS, ITEMS, HATCH, CHAPTERS, SLOTS, COMP_PROF, COMP_SKILLS, loadChapter, sceneArt, npcArt, npcGhost, musicFor, profArt } from './tide-data.js';
 import * as tide from './tide.js';
-import { feedStory, compStory, compSay, compArt, coverName } from './tide-theater.js';
+import { feedStory, recapStory, compStory, compSay, compArt, coverName } from './tide-theater.js';
 import { startTheaterMusic, stopTheaterMusic, musicOn, setMusicOn, pauseForHidden, playSfx } from './theater-music.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -21,6 +21,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
   const curScene = (r) => { const scs = [...(r?.frames || [])].reverse().map((f) => chap && tide.sceneOf(chap, f.id)).filter(Boolean); return scs.find((x) => x.bg) || scs[0] || null; };
   const curBg = (r) => { let bg = curScene(r)?.bg || null; for (const e of r?.feed || []) if (e.bg) bg = e.bg; return bg; };
   const track = () => musicFor(curBg(run()), curScene(run())?.id);
+  const recap = (r) => new Promise((done) => { const id = playTheater && theaterOn() && r?.ch ? recapStory(r.ch, curBg(r)) : null; if (!id) return done(); playTheater(id, done); });
   const stageFeed = (r) => new Promise((done) => {
     if (!playTheater || !theaterOn() || !r?.feed) return done();
     const sc = curScene(r);
@@ -276,7 +277,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       const f = t().files[Number(d.file)]; const last = Object.keys(f.snaps).sort().pop(); const n = d.from && CHAPTERS.includes(d.from) ? d.from : nextCh(last);
       await ensureChapter(n);
       await save((s) => { const tt = tide.ensureTide(s); const r = tide.runFromFile(tt.files[Number(d.file)], n); if (!r) return null; r.slot = Number(d.file); tt.run = r; tide.startChapter(r, chap); return true; });
-      mode = 'play'; lastSnap = null; await render(); scrollTop(); return stageFeed(run());
+      mode = 'play'; lastSnap = null; await render(); scrollTop(); await recap(run()); return stageFeed(run());
     }
     if (d.act === 'theater') { try { localStorage.setItem(THEATER_KEY, theaterOn() ? 'off' : 'on'); } catch {} toast(theaterOn() ? '劇場打開了，每一步都會先演一次。' : '劇場關掉了，只看文字。'); return render(); }
     if (d.act === 'music') { const on = !musicOn(); setMusicOn(on); if (on) startTheaterMusic(track()); return render(); }
@@ -304,7 +305,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     if (d.act === 'next') {
       const n = run().ch; await ensureChapter(n);
       await mutate((r, s) => { delete r.chDone; tide.startChapter(r, chap); return true; });
-      await render(); scrollTop(); return stageFeed(run());
+      await render(); scrollTop(); await recap(run()); return stageFeed(run());
     }
   });
 

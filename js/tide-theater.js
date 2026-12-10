@@ -1,7 +1,7 @@
 // 《潮汐之下》劇場：用尾聲劇場（chapter-epilogue.js）演出，人物立繪站在場景圖前。只演出，不讀寫存檔。
 // 外觀 data-skin：tide-b 霧化場景＋人物腳下光圈（湘 12/9 選）；tide-b-clear＝已重畫成人物畫風的場景（SCENE_CLEAR），不霧化
 import { registerStory } from './chapter-epilogue.js';
-import { ART, COVER_1926, BOOK, NPCS, NPC_SHORT, SCENES, SCENE_CLEAR, SCENE_RES, resTier, sceneArt, npcArt, npcGhost, musicFor } from './tide-data.js';
+import { ART, COVER_1926, RECAP, BOOK, NPCS, NPC_SHORT, SCENES, SCENE_CLEAR, SCENE_RES, resTier, sceneArt, npcArt, npcGhost, musicFor } from './tide-data.js';
 import { parseLine } from './dice-theater.js';
 import { CHARACTERS, characterSources } from './eggs.js';
 import { COVER } from './dice-data.js';
@@ -88,4 +88,12 @@ export function compStory(team, ch, bg) {
   const beats = say.map((x, i) => ({ ...(i === 0 ? { bg: `mw:${scene}`, act: '回旅館的路上', newAct: true, cam: [50, 50, 1], tone: '' } : {}), cast: say.slice(Math.max(0, i - 1), i + 1).map((y, j, arr) => [`mw_c_${y.no}`, arr.length === 1 ? 'L' : j === 0 ? 'L' : 'R']), who: `mw_c_${x.no}`, text: x.text }));
   registerStory('mw:comp', { chapter: 'mw', skin: SCENE_CLEAR.has(scene) ? 'tide-b-clear' : 'tide-b', noEnd: true, music: musicFor(scene), musicKeep: true, title: `CH${ch} 章末`, subtitle: '', endTitle: '', endSmall: '', closeLabel: '繼續', beats }, { actors: acts, bg: bgMap() });
   return 'mw:comp';
+}
+
+// 前情提要（湘 12/10）：只有旁白
+export function recapStory(ch, bg) {
+  const lines = RECAP[ch]; if (!lines || !bg || !SCENES[bg]) return null;
+  const beats = lines.map((text, i) => ({ ...(i === 0 ? { bg: `mw:${bg}`, act: '前情提要', newAct: true, cam: [50, 50, 1], tone: '' } : {}), cast: [], text }));
+  registerStory('mw:recap', { chapter: 'mw', skin: SCENE_CLEAR.has(bg) ? 'tide-b-clear' : 'tide-b', noEnd: true, music: musicFor(bg), musicKeep: true, title: '前情提要', subtitle: '', endTitle: '', endSmall: '', closeLabel: '開始', beats }, { actors: {}, bg: bgMap() });
+  return 'mw:recap';
 }

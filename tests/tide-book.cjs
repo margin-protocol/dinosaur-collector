@@ -11,7 +11,7 @@ let comps=0;const compStage=async()=>{await p.waitForTimeout(300);if(await p.eva
 async function playChapter(label){let n=0;
 
 for(;n<200;n++){
-  await unstage();
+  await unstage();await p.waitForTimeout(300);await unstage();
   if(await p.locator('.tide-endfx').count()){if(!globalThis.endShot&&process.env.SHOT){globalThis.endShot=1;await p.waitForTimeout(11000);await shot('endfx');}await p.locator('.tide-endfx').click();await p.waitForTimeout(80);if(await p.locator('.tide-endfx').count()){await p.locator('.tide-endfx').click();}await p.waitForTimeout(800);}
   if(await p.locator('#tide-root [data-act="rest"]').count()){break;}
   if(await p.locator('#tide-root [data-push="1"]').count()){await p.click('#tide-root [data-push="1"]');}
@@ -39,14 +39,14 @@ assert.match(await p.textContent('#tide-root'),/最後一班客車/);await shot(
 const n=await playChapter('CH01');await shot('end');
 await p.click('#tide-root [data-act="rest"]');await p.waitForTimeout(200);await compStage();await p.click('#tide-root [data-save="0"]');await p.waitForTimeout(200);
 await shot('saved');
-await p.click('#tide-root [data-act="next"]');await p.waitForTimeout(400);await unstage();
+await p.click('#tide-root [data-act="next"]');await p.waitForTimeout(400);await unstage();await p.waitForTimeout(300);await unstage();
 assert.match(await p.textContent('#tide-root'),/七號房/);await shot('ch02');
 await p.click('#tide-root [data-act="notes"]');await p.click('#tide-root [data-act="notes"]');
 for(const [id,title] of [['CH02',null],['CH03','二十三份病歷'],['CH04',null],['CH05',null],['CH06',null],['CH07',null],['CH08',null],['CH09',null],['CH10',null]]){
   if(title)assert.match(await p.textContent('#tide-root'),new RegExp(title));
   await playChapter(id);if(id==='CH10')break;
   await p.click('#tide-root [data-act="rest"]');await p.waitForTimeout(200);await compStage();await p.click('#tide-root [data-save="0"]');await p.waitForTimeout(200);
-  await p.click('#tide-root [data-act="next"]');await p.waitForTimeout(400);await unstage();
+  await p.click('#tide-root [data-act="next"]');await p.waitForTimeout(400);await unstage();await p.waitForTimeout(300);await unstage();
 }
 await shot('ch10-end');assert.ok(await p.locator('#tide-root .tide-hatch').count(),'孵化卡');await p.locator('#tide-root .tide-hatch').scrollIntoViewIfNeeded();await shot('hatch');await shot('notes');
 // 12/10 卡點：CH10 休息完還沒存就重整 → 封面要能回到存檔畫面；存完要能從舊章重新翻開
@@ -57,7 +57,7 @@ await p.click('#tide-root [data-act="resume"]');await p.waitForTimeout(200);
 assert.ok(await p.locator('#tide-root [data-save="0"]').count(),'回到存檔畫面');
 await p.click('#tide-root [data-save="0"]');await p.waitForTimeout(300);await p.click('#tide-root [data-act="cover"]');await p.waitForTimeout(200);
 assert.match(await p.textContent('#tide-root .tide-file'),/調查結束/);
-await p.click('#tide-root .tide-replay summary');await p.click('#tide-root [data-file="0"][data-from="05"]');await p.waitForTimeout(500);await unstage();
+await p.click('#tide-root .tide-replay summary');await p.click('#tide-root [data-file="0"][data-from="05"]');await p.waitForTimeout(500);await unstage();await p.waitForTimeout(300);await unstage();
 assert.match(await p.textContent('#tide-root .tide-tools'),/CH05/,'從舊章重新翻開');
 assert.deepEqual(errs,[]);
 assert.ok(comps>0,'章末同行居民劇場有演');console.log('潮汐之下試玩：CH01 走了',n,'步，劇場演了',staged,'次，CH01～10 都走得完、孵化、存檔接得上、重整後能補存、能從舊章重玩、章末同行居民演了',comps,'次');
