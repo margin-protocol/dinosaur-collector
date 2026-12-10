@@ -30,6 +30,12 @@ export const COMP_SKILLS = {
 };
 export const CLASS_SKILLS = Object.fromEntries(Object.entries(COMP_PROF).map(([c, p]) => [c, COMP_SKILLS[p]]));
 
+// 封面八位在霧汐鎮穿 1926 裝（湘 12/10 交，#263）：同行居民選單、章末劇場用這張
+export const COVER_1926 = {
+  小湘: 'mw-1926-siang', 聞止水: 'mw-1926-wen-zhishui', 游未遲: 'mw-1926-you-weichi', 徐汀云: 'mw-1926-xu-tingyun',
+  杜今朝: 'mw-1926-du-jinzhao', 程不言: 'mw-1926-cheng-buyan', 林晏洄: 'mw-1926-lin-yanhui', 簡牧陽: 'mw-1926-jian-muyang',
+};
+
 export const NPCS = {
   'MW-001': { name: '艾德蒙・韋爾', en: 'Edmund Vale', role: '醫師', age: 46, art: 'npc-mw-001-edmund-v3', alt: 'npc-mw-001-edmund-alt' },
   'MW-002': { name: '維克多・布萊克伍德', en: 'Victor Blackwood', role: '鎮長', age: 58, art: 'npc-mw-002-victor-v3' },

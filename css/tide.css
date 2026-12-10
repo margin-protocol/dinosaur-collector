@@ -225,3 +225,10 @@
 .tide-replay summary { cursor: pointer; padding: 4px 0; color: var(--t-amber); }
 .tide-replay > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .tide-replay .tide-note { margin: 4px 0 0; font-size: 12px; }
+
+/* 章末：同行的三位各說一句（湘 12/10） */
+.tide-comp { display: grid; gap: 8px; margin: 10px 0; }
+.tide-comp__line { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(214, 184, 120, .25); }
+.tide-comp__line img { width: 52px; height: 52px; object-fit: cover; object-position: 50% 12%; border-radius: 50%; background: rgba(0, 0, 0, .25); }
+.tide-comp__line p { margin: 0; font-size: 14px; line-height: 1.6; }
+.tide-comp__line b { display: block; font-size: 12px; color: #d6b878; font-weight: 600; }

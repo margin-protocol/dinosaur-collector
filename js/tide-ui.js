@@ -5,7 +5,7 @@ import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
 import { classOf } from './dice.js';
 import { BOOK, ART, PROFS, PROF_ORDER, NPCS, ITEMS, HATCH, CHAPTERS, SLOTS, COMP_PROF, COMP_SKILLS, loadChapter, sceneArt, npcArt, npcGhost, musicFor, profArt } from './tide-data.js';
 import * as tide from './tide.js';
-import { feedStory } from './tide-theater.js';
+import { feedStory, compStory, compSay, compArt, coverName } from './tide-theater.js';
 import { startTheaterMusic, stopTheaterMusic, musicOn, setMusicOn, pauseForHidden, playSfx } from './theater-music.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -64,6 +64,11 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       <div class="tide-row"><button type="button" class="tide-text" data-act="cover">返回</button><button type="button" class="tide-primary" data-act="team" ${prof ? '' : 'disabled'}>下一步</button></div></section>`;
   }
 
+  function compHtml(team = [], ch) {
+    const say = compSay(team, ch); if (!say.length) return '';
+    return `<div class="tide-comp">${say.map((x) => `<div class="tide-comp__line"><img data-no="${esc(x.no)}"${x.cover ? ` data-cover="${esc(x.cover)}"` : ''} alt=""><p><b>${esc(CHARACTERS[x.no].name)}</b>「${esc(x.text)}」</p></div>`).join('')}</div>`;
+  }
+
   function teamHtml() {
     const s = getState(); const all = Object.keys(CHARACTERS).filter((no) => s.dex?.[no]);
     // 依職業分（湘 12/10）：同行居民用調查員的六種職業，跟自己同職業的不能帶；上面一排職業小標籤，點了只看那個職業
@@ -77,7 +82,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       ${groups.length > 1 ? `<div class="tide-clsbar">${chip('all', '全部', owned.length)}${groups.map((g) => chip(g, `${PROFS[g].name}・${COMP_SKILLS[g].join('、')}`, owned.filter((no) => clsOf(no) === g).length)).join('')}</div>` : ''}
       ${pick.length ? `<p class="tide-picked">已選：${pick.map((no) => esc(CHARACTERS[no]?.name || no)).join('、')}</p>` : ''}
       <div class="tide-res">${shown.map((no) => { const c = PROFS[clsOf(no)]; const sk = COMP_SKILLS[clsOf(no)]; const on = pick.includes(no);
-        return `<button type="button" class="tide-pick${on ? ' is-on' : ''}" data-pick="${esc(no)}" aria-pressed="${on}"><img data-no="${esc(no)}" alt=""><b>${esc(CHARACTERS[no].name)}</b><small>${esc(c?.name || '')}・${sk.join('、')}</small></button>`; }).join('') || '<p class="tide-note">還沒有居民可以同行。</p>'}</div>
+        return `<button type="button" class="tide-pick${on ? ' is-on' : ''}" data-pick="${esc(no)}" aria-pressed="${on}"><img data-no="${esc(no)}"${/^\d+$/.test(no) || !coverName(no) ? '' : ` data-cover="${esc(coverName(no))}"`} alt=""><b>${esc(CHARACTERS[no].name)}</b><small>${esc(c?.name || '')}・${sk.join('、')}</small></button>`; }).join('') || '<p class="tide-note">還沒有居民可以同行。</p>'}</div>
       <div class="tide-row"><button type="button" class="tide-text" data-act="prof">返回</button><button type="button" class="tide-primary" data-act="slot" ${pick.length === 3 || (owned.length < 3 && pick.length === owned.length) ? '' : 'disabled'}>下一步</button></div></section>`;
   }
 
@@ -167,6 +172,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     if (w.kind === 'rested') {
       const files = t().files || [];
       return `<div class="tide-choices"><div class="tide-end"><p>${r.ending ? '你離開了霧汐鎮。' : '你回到灰鷗旅館。'}</p><div class="tide-chips">${w.rec.map((x) => `<span class="tide-chip tide-chip--${x.stat}">${STAT[x.stat]} ${signed(x.d)}</span>`).join('')}</div></div>
+        ${compHtml(r.team, w.done)}
         ${lastSnap || r.pendingSnap ? `<p class="tide-note">存進調查檔（建議存回你出發時選的第 ${r.slot + 1} 格）</p><div class="tide-files">${Array.from({ length: SLOTS }, (_, i) => `<button type="button" class="tide-file tide-slot${i === r.slot ? ' is-on' : ''}" data-save="${i}"><b>第 ${i + 1} 格</b><small>${files[i] ? esc(files[i].name) : '空'}</small></button>`).join('')}</div>`
           : (r.ch && CHAPTERS.includes(r.ch) ? `<button type="button" class="tide-primary" data-act="next">前往 CH${esc(r.ch)}</button>` : (r.ending ? '<p class="tide-note">這一次調查結束了。調查檔會留著；想走別的路，可以從任何一章的快照重新翻開。</p>' : '<p class="tide-note">試玩版到這裡。下一章準備中，調查檔會留著，開放之後可以接著玩。</p>')+'<button type="button" class="tide-primary" data-act="cover">回到封面</button>')}</div>`;
     }
@@ -194,7 +200,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     } else {
       if (mode === 'play') mode = 'cover';
       root.innerHTML = `<div class="tide">${mode === 'prof' ? profHtml() : mode === 'team' ? teamHtml() : mode === 'slot' ? slotHtml() : coverHtml()}</div>`;
-      for (const img of root.querySelectorAll('img[data-no]')) { const ch = CHARACTERS[img.dataset.no]; if (ch) loadWithFallback(img, characterSources(ch.image)); }
+      for (const img of root.querySelectorAll('img[data-no]')) { const ch = CHARACTERS[img.dataset.no]; if (ch) loadWithFallback(img, img.dataset.cover ? compArt(img.dataset.no, img.dataset.cover) : characterSources(ch.image)); }
     }
   }
   const scrollTop = () => { const f = root.querySelector('.tide-feed'); (f || root).scrollIntoView({ block: 'start' }); window.scrollTo(0, 0); };
@@ -282,10 +288,14 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     if (d.act === 'leaveloc') return act((r, c) => tide.leaveLoc(r, c));
     if (d.act === 'restart') return act((r, c) => tide.restartChapter(r, c));
     if (d.act === 'rest') {
-      await ensureChapter(run().ch);
+      await ensureChapter(run().ch); const bg = curBg(run());
       const res = await mutate((r) => { const out = tide.finishChapter(r); if (!out) return null; r.chDone = out.done; r.pendingSnap = out.snap; return out; });
       if (res?.result) lastSnap = res.result.snap;
-      return render();
+      await render();
+      // 章末：同行的三位用劇場各說一句（湘 12/10）
+      const r = run(); const sid = r?.wait?.kind === 'rested' && playTheater && theaterOn() ? compStory(r.team || [], r.wait.done, bg) : null;
+      if (sid) await new Promise((done) => playTheater(sid, done));
+      return;
     }
     if (d.save != null) {
       await save((s) => { const tt = tide.ensureTide(s); const r = tt.run; if (!r?.pendingSnap) return null; tide.saveFile(s, Number(d.save), r.pendingSnap, r.chDone); r.slot = Number(d.save); delete r.pendingSnap; return true; });

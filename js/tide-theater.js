@@ -1,8 +1,12 @@
 // 《潮汐之下》劇場：用尾聲劇場（chapter-epilogue.js）演出，人物立繪站在場景圖前。只演出，不讀寫存檔。
 // 外觀 data-skin：tide-b 霧化場景＋人物腳下光圈（湘 12/9 選）；tide-b-clear＝已重畫成人物畫風的場景（SCENE_CLEAR），不霧化
 import { registerStory } from './chapter-epilogue.js';
-import { BOOK, NPCS, NPC_SHORT, SCENES, SCENE_CLEAR, SCENE_RES, resTier, sceneArt, npcArt, npcGhost, musicFor } from './tide-data.js';
+import { ART, COVER_1926, BOOK, NPCS, NPC_SHORT, SCENES, SCENE_CLEAR, SCENE_RES, resTier, sceneArt, npcArt, npcGhost, musicFor } from './tide-data.js';
 import { parseLine } from './dice-theater.js';
+import { CHARACTERS, characterSources } from './eggs.js';
+import { COVER } from './dice-data.js';
+import { coverPresent } from './dice.js';
+import { COMP_LINES } from './tide-companions.js';
 
 const keyOf = (no) => `mw_${no}`;
 const byName = () => ({ ...Object.fromEntries(Object.entries(NPCS).map(([no, n]) => [n.name, no])), ...NPC_SHORT });
@@ -51,4 +55,37 @@ export function feedStory(feed, { title = '', bg = null, min = 0, res = null, sa
   });
   registerStory('mw:feed', { chapter: 'mw', skin: SCENE_CLEAR.has(scene) ? 'tide-b-clear' : 'tide-b', noEnd: true, music: musicFor(scene, id), musicKeep: true, title: head || BOOK.title, subtitle: '', endTitle: '', endSmall: '', closeLabel: '繼續', beats }, { actors: acts, bg: bgMap() });
   return 'mw:feed';
+}
+
+// ── 章末：同行的三位各說一句（湘 12/10：角色要出場）。封面八位說專屬句，其他人依系列抽共用句（同一章同系列不重複）──
+const TONE_OF = {
+  daily: 'daily', recipe: 'daily', friends: 'daily', date: 'daily', lucky: 'daily', unlucky: 'daily', urban: 'daily', qichuan: 'daily',
+  animals: 'nature', weather: 'nature', cats: 'nature', zodiac: 'nature',
+  hero: 'quest', dice: 'quest', county: 'quest',
+  mohen: 'mystic', special: 'mystic', tsukimi: 'mystic',
+  studio: 'lab', devteam: 'lab',
+  holiday: 'warm', bride: 'warm', chbday: 'warm', memorial: 'warm',
+};
+// 這位是封面八位的哪一位（小湘＝任何創始系列小湘）
+export const coverName = (no) => Object.keys(COVER).find((n) => coverPresent(n, [no], CHARACTERS)) || null;
+// 霧汐鎮裡的立繪：封面八位穿 1926 裝，其他人用原本的
+export const compArt = (no, c = coverName(no)) => { return c && COVER_1926[c] ? [`${ART}${COVER_1926[c]}.webp`, ...characterSources(CHARACTERS[no].image)] : characterSources(CHARACTERS[no].image); };
+export function compSay(team = [], ch) {
+  const book = COMP_LINES[ch]; if (!book) return [];
+  const used = {}; const coverUsed = new Set();
+  return team.filter((no) => CHARACTERS[no]).map((no) => {
+    const cover = Object.keys(COVER).find((n) => !coverUsed.has(n) && coverPresent(n, [no], CHARACTERS));
+    if (cover && book.cover[cover]) { coverUsed.add(cover); return { no, cover, text: book.cover[cover] }; }
+    const tone = TONE_OF[CHARACTERS[no].series] || 'other'; const pool = book.series[tone] || book.series.other || [];
+    const i = used[tone] || 0; used[tone] = i + 1;
+    return { no, text: pool[i % pool.length] };
+  }).filter((x) => x.text);
+}
+export function compStory(team, ch, bg) {
+  const say = compSay(team, ch); if (!say.length) return null;
+  const acts = Object.fromEntries(say.map(({ no, cover }) => [`mw_c_${no}`, { name: CHARACTERS[no].name, src: compArt(no, cover || null) }]));
+  const scene = bg && SCENES[bg] ? bg : 'BG-MW-008';
+  const beats = say.map((x, i) => ({ ...(i === 0 ? { bg: `mw:${scene}`, act: '回旅館的路上', newAct: true, cam: [50, 50, 1], tone: '' } : {}), cast: say.slice(Math.max(0, i - 1), i + 1).map((y, j, arr) => [`mw_c_${y.no}`, arr.length === 1 ? 'L' : j === 0 ? 'L' : 'R']), who: `mw_c_${x.no}`, text: x.text }));
+  registerStory('mw:comp', { chapter: 'mw', skin: SCENE_CLEAR.has(scene) ? 'tide-b-clear' : 'tide-b', noEnd: true, music: musicFor(scene), musicKeep: true, title: `CH${ch} 章末`, subtitle: '', endTitle: '', endSmall: '', closeLabel: '繼續', beats }, { actors: acts, bg: bgMap() });
+  return 'mw:comp';
 }

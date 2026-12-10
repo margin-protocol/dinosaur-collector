@@ -7,7 +7,7 @@ async function serve(ctx){await ctx.route('http://127.0.0.1:8000/**',r=>{const u
 const ctx=await b.newContext({viewport:{width:375,height:780},deviceScaleFactor:Number(process.env.DPR||1),isMobile:true,hasTouch:true,serviceWorkers:'block'});await serve(ctx);
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const shot=async(n,full=false)=>{if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}-${n}.png`,fullPage:full});};
-let staged=0;const unstage=async()=>{if(await p.evaluate(()=>document.getElementById('chapter-epilogue')?.open)){staged++;if(staged===1&&process.env.SHOT){await p.waitForTimeout(700);for(let i=0;i<40;i++){if(await p.evaluate(()=>{const n=document.querySelector('#chapter-epilogue .epi__name');return n&&n.offsetParent&&n.textContent.trim()&&n.textContent.trim()!=='你';}))break;await p.locator('#chapter-epilogue .epi__stage').click();await p.waitForTimeout(250);}await p.waitForTimeout(600);await shot('theater');}await p.locator('#chapter-epilogue [data-a="skip"]').click();await p.waitForTimeout(80);}};
+let comps=0;const compStage=async()=>{await p.waitForTimeout(300);if(await p.evaluate(()=>document.getElementById('chapter-epilogue')?.open)){comps++;if(comps===1)await shot('comp');await p.locator('#chapter-epilogue [data-a="skip"]').click();await p.waitForTimeout(80);}};let staged=0;const unstage=async()=>{if(await p.evaluate(()=>document.getElementById('chapter-epilogue')?.open)){staged++;if(staged===1&&process.env.SHOT){await p.waitForTimeout(700);for(let i=0;i<40;i++){if(await p.evaluate(()=>{const n=document.querySelector('#chapter-epilogue .epi__name');return n&&n.offsetParent&&n.textContent.trim()&&n.textContent.trim()!=='你';}))break;await p.locator('#chapter-epilogue .epi__stage').click();await p.waitForTimeout(250);}await p.waitForTimeout(600);await shot('theater');}await p.locator('#chapter-epilogue [data-a="skip"]').click();await p.waitForTimeout(80);}};
 async function playChapter(label){let n=0;
 
 for(;n<200;n++){
@@ -37,7 +37,7 @@ assert.equal(await p.locator('#tide-root .tide-pick.is-on').count(),3,'最多三
 await p.click('#tide-root [data-act="slot"]');await p.click('#tide-root [data-slot="0"]');await p.click('#tide-root [data-act="start"]');await p.waitForTimeout(500);
 assert.match(await p.textContent('#tide-root'),/最後一班客車/);await shot('ch01');
 const n=await playChapter('CH01');await shot('end');
-await p.click('#tide-root [data-act="rest"]');await p.waitForTimeout(200);await p.click('#tide-root [data-save="0"]');await p.waitForTimeout(200);
+await p.click('#tide-root [data-act="rest"]');await p.waitForTimeout(200);await compStage();await p.click('#tide-root [data-save="0"]');await p.waitForTimeout(200);
 await shot('saved');
 await p.click('#tide-root [data-act="next"]');await p.waitForTimeout(400);await unstage();
 assert.match(await p.textContent('#tide-root'),/七號房/);await shot('ch02');
@@ -45,12 +45,12 @@ await p.click('#tide-root [data-act="notes"]');await p.click('#tide-root [data-a
 for(const [id,title] of [['CH02',null],['CH03','二十三份病歷'],['CH04',null],['CH05',null],['CH06',null],['CH07',null],['CH08',null],['CH09',null],['CH10',null]]){
   if(title)assert.match(await p.textContent('#tide-root'),new RegExp(title));
   await playChapter(id);if(id==='CH10')break;
-  await p.click('#tide-root [data-act="rest"]');await p.waitForTimeout(200);await p.click('#tide-root [data-save="0"]');await p.waitForTimeout(200);
+  await p.click('#tide-root [data-act="rest"]');await p.waitForTimeout(200);await compStage();await p.click('#tide-root [data-save="0"]');await p.waitForTimeout(200);
   await p.click('#tide-root [data-act="next"]');await p.waitForTimeout(400);await unstage();
 }
 await shot('ch10-end');assert.ok(await p.locator('#tide-root .tide-hatch').count(),'孵化卡');await p.locator('#tide-root .tide-hatch').scrollIntoViewIfNeeded();await shot('hatch');await shot('notes');
 // 12/10 卡點：CH10 休息完還沒存就重整 → 封面要能回到存檔畫面；存完要能從舊章重新翻開
-await p.click('#tide-root [data-act="rest"]');await p.waitForTimeout(200);
+await p.click('#tide-root [data-act="rest"]');await p.waitForTimeout(200);await compStage();
 await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(900);await p.evaluate(()=>document.getElementById('open-tide').click());await p.waitForTimeout(400);
 assert.match(await p.textContent('#tide-root [data-act="resume"]'),/還沒存檔/,'封面有繼續調查');
 await p.click('#tide-root [data-act="resume"]');await p.waitForTimeout(200);
@@ -60,5 +60,5 @@ assert.match(await p.textContent('#tide-root .tide-file'),/調查結束/);
 await p.click('#tide-root .tide-replay summary');await p.click('#tide-root [data-file="0"][data-from="05"]');await p.waitForTimeout(500);await unstage();
 assert.match(await p.textContent('#tide-root .tide-tools'),/CH05/,'從舊章重新翻開');
 assert.deepEqual(errs,[]);
-console.log('潮汐之下試玩：CH01 走了',n,'步，劇場演了',staged,'次，CH01～10 都走得完、孵化、存檔接得上、重整後能補存、能從舊章重玩');
+assert.ok(comps>0,'章末同行居民劇場有演');console.log('潮汐之下試玩：CH01 走了',n,'步，劇場演了',staged,'次，CH01～10 都走得完、孵化、存檔接得上、重整後能補存、能從舊章重玩、章末同行居民演了',comps,'次');
 await b.close();})().catch(e=>{console.error(e);process.exit(1);});
