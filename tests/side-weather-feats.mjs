@@ -1,0 +1,21 @@
+// 偷走天空的人：五個隱藏成就的條件（皮寶劇本 V2）
+globalThis.__SIANG_TEST__ = true;
+import assert from 'node:assert/strict';
+const side = await import('../js/side.js');
+const { ACHIEVEMENTS } = await import('../js/achievements.js');
+const st = { fossils: 0, gifts: { eggs: [] }, dex: {} };
+const win = { win: true, stars: 3, score: 100 };
+side.recordSideRun(st, 'weather', 'wea-1', win, ['003', '004', '005']);
+side.recordSideRun(st, 'weather', 'wea-2', win, ['068', '069', '070']);
+assert.ok(side.hasFeat(st, 'wea-relay-2'));
+side.recordSideRun(st, 'weather', 'wea-5', win, ['001', '002']);
+assert.ok(side.hasFeat(st, 'wea-noweather'));
+assert.ok(!side.hasFeat(st, 'wea-return'));
+side.recordSideRun(st, 'weather', 'wea-5', win, ['067', '141']);
+assert.ok(side.hasFeat(st, 'wea-return') && side.hasFeat(st, 'wea-date'));
+const { CHARACTERS } = await import('../js/eggs.js');
+const wx = Object.keys(CHARACTERS).filter((n) => CHARACTERS[n].series === 'weather' && !['068', '071', '067', '072', '074'].includes(n)).slice(0, 3);
+side.recordSideRun(st, 'weather', 'wea-3', win, wx);
+assert.ok(side.hasFeat(st, 'wea-forecast'), wx.join());
+const ids = ACHIEVEMENTS.map((a) => a.id); for (const id of ['wea-return', 'wea-relay', 'wea-forecast', 'wea-noweather', 'wea-date']) assert.ok(ids.includes(id), id);
+console.log('side-weather-feats PASS', wx.join());

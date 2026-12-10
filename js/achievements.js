@@ -4,7 +4,7 @@ import { inkCount, INKS } from './studio-jh.js';
 import { siangMailCount } from './letters.js';
 import { MAIN_ISLAND } from './geo.js';
 import { guguOn, pagesOwned, shelfCleared, SHELF, GUGU_PAGES } from './gugu.js';
-import { sideOn, weeklyOn, stageWon, lineCleared, MAIN_COUNTY, hasFeat, lineRan } from './side.js';
+import { sideOn, weeklyOn, stageWon, lineCleared, MAIN_COUNTY, hasFeat, lineRan, lineReady } from './side.js';
 import { CHARACTERS as SIDE_CHARS } from './eggs.js';
 import { diceOn, pagesSeen } from './dice.js';
 import { SIDES as DICE_SIDES } from './dice-data.js';
@@ -166,6 +166,14 @@ export const ACHIEVEMENTS = [
   { id: 'sdk-face', group: '隱藏', title: '九人合照', hint: '？？？', reveal: '用頭像模式解完一題數獨', goal: 1, value: (s) => Math.min(1, s.sudoku?.total?.face || 0), reward: 30, secret: true },
   { id: 'sdk-fast', group: '隱藏', title: '三分鐘的事', hint: '？？？', reveal: '3 分鐘內解完一題普通或困難數獨', goal: 1, value: (s) => (['normal', 'hard', 'hell'].some((l) => (s.sudoku?.total?.best?.[l] || Infinity) <= 180) ? 1 : 0), reward: 50, secret: true },
   { id: 'sdk-clean', group: '隱藏', title: '一格都沒錯', hint: '？？？', reveal: '沒用提示、沒填錯解完困難或地獄數獨', goal: 1, value: (s) => Math.min(1, s.sudoku?.total?.clean || 0), reward: 50, secret: true },
+  // 偷走天空的人（皮寶劇本 V2 12/10）：跟全關三星稱號分開算；testOnly 時只有測試服有
+  ...(weeklyOn() && lineReady('weather') ? [
+    { id: 'wea-return', group: '隱藏', title: '這次換我來接你', hint: '？？？', reveal: '隊上帶著前四章救回的天氣小湘打贏 EX-05', goal: 1, value: (s) => (hasFeat(s, 'wea-return') ? 1 : 0), reward: 50, secret: true },
+    { id: 'wea-relay', group: '隱藏', title: '天氣接力賽', hint: '？？？', reveal: '晴天打贏 EX-02、下雨打贏 EX-03、打雷打贏 EX-04、下雪打贏 EX-05（可以分次）', goal: 4, value: (s) => [2, 3, 4, 5].filter((n) => hasFeat(s, `wea-relay-${n}`)).length, reward: 100, secret: true },
+    { id: 'wea-forecast', group: '隱藏', title: '今天的預報很熱鬧', hint: '？？？', reveal: '帶三位以上不同的天氣小湘打贏任一章', goal: 1, value: (s) => (hasFeat(s, 'wea-forecast') ? 1 : 0), reward: 30, secret: true },
+    { id: 'wea-noweather', group: '隱藏', title: '替天空赴約', hint: '？？？', reveal: '隊上沒有任何天氣系列居民，打贏 EX-05', goal: 1, value: (s) => (hasFeat(s, 'wea-noweather') ? 1 : 0), reward: 50, secret: true },
+    { id: 'wea-date', group: '隱藏', title: '尚未決定的日期', hint: '？？？', reveal: '帶著拾光而不藏・小湘再打贏一次 EX-05', goal: 1, value: (s) => (hasFeat(s, 'wea-date') ? 1 : 0), reward: 50, secret: true },
+  ] : []),
   // 萬物不標價（皮寶 11/27 企劃）：本週支線 12/14 起
   ...(weeklyOn() ? [
     { id: 'ani-1', group: '隱藏', title: '本生命非賣品', hint: '？？？', reveal: '擊敗標價商人・金秤', goal: 1, value: (s) => (stageWon(s, 'animals', 'ani-1') ? 1 : 0), reward: 30, secret: true },

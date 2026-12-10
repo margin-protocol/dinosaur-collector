@@ -56,6 +56,7 @@ const hasWho = (nos, who) => nos.some((no) => (CHARACTERS[no]?.name || '').inclu
 // 動物小湘分類（萬物不標價的技能、成就用）
 export const ANIMAL_CATS = ['044', '095']; // 貓咪小湘、Koda 小湘（Koda 是虎斑貓）
 export const ANIMAL_DOGS = ['048', '122']; // 狗狗小湘、柴犬小湘
+export const WEATHER_RESCUED = ['068', '071', '067', '072']; // 天氣支線前四章救回的居民
 export const ANIMAL_REPTILES = ['051', '052', '096']; // 恐龍、守宮、爬爬（恐龍算不算等湘確認）
 
 // 支線打贏給的徽章（湘 12/6：特訓開到 10 級，支線有專屬 3 隊，多給徽章不搶主線；原本跟主線一樣 1／王 3）
@@ -155,19 +156,19 @@ export const SIDE_LINES = {
     testOnly: true,
     stages: [
       { id: 'wea-1', scene: 'assets/scene/side/weather-sun.webp', code: 'EX-01', label: '★', name: '凝日守衛', emoji: '🌻', power: 60, minutes: 45, sealed: '068',
-        intro: '「午後不會結束。請保持安靜，不要驚動藏品。」', win: '「琥珀……裂開了？」', lose: '「很好。這個午後會一直維持原樣。」',
+        intro: '「請勿移動花朵，客人醒來時，庭園必須和他記得的一模一樣。」', win: '「主人，今天的太陽落下了，明天還會升起嗎？」', lose: '「請兩位離開，客人還需要一個安靜的午後。」',
         keepsake: { id: 'still-sun', art: 'assets/keepsakes/side/weather/still-sun.webp', name: '凝固的日光', text: '' } },
       { id: 'wea-2', scene: 'assets/scene/side/weather-rain.webp', code: 'EX-02', label: '★★', name: '瓶中雨靈', emoji: '🫙', power: 85, minutes: 60, sealed: '071',
-        intro: '「這一瓶是十年前的午後雷陣雨。請勿打開。」', win: '「瓶塞……全都彈開了。」', lose: '「每一場雨都已經編好號碼了。」',
+        intro: '「主人說過，每一場雨都可能幫客人想起一些事情，請不要弄丟它們。」', win: '「瓶子空了……今天的日期，還需要記下來嗎？」', lose: '「我會重新蓋好瓶塞，這是主人交給我的工作。」',
         keepsake: { id: 'unfallen-rain', art: 'assets/keepsakes/side/weather/unfallen-rain.webp', name: '未落之雨', text: '' } },
       { id: 'wea-3', scene: 'assets/scene/side/weather-thunder.webp', code: 'EX-03', label: '★★★', name: '發條雷獸', emoji: '⛈️', power: 115, minutes: 60, sealed: '067',
-        intro: '「發條還沒轉完。誰都不准離開。」', win: '「……發條停了。」', lose: '「再轉一圈。再等一次。」',
+        intro: '「喀啦、喀啦……客人還沒有說出那句話，請勿停止播放。」', win: '「主人，您今天也累了吧……我們可以休息了嗎？」', lose: '「再播放一次，或許下一次，客人就會想起來了。」',
         keepsake: { id: 'last-thunder', art: 'assets/keepsakes/side/weather/last-thunder.webp', name: '未盡的雷聲', text: '' } },
       { id: 'wea-4', scene: 'assets/scene/side/weather-snow.webp', code: 'EX-04', label: '★★★★', name: '永冬之偶', emoji: '❄️', power: 150, minutes: 75, sealed: '072',
-        intro: '「這場雪不會停。停了，他們就要走了。」', win: '「屋簷……在滴水。」', lose: '「腳印會一直留在這裡。」',
+        intro: '「請不要靠近，那是主人與客人最後一次一起走過的路。」', win: '「主人，雪已經停了……我還需要替客人留著這盞燈嗎？」', lose: '「請改日再來，主人今天還沒有準備好讓冬天結束。」',
         keepsake: { id: 'first-snow', art: 'assets/keepsakes/side/weather/first-snow.webp', name: '不融的初雪', text: '' } },
       { id: 'wea-5', scene: 'assets/scene/side/weather-rainbow.webp', code: 'EX-05', label: '★★★★★', name: '無名收藏家', emoji: '🌈', power: 190, minutes: 90, boss: true, sealed: '074',
-        intro: '「你的圖鑑裡，不也收藏著許多你所喜愛的居民嗎？」', win: '「它會消失的。」\n系統提示：玻璃莊園的門打開了。', lose: '「留下來吧。這裡的天氣永遠不會變。」',
+        intro: '「研究者，請原諒我的自私，我實在不知道還能替他留下什麼。」', win: '「我想……他如果知道我把別人關在這裡，一定會生我的氣。」', lose: '「請回去吧，我會照顧好這些藏品的……我只剩下這些了。」',
         keepsake: { id: 'free-light', art: 'assets/keepsakes/side/weather/free-light.webp', name: '自由的七色光', text: '' } },
     ],
   },
@@ -457,6 +458,20 @@ export function recordSideRun(state, lineId, stageId, report, nos, { now = new D
     if (stageId === 'ani-2' && nos.some((no) => ANIMAL_REPTILES.includes(no))) f.add('ani-reptile');
     if (stageId === 'ani-5' && nos.some((no) => ANIMAL_CATS.includes(no))) f.add('ani-cat');
     if (stageId === 'ani-5' && nos.some((no) => CHARACTERS[no]?.series === 'animals' && CHARACTERS[no]?.rarity === 'N')) f.add('ani-n');
+    if (f.size) sd.feats = [...f];
+  }
+  // 偷走天空的人隱藏成就（皮寶劇本 V2）：打贏時隊上有誰
+  if (report.win && lineId === 'weather') {
+    const sd = ensureSide(state); const f = new Set(sd.feats || []);
+    const wx = nos.filter((no) => CHARACTERS[no]?.series === 'weather');
+    const relay = { 'wea-2': '068', 'wea-3': '071', 'wea-4': '067', 'wea-5': '072' }; // 天氣接力賽：上一章救回的那位打下一章
+    if (relay[stageId] && nos.includes(relay[stageId])) f.add(`wea-relay-${stageId.slice(-1)}`);
+    if (new Set(wx).size >= 3) f.add('wea-forecast');
+    if (stageId === 'wea-5') {
+      if (nos.some((no) => WEATHER_RESCUED.includes(no))) f.add('wea-return');
+      if (!wx.length) f.add('wea-noweather');
+      if (line.resident && nos.includes(line.resident)) f.add('wea-date');
+    }
     if (f.size) sd.feats = [...f];
   }
   const done = line.stages.every((x) => prog.stages[x.id]?.clears);
