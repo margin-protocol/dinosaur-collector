@@ -7,6 +7,7 @@ import { CHARACTERS, characterSources } from './eggs.js';
 import { COVER } from './dice-data.js';
 import { coverPresent } from './dice.js';
 import { COMP_LINES } from './tide-companions.js';
+import { GRADE_NAME } from './tide.js';
 
 const keyOf = (no) => `mw_${no}`;
 const byName = () => ({ ...Object.fromEntries(Object.entries(NPCS).map(([no, n]) => [n.name, no])), ...NPC_SHORT });
@@ -41,6 +42,10 @@ export function feedStory(feed, { title = '', bg = null, min = 0, res = null, sa
     if (e.scene != null) { if (e.bg) scene = e.bg; if (e.scene) head = e.scene; continue; }
     if (e.bg) { scene = e.bg; continue; }
     if (e.p != null && !/^\||^#|^-{3}/.test(e.p)) lines.push({ text: e.p.replace(/\*/g, ''), who: e.who || null });
+    // 湘 12/10 試玩：選了卻沒反應、直接跳檢定卡 → 劇場先演「你做了什麼」和擲骰結果
+    else if (e.you) lines.push({ text: `（${e.pushed ? '孤注一擲：' : ''}${e.you.replace(/\*/g, '')}）`, who: null });
+    else if (e.roll) lines.push({ text: `【${e.roll.skill} ${e.roll.value}】擲出 ${e.roll.roll}・${GRADE_NAME[e.roll.grade]}`, who: null });
+    else if (e.sanity) lines.push({ text: `【心神檢定｜理智 ${e.sanity.san}】擲出 ${e.sanity.roll}・${e.sanity.pass ? '撐住了' : '動搖了'}${e.sanity.loss ? `，理智 −${e.sanity.loss}` : ''}`, who: null });
   }
   if (!lines.length || lines.filter((l) => l.who && /^MW-/.test(l.who)).length < min || !scene) return null; // 湘 12/10：每一步都用演的（min 0），只有旁白也演
   const acts = actors(san); acts[YOU] = { name: '你', src: [] };

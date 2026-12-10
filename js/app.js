@@ -1296,7 +1296,7 @@ function renderMaxBondResidents() {
 }
 function renderAll() {
   if ($('open-dice')) $('open-dice').hidden = !diceOn(state);
-  if ($('home-dice')) $('home-dice').hidden = !diceOn(state);
+  if ($('home-dice')) $('home-dice').hidden = !diceOn(state) && !tideOn();
   if (typeof renderHomeSudoku === 'function') try { renderHomeSudoku(); } catch {}
   if ($('home-ribbon')) { $('home-ribbon').hidden = !(state.seenIntro && ribbon.ribbonOn()); $('ribbon-badge').hidden = ribbon.hasKeepsake(state); }
   if ($('open-qh')) $('open-qh').hidden = !qhOn();
@@ -4325,8 +4325,12 @@ $('errand-result-ok').addEventListener('click', () => $('errand-result').close()
 setInterval(() => { if (!document.hidden) { renderErrandBadge(); if ($('errand-dialog').open) renderErrands(); } }, 30 * 1000);
 
 // ── 更新通知
-const updateWatcher = watchForUpdates(() => { $('update-pill').hidden = false; buzz([10, 30, 10]); });
-$('update-pill').addEventListener('click', () => location.reload());
+// 更新提示（湘 12/10 試玩：一直貼在頂端遮住能量／化石）：出現 8 秒後收起，下次切回遊戲再提醒；右邊 × 也能關
+let pillTimer = 0;
+function showUpdatePill() { const p = $('update-pill'); p.hidden = false; clearTimeout(pillTimer); pillTimer = setTimeout(() => { p.hidden = true; }, 8000); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && $('update-pill').dataset.ready) showUpdatePill(); });
+const updateWatcher = watchForUpdates(() => { $('update-pill').dataset.ready = '1'; showUpdatePill(); buzz([10, 30, 10]); });
+$('update-pill').addEventListener('click', (e) => { if (e.target.closest('.update-pill__x')) { e.stopPropagation(); clearTimeout(pillTimer); $('update-pill').hidden = true; return; } location.reload(); });
 window.__checkUpdates = updateWatcher.check; // 給測試用
 const isReturning = () => state.hatched > 0 || Object.keys(state.dex || {}).length > 0;
 noteNewPlayer(isReturning());
@@ -4553,7 +4557,19 @@ $('home-sudoku').addEventListener('click', () => openSudoku());
 $('sudoku-dialog').addEventListener('close', renderHomeSudoku);
 $('open-sudoku').addEventListener('click', () => { $('function-center').close(); openSudoku(); });
 $('home-wheel').addEventListener('click', openWheel);
-$('home-dice').addEventListener('click', () => showView('dice'));
+// 骰命之書有兩本以後（湘 12/10 試玩：潮汐之下藏在研究者手記，第一次都進錯本）：首頁骰命鍵先選要翻哪一本
+function openDiceShelf() {
+  if (!tideOn() || !diceOn(state)) return showView(tideOn() ? 'tide' : 'dice');
+  let d = document.getElementById('dice-shelf');
+  if (!d) {
+    d = document.createElement('dialog'); d.id = 'dice-shelf'; d.className = 'sheet dice-shelf'; d.setAttribute('aria-label', '骰命之書');
+    d.innerHTML = '<h2>骰命之書</h2><p>要翻開哪一本？</p><div class="dice-shelf__list"><button type="button" data-go="dice"><b>《以龍之名》</b><small>' + (diceStoryOpen() ? '卷一・最後一條龍' : '卷一・故事已收起，書頁和居民還在') + '</small></button><button type="button" data-go="tide"><b>《潮汐之下》</b><small>卷二・霧汐鎮，一九二六</small></button></div><button type="button" class="dice-shelf__close" data-go="">先不要</button>';
+    d.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (!b && e.target !== d) return; d.close(); if (b?.dataset.go) showView(b.dataset.go); });
+    document.body.append(d);
+  }
+  d.showModal();
+}
+$('home-dice').addEventListener('click', openDiceShelf);
 $('home-ribbon').addEventListener('click', () => ribbonTable.open());
 // 首頁的活動鍵（湘 11/25）：活動開跑後（討伐中、墨玉閣還開著）直接點進討伐頁的活動區；名字用活動名
 // 位置：湘 11/25 選 C＝培育／今日願望上方的寬卡片

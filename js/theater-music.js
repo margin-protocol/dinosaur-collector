@@ -20,6 +20,7 @@ export function musicOn() { try { return localStorage.getItem(KEY) !== 'off'; } 
 export function setMusicOn(on) {
   try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch {}
   if (on && want) startTheaterMusic(want); else if (!on) stopSource();
+  try { document.dispatchEvent(new CustomEvent('theater-music', { detail: { on } })); } catch {} // 別的畫面的 ♪ 按鈕跟著變（湘 12/10 試玩：劇場關了書頁還顯示開）
 }
 
 function context() {

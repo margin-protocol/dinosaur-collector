@@ -202,10 +202,10 @@
 @keyframes tideFlash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
 
 /* 章末動畫（湘 12/10）：黑底白字，一句一句慢慢浮出來；CH02 紅色 */
-.tide-endfx { position: fixed; inset: 0; z-index: 80; background: #000; color: #f2efe8; display: grid; place-items: center; padding: 32px 26px; text-align: center; opacity: 0; transition: opacity .9s; cursor: pointer; font-family: var(--font-display); }
+.tide-endfx { position: fixed; inset: 0; z-index: 80; background: #000; color: #f2efe8; display: grid; place-items: center; padding: 32px 26px; text-align: center; opacity: 0; transition: opacity .5s; cursor: pointer; font-family: var(--font-display); }
 .tide-endfx.is-on { opacity: 1; } .tide-endfx.is-off { opacity: 0; transition-duration: .7s; }
 .tide-endfx__in { display: grid; gap: 18px; max-width: 420px; }
-.tide-endfx p, .tide-endfx__tap { opacity: 0; filter: blur(6px); transform: translateY(6px); animation: tideRise 2.6s ease-out forwards; animation-delay: var(--d); }
+.tide-endfx p, .tide-endfx__tap { opacity: 0; filter: blur(6px); transform: translateY(6px); animation: tideRise 1.6s ease-out forwards; animation-delay: var(--d); }
 .tide-endfx.is-all p, .tide-endfx.is-all .tide-endfx__tap { animation-delay: 0s; animation-duration: .6s; }
 .tide-endfx .is-head { font: 12px var(--font-mono); letter-spacing: .32em; color: #8d8a84; }
 .tide-endfx .is-title { font-size: 20px; letter-spacing: .06em; }
@@ -237,3 +237,6 @@
 .tide-ti { display: grid; grid-template-columns: 72px 1fr; gap: 10px; margin: 8px 0; padding: 10px; border-radius: 12px; background: rgba(255, 255, 255, .04); border: 1px dashed rgba(214, 184, 120, .35); }
 .tide-ti img { width: 72px; height: 72px; object-fit: contain; }
 .tide-ti b { display: block; } .tide-ti small { color: #a99; font-style: italic; } .tide-ti p { margin: 4px 0 0; font-size: 13px; line-height: 1.6; }
+
+.tide-legend { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13px; line-height: 1.6; }
+.tide-legend b { margin-right: 6px; color: var(--t-amber); }

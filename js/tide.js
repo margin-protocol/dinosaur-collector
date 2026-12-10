@@ -360,14 +360,14 @@ function rollCheck(run, o, rng, pushed = false) {
   const sk = o.check.skills.reduce((a, b) => (skillOf(run, b) >= skillOf(run, a) ? b : a));
   const skill = skillOf(run, sk);
   const { net, why } = diceFor(run, sk, o);
-  const { v, tens } = d100(net, rng);
+  const { v, tens, unit } = d100(net, rng);
   const g = grade(v, skill);
   const ok = g === 4 || g >= o.check.lv;
   let kind = g === 4 ? 'crit' : g === -1 ? 'fumble' : ok ? 'ok' : 'fail';
   // 偵探：每章第一次偵查失敗，線索還是拿得到（RULES 3-2）
   let gift = false;
   if (kind === 'fail' && !pushed && sk === '偵查' && run.prof === '偵探' && !run.chUsed.gift && (o.out.ok || []).some((b) => b.fx?.clue)) { run.chUsed.gift = true; gift = true; }
-  const r = { skill: sk, value: skill, need: o.check.lv, roll: v, tens, net, why, grade: g, ok, kind, pushed, gift };
+  const r = { skill: sk, value: skill, need: o.check.lv, roll: v, tens, unit, net, why, grade: g, ok, kind, pushed, gift };
   run.feed.push({ roll: r });
   return r;
 }

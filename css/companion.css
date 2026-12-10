@@ -331,6 +331,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .update-pill > span:first-child { font-size:22px; }
 .update-pill b { display:block; font:14px var(--font-display); color:#ffd9a8; }
 .update-pill small { font-size:12px; opacity:.85; }
+.update-pill__x { margin-left:auto; padding:4px 2px 4px 10px; font-size:20px; line-height:1; opacity:.7; }
 @keyframes update-drop { from { opacity:0; translate:-50% -20px; } }
 .whats-new__entry { text-align:left; margin-bottom:12px; }
 .whats-new__entry small { color:#f6ede699; font-size:11px; letter-spacing:.06em; }
@@ -1890,3 +1891,12 @@ button.series-badge[aria-pressed="true"] { background:#ffd9a81f; outline:1px sol
 button.series-badge[aria-pressed="true"] span::after { content:'戴著'; display:block; font-size:10px; color:#ffd9a8; }
 /* 冬日奇譚預告卡：點了看宣傳片（湘 12/10） */
 .home-event.has-pv .home-event__go { flex:none; margin-left:auto; padding:4px 10px; border-radius:999px; background:#f6eedde6; color:#a0262e; font-size:12px; letter-spacing:.06em; position:relative; z-index:1; white-space:nowrap; }
+
+/* 骰命之書選本（湘 12/10） */
+.dice-shelf h2 { margin:0 0 4px; font:20px var(--font-display); }
+.dice-shelf p { margin:0 0 14px; opacity:.8; font-size:13px; }
+.dice-shelf__list { display:grid; gap:10px; }
+.dice-shelf__list button { display:grid; gap:2px; padding:12px 14px; border-radius:14px; border:1px solid #ffd9a855; background:#ffffff0d; color:inherit; text-align:left; }
+.dice-shelf__list b { font:15px var(--font-display); }
+.dice-shelf__list small { font-size:12px; opacity:.75; }
+.dice-shelf__close { margin-top:12px; border:0; background:none; color:inherit; opacity:.7; font-size:13px; padding:8px; }
