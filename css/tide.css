@@ -220,3 +220,8 @@
 
 .tide-mini--icon { min-width: 34px; padding-left: 0; padding-right: 0; text-align: center; }
 .tide-mini--icon.is-off { opacity: .4; }
+
+.tide-replay { grid-column: 1 / -1; font-size: 13px; color: var(--t-muted); }
+.tide-replay summary { cursor: pointer; padding: 4px 0; color: var(--t-amber); }
+.tide-replay > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tide-replay .tide-note { margin: 4px 0 0; font-size: 12px; }

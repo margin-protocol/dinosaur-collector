@@ -24,7 +24,7 @@ export function ensureTide(state) {
   const t = state.tide && typeof state.tide === 'object' ? state.tide : {};
   const files = Array.from({ length: SLOTS }, (_, i) => (t.files?.[i] && typeof t.files[i] === 'object' ? t.files[i] : null));
   state.tide = {
-    ...(t.run && typeof t.run === 'object' && t.run.ch ? { run: t.run } : {}),
+    ...(t.run && typeof t.run === 'object' && (t.run.ch || t.run.pendingSnap || t.run.wait?.kind === 'rested') ? { run: t.run } : {}), // CH10 休息完 ch 是 null：還沒存檔前不能丟（12/10 卡點）
     files,
     seen: { npcs: [...new Set(t.seen?.npcs || [])], frags: [...new Set(t.seen?.frags || [])], docs: [...new Set(t.seen?.docs || [])] },
     runs: Number.isSafeInteger(t.runs) ? t.runs : 0,
