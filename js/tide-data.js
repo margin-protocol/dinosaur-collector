@@ -50,14 +50,14 @@ export const RECAP = {
 };
 
 export const NPCS = {
-  'MW-001': { name: '艾德蒙・韋爾', en: 'Edmund Vale', role: '醫師', age: 46, art: 'npc-mw-001-edmund-v3', alt: 'npc-mw-001-edmund-alt' },
-  'MW-002': { name: '維克多・布萊克伍德', en: 'Victor Blackwood', role: '鎮長', age: 58, art: 'npc-mw-002-victor-v3' },
-  'MW-003': { name: '伊芙琳・布萊克伍德', en: 'Evelyn Blackwood', role: '鎮長夫人', age: 49, art: 'npc-mw-003-evelyn-v3', alt: 'npc-mw-003-evelyn-alt', ghost: true },
-  'MW-004': { name: '馬修・阿什福德', en: 'Matthew Ashford', role: '神父', age: 37, art: 'npc-mw-004-matthew-v3' },
-  'MW-005': { name: '塞繆爾・里德', en: 'Samuel Reed', role: '燈塔管理員', age: 63, art: 'npc-mw-005-samuel-v3' },
-  'MW-006': { name: '比阿特麗斯・芬奇', en: 'Beatrice Finch', role: '海洋生物研究員', age: 29, art: 'npc-mw-006-beatrice-v3' },
-  'MW-007': { name: '艾莉絲・莫羅', en: 'Alice Morrow', role: '灰鷗旅館老闆娘', age: 34, art: 'npc-mw-007-alice-v3', alt: 'npc-mw-007-alice-alt' },
-  'MW-008': { name: '奧利弗・莫羅', en: 'Oliver Morrow', role: '艾莉絲的孩子', age: 9, art: 'npc-mw-008-oliver-v3' },
+  'MW-001': { name: '艾德蒙・韋爾', en: 'Edmund Vale', role: '醫師', age: 46, art: 'npc-mw-001-edmund-v4', alt: 'npc-mw-001-edmund-alt2' },
+  'MW-002': { name: '維克多・布萊克伍德', en: 'Victor Blackwood', role: '鎮長', age: 58, art: 'npc-mw-002-victor-v4' },
+  'MW-003': { name: '伊芙琳・布萊克伍德', en: 'Evelyn Blackwood', role: '鎮長夫人', age: 49, art: 'npc-mw-003-evelyn-v4', alt: 'npc-mw-003-evelyn-alt2', ghost: true },
+  'MW-004': { name: '馬修・阿什福德', en: 'Matthew Ashford', role: '神父', age: 37, art: 'npc-mw-004-matthew-v4' },
+  'MW-005': { name: '塞繆爾・里德', en: 'Samuel Reed', role: '燈塔管理員', age: 63, art: 'npc-mw-005-samuel-v4' },
+  'MW-006': { name: '比阿特麗斯・芬奇', en: 'Beatrice Finch', role: '海洋生物研究員', age: 29, art: 'npc-mw-006-beatrice-v4' },
+  'MW-007': { name: '艾莉絲・莫羅', en: 'Alice Morrow', role: '灰鷗旅館老闆娘', age: 34, art: 'npc-mw-007-alice-v4', alt: 'npc-mw-007-alice-alt2' },
+  'MW-008': { name: '奧利弗・莫羅', en: 'Oliver Morrow', role: '艾莉絲的孩子', age: 9, art: 'npc-mw-008-oliver-v4' },
 };
 // 劇本裡用短名（信任 馬修 +1）
 export const NPC_SHORT = { 韋爾: 'MW-001', 艾德蒙: 'MW-001', 維克多: 'MW-002', 伊芙琳: 'MW-003', 馬修: 'MW-004', 塞繆爾: 'MW-005', 芬奇: 'MW-006', 比阿特麗斯: 'MW-006', 艾莉絲: 'MW-007', 奧利弗: 'MW-008' };

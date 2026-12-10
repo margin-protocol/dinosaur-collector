@@ -49,7 +49,7 @@ export function tiStory(kind, seen = {}, bg = null) {
   const recall = seen[other] && !seen[kind] ? e.recall : [];
   const lines = [...e.lines, ...recall, ...e.tail];
   const scene = bg && SCENES[bg] ? bg : e.bg || 'BG-MW-005';
-  const actors = { mw_ti: { name: '？？？', src: [`${ART}${e.art}.webp`] }, mw_alice: { name: '艾莉絲', src: [`${ART}npc-mw-007-alice-v3.webp`] } };
+  const actors = { mw_ti: { name: '？？？', src: [`${ART}${e.art}.webp`] }, mw_alice: { name: '艾莉絲', src: [`${ART}npc-mw-007-alice-v4.webp`] } };
   let castTi = false;
   const beats = lines.map((l, i) => {
     const m = l.match(/^(旁白|T|A)：(.*)$/); const who = m[1] === 'T' ? 'mw_ti' : m[1] === 'A' ? 'mw_alice' : null;
