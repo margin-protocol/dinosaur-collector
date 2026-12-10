@@ -1,5 +1,5 @@
 // 數獨小遊戲的畫面（規則在 sudoku.js）
-import { LEVELS, REWARD, HINTS, playOf, puzzleOf, isGiven, dailyPaid, enter, toggleNote, undo, hint, newPractice, restart, fmtSec, BOOK_PAGES, BOOK_NAME, BOOK_DAILY, BOOK_GIFTS, bookStars, pageOpen, pageSaved, openPage, pageStars, canFace, castOf, setFace, reshuffleCast } from './sudoku.js';
+import { LEVELS, REWARD, HINTS, isHell, hintsOf, hellStars, HELL_FREE, HELL_REWARD, playOf, puzzleOf, isGiven, dailyPaid, enter, toggleNote, undo, hint, newPractice, restart, fmtSec, BOOK_PAGES, BOOK_NAME, BOOK_DAILY, BOOK_GIFTS, bookStars, pageOpen, pageSaved, openPage, pageStars, canFace, castOf, setFace, reshuffleCast } from './sudoku.js';
 import { CHARACTERS } from './eggs.js';
 
 const faceSrc = (no) => `assets/characters/${CHARACTERS[no].image}.webp`;
@@ -17,6 +17,7 @@ const shortName = (no) => CHARACTERS[no].label || CHARACTERS[no].name;
 const LINES = {
   start: ['今天的題目我偷看過了，不難……應該。', '先找只差一兩格的那一宮，會順很多。', '卡住的時候換一行看看，我都這樣。'],
   wrong: ['這格好像不太對喔。', '嗯……再看一次同一行？', '紅色那格跟別人撞到了。'],
+  hell: ['地獄級……你確定？我先躲到旁邊。', '這題光看不夠，要記筆記慢慢刪。', '錯兩次以內都還是三星，放心填。'],
   solved: ['解開了！我就知道你可以。', '好厲害，一格都沒漏掉。', '收工！要不要再來一盤？'],
 };
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -54,7 +55,9 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
       b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(id === level));
       const paid = dailyPaid(s, id, date());
       if (paid) b.classList.add('is-done');
-      b.innerHTML = `${l.label}<small>${paid ? '✓ 今天解完了' : `+${REWARD[id]} 能量`}</small>`;
+      if (l.hell) b.classList.add('is-hell');
+      const hp = l.hell && s.sudoku.play.hell?.seed === date() && s.sudoku.play.hell.done ? hellStars(s.sudoku.play.hell) : 0;
+      b.innerHTML = `${l.label}<small>${paid ? (hp ? `${'★'.repeat(hp)}${'☆'.repeat(3 - hp)}` : '✓ 解完了') : l.hell ? `最多 +${REWARD[id]}` : `+${REWARD[id]} 能量`}</small>`;
       b.addEventListener('click', async () => { if (id === level) return; await saveTime(); level = id; sel = -1; line = ''; await act((s) => { playOf(s, level, date()); }); render(); startClock(); });
       return b;
     }));
@@ -62,7 +65,9 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
   function renderMeta() {
     const p = play();
     $('sudoku-time').textContent = `⏱ ${fmtSec(p.done ? p.sec : sec)}`;
-    $('sudoku-mis').textContent = p.practice ? `練習題 · 填錯 ${p.mis} 次` : `填錯 ${p.mis} 次`;
+    const hell = tab !== 'page' && isHell(level);
+    const hs = hellStars(p);
+    $('sudoku-mis').textContent = p.practice ? `練習題 · 填錯 ${p.mis} 次` : hell ? (p.mis <= HELL_FREE ? `免扣星 ${p.mis}/${HELL_FREE}` : `填錯 ${p.mis} 次 ${'★'.repeat(hs)}${'☆'.repeat(3 - hs)}`) : `填錯 ${p.mis} 次`;
   }
   function renderGrid() {
     const p = play(); const { solution } = puzzleOf(p, cur()); const cast = faceOn() ? castOf(getState()) : null;
@@ -98,10 +103,11 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
     }));
     $('sudoku-note').setAttribute('aria-pressed', String(noteMode));
     $('sudoku-quick').setAttribute('aria-pressed', String(quick));
-    $('sudoku-hint').textContent = `提示 ${Math.max(0, HINTS - p.hint)}`;
+    const hl = tab === 'page' ? HINTS : hintsOf(level);
+    $('sudoku-hint').textContent = hl ? `提示 ${Math.max(0, hl - p.hint)}` : '沒有提示';
     for (const id of ['sudoku-undo', 'sudoku-erase', 'sudoku-note', 'sudoku-quick', 'sudoku-hint', 'sudoku-restart']) $(id).disabled = Boolean(p.done);
     $('sudoku-undo').disabled = Boolean(p.done) || !p.h.length;
-    $('sudoku-hint').disabled = Boolean(p.done) || p.hint >= HINTS;
+    $('sudoku-hint').disabled = Boolean(p.done) || p.hint >= hl;
   }
   function renderFoot() {
     const p = play(); const s = getState();
@@ -119,11 +125,11 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
     $('sudoku-more').textContent = '再來一盤（練習）';
     const paid = dailyPaid(s, level, date());
     $('sudoku-sub').textContent = p.practice ? '練習題：解著玩，沒有獎勵' : `${Number(date().slice(5, 7))}/${Number(date().slice(8))} 的題目，大家今天都是同一題`;
-    $('sudoku-line').textContent = line || (p.done ? pick(LINES.solved) : pick(LINES.start));
+    $('sudoku-line').textContent = line || (p.done ? pick(LINES.solved) : isHell(level) ? pick(LINES.hell) : pick(LINES.start));
     const best = s.sudoku.total.best[level];
     $('sudoku-note-text').textContent = p.done
       ? `用了 ${fmtSec(p.sec)}${best ? `，${LEVELS[level].label}最快 ${fmtSec(best)}` : ''}。`
-      : (paid ? '今天這個難度的獎勵領過了，可以一直練習。' : `今天第一次解完${LEVELS[level].label}題 +${REWARD[level]} 能量。`) + (faceOn() ? '頭像模式解完，盤上九位各 +3 好感（每位每天一次）。' : '');
+      : (paid ? '今天這個難度的獎勵領過了，可以一直練習。' : isHell(level) ? `地獄級沒有提示。犯錯 ${HELL_FREE} 次內三星 +${HELL_REWARD[3]}，3～4 次兩星 +${HELL_REWARD[2]}，再多一星 +${HELL_REWARD[1]} 能量。不解也沒關係。` : `今天第一次解完${LEVELS[level].label}題 +${REWARD[level]} 能量。`) + (faceOn() ? '頭像模式解完，盤上九位各 +3 好感（每位每天一次）。' : '');
     $('sudoku-more').hidden = !p.done;
   }
   const faceOn = () => Boolean(getState().sudoku?.face) && canFace(getState());
@@ -187,7 +193,7 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
         if (r.reward || b.gifts.length || r.bond?.length) onReward?.(r);
         render(); showFinish(r); return;
       }
-      line = r.reward ? `解開了！今天的${LEVELS[level].label}題 +${r.reward} 能量${bond ? `，${bond}` : ''}。` : bond ? `解開了！${bond}。` : pick(LINES.solved);
+      line = r.reward ? `解開了！今天的${LEVELS[level].label}題${r.stars ? ` ${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}` : ''} +${r.reward} 能量${bond ? `，${bond}` : ''}。` : bond ? `解開了！${bond}。` : pick(LINES.solved);
       if (r.reward || r.bond?.length) onReward?.(r);
       render(); showFinish(r); return;
     }
@@ -202,23 +208,23 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
       return n <= BOOK_PAGES && pageOpen(s, n) ? { label: `下一頁：第 ${n} 頁`, go: () => goPage(n) } : { label: '回謎題本', go: () => $('sudoku-back').click() };
     }
     const ids = Object.keys(LEVELS); const i = ids.indexOf(level);
-    const left = [...ids.slice(i + 1), ...ids.slice(0, i)].find((id) => !dailyPaid(s, id, date()));
+    const left = [...ids.slice(i + 1), ...ids.slice(0, i)].find((id) => !isHell(id) && !dailyPaid(s, id, date())); // 地獄級不強制，不排進「下一關」
     if (left) return { label: `下一關：${LEVELS[left].label}`, go: () => $('sudoku-levels').querySelectorAll('.sdk-level')[ids.indexOf(left)].click() };
     return { label: '再來一盤（練習）', go: () => $('sudoku-more').click() };
   }
   function showFinish(r) {
     $('sudoku-done')?.remove();
     const p = play();
-    const stars = r.book ? r.book.stars : 0;
+    const stars = r.book ? r.book.stars : r.stars || 0;
     const gifts = [];
-    if (r.reward) gifts.push({ icon: '⚡', text: `能量 +${r.reward}`, note: r.book ? '今天第一頁' : `${LEVELS[level].label}・今天第一次` });
+    if (r.reward) gifts.push({ icon: '⚡', text: `能量 +${r.reward}`, note: r.book ? '今天第一頁' : r.stars ? `地獄 ${r.stars} 星` : `${LEVELS[level].label}・今天第一次` });
     for (const g of r.book?.gifts || []) gifts.push({ icon: g.title ? '🏅' : g.wishEgg ? '🥚' : g.fossils ? '🦴' : '⚡', text: g.label, note: `集滿 ${g.stars}★` });
     const ups = (r.bond || []).filter((x) => x.up?.length);
     const next = nextStep();
     const el = document.createElement('div'); el.id = 'sudoku-done'; el.className = 'sdk-done sdk-done--a'; // 湘 12/8 選 A 置中獎勵卡 el.setAttribute('role', 'status');
     const title = r.book ? `第 ${r.book.page} 頁 解開了` : p.practice ? '練習題 解開了' : `${LEVELS[level].label}題 解開了`;
     const statLine = `用時 ${fmtSec(p.sec)}・填錯 ${p.mis} 次・提示 ${p.hint} 次`;
-    const starHtml = r.book ? `<div class="sdk-done__stars">${[1, 2, 3].map((k) => `<i class="${k <= stars ? 'on' : ''}" style="--d:${k}">★</i>`).join('')}</div>` : '';
+    const starHtml = stars ? `<div class="sdk-done__stars">${[1, 2, 3].map((k) => `<i class="${k <= stars ? 'on' : ''}" style="--d:${k}">★</i>`).join('')}</div>` : '';
     const giftHtml = gifts.length ? `<ul class="sdk-done__gifts">${gifts.map((g) => `<li><span class="sdk-done__ico">${g.icon}</span><b>${g.text}</b><small>${g.note}</small></li>`).join('')}</ul>` : '';
     const bondHtml = r.bond?.length ? `<div class="sdk-done__bond"><span class="sdk-done__faces">${r.bond.slice(0, 9).map(() => '<i></i>').join('')}</span><span><b>💗 ${r.bond.length} 位居民好感 +3</b>${ups.length ? `<small>${ups.map((x) => `${shortName(x.no)} 升到 Lv.${x.level}`).join('、')}</small>` : '<small>每位每天一次</small>'}</span></div>` : '';
     const none = !gifts.length && !r.bond?.length ? `<p class="sdk-done__none">${p.practice ? '練習題沒有獎勵，純粹好玩。' : '今天這一關的獎勵領過了。'}</p>` : '';

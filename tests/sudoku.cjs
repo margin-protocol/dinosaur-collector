@@ -52,7 +52,7 @@ await p.waitForTimeout(300);I=await info();
 assert.equal(I.energy,e0+10,'簡單 +10 能量');assert.deepEqual(I.paid.levels,['easy']);assert(I.pl.done);
 assert.match(await p.textContent('#sudoku-line'),/\+10 能量/);
 assert(await p.isVisible('#sudoku-done'),'完成小卡');assert.match(await p.textContent('#sudoku-done'),/能量 \+10/);assert.match(await p.textContent('#sudoku-done .sdk-done__next'),/下一關：普通/);await shot('done');await dismiss();assert(await p.isVisible('#sudoku-more'));
-assert.match(await p.textContent('#sudoku-levels'),/今天解完了/);
+assert.match(await p.textContent('#sudoku-levels'),/解完了/);
 await shot('solved');
 // 練習題：沒有獎勵
 await dismiss();await p.click('#sudoku-more');await p.waitForTimeout(200);I=await info();assert(I.pl.practice);
@@ -115,6 +115,20 @@ for(const i of e3)assert.equal((await cell(i).textContent()).trim(),String(P3.so
 assert.notEqual((await p.textContent('#sudoku-time')).trim(),'⏱ 00:00','計時沒歸零');
 await p.click('#sudoku-back');await p.waitForTimeout(200);
 await dismiss();await p.click('#sudoku-tabs [data-tab="daily"]');await p.waitForTimeout(200);assert(await p.isVisible('#sudoku-levels'));
+// 地獄級（湘 12/10）：不強制、沒有提示、犯錯 2 次內三星 +50；不排進「下一關」
+await p.click('.sdk-level:has-text("地獄")');await p.waitForTimeout(400);I=await info();assert.equal(I.lv,'hell');
+assert([...I.g].filter(c=>c!=='0').length<=24,'地獄提示數 ≤24');
+assert(await p.locator('#sudoku-hint').isDisabled(),'地獄沒有提示');assert.match(await p.textContent('#sudoku-hint'),/沒有提示/);
+let eH=I.energy;let hE=[...I.g].map((c,i)=>c==='0'?i:-1).filter(i=>i>=0);
+for(const k of [0,1]){await cell(hE[k]).click();await key(I.sol[hE[k]]%9+1).click();await p.waitForTimeout(80);}
+assert.match(await p.textContent('#sudoku-mis'),/免扣星 2\/2/);
+await shot('hell');
+for(const i of hE){await cell(i).click();await key(I.sol[i]).click();}
+await p.waitForTimeout(300);I=await info();assert.equal(I.energy,eH+50,'地獄三星 +50');
+assert.equal(await p.locator('#sudoku-done .sdk-done__stars i.on').count(),3,'完成卡三顆星');
+assert.match(await p.textContent('.sdk-level:has-text("地獄")'),/★★★/);
+assert.deepEqual(await p.evaluate(async()=>{const S=await import('/js/sudoku.js');return [0,2,3,4,5,9].map(m=>S.hellStars({mis:m}));}),[3,3,2,2,1,1]);
+await dismiss();
 // 換日：題目換成今天的、獎勵重新算
 await p.evaluate(async(k)=>{const s=JSON.parse(localStorage.getItem(k));s.sudoku.date='2000-01-01';s.sudoku.paid={date:'2000-01-01',levels:['easy']};for(const l in s.sudoku.play)s.sudoku.play[l].seed='2000-01-01';localStorage.setItem(k,JSON.stringify(s));},I.k);
 await p.reload();await p.waitForTimeout(900);I=await info();assert.deepEqual(I.paid.levels,[]);assert.equal(I.paid.date,I.date);

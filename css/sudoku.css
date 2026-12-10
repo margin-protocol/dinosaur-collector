@@ -3,7 +3,7 @@
 .sdk-dialog, .sdk-dialog button { font-family:var(--font-serif-mix, var(--font-display)); }
 .sdk-dialog .sdk-cell, .sdk-dialog .sdk-key, .sdk-dialog .sdk-notes, .sdk-dialog .sdk-page b, .sdk-dialog .sdk-meta { font-family:"Noto Serif TC", "Noto Serif CJK TC", serif; font-variant-numeric:lining-nums tabular-nums; font-feature-settings:"lnum" 1, "tnum" 1; }
 .sdk-sub { margin:-2px 0 10px; font-size:12px; opacity:.75; }
-.sdk-levels { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:0 0 10px; }
+.sdk-levels { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:0 0 10px; }
 .sdk-level { padding:7px 0 6px; border-radius:12px; border:1px solid #ffffff22; background:#ffffff08; color:inherit; font-size:13px; line-height:1.3; }
 .sdk-level small { display:block; font-size:10.5px; opacity:.7; }
 .sdk-level[aria-checked="true"] { border-color:#ffd9a8; background:#ffd9a81c; color:#ffd9a8; }
@@ -158,3 +158,10 @@
 .sdk-cell { min-width:0; min-height:0; aspect-ratio:1; overflow:hidden; }
 .sdk-page { position:relative; }
 .sdk-page__mid { position:absolute; top:4px; right:5px; font:600 9.5px/1 var(--font-display); font-style:normal; color:#9fe3c0; }
+/* 地獄級（湘 12/10）：不強制，顏色壓暗一點跟前三個分開 */
+.sdk-level.is-hell { border-style:dashed; border-color:#ff8a8a55; color:#ffb3b3; }
+.sdk-level.is-hell[aria-checked="true"] { border-style:solid; border-color:#ff8a8a; background:#ff8a8a1c; color:#ffc2c2; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .sdk-level.is-hell { color:var(--t-danger); border-color:var(--t-danger); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .sdk-level.is-hell[aria-checked="true"] { color:var(--t-danger); border-color:var(--t-danger); background:var(--t-selected); }
+.sdk-meta > span, .sdk-mode button { white-space:nowrap; }
+.sdk-level { white-space:nowrap; }

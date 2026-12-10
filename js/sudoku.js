@@ -5,7 +5,10 @@ export const LEVELS = {
   easy: { label: '簡單', clues: 40 },
   normal: { label: '普通', clues: 32 },
   hard: { label: '困難', clues: 26 },
+  // 地獄級（湘 12/10）：不強制，給喜歡數獨的人。提示數 ≤24，而且光靠「唯一候選」解不完；沒有提示，犯錯 2 次內不扣星
+  hell: { label: '地獄', clues: 22, hell: true },
 };
+export const isHell = (level) => Boolean(LEVELS[level]?.hell);
 
 function rng(seed) {
   let h = 2166136261 >>> 0;
@@ -38,8 +41,40 @@ export function countSolutions(g, limit = 2) {
   return total;
 }
 
+// 只用「這格只剩一個數字能填」和「這個數字在這一行／列／宮只剩一格能放」能不能解完
+export function singlesSolve(p) {
+  const g = p.slice(); let prog = true;
+  while (prog) {
+    prog = false;
+    for (let i = 0; i < 81; i++) if (!g[i]) { let only = 0, n = 0; for (let v = 1; v <= 9 && n < 2; v++) if (canPlace(g, i, v)) { only = v; n += 1; } if (n === 1) { g[i] = only; prog = true; } }
+    for (const u of UNITS) for (let v = 1; v <= 9; v++) {
+      if (u.some((i) => g[i] === v)) continue;
+      let spot = -1, n = 0; for (const i of u) if (!g[i] && canPlace(g, i, v)) { spot = i; if (++n > 1) break; }
+      if (n === 1) { g[spot] = v; prog = true; }
+    }
+  }
+  return g.every(Boolean);
+}
+const UNITS = [];
+for (let k = 0; k < 9; k++) {
+  UNITS.push([...Array(9).keys()].map((c) => k * 9 + c), [...Array(9).keys()].map((r) => r * 9 + k));
+  const br = Math.floor(k / 3) * 3, bc = (k % 3) * 3; UNITS.push([...Array(9).keys()].map((j) => (br + Math.floor(j / 3)) * 9 + bc + (j % 3)));
+}
+// 地獄題：同一個 seed 依序試，挑第一題「提示數 ≤24 而且要用到候選刪減」的；都沒有就拿提示最少的
+function makeHell(seed) {
+  let best = null;
+  for (let k = 0; k < 60; k++) {
+    const q = makePuzzle(`${seed}|hell|${k}`, LEVELS.hell.clues);
+    const n = q.puzzle.filter(Boolean).length;
+    if (n <= 24 && !singlesSolve(q.puzzle)) return q;
+    if (!best || n < best.n) best = { ...q, n };
+  }
+  return { puzzle: best.puzzle, solution: best.solution };
+}
+
 // 產生一題：{ puzzle: 81 格（0＝空）, solution }，同一個 seed＋難度永遠同一題，而且只有一個解。
 export function makePuzzle(seed, level = 'normal') {
+  if (level === 'hell') return makeHell(seed);
   const r = rng(`${seed}|${level}`);
   const solution = Array(81).fill(0); fill(solution, r);
   const puzzle = solution.slice();
@@ -63,10 +98,15 @@ export function conflicts(g) {
 export const solved = (g, solution) => g.every((v, i) => v === solution[i]);
 
 // ── 存檔：state.sudoku ───────────────────────────────────────────
-// { date: 今天, level: 上次選的難度, play: { easy|normal|hard: 盤面 }, paid: { date, levels: [] }, total: { solved, easy, normal, hard, best: { 難度: 秒 } } }
+// { date: 今天, level: 上次選的難度, play: { easy|normal|hard|hell: 盤面 }, paid: { date, levels: [] }, total: { solved, easy, normal, hard, hell, hell3 地獄三星次數, best: { 難度: 秒 } } }
 // 盤面 { seed, practice, g: 81 字的字串（0＝空）, n: { 格: 筆記位元 }, mis 填錯次數, hint 用了幾次提示, sec 花了幾秒, done 解完的時間, h: 復原紀錄 [[格, 舊值, 舊筆記]] }
-export const REWARD = { easy: 10, normal: 20, hard: 30 };
+export const REWARD = { easy: 10, normal: 20, hard: 30, hell: 50 };
 export const HINTS = 3;
+export const hintsOf = (level) => (isHell(level) ? 0 : HINTS);
+// 地獄級星星：犯錯 2 次內三星，3～4 次兩星，再多一星；獎勵 50／40／30 能量
+export const HELL_FREE = 2;
+export const HELL_REWARD = { 3: 50, 2: 40, 1: 30 };
+export const hellStars = (play) => (play.mis <= HELL_FREE ? 3 : play.mis <= HELL_FREE + 2 ? 2 : 1);
 const UNDO_MAX = 60;
 const LEVEL_IDS = Object.keys(LEVELS);
 const SLOTS = [...LEVEL_IDS, 'book'];
@@ -92,7 +132,7 @@ export function ensureSudoku(state, date) {
     paid: old.paid && old.paid.date === date && Array.isArray(old.paid.levels) ? { date, levels: old.paid.levels.filter((l) => LEVEL_IDS.includes(l)) } : { date, levels: [] },
     face: Boolean(old.face),
     cast: Array.isArray(old.cast) ? old.cast.filter((no) => typeof no === 'string').slice(0, 9) : [],
-    total: { solved: total.solved | 0, easy: total.easy | 0, normal: total.normal | 0, hard: total.hard | 0, best: total.best && typeof total.best === 'object' ? total.best : {} },
+    total: { solved: total.solved | 0, easy: total.easy | 0, normal: total.normal | 0, hard: total.hard | 0, hell: total.hell | 0, hell3: total.hell3 | 0, best: total.best && typeof total.best === 'object' ? total.best : {} },
   };
   const ob = old.book && typeof old.book === 'object' ? old.book : {};
   s.book = {
@@ -163,6 +203,7 @@ export function undo(state, level, date) {
 export function hint(state, level, date, sel) {
   const play = playOf(state, level, date);
   if (play.done) return { ok: false };
+  if (isHell(level)) return { ok: false, msg: '地獄級沒有提示，靠自己！' };
   if (play.hint >= HINTS) return { ok: false, msg: `這一盤的 ${HINTS} 次提示用完了` };
   const { solution } = puzzleOf(play, level);
   const need = (i) => Number(play.g[i]) !== solution[i];
@@ -178,18 +219,20 @@ function finishIfSolved(state, level, date, play) {
   if (![...play.g].every((ch, k) => Number(ch) === solution[k])) return { solved: false };
   play.done = Date.now(); play.h = []; play.n = {};
   const t = state.sudoku.total;
-  t.solved += 1; t[level] += 1;
+  t.solved += 1; t[level] = (t[level] | 0) + 1;
+  const stars = isHell(level) ? hellStars(play) : 0;
   if (!t.best[level] || play.sec < t.best[level]) t.best[level] = play.sec;
   let reward = 0; let book = null;
   if (play.page) book = finishPage(state, play, date);
   else if (!play.practice && play.seed === date && !dailyPaid(state, level, date)) {
-    reward = REWARD[level];
+    reward = isHell(level) ? HELL_REWARD[stars] : REWARD[level];
+    if (stars === 3) t.hell3 = (t.hell3 | 0) + 1;
     state.energy = (state.energy || 0) + reward;
     state.sudoku.paid = { date, levels: [...(state.sudoku.paid?.date === date ? state.sudoku.paid.levels : []), level] };
   }
   const bond = [];
   if (state.sudoku.face) for (const no of castOf(state)) { const r = gainBond(state, no, 'sudoku', date); if (r.added) bond.push({ no, ...r }); }
-  return { solved: true, reward: book ? book.bonus : reward, bond, book };
+  return { solved: true, reward: book ? book.bonus : reward, bond, book, stars };
 }
 
 // ── 頭像模式：1～9 換成九位居民 ─────────────────────────────
