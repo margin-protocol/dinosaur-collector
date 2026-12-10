@@ -517,6 +517,9 @@ const CHARACTER_TABLE = {
   // 只給贊助（課金）玩家，不進任何蛋池。贊助系統上線前由湘從營運後台「指定居民」寄（gifts.js 會換成贊助紀念蛋）。
   // sponsor：沒有的人圖鑑看不到這格（dexVisible），也不算進圖鑑總數
   '140': { no: '140', name: '幕後金主・ㄊㄧ', rarity: 'UR', line: '「……妳又要做什麼了？」', image: 'siang-140-sponsor-ti', series: 'devteam', special: true, sponsor: true, he: true },
+  // 拾光而不藏・小湘（湘 12/10 畫）：天氣支線《偷走天空的人》通關 SSR，不進蛋池（side.js line.resident）。sidePreview:true＝只有測試服；湘說「上」改 '2026-12-21T00:00:00+08:00'
+  // 文案是德寶暫稿，等皮寶 #273（docs/SIANG_141_GATHER_LIGHT.md）
+  '141': { no: '141', name: '拾光而不藏・小湘', rarity: 'SSR', line: '「我收藏的是與你相遇的那一刻，而不是你。」', image: 'siang-141-gather-light', series: 'weather', sidePreview: true },
   '127': { no: '127', name: '紅絲帶・小湘', rarity: 'SSR', line: '「我們可以共享一張餐桌，也可以共享一個明天。」', image: 'siang-127-red-ribbon', series: 'memorial', special: true },
   // 異世・骰命之書《以龍之名》（湘 11/29，皮寶文案、湘畫）：DI-001 初生之翼・小龍＝走到 E13 孵化那一刻送（不進任何蛋池）；DI-002～009 封面八位職業卡。
   // 骰命之書 2026-12-01 00:00 正式開放（湘 11/30「推上去」）：sidePreview＝DICE_OPEN，時間到正式服就看得到。開放／內測時改這裡（見 js/dice.js DICE_OPEN_AT）。文案原稿 /mnt 專案資料夾 dice-book/copy/

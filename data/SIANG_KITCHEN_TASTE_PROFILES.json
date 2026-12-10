@@ -2515,6 +2515,17 @@
       ]
     },
     {
+      "no": "141",
+      "name": "拾光而不藏・小湘",
+      "like": "清涼",
+      "dislike": "濃甜",
+      "secret_combo": [
+        "cloud",
+        "lightning",
+        "rainbow"
+      ]
+    },
+    {
       "no": "NL-001",
       "name": "臨時聖誕代理人・小湘",
       "like": "濃甜",

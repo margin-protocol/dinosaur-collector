@@ -151,6 +151,7 @@ export const SIDE_LINES = {
     mechanic: { name: '天候缺席', text: '每一章都有一位天氣小湘被收藏家封存，那一章不能出戰；打贏就把她救回來，下一章她就能一起去救別人。' },
     seriesBonus: { per: 0.2, cap: 0.6 },
     reward: { first: 10, firstBoss: 25, repeat: 2, repeatBoss: 4 },
+    resident: '141', // 湘 12/10 畫的 SSR 拾光而不藏・小湘：五關全通＋信物齊送（eggs.js sidePreview）
     testOnly: true,
     stages: [
       { id: 'wea-1', scene: 'assets/scene/side/weather-sun.webp', code: 'EX-01', label: '★', name: '凝日守衛', emoji: '🌻', power: 60, minutes: 45, sealed: '068',
