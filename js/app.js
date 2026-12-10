@@ -44,6 +44,7 @@ import { compressPhoto, thumbnail, DATE_CODE } from './commissions.js';
 import { dueAnniversaries, markAnniversaries, anniversaryLine, daysSince as daysSinceMet } from './anniversary.js';
 import { drawShareCard, cardBlob } from './share-card.js';
 import { putThumb, getThumb, dropThumb, showThumb, thumbKeyFor, offloadThumbs, stripThumbs } from './thumbs.js';
+import * as eggTrade from './egg-trade.js'; // 蛋拿去換（湘 12/10）
 import { offersFor, pickable, exchange, pickCost, cheapestPick, PICK_COSTS, PICK_TIERS, FOSSIL_ENERGY, dateLeft } from './fossils.js';
 import { CANDY_TIERS, CANDY_PRICES, CANDY_WEEKLY, MERGE_CANDY, candyCount, grantDupCandy, nextStarCost, feedCandy, mergeCandy, buyCandy, buyLeft } from './candy.js';
 import { FLAVORS, makeOffer, eggLabel, naughtyRequest, NAUGHTY_BONUS } from './egg-traits.js';
@@ -901,8 +902,42 @@ function renderEggChoices() {
   $('egg-picker-note').textContent = detailText;
   const odds = egg.pool ? Object.assign(document.createElement('button'), { type: 'button', className: 'egg-odds-link', textContent: '📊 看這種蛋的機率表' }) : null;
   if (odds) odds.dataset.odds = egg.id;
-  $('egg-choices').replaceChildren(back, ...(odds ? [odds] : []), ...(shelved.length ? [heading('暫放中'), ...shelved, heading('可以培育')] : []), ...fresh);
+  const trade = sideTarget === null ? tradeBox(eggCategory) : null;
+  $('egg-choices').replaceChildren(back, ...(odds ? [odds] : []), ...(shelved.length ? [heading('暫放中'), ...shelved, heading('可以培育')] : []), ...fresh, ...(trade ? [trade] : []));
 }
+
+// 蛋拿去換（湘 12/10）：願望／暗號／天氣 1 換 1，星光蛋 5 換 1
+let tradeArmed = '';
+function tradeBox(from) {
+  const have = eggTrade.tradeable(state, from);
+  if (!have) return null;
+  const box = el('section', 'candy-jar egg-trade');
+  box.append(el('h3', '', '⇄ 拿去換'), el('p', 'egg-trade__note', `用不到的${EGGS[from].name}可以換成想要的蛋。換了就不能換回來喔。`));
+  const btns = el('div', 'candy-jar__btns');
+  for (const t of eggTrade.tradeTargets(state, from)) {
+    const b = Object.assign(document.createElement('button'), { type: 'button' });
+    b.dataset.trade = t.to; b.disabled = busy || !t.ok;
+    const key = `${from}>${t.to}`;
+    b.textContent = tradeArmed === key ? `再按一次：${t.cost} 換 1` : t.cost > 1 ? `${t.cost} 顆換${EGGS[t.to].name}` : `換${EGGS[t.to].name}`;
+    if (t.ok) b.classList.add('candy-jar__buy');
+    btns.append(b);
+  }
+  box.append(btns, el('small', 'candy-jar__left', `可以拿去換 ${have} 顆${from === 'cipher' && eggStock(state, 'cipher') > have ? ' · 湘指定小湘的暗號蛋不能換' : ''}`));
+  return box;
+}
+$('egg-choices').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-trade]'); if (!b) return;
+  e.stopPropagation();
+  if (b.disabled || busy) return;
+  const from = eggCategory; const to = b.dataset.trade; const key = `${from}>${to}`;
+  if (tradeArmed !== key) { tradeArmed = key; renderEggChoices(); return; }
+  tradeArmed = ''; busy = true;
+  try {
+    const { state: latest, result } = await updateState(current => eggTrade.tradeEgg(current, from, to));
+    state = latest;
+    $('egg-picker-feedback').textContent = result ? `換好了！${result.cost} 顆${EGGS[from].name}換成 1 顆${EGGS[to].name}，放進蛋庫了。` : '換不了，數量可能變了，再看一次。';
+  } finally { busy = false; renderEggChoices(); renderAll(); }
+}, true);
 
 // 機率表（玩家想看，11/20）：基本機率＋「你現在」的機率（含沒遇過 ×2），沒遇過的名字先藏起來
 const RARITY_ORDER = ['UR', 'SSR', 'SR', 'R', 'N'];

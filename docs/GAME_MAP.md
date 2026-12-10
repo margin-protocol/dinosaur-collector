@@ -28,6 +28,7 @@
 | 全服信箱／兌換碼 | 領能量、蛋、化石、墨玉、星光糖 | gifts.js | gifts |
 | 定位與天氣探索 | 探索附近、天氣蛋、縣市打卡 | geo.js、weather.js、travel.js | weather、travel |
 | 蛋與孵化 | 選蛋、蛋架、培育、孵化、保底 | eggs.js、egg-view.js、hatch-fx.js、energy.js | egg、shelf、cradle、eggOffer、energy、hatched |
+| 蛋拿去換（湘 12/10） | 選蛋詳細頁「⇄ 拿去換」：願望／天氣／暗號／墨痕／冬日／骰命／權衡／潮汐蛋可換願望、暗號、天氣蛋（1:1）或星光蛋（5:1），不限次數；按兩下確認。不收普通、紀念、約會、星光、縣市蛋和記著指定小湘的蛋 | egg-trade.js（`TRADE_FROM`／`TRADE_TO`／`tradeEgg`）、app.js `tradeBox` | wishEgg.stock、weather.stock、gifts.eggs |
 | 重複相遇 | 每次 +化石；星級 +1 到 ★5；★5 之後才給同稀有度的星光糖 | eggs.js（DUPLICATE_FOSSILS）、candy.js | dex[no].dup、fossils、candy、candyBuy |
 | 化石交換所 | 換能量、指定居民、約會蛋（500，每週 2 顆，星期一換週）、開第二個研究欄位、買夜戰券（500，最多存 3 張） | fossils.js（`dateLeft`）、battle.js `buyNightTicket` | fossils、labSlots、dateBuy |
 | 化石小舖 | 交換所分頁「換蛋｜糖罐｜小舖」：主題配色 200（可試穿）、小花束 10 化石送一位 +5 好感（每位每天 1 束，不吃首頁上限）、今日食材 3 種×5 份×4 化石（只賣解鎖章節）；島嶼不歸檔主題跟 sideOn、以龍之名跟 diceOn 一起開；12/5「🎲 骰命補給」（正式服 v2026.12.05c，`shop.js DICE_SHOP_OPEN`；《以龍之名》收起來後不賣）：冒險卷 60（週 5 張、不過期、免費的先用、那趟燒完不算補償）、幸運護符 40／命運羽毛 60（週各 3 個，放進下一趟背包、最多 3 個；羽毛在第八頁失敗會自動重擲） | shop.js、themes.js（shop: true）、affection.js（GAIN.gift）、dice.js（`DICE_SHOP`、`packSupply`） | shop.themes／day／bought、affection[no].gift、dice.extra／supply／shopBuy |
