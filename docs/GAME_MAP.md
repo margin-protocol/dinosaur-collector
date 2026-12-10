@@ -94,7 +94,7 @@
 |---|---|---|
 | 上新角色 | 照 NEW_RESIDENT.md 的 12 個檔填；原典／異世居民還要填 world-voice.js（tests/residents-all.mjs 沒填會擋）；男生加 `he: true` | 還沒收集時不劇透；照指定方式拿得到；孵化後圖鑑和至少一個互動頁的圖文正確；異世居民不要寫成小湘的口吻 |
 | 改取得方式或系列 | eggs.js 的蛋池、`JOIN_WHEN_OWNED`、星光蛋；fossils.js 的指定居民；achievements.js；recipes.js；換系列還要查 battle.js 的系列加成、剋制和篩選 | 新玩家拿得到；舊玩家的收藏、好感、隊伍都還對得上；角色沒有混進別的蛋池 |
-| 開活動 | events.js 的 `EVENT_DEFS`（排程、章節、關卡、商店、代幣）→ event-theater.js → gifts.js（墨玉）→ ops.js 的 `timeline` | 用測試存檔走開放前、開放當下、討伐結束、商店結束四個時間點；舊紀錄都還在；獎勵只能領一次；剩下的代幣換成能量（`settleLeftovers`） |
+| 開活動 | events.js 的 `EVENT_DEFS`（排程、章節、關卡、商店、代幣）→ event-theater.js → gifts.js（墨玉）→ ops.js 的 `timeline` | 用測試存檔走開放前、開放當下、討伐結束、商店結束四個時間點；舊紀錄都還在；獎勵只能領一次；剩下的代幣換成能量（`settleLeftovers`）；開跑前要放宣傳片：EVENT_DEFS 加 `pv:{ src, poster }`（影片壓小放 assets/video、.gitignore 加白名單），首頁預告卡就變「▶ 看預告」、點了播（app.js `openPvDialog`，跟支線預告共用 `#side-pv`；冬日奇譚 12/10） |
 | 開支線 | side.js 的 `SIDE_LINES`、`WEEKLY_ORDER`、`SIDE_OPEN_AT` → side-story.js → titles.js 的支線稱號 | 跟活動進度分開存；每週一換線之後進度還在 |
 | 改骰命之書 | 改字只動 dice-data.js；路線、燭火、獎勵在 dice.js；封面台詞誰會說看 dice.js `coverPresent`；開放時間 `DICE_OPEN_AT`（測試服、`state.dice.beta` 不受限）；DI 居民的 `sidePreview` 是 eggs.js `DICE_OPEN`（跟 `DICE_OPEN_AT` 同一個時間）；日期型 `sidePreview` 載入時藏起來的居民記在 eggs.js `timedHidden`，時間到 app.js `tickOpened` 自動重整、孵專屬蛋時遇到還藏著的居民會重整不會當隨機蛋；支線 NPC 在 `SIDES`（搭話 `chatDc`／`chatNo`）；只有選項 `hit: true` 要打好幾下 | `node tests/dice-rules.mjs`（80 條路線每頁都翻得到）、`tests/dice-book.cjs`（手機走一趟）；擲骰先存檔，重開不能重擲 |
 | 改權衡之書 | 改字只動 qh-data.js（事件格式寫在檔案開頭：look 調查、by 顧問、reveal 看見後果、unlock／need 解鎖方案、later 延遲後果、letter 來信）；規則在 qh.js；企劃 /mnt/project-files/weight-of-power/DESIGN.md | `node tests/qh-rules.mjs`、`tests/qh-book.cjs` |

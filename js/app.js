@@ -4580,8 +4580,12 @@ function renderHomeEvent() {
   const seal = el('i', `home-event__seal${def.postmark ? ' is-postmark' : ''}`, def.postmark ? '✉' : '墨'); seal.setAttribute('aria-hidden', 'true');
   const sub = soon ? '活動預告' : sch.state === 'shop' ? `${def.shopName || '墨玉閣'}開放中` : '活動進行中';
   const txt = el('span', 'home-event__text'); txt.append(el('small', null, `${name} · ${sub}`), el('b', null, def.subtitle));
-  if (soon) { btn.classList.add('is-soon'); txt.append(el('small', 'home-event__when', `${new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(sch.startMs)} 開始`)); } btn.append(seal, txt, el('span', 'home-event__go', '⟶')); document.querySelector('.view--home .home-actions').before(btn);
-  btn.addEventListener('click', () => sch.teaser ? toast(`${name}《${def.subtitle}》${txt.lastChild.textContent}，敬請期待！`) : openEventHub(def.id));
+  const withPv = soon && def.pv; // 湘 12/10：開跑前有宣傳片的活動，預告卡點了播影片（像島嶼預告卡）
+  if (soon) { btn.classList.add('is-soon'); txt.append(el('small', 'home-event__when', `${new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(sch.startMs)} 開始`)); }
+  if (withPv) { btn.classList.add('has-pv'); btn.setAttribute('aria-label', `${name}宣傳影片`); }
+  btn.append(seal, txt, el('span', 'home-event__go', withPv ? '▶ 看預告' : '⟶')); document.querySelector('.view--home .home-actions').before(btn);
+  btn.addEventListener('click', () => withPv ? openPvDialog(`event-${def.id}`, { label: `${name}宣傳影片`, src: def.pv.src, poster: def.pv.poster, note: `${name}《${def.subtitle}》・${txt.lastChild.textContent}` })
+    : sch.teaser ? toast(`${name}《${def.subtitle}》${txt.lastChild.textContent}，敬請期待！`) : openEventHub(def.id));
 }
 // 徐汀云生日橫幅（湘 12/3 改選 C 筆記本紙條，配主題 A）：12/3～12/7，點了播生日小劇場
 function homeXuBday(el) {
@@ -4638,6 +4642,10 @@ function openSideHub(id) {
 function openSidePv(lineId, open) {
   const SIDE_PV = sidePvOf(lineId); if (!SIDE_PV) return;
   const name = side.SIDE_LINES[lineId].name;
+  openPvDialog(lineId, { label: `${name}宣傳影片`, src: SIDE_PV.src, poster: SIDE_PV.poster, note: open ? '已經開放囉！到討伐頁的「系列支線」出發。' : `${name}・${SIDE_PV.when}` });
+}
+// 宣傳影片彈窗（支線預告、活動預告共用）
+function openPvDialog(key, { label, src, poster, note }) {
   let d = document.getElementById('side-pv');
   if (!d) {
     d = document.createElement('dialog'); d.id = 'side-pv'; d.className = 'side-pv';
@@ -4648,10 +4656,10 @@ function openSidePv(lineId, open) {
     d.addEventListener('click', e => { if (e.target === d) d.close(); });
     d.addEventListener('close', () => v.pause());
   }
-  d.setAttribute('aria-label', `${name}宣傳影片`);
+  d.setAttribute('aria-label', label);
   const v = d.querySelector('video');
-  if (d.dataset.line !== lineId) { d.dataset.line = lineId; v.poster = SIDE_PV.poster; v.src = SIDE_PV.src; }
-  d.querySelector('.side-pv__note').textContent = open ? '已經開放囉！到討伐頁的「系列支線」出發。' : `${name}・${SIDE_PV.when}`;
+  if (d.dataset.line !== key) { d.dataset.line = key; v.poster = poster; v.src = src; }
+  d.querySelector('.side-pv__note').textContent = note;
   d.showModal(); v.currentTime = 0; v.play().catch(() => {});
 }
 function renderWheelBadge() {

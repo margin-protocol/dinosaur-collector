@@ -1888,3 +1888,5 @@ img.shop-card__ic { width:36px; height:36px; object-fit:contain; }
 button.series-badge { appearance:none; border:0; background:none; padding:4px 0; margin:0; color:inherit; font:inherit; font-size:11px; border-radius:12px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 button.series-badge[aria-pressed="true"] { background:#ffd9a81f; outline:1px solid #ffd9a866; }
 button.series-badge[aria-pressed="true"] span::after { content:'戴著'; display:block; font-size:10px; color:#ffd9a8; }
+/* 冬日奇譚預告卡：點了看宣傳片（湘 12/10） */
+.home-event.has-pv .home-event__go { flex:none; margin-left:auto; padding:4px 10px; border-radius:999px; background:#f6eedde6; color:#a0262e; font-size:12px; letter-spacing:.06em; position:relative; z-index:1; white-space:nowrap; }

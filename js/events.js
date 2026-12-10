@@ -100,6 +100,7 @@ export const EVENT_DEFS = {
     testHoursIn: 121, // 測試服：當作開跑 121 小時（下卷 120 小時後開）
     keyArt: 'assets/events/nl/key-visual.webp', // 湘 12/7：聖誕小湘坐郵筒旁吃布丁（16:9，人物在右）
     keyArtPos: '62% 42%',
+    pv: { src: 'assets/video/winter-pv.mp4', poster: 'assets/video/winter-pv-poster.jpg' }, // 湘 12/10：「一封信」宣傳片，首頁預告卡點了播（像島嶼預告卡）
     postmark: ['NOËL', '12.20', 'POST'], // 湘 12/4：右上角用郵局章，不用印章
     shopName: '冬日小舖', // 暫名
     battleDays: 14,
