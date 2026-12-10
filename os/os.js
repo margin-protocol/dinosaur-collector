@@ -23,15 +23,17 @@ async function loadShipped() {
     shipped = list.filter((x) => x && x.version && x.title).slice(0, 40);
   } catch { shipped = []; }
 }
+// 關掉但不是「結案歸檔」的卡（刪掉的點子、不做的）不顯示（12/10 湘刪了點子還在）
+const shown = (list) => list.filter((e) => e.open !== false || /結案/.test(e.stage || ''));
 async function load() {
-  if (window.__OS_DATA__) { events = window.__OS_DATA__.events; birthdays = window.__OS_DATA__.birthdays || []; rhythm = window.__OS_DATA__.rhythm || []; return true; }
+  if (window.__OS_DATA__) { events = shown(window.__OS_DATA__.events); birthdays = window.__OS_DATA__.birthdays || []; rhythm = window.__OS_DATA__.rhythm || []; return true; }
   if (!token()) { renderLogin(); return false; }
   try {
     const res = await fetch(`${SIANG_API}/admin/os`, { headers: { Authorization: `Bearer ${token()}` }, cache: 'no-store' });
     if (res.status === 401 || res.status === 403) { renderLogin('通行碼不對，或不是審核員通行碼。'); return false; }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { $app.innerHTML = `<p class="empty">${esc(data.error || `讀不到資料（${res.status}）`)}</p>`; return false; }
-    events = data.events || []; birthdays = data.birthdays || []; rhythm = data.rhythm || []; return true;
+    events = shown(data.events || []); birthdays = data.birthdays || []; rhythm = data.rhythm || []; return true;
   } catch { $app.innerHTML = '<p class="empty">連不上後台，等一下再試試。</p>'; return false; }
 }
 
@@ -311,16 +313,18 @@ function swipeIdeas() {
   const set = (li, x, anim = true) => { const row = li.querySelector('.sw-row'); row.style.transition = anim ? 'transform .18s' : 'none'; row.style.transform = x ? `translateX(${x}px)` : ''; li.classList.toggle('sw-open', x <= -W); };
   const closeOpen = () => { if (open) { set(open, 0); open = null; } };
   $app.querySelectorAll('.tea-ideas li').forEach((li) => {
-    let x0 = 0; let y0 = 0; let dx = 0; let mode = '';
-    li.addEventListener('touchstart', (ev) => { const t = ev.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; mode = ''; if (open && open !== li) closeOpen(); }, { passive: true });
-    li.addEventListener('touchmove', (ev) => {
-      const t = ev.touches[0]; const mx = t.clientX - x0; const my = t.clientY - y0;
-      if (!mode) { if (Math.abs(mx) < 8 && Math.abs(my) < 8) return; mode = Math.abs(mx) > Math.abs(my) ? 'x' : 'y'; }
+    // 手指和滑鼠都能拖（pointer events）；橫向拖才算，直向交給捲動
+    let x0 = 0; let y0 = 0; let dx = 0; let mode = ''; let id = null; let moved = false;
+    li.addEventListener('pointerdown', (ev) => { if (ev.button > 0 || ev.target.closest('.sw-del')) return; id = ev.pointerId; x0 = ev.clientX; y0 = ev.clientY; dx = 0; mode = ''; moved = false; if (open && open !== li) closeOpen(); });
+    li.addEventListener('pointermove', (ev) => {
+      if (ev.pointerId !== id) return; const mx = ev.clientX - x0; const my = ev.clientY - y0;
+      if (!mode) { if (Math.abs(mx) < 8 && Math.abs(my) < 8) return; mode = Math.abs(mx) > Math.abs(my) ? 'x' : 'y'; if (mode === 'x') { moved = true; try { li.setPointerCapture(id); } catch {} } }
       if (mode !== 'x') return;
       ev.preventDefault(); dx = Math.max(-W - 24, Math.min(0, mx + (li.classList.contains('sw-open') ? -W : 0))); set(li, dx, false);
-    }, { passive: false });
-    li.addEventListener('touchend', () => { if (mode !== 'x') return; if (dx < -W / 2) { set(li, -W); open = li; } else { set(li, 0); if (open === li) open = null; } });
-    li.addEventListener('click', (ev) => { if (li.classList.contains('sw-open') && !ev.target.closest('.sw-del')) { ev.preventDefault(); ev.stopPropagation(); closeOpen(); } }, true);
+    });
+    const end = (ev) => { if (ev.pointerId !== id) return; id = null; if (mode !== 'x') return; if (dx < -W / 2) { set(li, -W); open = li; } else { set(li, 0); if (open === li) open = null; } };
+    li.addEventListener('pointerup', end); li.addEventListener('pointercancel', end);
+    li.addEventListener('click', (ev) => { if (ev.target.closest('.sw-del')) return; if (moved || li.classList.contains('sw-open')) { ev.preventDefault(); ev.stopPropagation(); if (!moved) closeOpen(); moved = false; } }, true);
   });
   $app.querySelectorAll('[data-drop]').forEach((b) => b.addEventListener('click', async (ev) => {
     ev.stopPropagation(); const n = Number(b.dataset.drop); const title = events.find((e) => e.n === n)?.title || '';
