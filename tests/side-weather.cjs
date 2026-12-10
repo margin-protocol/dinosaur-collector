@@ -20,7 +20,7 @@ await sec.locator('[data-side-stage="wea-1"]').click();await p.waitForTimeout(60
 await p.evaluate(()=>document.querySelectorAll('dialog.epilogue[open]').forEach(d=>d.close())); // 開打前劇場
 const first=p.locator('#battle-siangs .errand-siang').first();
 assert.equal(await first.getAttribute('data-siang'),'068');assert.equal(await first.isDisabled(),true);assert.match(await first.textContent(),/已封存/);
-assert.match(await p.textContent('#battle-gift-hint'),/天候缺席：晴天小湘已被收藏家封存/);
+assert.match(await p.textContent('#battle-gift-hint'),/天候缺席：晴天小湘這一章不能出戰.*午後不落/s);
 if(SHOT){await p.evaluate(()=>{document.getElementById('battle-gift-hint').scrollIntoView({block:'start'});});await p.waitForTimeout(300);await p.screenshot({path:SHOT+'-pick.png'});}
 const err=await p.evaluate(async()=>{const battle=await import('/js/battle.js');const st=JSON.parse(JSON.stringify(window.__state||{}));return typeof battle.startBattle});
 assert.equal(err,'function');

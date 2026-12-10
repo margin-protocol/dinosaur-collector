@@ -5957,7 +5957,7 @@ function renderBattleStage() {
   $('battle-enemy-intro').textContent = e.intro;
   $('battle-gift-hint').hidden = Boolean(e.wild || e.event || (e.side && !e.skill && !e.sealed));
   if (e.side && e.sealed) $('battle-gift-hint').textContent = `⛓ 天候缺席：${CHARACTERS[e.sealed]?.name || ''}已被收藏家封存，這一章不能出戰。打贏就能把她救回來。`;
-  if ((e.side || e.event) && e.skill) { const k = side.SKILL_INFO[e.skill]; $('battle-gift-hint').textContent = `⚔️ ${e.side ? '將軍' : '敵人'}技能「${k.name}」：${k.text}。破解：${k.counter}`; }
+  if ((e.side || e.event) && e.skill) { const k = side.SKILL_INFO[e.skill]; $('battle-gift-hint').textContent = `${e.side && e.sealed ? `⛓ 天候缺席：${CHARACTERS[e.sealed]?.name || ''}這一章不能出戰，打贏就能救回來。\n` : ''}⚔️ ${e.side === 'island' || (e.side && !e.sealed) ? '將軍' : '敵人'}技能「${k.name}」：${k.text}。破解：${k.counter}`; }
   document.getElementById('gugu-tower')?.remove();
   if (e.floor) { // 咕咕（湘 11/28 A＋B）：書架層數＋禁書
     const ms = gugu.nextMilestone(state); const top = gugu.shelfCleared(state) >= gugu.SHELF.max;

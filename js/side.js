@@ -51,6 +51,14 @@ export const SKILL_INFO = {
   dark: { name: '街燈熄滅', text: '城市一盞一盞暗下來，全隊戰力 −20%', counter: '隊上有杜今朝：提燈還亮著' },
   role: { name: '終身職', text: '羈絆、居民技能、料理、信物加成都不算', counter: '隊上有游未遲：把紅色大衣摺好收起來' },
 };
+// 偷走天空的人（湘 12/10 要 debuff）：破解＝前一章救回來的天氣小湘（救回來的人去救下一個）
+Object.assign(SKILL_INFO, {
+  stillnoon: { name: '午後不落', text: '庭園停在同一個午後，全隊戰力 −15%', counter: '隊上 2 位以上天氣小湘：太陽本來就會落下' },
+  lostway: { name: '忘了回家的路', text: '好感還沒到 Lv.3 的居民在陳列室迷路，戰力減半', counter: '隊上有晴天小湘：她帶大家走出去' },
+  replay: { name: '重複播放', text: '同一段雷聲一直重播，羈絆加成不算', counter: '隊上有下雨小湘：雨聲蓋過了音樂盒' },
+  frozen: { name: '凍結足跡', text: '腳印被凍在原地，同系列加成不算、全隊戰力 −10%', counter: '隊上有打雷小湘：雷聲把屋簷的雪震下來' },
+  display: { name: '收進玻璃框', text: '隊上戰力最高的一位被收進玻璃框，不算戰力', counter: '隊上有下雪小湘：「融化也不是一件可怕的事。」' },
+});
 const SEVEN = ['聞止水', '徐汀云', '游未遲', '杜今朝', '程不言', '林晏洄', '簡牧陽'];
 const hasWho = (nos, who) => nos.some((no) => (CHARACTERS[no]?.name || '').includes(who));
 // 動物小湘分類（萬物不標價的技能、成就用）
@@ -155,19 +163,19 @@ export const SIDE_LINES = {
     resident: '141', // 湘 12/10 畫的 SSR 拾光而不藏・小湘：五關全通＋信物齊送（eggs.js sidePreview）
     testOnly: true,
     stages: [
-      { id: 'wea-1', scene: 'assets/scene/side/weather-sun.webp', code: 'EX-01', label: '★', name: '凝日守衛', emoji: '🌻', power: 60, minutes: 45, sealed: '068',
+      { id: 'wea-1', scene: 'assets/scene/side/weather-sun.webp', code: 'EX-01', label: '★', name: '凝日守衛', emoji: '🌻', power: 60, minutes: 45, sealed: '068', skill: 'stillnoon',
         intro: '「請勿移動花朵，客人醒來時，庭園必須和他記得的一模一樣。」', win: '「主人，今天的太陽落下了，明天還會升起嗎？」', lose: '「請兩位離開，客人還需要一個安靜的午後。」',
         keepsake: { id: 'still-sun', art: 'assets/keepsakes/side/weather/still-sun.webp', name: '凝固的日光', text: '' } },
-      { id: 'wea-2', scene: 'assets/scene/side/weather-rain.webp', code: 'EX-02', label: '★★', name: '瓶中雨靈', emoji: '🫙', power: 85, minutes: 60, sealed: '071',
+      { id: 'wea-2', scene: 'assets/scene/side/weather-rain.webp', code: 'EX-02', label: '★★', name: '瓶中雨靈', emoji: '🫙', power: 85, minutes: 60, sealed: '071', skill: 'lostway',
         intro: '「主人說過，每一場雨都可能幫客人想起一些事情，請不要弄丟它們。」', win: '「瓶子空了……今天的日期，還需要記下來嗎？」', lose: '「我會重新蓋好瓶塞，這是主人交給我的工作。」',
         keepsake: { id: 'unfallen-rain', art: 'assets/keepsakes/side/weather/unfallen-rain.webp', name: '未落之雨', text: '' } },
-      { id: 'wea-3', scene: 'assets/scene/side/weather-thunder.webp', code: 'EX-03', label: '★★★', name: '發條雷獸', emoji: '⛈️', power: 115, minutes: 60, sealed: '067',
+      { id: 'wea-3', scene: 'assets/scene/side/weather-thunder.webp', code: 'EX-03', label: '★★★', name: '發條雷獸', emoji: '⛈️', power: 115, minutes: 60, sealed: '067', skill: 'replay',
         intro: '「喀啦、喀啦……客人還沒有說出那句話，請勿停止播放。」', win: '「主人，您今天也累了吧……我們可以休息了嗎？」', lose: '「再播放一次，或許下一次，客人就會想起來了。」',
         keepsake: { id: 'last-thunder', art: 'assets/keepsakes/side/weather/last-thunder.webp', name: '未盡的雷聲', text: '' } },
-      { id: 'wea-4', scene: 'assets/scene/side/weather-snow.webp', code: 'EX-04', label: '★★★★', name: '永冬之偶', emoji: '❄️', power: 150, minutes: 75, sealed: '072',
+      { id: 'wea-4', scene: 'assets/scene/side/weather-snow.webp', code: 'EX-04', label: '★★★★', name: '永冬之偶', emoji: '❄️', power: 150, minutes: 75, sealed: '072', skill: 'frozen',
         intro: '「請不要靠近，那是主人與客人最後一次一起走過的路。」', win: '「主人，雪已經停了……我還需要替客人留著這盞燈嗎？」', lose: '「請改日再來，主人今天還沒有準備好讓冬天結束。」',
         keepsake: { id: 'first-snow', art: 'assets/keepsakes/side/weather/first-snow.webp', name: '不融的初雪', text: '' } },
-      { id: 'wea-5', scene: 'assets/scene/side/weather-rainbow.webp', code: 'EX-05', label: '★★★★★', name: '無名收藏家', emoji: '🌈', power: 190, minutes: 90, boss: true, sealed: '074',
+      { id: 'wea-5', scene: 'assets/scene/side/weather-rainbow.webp', code: 'EX-05', label: '★★★★★', name: '無名收藏家', emoji: '🌈', power: 190, minutes: 90, boss: true, sealed: '074', skill: 'display',
         intro: '「研究者，請原諒我的自私，我實在不知道還能替他留下什麼。」', win: '「我想……他如果知道我把別人關在這裡，一定會生我的氣。」', lose: '「請回去吧，我會照顧好這些藏品的……我只剩下這些了。」',
         keepsake: { id: 'free-light', art: 'assets/keepsakes/side/weather/free-light.webp', name: '自由的七色光', text: '' } },
     ],
@@ -357,6 +365,12 @@ export function skillEffect(skill, nos, { level = () => 1, fed = () => false, po
   if (skill === 'nav') return hasWho(nos, '聞止水') ? ok : { mult: 0.85 };
   if (skill === 'dark') return hasWho(nos, '杜今朝') ? ok : { mult: 0.8 };
   if (skill === 'role') return hasWho(nos, '游未遲') ? ok : { noBuffs: true, noBond: true, mult: 1 };
+  // 偷走天空的人
+  if (skill === 'stillnoon') return nos.filter((no) => CHARACTERS[no]?.series === 'weather').length >= 2 ? ok : { mult: 0.85 };
+  if (skill === 'lostway') return nos.includes('068') ? ok : cutOf(nos.filter((no) => level(no) < 3), 0.5);
+  if (skill === 'replay') return nos.includes('071') ? ok : { noBond: true, mult: 1 };
+  if (skill === 'frozen') return nos.includes('067') ? ok : { noSeries: true, mult: 0.9 };
+  if (skill === 'display') { if (!nos.length || nos.includes('072')) return ok; return { out: nos.reduce((a, b) => (power(b) > power(a) ? b : a)), mult: 1 }; }
   return { mult: 1 };
 }
 
@@ -386,6 +400,11 @@ export function skillLines(skill, eff, nos) {
     noanswer: ['❔ 沒有標準答案｜這封信沒有辦法用奇蹟解決……', '❔ 技能、料理、信物加成都用不上', '✦ 大家一人一句，回信寫好了'],
     nav: ['🧭 導航拒絕前往｜「目的地不具節慶服務價值。」', '🧭 雪橇繞了遠路（戰力 −15%）', '✦ 聞止水：「關掉導航。」'],
     dark: ['🕯️ 街燈熄滅｜諾耶爾一盞一盞暗下來……', '🕯️ 看不清路（戰力 −20%）', '✦ 杜今朝的提燈還亮著，大家跟著光走'],
+    stillnoon: ['🌻 午後不落｜「今天的陽光必須維持到客人醒來。」', '🌻 庭園停在同一個午後（戰力 −15%）', '✦ 天氣小湘們抬頭：「太陽本來就會落下呀！」'],
+    lostway: ['🫙 忘了回家的路｜陳列室的走道一條一條長得一樣……', `🫙 ${cutNames}在陳列室迷路了（戰力減半）`, '✦ 晴天小湘：「跟我走，出口在有光的那邊！」'],
+    replay: ['⛈️ 重複播放｜同一段雷聲又從頭開始……', '⛈️ 大家的話被雷聲蓋過，羈絆加成不算', '✦ 下雨小湘的雨聲蓋過了音樂盒，大家聽得見彼此了'],
+    frozen: ['❄️ 凍結足跡｜腳印被凍在路燈下……', '❄️ 大家的腳步被凍住（同系列不算、戰力 −10%）', '✦ 打雷小湘：「轟隆——！」屋簷的雪被震了下來'],
+    display: ['🌈 收進玻璃框｜「請再給我一點時間。」', `🌈 ${name(eff.out)}被收進玻璃框，這場不算戰力`, '✦ 下雪小湘：「融化也不是一件可怕的事呢。」玻璃框打不開了'],
     role: ['🧥 終身職｜「只要世界上仍有願望，您就有義務繼續回應。」', '🧥 羈絆、技能、料理、信物加成都被大衣壓住了', '✦ 游未遲把紅色大衣摺好：「退休的人就不要搶年輕人的工作了。」'],
   }[skill];
   if (nl) return eff.countered ? [nl[0], nl[2]] : [nl[1]];
