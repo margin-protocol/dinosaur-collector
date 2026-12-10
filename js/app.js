@@ -5276,7 +5276,7 @@ function revealBelow(target, anchor) { requestAnimationFrame(() => {
   if (r.top > box.top + (box.bottom - box.top) * 0.6 || r.bottom < box.top) (pick(anchor) || node).scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }); }
 // ── 稱號櫃＋圖鑑系列徽章（湘 11/27 A＋B）
-const BADGE_ICON = { county: '🗺️', animals: '🐾', weather: '☁️', holiday: '🎄', friends: '💌', recipe: '🍰', tsukimi: '🌙' };
+const BADGE_ICON = { county: '🗺️', animals: '🐾', weather: '☁️', holiday: '🎄', friends: '💌', daily: '🍓', recipe: '🍰', tsukimi: '🌙' };
 function openTitleSheet() {
   let d = $('title-sheet');
   if (!d) { d = el('dialog', 'residents-dialog sheet title-sheet'); d.id = 'title-sheet'; d.setAttribute('aria-labelledby', 'title-sheet-h'); document.body.append(d); d.addEventListener('click', ev => { if (ev.target === d) d.close(); }); }

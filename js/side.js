@@ -137,8 +137,9 @@ export const SIDE_LINES = {
   },
 };
 
-// 本週支線的輪替順序（有新線就加進來）。從 12/14（一）開始，第 0 週是 animals
-export const WEEKLY_ORDER = ['animals'];
+// 本週支線的輪替順序（湘 12/10 定）：12/14 動物 → 12/21 天氣 → 12/28 摯友 → 1/4 日常，之後照這個順序重來
+// 還沒做好的線（SIDE_LINES 裡沒有）那週就重播前面最近一條做好的線（湘 12/4：沒新支線就重複），排程位置不會跑掉
+export const WEEKLY_ORDER = ['animals', 'weather', 'friends', 'daily'];
 export const WEEKLY_ANCHOR = Date.parse('2026-12-14T00:00:00+08:00');
 const WEEK_MS = 7 * 864e5;
 
@@ -178,13 +179,20 @@ export function nextMondayMs(nowMs) {
   const TPE = 8 * 3600e3; const day = Math.floor((nowMs + TPE) / 864e5); const dow = (day + 3) % 7; // 0＝週一
   return (day - dow + 7) * 864e5 - TPE;
 }
+// 第 i 週實際開哪一條：排到的線還沒做好，就往前找最近一條做好的
+function builtLineAt(i) {
+  const n = WEEKLY_ORDER.length;
+  for (let k = 0; k < n; k++) { const id = WEEKLY_ORDER[(((i - k) % n) + n) % n]; if (SIDE_LINES[id] && !SIDE_LINES[id].permanent) return id; }
+  return null;
+}
 export function weeklyNow(nowMs) {
   const i = weekIndex(nowMs);
   if (i < 0 || !WEEKLY_ORDER.length) return null;
-  const id = WEEKLY_ORDER[i % WEEKLY_ORDER.length];
+  const id = builtLineAt(i);
+  if (!id) return null;
   const ends = nextMondayMs(nowMs);
-  const next = WEEKLY_ORDER[(i + 1) % WEEKLY_ORDER.length];
-  return { line: SIDE_LINES[id], endsMs: Math.max(ends, nowMs + 1), next: SIDE_LINES[next] };
+  const planned = WEEKLY_ORDER[i % WEEKLY_ORDER.length];
+  return { line: SIDE_LINES[id], endsMs: Math.max(ends, nowMs + 1), next: SIDE_LINES[builtLineAt(i + 1)], repeat: id !== planned, planned };
 }
 // 線現在開著嗎：常駐一直開；本週支線只有輪到的那週開（已經派出去的隊伍照樣能回來領）
 export const lineOpen = (lineId, nowMs) => Boolean(SIDE_LINES[lineId]?.permanent) || weeklyNow(nowMs)?.line?.id === lineId;
