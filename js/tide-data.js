@@ -22,6 +22,11 @@ export const CLASS_SKILLS = {
   ranger: ['追蹤', '導航'], druid: ['急救', '醫學'], wizard: ['圖書館', '歷史'], bard: ['聆聽', '說服'],
   artificer: ['偵查'], paladin: ['體能'], necromancer: ['神秘學'], warlock: ['心理學'],
 };
+// 同行居民在霧汐鎮（1926）的身分：只換顯示名，系列對應的職業與加骰不變（湘 12/10 嫌聖騎士不貼世界觀）
+export const CLASS_NAMES = {
+  ranger: '鄉間嚮導', druid: '護士', wizard: '圖書館員', bard: '爵士歌手',
+  artificer: '攝影師', paladin: '退伍軍人', necromancer: '靈媒', warlock: '精神分析師',
+};
 
 export const NPCS = {
   'MW-001': { name: '艾德蒙・韋爾', en: 'Edmund Vale', role: '醫師', age: 46, art: 'npc-mw-001-edmund-v3', alt: 'npc-mw-001-edmund-alt' },
