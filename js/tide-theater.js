@@ -82,13 +82,14 @@ export const coverName = (no) => Object.keys(COVER).find((n) => coverPresent(n, 
 export const compArt = (no, c = coverName(no)) => { return c && COVER_1926[c] ? [`${ART}${COVER_1926[c]}.webp`, ...characterSources(CHARACTERS[no].image)] : characterSources(CHARACTERS[no].image); };
 export function compSay(team = [], ch) {
   const book = COMP_LINES[ch]; if (!book) return [];
-  const used = {}; const coverUsed = new Set();
+  const used = {}; const coverUsed = new Set(); const said = new Set(); // 湘 12/10 第三輪試玩：兩位講出一模一樣的話 → 同一章同一句只出現一次
   return team.filter((no) => CHARACTERS[no]).map((no) => {
     const cover = Object.keys(COVER).find((n) => !coverUsed.has(n) && coverPresent(n, [no], CHARACTERS));
-    if (cover && book.cover[cover]) { coverUsed.add(cover); return { no, cover, text: book.cover[cover] }; }
-    const tone = TONE_OF[CHARACTERS[no].series] || 'other'; const pool = book.series[tone] || book.series.other || [];
-    const i = used[tone] || 0; used[tone] = i + 1;
-    return { no, text: pool[i % pool.length] };
+    if (cover && book.cover[cover] && !said.has(book.cover[cover])) { coverUsed.add(cover); said.add(book.cover[cover]); return { no, cover, text: book.cover[cover] }; }
+    const tone = TONE_OF[CHARACTERS[no].series] || 'other';
+    const pools = [book.series[tone], book.series.other, ...Object.values(book.series)].filter((x) => x?.length);
+    for (const pool of pools) for (let k = 0; k < pool.length; k++) { const i = (used[tone] || 0) + k; const t = pool[i % pool.length]; if (t && !said.has(t)) { used[tone] = i + 1; said.add(t); return { no, text: t }; } }
+    return { no, text: '' };
   }).filter((x) => x.text);
 }
 export function compStory(team, ch, bg) {

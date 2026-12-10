@@ -191,7 +191,7 @@ function exec(run, blocks, rng, { mode = 'collect', from = 0, snap = null, ctx =
     if (b.p != null) { run.feed.push(b.who ? { p: b.p, who: b.who } : { p: b.p }); continue; }
     if (b.h) { run.feed.push({ h: b.h }); continue; }
     if (b.doc) { run.feed.push({ doc: b.doc }); continue; }
-    if (b.bg) { run.feed.push({ bg: b.bg }); continue; }
+    if (b.bg) { run.feed.push({ bg: b.bg }); run.lastBg = b.bg; continue; }
     if (b.check) {
       // 段落中的檢定：直接擲、不能孤注、不加疲勞
       const r = rollCheck(run, { check: b.check, out: b.out }, rng);
@@ -228,12 +228,20 @@ export const isHub = (ch, sc) => Boolean(HUB[`${ch.id.slice(2)}:${sc.id}`] || /�
 const top = (run) => run.frames[run.frames.length - 1];
 const hasContent = (bs) => (bs || []).some((b) => b.p != null || b.doc || b.fx || b.if || b.h);
 
+function locBgFor(run, ch, id, sc) {
+  if (!run.loc || isMain(id)) return null;
+  for (const f of [...(run.frames || [])].reverse()) { const hub = sceneOf(ch, f.id); const l = hub?.locs?.find((x) => x.key === run.loc); if (l) return l.bg && sc.bg === hub.bg ? l.bg : null; }
+  return null;
+}
 function enter(run, ch, id, ret) {
   const sc = sceneOf(ch, id);
   if (!sc) throw new Error(`找不到場景 ${id}`);
   const f = { id, pc: 0, phase: 'body', ret: Boolean(ret) };
   if (/^END\d+$/.test(id)) run.ending = id;
-  if (sc.title || sc.bg) run.feed.push({ scene: cleanTitle(sc.title), en: sc.en || '', bg: sc.bg || null, time: sc.time || '', ...(sc.fx ? { fx: sc.fx } : {}) });
+  // 湘 12/10 第三輪試玩：地點裡的子場景沿用章節圖（港口下面冒出教堂）→ 改用地點自己的圖；沒標題又跟上一張同圖就不再貼一次（進鎮前又出現一次海岸公路）
+  const bg = locBgFor(run, ch, id, sc) || sc.bg || null;
+  if (sc.title || (bg && bg !== run.lastBg)) run.feed.push({ scene: cleanTitle(sc.title), en: sc.en || '', bg: bg && bg === run.lastBg && !sc.title ? null : bg, time: sc.time || '', ...(sc.fx ? { fx: sc.fx } : {}) });
+  if (bg) run.lastBg = bg;
   return f;
 }
 function jump(run, ch, id) {
@@ -403,7 +411,7 @@ export function goLoc(run, ch, key, rng = Math.random) {
   const sc = sceneOf(ch, top(run).id); const l = sc.locs.find((x) => x.key === key);
   if (!l || (run.visited[sc.id] || []).includes(key)) return null;
   run.loc = key; (run.visited[sc.id] ||= []).push(key);
-  run.feed = [{ scene: l.name, bg: l.bg || sc.bg || null }];
+  run.feed = [{ scene: l.name, bg: l.bg || sc.bg || null }]; run.lastBg = l.bg || sc.bg || null;
   exec(run, l.body, rng);
   if (run.dead) { run.wait = { kind: 'dead' }; return run; }
   run.wait = { kind: 'opts', scene: sc.id, loc: key };

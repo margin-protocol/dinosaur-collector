@@ -169,7 +169,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       if (e.item) { const it = ITEMS[e.item]; return `<div class="tide-get tide-get--item">${it ? `<img src="${ART}${it.art}.webp" alt="">` : ''}<span><b>道具</b>${esc(e.item)}</span></div>`; }
       if (e.npc) { const n = NPCS[e.npc]; return n ? `<div class="tide-npc"><i class="tide-npc__pic"><img src="${npcArt(e.npc, r.san)}" alt="">${npcGhost(e.npc, r.san) ? `<img class="tide-ghost" src="${npcArt(e.npc, r.san)}" alt="">` : ''}</i><span><small>人物檔案・${esc(e.npc)}</small><b>${esc(n.name)}</b><em>${esc(n.en)}・${n.age} 歲・${esc(n.role)}</em></span></div>` : ''; }
       if (e.frag) return `<div class="tide-get tide-get--frag"><b>未辨識的旋律 0${e.frag}／04</b>收進了調查筆記。</div>`;
-      if (e.trust) return `<span class="tide-chip">${esc(e.trust)} 的信任 ${e.d > 0 ? '↑' : '↓'}</span>`;
+      if (e.trust) return `<span class="tide-chip">${esc(e.trust)}的信任 ${e.d > 0 ? '↑' : '↓'}</span>`;
       if (e.said) return `<span class="tide-chip">證詞簿：${esc(e.who)}</span>`;
       if (e.hatch) { const h = HATCH[e.hatch]; return h ? `<div class="tide-hatch"><img src="${ART}${h.art}.webp" alt=""><small>${esc(h.no)}・SSR・${esc(e.hatch)}型</small><b>${esc(h.name)}<em>${esc(h.en)}</em></b><p>${esc(h.text)}</p></div>` : ''; }
       if (e.note) return `<p class="tide-note-line is-${e.kind || 'x'}">${esc(e.note)}</p>`;
@@ -266,9 +266,9 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       if (still) { el.classList.remove('is-pending'); return; }
       el.classList.add('is-rolling'); const t0 = performance.now(); if (sanity) playSfx('tideSanity'); // 湘 12/10 挑的心神檢定音效
       die.textContent = '?'; // 湘 12/10 第二輪試玩：轉動中跳亂數會被當成結果 → 轉的時候只顯示 ?，停下來才出真正的點數
-      const tick = setInterval(() => { if (performance.now() - t0 > (sanity ? 1300 : 900)) { clearInterval(tick); die.textContent = final; el.classList.remove('is-pending', 'is-rolling'); el.classList.add('is-landed'); if (sanity && el.classList.contains('is-bad')) shock(el); } }, 60);
+      const tick = setInterval(() => { if (performance.now() - t0 > (sanity ? 900 : 600)) { clearInterval(tick); die.textContent = final; el.classList.remove('is-pending', 'is-rolling'); el.classList.add('is-landed'); if (sanity && el.classList.contains('is-bad')) shock(el); } }, 60);
     }, delay);
-    const io = new IntersectionObserver((ents) => { let k = 0; for (const e of ents) if (e.isIntersecting) { io.unobserve(e.target); go(e.target, 250 + 380 * k++); } }, { threshold: 0.6 });
+    const io = new IntersectionObserver((ents) => { let k = 0; for (const e of ents) if (e.isIntersecting) { io.unobserve(e.target); go(e.target, 120 + 260 * k++); } }, { threshold: 0.6 });
     list.forEach((el) => io.observe(el));
     setTimeout(() => { for (const el of list) if (el.isConnected && !el.dataset.spun) { el.dataset.spun = '1'; io.unobserve(el); el.classList.remove('is-pending'); } }, 4000); // 沒捲到的卡（例如被劇場蓋著）4 秒後直接亮出結果，不要一直半透明
   }
@@ -277,18 +277,25 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     setTimeout(() => { f.remove(); el.classList.remove('is-shock'); }, 1400);
   }
 
-  // ── 一章結束：黑底白字，章名和童謠一句一句慢慢浮出來（CH02 紅字）；點一下全部出現，再點關掉 ──
+  // ── 一章結束：黑底白字，章名和童謠一句一句浮出來（CH02 紅字）；點一下全部出現，再點關掉 ──
+  // 湘 12/10 第三輪試玩：雲端瀏覽器上 CSS 動畫延遲會卡住、6～7 秒才看得到灰字 → 改成 JS 逐行加 class（transition），不靠 animation-delay；節奏再加快、字色調亮
   function playEnd(ch) {
     return new Promise((done) => {
       const lines = (ch?.end || []).filter((l) => !/^（/.test(l)); if (!lines.length) return done();
       const ov = document.createElement('div'); ov.className = `tide-endfx tide-endfx--${String(ch.id).toLowerCase()}`; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', lines[0]);
-      ov.innerHTML = `<div class="tide-endfx__in">${lines.map((l, i) => `<p class="${i === 0 ? 'is-head' : /^\*/.test(l) ? 'is-rhyme is-en' : /^NEXT/.test(l) ? 'is-next' : i >= 2 ? 'is-rhyme' : 'is-title'}" style="--d:${[0.3, 1.2, 2.4, 3.6, 4.8][Math.min(i, 4)] + (i > 4 ? (i - 4) * 1 : 0)}s">${i === 1 ? rich(l).replace('／', '<br>') : rich(l)}</p>`).join('')}<small class="tide-endfx__tap" style="--d:${lines.length > 4 ? 5.8 : 4.8}s">點一下繼續</small></div>`;
-      document.body.append(ov); requestAnimationFrame(() => ov.classList.add('is-on'));
+      ov.innerHTML = `<div class="tide-endfx__in">${lines.map((l, i) => `<p class="${i === 0 ? 'is-head' : /^\*/.test(l) ? 'is-rhyme is-en' : /^NEXT/.test(l) ? 'is-next' : i >= 2 ? 'is-rhyme' : 'is-title'}">${i === 1 ? rich(l).replace('／', '<br>') : rich(l)}</p>`).join('')}<small class="tide-endfx__tap">點一下繼續</small></div>`;
+      document.body.append(ov);
+      const items = [...ov.querySelectorAll('p, .tide-endfx__tap')];
+      const timers = items.map((el, i) => setTimeout(() => el.classList.add('is-in'), 150 + i * 550));
+      const showAll = () => { timers.forEach(clearTimeout); items.forEach((el) => el.classList.add('is-in')); ov.classList.add('is-all'); };
+      requestAnimationFrame(() => ov.classList.add('is-on'));
       startTheaterMusic('tideEnd');
-      const t0 = Date.now(); setTimeout(() => ov.classList.add('is-all'), 6500); // 動畫被暫停（切到背景）也一定會亮出來
+      const allAt = 150 + items.length * 550; setTimeout(() => ov.classList.add('is-all'), allAt);
+      let closing = false;
       ov.addEventListener('click', () => {
-        if (!ov.classList.contains('is-all') && Date.now() - t0 < 5000) { ov.classList.add('is-all'); return; } // 湘 12/10 試玩：淡入太慢、要點兩次 → 縮短，5 秒後一點就關
-        ov.classList.add('is-off'); startTheaterMusic(track()); setTimeout(() => { ov.remove(); done(); }, 700);
+        if (closing) return;
+        if (!ov.classList.contains('is-all')) { showAll(); return; }
+        closing = true; ov.classList.add('is-off'); startTheaterMusic(track()); setTimeout(() => ov.remove(), 400); done(); // 先放行下一章，黑幕同時淡掉，不會疊在下一章上要再點一次
       });
     });
   }

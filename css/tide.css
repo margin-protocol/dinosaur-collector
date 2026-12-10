@@ -203,20 +203,20 @@
 
 /* 章末動畫（湘 12/10）：黑底白字，一句一句慢慢浮出來；CH02 紅色 */
 .tide-endfx { position: fixed; inset: 0; z-index: 80; background: #000; color: #f2efe8; display: grid; place-items: center; padding: 32px 26px; text-align: center; opacity: 0; transition: opacity .5s; cursor: pointer; font-family: var(--font-display); }
-.tide-endfx.is-on { opacity: 1; } .tide-endfx.is-off { opacity: 0; transition-duration: .7s; }
+.tide-endfx.is-on { opacity: 1; } .tide-endfx.is-off { opacity: 0; transition-duration: .35s; pointer-events: none; }
 .tide-endfx__in { display: grid; gap: 18px; max-width: 420px; }
-.tide-endfx p, .tide-endfx__tap { opacity: 0; filter: blur(6px); transform: translateY(6px); animation: tideRise 1.6s ease-out forwards; animation-delay: var(--d); }
-.tide-endfx.is-all p, .tide-endfx.is-all .tide-endfx__tap { animation-delay: 0s; animation-duration: .6s; }
-.tide-endfx .is-head { font: 12px var(--font-mono); letter-spacing: .32em; color: #a8a39b; }
+.tide-endfx p, .tide-endfx__tap { opacity: 0; transform: translateY(6px); transition: opacity .8s ease-out, transform .8s ease-out; }
+.tide-endfx .is-in { opacity: 1; transform: none; }
+.tide-endfx .is-head { font: 12px var(--font-mono); letter-spacing: .32em; color: #d6d1c8; }
 .tide-endfx .is-title { font-size: 20px; letter-spacing: .06em; }
 .tide-endfx .is-rhyme { font-size: 17px; line-height: 1.8; }
 .tide-endfx .is-rhyme.is-en { font: italic 19px Georgia, 'Times New Roman', serif; margin-top: 18px; }
 .tide-endfx .is-rhyme em { font-style: inherit; color: inherit; }
-.tide-endfx .is-next { font: 11px var(--font-mono); letter-spacing: .18em; color: #9a958c; margin-top: 26px; }
-.tide-endfx__tap { font-size: 13px; color: #c9c3b8; margin-top: 10px; letter-spacing: .1em; }
+.tide-endfx .is-next { font: 12px var(--font-mono); letter-spacing: .18em; color: #e2ddd4; margin-top: 26px; }
+.tide-endfx__tap { font-size: 13px; color: #ece7de; margin-top: 10px; letter-spacing: .1em; }
 .tide-endfx--ch02 .is-head, .tide-endfx--ch02 .is-rhyme { color: #c0262d; text-shadow: 0 0 18px rgba(192,38,45,.35); }
 @keyframes tideRise { to { opacity: 1; filter: blur(0); transform: none; } }
-@media (prefers-reduced-motion: reduce) { .tide-endfx p, .tide-endfx__tap { animation-duration: .01s; } }
+@media (prefers-reduced-motion: reduce) { .tide-endfx p, .tide-endfx__tap { transition-duration: .01s; } }
 
 .tide-mini--icon { min-width: 34px; padding-left: 0; padding-right: 0; text-align: center; }
 .tide-mini--icon.is-off { opacity: .4; }
