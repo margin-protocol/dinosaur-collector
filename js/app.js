@@ -5398,9 +5398,10 @@ function sideLineSection(line, now, { weekly = null, preview = false } = {}) {
     rw = el('div', 'side-line__rewards'); rw.append(el('b', null, '🎁 通關獎勵'));
     const ul = el('ul');
     if (res) ul.append(el('li', null, `全部通關：${res.rarity}「${res.name}」`));
-    if (nKs) ul.append(el('li', null, `${nKs} 件將軍信物（第一次打贏必得）`));
+    const foeW = line.id === 'island' ? '將軍' : '敵人'; // 島嶼才是將軍（天氣、動物是收藏家、管理局）
+    if (nKs) ul.append(el('li', null, `${nKs} 件${foeW}信物（第一次打贏必得）`));
     ul.append(el('li', null, `化石＋${sn}系列星光糖`));
-    ul.append(el('li', null, `每次打贏徽章 ${side.SIDE_BADGES.win} 枚（將軍王 ${side.SIDE_BADGES.boss} 枚）；三位都帶${sn}小湘再 +${side.SIDE_BADGES.full}`));
+    ul.append(el('li', null, `每次打贏徽章 ${side.SIDE_BADGES.win} 枚（${line.id === 'island' ? '將軍王' : '魔王'} ${side.SIDE_BADGES.boss} 枚）；三位都帶${sn}小湘再 +${side.SIDE_BADGES.full}`));
     if (side.homeFossilOn()) ul.append(el('li', null, `帶${sn}小湘：打贏時每位再 +${side.HOME_FOSSIL} 化石`));
     if (line.title) ul.append(el('li', null, `全關三星：稱號「${line.title}」`));
     rw.append(ul);
@@ -5431,7 +5432,7 @@ function sideLineSection(line, now, { weekly = null, preview = false } = {}) {
     const shelf = el('div', 'event-keepsakes side-keepsakes'); const row = el('div', 'event-keepsakes__row');
     const bar = el('span', 'event-keepsakes__bar'); const fill = el('i'); fill.style.width = `${Math.round(n / kss.length * 100)}%`; bar.append(fill);
     const meter = el('div', 'event-keepsakes__prog'); meter.append(el('span', null, `信物 ${n} / ${kss.length}`), bar, el('span', 'event-keepsakes__left', n === kss.length ? '全部收齊 ✦' : '首勝必得'));
-    const note = el('p', 'event-keepsakes__note', n ? '點信物看它的故事。' : '第一次打贏將軍就會拿到他手上的信物。');
+    const note = el('p', 'event-keepsakes__note', n ? '點信物看它的故事。' : `第一次打贏${line.id === 'island' ? '將軍' : '每一關'}就會拿到${line.id === 'island' ? '他手上的' : '那一關的'}信物。`);
     const scroll = el('div', 'ks-scroll'); scroll.hidden = true; let open = null;
     for (const s of kss) {
       const k = s.keepsake; const got = owned[k.id];

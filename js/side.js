@@ -137,7 +137,7 @@ export const SIDE_LINES = {
   },
   // 天氣支線《偷走天空的人》（湘 12/10 企劃）：12/21 那週輪到。testOnly＝只有測試服看得到，湘說「上」拿掉
   // 支線機制「天候缺席」：每關鎖一位對應的天氣居民（stage.sealed），那一關不能出戰；重打照樣鎖、只鎖那一關、不累積
-  // 敵人台詞、信物說明是德寶暫稿，等皮寶劇本；敵人＋信物圖湘 12/10 交了（原檔 /mnt/project-files/side-quest/weather/originals/），場景還沒畫
+  // 敵人台詞、信物說明是德寶暫稿，等皮寶劇本；敵人、信物、場景、主視覺湘 12/10 都交了（原檔 /mnt/project-files/side-quest/weather/originals/）
   weather: {
     id: 'weather',
     series: 'weather',
@@ -146,24 +146,26 @@ export const SIDE_LINES = {
     kicker: '本週支線 · 天氣小湘',
     tagline: '「我只是想讓美好的事物，再多停留一會兒。」',
     intro: '世界的盡頭有一座不受時間影響的玻璃莊園。莊園的主人是一位沒有名字的收藏家，他把陽光封進琥珀、把雨水盛進水晶瓶、把雷鳴收進音樂盒、把雪花藏進不會升溫的玻璃球，最後連彩虹也收走了。某天研究者翻開圖鑑，幾位天氣小湘的立繪失去了色彩，夾頁裡多了一張燙金邀請函。',
+    keyArt: 'assets/events/side/weather-key.webp', // 湘 12/10 主視覺（標題字在圖裡）
+    scene: 'assets/scene/side/weather-sun.webp',
     mechanic: { name: '天候缺席', text: '每一章都有一位天氣小湘被收藏家封存，那一章不能出戰；打贏就把她救回來，下一章她就能一起去救別人。' },
     seriesBonus: { per: 0.2, cap: 0.6 },
     reward: { first: 10, firstBoss: 25, repeat: 2, repeatBoss: 4 },
     testOnly: true,
     stages: [
-      { id: 'wea-1', code: 'EX-01', label: '★', name: '凝日守衛', emoji: '🌻', power: 60, minutes: 45, sealed: '068',
+      { id: 'wea-1', scene: 'assets/scene/side/weather-sun.webp', code: 'EX-01', label: '★', name: '凝日守衛', emoji: '🌻', power: 60, minutes: 45, sealed: '068',
         intro: '「午後不會結束。請保持安靜，不要驚動藏品。」', win: '「琥珀……裂開了？」', lose: '「很好。這個午後會一直維持原樣。」',
         keepsake: { id: 'still-sun', art: 'assets/keepsakes/side/weather/still-sun.webp', name: '凝固的日光', text: '' } },
-      { id: 'wea-2', code: 'EX-02', label: '★★', name: '瓶中雨靈', emoji: '🫙', power: 85, minutes: 60, sealed: '071',
+      { id: 'wea-2', scene: 'assets/scene/side/weather-rain.webp', code: 'EX-02', label: '★★', name: '瓶中雨靈', emoji: '🫙', power: 85, minutes: 60, sealed: '071',
         intro: '「這一瓶是十年前的午後雷陣雨。請勿打開。」', win: '「瓶塞……全都彈開了。」', lose: '「每一場雨都已經編好號碼了。」',
         keepsake: { id: 'unfallen-rain', art: 'assets/keepsakes/side/weather/unfallen-rain.webp', name: '未落之雨', text: '' } },
-      { id: 'wea-3', code: 'EX-03', label: '★★★', name: '發條雷獸', emoji: '⛈️', power: 115, minutes: 60, sealed: '067',
+      { id: 'wea-3', scene: 'assets/scene/side/weather-thunder.webp', code: 'EX-03', label: '★★★', name: '發條雷獸', emoji: '⛈️', power: 115, minutes: 60, sealed: '067',
         intro: '「發條還沒轉完。誰都不准離開。」', win: '「……發條停了。」', lose: '「再轉一圈。再等一次。」',
         keepsake: { id: 'last-thunder', art: 'assets/keepsakes/side/weather/last-thunder.webp', name: '未盡的雷聲', text: '' } },
-      { id: 'wea-4', code: 'EX-04', label: '★★★★', name: '永冬之偶', emoji: '❄️', power: 150, minutes: 75, sealed: '072',
+      { id: 'wea-4', scene: 'assets/scene/side/weather-snow.webp', code: 'EX-04', label: '★★★★', name: '永冬之偶', emoji: '❄️', power: 150, minutes: 75, sealed: '072',
         intro: '「這場雪不會停。停了，他們就要走了。」', win: '「屋簷……在滴水。」', lose: '「腳印會一直留在這裡。」',
         keepsake: { id: 'first-snow', art: 'assets/keepsakes/side/weather/first-snow.webp', name: '不融的初雪', text: '' } },
-      { id: 'wea-5', code: 'EX-05', label: '★★★★★', name: '無名收藏家', emoji: '🌈', power: 190, minutes: 90, boss: true, sealed: '074',
+      { id: 'wea-5', scene: 'assets/scene/side/weather-rainbow.webp', code: 'EX-05', label: '★★★★★', name: '無名收藏家', emoji: '🌈', power: 190, minutes: 90, boss: true, sealed: '074',
         intro: '「你的圖鑑裡，不也收藏著許多你所喜愛的居民嗎？」', win: '「它會消失的。」\n系統提示：玻璃莊園的門打開了。', lose: '「留下來吧。這裡的天氣永遠不會變。」',
         keepsake: { id: 'free-light', art: 'assets/keepsakes/side/weather/free-light.webp', name: '自由的七色光', text: '' } },
     ],
