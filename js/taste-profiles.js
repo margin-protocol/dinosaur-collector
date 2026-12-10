@@ -125,6 +125,7 @@ export const TASTES = {
   '136': { like: '清涼', dislike: '怪味', secret: ["cloud", "gear", "moon"] }, // 沙發告急・小湘：雲朵棉花糖＋月光露＋齒輪餅乾：洗完沙發套坐在地板上吃的那一組
   '137': { like: '綿軟', dislike: '刺激', secret: ["cloud", "milk", "sakura"] }, // 棉花雪崩・小湘：雲朵棉花糖＋牛奶＋櫻花蜜：白白粉粉軟軟，像抱在手上的棉花
   '138': { like: '濃甜', dislike: '酥脆', secret: ["caramel", "cloud", "matcha"] }, // 立即購買・網購小湘：焦糖＋抹茶＋上面一層雲朵（奶泡）：按下立即購買那天喝的那杯
+  '140': { like: '清涼', dislike: '刺激', secret: ["caramel", "matcha", "star"] }, // 幕後金主・ㄊㄧ：茶几上的熱茶＋金色＝抹茶＋焦糖＋星星糖（金箔抹茶）
   '139': { like: '奶香', dislike: '怪味', secret: ["cloud", "milk", "rainbow"] }, // 洗衣機換新・小湘：牛奶＋雲朵＋彩虹果凍：白白的泡泡、表面一圈彩光，像洗衣機窗戶
   '133': { like: '奶香', dislike: '刺激', secret: ["glitch", "milk", "moon"] }, // 奇怪的公文又增加了・ㄊㄧ：重開機熱飲＝故障晶片＋牛奶＋月光露
   '130': { like: '菇香', dislike: '刺激', secret: ["gear", "matcha", "milk"] }, // 奉公守法・ㄊㄧ：皮寶口味方向＝家常、口味適中，討厭刺激怪味；隱藏最愛＝保溫杯熱抹茶拿鐵配米果

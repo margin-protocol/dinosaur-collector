@@ -9,6 +9,8 @@ const str = (v) => typeof v === 'string';
 const amountOk = (n, max) => Number.isSafeInteger(n) && n > 0 && n <= max;
 export const GIFT_EGG_IDS = ['wish', 'weather', 'cipher', 'date', 'star', 'mohen', 'nl'];
 export const MAX_REWARDS = 8;
+// 只給贊助者的居民（eggs.js sponsor: true）；這裡寫死避免 gifts.js 去 import eggs.js
+export const SPONSOR_NOS = ['140'];
 
 export function ensureGifts(state) {
   const old = state.gifts || {};
@@ -51,7 +53,8 @@ export function applyReward(state, reward, from) {
       else g.eggs.push({ egg: reward.egg, from, at });
     }
   }
-  else if (reward.type === 'character') g.eggs.push({ egg: 'cipher', character: reward.no, from, at });
+  // 贊助限定居民（No.140 幕後金主・ㄊㄧ）：寄成贊助紀念蛋（不是暗號蛋），湘 12/10
+  else if (reward.type === 'character') g.eggs.push(SPONSOR_NOS.includes(reward.no) ? { egg: 'keepsake', character: reward.no, from: `sponsor:${reward.no}`, at } : { egg: 'cipher', character: reward.no, from, at });
   else if (reward.type === 'fossils') state.fossils = (state.fossils || 0) + reward.amount;
   else if (reward.type === 'badges') { state.battle = state.battle && typeof state.battle === 'object' ? state.battle : {}; state.battle.badges = (Number.isSafeInteger(state.battle.badges) ? state.battle.badges : 0) + reward.amount; }
   else if (reward.type === 'token') { const p = progressOf(state, reward.event); p.tokens += reward.amount; p.earned += reward.amount; }
@@ -64,7 +67,7 @@ export const rewardIsEgg = (r) => r.type === 'egg' || r.type === 'character';
 export function describeReward(reward, characters, eggs) {
   if (reward.type === 'energy') return `${reward.amount} 能量`;
   if (reward.type === 'egg') return `${reward.count > 1 ? `${reward.count} 顆` : '一顆'}${eggs[reward.egg]?.name || '蛋'}`;
-  if (reward.type === 'character') return `一顆暗號蛋（裡面是${characters[reward.no]?.name || '某位小湘'}）`;
+  if (reward.type === 'character') return `${SPONSOR_NOS.includes(reward.no) ? '一顆贊助紀念蛋' : '一顆暗號蛋'}（裡面是${characters[reward.no]?.name || '某位小湘'}）`;
   if (reward.type === 'fossils') return `${reward.amount} 化石碎片`;
   if (reward.type === 'badges') return `${reward.amount} 枚討伐徽章`;
   if (reward.type === 'token') return `${reward.amount} ${EVENT_DEFS[reward.event]?.token?.name || '活動代幣'}`;

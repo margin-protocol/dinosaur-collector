@@ -513,6 +513,10 @@ const CHARACTER_TABLE = {
   '138': { no: '138', name: '立即購買・網購小湘', rarity: 'SSR', line: '「這張綠色的防潑水、防貓抓，外套還可以拆下來洗……嗚，立即購買。」', image: 'siang-138-buy-now', series: 'recipe', special: true },
   // 湘 12/10 立繪：洗衣機壞掉換一台（呼應 Koda 尿床危機）；名字、文案德寶寫，docs/SIANG_139_NEW_WASHER.md。SR 動物，蛋池比照 136／137
   '139': { no: '139', name: '洗衣機換新・小湘', rarity: 'SR', line: '「門打不開、水也退不掉，舊的那台走了。……新的這台，以後拜託你了。」', image: 'siang-139-new-washer', series: 'animals' },
+  // 幕後金主・ㄊㄧ（湘 12/10 交立繪＋代表台詞＋介紹＋稱號，其他台詞德寶寫，docs/SIANG_140_SPONSOR_TI.md）：UR 開發團隊系列。
+  // 只給贊助（課金）玩家，不進任何蛋池。贊助系統上線前由湘從營運後台「指定居民」寄（gifts.js 會換成贊助紀念蛋）。
+  // sponsor：沒有的人圖鑑看不到這格（dexVisible），也不算進圖鑑總數
+  '140': { no: '140', name: '幕後金主・ㄊㄧ', rarity: 'UR', line: '「……妳又要做什麼了？」', image: 'siang-140-sponsor-ti', series: 'devteam', special: true, sponsor: true, he: true },
   '127': { no: '127', name: '紅絲帶・小湘', rarity: 'SSR', line: '「我們可以共享一張餐桌，也可以共享一個明天。」', image: 'siang-127-red-ribbon', series: 'memorial', special: true },
   // 異世・骰命之書《以龍之名》（湘 11/29，皮寶文案、湘畫）：DI-001 初生之翼・小龍＝走到 E13 孵化那一刻送（不進任何蛋池）；DI-002～009 封面八位職業卡。
   // 骰命之書 2026-12-01 00:00 正式開放（湘 11/30「推上去」）：sidePreview＝DICE_OPEN，時間到正式服就看得到。開放／內測時改這裡（見 js/dice.js DICE_OPEN_AT）。文案原稿 /mnt 專案資料夾 dice-book/copy/
@@ -698,6 +702,8 @@ export const dexGroups = () => { const known = new Set(DEX_GROUPS.flatMap((g) =>
 // 圖鑑分頁 key：book id，沒有就世界 id（origin／ch）
 export const dexKeyOf = (c) => dexBookOf(c) || worldOf(c);
 export const worldLabel = (id) => { const w = WORLDS[id] || WORLDS.origin; return w.realm ? `${w.realm}・${w.name}` : w.name; };
+// 贊助限定居民（sponsor）：只有擁有的人圖鑑才看得到
+export const dexVisible = (c, dex) => Boolean(c && (!c.sponsor || dex?.[c.no]));
 // 同源居民：同一個 origin.id 的所有版本
 export const sameOrigin = (id) => Object.values(CHARACTERS).filter((c) => c.origin?.id === id);
 // label：角色在別的世界的顯示編號（No.117 海棠新娘小湘已上線，存檔 key 不換，顯示成 MO-002）

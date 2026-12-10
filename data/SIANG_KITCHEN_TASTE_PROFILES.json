@@ -2416,6 +2416,17 @@
       ]
     },
     {
+      "no": "140",
+      "name": "幕後金主・ㄊㄧ",
+      "like": "清涼",
+      "dislike": "刺激",
+      "secret_combo": [
+        "caramel",
+        "matcha",
+        "star"
+      ]
+    },
+    {
       "no": "NL-001",
       "name": "臨時聖誕代理人・小湘",
       "like": "濃甜",

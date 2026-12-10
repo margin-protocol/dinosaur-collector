@@ -22,6 +22,10 @@ export const tideSetOwned = (state) => TIDE_SET_TITLE.nos.every((no) => state.de
 export const TIDE_ARCHIVIST_TITLE = { key: 'special:tide-abyss-closed', name: '深淵不受理急件', en: 'The Abyss Is Closed', text: '當你凝視深淵，深淵也在凝視你。並提醒你抽取號碼牌。', no: 'MW-026' };
 export const tideArchivistOwned = (state) => Boolean(state.dex?.[TIDE_ARCHIVIST_TITLE.no]);
 
+// 幕後金主・ㄊㄧ（No.140，湘 12/10）的開發系列稱號：擁有他才出現在稱號櫃；贊助只換裝飾，戴著不給加成（跟茶友一樣）
+export const SPONSOR_TITLE = { key: 'special:sponsor', name: '不願具名的最大贊助商', no: '140' };
+const sponsorOwned = (state) => Boolean(state.dex?.[SPONSOR_TITLE.no]);
+
 const ACH_GROUP = { 孵化: '孵化', 收藏: '收藏', 願望: '願望', 旅行: '旅行', 陪伴: '陪伴', 廚房: '廚房', 討伐: '討伐', 隱藏: '隱藏' };
 export const TITLE_GROUPS = ['限定', '孵化', '收藏', '願望', '旅行', '陪伴', '廚房', '討伐', '隱藏', '活動', '系列支線', '特別'];
 // 限定稱號：畫面上本來就寫「稱號「…」」的成就
@@ -46,6 +50,7 @@ export function buffOf(key, group) {
   const [kind, a, b] = (key || '').split(':');
   if (kind === 'event') return EVENT_BUFF[`${a}:${b}`] || null;
   if (kind === 'side') return null;
+  if (key === SPONSOR_TITLE.key) return null;
   return GROUP_BUFF[group] || null;
 }
 // 戴著的稱號 → state.title.buff（開遊戲時也同步一次，舊存檔戴著活動稱號的人也會有）
@@ -95,6 +100,7 @@ export function ownedTitles(state) {
   if (hasTitle(state) || bdayOn()) out.push({ key: XU_TITLE, name: XU_TITLE_NAME, group: '限定', owned: hasTitle(state), how: '徐汀云生日（12/3）當天打開遊戲' });
   // ㄊㄧ生日（12/16）：當天登入送
   if (tiB.hasTitle(state) || tiB.bdayOn()) out.push({ key: tiB.TITLE_KEY, name: tiB.TITLE_NAME, group: '限定', owned: tiB.hasTitle(state), how: 'ㄊㄧ生日（12/16）當天打開遊戲' });
+  if (sponsorOwned(state)) out.push({ key: SPONSOR_TITLE.key, name: SPONSOR_TITLE.name, group: '限定', owned: true, how: '開發團隊系列：幕後金主・ㄊㄧ入住時一起送來（純裝飾，沒有加成）' });
   const got = new Set(state.title?.got || []);
   for (const m of TITLE_MILESTONES) if (m.title) out.push({ key: `special:${m.title}`, name: SPECIAL[m.title], group: '特別', owned: got.has(m.n), how: `收集 ${m.n} 個稱號` });
   return out;

@@ -28,7 +28,7 @@ import { featureIcon } from './ui-icons.js';
 import { setupThemes, THEME_KEY, THEMES, applyTheme, saveTheme, readTheme } from './themes.js';
 import * as shop from './shop.js';
 import { createTutorial, startTutorial } from './tutorial.js';
-import { EGGS, SHELF_MAX, CHARACTERS, SERIES, DUPLICATE_FOSSILS, rollFor, limitedTimes, isRandomEgg, isHigh, activePool, JOIN_WHEN_OWNED, NEW_FACE_TIMES, DUP_PITY, SR_PITY, COUNTY_CHARACTER, characterSources, loadWithFallback, eggLayerSources, WORLDS, REALMS, pronoun, worldOf, worldLabel, noLabel, timedHidden, dexGroups, dexKeyOf, openedSinceLoad } from './eggs.js';
+import { EGGS, SHELF_MAX, CHARACTERS, SERIES, DUPLICATE_FOSSILS, rollFor, limitedTimes, isRandomEgg, isHigh, activePool, JOIN_WHEN_OWNED, NEW_FACE_TIMES, DUP_PITY, SR_PITY, COUNTY_CHARACTER, characterSources, loadWithFallback, eggLayerSources, WORLDS, REALMS, pronoun, worldOf, worldLabel, noLabel, timedHidden, dexGroups, dexKeyOf, openedSinceLoad, dexVisible } from './eggs.js';
 import { createIncubator, createEggView, stageOf, restart, reducedMotion } from './egg-view.js';
 import { loadState, updateState, resetState, newEgg, onSave, saveGuarded, unreadableSave, clearUnreadableSave, checkSaveText } from './state.js';
 import { RESET_KEY as MIRROR_RESET_KEY, RESCUED_KEY as MIRROR_RESCUED_KEY } from './save-mirror.js';
@@ -1090,7 +1090,7 @@ function dexWorld() {
 }
 // 這個 key 底下的居民（異世照 book 順序、每本照顯示編號排）
 function dexMembers(key) {
-  const all = Object.values(CHARACTERS), byNo = (a, b) => noLabel(a.no).localeCompare(noLabel(b.no), 'en', { numeric: true });
+  const all = Object.values(CHARACTERS).filter((c) => dexVisible(c, state.dex)), byNo = (a, b) => noLabel(a.no).localeCompare(noLabel(b.no), 'en', { numeric: true });
   if (key.startsWith('all:')) { const g = dexGroups().find((x) => `all:${x.id}` === key); return (g?.books || []).flatMap((b) => all.filter((c) => dexKeyOf(c) === b.id).sort(byNo)); }
   const m = all.filter((c) => dexKeyOf(c) === key);
   return key === 'origin' ? m : m.sort(byNo); // MO-002 海棠新娘小湘存檔 key 是 117
@@ -1496,6 +1496,7 @@ function storyText(c, entry, now = new Date()) {
     : st.from?.startsWith('badge:') ? '用討伐徽章換來的勇者小隊專屬蛋'
     : st.from?.startsWith('recipe:') ? '兩位小湘在研究室一起調配出來的紀念蛋'
     : st.from?.startsWith('devteam:') ? '開發團隊悄悄送來的紀念蛋'
+    : st.from?.startsWith('sponsor:') ? '工作室回送給贊助者的紀念蛋'
     : st.from?.startsWith('studio:') ? '頁邊茶肆悄悄送來的紀念蛋'
     : st.from?.startsWith('side:') ? `打通「${side.SIDE_LINES[st.from.slice(5)]?.name || '支線'}」收到的紀念蛋`
     : st.from === 'taiwan' ? '走遍臺灣時收到的紀念蛋'
@@ -2502,6 +2503,7 @@ function howToGet(c) {
   if (c.dupNeed) return `累計孵到重複的小湘 ${c.dupNeed} 次，她會自己來找你（目前 ${Math.min(state.dupTotal || 0, c.dupNeed)} / ${c.dupNeed}）`;
   if (c.no === '090') return state.dex[c.no] ? '湘研究所沒考上時，用暗號送給大家的紀念（沒關係，先吃蛋糕）' : '湘有心事的時候，會用暗號送給大家……';
   if (c.no === '089') return state.dex[c.no] ? '湘考上研究所時，用暗號送給大家的紀念' : '湘有好消息的時候，會用暗號送給大家……';
+  if (c.sponsor) return '贊助限定：謝謝你請工作室喝茶，這是工作室回送的紀念蛋';
   if (c.series === 'devteam') {
     const p = devteam.progress(state, c.no).map(x => `${x.label} ${Math.min(x.now, x.need)} / ${x.need}${x.unit || ''}`).join('、');
     return state.dex[c.no] ? '開發團隊限定：達成條件後收到紀念蛋' : `開發團隊限定：${p}`;
@@ -3967,7 +3969,7 @@ setupDoneFx({ busy: popupBusy });
     const tutoring = s.tutorial?.status === 'active' || !s.seenIntro;
     if (newDex.length && newDex.length <= 6 && !tutoring) {
       const c = CHARACTERS[newDex[0]]; const w = worldOf(c);
-      const all = Object.values(CHARACTERS).filter(x => worldOf(x) === w);
+      const all = Object.values(CHARACTERS).filter(x => worldOf(x) === w && dexVisible(x, s.dex));
       const owned = all.filter(x => s.dex[x.no]).length;
       showDone(newDex.length > 1
         ? { kind: 'dex', img: characterSources(c.image).filter(u => !/_placeholder/.test(u)), title: `${newDex.length} 位居民收進圖鑑了`, sub: newDex.map(no => CHARACTERS[no].name).join('、'), go: () => showView('dex') }
