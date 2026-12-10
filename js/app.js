@@ -4544,7 +4544,7 @@ $('open-sudoku').hidden = !sudokuOn();
 function renderHomeSudoku() {
   const el = $('home-sudoku'); if (!el) return;
   el.hidden = !(sudokuOn() && state.seenIntro);
-  el.classList.toggle('is-spent', ['easy', 'normal', 'hard'].every((l) => state.sudoku?.paid?.date === todayKey() && state.sudoku.paid.levels.includes(l)));
+  el.classList.toggle('is-spent', ['q1', 'q2', 'q3'].every((l) => state.sudoku?.paid?.date === todayKey() && state.sudoku.paid.levels.includes(l))); // 今天三題都解完（地獄不算）
 }
 renderHomeSudoku();
 $('home-sudoku').addEventListener('click', () => openSudoku());

@@ -98,27 +98,35 @@ export function conflicts(g) {
 export const solved = (g, solution) => g.every((v, i) => v === solution[i]);
 
 // ── 存檔：state.sudoku ───────────────────────────────────────────
-// { date: 今天, level: 上次選的難度, play: { easy|normal|hard|hell: 盤面 }, paid: { date, levels: [] }, total: { solved, easy, normal, hard, hell, hell3 地獄三星次數, best: { 難度: 秒 } } }
+// 每日一題（湘 12/10）：先選難度，一天三題都是那個難度（盤面 key＝難度＋題號，例如 normal2），另外地獄級一天一題（key hell）。
+// 獎勵每題各領一次，看解的時候的難度（paid.levels 記 q1／q2／q3／hell）。
+// { date: 今天, level: 選的難度, q: 第幾題, play: { easy1…hard3|hell|book: 盤面 }, paid: { date, levels: [] }, total: { solved, easy, normal, hard, hell, hell3 地獄三星次數, best: { 難度: 秒 } } }
 // 盤面 { seed, practice, g: 81 字的字串（0＝空）, n: { 格: 筆記位元 }, mis 填錯次數, hint 用了幾次提示, sec 花了幾秒, done 解完的時間, h: 復原紀錄 [[格, 舊值, 舊筆記]] }
-export const REWARD = { easy: 10, normal: 20, hard: 30, hell: 50 };
+export const REWARD = { easy: 15, normal: 20, hard: 25, hell: 50 }; // 每題（湘 12/10）
+export const DAILY_Q = 3;
+export const lvOf = (key) => (key === 'book' ? 'book' : String(key).replace(/[1-9]$/, ''));
+export const qOf = (key) => (/[1-9]$/.test(key) ? Number(String(key).slice(-1)) : 0);
+export const keyOf = (level, q) => (isHell(level) ? level : `${level}${q}`);
+const slotOf = (key) => (qOf(key) ? `q${qOf(key)}` : key);
 export const HINTS = 3;
-export const hintsOf = (level) => (isHell(level) ? 0 : HINTS);
+export const hintsOf = (level) => (isHell(lvOf(level)) ? 0 : HINTS);
 // 地獄級星星：犯錯 2 次內三星，3～4 次兩星，再多一星；獎勵 50／40／30 能量
 export const HELL_FREE = 2;
 export const HELL_REWARD = { 3: 50, 2: 40, 1: 30 };
 export const hellStars = (play) => (play.mis <= HELL_FREE ? 3 : play.mis <= HELL_FREE + 2 ? 2 : 1);
 const UNDO_MAX = 60;
 const LEVEL_IDS = Object.keys(LEVELS);
-const SLOTS = [...LEVEL_IDS, 'book'];
+const KEYS = [...LEVEL_IDS.flatMap((l) => (LEVELS[l].hell ? [l] : Array.from({ length: DAILY_Q }, (_, k) => `${l}${k + 1}`))), 'book'];
+const seedOf = (key, date) => (qOf(key) > 1 ? `${date}#q${qOf(key)}` : date);
 
 const puzzleCache = new Map();
 export function puzzleOf(play, level) {
-  const key = `${play.seed}|${level}`;
-  if (!puzzleCache.has(key)) { if (puzzleCache.size > 12) puzzleCache.clear(); puzzleCache.set(key, makePuzzle(play.seed, play.page ? pageClues(play.page) : level)); }
+  const lv = lvOf(level); const key = `${play.seed}|${lv}`;
+  if (!puzzleCache.has(key)) { if (puzzleCache.size > 12) puzzleCache.clear(); puzzleCache.set(key, makePuzzle(play.seed, play.page ? pageClues(play.page) : lv)); }
   return puzzleCache.get(key);
 }
 const fresh = (seed, level, practice = false, page = 0) => {
-  const { puzzle } = makePuzzle(seed, page ? pageClues(page) : level);
+  const { puzzle } = makePuzzle(seed, page ? pageClues(page) : lvOf(level));
   return { seed, practice, ...(page ? { page } : {}), g: puzzle.join(''), n: {}, mis: 0, hint: 0, sec: 0, done: 0, h: [] };
 };
 
@@ -128,8 +136,9 @@ export function ensureSudoku(state, date) {
   const s = {
     date: date || old.date || '',
     level: LEVEL_IDS.includes(old.level) ? old.level : 'easy',
+    q: old.q >= 1 && old.q <= DAILY_Q ? old.q : 1,
     play: {},
-    paid: old.paid && old.paid.date === date && Array.isArray(old.paid.levels) ? { date, levels: old.paid.levels.filter((l) => LEVEL_IDS.includes(l)) } : { date, levels: [] },
+    paid: { date, levels: migratePaid(old.paid, date) },
     face: Boolean(old.face),
     cast: Array.isArray(old.cast) ? old.cast.filter((no) => typeof no === 'string').slice(0, 9) : [],
     total: { solved: total.solved | 0, easy: total.easy | 0, normal: total.normal | 0, hard: total.hard | 0, hell: total.hell | 0, hell3: total.hell3 | 0, best: total.best && typeof total.best === 'object' ? total.best : {} },
@@ -142,8 +151,10 @@ export function ensureSudoku(state, date) {
     // 其他頁解到一半的盤面（湘 12/8 巡查：換頁會蓋掉進度）。正在玩的那頁在 play.book
     saved: Object.fromEntries(Object.entries(ob.saved && typeof ob.saved === 'object' ? ob.saved : {}).filter(([k, v]) => Number(k) >= 1 && Number(k) <= BOOK_PAGES && v && typeof v.g === 'string' && v.g.length === 81 && !v.done && v.page === Number(k)).map(([k, v]) => [k, { ...v, n: v.n && typeof v.n === 'object' ? v.n : {}, h: Array.isArray(v.h) ? v.h.slice(-UNDO_MAX) : [] }])),
   };
-  for (const l of SLOTS) {
-    const p = old.play?.[l];
+  const oldPlay = { ...(old.play || {}) };
+  for (const l of ['easy', 'normal', 'hard']) if (oldPlay[l] && !oldPlay[`${l}1`]) oldPlay[`${l}1`] = oldPlay[l]; // 12/10 前一個難度一盤 → 第 1 題
+  for (const l of KEYS) {
+    const p = oldPlay[l];
     if (!p || typeof p.g !== 'string' || p.g.length !== 81) continue;
     if (l === 'book' ? !(p.page >= 1 && p.page <= BOOK_PAGES) : String(p.seed).split('#')[0] !== date) continue; // 換日：昨天的每日題和練習題都收掉，換今天的題目
     s.play[l] = { ...p, n: p.n && typeof p.n === 'object' ? p.n : {}, h: Array.isArray(p.h) ? p.h.slice(-UNDO_MAX) : [] };
@@ -151,15 +162,25 @@ export function ensureSudoku(state, date) {
   state.sudoku = s;
   return s;
 }
+// paid 舊格式記難度（easy／normal／hard 各一次）→ 換成第幾題：解了幾個難度就算前幾題領過
+function migratePaid(paid, date) {
+  if (!paid || paid.date !== date || !Array.isArray(paid.levels)) return [];
+  const qs = paid.levels.filter((l) => /^q[1-9]$/.test(l) || l === 'hell');
+  const legacy = paid.levels.filter((l) => ['easy', 'normal', 'hard'].includes(l)).length;
+  for (let k = 1; k <= Math.min(legacy, DAILY_Q); k++) if (!qs.includes(`q${k}`)) qs.push(`q${k}`);
+  return [...new Set(qs)];
+}
 
 // 拿到（沒有就開）這個難度正在玩的那一盤
 export function playOf(state, level, date) {
   const s = state.sudoku?.date === date ? state.sudoku : ensureSudoku(state, date);
-  if (!s.play[level]) s.play[level] = fresh(date, level);
+  if (!s.play[level]) s.play[level] = fresh(level === 'book' ? date : seedOf(level, date), level);
   return s.play[level];
 }
 export const isGiven = (play, level, i) => puzzleOf(play, level).puzzle[i] !== 0;
-export const dailyPaid = (state, level, date) => state.sudoku?.paid?.date === date && state.sudoku.paid.levels.includes(level);
+export const dailyPaid = (state, key, date) => state.sudoku?.paid?.date === date && state.sudoku.paid.levels.includes(slotOf(key));
+// 今天三題（地獄另算）解完幾題
+export const dailyDone = (state, date) => Array.from({ length: DAILY_Q }, (_, k) => dailyPaid(state, `q${k + 1}`, date)).filter(Boolean).length;
 
 function remember(play, i) { play.h.push([i, play.g[i], play.n[i] || 0]); if (play.h.length > UNDO_MAX) play.h.shift(); }
 const setCell = (play, i, v) => { play.g = play.g.slice(0, i) + v + play.g.slice(i + 1); };
@@ -203,7 +224,7 @@ export function undo(state, level, date) {
 export function hint(state, level, date, sel) {
   const play = playOf(state, level, date);
   if (play.done) return { ok: false };
-  if (isHell(level)) return { ok: false, msg: '地獄級沒有提示，靠自己！' };
+  if (isHell(lvOf(level))) return { ok: false, msg: '地獄級沒有提示，靠自己！' };
   if (play.hint >= HINTS) return { ok: false, msg: `這一盤的 ${HINTS} 次提示用完了` };
   const { solution } = puzzleOf(play, level);
   const need = (i) => Number(play.g[i]) !== solution[i];
@@ -219,16 +240,17 @@ function finishIfSolved(state, level, date, play) {
   if (![...play.g].every((ch, k) => Number(ch) === solution[k])) return { solved: false };
   play.done = Date.now(); play.h = []; play.n = {};
   const t = state.sudoku.total;
-  t.solved += 1; t[level] = (t[level] | 0) + 1;
-  const stars = isHell(level) ? hellStars(play) : 0;
-  if (!t.best[level] || play.sec < t.best[level]) t.best[level] = play.sec;
+  const lv = lvOf(level);
+  t.solved += 1; t[lv] = (t[lv] | 0) + 1;
+  const stars = isHell(lv) ? hellStars(play) : 0;
+  if (!t.best[lv] || play.sec < t.best[lv]) t.best[lv] = play.sec;
   let reward = 0; let book = null;
   if (play.page) book = finishPage(state, play, date);
-  else if (!play.practice && play.seed === date && !dailyPaid(state, level, date)) {
-    reward = isHell(level) ? HELL_REWARD[stars] : REWARD[level];
+  else if (!play.practice && String(play.seed).split('#')[0] === date && !dailyPaid(state, level, date)) {
+    reward = isHell(lv) ? HELL_REWARD[stars] : REWARD[lv];
     if (stars === 3) t.hell3 = (t.hell3 | 0) + 1;
     state.energy = (state.energy || 0) + reward;
-    state.sudoku.paid = { date, levels: [...(state.sudoku.paid?.date === date ? state.sudoku.paid.levels : []), level] };
+    state.sudoku.paid = { date, levels: [...(state.sudoku.paid?.date === date ? state.sudoku.paid.levels : []), slotOf(level)] };
   }
   const bond = [];
   if (state.sudoku.face) for (const no of castOf(state)) { const r = gainBond(state, no, 'sudoku', date); if (r.added) bond.push({ no, ...r }); }

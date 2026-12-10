@@ -16,7 +16,7 @@ if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');
 assert.equal(await p.evaluate(()=>document.getElementById('open-sudoku').hidden),false,'測試服有入口');
 await p.evaluate(()=>document.getElementById('open-sudoku').click());await p.locator('#sudoku-dialog[open]').waitFor();
 assert.equal(await p.locator('#sudoku-grid .sdk-cell').count(),81);
-const info=()=>p.evaluate(async()=>{const S=await import('/js/sudoku.js');const {todayKey}=await import('/js/wishes.js');const k=Object.keys(localStorage).find(k=>/siang-collector:.*v1$/.test(k)&&localStorage.getItem(k).includes('"sudoku"'));const s=JSON.parse(localStorage.getItem(k));const lv=s.sudoku.level;const pl=s.sudoku.play[lv]||{g:""};return {k,lv,g:pl.g,sol:pl.seed?S.puzzleOf(pl,lv).solution:[],energy:s.energy,pl,paid:s.sudoku.paid,date:todayKey()};});
+const info=()=>p.evaluate(async()=>{const S=await import('/js/sudoku.js');const {todayKey}=await import('/js/wishes.js');const k=Object.keys(localStorage).find(k=>/siang-collector:.*v1$/.test(k)&&localStorage.getItem(k).includes('"sudoku"'));const s=JSON.parse(localStorage.getItem(k));const lv=s.sudoku.level;const key=lv==='hell'?lv:lv+s.sudoku.q;const pl=s.sudoku.play[key]||{g:""};return {k,lv,key,q:s.sudoku.q,g:pl.g,sol:pl.seed?S.puzzleOf(pl,key).solution:[],energy:s.energy,pl,paid:s.sudoku.paid,date:todayKey()};});
 let I=await info();assert.equal(I.lv,'easy');const e0=I.energy;
 const empties=[...I.g].map((c,i)=>c==='0'?i:-1).filter(i=>i>=0);
 const dismiss=async()=>{if(await p.isVisible('#sudoku-done'))await p.click('#sudoku-done .sdk-done__stay');await p.waitForTimeout(100);};
@@ -49,17 +49,24 @@ assert.equal((await cell(i0).textContent()).trim(),String(I.sol[i0]),'重開還�
 // 填完剩下的
 for(const i of empties.slice(1)){await cell(i).click();await key(I.sol[i]).click();}
 await p.waitForTimeout(300);I=await info();
-assert.equal(I.energy,e0+10,'簡單 +10 能量');assert.deepEqual(I.paid.levels,['easy']);assert(I.pl.done);
-assert.match(await p.textContent('#sudoku-line'),/\+10 能量/);
-assert(await p.isVisible('#sudoku-done'),'完成小卡');assert.match(await p.textContent('#sudoku-done'),/能量 \+10/);assert.match(await p.textContent('#sudoku-done .sdk-done__next'),/下一關：普通/);await shot('done');await dismiss();assert(await p.isVisible('#sudoku-more'));
-assert.match(await p.textContent('#sudoku-levels'),/解完了/);
+assert.equal(I.energy,e0+15,'簡單每題 +15 能量');assert.deepEqual(I.paid.levels,['q1']);assert(I.pl.done);
+assert.match(await p.textContent('#sudoku-line'),/第 1 題.*\+15 能量/);
+assert(await p.isVisible('#sudoku-done'),'完成小卡');assert.match(await p.textContent('#sudoku-done'),/能量 \+15/);assert.match(await p.textContent('#sudoku-done .sdk-done__next'),/下一題：第 2 題/);await shot('done');await dismiss();assert(await p.isVisible('#sudoku-more'));
+assert.match(await p.textContent('#sudoku-qs'),/✓ 第 1 題/);
 await shot('solved');
-// 練習題：沒有獎勵
+const solveAll=async()=>{I=await info();for(const i of [...I.g].map((c,i)=>c==='0'?i:-1).filter(i=>i>=0)){await cell(i).click();await key(I.sol[i]).click();}await p.waitForTimeout(300);I=await info();};
+// 第 2 題：同難度、不同題目，也有獎勵（湘 12/10 一天三題）；「再來一盤」位置先帶去下一題
+assert.match(await p.textContent('#sudoku-more'),/下一題：第 2 題/);
+await dismiss();await p.click('#sudoku-more');await p.waitForTimeout(200);I=await info();assert.equal(I.key,'easy2');assert(!I.pl.practice);
+await solveAll();assert.equal(I.energy,e0+30,'第 2 題 +15');assert.deepEqual(I.paid.levels,['q1','q2']);
+assert.match(await p.textContent('#sudoku-done .sdk-done__next'),/下一題：第 3 題/);
+await dismiss();await p.click('#sudoku-qs [data-q="3"]');await p.waitForTimeout(200);I=await info();assert.equal(I.key,'easy3');
+await solveAll();assert.equal(I.energy,e0+45,'第 3 題 +15');assert.match(await p.textContent('#sudoku-done .sdk-done__next'),/練習/);
+// 三題都解完：練習題沒有獎勵
 await dismiss();await p.click('#sudoku-more');await p.waitForTimeout(200);I=await info();assert(I.pl.practice);
-for(const i of [...I.g].map((c,i)=>c==='0'?i:-1).filter(i=>i>=0)){await cell(i).click();await key(I.sol[i]).click();}
-await p.waitForTimeout(300);I=await info();assert.equal(I.energy,e0+10,'練習題不給能量');
+await solveAll();assert.equal(I.energy,e0+45,'練習題不給能量');
 // 換到困難：新的一盤
-await dismiss();await p.click('.sdk-level:has-text("困難")');await p.waitForTimeout(200);I=await info();assert.equal(I.lv,'hard');assert.equal([...I.g].filter(c=>c!=='0').length,26);
+await dismiss();await p.click('.sdk-level:has-text("困難")');await p.waitForTimeout(200);I=await info();assert.equal(I.lv,'hard');assert.equal(I.key,'hard3','三題都解完停在第 3 題');assert([...I.g].filter(c=>c!=='0').length<=28,'困難提示少');
 await shot('hard');
 // 頭像模式：九位居民頭像、換人、解完九位各 +3 好感（每位每天一次）
 await p.click('#sudoku-mode [data-mode="face"]');await p.waitForTimeout(300);
@@ -118,7 +125,7 @@ await dismiss();await p.click('#sudoku-tabs [data-tab="daily"]');await p.waitFor
 // 地獄級（湘 12/10）：不強制、沒有提示、犯錯 2 次內三星 +50；不排進「下一關」
 await p.click('.sdk-level:has-text("地獄")');await p.waitForTimeout(400);I=await info();assert.equal(I.lv,'hell');
 assert([...I.g].filter(c=>c!=='0').length<=24,'地獄提示數 ≤24');
-assert(await p.locator('#sudoku-hint').isDisabled(),'地獄沒有提示');assert.match(await p.textContent('#sudoku-hint'),/沒有提示/);
+assert(await p.locator('#sudoku-hint').isDisabled(),'地獄沒有提示');assert(!(await p.isVisible('#sudoku-qs')),'地獄一天一題，沒有題號');assert.match(await p.textContent('#sudoku-hint'),/沒有提示/);
 let eH=I.energy;let hE=[...I.g].map((c,i)=>c==='0'?i:-1).filter(i=>i>=0);
 for(const k of [0,1]){await cell(hE[k]).click();await key(I.sol[hE[k]]%9+1).click();await p.waitForTimeout(80);}
 assert.match(await p.textContent('#sudoku-mis'),/免扣星 2\/2/);
@@ -130,6 +137,6 @@ assert.match(await p.textContent('.sdk-level:has-text("地獄")'),/★★★/);
 assert.deepEqual(await p.evaluate(async()=>{const S=await import('/js/sudoku.js');return [0,2,3,4,5,9].map(m=>S.hellStars({mis:m}));}),[3,3,2,2,1,1]);
 await dismiss();
 // 換日：題目換成今天的、獎勵重新算
-await p.evaluate(async(k)=>{const s=JSON.parse(localStorage.getItem(k));s.sudoku.date='2000-01-01';s.sudoku.paid={date:'2000-01-01',levels:['easy']};for(const l in s.sudoku.play)s.sudoku.play[l].seed='2000-01-01';localStorage.setItem(k,JSON.stringify(s));},I.k);
+await p.evaluate(async(k)=>{const s=JSON.parse(localStorage.getItem(k));s.sudoku.date='2000-01-01';s.sudoku.paid={date:'2000-01-01',levels:['q1']};for(const l in s.sudoku.play)s.sudoku.play[l].seed='2000-01-01';localStorage.setItem(k,JSON.stringify(s));},I.k);
 await p.reload();await p.waitForTimeout(900);I=await info();assert.deepEqual(I.paid.levels,[]);assert.equal(I.paid.date,I.date);
 assert.equal(errs.length,0,errs.join('\n'));console.log('sudoku: entry, face mode + bond, gugu book stars/bonus, wrong/undo/notes/hint, reload keeps board, daily reward once, practice no reward, day reset PASS');await b.close();})().catch(e=>{console.error(e);process.exit(1)});

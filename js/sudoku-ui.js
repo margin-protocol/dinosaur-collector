@@ -1,5 +1,5 @@
 // 數獨小遊戲的畫面（規則在 sudoku.js）
-import { LEVELS, REWARD, HINTS, isHell, hintsOf, hellStars, HELL_FREE, HELL_REWARD, playOf, puzzleOf, isGiven, dailyPaid, enter, toggleNote, undo, hint, newPractice, restart, fmtSec, BOOK_PAGES, BOOK_NAME, BOOK_DAILY, BOOK_GIFTS, bookStars, pageOpen, pageSaved, openPage, pageStars, canFace, castOf, setFace, reshuffleCast } from './sudoku.js';
+import { LEVELS, REWARD, HINTS, DAILY_Q, keyOf, isHell, hintsOf, hellStars, HELL_FREE, HELL_REWARD, playOf, puzzleOf, isGiven, dailyPaid, enter, toggleNote, undo, hint, newPractice, restart, fmtSec, BOOK_PAGES, BOOK_NAME, BOOK_DAILY, BOOK_GIFTS, bookStars, pageOpen, pageSaved, openPage, pageStars, canFace, castOf, setFace, reshuffleCast } from './sudoku.js';
 import { CHARACTERS } from './eggs.js';
 
 const faceSrc = (no) => `assets/characters/${CHARACTERS[no].image}.webp`;
@@ -26,17 +26,18 @@ export const sudokuOn = () => true; // 湘 12/8：直接上正式服
 
 export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, onOpenChange }) {
   const dlg = $('sudoku-dialog');
-  let level = getState().sudoku?.level || 'easy';
+  let level = getState().sudoku?.level || 'easy'; let q = getState().sudoku?.q || 1; // 湘 12/10：選難度，一天三題同難度
+  const firstOpen = () => { for (let k = 1; k <= DAILY_Q; k++) if (!dailyPaid(getState(), `q${k}`, date())) return k; return q; };
   let sel = -1; let noteMode = false; let tick = 0; let sec = 0; let line = '';
   let quick = false; let pen = 0; // 快填（湘 12/8）：先點數字（pen），再點格子就填
   let tab = 'daily'; let bookLine = ''; // tab：daily 每日一題｜book 謎題本目錄｜page 謎題本的某一頁
-  const cur = () => (tab === 'page' ? 'book' : level);
+  const cur = () => (tab === 'page' ? 'book' : keyOf(level, q));
 
   const date = () => todayKey();
   const play = () => playOf(getState(), cur(), date());
 
   async function act(fn) {
-    const r = await commit((s) => { s.sudoku.level = level; return fn(s); });
+    const r = await commit((s) => { s.sudoku.level = level; s.sudoku.q = q; return fn(s); });
     return r;
   }
 
@@ -53,12 +54,20 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
     $('sudoku-levels').replaceChildren(...Object.entries(LEVELS).map(([id, l]) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'sdk-level';
       b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(id === level));
-      const paid = dailyPaid(s, id, date());
+      const paid = l.hell && dailyPaid(s, id, date());
       if (paid) b.classList.add('is-done');
       if (l.hell) b.classList.add('is-hell');
       const hp = l.hell && s.sudoku.play.hell?.seed === date() && s.sudoku.play.hell.done ? hellStars(s.sudoku.play.hell) : 0;
-      b.innerHTML = `${l.label}<small>${paid ? (hp ? `${'★'.repeat(hp)}${'☆'.repeat(3 - hp)}` : '✓ 解完了') : l.hell ? `最多 +${REWARD[id]}` : `+${REWARD[id]} 能量`}</small>`;
-      b.addEventListener('click', async () => { if (id === level) return; await saveTime(); level = id; sel = -1; line = ''; await act((s) => { playOf(s, level, date()); }); render(); startClock(); });
+      b.innerHTML = `${l.label}<small>${paid ? (hp ? `${'★'.repeat(hp)}${'☆'.repeat(3 - hp)}` : '✓ 解完了') : l.hell ? `最多 +${REWARD[id]}` : `每題 +${REWARD[id]}`}</small>`;
+      b.addEventListener('click', async () => { if (id === level) return; await saveTime(); level = id; q = firstOpen(); sel = -1; line = ''; await act((s) => { playOf(s, cur(), date()); }); render(); startClock(); });
+      return b;
+    }));
+    const qs = $('sudoku-qs'); qs.hidden = tab !== 'daily' || isHell(level);
+    if (!qs.hidden) qs.replaceChildren(...Array.from({ length: DAILY_Q }, (_, k) => {
+      const n = k + 1; const b = document.createElement('button'); b.type = 'button'; b.className = 'sdk-q'; b.dataset.q = n;
+      const done = dailyPaid(s, `q${n}`, date());
+      b.setAttribute('aria-pressed', String(n === q)); if (done) b.classList.add('is-done');
+      b.textContent = `${done ? '✓ ' : ''}第 ${n} 題`;
       return b;
     }));
   }
@@ -122,14 +131,15 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
       $('sudoku-more').textContent = `翻到第 ${next} 頁`;
       return;
     }
-    $('sudoku-more').textContent = '再來一盤（練習）';
-    const paid = dailyPaid(s, level, date());
-    $('sudoku-sub').textContent = p.practice ? '練習題：解著玩，沒有獎勵' : `${Number(date().slice(5, 7))}/${Number(date().slice(8))} 的題目，大家今天都是同一題`;
+    const leftQ = isHell(level) ? 0 : Array.from({ length: DAILY_Q }, (_, k) => k + 1).find((n) => !dailyPaid(s, `q${n}`, date()));
+    $('sudoku-more').textContent = leftQ ? `下一題：第 ${leftQ} 題` : '再來一盤（練習）';
+    const paid = dailyPaid(s, cur(), date());
+    $('sudoku-sub').textContent = p.practice ? '練習題：解著玩，沒有獎勵' : isHell(level) ? `${Number(date().slice(5, 7))}/${Number(date().slice(8))} 地獄題，一天一題，不玩也沒關係` : `${Number(date().slice(5, 7))}/${Number(date().slice(8))} ${LEVELS[level].label}・第 ${q} 題，同難度大家同一題`;
     $('sudoku-line').textContent = line || (p.done ? pick(LINES.solved) : isHell(level) ? pick(LINES.hell) : pick(LINES.start));
     const best = s.sudoku.total.best[level];
     $('sudoku-note-text').textContent = p.done
       ? `用了 ${fmtSec(p.sec)}${best ? `，${LEVELS[level].label}最快 ${fmtSec(best)}` : ''}。`
-      : (paid ? '今天這個難度的獎勵領過了，可以一直練習。' : isHell(level) ? `地獄級沒有提示。犯錯 ${HELL_FREE} 次內三星 +${HELL_REWARD[3]}，3～4 次兩星 +${HELL_REWARD[2]}，再多一星 +${HELL_REWARD[1]} 能量。不解也沒關係。` : `今天第一次解完${LEVELS[level].label}題 +${REWARD[level]} 能量。`) + (faceOn() ? '頭像模式解完，盤上九位各 +3 好感（每位每天一次）。' : '');
+      : (paid ? '今天這個難度的獎勵領過了，可以一直練習。' : isHell(level) ? `地獄級沒有提示。犯錯 ${HELL_FREE} 次內三星 +${HELL_REWARD[3]}，3～4 次兩星 +${HELL_REWARD[2]}，再多一星 +${HELL_REWARD[1]} 能量。不解也沒關係。` : `今天的第 ${q} 題，解完 +${REWARD[level]} 能量。`) + (faceOn() ? '頭像模式解完，盤上九位各 +3 好感（每位每天一次）。' : '');
     $('sudoku-more').hidden = !p.done;
   }
   const faceOn = () => Boolean(getState().sudoku?.face) && canFace(getState());
@@ -193,7 +203,7 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
         if (r.reward || b.gifts.length || r.bond?.length) onReward?.(r);
         render(); showFinish(r); return;
       }
-      line = r.reward ? `解開了！今天的${LEVELS[level].label}題${r.stars ? ` ${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}` : ''} +${r.reward} 能量${bond ? `，${bond}` : ''}。` : bond ? `解開了！${bond}。` : pick(LINES.solved);
+      line = r.reward ? `解開了！${isHell(level) ? '今天的地獄題' : `第 ${q} 題`}${r.stars ? ` ${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}` : ''} +${r.reward} 能量${bond ? `，${bond}` : ''}。` : bond ? `解開了！${bond}。` : pick(LINES.solved);
       if (r.reward || r.bond?.length) onReward?.(r);
       render(); showFinish(r); return;
     }
@@ -207,9 +217,9 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
       const n = p.page + 1;
       return n <= BOOK_PAGES && pageOpen(s, n) ? { label: `下一頁：第 ${n} 頁`, go: () => goPage(n) } : { label: '回謎題本', go: () => $('sudoku-back').click() };
     }
-    const ids = Object.keys(LEVELS); const i = ids.indexOf(level);
-    const left = [...ids.slice(i + 1), ...ids.slice(0, i)].find((id) => !isHell(id) && !dailyPaid(s, id, date())); // 地獄級不強制，不排進「下一關」
-    if (left) return { label: `下一關：${LEVELS[left].label}`, go: () => $('sudoku-levels').querySelectorAll('.sdk-level')[ids.indexOf(left)].click() };
+    // 同難度的下一題；地獄級不強制，不排進「下一題」
+    const left = Array.from({ length: DAILY_Q }, (_, k) => k + 1).find((n) => !dailyPaid(s, `q${n}`, date()));
+    if (left && !p.practice) return { label: `下一題：第 ${left} 題`, go: () => goQ(left) };
     return { label: '再來一盤（練習）', go: () => $('sudoku-more').click() };
   }
   function showFinish(r) {
@@ -217,12 +227,12 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
     const p = play();
     const stars = r.book ? r.book.stars : r.stars || 0;
     const gifts = [];
-    if (r.reward) gifts.push({ icon: '⚡', text: `能量 +${r.reward}`, note: r.book ? '今天第一頁' : r.stars ? `地獄 ${r.stars} 星` : `${LEVELS[level].label}・今天第一次` });
+    if (r.reward) gifts.push({ icon: '⚡', text: `能量 +${r.reward}`, note: r.book ? '今天第一頁' : r.stars ? `地獄 ${r.stars} 星` : `${LEVELS[level].label}・第 ${q} 題` });
     for (const g of r.book?.gifts || []) gifts.push({ icon: g.title ? '🏅' : g.wishEgg ? '🥚' : g.fossils ? '🦴' : '⚡', text: g.label, note: `集滿 ${g.stars}★` });
     const ups = (r.bond || []).filter((x) => x.up?.length);
     const next = nextStep();
     const el = document.createElement('div'); el.id = 'sudoku-done'; el.className = 'sdk-done sdk-done--a'; // 湘 12/8 選 A 置中獎勵卡 el.setAttribute('role', 'status');
-    const title = r.book ? `第 ${r.book.page} 頁 解開了` : p.practice ? '練習題 解開了' : `${LEVELS[level].label}題 解開了`;
+    const title = r.book ? `第 ${r.book.page} 頁 解開了` : p.practice ? '練習題 解開了' : isHell(level) ? '地獄題 解開了' : `第 ${q} 題 解開了`;
     const statLine = `用時 ${fmtSec(p.sec)}・填錯 ${p.mis} 次・提示 ${p.hint} 次`;
     const starHtml = stars ? `<div class="sdk-done__stars">${[1, 2, 3].map((k) => `<i class="${k <= stars ? 'on' : ''}" style="--d:${k}">★</i>`).join('')}</div>` : '';
     const giftHtml = gifts.length ? `<ul class="sdk-done__gifts">${gifts.map((g) => `<li><span class="sdk-done__ico">${g.icon}</span><b>${g.text}</b><small>${g.note}</small></li>`).join('')}</ul>` : '';
@@ -271,8 +281,12 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
   $('sudoku-hint').addEventListener('click', async () => { const t = await act((s) => hint(s, cur(), date(), sel)); if (t.result?.ok) { sel = t.result.i; line = '這格給你，其他自己來喔。'; } after(t.result); });
   $('sudoku-more').addEventListener('click', async () => {
     if (tab === 'page') { const next = play().page + 1; return goPage(next); }
-    await act((s) => newPractice(s, level, date())); sel = -1; line = '再來一盤！這盤是練習，解著玩。'; render(); startClock();
+    const leftQ = isHell(level) ? 0 : Array.from({ length: DAILY_Q }, (_, k) => k + 1).find((n) => !dailyPaid(getState(), `q${n}`, date()));
+    if (leftQ) return goQ(leftQ);
+    await act((s) => newPractice(s, cur(), date())); sel = -1; line = '再來一盤！這盤是練習，解著玩。'; render(); startClock();
   });
+  async function goQ(n) { await saveTime(); stopClock(); q = n; sel = -1; line = ''; await act((s) => { playOf(s, cur(), date()); }); render(); startClock(); }
+  $('sudoku-qs').addEventListener('click', (e) => { const b = e.target.closest('.sdk-q'); if (b && Number(b.dataset.q) !== q) goQ(Number(b.dataset.q)); });
   async function goPage(n) {
     const t = await act((s) => Boolean(openPage(s, n, date()) ));
     if (!t.result) return;
@@ -285,7 +299,7 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
     const want = b.dataset.tab;
     if ((want === 'daily') === (tab === 'daily')) return;
     await saveTime(); stopClock(); sel = -1; line = '';
-    tab = want; if (tab === 'daily') { await act((s) => { playOf(s, level, date()); }); render(); startClock(); } else render();
+    tab = want; if (tab === 'daily') { await act((s) => { playOf(s, cur(), date()); }); render(); startClock(); } else render();
   });
   dlg.addEventListener('keydown', (e) => { if (/^[1-9]$/.test(e.key)) { put(Number(e.key)); } else if ((e.key === 'Backspace' || e.key === 'Delete') && sel >= 0) $('sudoku-erase').click(); });
   $('sudoku-mode').addEventListener('click', async (e) => {
@@ -300,9 +314,9 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
   dlg.addEventListener('close', () => { $('sudoku-done')?.remove(); stopClock(); saveTime(); onOpenChange?.(); });
 
   return async function openSudoku() {
-    level = getState().sudoku?.level || level;
+    level = getState().sudoku?.level || level; q = firstOpen();
     if (tab === 'page') tab = 'book';
-    if (tab === 'daily') await act((s) => { playOf(s, level, date()); });
+    if (tab === 'daily') await act((s) => { playOf(s, cur(), date()); });
     sel = -1; line = ''; bookLine = ''; noteMode = false;
     render();
     if (!dlg.open) { dlg.showModal(); onOpenChange?.(); }
