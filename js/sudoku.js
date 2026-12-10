@@ -100,9 +100,9 @@ export const solved = (g, solution) => g.every((v, i) => v === solution[i]);
 // ── 存檔：state.sudoku ───────────────────────────────────────────
 // 每日一題（湘 12/10）：先選難度，一天三題都是那個難度（盤面 key＝難度＋題號，例如 normal2），另外地獄級一天一題（key hell）。
 // 獎勵每題各領一次，看解的時候的難度（paid.levels 記 q1／q2／q3／hell）。
-// { date: 今天, level: 選的難度, q: 第幾題, play: { easy1…hard3|hell|book: 盤面 }, paid: { date, levels: [] }, total: { solved, easy, normal, hard, hell, hell3 地獄三星次數, best: { 難度: 秒 } } }
+// { date: 今天, level: 選的難度, q: 第幾題, play: { easy1…hard3|hell|book: 盤面 }, paid: { date, levels: [] }, total: { solved, easy, normal, hard, hell, hell3 地獄三星次數, face 頭像模式解完, clean 困難／地獄零失誤, best: { 難度: 秒 } } }
 // 盤面 { seed, practice, g: 81 字的字串（0＝空）, n: { 格: 筆記位元 }, mis 填錯次數, hint 用了幾次提示, sec 花了幾秒, done 解完的時間, h: 復原紀錄 [[格, 舊值, 舊筆記]] }
-export const REWARD = { easy: 15, normal: 20, hard: 25, hell: 50 }; // 每題（湘 12/10）
+export const REWARD = { easy: 10, normal: 20, hard: 30, hell: 50 }; // 每題（湘 12/10）
 export const DAILY_Q = 3;
 export const lvOf = (key) => (key === 'book' ? 'book' : String(key).replace(/[1-9]$/, ''));
 export const qOf = (key) => (/[1-9]$/.test(key) ? Number(String(key).slice(-1)) : 0);
@@ -141,7 +141,7 @@ export function ensureSudoku(state, date) {
     paid: { date, levels: migratePaid(old.paid, date) },
     face: Boolean(old.face),
     cast: Array.isArray(old.cast) ? old.cast.filter((no) => typeof no === 'string').slice(0, 9) : [],
-    total: { solved: total.solved | 0, easy: total.easy | 0, normal: total.normal | 0, hard: total.hard | 0, hell: total.hell | 0, hell3: total.hell3 | 0, best: total.best && typeof total.best === 'object' ? total.best : {} },
+    total: { solved: total.solved | 0, easy: total.easy | 0, normal: total.normal | 0, hard: total.hard | 0, hell: total.hell | 0, hell3: total.hell3 | 0, face: total.face | 0, clean: total.clean | 0, best: total.best && typeof total.best === 'object' ? total.best : {} },
   };
   const ob = old.book && typeof old.book === 'object' ? old.book : {};
   s.book = {
@@ -244,6 +244,8 @@ function finishIfSolved(state, level, date, play) {
   t.solved += 1; t[lv] = (t[lv] | 0) + 1;
   const stars = isHell(lv) ? hellStars(play) : 0;
   if (!t.best[lv] || play.sec < t.best[lv]) t.best[lv] = play.sec;
+  if (state.sudoku.face) t.face = (t.face | 0) + 1; // 成就用（12/10）
+  if ((lv === 'hard' || lv === 'hell') && !play.mis && !play.hint) t.clean = (t.clean | 0) + 1;
   let reward = 0; let book = null;
   if (play.page) book = finishPage(state, play, date);
   else if (!play.practice && String(play.seed).split('#')[0] === date && !dailyPaid(state, level, date)) {

@@ -29,6 +29,7 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
   let level = getState().sudoku?.level || 'easy'; let q = getState().sudoku?.q || 1; // 湘 12/10：選難度，一天三題同難度
   const firstOpen = () => { for (let k = 1; k <= DAILY_Q; k++) if (!dailyPaid(getState(), `q${k}`, date())) return k; return q; };
   let sel = -1; let noteMode = false; let tick = 0; let sec = 0; let line = '';
+  const shownBoxes = new Set(); // 已經翻開過的宮，重畫時不再播動畫
   let quick = false; let pen = 0; // 快填（湘 12/8）：先點數字（pen），再點格子就填
   let tab = 'daily'; let bookLine = ''; // tab：daily 每日一題｜book 謎題本目錄｜page 謎題本的某一頁
   const cur = () => (tab === 'page' ? 'book' : keyOf(level, q));
@@ -88,26 +89,35 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
       if (isGiven(p, cur(), i)) b.classList.add('is-given');
       if (v && v !== solution[i]) b.classList.add('is-bad');
       if (i === sel) b.classList.add('is-sel'); else if (v && v === sv) b.classList.add('is-same'); else if (peer(i)) b.classList.add('is-peer');
-      if (v && cast) { b.classList.add('sdk-face'); b.append(faceImg(cast[v - 1])); }
-      else if (v) b.textContent = v;
+      if (v) b.textContent = v; // 頭像模式（湘 12/10 選 C）：盤面跟鍵盤都是數字，填滿一宮才翻成居民
       else if (p.n[i]) { const n = document.createElement('span'); n.className = 'sdk-notes'; for (let k = 1; k <= 9; k++) { const x = document.createElement('span'); x.textContent = p.n[i] & (1 << k) ? k : ''; n.append(x); } b.append(n); }
       const r = Math.floor(i / 9) + 1, c = (i % 9) + 1;
-      b.setAttribute('aria-label', `第 ${r} 列第 ${c} 行${v ? `，${cast ? shortName(cast[v - 1]) : v}` : '，空格'}`);
+      b.setAttribute('aria-label', `第 ${r} 列第 ${c} 行${v ? `，${v}` : '，空格'}`);
       return b;
     });
-    $('sudoku-grid').replaceChildren(...cells);
+    const boxes = [];
+    if (cast) for (let k = 0; k < 9; k++) {
+      const br = Math.floor(k / 3) * 3, bc = (k % 3) * 3; let ok = true;
+      for (let j = 0; j < 9; j++) { const i = (br + Math.floor(j / 3)) * 9 + bc + (j % 3); if (Number(p.g[i]) !== solution[i]) { ok = false; break; } }
+      if (!ok) continue;
+      const d = document.createElement('div'); d.className = 'sdk-box'; d.style.left = `${(bc / 9) * 100}%`; d.style.top = `${(br / 9) * 100}%`;
+      const t = document.createElement('i'); t.textContent = shortName(cast[k]); d.append(faceImg(cast[k]), t);
+      if (!shownBoxes.has(`${cur()}|${k}`)) { d.classList.add('is-new'); shownBoxes.add(`${cur()}|${k}`); }
+      boxes.push(d);
+    }
+    $('sudoku-grid').replaceChildren(...cells, ...boxes);
     $('sudoku-grid').classList.toggle('is-done', Boolean(p.done));
   }
   function renderKeys() {
-    const p = play(); const { solution } = puzzleOf(p, cur()); const cast = faceOn() ? castOf(getState()) : null;
+    const p = play(); const { solution } = puzzleOf(p, cur());
     const count = Array(10).fill(0); [...p.g].forEach((ch, i) => { const v = Number(ch); if (v && v === solution[i]) count[v] += 1; });
     $('sudoku-keys').replaceChildren(...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'sdk-key'; b.dataset.n = n;
-      if (cast) { b.classList.add('sdk-face'); const i = document.createElement('i'); i.textContent = n; b.append(faceImg(cast[n - 1]), i); } else b.textContent = n;
+      b.textContent = n;
       if (count[n] >= 9) b.classList.add('is-full');
       if (quick && pen === n) b.classList.add('is-pen');
       b.disabled = Boolean(p.done);
-      b.setAttribute('aria-label', `${noteMode ? '筆記' : '填'} ${cast ? shortName(cast[n - 1]) : n}`);
+      b.setAttribute('aria-label', `${noteMode ? '筆記' : '填'} ${n}`);
       return b;
     }));
     $('sudoku-note').setAttribute('aria-pressed', String(noteMode));
@@ -139,7 +149,7 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
     const best = s.sudoku.total.best[level];
     $('sudoku-note-text').textContent = p.done
       ? `用了 ${fmtSec(p.sec)}${best ? `，${LEVELS[level].label}最快 ${fmtSec(best)}` : ''}。`
-      : (paid ? '今天這個難度的獎勵領過了，可以一直練習。' : isHell(level) ? `地獄級沒有提示。犯錯 ${HELL_FREE} 次內三星 +${HELL_REWARD[3]}，3～4 次兩星 +${HELL_REWARD[2]}，再多一星 +${HELL_REWARD[1]} 能量。不解也沒關係。` : `今天的第 ${q} 題，解完 +${REWARD[level]} 能量。`) + (faceOn() ? '頭像模式解完，盤上九位各 +3 好感（每位每天一次）。' : '');
+      : (paid ? '這一題的獎勵領過了，可以一直練習。' : isHell(level) ? `地獄級沒有提示。犯錯 ${HELL_FREE} 次內三星 +${HELL_REWARD[3]}，3～4 次兩星 +${HELL_REWARD[2]}，再多一星 +${HELL_REWARD[1]} 能量。不解也沒關係。` : `今天的第 ${q} 題，解完 +${REWARD[level]} 能量。`) + (faceOn() ? '頭像模式解完，盤上九位各 +3 好感（每位每天一次）。' : '');
     $('sudoku-more').hidden = !p.done;
   }
   const faceOn = () => Boolean(getState().sudoku?.face) && canFace(getState());
@@ -307,7 +317,7 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
     const want = b.dataset.mode === 'face';
     if (want && !canFace(getState())) { line = '收集 9 位居民，就能換成頭像玩。'; renderFoot(); return; }
     if (want === faceOn()) return;
-    await act((s) => setFace(s, want)); line = want ? '換成居民了！同一列、同一行、同一宮都不能撞到同一位。' : ''; render();
+    await act((s) => setFace(s, want)); line = want ? '頭像模式：每填滿一個 3×3 宮，那一宮就會翻成一位居民。' : ''; render();
   });
   $('sudoku-recast').addEventListener('click', async () => { await act((s) => reshuffleCast(s)); line = '換一組居民來排隊。'; render(); });
   $('close-sudoku').addEventListener('click', () => dlg.close());

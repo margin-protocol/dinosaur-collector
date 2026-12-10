@@ -26,7 +26,7 @@ const t = (s, k) => s.bonus?.total?.[k] || 0;
 export const TSUKIMI = ['110', '111', '112', '113', '114'];
 export const LAW_TI = ['115', '116'];
 
-export const ACHIEVEMENT_GROUPS = ['孵化', '收藏', '願望', '旅行', '陪伴', '廚房', '討伐', '隱藏'];
+export const ACHIEVEMENT_GROUPS = ['孵化', '收藏', '願望', '旅行', '陪伴', '廚房', '討伐', '數獨', '隱藏'];
 // 11/28 湘「都上」：第二批成就，全部用本來就有記的數字算（舊存檔直接算進去）
 const bond5 = (s) => Object.values(s.affection || {}).filter((a) => a && levelOf(a.pts || 0) >= MAX_LEVEL).length;
 const rarityCount = (s, chars, r) => Object.keys(s.dex || {}).filter((no) => chars[no]?.rarity === r).length;
@@ -155,6 +155,17 @@ export const ACHIEVEMENTS = [
     { id: 'di-pasts', group: '隱藏', title: '他們的過往', hint: '？？？', reveal: '看完骰命之書四位人物的過往', goal: 4, value: (s) => Object.entries(s.dice?.sides || {}).filter(([k, v]) => DICE_SIDES[k] && v >= DICE_SIDES[k].parts.length).length, reward: 100, secret: true },
     { id: 'di-unlucky', group: '隱藏', title: '不被骰子眷顧的人', hint: '？？？', reveal: '一天之內四趟燭火都燒完', goal: 1, value: (s) => (Number.isFinite(s.dice?.unlucky) ? 1 : 0), reward: 50, secret: true },
   ] : []),
+  // 每日數獨（湘 12/10 要）：用 state.sudoku.total／book 算，舊存檔解過的直接算進去；face／clean 從 12/10 起才記
+  { id: 'sdk-first', group: '數獨', title: '第一格', hint: '解完第一題數獨', goal: 1, value: (s) => Math.min(1, s.sudoku?.total?.solved || 0), reward: 30 },
+  { id: 'sdk-10', group: '數獨', title: '數字的房客', hint: '解完 10 題數獨', goal: 10, value: (s) => s.sudoku?.total?.solved || 0, reward: 50 },
+  { id: 'sdk-50', group: '數獨', title: '格子裡的常客', hint: '解完 50 題數獨', goal: 50, value: (s) => s.sudoku?.total?.solved || 0, reward: 100 },
+  { id: 'sdk-hard', group: '數獨', title: '困難也不怕', hint: '解完 10 題困難數獨', goal: 10, value: (s) => s.sudoku?.total?.hard || 0, reward: 50 },
+  { id: 'sdk-hell', group: '數獨', title: '走進地獄', hint: '解完一題地獄數獨', goal: 1, value: (s) => Math.min(1, s.sudoku?.total?.hell || 0), reward: 50 },
+  { id: 'sdk-hell3', group: '數獨', title: '地獄常駐居民', hint: '地獄數獨拿到 5 次三星', goal: 5, value: (s) => s.sudoku?.total?.hell3 || 0, reward: 100 },
+  { id: 'sdk-book', group: '數獨', title: '咕咕的書翻完了', hint: '《咕咕的謎題本》30 頁都解過', goal: 30, value: (s) => Object.keys(s.sudoku?.book?.stars || {}).length, reward: 100 },
+  { id: 'sdk-face', group: '隱藏', title: '九人合照', hint: '？？？', reveal: '用頭像模式解完一題數獨', goal: 1, value: (s) => Math.min(1, s.sudoku?.total?.face || 0), reward: 30, secret: true },
+  { id: 'sdk-fast', group: '隱藏', title: '三分鐘的事', hint: '？？？', reveal: '3 分鐘內解完一題普通或困難數獨', goal: 1, value: (s) => (['normal', 'hard', 'hell'].some((l) => (s.sudoku?.total?.best?.[l] || Infinity) <= 180) ? 1 : 0), reward: 50, secret: true },
+  { id: 'sdk-clean', group: '隱藏', title: '一格都沒錯', hint: '？？？', reveal: '沒用提示、沒填錯解完困難或地獄數獨', goal: 1, value: (s) => Math.min(1, s.sudoku?.total?.clean || 0), reward: 50, secret: true },
   // 萬物不標價（皮寶 11/27 企劃）：本週支線 12/14 起
   ...(weeklyOn() ? [
     { id: 'ani-1', group: '隱藏', title: '本生命非賣品', hint: '？？？', reveal: '擊敗標價商人・金秤', goal: 1, value: (s) => (stageWon(s, 'animals', 'ani-1') ? 1 : 0), reward: 30, secret: true },

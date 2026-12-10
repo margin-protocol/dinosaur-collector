@@ -49,38 +49,41 @@ assert.equal((await cell(i0).textContent()).trim(),String(I.sol[i0]),'重開還�
 // 填完剩下的
 for(const i of empties.slice(1)){await cell(i).click();await key(I.sol[i]).click();}
 await p.waitForTimeout(300);I=await info();
-assert.equal(I.energy,e0+15,'簡單每題 +15 能量');assert.deepEqual(I.paid.levels,['q1']);assert(I.pl.done);
-assert.match(await p.textContent('#sudoku-line'),/第 1 題.*\+15 能量/);
-assert(await p.isVisible('#sudoku-done'),'完成小卡');assert.match(await p.textContent('#sudoku-done'),/能量 \+15/);assert.match(await p.textContent('#sudoku-done .sdk-done__next'),/下一題：第 2 題/);await shot('done');await dismiss();assert(await p.isVisible('#sudoku-more'));
+assert.equal(I.energy,e0+10,'簡單每題 +10 能量');assert.deepEqual(I.paid.levels,['q1']);assert(I.pl.done);
+assert.match(await p.textContent('#sudoku-line'),/第 1 題.*\+10 能量/);
+assert(await p.isVisible('#sudoku-done'),'完成小卡');assert.match(await p.textContent('#sudoku-done'),/能量 \+10/);assert.match(await p.textContent('#sudoku-done .sdk-done__next'),/下一題：第 2 題/);await shot('done');await dismiss();assert(await p.isVisible('#sudoku-more'));
 assert.match(await p.textContent('#sudoku-qs'),/✓ 第 1 題/);
 await shot('solved');
 const solveAll=async()=>{I=await info();for(const i of [...I.g].map((c,i)=>c==='0'?i:-1).filter(i=>i>=0)){await cell(i).click();await key(I.sol[i]).click();}await p.waitForTimeout(300);I=await info();};
 // 第 2 題：同難度、不同題目，也有獎勵（湘 12/10 一天三題）；「再來一盤」位置先帶去下一題
 assert.match(await p.textContent('#sudoku-more'),/下一題：第 2 題/);
 await dismiss();await p.click('#sudoku-more');await p.waitForTimeout(200);I=await info();assert.equal(I.key,'easy2');assert(!I.pl.practice);
-await solveAll();assert.equal(I.energy,e0+30,'第 2 題 +15');assert.deepEqual(I.paid.levels,['q1','q2']);
+await solveAll();assert.equal(I.energy,e0+20,'第 2 題 +10');assert.deepEqual(I.paid.levels,['q1','q2']);
 assert.match(await p.textContent('#sudoku-done .sdk-done__next'),/下一題：第 3 題/);
 await dismiss();await p.click('#sudoku-qs [data-q="3"]');await p.waitForTimeout(200);I=await info();assert.equal(I.key,'easy3');
-await solveAll();assert.equal(I.energy,e0+45,'第 3 題 +15');assert.match(await p.textContent('#sudoku-done .sdk-done__next'),/練習/);
+await solveAll();assert.equal(I.energy,e0+30,'第 3 題 +10');assert.match(await p.textContent('#sudoku-done .sdk-done__next'),/練習/);
 // 三題都解完：練習題沒有獎勵
 await dismiss();await p.click('#sudoku-more');await p.waitForTimeout(200);I=await info();assert(I.pl.practice);
-await solveAll();assert.equal(I.energy,e0+45,'練習題不給能量');
+await solveAll();assert.equal(I.energy,e0+30,'練習題不給能量');
 // 換到困難：新的一盤
 await dismiss();await p.click('.sdk-level:has-text("困難")');await p.waitForTimeout(200);I=await info();assert.equal(I.lv,'hard');assert.equal(I.key,'hard3','三題都解完停在第 3 題');assert([...I.g].filter(c=>c!=='0').length<=28,'困難提示少');
 await shot('hard');
-// 頭像模式：九位居民頭像、換人、解完九位各 +3 好感（每位每天一次）
+// 頭像模式（湘 12/10 選 C）：盤面和鍵盤都是數字，填滿一宮翻成一位居民；換人、解完九位各 +3 好感（每位每天一次）
 await p.click('#sudoku-mode [data-mode="face"]');await p.waitForTimeout(300);
-assert.equal(await p.locator('#sudoku-keys .sdk-key img').count(),9,'鍵盤是九位頭像');
-assert(await p.locator('#sudoku-grid .sdk-cell img').count()>=26,'盤面給的數字換成頭像');
+assert.equal(await p.locator('#sudoku-keys .sdk-key img').count(),0,'鍵盤是純數字');
+assert.equal(await p.locator('#sudoku-grid .sdk-cell img').count(),0,'盤面是數字');
 assert(await p.isVisible('#sudoku-recast'));
 const cast0=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).sudoku.cast,I.k);assert.equal(cast0.length,9);
 await p.click('#sudoku-recast');await p.waitForTimeout(1500);
 const cast1=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).sudoku.cast,I.k);assert.equal(new Set(cast1).size,9);assert.notDeepEqual(cast1,cast0,'換了一組');
+{I=await info();const b0=[...Array(9).keys()].map(r=>r*9).flatMap(r=>[r,r+1,r+2]).slice(0,9);const box0=[0,1,2,9,10,11,18,19,20];for(const i of box0)if(I.g[i]==='0'){await cell(i).click();await key(I.sol[i]).click();}await p.waitForTimeout(200);
+assert.equal(await p.locator('#sudoku-grid .sdk-box').count()>=1,true,'填滿第一宮就翻開');}
 await shot('face');
 const pts=()=>p.evaluate(([k,c])=>{const s=JSON.parse(localStorage.getItem(k));return c.map(no=>s.affection?.[no]?.pts||0);},[I.k,cast1]);
 const before=await pts();I=await info();
 for(const i of [...I.g].map((c,i)=>c==='0'?i:-1).filter(i=>i>=0)){await cell(i).click();await key(I.sol[i]).click();}
 await p.waitForTimeout(300);const after=await pts();
+assert.equal(await p.locator('#sudoku-grid .sdk-box img').count(),9,'九宮都翻成居民');
 assert.deepEqual(after.map((v,i)=>v-before[i]),Array(9).fill(3),'九位各 +3 好感');
 assert.match(await p.textContent('#sudoku-line'),/9 位居民好感 \+3/);
 await shot('face-solved');
@@ -135,6 +138,9 @@ await p.waitForTimeout(300);I=await info();assert.equal(I.energy,eH+50,'地獄�
 assert.equal(await p.locator('#sudoku-done .sdk-done__stars i.on').count(),3,'完成卡三顆星');
 assert.match(await p.textContent('.sdk-level:has-text("地獄")'),/★★★/);
 assert.deepEqual(await p.evaluate(async()=>{const S=await import('/js/sudoku.js');return [0,2,3,4,5,9].map(m=>S.hellStars({mis:m}));}),[3,3,2,2,1,1]);
+// 數獨成就（12/10）：第一格、走進地獄、九人合照、一格都沒錯（地獄錯 2 次不算）
+{const done=await p.evaluate(async k=>{const A=await import('/js/achievements.js');const s=JSON.parse(localStorage.getItem(k));return Object.fromEntries(A.ACHIEVEMENTS.filter(a=>a.id.startsWith('sdk-')).map(a=>[a.id,a.value(s)>=a.goal]));},I.k);
+assert.equal(done['sdk-first'],true);assert.equal(done['sdk-hell'],true);assert.equal(done['sdk-face'],true);assert.equal(done['sdk-clean'],true,'困難零失誤');assert.equal(done['sdk-50'],false);assert.equal(Object.keys(done).length,10);}
 await dismiss();
 // 換日：題目換成今天的、獎勵重新算
 await p.evaluate(async(k)=>{const s=JSON.parse(localStorage.getItem(k));s.sudoku.date='2000-01-01';s.sudoku.paid={date:'2000-01-01',levels:['q1']};for(const l in s.sudoku.play)s.sudoku.play[l].seed='2000-01-01';localStorage.setItem(k,JSON.stringify(s));},I.k);

@@ -26,7 +26,7 @@ export const tideArchivistOwned = (state) => Boolean(state.dex?.[TIDE_ARCHIVIST_
 export const SPONSOR_TITLE = { key: 'special:sponsor', name: '不願具名的最大贊助商', no: '140' };
 const sponsorOwned = (state) => Boolean(state.dex?.[SPONSOR_TITLE.no]);
 
-const ACH_GROUP = { 孵化: '孵化', 收藏: '收藏', 願望: '願望', 旅行: '旅行', 陪伴: '陪伴', 廚房: '廚房', 討伐: '討伐', 隱藏: '隱藏' };
+const ACH_GROUP = { 孵化: '孵化', 收藏: '收藏', 願望: '願望', 旅行: '旅行', 陪伴: '陪伴', 廚房: '廚房', 討伐: '討伐', 數獨: '陪伴', 隱藏: '隱藏' }; // 數獨成就（12/10）的稱號歸陪伴
 export const TITLE_GROUPS = ['限定', '孵化', '收藏', '願望', '旅行', '陪伴', '廚房', '討伐', '隱藏', '活動', '系列支線', '特別'];
 // 限定稱號：畫面上本來就寫「稱號「…」」的成就
 const LIMITED = new Set(['tsukimi-5', 'law-ti-2']);
