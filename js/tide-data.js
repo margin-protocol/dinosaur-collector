@@ -17,16 +17,18 @@ export const PROFS = {
 };
 export const PROF_ORDER = ['偵探', '醫師', '神秘學者', '記者', '神職人員', '航海員'];
 
-// 同行居民：第一卷的職業（dice.js classOf）→ 對應技能，對上了加骰 1（三位都對上也只加 1，RULES 3-3）
-export const CLASS_SKILLS = {
-  ranger: ['追蹤', '導航'], druid: ['急救', '醫學'], wizard: ['圖書館', '歷史'], bard: ['聆聽', '說服'],
-  artificer: ['偵查'], paladin: ['體能'], necromancer: ['神秘學'], warlock: ['心理學'],
+// 同行居民：用調查員的六種職業（湘 12/10：聖騎士那些不貼世界觀；跟玩家同職業的不能帶）
+// 第一卷職業（dice.js classOf）→ 霧汐鎮職業；每個職業兩個擅長技能，六職業剛好蓋滿 12 技能。
+// 對上了加骰 1（三位都對上也只加 1，RULES 3-3）
+export const COMP_PROF = {
+  artificer: '偵探', druid: '醫師', wizard: '神秘學者', bard: '記者',
+  warlock: '神職人員', necromancer: '神職人員', ranger: '航海員', paladin: '航海員',
 };
-// 同行居民在霧汐鎮（1926）的身分：只換顯示名，系列對應的職業與加骰不變（湘 12/10 嫌聖騎士不貼世界觀）
-export const CLASS_NAMES = {
-  ranger: '鄉間嚮導', druid: '護士', wizard: '圖書館員', bard: '爵士歌手',
-  artificer: '攝影師', paladin: '退伍軍人', necromancer: '靈媒', warlock: '精神分析師',
+export const COMP_SKILLS = {
+  偵探: ['偵查', '追蹤'], 醫師: ['醫學', '急救'], 神秘學者: ['神秘學', '歷史'],
+  記者: ['圖書館', '說服'], 神職人員: ['心理學', '聆聽'], 航海員: ['導航', '體能'],
 };
+export const CLASS_SKILLS = Object.fromEntries(Object.entries(COMP_PROF).map(([c, p]) => [c, COMP_SKILLS[p]]));
 
 export const NPCS = {
   'MW-001': { name: '艾德蒙・韋爾', en: 'Edmund Vale', role: '醫師', age: 46, art: 'npc-mw-001-edmund-v3', alt: 'npc-mw-001-edmund-alt' },

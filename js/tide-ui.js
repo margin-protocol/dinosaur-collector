@@ -3,8 +3,7 @@
 // 規則在 tide.js，劇本在 tide-chNN.js（tools/tide-script.mjs 轉的）。存檔一律走 update(fn)，擲骰先存再畫，重開不能重擲。
 import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
 import { classOf } from './dice.js';
-import { CLASSES } from './dice-data.js';
-import { BOOK, ART, PROFS, PROF_ORDER, NPCS, ITEMS, HATCH, CHAPTERS, SLOTS, CLASS_SKILLS, CLASS_NAMES, loadChapter, sceneArt, npcArt, npcGhost, musicFor, profArt } from './tide-data.js';
+import { BOOK, ART, PROFS, PROF_ORDER, NPCS, ITEMS, HATCH, CHAPTERS, SLOTS, COMP_PROF, COMP_SKILLS, loadChapter, sceneArt, npcArt, npcGhost, musicFor, profArt } from './tide-data.js';
 import * as tide from './tide.js';
 import { feedStory } from './tide-theater.js';
 import { startTheaterMusic, stopTheaterMusic, musicOn, setMusicOn, pauseForHidden, playSfx } from './theater-music.js';
@@ -66,16 +65,18 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
   }
 
   function teamHtml() {
-    const s = getState(); const owned = Object.keys(CHARACTERS).filter((no) => s.dex?.[no]);
-    // 依職業分（湘 12/10）：上面一排職業小標籤，點了只看那個職業；已選的三位不管在哪一類都留著
-    const clsOf = (no) => classOf(no, CHARACTERS); const groups = [...new Set(owned.map(clsOf))].filter(Boolean);
+    const s = getState(); const all = Object.keys(CHARACTERS).filter((no) => s.dex?.[no]);
+    // 依職業分（湘 12/10）：同行居民用調查員的六種職業，跟自己同職業的不能帶；上面一排職業小標籤，點了只看那個職業
+    const clsOf = (no) => COMP_PROF[classOf(no, CHARACTERS)] || '航海員';
+    const owned = all.filter((no) => clsOf(no) !== prof); pick = pick.filter((no) => owned.includes(no));
+    const groups = PROF_ORDER.filter((k) => owned.some((no) => clsOf(no) === k));
     if (teamCls !== 'all' && !groups.includes(teamCls)) teamCls = 'all';
     const shown = teamCls === 'all' ? owned : owned.filter((no) => clsOf(no) === teamCls);
     const chip = (k, label, n) => `<button type="button" class="tide-cls${teamCls === k ? ' is-on' : ''}" data-tcls="${esc(k)}" aria-pressed="${teamCls === k}">${esc(label)}<small>${n}</small></button>`;
-    return `<section class="tide-panel"><h2>同行的三位居民 <span>${pick.length}／3</span></h2><p class="tide-note">他們不會走進霧汐鎮的事件裡，只在章節之間陪你說話。擅長的技能對上了，那次檢定多擲一顆十位骰（取小）。</p>
-      ${groups.length > 1 ? `<div class="tide-clsbar">${chip('all', '全部', owned.length)}${groups.map((g) => chip(g, `${CLASS_NAMES[g] || CLASSES[g]?.name || g}・${(CLASS_SKILLS[g] || []).join('、')}`, owned.filter((no) => clsOf(no) === g).length)).join('')}</div>` : ''}
+    return `<section class="tide-panel"><h2>同行的三位居民 <span>${pick.length}／3</span></h2><p class="tide-note">他們不會走進霧汐鎮的事件裡，只在章節之間陪你說話。擅長的技能對上了，那次檢定多擲一顆十位骰（取小）。跟你同職業的居民這次不能同行。</p>
+      ${groups.length > 1 ? `<div class="tide-clsbar">${chip('all', '全部', owned.length)}${groups.map((g) => chip(g, `${PROFS[g].name}・${COMP_SKILLS[g].join('、')}`, owned.filter((no) => clsOf(no) === g).length)).join('')}</div>` : ''}
       ${pick.length ? `<p class="tide-picked">已選：${pick.map((no) => esc(CHARACTERS[no]?.name || no)).join('、')}</p>` : ''}
-      <div class="tide-res">${shown.map((no) => { const c = { name: CLASS_NAMES[classOf(no, CHARACTERS)] || CLASSES[classOf(no, CHARACTERS)]?.name }; const sk = CLASS_SKILLS[classOf(no, CHARACTERS)] || []; const on = pick.includes(no);
+      <div class="tide-res">${shown.map((no) => { const c = PROFS[clsOf(no)]; const sk = COMP_SKILLS[clsOf(no)]; const on = pick.includes(no);
         return `<button type="button" class="tide-pick${on ? ' is-on' : ''}" data-pick="${esc(no)}" aria-pressed="${on}"><img data-no="${esc(no)}" alt=""><b>${esc(CHARACTERS[no].name)}</b><small>${esc(c?.name || '')}・${sk.join('、')}</small></button>`; }).join('') || '<p class="tide-note">還沒有居民可以同行。</p>'}</div>
       <div class="tide-row"><button type="button" class="tide-text" data-act="prof">返回</button><button type="button" class="tide-primary" data-act="slot" ${pick.length === 3 || (owned.length < 3 && pick.length === owned.length) ? '' : 'disabled'}>下一步</button></div></section>`;
   }
