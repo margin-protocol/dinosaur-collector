@@ -1900,7 +1900,6 @@ button.series-badge[aria-pressed="true"] span::after { content:'戴著'; display
 .dice-shelf__list b { font:15px var(--font-display); }
 .dice-shelf__list small { font-size:12px; opacity:.75; }
 .dice-shelf__close { margin-top:12px; border:0; background:none; color:inherit; opacity:.7; font-size:13px; padding:8px; }
-<<<<<<< Updated upstream
 /* 天候缺席（天氣支線，湘 12/10）：被收藏家封存的那位灰階＋鎖鏈，排在選隊最前面 */
 .side-line__mechanic { margin:6px 0 0; padding:8px 10px; border-radius:10px; background:#ffffff0d; border:1px dashed #ffffff33; font-size:12.5px; line-height:1.6; }
 .errand-siang.is-sealed { opacity:1; border-color:#9aa4b380; background:repeating-linear-gradient(135deg,#ffffff06 0 6px,#ffffff10 6px 12px); }
@@ -1917,11 +1916,9 @@ button.series-badge[aria-pressed="true"] span::after { content:'戴著'; display
 @keyframes epi-shatter { 0% { opacity:1; transform:scale(1); } 100% { opacity:0; transform:scale(1.25); } }
 @media (prefers-reduced-motion: reduce) { .epi__stage[data-card="unseal"] .epi__card-img, .epi__stage[data-card="unseal"] .epi__card::before { animation:none; } }
 .errand-siang.is-sealed :is(.errand-siang__boost,.errand-siang__tags,.errand-siang__food) { display:none; }
-=======
 
 /* 潮汐之下首頁卡（湘 12/10）：深色霧海，書封放右邊 */
 .home-event--c.home-event--tide.has-art { color:#ece5d8; border-color:#d9a55b55; background:linear-gradient(90deg,#11191c 0%,#11191c 46%,#11191ccc 58%,#11191c00 80%), var(--key-art) 70% 45%/cover no-repeat, #11191c; }
 .home-event--tide .home-event__seal { background:#1d3236; color:#d9a55b; border-color:#d9a55b88; }
 .home-event--tide .home-event__text small { color:#b9b2a5; }
 .home-event--tide .home-event__go { color:#d9a55b; }
->>>>>>> Stashed changes
