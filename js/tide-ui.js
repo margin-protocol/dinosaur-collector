@@ -48,7 +48,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       </section>
       <section class="tide-panel"><h2>調查檔</h2>
         <div class="tide-files">${Array.from({ length: SLOTS }, (_, i) => { const f = files[i]; const last = f ? Object.keys(f.snaps || {}).sort().pop() : null; const s = last ? f.snaps[last] : null;
-          return f && s ? `<div class="tide-file"><img src="${profArt(f.prof)}" alt=""><div><b>${esc(f.name)}</b><small>CH${esc(last)} 結束・理智 ${s.san}・共振 ${s.res}・生命 ${s.hp}</small><small>${when(f.saved)}</small></div>${CHAPTERS.includes(nextCh(last)) ? `<button type="button" class="tide-mini" data-file="${i}">接著玩 CH${nextCh(last)}</button>` : `<span class="tide-mini is-off">${last === CHAPTERS[CHAPTERS.length - 1] ? '調查結束' : '下一章準備中'}</span>`}${replayHtml(f, i, last)}</div>`
+          return f && s ? `<div class="tide-file"><img src="${profArt(f.prof)}" alt=""><div><b>${esc(f.name)}</b><small>CH${esc(last)} 結束・理智 ${s.san}・共振 ${s.res}・生命 ${s.hp}</small><small>${when(f.saved)}</small></div>${tide.chapterOpen(nextCh(last)) ? `<button type="button" class="tide-mini" data-file="${i}">接著玩 CH${nextCh(last)}</button>` : `<span class="tide-mini is-off">${last === CHAPTERS[CHAPTERS.length - 1] ? '調查結束' : CHAPTERS.includes(nextCh(last)) ? `CH${nextCh(last)} ${tide.openLabel(nextCh(last))}` : '下一章準備中'}</span>`}${replayHtml(f, i, last)}</div>`
             : `<div class="tide-file is-empty"><span>第 ${i + 1} 格・空</span></div>`; }).join('')}</div></section>`;
   }
   // 從舊章接續（12/10）：這格存過的每一章快照都能從下一章重新翻開；存檔時這章之後的快照會被蓋掉
@@ -175,7 +175,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       return `<div class="tide-choices"><div class="tide-end"><p>${r.ending ? '你離開了霧汐鎮。' : '你回到灰鷗旅館。'}</p><div class="tide-chips">${w.rec.map((x) => `<span class="tide-chip tide-chip--${x.stat}">${STAT[x.stat]} ${signed(x.d)}</span>`).join('')}</div></div>
         ${compHtml(r.team, w.done)}
         ${lastSnap || r.pendingSnap ? `<p class="tide-note">存進調查檔（建議存回你出發時選的第 ${r.slot + 1} 格）</p><div class="tide-files">${Array.from({ length: SLOTS }, (_, i) => `<button type="button" class="tide-file tide-slot${i === r.slot ? ' is-on' : ''}" data-save="${i}"><b>第 ${i + 1} 格</b><small>${files[i] ? esc(files[i].name) : '空'}</small></button>`).join('')}</div>`
-          : (r.ch && CHAPTERS.includes(r.ch) ? `<button type="button" class="tide-primary" data-act="next">前往 CH${esc(r.ch)}</button>` : (r.ending ? '<p class="tide-note">這一次調查結束了。調查檔會留著；想走別的路，可以從任何一章的快照重新翻開。</p>' : '<p class="tide-note">試玩版到這裡。下一章準備中，調查檔會留著，開放之後可以接著玩。</p>')+'<button type="button" class="tide-primary" data-act="cover">回到封面</button>')}</div>`;
+          : (r.ch && tide.chapterOpen(r.ch) ? `<button type="button" class="tide-primary" data-act="next">前往 CH${esc(r.ch)}</button>` : r.ch && CHAPTERS.includes(r.ch) ? `<p class="tide-note">CH${esc(r.ch)} ${tide.openLabel(r.ch)}，調查檔會留著，到時候從封面接著玩。</p><button type="button" class="tide-primary" data-act="cover">回到封面</button>` : (r.ending ? '<p class="tide-note">這一次調查結束了。調查檔會留著；想走別的路，可以從任何一章的快照重新翻開。</p>' : '<p class="tide-note">試玩版到這裡。下一章準備中，調查檔會留著，開放之後可以接著玩。</p>')+'<button type="button" class="tide-primary" data-act="cover">回到封面</button>')}</div>`;
     }
     return '';
   }
@@ -275,6 +275,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     if (d.act === 'resume') { mode = 'play'; lastSnap = run()?.pendingSnap || null; return render(); } // 休息完還沒存檔就重整：回到存檔畫面
     if (d.file != null) {
       const f = t().files[Number(d.file)]; const last = Object.keys(f.snaps).sort().pop(); const n = d.from && CHAPTERS.includes(d.from) ? d.from : nextCh(last);
+      if (!tide.chapterOpen(n)) { toast(`CH${n} ${tide.openLabel(n)}。`); return render(); }
       await ensureChapter(n);
       await save((s) => { const tt = tide.ensureTide(s); const r = tide.runFromFile(tt.files[Number(d.file)], n); if (!r) return null; r.slot = Number(d.file); tt.run = r; tide.startChapter(r, chap); return true; });
       mode = 'play'; lastSnap = null; await render(); scrollTop(); await recap(run()); return stageFeed(run());
@@ -303,7 +304,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       lastSnap = null; toast(`存進第 ${Number(d.save) + 1} 格調查檔了。`); return render();
     }
     if (d.act === 'next') {
-      const n = run().ch; await ensureChapter(n);
+      const n = run().ch; if (!tide.chapterOpen(n)) { toast(`CH${n} ${tide.openLabel(n)}。`); return render(); } await ensureChapter(n);
       await mutate((r, s) => { delete r.chDone; tide.startChapter(r, chap); return true; });
       await render(); scrollTop(); await recap(run()); return stageFeed(run());
     }

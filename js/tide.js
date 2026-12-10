@@ -15,7 +15,14 @@
 import { PROFS, SKILLS, BASE_SKILL, CLASS_SKILLS, NPC_SHORT, START, MAX, SLOTS, CHAPTERS } from './tide-data.js';
 
 export const HUB = { '01:E03': true }; // 劇情類型但要當成 hub 的場景（E03 葬禮：A～D 可以都看，E 等儀式結束才往下）
-export const tideOn = () => Boolean(globalThis.__SIANG_TEST__); // 試玩版只開測試服
+// 開放（湘 12/10）：2027-01-01 00:00 開 CH01～03，之後每天 00:00 多開一章，1/8 開完 CH10。測試服全開。
+export const TIDE_OPEN_AT = '2027-01-01T00:00:00+08:00';
+export const CH_DAY = { '01': 0, '02': 0, '03': 0, '04': 1, '05': 2, '06': 3, '07': 4, '08': 5, '09': 6, '10': 7 };
+const isTest = () => Boolean(globalThis.__SIANG_TEST__);
+export const tideOn = (now = Date.now()) => isTest() || now >= Date.parse(TIDE_OPEN_AT);
+export const chapterOpenAt = (ch) => Date.parse(TIDE_OPEN_AT) + (CH_DAY[ch] ?? 999) * 86400e3;
+export const chapterOpen = (ch, now = Date.now()) => CHAPTERS.includes(ch) && (isTest() || now >= chapterOpenAt(ch));
+export const openLabel = (ch) => { const d = new Date(chapterOpenAt(ch) + 8 * 3600e3); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} 開放`; };
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const isMain = (id) => /^(E|R|END)\d+$/.test(id); // R：CH09 拒絕路線；END：CH10 結局
