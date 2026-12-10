@@ -4627,27 +4627,30 @@ function homeTiBday(el) {
 // 函式（renderAll 很早就跑，const 還沒初始化）
 function sidePvList() {
   return [
+    // 天氣（湘 12/10 要入口卡）：沒有預告片 → 開放前點了也是去支線頁（那裡有「下週」預告）；萬物開跑那天起掛，測試服一直掛
+    { line: 'weather', card: 'assets/events/side/weather-key.webp', openMs: side.WEEKLY_ANCHOR + 7 * 24 * 3600e3, showMs: globalThis.__SIANG_TEST__ ? 0 : side.WEEKLY_ANCHOR, seal: '天', when: '12/21（一）00:00 開放', go: '五座收藏室等你解封 · 本週支線' },
     { line: 'animals', src: 'assets/video/animals-pv.mp4', poster: 'assets/video/animals-pv-poster.jpg', card: 'assets/events/side/animals-key.webp', openMs: side.WEEKLY_ANCHOR, showMs: Date.parse('2026-12-09T00:00:00+08:00'), seal: '萬', when: '12/14（一）00:00 開放', go: '五位管理者等你挑戰 · 本週支線' },
     { line: 'island', src: 'assets/video/island-pv.mp4', poster: 'assets/video/island-pv-poster.jpg', openMs: side.SIDE_OPEN_MS, showMs: 0, seal: '島', when: '12/5 中午 12:00 開放', go: '五位將軍等你挑戰 · 常駐' },
   ];
 }
 const sidePvOf = (lineId) => sidePvList().find(p => p.line === lineId) || null;
 // 湘 12/9：兩張都放，萬物在上、島嶼在下；島嶼是常駐線，入口卡一直留著
-function homeSidePvConfs(nowMs) { return sidePvList().filter(p => nowMs >= p.showMs && (side.SIDE_LINES[p.line]?.permanent || nowMs < p.openMs + 7 * 24 * 3600e3)); }
+function homeSidePvConfs(nowMs) { return sidePvList().filter(p => (side.SIDE_LINES[p.line]?.permanent || side.lineReady(p.line)) && nowMs >= p.showMs && (side.SIDE_LINES[p.line]?.permanent || nowMs < p.openMs + 7 * 24 * 3600e3)); }
 function homeSidePv(el, nowMs) { homeSidePvConfs(nowMs).forEach(c => homeSidePvCard(el, nowMs, c)); }
 function homeSidePvCard(el, nowMs, SIDE_PV) {
   const open = nowMs >= SIDE_PV.openMs; const line = side.SIDE_LINES[SIDE_PV.line];
+  const noPv = !SIDE_PV.src; // 沒預告片的線：開放前顯示日期，點了一樣進支線頁
   const btn = el('button', 'home-event home-event--c home-event--pv has-art'); btn.type = 'button'; btn.dataset.sidePv = SIDE_PV.line;
   btn.style.setProperty('--key-art', `url("${new URL(SIDE_PV.card || SIDE_PV.poster, document.baseURI).href}")`);
   // 湘 12/5：開放後這張卡改成遊戲入口（點了直接進討伐頁的支線），宣傳影片移到支線卡上
   if (open) btn.classList.add('is-open');
   btn.setAttribute('aria-label', open ? `前往系列支線：${line.name}` : `${line.name}宣傳影片`);
-  const seal = el('i', 'home-event__seal', open ? SIDE_PV.seal : '▶'); seal.setAttribute('aria-hidden', 'true');
-  const txt = el('span', 'home-event__text'); txt.append(el('small', null, open ? '系列支線 · 開放了' : '系列支線 · 預告片'), el('b', null, line.name));
+  const seal = el('i', 'home-event__seal', open || noPv ? SIDE_PV.seal : '▶'); seal.setAttribute('aria-hidden', 'true');
+  const txt = el('span', 'home-event__text'); txt.append(el('small', null, open ? '系列支線 · 開放了' : noPv ? '系列支線 · 即將開放' : '系列支線 · 預告片'), el('b', null, line.name));
   txt.append(el('small', 'home-event__when', open ? SIDE_PV.go : SIDE_PV.when));
-  btn.append(seal, txt, el('span', 'home-event__go', open ? '出發' : '看預告'));
+  btn.append(seal, txt, el('span', 'home-event__go', open ? '出發' : noPv ? '看看' : '看預告'));
   document.querySelector('.view--home .home-actions').before(btn);
-  btn.addEventListener('click', () => open ? openSideHub(SIDE_PV.line) : openSidePv(SIDE_PV.line, false));
+  btn.addEventListener('click', () => open || noPv ? openSideHub(SIDE_PV.line) : openSidePv(SIDE_PV.line, false));
 }
 // 首頁直接進支線：切到討伐頁「支線」分頁，捲到那條線
 function openSideHub(id) {
@@ -4656,7 +4659,7 @@ function openSideHub(id) {
   requestAnimationFrame(() => document.querySelector(`.side-line[data-side-line="${id}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
 }
 function openSidePv(lineId, open) {
-  const SIDE_PV = sidePvOf(lineId); if (!SIDE_PV) return;
+  const SIDE_PV = sidePvOf(lineId); if (!SIDE_PV?.src) return;
   const name = side.SIDE_LINES[lineId].name;
   openPvDialog(lineId, { label: `${name}宣傳影片`, src: SIDE_PV.src, poster: SIDE_PV.poster, note: open ? '已經開放囉！到討伐頁的「系列支線」出發。' : `${name}・${SIDE_PV.when}` });
 }
@@ -5384,7 +5387,7 @@ function sideLineSection(line, now, { weekly = null, preview = false } = {}) {
   const time = weekly ? `剩 ${leftText(weekly.endsMs - now)} · 每週一換系列` : preview ? '測試服預覽 · 正式服照輪替日期開' : '常駐 · 隨時都能打';
   hero.append(el('small', null, line.kicker), el('b', null, line.name), el('span', null, time));
   if (line.disclaimer) hero.append(el('em', 'side-line__note', line.disclaimer));
-  if (sidePvOf(line.id)) { const pv = el('button', 'side-line__pv', '▶ 宣傳影片'); pv.type = 'button'; pv.addEventListener('click', () => openSidePv(line.id, true)); hero.append(pv); } // 湘 12/5：首頁卡改成入口，影片留在這
+  if (sidePvOf(line.id)?.src) { const pv = el('button', 'side-line__pv', '▶ 宣傳影片'); pv.type = 'button'; pv.addEventListener('click', () => openSidePv(line.id, true)); hero.append(pv); } // 湘 12/5：首頁卡改成入口，影片留在這
   const prog = state.side?.lines?.[line.id] || {}; const won = line.stages.filter(s => prog.stages?.[s.id]?.clears).length;
   const h = el('h3', 'egg-choices__heading', line.permanent ? '五位將軍' : '本週關卡');
   const body = [];
