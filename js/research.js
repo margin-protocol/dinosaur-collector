@@ -1,13 +1,13 @@
 import { CHARACTERS, SERIES, characterSources, loadWithFallback } from './eggs.js';
 import { RECIPES } from './recipes.js';
-import { labStatuses, labStatusFor, labSlots, freeSlot, fmtLeft, LAB_SLOT_COST, bondReady, recipeHidden, brewDays } from './lab.js';
+import { labStatuses, labStatusFor, labSlots, freeSlot, fmtLeft, LAB_SLOT_COST, bondReady, recipeHidden, brewDays, labNos } from './lab.js';
 // 再調配（湘 12/7 選 A）：配方完成後同一組可以再放進研究室，孵出來算重複遇見（★+1）
 const againCopy = (state, recipe) => `想讓她升星的話，再把兩位放進研究室調配 ${brewDays(state, recipe)} 天，會再送一顆紀念蛋（重複遇見＝★+1，滿 ★5 給星光糖）。`;
 const asset = path => new URL(path, new URL('../', import.meta.url)).href;
 const ownedFor = state => Object.values(CHARACTERS).filter(c => state.dex?.[c.no]);
 
 // The real game provides onStudy (persistent notes). The independent demo remains read-only.
-export function createResearch({ root, getState, onCollect = () => {}, onStudy = null, onBrew = null, onCancelBrew = null, onBuyLab = null }) {
+export function createResearch({ root, getState, onCollect = () => {}, onStudy = null, onBrew = null, onCancelBrew = null, onBuyLab = null, getAway = () => ({ errand: new Set(), battle: new Set() }) }) {
   root.innerHTML = `
     <div class="research-eyebrow"><span>RESEARCH / 01</span><span class="research-preview-tag">${onStudy ? "研究筆記" : "介面預覽"}</span></div>
     <h1 class="research-heading">孵化研究室</h1>
@@ -24,6 +24,7 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
       <div class="research-note-tabs" role="group" aria-label="選擇研究筆記">${RECIPES.map((r, i) => `<button type="button" data-note="${i}" aria-pressed="${i === 0}">NOTE ${String(i + 1).padStart(2, '0')} · ${r.note.title}</button>`).join('')}</div>
       <section class="research-notebook" aria-labelledby="research-note-title"><div class="research-note-meta"><span data-note-no>NOTE 01</span><span class="research-note-state">等待靈感</span></div><h2 id="research-note-title">甜甜的相遇</h2><p class="research-poem">一位喜歡紅色，一位總把點心留給你。<br>兩份小小的偏愛，會不會有新的味道？</p><div class="research-pair" hidden></div><ul class="research-clues"><li data-clue="002">尋找喜歡甜甜紅色的夥伴</li><li data-clue="005">尋找熟悉點心香氣的夥伴</li></ul></section>
       <button type="button" class="research-primary" data-preview disabled>先選好兩位搭檔</button>
+      <p class="research-go-hint" role="status" hidden></p>
       <p class="research-disclaimer">${onStudy ? "研究不消耗能量或蛋。找到配方後，把兩位小湘放進研究室調配，時間到就會送來紀念蛋。完成的配方可以再調配，再拿一顆讓配方小湘升星。" : "這是獨立示範，不消耗能量或蛋，也不發放角色。"}</p>
       <section class="research-history" ${onStudy ? "" : "hidden"}><h2>研究紀錄 <span class="research-history-count"></span></h2><p class="research-history-intro">每一組搭檔都能留下線索；同一組重新研究不會重複新增紀錄。</p><ol class="research-history-list"></ol></section>
     </div>
@@ -113,6 +114,28 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
     else if (freeSlot(state) < 0) { btn.disabled = true; btn.textContent = labSlots(state) > 1 ? '研究室兩格都在調配' : '研究室正在調配別組'; }
     else { btn.disabled = false; btn.textContent = discovered ? `🧪 再調配 ${brewDays(state, recipe)} 天（★+1）` : `🧪 放進研究室調配 ${recipe.days} 天`; }
   }
+  // 研究筆記一鍵帶入（湘 12/10）：已找到／完成的配方，點筆記就把兩位帶進搭檔位置，
+  // 搭檔位置是這兩位（或空著）時，「開始組合研究」直接放進研究室調配。不能調配時說清楚原因。
+  function noteGo(state, recipe) {
+    if (!onBrew || !recipe) return null;
+    const kind = pairState(state, recipe); if (!kind) return null;
+    const empty = slots.every(s => !s), auto = recipe.members.map(no => state.dex?.[no] ? no : null), same = auto.every((no, i) => slots[i] === no) || recipe.members.every(no => slots.includes(no));
+    if (!empty && !same) return null; // 搭檔換成別人＝想試新組合，照一般研究
+    const name = no => CHARACTERS[no]?.name || '小湘';
+    const st = labStatusFor(state, recipe.id);
+    if (st) return { label: `調配中 · 還要 ${fmtLeft(st.left)}`, hint: '這組已經在研究室裡了，時間到紀念蛋會自己送來。' };
+    const missing = recipe.members.find(no => !state.dex?.[no]);
+    if (missing) return { label: `還沒有${name(missing)}`, hint: `要先迎接${name(missing)}，才能放進研究室調配。` };
+    if (!bondReady(state, recipe)) return { label: `好感都到 Lv.${recipe.bond} 才能調配`, hint: '' };
+    const inLab = new Set(labNos(state)), labbed = recipe.members.find(no => inLab.has(no));
+    if (labbed) return { label: `${name(labbed)}正在調配別組`, hint: `${name(labbed)}在研究室調配另一組配方，等那組完成再來。` };
+    if (freeSlot(state) < 0) return { label: labSlots(state) > 1 ? '研究室兩格都在調配' : '研究室正在調配別組', hint: labSlots(state) > 1 ? '等其中一組完成再來。' : `等那組完成再來；也可以花 ${LAB_SLOT_COST} 化石開第二個研究欄位，兩組一起調配。` };
+    const away = getAway(state) || {}, out = recipe.members.find(no => away.errand?.has(no)), fight = recipe.members.find(no => away.battle?.has(no));
+    if (out) return { label: `${name(out)}出門了`, hint: `${name(out)}正在出門，等她回來再放進研究室。` };
+    if (fight) return { label: `${name(fight)}在討伐中`, hint: `${name(fight)}正在討伐，等她回來再放進研究室。` };
+    const days = brewDays(state, recipe), again = kind === 'done';
+    return { ok: true, id: recipe.id, label: again ? `🧪 再調配 ${days} 天（★+1） ⟶` : `🧪 開始調配 ${days} 天 ⟶`, hint: '' };
+  }
   function update() {
     renderLab();
     const owned = ownedFor(getState()), ids = owned.map(c => c.no);
@@ -154,8 +177,15 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
       find('.research-clues').hidden = true;
     } else { pairBox.hidden = true; pairBox.replaceChildren(); find('.research-clues').hidden = false; }
     root.querySelectorAll('[data-note]').forEach(button => button.classList.toggle('is-paired', Boolean(pairState(getState(), RECIPES[Number(button.dataset.note)]))));
-    find('[data-preview]').disabled = locked || studying || !slots.every(Boolean);
-    find('[data-preview]').textContent = studying ? '記錄研究中……' : slots.every(Boolean) ? (onStudy ? '開始組合研究 ⟶' : '查看研究結果預覽 ⟶') : '先選好兩位搭檔';
+    const go = !locked && !studying ? noteGo(getState(), note) : null, goBtn = find('[data-preview]'), goHint = find('.research-go-hint');
+    if (go) {
+      goBtn.dataset.go = go.ok ? go.id : ''; goBtn.disabled = !go.ok; goBtn.textContent = go.label;
+      goHint.textContent = go.hint; goHint.hidden = !go.hint;
+    } else {
+      delete goBtn.dataset.go; goHint.hidden = true; goHint.textContent = '';
+      goBtn.disabled = locked || studying || !slots.every(Boolean);
+      goBtn.textContent = studying ? '記錄研究中……' : slots.every(Boolean) ? (onStudy ? '開始組合研究 ⟶' : '查看研究結果預覽 ⟶') : '先選好兩位搭檔';
+    }
     if (onStudy) renderHistory();
     if (picker.open) renderPicker();
   }
@@ -291,7 +321,13 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
       update(); return;
     }
     if (button.matches('[data-trial]')) { const trial = (getState().research?.trials || [])[Number(button.dataset.trial)]; if (trial?.members?.length === 2) showTrial(trial); return; }
-    if (button.matches('[data-note]')) { const i = Number(button.dataset.note); noteIndex = RECIPES[i] ? i : 0; update(); }
+    if (button.matches('[data-note]')) {
+      const i = Number(button.dataset.note); noteIndex = RECIPES[i] ? i : 0;
+      // 找到過的配方：直接把兩位帶進搭檔位置（有的話），不用再自己找
+      const r = RECIPES[noteIndex], st = getState();
+      if (onBrew && !studying && pairState(st, r)) slots = r.members.map(no => st.dex?.[no] ? no : null);
+      update();
+    }
     if (button.matches('[data-slot]')) { if (ownedFor(getState()).length < 3) { update(); return; } editing = Number(button.dataset.slot); find('.research-search').value = ''; renderPicker(); picker.showModal(); find('.research-partner-list').scrollTop = 0; picker.scrollTop = 0; }
     if (button.matches('[data-close-picker]')) closePicker();
     if (button.matches('[data-fold-series]')) {
@@ -305,6 +341,12 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
       const owned = ownedFor(getState());
       if (owned.length < 3 || !owned.some(c => c.no === button.dataset.partner) || slots[1-editing] === button.dataset.partner) { update(); renderPicker(); return; }
       slots[editing] = button.dataset.partner; closePicker(); update();
+    }
+    if (button.matches('[data-preview]') && button.dataset.go && onBrew) {
+      const id = button.dataset.go; button.disabled = true;
+      const err = await onBrew(id);
+      if (err) { update(); const h = find('.research-go-hint'); h.textContent = err; h.hidden = false; return; }
+      slots = [null, null]; update(); find('.research-lab')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return;
     }
     if (button.matches('[data-preview]')) {
       update(); if (find('[data-preview]').disabled) return;

@@ -280,6 +280,7 @@ const room = createRoom($('resident-lanes'), character => {
 });
 const research = createResearch({
   root: $('research-root'), getState: loadState,
+  getAway: current => ({ errand: new Set((current.errands?.active || []).flatMap(e => e.nos)), battle: battle.battleNos(current) }),
   onCollect: () => showView('incubate'),
   onStudy: async ([a, b]) => {
     const transaction = await updateState(current => studyPair(current, a, b));
