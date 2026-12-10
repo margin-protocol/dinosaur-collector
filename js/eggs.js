@@ -46,6 +46,7 @@ export const EGGS = {
       '126': 8, // N 葡萄小湘（湘 11/29，日常）
       '128': 5, // R 吃不到奇拿富小湘（湘 12/6，日常）
       '136': 2, '137': 2, // SR 沙發告急・棉花雪崩小湘（湘 12/9，動物；兩位調配出 138 網購小湘）
+      '139': 2, // SR 洗衣機換新・小湘（湘 12/10，動物）
     },
     // 正式三層素材：assets/eggs/ordinary/{shell,glow,cracks}.webp
   },
@@ -69,6 +70,7 @@ export const EGGS = {
       '123': 6, // R 章魚小湘
       '124': 6, // R 蝦子小湘
       '136': 5, '137': 5, // SR 沙發告急・棉花雪崩小湘（比照 SR 動物）
+      '139': 5, // SR 洗衣機換新・小湘
     },
     // 正式三層素材：assets/eggs/wish/{shell,glow,cracks}.webp
   },
@@ -120,6 +122,7 @@ export const EGGS = {
       '126': 6, // N 葡萄小湘
       '128': 8, // R 吃不到奇拿富小湘
       '136': 5, '137': 5, // SR 沙發告急・棉花雪崩小湘
+      '139': 5, // SR 洗衣機換新・小湘
     },
     // 正式三層素材：assets/eggs/cipher/{shell,glow,cracks}.webp
   },
@@ -493,6 +496,8 @@ const CHARACTER_TABLE = {
   '136': { no: '136', name: '沙發告急・小湘', rarity: 'SR', line: '「Koda，妳看著我。……妳現在站的位置，是我昨天才洗好的沙發套。」', image: 'siang-136-sofa-alert', series: 'animals' },
   '137': { no: '137', name: '棉花雪崩・小湘', rarity: 'SR', line: '「Koda！那是扶手，不是貓抓板！……妳的貓抓板在旁邊，全新的，我買給妳的！」', image: 'siang-137-cotton-storm', series: 'animals' },
   '138': { no: '138', name: '立即購買・網購小湘', rarity: 'SSR', line: '「這張綠色的防潑水、防貓抓，外套還可以拆下來洗……嗚，立即購買。」', image: 'siang-138-buy-now', series: 'recipe', special: true },
+  // 湘 12/10 立繪：洗衣機壞掉換一台（呼應 Koda 尿床危機）；名字、文案德寶寫，docs/SIANG_139_NEW_WASHER.md。SR 動物，蛋池比照 136／137
+  '139': { no: '139', name: '洗衣機換新・小湘', rarity: 'SR', line: '「門打不開、水也退不掉，舊的那台走了。……新的這台，以後拜託你了。」', image: 'siang-139-new-washer', series: 'animals' },
   '127': { no: '127', name: '紅絲帶・小湘', rarity: 'SSR', line: '「我們可以共享一張餐桌，也可以共享一個明天。」', image: 'siang-127-red-ribbon', series: 'memorial', special: true },
   // 異世・骰命之書《以龍之名》（湘 11/29，皮寶文案、湘畫）：DI-001 初生之翼・小龍＝走到 E13 孵化那一刻送（不進任何蛋池）；DI-002～009 封面八位職業卡。
   // 骰命之書 2026-12-01 00:00 正式開放（湘 11/30「推上去」）：sidePreview＝DICE_OPEN，時間到正式服就看得到。開放／內測時改這裡（見 js/dice.js DICE_OPEN_AT）。文案原稿 /mnt 專案資料夾 dice-book/copy/

@@ -2219,6 +2219,17 @@
       ]
     },
     {
+      "no": "139",
+      "name": "洗衣機換新・小湘",
+      "like": "奶香",
+      "dislike": "怪味",
+      "secret_combo": [
+        "cloud",
+        "milk",
+        "rainbow"
+      ]
+    },
+    {
       "no": "NL-001",
       "name": "臨時聖誕代理人・小湘",
       "like": "濃甜",
