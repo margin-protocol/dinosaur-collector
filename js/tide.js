@@ -173,7 +173,7 @@ function apply(run, fx, rng, ctx = {}) {
   if (fx.trust) { const id = NPC_SHORT[fx.trust] || fx.trust; run.trust[id] = (run.trust[id] || 0) + fx.d; run.feed.push({ trust: fx.trust, d: fx.d }); return; }
   if (fx.count) { run.counts[fx.count] = fx.v; return; }
   if (fx.taboo) { if (!run.taboo.includes(fx.taboo)) run.taboo.push(fx.taboo); return; }
-  if (fx.frag) { if (!run.frags.includes(fx.frag)) { run.frags.push(fx.frag); run.feed.push({ frag: fx.frag }); } return; }
+  if (fx.frag) { if (!run.frags.includes(fx.frag)) { run.frags.push(fx.frag); run.feed.push({ frag: fx.frag, have: run.frags.length }); } return; }
   if (fx.npc) { if (!run.npcs.includes(fx.npc)) { run.npcs.push(fx.npc); run.feed.push({ npc: fx.npc }); } return; }
   if (fx.rhyme) { if (!run.rhyme) { run.rhyme = true; run.feed.push({ note: '公開童謠《晚安，霧汐鎮》收進了調查筆記。', kind: 'rhyme' }); } return; }
   if (fx.said) { (run.said[fx.said] ||= []); if (!run.said[fx.said].includes(fx.who)) { run.said[fx.said].push(fx.who); run.feed.push({ said: fx.said, who: fx.who }); } return; }

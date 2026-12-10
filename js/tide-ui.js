@@ -15,6 +15,8 @@ const STAT = { san: '理智', hp: '生命', res: '共振', fat: '疲勞' };
 const signed = (v) => (v > 0 ? `+${v}` : `${v}`);
 const when = (t) => { if (!t) return ''; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
+// 隱藏童謠四段（RULES 7-2；筆記原本四段都顯示第一段的歌詞，湘 12/10 第四輪試玩）
+const FRAG_TEXT = { 1: 'The sea has no eyes, / But it watches you sleep. / The sea has no mouth, / But it sings from the deep.', 2: 'The sea has no hands, / Yet it holds you so tight. / The sea has no dreams. / It is dreaming you tonight.', 3: 'Someone dreams behind your eyes, / Someone breathes beneath your skin.', 4: 'Are you sleeping, little darling? / Shall we let the others in?' };
 export function createTideBook({ root, getState, update, toast = () => {}, playTheater = null }) {
   // 劇場：每一步都先演一次（湘 12/10「全部都用演的」，原本兩句以上居民台詞才演），演完再看文字；調查筆記旁可以關
   const THEATER_KEY = 'siang-collector:tide-theater:v1';
@@ -53,7 +55,15 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
   }
 
   async function save(fn) { if (busy) return null; busy = true; try { return await update(fn); } finally { busy = false; } }
-  async function ensureChapter(id) { if (chapId !== id) { chap = await loadChapter(id); chapId = id; } return chap; }
+  async function ensureChapter(id) { if (chapId !== id) { chap = await loadChapter(id); chapId = id; preloadArt(chap, id); } return chap; }
+  // 湘 12/10 第四輪試玩：每段一出來都是空的深色框、4～6 秒圖才到 → 進章節就先把這章的場景圖一張張載好
+  const preloaded = new Set();
+  function preloadArt(ch, id) {
+    const bgs = new Set(); const walk = (o) => { if (Array.isArray(o)) return o.forEach(walk); if (!o || typeof o !== 'object') return; if (typeof o.bg === 'string') bgs.add(o.bg); for (const k in o) if (o[k] && typeof o[k] === 'object') walk(o[k]); };
+    walk(ch?.scenes); const res = run()?.res ?? null;
+    const urls = [...bgs].map((bg) => sceneArt(bg, id, res)).filter((u) => !preloaded.has(u));
+    urls.forEach((u, i) => setTimeout(() => { preloaded.add(u); const im = new Image(); im.decoding = 'async'; im.src = u; }, i * 120));
+  }
   const mutate = (fn) => save((s) => { const r = tide.ensureTide(s).run; if (r) return fn(r, s); });
 
   // ── 封面 ──
@@ -117,7 +127,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
   function barHtml(r) {
     const bar = (k, max) => `<div class="tide-stat tide-stat--${k}${k === 'san' && r.san <= 30 ? ' is-low' : ''}${k === 'fat' && r.fat >= 80 ? ' is-low' : ''}"><span>${STAT[k]}</span><i><b style="width:${Math.round((r[k] / max) * 100)}%"></b></i><em>${k === 'san' && r.san <= 0 ? '—' : r[k]}</em></div>`;
     return `<div class="tide-bar"><div class="tide-stats">${bar('san', 100)}${bar('hp', 12)}${bar('res', 100)}${bar('fat', 100)}</div>
-      <div class="tide-tools"><span>CH${esc(r.ch)}・${esc(PROFS[r.prof].name)}</span>${r.prof === '神職人員' && !r.chUsed?.pray && ['opts', 'locs'].includes(r.wait?.kind) ? '<button type="button" class="tide-mini" data-act="pray">祈禱</button>' : ''}<button type="button" class="tide-mini" data-act="theater">劇場${theaterOn() ? '開' : '關'}</button><button type="button" class="tide-mini tide-mini--icon${musicOn() ? '' : ' is-off'}" data-act="music" aria-pressed="${musicOn()}" aria-label="配樂">♪</button><button type="button" class="tide-mini" data-act="notes">調查筆記</button><button type="button" class="tide-mini" data-act="cover">離開</button></div></div>`;
+      <div class="tide-tools"><span>${r.ch ? `CH${esc(r.ch)}` : '調查結束'}・${esc(PROFS[r.prof].name)}</span>${r.prof === '神職人員' && !r.chUsed?.pray && ['opts', 'locs'].includes(r.wait?.kind) ? '<button type="button" class="tide-mini" data-act="pray">祈禱</button>' : ''}<button type="button" class="tide-mini" data-act="theater">劇場${theaterOn() ? '開' : '關'}</button><button type="button" class="tide-mini tide-mini--icon${musicOn() ? '' : ' is-off'}" data-act="music" aria-pressed="${musicOn()}" aria-label="配樂">♪</button><button type="button" class="tide-mini" data-act="notes">調查筆記</button><button type="button" class="tide-mini" data-act="cover">離開</button></div></div>`;
   }
 
   // 文件裡的欄位：{name} 研究者名字、{prof} 職業、{sleep} 昨晚睡法、{obs} 依睡法的臨床觀察
@@ -156,7 +166,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
   function feedHtml(r) {
     return r.feed.map((e) => {
       if (e.chapter) return `<header class="tide-chapter"><small>${esc(e.chapter)}${e.date ? `｜${esc(e.date)}` : ''}</small><h1>${esc(e.title)}</h1>${e.en ? `<p>${esc(e.en)}</p>` : ''}</header>`;
-      if (e.scene != null) return `<div class="tide-scene">${e.bg ? `<div class="tide-scene__img" style="background-image:url('${sceneArt(e.bg, r.ch, r.res)}')">${fxHtml(e.fx, r.res)}</div>` : ''}${e.scene ? `<h2>${esc(e.scene)}${e.en ? `<small>${esc(e.en)}</small>` : ''}</h2>` : ''}${e.time ? `<small class="tide-time">${esc(e.time)}</small>` : ''}</div>`;
+      if (e.scene != null) return `<div class="tide-scene">${e.scene ? `<h2>${esc(e.scene)}${e.en ? `<small>${esc(e.en)}</small>` : ''}</h2>` : ''}${e.time ? `<small class="tide-time">${esc(e.time)}</small>` : ''}${e.bg ? `<div class="tide-scene__img" style="background-image:url('${sceneArt(e.bg, r.ch, r.res)}')">${fxHtml(e.fx, r.res)}</div>` : ''}</div>`; // 湘 12/10 第四輪試玩：圖在標題上面會被當成上一段的圖 → 標題先、圖在下
       if (e.bg) return `<div class="tide-scene"><div class="tide-scene__img" style="background-image:url('${sceneArt(e.bg, r.ch, r.res)}')"></div></div>`;
       if (e.p != null) return `<p class="tide-p${/^[「『]/.test(e.p) ? ' is-say' : ''}${/^\*.*\*$/.test(e.p) ? ' is-em' : ''}">${rich(e.p)}</p>`;
       if (e.h) return `<h3 class="tide-h">${esc(e.h)}</h3>`;
@@ -168,7 +178,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       if (e.clue) return `<div class="tide-get"><b>${e.main ? '主線線索' : '線索'}${e.partial ? '（殘缺）' : ''}</b>${esc(e.id ? `${e.id} ` : '')}${esc(e.clue)}</div>`;
       if (e.item) { const it = ITEMS[e.item]; return `<div class="tide-get tide-get--item">${it ? `<img src="${ART}${it.art}.webp" alt="">` : ''}<span><b>道具</b>${esc(e.item)}</span></div>`; }
       if (e.npc) { const n = NPCS[e.npc]; return n ? `<div class="tide-npc"><i class="tide-npc__pic"><img src="${npcArt(e.npc, r.san)}" alt="">${npcGhost(e.npc, r.san) ? `<img class="tide-ghost" src="${npcArt(e.npc, r.san)}" alt="">` : ''}</i><span><small>人物檔案・${esc(e.npc)}</small><b>${esc(n.name)}</b><em>${esc(n.en)}・${n.age} 歲・${esc(n.role)}</em></span></div>` : ''; }
-      if (e.frag) return `<div class="tide-get tide-get--frag"><b>未辨識的旋律 0${e.frag}／04</b>收進了調查筆記。</div>`;
+      if (e.frag) return `<div class="tide-get tide-get--frag"><b>未辨識的旋律・第${'一二三四'[e.frag - 1] || e.frag}段</b>收進了調查筆記${e.have ? `（已收集 ${e.have}／4 段）` : ''}。</div>`; // 湘 12/10 第四輪試玩：「01／04」會被看成收集進度
       if (e.trust) return `<span class="tide-chip">${esc(e.trust)}的信任 ${e.d > 0 ? '↑' : '↓'}</span>`;
       if (e.said) return `<span class="tide-chip">證詞簿：${esc(e.who)}</span>`;
       if (e.hatch) { const h = HATCH[e.hatch]; return h ? `<div class="tide-hatch"><img src="${ART}${h.art}.webp" alt=""><small>${esc(h.no)}・SSR・${esc(e.hatch)}型</small><b>${esc(h.name)}<em>${esc(h.en)}</em></b><p>${esc(h.text)}</p></div>` : ''; }
@@ -214,7 +224,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       <h3>道具</h3>${r.items.length ? `<div class="tide-items">${r.items.map((i) => `<span>${ITEMS[i] ? `<img src="${ART}${ITEMS[i].art}.webp" alt="">` : ''}${esc(i)}</span>`).join('')}</div>` : '<p class="tide-note">還沒有。</p>'}
       <h3>人物檔案</h3>${r.npcs.length ? `<div class="tide-items">${r.npcs.map((n) => `<span><img src="${npcArt(n)}" alt="">${esc(NPCS[n].name)}</span>`).join('')}</div>` : '<p class="tide-note">還沒有。</p>'}
       ${r.rhyme ? `<h3>《晚安，霧汐鎮》</h3>${rhyme.slice(0, CHAPTERS.indexOf(r.ch) + (r.wait?.kind === 'rested' ? 0 : 1) || 1).map((l) => `<p class="tide-p">${rich(l.replace('｜', '　'))}</p>`).join('')}` : ''}
-      ${r.frags.length ? `<h3>未辨識的旋律</h3>${r.frags.map((n) => `<p class="tide-p">0${n}／04　<em>The sea has no eyes, / But it watches you sleep.</em></p>`).join('')}` : ''}
+      ${r.frags.length ? `<h3>未辨識的旋律</h3>${[...r.frags].sort((a, b) => a - b).map((n) => `<p class="tide-p">第${'一二三四'[n - 1] || n}段　<em>${FRAG_TEXT[n] || ''}</em></p>`).join('')}` : ''}
       ${tiNotes()}
       <h3>四條數值怎麼看</h3><ul class="tide-legend">
         <li><b>理智</b>心神檢定擲在理智以下就撐住。30 以下會開始不穩定感知：神秘學、聆聽變好，偵查、心理學變差。章末休息會回一些。</li>
@@ -266,11 +276,13 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       if (still) { el.classList.remove('is-pending'); return; }
       el.classList.add('is-rolling'); const t0 = performance.now(); if (sanity) playSfx('tideSanity'); // 湘 12/10 挑的心神檢定音效
       die.textContent = '?'; // 湘 12/10 第二輪試玩：轉動中跳亂數會被當成結果 → 轉的時候只顯示 ?，停下來才出真正的點數
-      const tick = setInterval(() => { if (performance.now() - t0 > (sanity ? 900 : 600)) { clearInterval(tick); die.textContent = final; el.classList.remove('is-pending', 'is-rolling'); el.classList.add('is-landed'); if (sanity && el.classList.contains('is-bad')) shock(el); } }, 60);
+      let landed = false; const land = () => { if (landed) return; landed = true; clearInterval(tick); die.textContent = final; el.classList.remove('is-pending', 'is-rolling'); el.classList.add('is-landed'); if (sanity && el.classList.contains('is-bad')) shock(el); };
+      const tick = setInterval(() => { if (performance.now() - t0 > (sanity ? 900 : 600)) land(); }, 60);
+      setTimeout(land, sanity ? 1500 : 1200); // 湘 12/10 第四輪試玩：計時器被瀏覽器放慢時主框會卡在「？」→ 保底一定停下來
     }, delay);
     const io = new IntersectionObserver((ents) => { let k = 0; for (const e of ents) if (e.isIntersecting) { io.unobserve(e.target); go(e.target, 120 + 260 * k++); } }, { threshold: 0.6 });
     list.forEach((el) => io.observe(el));
-    setTimeout(() => { for (const el of list) if (el.isConnected && !el.dataset.spun) { el.dataset.spun = '1'; io.unobserve(el); el.classList.remove('is-pending'); } }, 4000); // 沒捲到的卡（例如被劇場蓋著）4 秒後直接亮出結果，不要一直半透明
+    setTimeout(() => { for (const el of list) if (el.isConnected && !el.dataset.spun) { el.dataset.spun = '1'; io.unobserve(el); const die = el.querySelector('.tide-roll__die'); if (die?.dataset.final) die.textContent = die.dataset.final; el.classList.remove('is-pending'); el.classList.add('is-landed'); } }, 2500); // 沒捲到的卡（例如被劇場蓋著）4 秒後直接亮出結果，不要一直半透明
   }
   function shock(el) {
     el.classList.add('is-shock'); const f = document.createElement('div'); f.className = 'tide-flash'; document.body.append(f);
