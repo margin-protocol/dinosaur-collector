@@ -314,7 +314,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     if (d.act === 'restart') return act((r, c) => tide.restartChapter(r, c));
     if (d.act === 'rest') {
       await ensureChapter(run().ch); const bg = curBg(run());
-      let egg = false; // 每天第一次讀完一章送潮汐蛋（湘 12/10）
+      let egg = false; // 讀完一章送潮汐蛋：每天第一次必給，之後 40%（湘 12/10）
       const res = await mutate((r, s) => { const out = tide.finishChapter(r); if (!out) return null; r.chDone = out.done; r.pendingSnap = out.snap; egg = tide.chapterEgg(s); return out; });
       if (res?.result) lastSnap = res.result.snap;
       await render();
@@ -322,7 +322,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       const r = run(); const sid = r?.wait?.kind === 'rested' && playTheater && theaterOn() ? compStory(r.team || [], r.wait.done, bg) : null;
       if (sid) await new Promise((done) => playTheater(sid, done));
       await tiCheck('rest');
-      if (egg) toast('今天第一次讀完一章，收到一顆潮汐蛋。到「選擇蛋」就能放上培養架。');
+      if (egg) toast(egg === 'first' ? '今天第一次讀完一章，收到一顆潮汐蛋。到「選擇蛋」就能放上培養架。' : '旅館房門口多了一顆潮汐蛋。');
       return;
     }
     if (d.save != null) {

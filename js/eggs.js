@@ -183,8 +183,8 @@ export const EGGS = {
     pool: { 'DI-002': 1, 'DI-003': 1, 'DI-004': 1, 'DI-006': 1, 'DI-005': 2, 'DI-007': 2, 'DI-008': 2, 'DI-009': 2, 'DI-010': 3, 'DI-011': 3, 'DI-012': 3 }, // R 3 份（12/1）
     mix: { from: 'ordinary', share: 0.3, pity: 10 },
   },
-  // 潮汐蛋（湘 12/10）：骰命之書 II《潮汐之下》的蛋，圖沿用骰命蛋（assets/eggs/tide 是複製的）。每天第一次打完一章送 1 顆（js/tide.js chapterEgg）。
-  // 池子＝封面八位 1926 版 MW-016～023（NPC R 卡之後加）；做法跟骰命蛋一樣：合計 30%、另外 70% 照普通蛋池、第 10 顆保底。SSR 1 份、SR 2 份。
+  // 潮汐蛋（湘 12/10）：骰命之書 II《潮汐之下》的蛋，圖沿用骰命蛋（assets/eggs/tide 是複製的）。讀完一章送：每天第一章必給、之後每章 40%（js/tide.js chapterEgg）。
+  // 池子＝封面八位 1926 版 MW-016～023＋霧汐鎮 NPC R 卡 MW-001～008；做法跟骰命蛋一樣：合計 30%、另外 70% 照普通蛋池、第 10 顆保底。SSR 1 份、SR 2 份、R 3 份。
   // 深海居民／ㄊㄧ（special）不在池子裡：遇到ㄊㄧ、孵化結局會送「指定居民」的潮汐蛋（gifts.eggs character）。
   tide: {
     id: 'tide',
@@ -194,7 +194,7 @@ export const EGGS = {
     hatches: null,
     stocked: true,
     world: 'mw',
-    pool: { 'MW-018': 1, 'MW-020': 1, 'MW-021': 1, 'MW-023': 1, 'MW-016': 2, 'MW-017': 2, 'MW-019': 2, 'MW-022': 2 },
+    pool: { 'MW-018': 1, 'MW-020': 1, 'MW-021': 1, 'MW-023': 1, 'MW-016': 2, 'MW-017': 2, 'MW-019': 2, 'MW-022': 2, 'MW-001': 3, 'MW-002': 3, 'MW-003': 3, 'MW-004': 3, 'MW-005': 3, 'MW-006': 3, 'MW-007': 3, 'MW-008': 3 }, // NPC R 卡 MW-001～008 3 份（12/10，跟骰命蛋的 R 卡一樣）
     mix: { from: 'ordinary', share: 0.3, pity: 10 },
   },
   // 權衡蛋（湘 12/1）：權衡之書七位顧問卡的蛋。每頁終局第一次翻到送 1 顆、之後每走完一趟 20%（js/qh.js）。
@@ -543,6 +543,15 @@ const CHARACTER_TABLE = {
   'DI-010': { no: 'DI-010', name: '首席醫師・伊萊恩', rarity: 'R', line: "「醫師的職責是挽救生命，而不是決定哪條生命更值得活著。」", image: 'di-010-elaine-r', series: 'dice', worldRole: '王都醫療院首席醫師', quote: "我仍然想救每一個人，只是不再認為任何生命理所當然地應該成為代價。", sidePreview: DICE_OPEN },
   'DI-011': { no: 'DI-011', name: '屠龍者・雷格', rarity: 'R', line: "「劍還在，但不是每一次相遇都需要拔劍。」", image: 'di-011-reg-r', series: 'dice', worldRole: '艾瑟蘭最後一位屠龍者', quote: "我不必忘記那些死去的人，才能允許另一條生命活下去。", he: true, sidePreview: DICE_OPEN },
   'DI-012': { no: 'DI-012', name: '龍族學者・薇拉', rarity: 'R', line: "「真正理解一個生命，不代表我們有權擁有它。」", image: 'di-012-vera-r', series: 'dice', worldRole: '龍族研究站研究員', quote: "最好的研究成果，或許是有一天，研究對象能自由地離開我們。", sidePreview: DICE_OPEN },
+  // 《潮汐之下》霧汐鎮 NPC R 卡 MW-001～008（湘 12/10「r卡文案給你寫」，德寶寫，docs/MW_TIDE_NPC_R.md）
+  'MW-001': { no: 'MW-001', name: '夜診醫師・艾德蒙', rarity: 'R', line: "「診所星期六照常看診。至於我的事，可以排在最後再談。」", image: 'mw-001-edmund-r', series: 'tide', worldRole: '霧汐鎮醫師', quote: "您的心跳很穩定，每分鐘七十二下。我替您記下來了。", he: true, sidePreview: TIDE_OPEN },
+  'MW-002': { no: 'MW-002', name: '霧汐鎮長・維克多', rarity: 'R', line: "「您不必說完。我想我已經明白您的意思了。」", image: 'mw-002-victor-r', series: 'tide', worldRole: '霧汐鎮鎮長', quote: "這一次，請您親口告訴我。我會等您說完。", he: true, sidePreview: TIDE_OPEN },
+  'MW-003': { no: 'MW-003', name: '六席女主人・伊芙琳', rarity: 'R', line: "「晚餐準備了六份。多出來的那一份，就讓它留著吧。」", image: 'mw-003-evelyn-r', series: 'tide', worldRole: '布萊克伍德宅邸女主人', quote: "今天只擺兩套餐具。一套是我的，一套是您的。", sidePreview: TIDE_OPEN },
+  'MW-004': { no: 'MW-004', name: '靜默神父・馬修', rarity: 'R', line: "「我仍然相信上帝。我只是不確定，每晚聽我禱告的是誰。」", image: 'mw-004-matthew-r', series: 'tide', worldRole: '聖布倫丹教堂神父', quote: "今晚我不禱告。陪您坐一會兒，也很好。", he: true, sidePreview: TIDE_OPEN },
+  'MW-005': { no: 'MW-005', name: '不眠守燈人・塞繆爾', rarity: 'R', line: "「別數鐘聲。有些事情不需要知道得那麼精確。」", image: 'mw-005-samuel-r', series: 'tide', worldRole: '霧汐鎮燈塔守夜人', quote: "今晚換您看著燈。我睡一下，天亮叫我。", he: true, sidePreview: TIDE_OPEN },
+  'MW-006': { no: 'MW-006', name: '潮間研究員・比阿特麗斯', rarity: 'R', line: "「目前的資料仍然不足。所以，我們再多看一眼。」", image: 'mw-006-beatrice-r', series: 'tide', worldRole: '海洋生物研究員', quote: "這一欄我不寫結論。觀察者：兩位。", sidePreview: TIDE_OPEN },
+  'MW-007': { no: 'MW-007', name: '灰鷗老闆娘・艾莉絲', rarity: 'R', line: "「一晚一美元五十分，包含早餐。夜裡有人問您睡著了沒，請別回答。」", image: 'mw-007-alice-r', series: 'tide', worldRole: '灰鷗旅館老闆娘', quote: "早餐今天只準備了一份。是您的。", sidePreview: TIDE_OPEN },
+  'MW-008': { no: 'MW-008', name: '拾貝少年・奧利弗', rarity: 'R', line: "「你喜歡什麼顏色的被子？我的朋友想知道。」", image: 'mw-008-oliver-r', series: 'tide', worldRole: '灰鷗旅館的孩子', quote: "這個貝殼是冷的，所以可以送你。我摸過了。", he: true, sidePreview: TIDE_OPEN },
   // 異世・骰命之書 II《潮汐之下》潮汐之下系列 Beneath the Tide（湘 12/10）：封面八位穿 1926 年裝，MW-016～023（001～015 是劇本 NPC／深海居民）。
   // sidePreview＝TIDE_OPEN（2027-01-01 00:00，跟 js/tide.js TIDE_OPEN_AT 同一個時間）：之前只有測試服，時間到進普通蛋＋暗號蛋（下面依稀有度加池）。潮汐蛋另外做。文案 docs/MW_TIDE_1926.md
   'MW-016': { no: 'MW-016', name: '霧中旅人・小湘', rarity: 'SR', line: "「可是，如果不打開來看看，我們就永遠不知道裡面有什麼了耶！」", image: 'mw-016-siang-1926', series: 'tide', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '霧中旅人', quote: "這一次，我有好好數過了。回來的是我喔。", sidePreview: TIDE_OPEN },
@@ -622,7 +631,7 @@ if (!DICE_BETA || Date.now() >= Date.parse(DICE_OPEN)) for (const no of Object.k
   EGGS.ordinary.pool[no] = o; EGGS.cipher.pool[no] = c;
 }
 
-// 潮汐之下系列（湘 12/10）：《潮汐之下》開放（TIDE_OPEN）起進普通蛋＋暗號蛋，照稀有度慣例 SR 2／4、SSR 0.6／1.5（SR 以上下面自動進星光蛋）。
+// 潮汐之下系列（湘 12/10）：《潮汐之下》開放（TIDE_OPEN）起進普通蛋＋暗號蛋，照稀有度慣例 R 5／8（NPC MW-001～008）、SR 2／4、SSR 0.6／1.5（SR 以上下面自動進星光蛋，R 不進）。
 // 開放前正式服沒有這八位（sidePreview 藏起來），這段什麼都不做；測試服先進池看效果。專屬的潮汐蛋另外做。
 // special＝深海居民 MW-010～015、ㄊㄧ MW-024～026 不進蛋池（湘 12/10）
 for (const [no, c] of Object.entries(CHARACTER_TABLE)) if (c.series === 'tide' && !c.special) { const [o, k] = { SSR: [0.6, 1.5], SR: [2, 4], R: [5, 8] }[c.rarity] || [2, 4]; EGGS.ordinary.pool[no] = o; EGGS.cipher.pool[no] = k; }

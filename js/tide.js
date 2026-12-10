@@ -445,11 +445,13 @@ const giftEgg = (state, character, from, now) => {
   state.gifts ||= {}; state.gifts.eggs ||= [];
   state.gifts.eggs.push({ egg: 'tide', ...(character ? { character } : {}), from, at: new Date(now).toISOString() });
 };
-// 每天第一次讀完一章：潮汐蛋 1 顆（池子＝1926 封面八位＋普通蛋）
-export function chapterEgg(state, now = Date.now()) {
+// 讀完一章送潮汐蛋（池子＝1926 封面八位＋NPC R 卡＋普通蛋）：每天第一次必給，之後每章 CHAPTER_EGG（湘 12/10「一天一顆好少，走一遍就隨機掉落、機率不要太低」）
+export const CHAPTER_EGG = 0.4;
+export function chapterEgg(state, rng = Math.random, now = Date.now()) {
   const t = ensureTide(state); const today = dayKey(now);
-  if (t.eggDay === today) return false;
-  t.eggDay = today; giftEgg(state, null, 'tide-chapter', now); return true;
+  const first = t.eggDay !== today;
+  if (!first && !(rng() < CHAPTER_EGG)) return false;
+  t.eggDay = today; giftEgg(state, null, first ? 'tide-chapter' : 'tide-drop', now); return first ? 'first' : 'drop';
 }
 // 結局孵化：每天第一次孵化送那一型深海居民（MW-010～015）的專屬潮汐蛋；同一天再孵只看故事、不送蛋
 export function hatchEgg(state, kind, now = Date.now()) {

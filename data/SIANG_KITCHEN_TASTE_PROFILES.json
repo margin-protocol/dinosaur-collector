@@ -1915,6 +1915,94 @@
       ]
     },
     {
+      "no": "MW-001",
+      "name": "夜診醫師・艾德蒙",
+      "like": "奶香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "cloud",
+        "matcha",
+        "milk"
+      ]
+    },
+    {
+      "no": "MW-002",
+      "name": "霧汐鎮長・維克多",
+      "like": "濃甜",
+      "dislike": "怪味",
+      "secret_combo": [
+        "caramel",
+        "matcha",
+        "redbean"
+      ]
+    },
+    {
+      "no": "MW-003",
+      "name": "六席女主人・伊芙琳",
+      "like": "滑順",
+      "dislike": "刺激",
+      "secret_combo": [
+        "milk",
+        "pudding",
+        "sakura"
+      ]
+    },
+    {
+      "no": "MW-004",
+      "name": "靜默神父・馬修",
+      "like": "酥脆",
+      "dislike": "濃甜",
+      "secret_combo": [
+        "gear",
+        "moon",
+        "redbean"
+      ]
+    },
+    {
+      "no": "MW-005",
+      "name": "不眠守燈人・塞繆爾",
+      "like": "刺激",
+      "dislike": "綿軟",
+      "secret_combo": [
+        "gear",
+        "lightning",
+        "matcha"
+      ]
+    },
+    {
+      "no": "MW-006",
+      "name": "潮間研究員・比阿特麗斯",
+      "like": "果凍",
+      "dislike": "濃甜",
+      "secret_combo": [
+        "glitch",
+        "moon",
+        "rainbow"
+      ]
+    },
+    {
+      "no": "MW-007",
+      "name": "灰鷗老闆娘・艾莉絲",
+      "like": "果香",
+      "dislike": "怪味",
+      "secret_combo": [
+        "gear",
+        "milk",
+        "strawberry"
+      ]
+    },
+    {
+      "no": "MW-008",
+      "name": "拾貝少年・奧利弗",
+      "like": "星光",
+      "dislike": "刺激",
+      "secret_combo": [
+        "rainbow",
+        "star",
+        "tangyuan"
+      ]
+    },
+    {
       "no": "MW-016",
       "name": "霧中旅人・小湘",
       "like": "滑順",

@@ -223,6 +223,15 @@ export const TASTES = {
   'DI-007': { like: '菇香', dislike: '濃甜', secret: ["matcha", "mushroom", "sakura"] }, // 菌菇、野菜與保留原味的料理；討厭口味湘 11/29 定為濃甜（原稿刺激，避免跟游未遲一樣）
   'DI-008': { like: '奶香', dislike: '怪味', secret: ["gear", "milk", "tangyuan"] }, // 奶油餅乾、牛奶甜點，可以帶進工坊隨手吃的東西
   'DI-009': { like: '濃甜', dislike: '刺激', secret: ["pudding", "sakura", "strawberry"] }, // 旅途中收集各地的布丁，最愛草莓櫻花布丁
+  // 《潮汐之下》霧汐鎮 NPC R 卡 MW-001～008（湘 12/10「r卡文案給你寫」，德寶寫，docs/MW_TIDE_NPC_R.md）
+  'MW-001': { like: '奶香', dislike: '刺激', secret: ["cloud","matcha","milk"] }, // 他開給失眠病人的睡前熱飲：熱牛奶調一點抹茶，浮兩顆棉花糖
+  'MW-002': { like: '濃甜', dislike: '怪味', secret: ["caramel","matcha","redbean"] }, // 書房裡配濃茶的點心：焦糖煮紅豆，旁邊一杯抹茶
+  'MW-003': { like: '滑順', dislike: '刺激', secret: ["milk","pudding","sakura"] }, // 晚宴的最後一道：櫻花蜜淋在奶酪上，六份
+  'MW-004': { like: '酥脆', dislike: '濃甜', secret: ["gear","moon","redbean"] }, // 教區廚房的簡單點心：硬餅乾抹蜜紅豆，配一杯月光露
+  'MW-005': { like: '刺激', dislike: '綿軟', secret: ["gear","lightning","matcha"] }, // 守夜用的：一壺濃茶配齒輪餅乾，再丟一顆雷電糖提神
+  'MW-006': { like: '果凍', dislike: '濃甜', secret: ["glitch","moon","rainbow"] }, // 像水母標本的那種：彩虹果凍泡在月光露裡，滴一點故障糖漿
+  'MW-007': { like: '果香', dislike: '怪味', secret: ["gear","milk","strawberry"] }, // 她自己的早餐：草莓果醬抹餅乾，配一杯熱牛奶，通常站在廚房裡吃完
+  'MW-008': { like: '星光', dislike: '刺激', secret: ["rainbow","star","tangyuan"] }, // 退潮後的沙灘：彩虹果凍是海玻璃，星星糖是海星，白玉湯圓是珍珠
   // 異世・骰命之書 II《潮汐之下》潮汐之下系列 Beneath the Tide（湘 12/10 文案、立繪）：封面八位穿 1926 年裝，MW-016～023。文案記錄 docs/MW_TIDE_1926.md
   'MW-016': { like: '滑順', dislike: '怪味', secret: ["moon","pudding","star"] }, // 霧夜裡的星光布丁：布丁配月光露，撒幾顆星星糖
   'MW-017': { like: '果香', dislike: '刺激', secret: ["moon","sakura","tangyuan"] }, // 花茶湯圓：櫻花蜜兌月光露，煮幾顆白玉湯圓
