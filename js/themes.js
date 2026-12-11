@@ -17,6 +17,9 @@ export const THEMES = [
   // 徐汀云生日（12/3）：單人主題，背景是他的立繪
   { id: 'tingyun', name: '汀云的筆記本', caption: '還不知道的事情，一起寫下來', color: '#0e1018', locked: '化石小舖・200 化石', shop: true },
   { id: 'bureau', name: '幸福管理局', caption: '本日壽星，依法不得上班', color: '#26332b', locked: '化石小舖・200 化石', shop: true },
+  // 骰命之書 II《潮汐之下》（湘 12/11 選 A＋C）
+  { id: 'mistharbor', name: '霧港燈火', caption: '霧汐鎮的港口，燈還亮著', color: '#151b24', locked: '化石小舖・200 化石', shop: true },
+  { id: 'seawindow', name: '海底之窗', caption: 'Five for my friend beneath the sea', color: '#071820', locked: '化石小舖・200 化石', shop: true },
   { id: 'yanyu', name: '煙雨渡口', caption: '江湖有盡，書頁無涯', color: '#eceee9', locked: '墨痕江湖・墨玉閣兌換' },
   { id: 'noel', name: '雪夜小鎮', caption: '郵筒旁的燈，今晚也亮著', color: '#121a2b', locked: '冬日奇譚・冬日小舖兌換' },
 ];

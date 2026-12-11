@@ -6,8 +6,8 @@ const close=()=>p.evaluate(()=>{for(const d of document.querySelectorAll('dialog
 // 正式服（11/29 晚上開）：有分頁；島嶼不歸檔 12/5、以龍之名跟骰命之書 12/1 一起開
 await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok').catch(()=>{});await p.waitForTimeout(400);await close();
 await p.click('#chip-fossil');assert(await p.locator('#fossil-tabs').isVisible(),'正式服也有分頁');await p.click('[data-fossil-tab="shop"]');
-const prodThemes=await p.locator('[data-shop-theme]').evaluateAll(l=>l.map(b=>b.dataset.shopTheme));assert.deepEqual(prodThemes,['amber','seasalt','yozakura','dragon','tingyun'],'島嶼等 12/5，以龍之名 12/1 跟骰命一起開');
-await p.evaluate(()=>document.getElementById('open-themes').click());await p.waitForTimeout(200);assert(await p.locator('#theme-choices [data-palette="island"]').isHidden(),'主題配色也先藏起來');assert(await p.locator('#theme-choices [data-palette="amber"]').isVisible());await close();
+const prodThemes=await p.locator('[data-shop-theme]').evaluateAll(l=>l.map(b=>b.dataset.shopTheme));for(const id of ['amber','seasalt','yozakura','island','dragon','tingyun'])assert(prodThemes.includes(id),id+' 正式服已開');for(const id of ['mistharbor','seawindow'])assert(!prodThemes.includes(id),id+' 潮汐之下主題等湘說上');
+await p.evaluate(()=>document.getElementById('open-themes').click());await p.waitForTimeout(200);assert(await p.locator('#theme-choices [data-palette="seawindow"]').isHidden(),'主題配色也先藏起來');assert(await p.locator('#theme-choices [data-palette="amber"]').isVisible());await close();
 // 測試服
 await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(1500);await p.click('#intro-ok').catch(()=>{});
 await p.evaluate(()=>{const k='siang-test:siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.affection['001'].pts=20;s.fossils=1000;delete s.shop;localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-test:siang-collector:theme:v1','lilac');});
@@ -15,7 +15,7 @@ await p.reload();await p.waitForTimeout(1500);await close();
 await p.click('#chip-fossil');assert(await p.locator('#fossil-tabs').isVisible());
 assert(await p.locator('#candy-jar').isHidden(),'換蛋頁不顯示糖罐');
 await p.click('[data-fossil-tab="candy"]');assert(await p.locator('#candy-jar').isVisible());assert(await p.locator('#fossil-offers').isHidden());
-await p.click('[data-fossil-tab="shop"]');assert(await p.locator('#fossil-shop').isVisible());assert.equal(await p.locator('.shop-theme').count(),6,'測試服多徐汀云生日主題');
+await p.click('[data-fossil-tab="shop"]');assert(await p.locator('#fossil-shop').isVisible());{const ids=await p.locator('[data-shop-theme]').evaluateAll(l=>l.map(b=>b.dataset.shopTheme));for(const id of ['mistharbor','seawindow','bureau'])assert(ids.includes(id),'測試服看得到 '+id);}
 // 試穿：整個畫面換色，關掉交換所換回
 await p.click('[data-shop-theme="seasalt"]');assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),'seasalt');assert(await p.locator('#shop-tryon').isVisible());
 await p.click('#shop-tryon-cancel');assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),'lilac','不要了換回');
