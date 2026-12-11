@@ -174,12 +174,26 @@ const FIX = {
   },
 };
 
+// 場景圖：文字和圖對不上的地方
+const BG_FIX = {
+  // 志願者：文字是走廊兩側四間單人觀察室，原圖是一間四張床的病房 → 地下研究設施走廊；誰同意了跟它同一頁
+  // 職業專屬觀察：在檔案室重讀紀錄，原本又是病房圖 → 檔案室
+  // 教堂外的世界：傍晚回到教堂裡，原本是早上的教堂圖 → 第一章光線較暗的教堂
+  '07': { E06: 'BG-MW-045', E07: 'BG-MW-045', E10: 'BG-MW-047', E17: 'BG-MW-003' },
+  // 拒絕線〈沒有寄出的回覆〉是傍晚，接受線〈回到霧汐鎮〉是接近黃昏，原本都用深夜的七號房 → 黃昏的七號房
+  '09': { R04: 'BG-MW-008', E15: 'BG-MW-033' },
+  // 大潮之日：凌晨下樓到廚房，原圖是下雨的空街（下一段寫沒有風、海面平靜）→ 灰鷗旅館一樓・大潮前夕
+  '10': { E01: 'BG-MW-066' },
+};
+
 export function fixChapter(ch, data) {
   seaTags(data); careSkip(data); inlineSpeakers(data); rhymeOnPush(data); endLines(data); finchName(data);
   // 道具名稱前面的編號（ITEM-MW-005）會印在畫面上
   const s = JSON.stringify(data.scenes).replace(/"item":"ITEM-[A-Z]+-\d+ /g, '"item":"');
   data.scenes = JSON.parse(s);
   FIX[ch]?.(data);
+  // 配錯的場景圖換成遊戲裡現有、對得上的圖（湘 12/11：用現有的圖，不突兀就好）
+  for (const [id, bg] of Object.entries(BG_FIX[ch] || {})) { const sc = scene(data, id); if (sc) sc.bg = bg; }
   // 標成「對話（選一）」的對話只能問一題：原本每題都能問、每題都加信任，一次就能刷滿（湘 12/11：只能問一題）
   for (const sc of data.scenes) if (sc.pick == null && /對話（選一）/.test(sc.type || '')) sc.pick = 1;
   // 第七章韋爾的研究室也一樣（湘 12/11）
