@@ -1,6 +1,6 @@
 # 主線第五章《沒有下班的國度》（湘 12/11 企劃）
 
-狀態：測試服（`js/battle.js` CHAPTERS 第五章 `openAt: null`）。湘 12/11 選「圖到齊、跑過再定」開放日。
+狀態：正式服 2026-12-11 14:00 開放（`js/battle.js` CHAPTERS 第五章 `openAt`、eggs.js 142 `sidePreview` 同一時間）。湘 12/11 圖到齊後說「直接上正式服」。
 上正式服時：`openAt` 填時間（例 `'2026-12-26T12:00:00+08:00'`），eggs.js No.142 `sidePreview` 改成同一個時間字串，changelog 寫正式服公告。
 
 ## 關卡與敵人技能

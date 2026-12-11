@@ -12,9 +12,9 @@ const old = new Date(now.getTime() - 40 * 864e5).toISOString(); // 相遇 40 天
 const base = (dexAt = now.toISOString()) => { const s = { dex: Object.fromEntries(['001', '002', '003', '004', '005', '115', '061', '062'].map((n) => [n, { at: dexAt }])), energy: 0, fossils: 0, affection: {}, gifts: { eggs: [] }, battle: { stages: {}, train: {} }, wishEgg: { stock: 0 } }; B.ensureBattle(s); return s; };
 const lv = (pts) => ({ pts });
 
-test('chapter 5 exists only on the test server, five stages, each has a skill and a keepsake', () => {
+test('chapter 5 opens 12/11 14:00, five stages, each has a skill and a keepsake', () => {
   const ch = B.CHAPTERS.find((c) => c.id === 5); assert.ok(ch); assert.deepEqual(ch.stages, IDS);
-  assert.equal(ch.openAt, null, '開放日未定');
+  assert.equal(ch.openAt, '2026-12-11T14:00:00+08:00', '湘 12/11 說直接上正式服');
   for (const id of IDS) { const e = B.ENEMIES[id]; assert.ok(S.SKILL_INFO[e.skill], id); assert.ok(B.WORKDAY_KEEPSAKES.find((k) => k.id === e.keepsake), id); }
   assert.ok(CHARACTERS['142'] && CHARACTERS['142'].rarity === 'SSR');
 });

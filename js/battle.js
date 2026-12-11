@@ -139,8 +139,8 @@ export const CHAPTERS = [
   { id: 2, name: '烏雲山谷', stages: ['sneeze-cloud', 'lost-shadow', 'angry-mushroom', 'thunder-king'], bg: 'mountain' },
   { id: 3, name: '故障的玩具星球', stages: ['toy-bunny', 'glitch-gummy', 'melody-guard', 'director-giggle'], bg: 'toy-planet', scene: 'assets/scene/ch3-toy-planet-battle.webp' },
   { id: 4, name: '花街無名帖', stages: ['welcome-lantern', 'wild-taiko', 'faceless-mirror', 'faceless-float', 'nameless-book'], bg: 'tsukimi', scene: 'assets/scene/ch4-tsukimi-battle.webp' },
-  // 第五章（湘 12/11）：openAt 沒填＝只有測試服；湘說「上」填開放時間（台灣時間字串），時間到正式服才出現
-  { id: 5, name: '沒有下班的國度', stages: ['honey-contract', 'dusk-chameleon', 'audit-owl', 'wage-devourer', 'tower-lord'], bg: 'workday', scene: 'assets/scene/ch5-workday-battle.webp', openAt: null }, // 湘 12/11 畫的戰鬥背景
+  // 第五章（湘 12/11）：openAt 沒填＝只有測試服；12/11 湘說「直接上正式服」→ 填 12/11 14:00
+  { id: 5, name: '沒有下班的國度', stages: ['honey-contract', 'dusk-chameleon', 'audit-owl', 'wage-devourer', 'tower-lord'], bg: 'workday', scene: 'assets/scene/ch5-workday-battle.webp', openAt: '2026-12-11T14:00:00+08:00' }, // 湘 12/11 畫的戰鬥背景
 ].filter((c) => !('openAt' in c) || IS_TEST || (c.openAt && Date.now() >= Date.parse(c.openAt)));
 const ORDER = CHAPTERS.flatMap((c) => c.stages);
 
