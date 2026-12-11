@@ -17,7 +17,7 @@ export const shopOn = true; // 湘 11/29 晚上：小舖開正式服
 // 徐汀云生日主題（12/3）：先放測試服，湘確認後把 TINGYUN_OPEN 改 true
 export const TINGYUN_OPEN = true; // 湘 12/3 17:00 說「上」
 // 潮汐之下兩款主題（湘 12/11 選 A＋C）：測試服先上；湘說「上」把 TIDE_THEMES_LIVE 改 true，正式服就跟《潮汐之下》1/1 00:00 一起出現
-export const TIDE_THEMES_LIVE = false;
+export const TIDE_THEMES_LIVE = true; // 湘 12/11 22:05 說「上」
 const TIDE_THEMES = ['mistharbor', 'seawindow'];
 export const themeOpen = (state, id) => (TIDE_THEMES.includes(id) ? (IS_TEST || (TIDE_THEMES_LIVE && Date.now() >= Date.parse(TIDE_OPEN_AT))) : id === 'island' ? sideOn() : id === 'dragon' ? diceOn(state) : id === 'tingyun' ? (TINGYUN_OPEN || IS_TEST) : id === 'bureau' ? (IS_TEST || (TI_BDAY_LIVE && Date.now() >= TI_START)) : SHOP_THEMES.includes(id));
 export const openThemes = (state) => SHOP_THEMES.filter((id) => themeOpen(state, id));
