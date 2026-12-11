@@ -36,8 +36,27 @@ export function tideStory(id, { title, sub = '', bg, text, skin = 'tide-b', clos
 // 誰說的：轉檔時從 dice-book-2/theater/CHNN-speakers.json 帶進來（p.who＝MW-00N／YOU／NAME:路人）
 const YOU = 'mw_you';
 const keyFor = (w) => (w === 'YOU' ? YOU : /^MW-/.test(w) ? keyOf(w) : `mw_n_${w.slice(5)}`);
-// 棺木敲擊、敲門、懷錶滴答配真的音效（湘 12/11）；「沒有敲門聲」這種不播
-const sfxOf = (t) => /沒/.test(t) ? {} : /^叩。$|第四聲敲擊/.test(t) ? { sfx: 'tideKnock', shake: true } : /^叩、叩|敲了兩下|被敲了|敲門。$|傳來了敲門聲/.test(t) ? { sfx: 'tideDoor' } : /滴答/.test(t) ? { sfx: 'tideTick' } : {};
+// 劇場音效（湘 12/11）：依句子配，檔案都是湘挑的 Pixabay（懷錶是德寶合成）。前面的先比；「沒有敲門聲」這種否定句不播
+const SFX_RULES = [
+  [/^[一二三四五六七八九十]+。/, 'tideBell'], // CH06 數霧鐘：一句敲一下
+  [/房間裡的歌聲卻沒有停止|你仍然聽見有人在哼唱|忽然聽見有人正在唱歌|[他她]正在哼唱|正在輕聲哼唱|受試者開始哼唱/, 'tideHum'],
+  [/沒|不應該|^請/, null],
+  [/^叩。$|第四聲敲擊/, 'tideKnock', { shake: true }],
+  [/^叩、叩|敲了兩下|被敲了|敲門。$|傳來了敲門聲/, 'tideDoor'],
+  [/滴答/, 'tideTick'],
+  [/鐘聲響起|傳來鐘聲|^第.聲鐘響|鐘聲再次傳來/, 'tideBell'],
+  [/海浪聲(比白天更近|變得清晰)|海浪的間隔十分規律|遠處傳來海浪聲|遠處的海浪聲/, 'tideWaves'],
+  [/椅子(移近牆壁|稍微拉開|推回|被拉開|靠牆)/, 'tideChair'],
+  [/管風琴再次響起/, 'tideOrgan'],
+  [/客廳傳來鋼琴聲/, 'tidePiano'],
+  [/啟動留聲機/, 'tideGramo'],
+  [/兩道平穩的呼吸聲|隔壁房間傳來一道平穩的呼吸聲|聽見了另一道呼吸聲|辨認出第三道呼吸聲/, 'tideBreath'],
+  [/誰的心跳|聽見了自己的心跳|心跳十分平穩/, 'tideHeart'],
+  [/門鈴響/, 'tideShopBell'],
+  [/打碎了玻璃杯/, 'tideGlass'],
+  [/孩子們的笑聲/, 'tideKids'],
+];
+const sfxOf = (t) => { const r = SFX_RULES.find(([re]) => re.test(t)); return r && r[1] ? { sfx: r[1], ...(r[2] || {}) } : {}; };
 export function feedStory(feed, { title = '', bg = null, min = 0, res = null, san = null, id = '' } = {}) {
   const lines = []; let scene = bg; let head = title;
   for (const e of feed) {

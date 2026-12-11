@@ -66,7 +66,7 @@ export function pauseForHidden(hidden) { if (!ctx) return; if (hidden) ctx.suspe
 export const musicDebug = () => ({ playing: Boolean(source), want, ctx: ctx?.state || null, gain: gain ? gain.gain.value : null });
 
 // 短音效（12/10 潮汐之下心神檢定）：跟配樂共用開關，播的時候把配樂壓小 3 秒
-const SFX = { tideSanity: 'assets/music/tide-sanity-sting.mp3', tideKnock: 'assets/music/tide-knock.mp3', tideTick: 'assets/music/tide-tick.mp3', tideDoor: 'assets/music/tide-door.mp3' }; // tideKnock：湘給的 Pixabay 敲門聲切一下、壓悶（棺木裡）
+const SFX = { tideSanity: 'assets/music/tide-sanity-sting.mp3', tideKnock: 'assets/music/tide-knock.mp3', tideTick: 'assets/music/tide-tick.mp3', tideDoor: 'assets/music/tide-door.mp3', tideBell: 'assets/music/tide-bell.mp3', tideWaves: 'assets/music/tide-waves.mp3', tideChair: 'assets/music/tide-chair.mp3', tideOrgan: 'assets/music/tide-organ.mp3', tidePiano: 'assets/music/tide-piano.mp3', tideGramo: 'assets/music/tide-gramo.mp3', tideBreath: 'assets/music/tide-breath.mp3', tideHeart: 'assets/music/tide-heart.mp3', tideShopBell: 'assets/music/tide-shopbell.mp3', tideGlass: 'assets/music/tide-glass.mp3', tideKids: 'assets/music/tide-kids.mp3', tideHum: 'assets/music/tide-hum.mp3' }; // 潮汐之下劇場音效（湘 12/11 給的 Pixabay，原檔 dice-book-2/promo/sfx/）
 const sfxBuf = {};
 export function playSfx(id) {
   if (!SFX[id] || !musicOn()) return;
