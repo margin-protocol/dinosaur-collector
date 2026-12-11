@@ -429,7 +429,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
       stage.classList.remove('is-shake'); if (b.boom && !reduced.matches) { void stage.offsetWidth; stage.classList.add('is-shake'); }
       full = ''; return finishLine(1800);
     }
-    { const src = BG[b.bg]; bg.style.visibility = src ? '' : 'hidden'; if (src && !bg.src.endsWith(src)) { bg.style.visibility = 'hidden'; bg.onload = () => { bg.style.visibility = ''; }; bg.src = src; if (bg.complete && bg.naturalWidth) bg.style.visibility = ''; } } // 換圖時先藏、載好才顯示，不會閃上一張（湘 12/10 潮汐試玩） // 場景圖還沒畫（天氣支線）就不放背景，免得出現破圖
+    { const src = BG[b.bg]; bg.style.visibility = src && !(bg.src.endsWith(src) && bg.complete && !bg.naturalWidth) ? '' : 'hidden'; if (src && !bg.src.endsWith(src)) { bg.style.visibility = 'hidden'; bg.onload = () => { bg.style.visibility = ''; }; bg.onerror = () => { bg.style.visibility = 'hidden'; }; bg.src = src; if (bg.complete && bg.naturalWidth) bg.style.visibility = ''; } } // 換圖時先藏、載好才顯示，不會閃上一張（湘 12/10 潮汐試玩） // 場景圖還沒畫（天氣支線）就不放背景，免得出現破圖
     if (b.kind === 'note') {
       q('.epi__paper-title').textContent = b.note.title || ''; q('.epi__paper-by').textContent = b.note.by || '';
       q('.epi__paper-body').replaceChildren(...b.note.lines.map((t) => el('p', t.startsWith('「') && b.note.quote ? 'is-quote' : '', t)));
