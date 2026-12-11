@@ -140,7 +140,7 @@ export const CHAPTERS = [
   { id: 3, name: '故障的玩具星球', stages: ['toy-bunny', 'glitch-gummy', 'melody-guard', 'director-giggle'], bg: 'toy-planet', scene: 'assets/scene/ch3-toy-planet-battle.webp' },
   { id: 4, name: '花街無名帖', stages: ['welcome-lantern', 'wild-taiko', 'faceless-mirror', 'faceless-float', 'nameless-book'], bg: 'tsukimi', scene: 'assets/scene/ch4-tsukimi-battle.webp' },
   // 第五章（湘 12/11）：openAt 沒填＝只有測試服；湘說「上」填開放時間（台灣時間字串），時間到正式服才出現
-  { id: 5, name: '沒有下班的國度', stages: ['honey-contract', 'dusk-chameleon', 'audit-owl', 'wage-devourer', 'tower-lord'], bg: 'workday', openAt: null }, // 戰鬥背景圖來了放 assets/scene/ch5-workday-battle.webp 再加 scene,
+  { id: 5, name: '沒有下班的國度', stages: ['honey-contract', 'dusk-chameleon', 'audit-owl', 'wage-devourer', 'tower-lord'], bg: 'workday', scene: 'assets/scene/ch5-workday-battle.webp', openAt: null }, // 湘 12/11 畫的戰鬥背景
 ].filter((c) => !('openAt' in c) || IS_TEST || (c.openAt && Date.now() >= Date.parse(c.openAt)));
 const ORDER = CHAPTERS.flatMap((c) => c.stages);
 

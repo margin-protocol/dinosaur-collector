@@ -27,7 +27,7 @@ Object.assign(ACTORS, {
   wsLord: { name: '永勤之主・無責者', src: wsArt('ch5-boss-tower-lord', '🗼') },
 });
 const S5 = 'assets/storybooks/chapter-five/'; // 場景圖還沒畫：沒有圖就不放背景
-const BG = { mainConv: 'assets/places/conv.webp', mainToy: 'assets/scene/ch3-toy-planet-battle.webp', wsCity: 'assets/scene/ch5-workday-battle.webp', wsTower: `${S5}tower-top.webp` };
+const BG = { mainConv: 'assets/places/conv.webp', mainToy: 'assets/scene/ch3-toy-planet-battle.webp', wsCity: 'assets/scene/ch5-workday-battle.webp', wsTower: `${S5}tower-top.webp`, wsStreet: `${S5}quiet-street.webp` };
 
 const CH = {
   1: { name: '布丁失竊事件', bg: 'mainConv', clues: 3 },
@@ -282,7 +282,7 @@ const STAGES = {
     ] },
   'dusk-chameleon': { ch: 5, code: '5-2', name: '朝暮變色龍',
     before: [
-      { act: '會轉向的告示牌', cast: [['siang', 'L']], text: '城市第二區是一座不斷改變方向的迷宮。' },
+      { act: '會轉向的告示牌', bg: 'wsStreet', cast: [['siang', 'L']], text: '城市第二區是一座不斷改變方向的迷宮。' },
       { text: '居民照著告示牌往左走，下一秒，告示牌轉向了右邊。' },
       { cast: L('wsChameleon'), who: 'wsChameleon', text: '「你為什麼往左？」' },
       { text: '「可是您剛剛說……」一位居民小聲回答。' },
