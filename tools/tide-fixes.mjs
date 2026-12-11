@@ -262,12 +262,59 @@ const BG_FIX = {
   '10': { E01: 'BG-MW-066', E09: 'BG-MW-070' },
 };
 
+// 擠成一整段的旁白拆成一句一行（湘 12/11「全部拆」）：其他場景本來就是一句一行。
+// 「」『』和 *斜體* 裡面的句號不拆；歌詞的斜線（/、／）拆成一行一句。
+// 不拆：第六章數鐘聲（「四。鐘聲從頭頂傳來。」數字和那一聲是同一拍）、隱藏結局最後那句（上面英文 Goodnight, Investigator. 的翻譯）。
+const KEEP_WHOLE = new Set(['晚安，調查員。今晚，請做一個好夢。']);
+const SENT_END = new Set(['。', '！', '？']);
+function splitSentences(s) {
+  const out = []; let cur = ''; let q = 0; let it = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i]; cur += c;
+    if (c === '「' || c === '『') q++;
+    else if ((c === '」' || c === '』') && q) q--;
+    else if (c === '*') it = !it;
+    if (SENT_END.has(c) && !q && !it) {
+      while (i + 1 < s.length && /[」』）)]/.test(s[i + 1])) cur += s[++i];
+      if (cur.trim()) out.push(cur.trim()); cur = '';
+    }
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+function splitLyric(s) {
+  const m = s.match(/^\*(.*)\*$/);
+  const inner = m ? m[1] : s;
+  const parts = inner.split(/\s*\/\s*|／/).map((t) => t.trim()).filter(Boolean);
+  return m ? parts.map((t) => `*${t}*`) : parts;
+}
+function oneLinePerSentence(node) {
+  if (Array.isArray(node)) {
+    const out = [];
+    node.forEach((x) => {
+      oneLinePerSentence(x);
+      const plain = x && typeof x === 'object' && typeof x.p === 'string' && Object.keys(x).length === 1;
+      if (!plain) { out.push(x); return; }
+      let parts;
+      if (/ \/ |／/.test(x.p)) parts = splitLyric(x.p);
+      else if (KEEP_WHOLE.has(x.p) || /^[一二三四五六七八九十]+。/.test(x.p)) parts = [x.p];
+      else parts = splitSentences(x.p);
+      out.push(...(parts.length > 1 ? parts.map((t) => ({ p: t })) : [x]));
+    });
+    node.splice(0, node.length, ...out);
+    return;
+  }
+  if (!node || typeof node !== 'object') return;
+  for (const [k, v] of Object.entries(node)) if (k !== 'doc') oneLinePerSentence(v);
+}
+
 export function fixChapter(ch, data) {
   seaTags(data); careSkip(data); inlineSpeakers(data); rhymeOnPush(data); endLines(data); finchName(data);
   // 道具名稱前面的編號（ITEM-MW-005）會印在畫面上
   const s = JSON.stringify(data.scenes).replace(/"item":"ITEM-[A-Z]+-\d+ /g, '"item":"');
   data.scenes = JSON.parse(s);
   FIX[ch]?.(data);
+  oneLinePerSentence(data.scenes);
   // 配錯的場景圖換成遊戲裡現有、對得上的圖（湘 12/11：用現有的圖，不突兀就好）
   for (const [id, bg] of Object.entries(BG_FIX[ch] || {})) { const sc = scene(data, id); if (sc) sc.bg = bg; }
   for (const [id, en] of Object.entries(EN[ch] || {})) { const sc = scene(data, id); if (sc && !sc.en) sc.en = en; }
