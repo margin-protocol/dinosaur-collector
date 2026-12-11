@@ -58,3 +58,18 @@ console.log('碎片 02', ((stats.frag2 || 0) / 30).toFixed(1) + '%', '主線線�
 console.log('碎片', [1, 2, 3, 4].map((f) => ((stats['frag' + f] || 0) / 30).toFixed(1) + '%').join(' '), '童謠完整', ((stats.full || 0) / 30).toFixed(1) + '%');
 console.log('孵化', stats.hatch);
 console.log('結局', stats.end);
+
+// 檢定的疲勞只扣一次：劇本結果已經寫了疲勞就不再自動加（湘 12/11 選方案 1）
+{
+  const opt = (key, out) => ({ key, label: key, check: { skills: ['聆聽'], lv: 1 }, out, extra: [] });
+  const ch = { id: 'CHX', scenes: [{ id: 'E01', title: 'x', body: [], tail: [], locs: [], options: [
+    opt('A', { ok: [{ fx: { stat: 'fat', d: 5 } }], fail: [{ fx: { stat: 'fat', d: 5 } }] }),
+    opt('B', { ok: [{ p: '沒寫疲勞' }], fail: [{ p: '沒寫疲勞' }] }),
+  ] }], end: [] };
+  for (const [key, want] of [['A', 5], ['B', 5]]) {
+    const run = tide.newRun({ prof: PROF_ORDER[0] }); tide.startChapter(run, ch, () => 0.5);
+    const before = run.fat; tide.choose(run, ch, key, () => 0.9);
+    assert.equal(run.fat - before, want, `選項 ${key} 疲勞只扣一次`);
+  }
+}
+console.log('檢定疲勞只扣一次：通過');

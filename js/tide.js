@@ -346,6 +346,10 @@ function outcomeBlocks(o, kind) {
   return [...(pick('intro') || []), ...(main || pick('ok') || []), ...(pick('common') || []), ...(o.extra || [])];
 }
 
+// 這段結果（含 if/then/else 裡）有沒有寫疲勞
+function hasFat(blocks) {
+  return (blocks || []).some((b) => b && (b.fx?.stat === 'fat' || hasFat(b.then) || hasFat(b.else)));
+}
 // 玩家選了一個選項
 export function choose(run, ch, key, rng = Math.random) {
   if (run.wait?.kind !== 'opts') return null;
@@ -357,9 +361,12 @@ export function choose(run, ch, key, rng = Math.random) {
   if (o.log) run.log.push(o.log);
   if (sc.ask) run.asked[sc.id] = (run.asked[sc.id] || 0) + 1;
   if (!o.check) return resolve(run, ch, o, 'ok', rng);
-  const fat = o.fat != null ? rollAmount(o.fat, rng) : (o.check.skills.some((s) => ['體能', '導航'].includes(s)) ? 10 : 5);
-  stat(run, 'fat', fat, false);
-  const r = rollCheck(run, o, rng); r.fat = fat; // 檢定本身就花體力：擲骰卡上寫出來，不然疲勞跳了看不出原因（湘 12/11 從頭玩）
+  const r = rollCheck(run, o, rng);
+  const pushNow = r.kind === 'fail' && o.check.isPush && !run.dead;
+  // 檢定本身就花體力，但劇本這個結果已經寫了疲勞的話就不再另外扣：以前兩個都扣，等於扣兩次（湘 12/11 選方案 1）
+  const fat = hasFat(outcomeBlocks(o, pushNow ? 'push' : r.kind)) ? 0 : o.fat != null ? rollAmount(o.fat, rng) : (o.check.skills.some((s) => ['體能', '導航'].includes(s)) ? 10 : 5);
+  if (fat) stat(run, 'fat', fat, false);
+  r.fat = fat; // 擲骰卡上寫出來，不然疲勞跳了看不出原因（湘 12/11 從頭玩）
   if (r.kind === 'fail' && (o.push || o.check.isPush) && !run.dead) {
     if (o.check.isPush) return resolve(run, ch, o, 'push', rng, r);
     run.wait = { kind: 'push', scene: sc.id, key: o.key, label: o.push };
