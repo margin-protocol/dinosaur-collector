@@ -434,6 +434,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     const who = b.who ? (b.as || ACTORS[b.who].name) : ''; // b.as：同一個立繪換名字講話（冬日奇譚：雪人取名後叫小冬）
     const face = q('.epi__face'), src = b.who && ACTORS[b.who].src?.[0]; face.hidden = !src; if (src && !face.src.endsWith(src)) face.src = src; // 說書版：對話框裡的頭像
     q('.epi__name').textContent = who; box.classList.toggle('is-narration', !who); box.classList.toggle('is-voice', b.voice);
+    box.classList.remove('is-jitter'); if (ep?.jitter && b.text && !reduced.matches && Math.random() < ep.jitter) { void box.offsetWidth; box.classList.add('is-jitter'); } // ep.jitter：這句對話框震一下的機率（潮汐之下理智低）
     full = b.text; type(b.hold);
   }
   function type(hold = 0) {

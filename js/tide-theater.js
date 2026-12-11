@@ -63,7 +63,7 @@ export function feedStory(feed, { title = '', bg = null, min = 0, res = null, sa
     return { ...(turn ? { bg: SCENE_RES[sc] && res != null ? `mw:${sc}@${resTier(res)}` : `mw:${sc}`, cam: [50, 50, 1], tone: '' } : {}), ...(newHead ? { act: l.head, newAct: true } : {}), cast, ...(k ? { who: k } : {}), text: l.text };
   });
   const first = lines[0].scene;
-  registerStory('mw:feed', { chapter: 'mw', skin: SCENE_CLEAR.has(first) ? 'tide-b-clear' : 'tide-b', noEnd: true, music: musicFor(first, id), musicKeep: true, ...(/^(END|BAD|HATCH|FIN)/.test(id || '') ? { pace: 0.6 } : {}), title: lines[0].head || BOOK.title, subtitle: '', endTitle: '', endSmall: '', closeLabel: '繼續', beats }, { actors: acts, bg: bgMap() });
+  registerStory('mw:feed', { chapter: 'mw', skin: SCENE_CLEAR.has(first) ? 'tide-b-clear' : 'tide-b', noEnd: true, jitter: san == null ? 0 : san <= 30 ? 0.35 : san <= 50 ? 0.12 : 0, /* 湘 12/11：理智低時對話框偶爾震一下 */ music: musicFor(first, id), musicKeep: true, ...(/^(END|BAD|HATCH|FIN)/.test(id || '') ? { pace: 0.6 } : {}), title: lines[0].head || BOOK.title, subtitle: '', endTitle: '', endSmall: '', closeLabel: '繼續', beats }, { actors: acts, bg: bgMap() });
   return 'mw:feed';
 }
 

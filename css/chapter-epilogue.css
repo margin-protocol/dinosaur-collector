@@ -228,3 +228,7 @@
 .epi__actor.is-Q2 { left:19%; width:33%; bottom:27%; }
 .epi__actor.is-Q3 { right:19%; width:33%; bottom:27%; }
 .epi__actor.is-Q4 { right:-5%; width:33%; bottom:22%; }
+
+/* 潮汐之下：理智低時對話框偶爾抖一下（湘 12/11） */
+.epi__box.is-jitter { animation: epi-jitter .5s steps(2, end) 1; }
+@keyframes epi-jitter { 0% { transform: translate(0,0); } 15% { transform: translate(-5px,1px) skewX(-1.5deg); } 30% { transform: translate(4px,-2px); } 45% { transform: translate(-3px,2px) skewX(1deg); filter: drop-shadow(2px 0 0 rgba(170,20,30,.55)); } 60% { transform: translate(3px,0); } 80% { transform: translate(-1px,1px); filter: none; } 100% { transform: none; } }
