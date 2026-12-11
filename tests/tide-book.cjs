@@ -8,6 +8,7 @@ const ctx=await b.newContext({viewport:{width:375,height:780},deviceScaleFactor:
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const shot=async(n,full=false)=>{if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}-${n}.png`,fullPage:full});};
 let comps=0;const compStage=async()=>{await p.waitForTimeout(300);if(await p.evaluate(()=>document.getElementById('chapter-epilogue')?.open)){comps++;if(comps===1)await shot('comp');await p.locator('#chapter-epilogue [data-a="skip"]').click();await p.waitForTimeout(300);}await unstage();};let staged=0;const unstage=async()=>{for(let k=0;k<5;k++){if(!(await p.evaluate(()=>document.getElementById('chapter-epilogue')?.open)))break;await unstage1();await p.waitForTimeout(250);}};const unstage1=async()=>{await p.evaluate(()=>document.querySelectorAll('dialog.dfx-card[open]').forEach((x)=>x.close()));if(await p.evaluate(()=>document.getElementById('chapter-epilogue')?.open)){staged++;if(staged===1&&process.env.SHOT){await p.waitForTimeout(700);for(let i=0;i<40;i++){if(await p.evaluate(()=>{const n=document.querySelector('#chapter-epilogue .epi__name');return n&&n.offsetParent&&n.textContent.trim()&&n.textContent.trim()!=='你';}))break;await p.locator('#chapter-epilogue .epi__stage').click();await p.waitForTimeout(250);}await p.waitForTimeout(600);await shot('theater');}await p.locator('#chapter-epilogue [data-a="skip"]').click();await p.waitForTimeout(80);}};
+const endfx=async()=>{for(let k=0;k<20;k++){if(await p.locator('.tide-endfx:not(.is-off)').count()){await p.locator('.tide-endfx:not(.is-off)').click();await p.waitForTimeout(500);return;}await p.waitForTimeout(150);}}; // 12.11i 起章末黑幕改成按「回旅館休息」才出來
 async function playChapter(label){let n=0;
 
 for(;n<200;n++){
@@ -38,7 +39,7 @@ assert.equal(await p.locator('#tide-root .tide-pick.is-on').count(),3,'最多三
 await p.click('#tide-root [data-act="slot"]');await p.click('#tide-root [data-slot="0"]');await p.click('#tide-root [data-act="start"]');await p.waitForTimeout(500);
 assert.match(await p.textContent('#tide-root'),/最後一班客車/);await shot('ch01');
 const n=await playChapter('CH01');await shot('end');
-await p.click('#tide-root [data-act="rest"]');await p.waitForTimeout(200);await compStage();await p.click('#tide-root [data-save="0"]');await p.waitForTimeout(200);
+await p.click('#tide-root [data-act="rest"]');await p.waitForTimeout(300);await endfx();await compStage();await p.click('#tide-root [data-save="0"]');await p.waitForTimeout(200);
 await shot('saved');
 await p.click('#tide-root [data-act="next"]');await p.waitForTimeout(400);await unstage();await p.waitForTimeout(300);await unstage();
 assert.match(await p.textContent('#tide-root'),/七號房/);await shot('ch02');
@@ -46,12 +47,12 @@ await p.click('#tide-root [data-act="notes"]');await p.click('#tide-root [data-a
 for(const [id,title] of [['CH02',null],['CH03','二十三份病歷'],['CH04',null],['CH05',null],['CH06',null],['CH07',null],['CH08',null],['CH09',null],['CH10',null]]){
   if(title)assert.match(await p.textContent('#tide-root'),new RegExp(title));
   await playChapter(id);if(id==='CH10')break;
-  await p.click('#tide-root [data-act="rest"]');await p.waitForTimeout(200);await compStage();await p.click('#tide-root [data-save="0"]');await p.waitForTimeout(200);
+  await p.click('#tide-root [data-act="rest"]');await p.waitForTimeout(300);await endfx();await compStage();await p.click('#tide-root [data-save="0"]');await p.waitForTimeout(200);
   await p.click('#tide-root [data-act="next"]');await p.waitForTimeout(400);await unstage();await p.waitForTimeout(300);await unstage();
 }
 await shot('ch10-end');assert.ok(await p.locator('#tide-root .tide-hatch').count(),'孵化卡');await p.locator('#tide-root .tide-hatch').scrollIntoViewIfNeeded();await shot('hatch');await shot('notes');
 // 12/10 卡點：CH10 休息完還沒存就重整 → 封面要能回到存檔畫面；存完要能從舊章重新翻開
-await p.click('#tide-root [data-act="rest"]');await p.waitForTimeout(200);await compStage();
+await p.click('#tide-root [data-act="rest"]');await p.waitForTimeout(300);await endfx();await compStage();
 await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(900);await p.evaluate(()=>document.getElementById('open-tide').click());await p.waitForTimeout(400);
 assert.match(await p.textContent('#tide-root [data-act="resume"]'),/還沒存檔/,'封面有繼續調查');
 await p.click('#tide-root [data-act="resume"]');await p.waitForTimeout(200);
