@@ -14,6 +14,10 @@ const r=await p.evaluate(async(k)=>{const t=await import('/js/egg-trade.js');con
  return {dice:t.tradeable(s,'dice'),cipher:t.tradeable(s,'cipher'),keep:t.tradeable(s,'keepsake'),ord:t.tradeable(s,'ordinary'),
   wishTargets:t.tradeTargets(s,'wish').map(x=>x.to+':'+x.ok).join(','),same:t.tradeEgg(s,'wish','wish'),poor:t.tradeEgg(s,'cipher','wish')};},key);
 assert.deepEqual([r.dice,r.cipher,r.keep,r.ord],[6,0,0,0]);assert.equal(r.wishTargets,'cipher:true,weather:true,star:false');assert.equal(r.same,null);assert.equal(r.poor,null);
+// 縣市蛋（湘 12/11）：只換已經遇過的縣市
+const cty=await p.evaluate(async()=>{const t=await import('/js/egg-trade.js');const s={dex:{'016':{at:'x'}},travel:{eggs:['新北市','臺北市','臺北市']},wishEgg:{stock:0},gifts:{eggs:[]}};
+ const n=t.tradeable(s,'county');const ok=t.tradeEgg(s,'county','wish');const again=t.tradeEgg(s,'county','wish');const third=t.tradeEgg(s,'county','wish');return [n,Boolean(ok),Boolean(again),third,s.travel.eggs.join(),s.wishEgg.stock];});
+assert.deepEqual(cty,[2,true,true,null,'新北市',2]);
 // 介面：骰命蛋詳細頁
 await p.evaluate(()=>document.getElementById('enter-incubator').click());await p.waitForTimeout(600);
 await p.click('#open-eggs');await p.click('[data-cat="dice"]');await p.waitForTimeout(300);

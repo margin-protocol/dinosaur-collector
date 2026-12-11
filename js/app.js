@@ -922,7 +922,7 @@ function tradeBox(from) {
     if (t.ok) b.classList.add('candy-jar__buy');
     btns.append(b);
   }
-  box.append(btns, el('small', 'candy-jar__left', `可以拿去換 ${have} 顆${from === 'cipher' && eggStock(state, 'cipher') > have ? ' · 湘指定小湘的暗號蛋不能換' : ''}`));
+  box.append(btns, el('small', 'candy-jar__left', `可以拿去換 ${have} 顆${from === 'cipher' && eggStock(state, 'cipher') > have ? ' · 湘指定小湘的暗號蛋不能換' : ''}${from === 'county' && eggStock(state, 'county') > have ? ' · 還沒遇過的縣市小湘，蛋會留著不換' : ''}`));
   return box;
 }
 $('egg-choices').addEventListener('click', async (e) => {
