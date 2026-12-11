@@ -55,7 +55,13 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
   }
 
   async function save(fn) { if (busy) return null; busy = true; try { return await update(fn); } finally { busy = false; } }
-  async function ensureChapter(id) { if (chapId !== id) { chap = await loadChapter(id); chapId = id; preloadArt(chap, id); } return chap; }
+  async function ensureChapter(id) {
+    if (chapId !== id) { chap = await loadChapter(id); chapId = id; preloadArt(chap, id); }
+    // 湘 12/11 第五輪：進新章的第一張圖還是會空 1～2 秒 → 讀這章時就順便先載下一章的圖
+    const nx = String(Number(id) + 1).padStart(2, '0'); if (Number(nx) <= 10 && !preloadedCh.has(nx)) { preloadedCh.add(nx); setTimeout(() => loadChapter(nx).then((c) => preloadArt(c, nx)).catch(() => {}), 1500); }
+    return chap;
+  }
+  const preloadedCh = new Set();
   // 湘 12/10 第四輪試玩：每段一出來都是空的深色框、4～6 秒圖才到 → 進章節就先把這章的場景圖一張張載好
   const preloaded = new Set();
   function preloadArt(ch, id) {
@@ -145,7 +151,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     const ok = x.ok; const unit = x.unit ?? (x.roll % 10);
     const dice = x.tens.length > 1 ? `${x.net > 0 ? '加骰' : '減骰'}：擲出 ${x.tens.map((t) => (t * 10 + unit) || 100).join('、')}，取${x.net > 0 ? '小' : '大'}的 ${x.roll}` : '';
     const lv = Math.max(1, x.need || 1); const target = lv === 3 ? Math.floor(x.value / 5) : lv === 2 ? Math.floor(x.value / 2) : x.value; // 湘 12/10 試玩：判定要看得出門檻
-    return `<div class="tide-roll${fresh ? ' is-pending' : ''} ${ok ? 'is-ok' : 'is-bad'}${x.grade === 4 ? ' is-crit' : ''}${x.grade === -1 ? ' is-fumble' : ''}"><span class="tide-roll__die" data-final="${x.roll}">${x.roll}</span><div><b>${esc(x.skill)} ${x.value}｜${x.need > 1 ? `要${tide.LEVEL_NAME[x.need]}，` : ''}擲 ${target} 以下成功</b><small>${tide.GRADE_NAME[x.grade]}${x.pushed ? '（孤注一擲）' : ''}${x.why.length ? `・${x.why.join('、')}` : ''}${dice ? `・${dice}` : ''}${x.gift ? '・蛛絲馬跡：線索還是到手了' : ''}</small></div></div>`;
+    return `<div class="tide-roll${fresh ? ' is-pending' : ''} ${ok ? 'is-ok' : 'is-bad'}${x.grade === 4 ? ' is-crit' : ''}${x.grade === -1 ? ' is-fumble' : ''}"><span class="tide-roll__die" data-final="${x.roll}">${fresh ? '?' : x.roll}</span><div><b>${esc(x.skill)} ${x.value}｜${x.need > 1 ? `要${tide.LEVEL_NAME[x.need]}，` : ''}擲 ${target} 以下成功</b><small>${tide.GRADE_NAME[x.grade]}${x.pushed ? '（孤注一擲）' : ''}${x.why.length ? `・${x.why.join('、')}` : ''}${dice ? `・${dice}` : ''}${x.gift ? '・蛛絲馬跡：線索還是到手了' : ''}</small></div></div>`;
   }
   // 場景特效（湘 12/10 交四張）：疊在場景圖上。002 第六座位、007 人形輪廓看共振，RES 不夠就不出現；沒有圖的編號略過。
   function fxHtml(fx, res = 0) {
@@ -173,7 +179,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       if (e.doc) return docHtml(e.doc);
       if (e.you) return `<p class="tide-you">${e.pushed ? '孤注一擲：' : ''}${esc(e.you)}</p>`;
       if (e.roll) return rollHtml(e.roll);
-      if (e.sanity) { const s = e.sanity; return `<div class="tide-roll tide-sanity${fresh ? ' is-pending' : ''} ${s.pass ? 'is-ok' : 'is-bad'}"><span class="tide-roll__die" data-final="${s.roll}">${s.roll}</span><div><b>心神檢定｜理智 ${s.san}，擲 ${s.san} 以下撐住</b><small>${s.pass ? '撐住了' : '動搖了'}（${s.a}／${s.b}）${s.loss ? `・理智 −${s.loss}` : ''}</small>${s.say ? `<em>${esc(s.say)}</em>` : ''}</div></div>`; }
+      if (e.sanity) { const s = e.sanity; return `<div class="tide-roll tide-sanity${fresh ? ' is-pending' : ''} ${s.pass ? 'is-ok' : 'is-bad'}"><span class="tide-roll__die" data-final="${s.roll}">${fresh ? '?' : s.roll}</span><div><b>心神檢定｜理智 ${s.san}，擲 ${s.san} 以下撐住</b><small>${s.pass ? '撐住了' : '動搖了'}（${s.a}／${s.b}）${s.loss ? `・理智 −${s.loss}` : ''}</small>${s.say ? `<em>${esc(s.say)}</em>` : ''}</div></div>`; }
       if (e.stat) return `<span class="tide-chip tide-chip--${e.stat}">${STAT[e.stat]} ${signed(e.d)}</span>`;
       if (e.clue) return `<div class="tide-get"><b>${e.main ? '主線線索' : '線索'}${e.partial ? '（殘缺）' : ''}</b>${esc(e.id ? `${e.id} ` : '')}${esc(e.clue)}</div>`;
       if (e.item) { const it = ITEMS[e.item]; return `<div class="tide-get tide-get--item">${it ? `<img src="${ART}${it.art}.webp" alt="">` : ''}<span><b>道具</b>${esc(e.item)}</span></div>`; }
@@ -224,7 +230,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       <h3>道具</h3>${r.items.length ? `<div class="tide-items">${r.items.map((i) => `<span>${ITEMS[i] ? `<img src="${ART}${ITEMS[i].art}.webp" alt="">` : ''}${esc(i)}</span>`).join('')}</div>` : '<p class="tide-note">還沒有。</p>'}
       <h3>人物檔案</h3>${r.npcs.length ? `<div class="tide-items">${r.npcs.map((n) => `<span><img src="${npcArt(n)}" alt="">${esc(NPCS[n].name)}</span>`).join('')}</div>` : '<p class="tide-note">還沒有。</p>'}
       ${r.rhyme ? `<h3>《晚安，霧汐鎮》</h3>${rhyme.slice(0, CHAPTERS.indexOf(r.ch) + (r.wait?.kind === 'rested' ? 0 : 1) || 1).map((l) => `<p class="tide-p">${rich(l.replace('｜', '　'))}</p>`).join('')}` : ''}
-      ${r.frags.length ? `<h3>未辨識的旋律</h3>${[...r.frags].sort((a, b) => a - b).map((n) => `<p class="tide-p">第${'一二三四'[n - 1] || n}段　<em>${FRAG_TEXT[n] || ''}</em></p>`).join('')}` : ''}
+      ${r.frags.length ? `<h3>未辨識的旋律（已收集 ${r.frags.length}／4 段）</h3>${[...r.frags].sort((a, b) => a - b).map((n) => `<p class="tide-p">第${'一二三四'[n - 1] || n}段　<em>${FRAG_TEXT[n] || ''}</em></p>`).join('')}` : ''}
       ${tiNotes()}
       <h3>四條數值怎麼看</h3><ul class="tide-legend">
         <li><b>理智</b>心神檢定擲在理智以下就撐住。30 以下會開始不穩定感知：神秘學、聆聽變好，偵查、心理學變差。章末休息會回一些。</li>
@@ -291,22 +297,21 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
 
   // ── 一章結束：黑底白字，章名和童謠一句一句浮出來（CH02 紅字）；點一下全部出現，再點關掉 ──
   // 湘 12/10 第三輪試玩：雲端瀏覽器上 CSS 動畫延遲會卡住、6～7 秒才看得到灰字 → 改成 JS 逐行加 class（transition），不靠 animation-delay；節奏再加快、字色調亮
-  function playEnd(ch) {
+  // 劇場（<dialog> 在最上層）還沒關乾淨時黑幕會被它的半透明底蓋住、看起來是淡灰 → 等它關掉再出黑幕（最多 3 秒）
+  const noDialog = () => new Promise((ok) => { const t0 = Date.now(); const tick = () => (!document.querySelector('dialog[open]') || Date.now() - t0 > 3000 ? ok() : setTimeout(tick, 80)); tick(); });
+  async function playEnd(ch) { await noDialog(); return playEnd1(ch); }
+  function playEnd1(ch) {
     return new Promise((done) => {
       const lines = (ch?.end || []).filter((l) => !/^（/.test(l)); if (!lines.length) return done();
       const ov = document.createElement('div'); ov.className = `tide-endfx tide-endfx--${String(ch.id).toLowerCase()}`; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', lines[0]);
       ov.innerHTML = `<div class="tide-endfx__in">${lines.map((l, i) => `<p class="${i === 0 ? 'is-head' : /^\*/.test(l) ? 'is-rhyme is-en' : /^NEXT/.test(l) ? 'is-next' : i >= 2 ? 'is-rhyme' : 'is-title'}">${i === 1 ? rich(l).replace('／', '<br>') : rich(l)}</p>`).join('')}<small class="tide-endfx__tap">點一下繼續</small></div>`;
       document.body.append(ov);
-      const items = [...ov.querySelectorAll('p, .tide-endfx__tap')];
-      const timers = items.map((el, i) => setTimeout(() => el.classList.add('is-in'), 150 + i * 550));
-      const showAll = () => { timers.forEach(clearTimeout); items.forEach((el) => el.classList.add('is-in')); ov.classList.add('is-all'); };
-      requestAnimationFrame(() => ov.classList.add('is-on'));
+      // 湘 12/11 第五輪試玩：雲端瀏覽器上還是先淡灰 2～3 秒 → 黑幕跟所有字一出來就是全亮，不做任何淡入，第一下點就關
+      ov.classList.add('is-on', 'is-all'); ov.querySelectorAll('p, .tide-endfx__tap').forEach((el) => el.classList.add('is-in'));
       startTheaterMusic('tideEnd');
-      const allAt = 150 + items.length * 550; setTimeout(() => ov.classList.add('is-all'), allAt);
       let closing = false;
       ov.addEventListener('click', () => {
         if (closing) return;
-        if (!ov.classList.contains('is-all')) { showAll(); return; }
         closing = true; ov.classList.add('is-off'); startTheaterMusic(track()); setTimeout(() => ov.remove(), 400); done(); // 先放行下一章，黑幕同時淡掉，不會疊在下一章上要再點一次
       });
     });
