@@ -16,6 +16,7 @@ const signed = (v) => (v > 0 ? `+${v}` : `${v}`);
 const when = (t) => { if (!t) return ''; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
 // 隱藏童謠四段（RULES 7-2；筆記原本四段都顯示第一段的歌詞，湘 12/10 第四輪試玩）
+const stillMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 const FRAG_TEXT = { 1: 'The sea has no eyes, / But it watches you sleep. / The sea has no mouth, / But it sings from the deep.', 2: 'The sea has no hands, / Yet it holds you so tight. / The sea has no dreams. / It is dreaming you tonight.', 3: 'Someone dreams behind your eyes, / Someone breathes beneath your skin.', 4: 'Are you sleeping, little darling? / Shall we let the others in?' };
 export function createTideBook({ root, getState, update, toast = () => {}, playTheater = null }) {
   // 劇場：每一步都先演一次（湘 12/10「全部都用演的」，原本兩句以上居民台詞才演），演完再看文字；調查筆記旁可以關
@@ -151,7 +152,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     const ok = x.ok; const unit = x.unit ?? (x.roll % 10);
     const dice = x.tens.length > 1 ? `${x.net > 0 ? '加骰' : '減骰'}：擲出 ${x.tens.map((t) => (t * 10 + unit) || 100).join('、')}，取${x.net > 0 ? '小' : '大'}的 ${x.roll}` : '';
     const lv = Math.max(1, x.need || 1); const target = lv === 3 ? Math.floor(x.value / 5) : lv === 2 ? Math.floor(x.value / 2) : x.value; // 湘 12/10 試玩：判定要看得出門檻
-    return `<div class="tide-roll${fresh ? ' is-pending' : ''} ${ok ? 'is-ok' : 'is-bad'}${x.grade === 4 ? ' is-crit' : ''}${x.grade === -1 ? ' is-fumble' : ''}"><span class="tide-roll__die" data-final="${x.roll}">${fresh ? '?' : x.roll}</span><div><b>${esc(x.skill)} ${x.value}｜${x.need > 1 ? `要${tide.LEVEL_NAME[x.need]}，` : ''}擲 ${target} 以下成功</b><small>${tide.GRADE_NAME[x.grade]}${x.pushed ? '（孤注一擲）' : ''}${x.why.length ? `・${x.why.join('、')}` : ''}${dice ? `・${dice}` : ''}${x.gift ? '・蛛絲馬跡：線索還是到手了' : ''}</small></div></div>`;
+    return `<div class="tide-roll${fresh ? ' is-pending' : ''} ${ok ? 'is-ok' : 'is-bad'}${x.grade === 4 ? ' is-crit' : ''}${x.grade === -1 ? ' is-fumble' : ''}"><span class="tide-roll__die" data-final="${x.roll}">${fresh && !stillMotion() ? '?' : x.roll}</span><div><b>${esc(x.skill)} ${x.value}｜${x.need > 1 ? `要${tide.LEVEL_NAME[x.need]}，` : ''}擲 ${target} 以下成功</b><small>${tide.GRADE_NAME[x.grade]}${x.pushed ? '（孤注一擲）' : ''}${x.why.length ? `・${x.why.join('、')}` : ''}${dice ? `・${dice}` : ''}${x.gift ? '・蛛絲馬跡：線索還是到手了' : ''}</small></div></div>`;
   }
   // 場景特效（湘 12/10 交四張）：疊在場景圖上。002 第六座位、007 人形輪廓看共振，RES 不夠就不出現；沒有圖的編號略過。
   function fxHtml(fx, res = 0) {
@@ -179,7 +180,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       if (e.doc) return docHtml(e.doc);
       if (e.you) return `<p class="tide-you">${e.pushed ? '孤注一擲：' : ''}${esc(e.you)}</p>`;
       if (e.roll) return rollHtml(e.roll);
-      if (e.sanity) { const s = e.sanity; return `<div class="tide-roll tide-sanity${fresh ? ' is-pending' : ''} ${s.pass ? 'is-ok' : 'is-bad'}"><span class="tide-roll__die" data-final="${s.roll}">${fresh ? '?' : s.roll}</span><div><b>心神檢定｜理智 ${s.san}，擲 ${s.san} 以下撐住</b><small>${s.pass ? '撐住了' : '動搖了'}（${s.a}／${s.b}）${s.loss ? `・理智 −${s.loss}` : ''}</small>${s.say ? `<em>${esc(s.say)}</em>` : ''}</div></div>`; }
+      if (e.sanity) { const s = e.sanity; return `<div class="tide-roll tide-sanity${fresh ? ' is-pending' : ''} ${s.pass ? 'is-ok' : 'is-bad'}"><span class="tide-roll__die" data-final="${s.roll}">${fresh && !stillMotion() ? '?' : s.roll}</span><div><b>心神檢定｜理智 ${s.san}，擲 ${s.san} 以下撐住</b><small>${s.pass ? '撐住了' : '動搖了'}（${s.a}／${s.b}）${s.loss ? `・理智 −${s.loss}` : ''}</small>${s.say ? `<em>${esc(s.say)}</em>` : ''}</div></div>`; }
       if (e.stat) return `<span class="tide-chip tide-chip--${e.stat}">${STAT[e.stat]} ${signed(e.d)}</span>`;
       if (e.clue) return `<div class="tide-get"><b>${e.main ? '主線線索' : '線索'}${e.partial ? '（殘缺）' : ''}</b>${esc(e.id ? `${e.id} ` : '')}${esc(e.clue)}</div>`;
       if (e.item) { const it = ITEMS[e.item]; return `<div class="tide-get tide-get--item">${it ? `<img src="${ART}${it.art}.webp" alt="">` : ''}<span><b>道具</b>${esc(e.item)}</span></div>`; }
@@ -279,7 +280,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       // 同一張卡只轉一次、停在存檔裡的點數（湘 12/10 試玩：連點兩次會轉兩輪，第二輪把亂跳中的數字當成結果）
       if (el.dataset.spun) return; el.dataset.spun = '1';
       const die = el.querySelector('.tide-roll__die'); const final = die.dataset.final || die.textContent; const sanity = el.classList.contains('tide-sanity');
-      if (still) { el.classList.remove('is-pending'); return; }
+      if (still) { die.textContent = final; el.classList.remove('is-pending'); el.classList.add('is-landed'); return; } // 減少動態效果：不轉，直接亮點數（湘 12/11：原本卡在「？」）
       el.classList.add('is-rolling'); const t0 = performance.now(); if (sanity) playSfx('tideSanity'); // 湘 12/10 挑的心神檢定音效
       die.textContent = '?'; // 湘 12/10 第二輪試玩：轉動中跳亂數會被當成結果 → 轉的時候只顯示 ?，停下來才出真正的點數
       let landed = false; const land = () => { if (landed) return; landed = true; clearInterval(tick); die.textContent = final; el.classList.remove('is-pending', 'is-rolling'); el.classList.add('is-landed'); if (sanity && el.classList.contains('is-bad')) shock(el); };
