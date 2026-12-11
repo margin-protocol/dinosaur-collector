@@ -153,11 +153,14 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     const r = run(); if (!r || !/\{/.test(l)) return l;
     const f = r.flags; const sleep = f.includes('睡法:清醒') ? 'Remained awake' : f.includes('睡法:休息') ? 'Brief rest' : 'Slept';
     const obs = f.includes('夢過海底房間') ? 'Patient has described a dream-space consistent with existing cases.' : f.includes('睡法:清醒') ? 'Patient remained awake throughout observation. Provisionally listed as a control case.' : f.includes('睡法:休息') ? 'Patient rested briefly. Data insufficient to confirm dream content.' : 'Patient completed a night of rest. No comparable dream description provided yet.';
-    return l.replace('{name}', r.name).replace('{prof}', ({ detective: 'Private Investigator', doctor: 'Physician', occultist: 'Occultist', reporter: 'Journalist', clergy: 'Clergy', sailor: 'Sailor' })[PROFS[r.prof]?.key] || '').replace('{sleep}', sleep).replace('{obs}', obs);
+    const named = r.name && !/・調查員$/.test(r.name); // 沒取名字時 r.name 是「醫師・調查員」，英文病歷上不要印職業標籤（湘 12/11 從頭玩）
+    return l.replace('{name}', named ? r.name : 'Not recorded').replace('{prof}', ({ detective: 'Private Investigator', doctor: 'Physician', occultist: 'Occultist', reporter: 'Journalist', clergy: 'Clergy', sailor: 'Sailor' })[PROFS[r.prof]?.key] || '').replace('{sleep}', sleep).replace('{obs}', obs);
   }
   function docHtml(d) {
     d = { ...d, en: d.en.map(fill), zh: d.zh.map(fill) };
-    return `<figure class="tide-doc">${d.title ? `<figcaption>${esc(d.title)}</figcaption>` : ''}${d.en.length ? `<div class="tide-doc__en">${d.en.map((l) => `<p>${rich(l)}</p>`).join('')}</div>` : ''}${d.zh.length ? `<div class="tide-doc__zh">${d.zh.map((l) => `<p>${rich(l)}</p>`).join('')}</div>` : ''}</figure>`;
+    // 歌詞卡：標題的 *斜體* 要轉成斜體、「 / 」是換行（湘 12/11 從頭玩：童謠卡直接露出星號和斜線）
+    const lyric = (l) => rich(l).replace(/ \/ /g, '<br>');
+    return `<figure class="tide-doc">${d.title ? `<figcaption>${lyric(d.title)}</figcaption>` : ''}${d.en.length ? `<div class="tide-doc__en">${d.en.map((l) => `<p>${lyric(l)}</p>`).join('')}</div>` : ''}${d.zh.length ? `<div class="tide-doc__zh">${d.zh.map((l) => `<p>${lyric(l)}</p>`).join('')}</div>` : ''}</figure>`;
   }
   const clueName = (n) => String(n).replace(/^職業[:：]\s*/, '職業觀察：'); // 職業線索的名字是「職業:更正啟事」（湘 12/11 第二輪：半形冒號）
   const itemName = (i) => String(i).replace(/^ITEM-[A-Z]+-\d+\s*/, ''); // 舊存檔的道具名稱前面帶編號（湘 12/11 試玩：畫面上印出 ITEM-MW-005）
@@ -165,7 +168,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     const ok = x.ok; const unit = x.unit ?? (x.roll % 10);
     const dice = x.tens.length > 1 ? `${x.net > 0 ? '加骰' : '減骰'}：擲出 ${x.tens.map((t) => (t * 10 + unit) || 100).join('、')}，取${x.net > 0 ? '小' : '大'}的 ${x.roll}` : '';
     const lv = Math.max(1, x.need || 1); const target = lv === 3 ? Math.floor(x.value / 5) : lv === 2 ? Math.floor(x.value / 2) : x.value; // 湘 12/10 試玩：判定要看得出門檻
-    return `<div class="tide-roll${fresh ? ' is-pending' : ''} ${ok ? 'is-ok' : 'is-bad'}${x.grade === 4 ? ' is-crit' : ''}${x.grade === -1 ? ' is-fumble' : ''}"><span class="tide-roll__die" data-final="${x.roll}">${fresh && !stillMotion() ? '?' : x.roll}</span><div><b>${esc(x.skill)} ${x.value}｜${x.need > 1 ? `要${tide.LEVEL_NAME[x.need]}，` : ''}擲 ${target} 以下成功</b><small>${tide.GRADE_NAME[x.grade]}${x.pushed ? '（孤注一擲）' : ''}${x.why.length ? `・${x.why.join('、')}` : ''}${dice ? `・${dice}` : ''}${x.gift ? '・蛛絲馬跡：線索還是到手了' : ''}</small></div></div>`;
+    return `<div class="tide-roll${fresh ? ' is-pending' : ''} ${ok ? 'is-ok' : 'is-bad'}${x.grade === 4 ? ' is-crit' : ''}${x.grade === -1 ? ' is-fumble' : ''}"><span class="tide-roll__die" data-final="${x.roll}">${fresh && !stillMotion() ? '?' : x.roll}</span><div><b>${esc(x.skill)} ${x.value}｜${x.need > 1 ? `要${tide.LEVEL_NAME[x.need]}，` : ''}擲 ${target} 以下成功</b><small>${tide.GRADE_NAME[x.grade]}${x.pushed ? '（孤注一擲）' : ''}${x.why.length ? `・${x.why.join('、')}` : ''}${dice ? `・${dice}` : ''}${x.gift ? '・蛛絲馬跡：線索還是到手了' : ''}${x.fat ? `・疲勞 +${x.fat}` : ''}</small></div></div>`;
   }
   // 場景特效（湘 12/10 交四張）：疊在場景圖上。002 第六座位、007 人形輪廓看共振，RES 不夠就不出現；沒有圖的編號略過。
   function fxHtml(fx, res = 0) {
@@ -223,7 +226,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     if (w.kind === 'end') return `<div class="tide-choices"><div class="tide-end">${(chap.end || []).filter((l) => !/^（/.test(l)).map((l) => `<p>${rich(l)}</p>`).join('')}</div><button type="button" class="tide-primary" data-act="rest">${chap.id === 'CH10' ? '闔上這本書' : '回灰鷗旅館休息'}</button></div>`;
     if (w.kind === 'rested') {
       const files = t().files || [];
-      return `<div class="tide-choices"><div class="tide-end"><p>${r.ending ? '你離開了霧汐鎮。' : '你回到灰鷗旅館。'}</p><div class="tide-chips">${w.rec.map((x) => `<span class="tide-chip tide-chip--${x.stat}">${STAT[x.stat]} ${signed(x.d)}</span>`).join('')}</div></div>
+      return `<div class="tide-choices"><div class="tide-end"><p>${r.ending ? '你離開了霧汐鎮。' : '你在灰鷗旅館休息了一晚。'}</p><div class="tide-chips">${w.rec.map((x) => `<span class="tide-chip tide-chip--${x.stat}">${STAT[x.stat]} ${signed(x.d)}</span>`).join('')}</div></div>
         ${compHtml(r.team, w.done)}
         ${lastSnap || r.pendingSnap ? `<p class="tide-note">存進調查檔（建議存回你出發時選的第 ${r.slot + 1} 格）</p><div class="tide-files">${Array.from({ length: SLOTS }, (_, i) => `<button type="button" class="tide-file tide-slot${i === r.slot ? ' is-on' : ''}" data-save="${i}"><b>第 ${i + 1} 格</b><small>${files[i] ? esc(files[i].name) : '空'}</small></button>`).join('')}</div>`
           : (savedTo != null ? `<p class="tide-note tide-saved">存進第 ${savedTo + 1} 格調查檔了。</p>` : '') + (r.ch && tide.chapterOpen(r.ch) ? `<button type="button" class="tide-primary" data-act="next">前往 CH${esc(r.ch)}</button>` : r.ch && CHAPTERS.includes(r.ch) ? `<p class="tide-note">CH${esc(r.ch)} ${tide.openLabel(r.ch)}，調查檔會留著，到時候從封面接著玩。</p><button type="button" class="tide-primary" data-act="cover">回到封面</button>` : (r.ending ? '<p class="tide-note">這一次調查結束了。調查檔會留著；想走別的路，可以從任何一章的快照重新翻開。</p>' : '<p class="tide-note">試玩版到這裡。下一章準備中，調查檔會留著，開放之後可以接著玩。</p>')+'<button type="button" class="tide-primary" data-act="cover">回到封面</button>')}</div>`;
@@ -279,7 +282,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
   let acting = false; // 一次只跑一個選擇（連點會疊兩次劇場和擲骰動畫）
   async function act(fn, opts) { if (acting) return; acting = true; try { return await act1(fn, opts); } finally { acting = false; } }
   async function act1(fn, { top = true } = {}) {
-    const r = run(); if (!r) return; const wasEnd = r.wait?.kind === 'end';
+    const r = run(); if (!r) return;
     const prev = { san: r.san, hp: r.hp, res: r.res, fat: r.fat };
     const id = r.ch; await ensureChapter(id);
     let gift = null; // 孵化：每天第一次送深海居民的潮汐蛋（湘 12/10）
@@ -291,7 +294,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     startTheaterMusic(track()); // 走進／走出海底房間就換曲
     await stageFeed(run()); await tiCheck('step');
     spinRolls();
-    if (!wasEnd && run()?.wait?.kind === 'end') await playEnd(chap);
+    // 章末黑幕改成按「回灰鷗旅館休息／闔上這本書」才出來：原本最後一段字還沒讀到就蓋上來（湘 12/11 從頭玩）
   }
 
   // ── 擲骰動畫：數字先亂跳再停，停了才上色；心神檢定沒撐住整頁震一下、四周泛紅 ──
@@ -381,6 +384,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     if (d.act === 'restart') return act((r, c) => tide.restartChapter(r, c));
     if (d.act === 'rest') {
       await ensureChapter(run().ch); const bg = curBg(run());
+      await playEnd(chap);
       savedTo = null;
       let egg = false; // 讀完一章送潮汐蛋：每天第一次必給，之後 40%（湘 12/10）
       const res = await mutate((r, s) => { const out = tide.finishChapter(r); if (!out) return null; r.chDone = out.done; r.pendingSnap = out.snap; egg = tide.chapterEgg(s); return out; });

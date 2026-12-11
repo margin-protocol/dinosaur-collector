@@ -82,12 +82,50 @@ const npcAfter = (blocks, i, npc) => { if (i >= 0 && !JSON.stringify(blocks).inc
 // 對話裡「告辭」類的選項：選了就結束這段對話（引擎看 exit）
 const exitOpt = (data, id, label) => { const o = scene(data, id)?.options.find((x) => x.label === label); if (o) o.exit = true; };
 
+
+// 整句換掉：只換完全相同的那一句（已經換過就找不到，重跑不會動）
+function swapP(data, pairs) {
+  const map = new Map(pairs);
+  const walk = (x) => {
+    if (Array.isArray(x)) return x.forEach(walk);
+    if (!x || typeof x !== 'object') return;
+    if (typeof x.p === 'string' && map.has(x.p)) x.p = map.get(x.p);
+    Object.values(x).forEach(walk);
+  };
+  walk(data.scenes);
+}
+// 沒有旁白的選項：選了畫面什麼都沒有 → 補一兩句
+const fillOpt = (data, id, label, lines) => { const o = scene(data, id)?.options.find((x) => x.label === label); if (o && !(o.out.ok || []).length) o.out.ok = lines.map(P); };
+// 英文副標：有中文標題、沒有英文的場景
+const EN = {
+  '01': { 'E03-棺木': 'Inside the Coffin' },
+  '03': { E07: 'Your Own Line of Inquiry' },
+  '04': { 'E01-A': 'Reflections in the Glass', 'E01-B': 'Warmth in the Hall', 'E01-C': "Evelyn's Piano", E08: 'Through Trained Eyes' },
+  '05': { E05: 'Through Trained Eyes', 'E06-貝殼': 'The Warm Shell', 'E10-B1': 'Mr. Morrow' },
+  '06': { E06: 'Through Trained Eyes', 'E03-扶': 'The Unsteady Watchman' },
+  '07': { E10: 'Through Trained Eyes' },
+  '08': { E09: 'Through Trained Eyes' },
+  '09': { E07: 'Through Trained Eyes', E09: 'One Last Search' },
+  '10': { E06: 'A Final Professional Note' },
+};
+
 const FIX = {
   '01'(data) {
     // 人物檔案沒有馬修神父：葬禮上他第一次開口後收進來
     const sc = scene(data, 'E03'); if (sc) npcAfter(sc.body, sc.body.findIndex((b) => b.p === '「——上帝。」'), 'MW-004');
   },
+  '02'(data) {
+    // 三個「不動它」的選項沒有旁白，選了像沒按到（湘 12/11 從頭玩）
+    fillOpt(data, 'E01-水杯', '放回原處', ['你把水杯放回原處。', '杯底在桌面留下一圈淡淡的水痕。']);
+    fillOpt(data, 'E01-椅', '維持原狀', ['你沒有移動它。', '扶手椅繼續貼著牆壁。']);
+    fillOpt(data, 'E03-呼吸', '繼續整理行李', ['你繼續整理行李。', '隔壁的呼吸聲一直沒有停。']);
+    // 聆聽失敗只聽到腳步聲，下一段卻說「沒能聽清那首歌」→ 先讓旋律出現
+    swapP(data, [['門外的聲音逐漸遠去。', '那陣聲響裡似乎夾著一段很輕的旋律。'], ['你沒能聽清那首歌。', '你沒能聽清那是什麼歌。']]);
+  },
   '03'(data) {
+    // 司機遞來的晚宴預約卡是空的
+    const e9 = scene(data, 'E09'); const card = e9?.body.find((b) => b.doc?.title === 'DINNER RESERVATION')?.doc;
+    if (card && !card.en.length) { card.en = ['The Blackwood Residence', 'Saturday, November 13, 1926 — Evening', 'Number of guests: ＿＿']; card.zh = ['布萊克伍德宅邸晚宴', '1926 年 11 月 13 日，星期六・傍晚', '用餐人數：＿＿']; }
     // 人物檔案沒有韋爾醫師：門診第一次見到他之後收進來
     const e1 = scene(data, 'E01'); if (e1) npcAfter(e1.body, e1.body.findIndex((b) => b.fx?.flag === '見過韋爾') - 1, 'MW-001');
     // 假說只有讀、沒有寫：E05 選「共享某種感官經驗」記下來，CH09 照護紀錄才會出現對應那一行
@@ -108,10 +146,22 @@ const FIX = {
     const sc = scene(data, 'E06'); if (sc && !has(sc.tail, 'E06-貝殼')) sc.tail.push(go('E06-貝殼'));
     // E09「你是不是有點怕牠？」是回答一個問題，只能選一個；不然奧利弗後面那段話每答一次就重講一次（湘 12/11 第二輪）
     const e9 = scene(data, 'E09'); if (e9) e9.pick = 1;
+    // E07：前三個選項奧利弗已經把卵交給你，後面又「把裝著生命體的小盒子交給你」→ 交兩次（湘 12/11 從頭玩）
+    const e7 = scene(data, 'E07');
+    if (e7) e7.options.forEach((o, i) => {
+      const c = o.out.common?.[0]; if (c?.p !== '奧利弗將裝著生命體的小盒子交給你。') return;
+      c.p = i < 3 ? '奧利弗又從隨身的小布袋取出一個空盒子，讓你把牠放進去。' : '奧利弗將小盒子交給你。';
+    });
+    // 醫師觀察：前面沒有吃點心的場面；「床底下」跟奧利弗說的東西對不上
+    swapP(data, [['他描述的是一個有很多隻手、會在床底下等他睡著的東西。', '他描述的是一個有很多隻手、會陪他等到睡著的東西。'], ['你數了他的脈搏。每分鐘八十八次，跟剛才吃點心時一樣。', '你數了他的脈搏。每分鐘八十八次，對一個孩子來說十分平穩。']]);
   },
   '06'(data) {
     // E03-扶沒有入口：E03 選完以後進去
     const sc = scene(data, 'E03'); if (sc && !has(sc.tail, 'E03-扶')) sc.tail.push(go('E03-扶'));
+    // 信的日期：燈塔日誌 13 日那天是空白，信是那天寫的
+    const e2 = scene(data, 'E02'); const letter = e2?.body.find((b) => b.doc?.zh?.[0] === 'November 14, 1926')?.doc; if (letter) letter.zh[0] = 'November 13, 1926';
+    // 燈塔抽屜裡的是要寄去教堂的清單，不是教堂寄來的
+    const e13 = scene(data, 'E13'); if (e13?.title === '來自教堂的文件') { e13.title = '寄往教堂的清單'; e13.en = "Bound for St. Brendan's"; }
   },
   '07'(data) {
     // E04：六份文件原本塞在同一張卡裡，中間混著旁白和文件代號 → 一份一張卡，旁白拿出來當正文
@@ -143,6 +193,13 @@ const FIX = {
     const e15 = scene(data, 'E15'); if (e15 && !e15.body.length) e15.body.push(P('芬奇回到檔案櫃前整理文件。'), P('工作桌旁只剩下你，和盒子裡那個小小的生命。'));
     // E17「我需要一些時間思考。」是結束對話
     exitOpt(data, 'E17', '我需要一些時間思考。');
+    // E17 前半還在地下檔案室，走上石階才回到教堂 → 開頭用檔案室，上樓後換教堂
+    const e17 = scene(data, 'E17'); const up = e17 ? e17.body.findIndex((b) => b.p === '你重新走上石階。') : -1;
+    if (up >= 0 && !e17.body[up + 1]?.bg) e17.body.splice(up + 1, 0, { bg: 'BG-MW-003' });
+  },
+  '08'(data) {
+    // 醫師的觀察在燈塔之後，檢查是早上在旅館做的 → 寫成回想
+    swapP(data, [['你請兩人各自閉眼觸碰鼻尖、從一百倒數、說出今天的日期。', '你想起早上在旅館，曾請兩人各自閉眼觸碰鼻尖、從一百倒數、說出今天的日期。']]);
   },
   '09'(data) {
     // E12 第五次照護：拒絕赴約要接 E16（拒絕線），接受赴約照順序到 E13 門
@@ -152,6 +209,11 @@ const FIX = {
       o.out.ok = o.out.ok.filter((b) => !isGo(b, 'E16'));
       if (!JSON.stringify(o.out.ok).includes('"赴約"')) o.out.ok.push(refuse);
     }
+    // E13 門：「再次」走向牆壁，但前面沒走過；門已經打開，下一段又握住把手、轉動門把
+    swapP(data, [['你再次走向那面牆壁。', '你走向那面沒有門的牆壁。'], ['你將門打開。', '你伸手碰了碰門把。'], ['外面沒有海水。', '門縫底下沒有滲進海水。']]);
+    // E14 家的定義：「我們會記住這個回答。」在你回答之前就說了 → 那幾句搬到回答之後（湘 12/11 從頭玩）
+    const e14 = scene(data, 'E14'); const k = e14 ? e14.body.findIndex((b) => b.p === '「我們會記住這個回答。」') : -1;
+    if (k >= 0 && !e14.tail.length) e14.tail = e14.body.splice(k);
   },
   '10'(data) {
     // E04：劇本的說話人標籤（「芬奇：」）單獨一行 → 改成「芬奇小姐說：」（湘 12/11 實機：直接拿掉會看不出誰在說話）；韋爾依 RES 的模樣寫成敘述
@@ -171,6 +233,8 @@ const FIX = {
     const e5 = scene(data, 'E05'); if (e5) e5.tail = e5.tail.filter((b) => b.p !== '探訪結束後：');
     // E08 最後一次照護：開場是「你將盒子放在桌上。」，選「讓牠自己休息」又是同一句
     const f = scene(data, 'E08')?.options.find((o) => o.out.ok?.[0]?.p === '你將盒子放在桌上。'); if (f) f.out.ok[0] = P('你讓盒子留在桌上。');
+    // 盒子不是「隻」；卵在盒子裡，不在懷中
+    swapP(data, [['那隻陪伴你走過霧汐鎮的盒子，正放在桌上。', '那個陪伴你走過霧汐鎮的盒子，正放在桌上。'], ['你懷中的卵也開始活動。', '你帶著的盒子裡，卵也開始活動。']]);
   },
 };
 
@@ -179,11 +243,18 @@ const BG_FIX = {
   // 志願者：文字是走廊兩側四間單人觀察室，原圖是一間四張床的病房 → 地下研究設施走廊；誰同意了跟它同一頁
   // 職業專屬觀察：在檔案室重讀紀錄，原本又是病房圖 → 檔案室
   // 教堂外的世界：傍晚回到教堂裡，原本是早上的教堂圖 → 第一章光線較暗的教堂
-  '07': { E06: 'BG-MW-045', E07: 'BG-MW-045', E10: 'BG-MW-047', E17: 'BG-MW-003' },
+  // 黃昏前的調查：文字在街上，原本是教堂圖 → 鎮上街道
+  '01': { E04: 'BG-MW-002' },
+  // 七號房：躺回床上那段是走廊圖 → 房內
+  '02': { E06: 'BG-MW-010' },
+  '07': { E06: 'BG-MW-045', E07: 'BG-MW-045', E10: 'BG-MW-047', E17: 'BG-MW-047' }, // E17 上樓後正文裡換教堂（FIX '07'）
+  // 回到旅館大廳和兩人談話：原本沿用燈塔圖；第四次照護也是燈塔圖 → 跟後面同一張
+  '08': { E02: 'BG-MW-006', E12: 'BG-MW-059' },
   // 拒絕線〈沒有寄出的回覆〉是傍晚，接受線〈回到霧汐鎮〉是接近黃昏，原本都用深夜的七號房 → 黃昏的七號房
   '09': { R04: 'BG-MW-008', E15: 'BG-MW-033' },
   // 大潮之日：凌晨下樓到廚房，原圖是下雨的空街（下一段寫沒有風、海面平靜）→ 灰鷗旅館一樓・大潮前夕
-  '10': { E01: 'BG-MW-066' },
+  // 最後的選擇：在設施控制台前，原本是外面的圖
+  '10': { E01: 'BG-MW-066', E09: 'BG-MW-070' },
 };
 
 export function fixChapter(ch, data) {
@@ -194,6 +265,7 @@ export function fixChapter(ch, data) {
   FIX[ch]?.(data);
   // 配錯的場景圖換成遊戲裡現有、對得上的圖（湘 12/11：用現有的圖，不突兀就好）
   for (const [id, bg] of Object.entries(BG_FIX[ch] || {})) { const sc = scene(data, id); if (sc) sc.bg = bg; }
+  for (const [id, en] of Object.entries(EN[ch] || {})) { const sc = scene(data, id); if (sc && !sc.en) sc.en = en; }
   // 標成「對話（選一）」的對話只能問一題：原本每題都能問、每題都加信任，一次就能刷滿（湘 12/11：只能問一題）
   for (const sc of data.scenes) if (sc.pick == null && /對話（選一）/.test(sc.type || '')) sc.pick = 1;
   // 第七章韋爾的研究室也一樣（湘 12/11）

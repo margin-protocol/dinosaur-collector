@@ -359,7 +359,7 @@ export function choose(run, ch, key, rng = Math.random) {
   if (!o.check) return resolve(run, ch, o, 'ok', rng);
   const fat = o.fat != null ? rollAmount(o.fat, rng) : (o.check.skills.some((s) => ['體能', '導航'].includes(s)) ? 10 : 5);
   stat(run, 'fat', fat, false);
-  const r = rollCheck(run, o, rng);
+  const r = rollCheck(run, o, rng); r.fat = fat; // 檢定本身就花體力：擲骰卡上寫出來，不然疲勞跳了看不出原因（湘 12/11 從頭玩）
   if (r.kind === 'fail' && (o.push || o.check.isPush) && !run.dead) {
     if (o.check.isPush) return resolve(run, ch, o, 'push', rng, r);
     run.wait = { kind: 'push', scene: sc.id, key: o.key, label: o.push };
@@ -404,7 +404,7 @@ export function push(run, ch, yes, rng = Math.random) {
   if (!yes) return resolve(run, ch, o, 'fail', rng);
   run.feed.push({ you: o.push, pushed: true });
   stat(run, 'fat', 10, false);
-  const r = rollCheck(run, o, rng, true);
+  const r = rollCheck(run, o, rng, true); r.fat = 10;
   return resolve(run, ch, o, r.ok ? (r.kind === 'crit' ? 'crit' : o.out.pushok ? 'pushok' : 'ok') : 'push', rng, r); // pushok：劇本「孤注成功：」
 }
 // 自由調查的地點
