@@ -308,6 +308,67 @@ function oneLinePerSentence(node) {
   for (const [k, v] of Object.entries(node)) if (k !== 'doc') oneLinePerSentence(v);
 }
 
+// 第九章拒絕線補段（湘 12/11「補」「兩條都能開」「可以上線」）：拒絕線原本少了職業觀察、最後調查、童謠，也拿不到隱藏結局的兩個旗標
+// R03 → R05 職業觀察 → R06 最後調查 → R04 → R07 童謠 →（四段都有）R08 演唱者 → E12。數值、檢定、共振門檻照接受線 E07／E09／E10／E11
+const san = (lo, d) => ({ fx: { sanity: [lo, { n: 1, d, plus: 0, sign: -1 }], say: null } });
+const res = (d) => ({ fx: { stat: 'res', d } });
+const clue = (id, name) => ({ fx: { clue: id, name } });
+const lines = (...ps) => ps.map(P);
+const LYRIC = [
+  '*The sea has no eyes, / But it watches you sleep. / The sea has no mouth, / But it sings from the deep.*',
+  '*The sea has no hands, / Yet it holds you so tight. / The sea has no dreams. / It is dreaming you tonight.*',
+  '*Someone dreams behind your eyes, / Someone breathes beneath your skin.*',
+  '*Are you sleeping, little darling? / Shall we let the others in?*',
+];
+const lyric = (n) => ({ doc: { title: LYRIC[n - 1], en: [], zh: [] } });
+const check = (key, label, skill, ok, fail, fumble, extra = {}) => ({ key, label, check: { skills: [skill], lv: 1 }, out: { ok, fail, fumble }, extra: [], ...extra });
+const frag = (key, label, v, ok) => ({ key, label, if: { all: [{ not: { frag: `0${key}` } }, { stat: 'res', op: '>=', v }] }, out: { ok: [...ok, lyric(Number(key)), { fx: { frag: Number(key) } }, res(2)] }, extra: [] });
+const REFUSE = [
+  { id: 'R05', title: '職業專屬觀察', en: 'Through Trained Eyes', bg: 'BG-MW-033', type: '劇情', note: '不用檢定，六職業都 RES +3', options: [], tail: [], locs: [], body: [
+    { if: { prof: '偵探' }, then: lines('你將芬奇留下的紀錄與奧利弗的畫並排放在桌上。', '紀錄寫著：房間內的餐點未被使用。', '畫裡的桌上放著三個盤子。', '一個盤子旁邊放著老花眼鏡，一個放著奶瓶，一個放著菸斗。', '第四個位置是空的。', '椅子被拉開了一點。') },
+    { if: { prof: '醫師' }, then: lines('你重新閱讀芬奇的紀錄。', '外部感官反應：未確認。', '在你的病歷習慣裡，「未確認」並不等於「沒有」。', '它的意思是，儀器有反應，病人沒有回答。') },
+    { if: { prof: '神秘學者' }, then: lines('你檢查了房門下方。', '昨晚透進藍光的地方。', '沒有符號，沒有鹽，沒有任何劃界的痕跡。', '擋在門外的，只有你說出口的那一句話。', '在你讀過的所有文獻裡，拒絕都需要儀式。', '你不知道它為什麼有效。') },
+    { if: { prof: '記者' }, then: lines('你在筆記本上替今天的事寫標題。', '「調查員拒絕邀請」。', '你劃掉。', '「邀請未被接受」。', '你又劃掉。', '每一種寫法，都在決定誰才是這件事的主角。', '最後，你只寫下日期。') },
+    { if: { prof: '神職人員' }, then: lines('你想起祈禱書裡關於門的那幾頁。', '叩門的，就給他開門。', '經文沒有寫，若門內的人不願意開，叩門的人該怎麼做。', '你翻到下一頁。', '也沒有寫。') },
+    { if: { prof: '航海員' }, then: lines('你望向窗外的海。', '今天的浪十分規律，像有人在數著拍子。', '退潮時，沙灘上留下一排細小的痕跡。', '痕跡從水線延伸到旅館下方的堤岸，又退了回去。', '像是某種東西走到了門口，又走了回去。') },
+    clue('職業:沒有赴約的房間', '職業:沒有赴約的房間'), res(3),
+  ] },
+  { id: 'R06', title: '最後一次調查', en: 'One Last Search', bg: 'BG-MW-006', type: '自由調查（五選二）', pick: 2, leave: 2, tail: [], locs: [],
+    body: lines('傍晚以前，旅館裡十分安靜。', '艾莉絲帶著奧利弗去教堂幫忙。', '你有一段時間，可以獨自確認昨晚留下的痕跡。'),
+    options: [
+      check('A', '檢查房門與門縫', '偵查', [...lines('門縫下方的地板上有一道很淡的水痕。', '水痕與門縫等寬，沒有越過門檻。'), clue('CL-075b', '停在門檻的水痕'), res(3)], lines('你只看見木頭本來的紋路。'), [...lines('你蹲下身時，聽見門的另一側也有人蹲了下來。'), san(0, 4)]),
+      check('B', '辨認未知生命的情緒', '心理學', [...lines('你回想拒絕邀請之後的那一刻。', '那不是憤怒，也不是失望。', '比較像一個人將準備好的禮物放回櫃子裡，然後在櫃子前站了很久。'), clue('CL-076b', '被收回的禮物'), res(3)], lines('你無法區分那是自己的感受，還是牠的。'), [...lines('你突然覺得十分抱歉，卻想不起自己做錯了什麼。'), san(0, 3), res(2)]),
+      check('C', '比對芬奇的觀察紀錄', '圖書館', [...lines('你將今天的紀錄與二十三份病歷比對。', '過去六週，每一份紀錄都寫著「接觸已發生」。', '今天是第一次出現「未發生」。', '紀錄末尾有一行芬奇的鉛筆字：「是否應將拒絕視為一種回應？」', '下面又補了一句：「牠似乎是這樣認為的。」'), clue('CL-077b', '第一份未發生的紀錄'), res(3)], lines('你無法確定紀錄的先後順序。'), [...lines('你讀到一行字，抬起頭再看時，那行字已經不見了。'), san(0, 3)]),
+      check('D', '嘗試定位聲音來源', '聆聽', [...lines('你聽見很輕的水聲。', '你走過走廊、樓梯與廚房，聲音始終停在你身後同一個距離。', '你停下腳步，它也停了下來。', '它沒有再靠近。'), clue('CL-078b', '保持距離的聲音'), res(3)], lines('你無法定位聲音。'), [...lines('你回過頭時，聽見有人用你的聲音說：「我不想去。」'), san(-1, 4), res(2)]),
+      check('E', '觀察窗外的海', '偵查', [...lines('海面上有一片比周圍更加平靜的水。', '它沒有移動，一直停在你窗戶正對的位置。', '像一個在門口等候的人，知道自己不應該敲門。'), clue('CL-079b', '窗外等候的海'), res(4)], lines('海面反射的光線太強，你無法辨認。'), [...lines('你感覺自己正站在海面上，望著旅館二樓的一扇窗。'), san(-1, 6), res(3)], { tag: '海域' }),
+    ] },
+  { id: 'R07', title: '尚未完成的童謠', en: 'An Unfinished Song', bg: 'BG-MW-008', type: '童謠最後補收（不用檢定；每拿一段重新判 RES；可以隨時離開）', tail: [], locs: [],
+    body: lines('你推開窗戶。', '巷口有幾個孩子圍成一圈在唱歌。', '奧利弗不在裡面。', '他們唱得不太整齊，有幾句總是唱錯。', '你發現，自己知道正確的歌詞。'),
+    options: [
+      frag('1', '聽孩子們唱完第一段', 15, lines('最小的那個孩子唱得最大聲。')),
+      frag('2', '詢問孩子們，這首歌是誰教的', 30, lines('「沒有人教。」一個女孩說。', '「晚上睡覺的時候就會了。」')),
+      frag('3', '留意歌聲裡多出來的那個聲部', 45, lines('孩子們有五個人，你卻數到六道聲音。')),
+      frag('4', '跟著哼完最後一句', 60, lines('你沒有發出聲音，只是在心裡唱完。')),
+      { key: '5', label: '關上窗戶', extra: [], out: { ok: [{ if: { all: [{ frag: '01' }, { frag: '02' }, { frag: '03' }, { frag: '04' }] }, then: [go('R08')] }, go('E12')] } },
+    ] },
+  { id: 'R08', title: '演唱者', en: 'The Singer', bg: 'BG-MW-008', type: '劇情（四片都在才有）', options: [], tail: [], locs: [], body: [
+    ...lines('你關上窗戶以前，四段歌詞已經在筆記本上排成一首完整的歌。', '你輕聲哼唱。', '這一次，房間裡沒有其他聲音。', '你唱完最後一句。', '過了很久。', '非常遠的地方，海面上傳來同一句的尾音。', '它沒有比你更早開始。', '它等你唱完了，才跟著唱。'),
+    null, // E11 的完整歌詞卡
+    P('你不知道那是回音，還是回答。'),
+    san(-1, 6), res(5), { fx: { flag: '童謠完整' } }, { fx: { flag: '演唱者辨識' } }, go('E12'),
+  ] },
+];
+function refuseScenes(data) {
+  if (scene(data, 'R05')) return;
+  const full = scene(data, 'E11')?.body.find((b) => b.doc?.id === 'DOC-MW-073');
+  const add = JSON.parse(JSON.stringify(REFUSE));
+  const r08 = add.find((s) => s.id === 'R08'); r08.body = r08.body.map((b) => (b === null ? JSON.parse(JSON.stringify(full)) : b)).filter(Boolean);
+  const at = (id) => data.scenes.findIndex((s) => s.id === id);
+  data.scenes.splice(at('R03') + 1, 0, add[0], add[1]); // R03 選完往下一個主場景 → R05 → R06（五選二完）→ R04
+  data.scenes.splice(at('R04') + 1, 0, add[2], add[3]);
+  const r04 = scene(data, 'R04'); const g = r04?.body.find((b) => isGo(b, 'E12')); if (g) g.fx.go = 'R07';
+}
+
 // 拆成一句一行之後才改的地方（湘 12/11 記者線試玩）：比對的是拆好的句子，重轉也一樣適用
 export const LATE = {
   '03'(data) {
@@ -329,6 +390,7 @@ export const LATE = {
   '09'(data) {
     // E16 拒絕線：奧利弗本來就住在灰鷗旅館，不是「來到旅館」；芬奇早上才來過，傍晚是「又在找您」
     swapP(data, [['傍晚，奧利弗與塞繆爾來到旅館。', '傍晚，塞繆爾來到旅館。'], ['「對了，芬奇小姐正在找您。」', '「對了，芬奇小姐又在找您了。」']]);
+    refuseScenes(data);
   },
 };
 

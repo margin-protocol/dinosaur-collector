@@ -14,7 +14,7 @@
 // 調查檔 files[i] = { name, prof, team, saved, snaps: { '01': 第一章結束時的 run 快照, … } }（RULES 11-1）
 import { PROFS, SKILLS, BASE_SKILL, CLASS_SKILLS, NPC_SHORT, START, MAX, SLOTS, CHAPTERS, HATCH } from './tide-data.js';
 
-export const HUB = { '01:E03': true, '09:E10': true }; // 劇情類型但要當成 hub 的場景（E03 葬禮：A～D 可以都看，E 等儀式結束才往下；09:E10 童謠：一段一段聽，選「不再繼續聆聽」才往下，湘 12/11 試玩）
+export const HUB = { '01:E03': true, '09:E10': true, '09:R07': true }; // 劇情類型但要當成 hub 的場景（E03 葬禮：A～D 可以都看，E 等儀式結束才往下；09:E10 童謠：一段一段聽，選「不再繼續聆聽」才往下，湘 12/11 試玩；09:R07 拒絕線的童謠同理）
 // 開放（湘 12/10）：2027-01-01 00:00 開 CH01～03，之後每天 00:00 多開一章，1/8 開完 CH10。測試服全開。
 export const TIDE_OPEN_AT = '2027-01-01T00:00:00+08:00';
 export const CH_DAY = { '01': 0, '02': 0, '03': 0, '04': 1, '05': 2, '06': 3, '07': 4, '08': 5, '09': 6, '10': 7 };
