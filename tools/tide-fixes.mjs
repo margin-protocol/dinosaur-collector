@@ -308,6 +308,30 @@ function oneLinePerSentence(node) {
   for (const [k, v] of Object.entries(node)) if (k !== 'doc') oneLinePerSentence(v);
 }
 
+// 拆成一句一行之後才改的地方（湘 12/11 記者線試玩）：比對的是拆好的句子，重轉也一樣適用
+export const LATE = {
+  '03'(data) {
+    // E02 桌角的懷錶：兩個條件連著判，沒有懷錶那段先給了懷錶，「有懷錶」那段馬上也成立 → 收進口袋之後又「取出那隻從棺木裡找到的懷錶」，台詞講兩次
+    // 改成「有／沒有」二選一；「您知道我在哪裡找到它的嗎」只接在棺木裡拿到懷錶那一支
+    const o = scene(data, 'E02')?.options.find((x) => x.label === '桌角的懷錶'); const ok = o?.out.ok;
+    const no = ok ? ok.findIndex((b) => b.if?.not?.item === '韋爾的懷錶') : -1;
+    if (no >= 0) {
+      const yes = ok.findIndex((b) => b.if?.item === '韋爾的懷錶' && b.then);
+      const coffin = ok.findIndex((b) => b.if?.flag === '開過棺木');
+      const merged = { if: { item: '韋爾的懷錶' }, then: [...(ok[yes]?.then || []), ...(coffin >= 0 ? [ok[coffin]] : [])], else: ok[no].then };
+      o.out.ok = [merged, ...ok.filter((_, i) => ![no, yes, coffin].includes(i))];
+    }
+  },
+  '07'(data) {
+    // E18 兩份天氣預報：「直到返回旅館前」寫在街上那段，後面還接著「你抬起頭。天空十分晴朗」→ 改成當下
+    swapP(data, [['直到返回旅館前，牠都沒有要求你的注意。', '這一路上，牠都沒有要求你的注意。']]);
+  },
+  '09'(data) {
+    // E16 拒絕線：奧利弗本來就住在灰鷗旅館，不是「來到旅館」；芬奇早上才來過，傍晚是「又在找您」
+    swapP(data, [['傍晚，奧利弗與塞繆爾來到旅館。', '傍晚，塞繆爾來到旅館。'], ['「對了，芬奇小姐正在找您。」', '「對了，芬奇小姐又在找您了。」']]);
+  },
+};
+
 export function fixChapter(ch, data) {
   seaTags(data); careSkip(data); inlineSpeakers(data); rhymeOnPush(data); endLines(data); finchName(data);
   // 道具名稱前面的編號（ITEM-MW-005）會印在畫面上
@@ -315,6 +339,7 @@ export function fixChapter(ch, data) {
   data.scenes = JSON.parse(s);
   FIX[ch]?.(data);
   oneLinePerSentence(data.scenes);
+  LATE[ch]?.(data);
   // 配錯的場景圖換成遊戲裡現有、對得上的圖（湘 12/11：用現有的圖，不突兀就好）
   for (const [id, bg] of Object.entries(BG_FIX[ch] || {})) { const sc = scene(data, id); if (sc) sc.bg = bg; }
   for (const [id, en] of Object.entries(EN[ch] || {})) { const sc = scene(data, id); if (sc && !sc.en) sc.en = en; }

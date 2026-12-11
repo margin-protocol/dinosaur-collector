@@ -442,12 +442,19 @@ export function pray(run, rng = Math.random) {
 }
 
 // 一章打完：回旅館休息（SAN +1d6、醫師再 +2、HP +2、疲勞 −50），存快照
+// 這一章最後選了整夜不睡（目前只有第八章「保持清醒」接到章末）
+export const stayedAwake = (run) => run.ch === '08' && run.flags.includes('CH08睡法:清醒');
+// 結局裡留在霧汐鎮的（END06 最後的觀察者）；其他結局都離開
+const STAY_ENDINGS = ['END06'];
+export const stayedInTown = (run) => STAY_ENDINGS.includes(run.ending);
+
 export function finishChapter(run, rng = Math.random) {
   if (run.wait?.kind !== 'end') return null;
   const rec = [];
   const before = { san: run.san, hp: run.hp, fat: run.fat };
   if (run.san > 0) stat(run, 'san', rollAmount({ n: 1, d: 6, plus: run.prof === '醫師' ? 2 : 0, sign: 1 }, rng), false);
-  stat(run, 'hp', 2, false); stat(run, 'fat', -50, false);
+  // 第八章選「保持清醒」：整夜沒睡，疲勞不歸零，那 +15 帶進第九章（湘 12/11 記者線：原本照樣睡一晚、疲勞清空）
+  stat(run, 'hp', 2, false); if (!stayedAwake(run)) stat(run, 'fat', -50, false);
   for (const k of ['san', 'hp', 'fat']) if (run[k] !== before[k]) rec.push({ stat: k, d: run[k] - before[k] });
   const done = run.ch;
   const i = CHAPTERS.indexOf(done);
