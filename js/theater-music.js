@@ -66,7 +66,7 @@ export function pauseForHidden(hidden) { if (!ctx) return; if (hidden) ctx.suspe
 export const musicDebug = () => ({ playing: Boolean(source), want, ctx: ctx?.state || null, gain: gain ? gain.gain.value : null });
 
 // 短音效（12/10 潮汐之下心神檢定）：跟配樂共用開關，播的時候把配樂壓小 3 秒
-const SFX = { tideSanity: 'assets/music/tide-sanity-sting.mp3' };
+const SFX = { tideSanity: 'assets/music/tide-sanity-sting.mp3', tideKnock: 'assets/music/tide-knock.mp3', tideTick: 'assets/music/tide-tick.mp3', tideDoor: 'assets/music/tide-door.mp3' }; // tideKnock：湘給的 Pixabay 敲門聲切一下、壓悶（棺木裡）
 const sfxBuf = {};
 export function playSfx(id) {
   if (!SFX[id] || !musicOn()) return;

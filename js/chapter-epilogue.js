@@ -8,7 +8,7 @@
 // cast: [[角色, 站位], …]；fx: { 角色: 動作 }；prop: 'cards'（黏成一串的邀請卡）／'sign'（蘑菇的木牌，sign: 牌子上的字）。
 // screen: 控制室大螢幕上的字 { lines, count（{n} 依序換數字）, stamp（紅章）, alert, fade }；prop 'notes'：飄音符。
 // card: 全黑轉場字卡（over: 疊在畫面上；boom: 白光大字）；flash: 'soft' | 'big' 打雷閃光。
-import { startTheaterMusic, stopTheaterMusic, musicOn, setMusicOn, nudgeTheaterMusic, pauseForHidden } from './theater-music.js';
+import { startTheaterMusic, stopTheaterMusic, musicOn, setMusicOn, nudgeTheaterMusic, pauseForHidden, playSfx } from './theater-music.js';
 import { characterSources, loadWithFallback, CHARACTERS } from './eggs.js';
 
 const STORY = 'assets/storybooks/chapter-one/', STORY2 = 'assets/storybooks/chapter-two/', STORY3 = 'assets/storybooks/chapter-three/', STORY4 = 'assets/storybooks/chapter-four/';
@@ -368,7 +368,7 @@ export function resolveBeats(ep) {
     if (b.note) return { ...cur, kind: 'note', note: b.note, who: null, text: [b.note.title, ...b.note.lines, b.note.by].filter(Boolean).join('\n'), fx: {}, hold: 0 }; // 紙條：整張攤開在舞台上（世界愛滋日故事牆，湘 12/1）
     pulled = b.prop === 'cards' && (pulled || b.fx?.kingCry === 'pulled');
     cur = { ...cur, ...Object.fromEntries(['bg', 'cam', 'cast', 'tone', 'act'].filter((k) => k in b).map((k) => [k, b[k]])) };
-    return { ...cur, kind: b.stamp ? 'stamp' : 'line', who: b.who || null, as: b.as || null, text: b.text || '', fx: b.fx || {}, prop: b.prop || null, sign: b.sign || null, screen: b.screen || null, flash: b.flash || null, pulled, pan: b.pan || null, voice: Boolean(b.voice), shake: Boolean(b.shake), hold: b.hold || 0, stamp: b.stamp || null, newAct: 'act' in b };
+    return { ...cur, kind: b.stamp ? 'stamp' : 'line', who: b.who || null, as: b.as || null, text: b.text || '', fx: b.fx || {}, prop: b.prop || null, sign: b.sign || null, screen: b.screen || null, flash: b.flash || null, pulled, pan: b.pan || null, voice: Boolean(b.voice), shake: Boolean(b.shake), hold: b.hold || 0, stamp: b.stamp || null, sfx: b.sfx || null, newAct: 'act' in b };
   });
 }
 
@@ -462,6 +462,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     stage.classList.toggle('is-pulled', b.pulled);
     stage.classList.toggle('has-spark', b.fx.dino === 'sparkle');
     stage.classList.remove('is-shake'); if (b.shake && !reduced.matches) { void stage.offsetWidth; stage.classList.add('is-shake'); }
+    if (b.sfx) playSfx(b.sfx); // 這句配一個短音效（潮汐之下棺木的敲擊聲，湘 12/11）
     if (b.kind === 'stamp') { q('.epi__stamp').textContent = b.stamp; full = ''; return finishLine(2600); }
     const who = b.who ? (b.as || ACTORS[b.who].name) : ''; // b.as：同一個立繪換名字講話（冬日奇譚：雪人取名後叫小冬）
     const face = q('.epi__face'), srcs = b.who && ACTORS[b.who].src, src = srcs?.[0]; face.hidden = !src; if (src && !face.src.endsWith(src)) { face.onerror = srcs.length > 1 ? () => { face.onerror = null; face.src = srcs[srcs.length - 1]; } : null; face.src = src; } // 說書版：對話框裡的頭像

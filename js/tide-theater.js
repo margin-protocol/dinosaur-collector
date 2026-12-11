@@ -36,12 +36,21 @@ export function tideStory(id, { title, sub = '', bg, text, skin = 'tide-b', clos
 // 誰說的：轉檔時從 dice-book-2/theater/CHNN-speakers.json 帶進來（p.who＝MW-00N／YOU／NAME:路人）
 const YOU = 'mw_you';
 const keyFor = (w) => (w === 'YOU' ? YOU : /^MW-/.test(w) ? keyOf(w) : `mw_n_${w.slice(5)}`);
+// 棺木敲擊、敲門、懷錶滴答配真的音效（湘 12/11）；「沒有敲門聲」這種不播
+const sfxOf = (t) => /沒/.test(t) ? {} : /^叩。$|第四聲敲擊/.test(t) ? { sfx: 'tideKnock', shake: true } : /^叩、叩|敲了兩下|被敲了|敲門。$|傳來了敲門聲/.test(t) ? { sfx: 'tideDoor' } : /滴答/.test(t) ? { sfx: 'tideTick' } : {};
 export function feedStory(feed, { title = '', bg = null, min = 0, res = null, san = null, id = '' } = {}) {
   const lines = []; let scene = bg; let head = title;
   for (const e of feed) {
     if (e.scene != null) { if (e.bg) scene = e.bg; if (e.scene) head = e.scene; continue; }
     if (e.bg) { scene = e.bg; continue; }
-    if (e.p != null && !/^\||^#|^-{3}/.test(e.p)) lines.push({ text: e.p.replace(/\*/g, ''), who: e.who || null, scene, head });
+    if (e.p != null && !/^\||^#|^-{3}/.test(e.p)) {
+      // 英文歌詞／文件句後面緊跟的中文翻譯，跟英文放在同一格（湘 12/11：CH01 孩子唱的童謠）
+      const last = lines[lines.length - 1];
+      if (last?.en && !e.who && !/^\*/.test(e.p) && /[\u4e00-\u9fff]/.test(e.p)) { last.text += `\n${e.p.replace(/\*/g, '')}`; last.en = false; continue; }
+      lines.push({ text: e.p.replace(/\*/g, ''), who: e.who || null, scene, head, en: !e.who && /^\*[^*\u4e00-\u9fff]+\*$/.test(e.p) });
+    }
+    // 人物檔案（辨識出這個人）：劇場裡把他的立繪叫出來，不只是旁白（湘 12/11）
+    else if (e.npc && NPCS[e.npc]) lines.push({ text: `【人物檔案】${NPCS[e.npc].name}`, who: null, show: e.npc, scene, head });
     // 湘 12/10 試玩：選了卻沒反應、直接跳檢定卡 → 劇場先演「你做了什麼」和擲骰結果
     else if (e.you) lines.push({ text: `（${e.pushed ? '孤注一擲：' : ''}${e.you.replace(/\*/g, '')}）`, who: null, scene, head });
     else if (e.roll) lines.push({ text: `【${e.roll.skill} ${e.roll.value}】擲出 ${e.roll.roll}・${GRADE_NAME[e.roll.grade]}`, who: null, scene, head });
@@ -54,13 +63,13 @@ export function feedStory(feed, { title = '', bg = null, min = 0, res = null, sa
   for (const l of lines) if (l.who && /^NAME:/.test(l.who)) acts[keyFor(l.who)] = { name: l.who.slice(5), src: [] };
   const slots = { L: null, R: null }; const lastAt = {}; let n = 0;
   const beats = lines.map((l, i) => {
-    const k = l.who ? keyFor(l.who) : null;
+    const k = l.who ? keyFor(l.who) : l.show ? keyFor(l.show) : null;
     if (k && acts[k]?.src.length && !Object.values(slots).includes(k)) { const side = !slots.L ? 'L' : !slots.R ? 'R' : (lastAt[slots.L] || 0) <= (lastAt[slots.R] || 0) ? 'L' : 'R'; slots[side] = k; }
     if (k) lastAt[k] = ++n;
     const cast = Object.entries(slots).filter(([, x]) => x).map(([side, x]) => [x, side]);
     const prev = lines[i - 1]; const sc = l.scene;
     const newHead = i === 0 || l.head !== prev.head; const turn = newHead || sc !== prev.scene;
-    return { ...(turn ? { bg: SCENE_RES[sc] && res != null ? `mw:${sc}@${resTier(res)}` : `mw:${sc}`, cam: [50, 50, 1], tone: '' } : {}), ...(newHead ? { act: l.head, newAct: true } : {}), cast, ...(k ? { who: k } : {}), text: l.text };
+    return { ...(turn ? { bg: SCENE_RES[sc] && res != null ? `mw:${sc}@${resTier(res)}` : `mw:${sc}`, cam: [50, 50, 1], tone: '' } : {}), ...(newHead ? { act: l.head, newAct: true } : {}), cast, ...(k && l.who ? { who: k } : {}), ...sfxOf(l.text), text: l.text };
   });
   const first = lines[0].scene;
   registerStory('mw:feed', { chapter: 'mw', skin: SCENE_CLEAR.has(first) ? 'tide-b-clear' : 'tide-b', noEnd: true, jitter: san == null ? 0 : san <= 30 ? 0.35 : san <= 50 ? 0.12 : 0, /* 湘 12/11：理智低時對話框偶爾震一下 */ music: musicFor(first, id), musicKeep: true, ...(/^(END|BAD|HATCH|FIN)/.test(id || '') ? { pace: 0.6 } : {}), title: lines[0].head || BOOK.title, subtitle: '', endTitle: '', endSmall: '', closeLabel: '繼續', beats }, { actors: acts, bg: bgMap() });

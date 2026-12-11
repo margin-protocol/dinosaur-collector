@@ -2,8 +2,8 @@
 // 封面（調查檔五格）→ 選職業 → 選三位同行居民 → 選存檔格 → 章節（場景正文、文件、擲骰、選項）→ 章末休息、存進調查檔。
 // 規則在 tide.js，劇本在 tide-chNN.js（tools/tide-script.mjs 轉的）。存檔一律走 update(fn)，擲骰先存再畫，重開不能重擲。
 import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
-import { classOf } from './dice.js';
-import { BOOK, ART, PROFS, PROF_ORDER, NPCS, ITEMS, HATCH, CHAPTERS, SLOTS, COMP_PROF, COMP_SKILLS, loadChapter, sceneArt, npcArt, npcGhost, musicFor, profArt } from './tide-data.js';
+import { classOf, coverOf } from './dice.js';
+import { BOOK, ART, PROFS, PROF_ORDER, NPCS, ITEMS, HATCH, CHAPTERS, SLOTS, COMP_PROF, COMP_SKILLS, QICHUAN_PROF, QICHUAN_ORDER, loadChapter, sceneArt, npcArt, npcGhost, musicFor, profArt } from './tide-data.js';
 import * as tide from './tide.js';
 import { feedStory, recapStory, compStory, compSay, compArt, coverName } from './tide-theater.js';
 import { TI, tiDue, tiStory } from './tide-ti.js';
@@ -33,8 +33,10 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     const sc = curScene(r);
     const id = feedStory(r.feed, { title: tide.cleanTitle(sc?.title), bg: locBg(r) || sc?.bg || null, // 地點（診所、港口…）用地點自己的圖（湘 12/10 試玩：劇場一直是教堂）
       res: r.res, san: r.san, id: sc?.id || '' });
-    if (!id) return done(); playTheater(id, done);
+    if (!id) return done(false); playTheater(id, () => done(true));
   });
+  // 劇場演完直接捲到選項（湘 12/11）：剛剛演過的字不用再往下滑一次
+  const toChoices = () => { const el = root?.querySelector('.tide-choices, [data-act="rest"]'); if (!el) return; const tall = el.getBoundingClientRect().height > innerHeight * 0.7; el.scrollIntoView({ block: tall ? 'start' : 'center', behavior: stillMotion() ? 'auto' : 'smooth' }); };
   document.addEventListener('visibilitychange', () => { if (mode === 'play' && !root?.hidden) pauseForHidden(document.hidden); });
   document.addEventListener('theater-music', (e) => { for (const b of root?.querySelectorAll('[data-act="music"]') || []) { b.classList.toggle('is-off', !e.detail.on); b.setAttribute('aria-pressed', String(e.detail.on)); } });
   let mode = 'cover'; let prof = null; let pick = []; let teamCls = 'all'; let slot = null; let busy = false; let notes = false; let chap = null; let chapId = null; let lastSnap = null; let savedTo = null; let fresh = false; // fresh：這次 render 是剛擲完骰，骰子要先轉再停（湘 12/10 要動畫）
@@ -106,11 +108,19 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     return `<div class="tide-comp">${say.map((x) => `<div class="tide-comp__line"><img data-no="${esc(x.no)}"${x.cover ? ` data-cover="${esc(x.cover)}"` : ''} alt=""><p><b>${esc(CHARACTERS[x.no].name)}</b>「${esc(x.text)}」</p></div>`).join('')}</div>`;
   }
 
+  // 棲川市的人（湘 12/11）：CH 系列看名字「・」後面是誰，封面八位看 COVER；其他居民照第一卷職業換算
+  function personOf(no) {
+    const cv = coverOf(no); if (cv) return cv;
+    if (!no.startsWith('CH-')) return null;
+    const who = (CHARACTERS[no]?.name || '').split('・').pop();
+    return who === '小小湘' ? '小湘' : who.replace(/^小(?=ㄊㄧ|ㄅㄅ)/, '');
+  }
+  const clsOf = (no) => QICHUAN_PROF[personOf(no)] || COMP_PROF[classOf(no, CHARACTERS)] || '航海員';
   function teamHtml() {
     const s = getState(); const all = Object.keys(CHARACTERS).filter((no) => s.dex?.[no]);
     // 依職業分（湘 12/10）：同行居民用調查員的六種職業，跟自己同職業的不能帶；上面一排職業小標籤，點了只看那個職業
-    const clsOf = (no) => COMP_PROF[classOf(no, CHARACTERS)] || '航海員';
-    const owned = all.filter((no) => clsOf(no) !== prof); pick = pick.filter((no) => owned.includes(no));
+    const qi = (no) => { const i = QICHUAN_ORDER.indexOf(personOf(no)); return i < 0 ? 99 : i; };
+    const owned = all.filter((no) => clsOf(no) !== prof).sort((a, b) => qi(a) - qi(b) || (a.startsWith('CH-') ? 0 : 1) - (b.startsWith('CH-') ? 0 : 1)); pick = pick.filter((no) => owned.includes(no));
     const groups = PROF_ORDER.filter((k) => owned.some((no) => clsOf(no) === k));
     if (teamCls !== 'all' && !groups.includes(teamCls)) teamCls = 'all';
     const shown = teamCls === 'all' ? owned : owned.filter((no) => clsOf(no) === teamCls);
@@ -292,8 +302,8 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     held = !stillMotion() && run()?.feed?.some((e) => e.roll || e.sanity) ? prev : null;
     fresh = true; await render(); fresh = false; if (top) scrollTop();
     startTheaterMusic(track()); // 走進／走出海底房間就換曲
-    await stageFeed(run()); await tiCheck('step');
-    spinRolls();
+    const played = await stageFeed(run()); await tiCheck('step');
+    spinRolls(); if (played) toChoices();
     // 章末黑幕改成按「回灰鷗旅館休息／闔上這本書」才出來：原本最後一段字還沒讀到就蓋上來（湘 12/11 從頭玩）
   }
 
@@ -307,9 +317,9 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       if (el.dataset.spun) return; el.dataset.spun = '1';
       const die = el.querySelector('.tide-roll__die'); const final = die.dataset.final || die.textContent; const sanity = el.classList.contains('tide-sanity');
       if (still) { die.textContent = final; el.classList.remove('is-pending'); el.classList.add('is-landed'); settled(); return; } // 減少動態效果：不轉，直接亮點數（湘 12/11：原本卡在「？」）
-      el.classList.add('is-rolling'); const t0 = performance.now(); if (sanity) playSfx('tideSanity'); // 湘 12/10 挑的心神檢定音效
+      el.classList.add('is-rolling'); const t0 = performance.now();
       die.textContent = '?'; // 湘 12/10 第二輪試玩：轉動中跳亂數會被當成結果 → 轉的時候只顯示 ?，停下來才出真正的點數
-      let landed = false; const land = () => { if (landed) return; landed = true; clearInterval(tick); die.textContent = final; el.classList.remove('is-pending', 'is-rolling'); el.classList.add('is-landed'); if (sanity && el.classList.contains('is-bad')) shock(el); settled(); };
+      let landed = false; const land = () => { if (landed) return; landed = true; clearInterval(tick); die.textContent = final; el.classList.remove('is-pending', 'is-rolling'); el.classList.add('is-landed'); if (sanity && el.classList.contains('is-bad')) { shock(el); playSfx('tideSanity'); } settled(); }; // 心神檢定音效只在沒撐住時播（湘 12/11）
       const tick = setInterval(() => { if (performance.now() - t0 > (sanity ? 900 : 600)) land(); }, 60);
       setTimeout(land, sanity ? 1500 : 1200); // 湘 12/10 第四輪試玩：計時器被瀏覽器放慢時主框會卡在「？」→ 保底一定停下來
     }, delay);
@@ -334,11 +344,16 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       ov.innerHTML = `<div class="tide-endfx__in">${lines.map((l, i) => `<p class="${i === 0 ? 'is-head' : /^\*/.test(l) ? 'is-rhyme is-en' : /^NEXT/.test(l) ? 'is-next' : i >= 2 ? 'is-rhyme' : 'is-title'}">${i === 1 ? rich(l).replace('／', '<br>') : rich(l)}</p>`).join('')}<small class="tide-endfx__tap">點一下繼續</small></div>`;
       document.body.append(ov);
       // 湘 12/11 第五輪試玩：雲端瀏覽器上還是先淡灰 2～3 秒 → 黑幕跟所有字一出來就是全亮，不做任何淡入，第一下點就關
-      ov.classList.add('is-on', 'is-all'); ov.querySelectorAll('p, .tide-endfx__tap').forEach((el) => el.classList.add('is-in'));
+      // 湘 12/11：「這裡沒跳動畫」→ 黑幕馬上全黑，字用計時器一行一行出來（一出來就是全亮，只有位移跟模糊收起來）；還沒出完時點一下先全部亮，全亮後再點才關
+      ov.classList.add('is-on');
+      const els = [...ov.querySelectorAll('p, .tide-endfx__tap')]; const timers = [];
+      const showAll = () => { timers.forEach(clearTimeout); els.forEach((el) => el.classList.add('is-in')); ov.classList.add('is-all'); };
+      if (stillMotion()) showAll(); else els.forEach((el, i) => timers.push(setTimeout(() => { el.classList.add('is-in'); if (i === els.length - 1) ov.classList.add('is-all'); }, 250 + i * 750)));
       startTheaterMusic('tideEnd');
       let closing = false;
       ov.addEventListener('click', () => {
         if (closing) return;
+        if (!ov.classList.contains('is-all')) return showAll();
         closing = true; ov.classList.add('is-off'); startTheaterMusic(track()); setTimeout(() => ov.remove(), 400); done(); // 先放行下一章，黑幕同時淡掉，不會疊在下一章上要再點一次
       });
     });
@@ -361,9 +376,9 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     if (d.slot) { slot = Number(d.slot); return render(); }
     if (d.act === 'start') {
       const first = CHAPTERS[0]; await ensureChapter(first);
-      const teamSkills = tide.teamSkillsOf(pick.map((no) => classOf(no, CHARACTERS)));
+      const teamSkills = [...new Set(pick.flatMap((no) => COMP_SKILLS[clsOf(no)] || []))];
       await save((s) => { const tt = tide.ensureTide(s); const r = tide.newRun({ prof, team: pick, teamSkills, slot }); tt.run = r; tt.runs++; tide.startChapter(r, chap); return true; });
-      mode = 'play'; lastSnap = null; await render(); scrollTop(); await stageFeed(run()); return tiCheck('step');
+      mode = 'play'; lastSnap = null; await render(); scrollTop(); if (await stageFeed(run())) toChoices(); return tiCheck('step');
     }
     if (d.act === 'resume') { mode = 'play'; lastSnap = run()?.pendingSnap || null; return render(); } // 休息完還沒存檔就重整：回到存檔畫面
     if (d.file != null) {

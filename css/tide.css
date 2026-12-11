@@ -209,8 +209,8 @@
 .tide-endfx.is-off { opacity: 0; transition: opacity .3s; pointer-events: none; }
 .tide-endfx__in { display: grid; gap: 18px; max-width: 420px; }
 .tide-endfx p, .tide-endfx__tap { visibility: hidden; }
-.tide-endfx .is-in { visibility: visible; opacity: 1; } /* 湘 12/10 第四輪：截圖還是淡灰 → 一出現就是全亮，只有很短的位移 */
-@keyframes tideEndIn { from { transform: translateY(5px); } to { transform: none; } }
+.tide-endfx .is-in { visibility: visible; opacity: 1; animation: tideEndIn .7s ease-out both; } /* 湘 12/10 第四輪：截圖還是淡灰 → 一出現就是全亮，只有很短的位移 */
+@keyframes tideEndIn { from { transform: translateY(8px); filter: blur(5px); letter-spacing: .12em; } to { transform: none; filter: none; } }
 .tide-endfx .is-title, .tide-endfx .is-rhyme { color: #f5f2ec; }
 .tide-endfx .is-head { font: 12px var(--font-mono); letter-spacing: .32em; color: #d6d1c8; }
 .tide-endfx .is-title { font-size: 20px; letter-spacing: .06em; }
@@ -221,7 +221,7 @@
 .tide-endfx__tap { font-size: 13px; color: #ece7de; margin-top: 10px; letter-spacing: .1em; }
 .tide-endfx--ch02 .is-head, .tide-endfx--ch02 .is-rhyme { color: #c0262d; text-shadow: 0 0 18px rgba(192,38,45,.35); }
 @keyframes tideRise { to { opacity: 1; filter: blur(0); transform: none; } }
-@media (prefers-reduced-motion: reduce) { .tide-endfx p, .tide-endfx__tap { transition-duration: .01s; } }
+@media (prefers-reduced-motion: reduce) { .tide-endfx p, .tide-endfx__tap { transition-duration: .01s; animation: none; } }
 
 .tide-mini--icon { min-width: 34px; padding-left: 0; padding-right: 0; text-align: center; }
 .tide-mini--icon.is-off { opacity: .4; }
