@@ -189,7 +189,9 @@
 
 /* 擲骰動畫（湘 12/10）：轉的時候灰色、停了才上色；心神檢定沒撐住會震一下、四周泛紅 */
 .tide-roll > div { transition: opacity .45s; }
-.tide-roll.is-pending > div { opacity: .12; }
+.tide-roll.is-pending > div { opacity: 0; }
+.tide-feed > * { transition: opacity .45s; }
+.tide-roll.is-pending ~ * { opacity: 0; } /* 湘 12/11 試玩：骰子還在轉，下面的結果就先看得到 → 停了才出現 */
 .tide-roll.is-pending .tide-roll__die { color: var(--t-muted) !important; border-color: var(--t-line) !important; box-shadow: none !important; }
 .tide-roll.is-rolling .tide-roll__die { animation: tideDieShake .14s linear infinite; }
 .tide-roll.is-landed .tide-roll__die { animation: tideDieLand .55s cubic-bezier(.2, 1.7, .4, 1); }

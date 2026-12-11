@@ -14,7 +14,7 @@
 // 調查檔 files[i] = { name, prof, team, saved, snaps: { '01': 第一章結束時的 run 快照, … } }（RULES 11-1）
 import { PROFS, SKILLS, BASE_SKILL, CLASS_SKILLS, NPC_SHORT, START, MAX, SLOTS, CHAPTERS, HATCH } from './tide-data.js';
 
-export const HUB = { '01:E03': true }; // 劇情類型但要當成 hub 的場景（E03 葬禮：A～D 可以都看，E 等儀式結束才往下）
+export const HUB = { '01:E03': true, '09:E10': true }; // 劇情類型但要當成 hub 的場景（E03 葬禮：A～D 可以都看，E 等儀式結束才往下；09:E10 童謠：一段一段聽，選「不再繼續聆聽」才往下，湘 12/11 試玩）
 // 開放（湘 12/10）：2027-01-01 00:00 開 CH01～03，之後每天 00:00 多開一章，1/8 開完 CH10。測試服全開。
 export const TIDE_OPEN_AT = '2027-01-01T00:00:00+08:00';
 export const CH_DAY = { '01': 0, '02': 0, '03': 0, '04': 1, '05': 2, '06': 3, '07': 4, '08': 5, '09': 6, '10': 7 };
@@ -153,7 +153,6 @@ function sanity(run, fx, rng, tag) {
   if (loss && tag === '海域' && run.prof === '航海員') loss = Math.max(1, Math.floor(loss / 2));
   run.feed.push({ sanity: { roll: r, san: run.san, pass, loss, say: fx.say, a: amountText(fx.sanity[0]), b: amountText(fx.sanity[1]) } });
   stat(run, 'san', -loss, false);
-  if (run.san === 0) run.feed.push({ note: '你的理智歸零了。接下來，你看見的東西會不一樣。', kind: 'broken' });
 }
 
 // 一個結果行
@@ -269,7 +268,7 @@ function advance(run, ch, rng) {
     if (!f) { run.wait = { kind: 'end' }; return run; }
     const sc = sceneOf(ch, f.id);
     if (f.phase === 'body') {
-      const r = exec(run, sc.body, rng, { mode: 'stop', from: f.pc });
+      const r = exec(run, sc.body, rng, { mode: 'stop', from: f.pc, ctx: { tag: sc.tag } }); // 場景標了海域：航海員損失減半（湘 12/11）
       if (r?.die) continue;
       if (r?.end) { run.frames = []; run.wait = { kind: 'end' }; return run; }
       if (r?.go) {
@@ -282,7 +281,7 @@ function advance(run, ch, rng) {
       continue;
     }
     if (f.phase === 'tail') {
-      const r = exec(run, sc.tail, rng, { mode: 'stop' });
+      const r = exec(run, sc.tail, rng, { mode: 'stop', ctx: { tag: sc.tag } });
       if (r?.die) continue;
       if (r?.end) { run.frames = []; run.wait = { kind: 'end' }; return run; }
       if (r?.go) { jump(run, ch, r.go); continue; }
@@ -383,7 +382,8 @@ function rollCheck(run, o, rng, pushed = false) {
 }
 function resolve(run, ch, o, kind, rng, roll = null) {
   const f = top(run); const sc = sceneOf(ch, f.id);
-  const r = exec(run, outcomeBlocks(o, kind), rng, { ctx: { tag: o.tag } });
+  const loc = run.loc ? sc.locs.find((l) => l.key === run.loc) : null;
+  const r = exec(run, outcomeBlocks(o, kind), rng, { ctx: { tag: o.tag || loc?.tag || sc.tag } }); // 選項、地點、場景任一標了海域都算
   if (roll?.gift) for (const b of o.out.ok || []) if (b.fx?.clue && !run.clues[b.fx.clue]) apply(run, { ...b.fx, partial: !b.fx.main }, rng);
   f.chosen = true;
   run.wait = null;
@@ -412,7 +412,7 @@ export function goLoc(run, ch, key, rng = Math.random) {
   if (!l || (run.visited[sc.id] || []).includes(key)) return null;
   run.loc = key; (run.visited[sc.id] ||= []).push(key);
   run.feed = [{ scene: l.name, bg: l.bg || sc.bg || null }]; run.lastBg = l.bg || sc.bg || null;
-  exec(run, l.body, rng);
+  exec(run, l.body, rng, { ctx: { tag: l.tag || sc.tag } });
   if (run.dead) { run.wait = { kind: 'dead' }; return run; }
   run.wait = { kind: 'opts', scene: sc.id, loc: key };
   return run;

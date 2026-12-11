@@ -148,6 +148,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     d = { ...d, en: d.en.map(fill), zh: d.zh.map(fill) };
     return `<figure class="tide-doc">${d.title ? `<figcaption>${esc(d.title)}</figcaption>` : ''}${d.en.length ? `<div class="tide-doc__en">${d.en.map((l) => `<p>${rich(l)}</p>`).join('')}</div>` : ''}${d.zh.length ? `<div class="tide-doc__zh">${d.zh.map((l) => `<p>${rich(l)}</p>`).join('')}</div>` : ''}</figure>`;
   }
+  const itemName = (i) => String(i).replace(/^ITEM-[A-Z]+-\d+\s*/, ''); // 舊存檔的道具名稱前面帶編號（湘 12/11 試玩：畫面上印出 ITEM-MW-005）
   function rollHtml(x) {
     const ok = x.ok; const unit = x.unit ?? (x.roll % 10);
     const dice = x.tens.length > 1 ? `${x.net > 0 ? '加骰' : '減骰'}：擲出 ${x.tens.map((t) => (t * 10 + unit) || 100).join('、')}，取${x.net > 0 ? '小' : '大'}的 ${x.roll}` : '';
@@ -183,7 +184,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       if (e.sanity) { const s = e.sanity; return `<div class="tide-roll tide-sanity${fresh ? ' is-pending' : ''} ${s.pass ? 'is-ok' : 'is-bad'}"><span class="tide-roll__die" data-final="${s.roll}">${fresh && !stillMotion() ? '?' : s.roll}</span><div><b>心神檢定｜理智 ${s.san}，擲 ${s.san} 以下撐住</b><small>${s.pass ? '撐住了' : '動搖了'}（${s.a}／${s.b}）${s.loss ? `・理智 −${s.loss}` : ''}</small>${s.say ? `<em>${esc(s.say)}</em>` : ''}</div></div>`; }
       if (e.stat) return `<span class="tide-chip tide-chip--${e.stat}">${STAT[e.stat]} ${signed(e.d)}</span>`;
       if (e.clue) return `<div class="tide-get"><b>${e.main ? '主線線索' : '線索'}${e.partial ? '（殘缺）' : ''}</b>${esc(e.id ? `${e.id} ` : '')}${esc(e.clue)}</div>`;
-      if (e.item) { const it = ITEMS[e.item]; return `<div class="tide-get tide-get--item">${it ? `<img src="${ART}${it.art}.webp" alt="">` : ''}<span><b>道具</b>${esc(e.item)}</span></div>`; }
+      if (e.item) { const it = ITEMS[itemName(e.item)]; return `<div class="tide-get tide-get--item">${it?.art ? `<img src="${ART}${it.art}.webp" alt="">` : ''}<span><b>道具</b>${esc(itemName(e.item))}</span></div>`; }
       if (e.npc) { const n = NPCS[e.npc]; return n ? `<div class="tide-npc"><i class="tide-npc__pic"><img src="${npcArt(e.npc, r.san)}" alt="">${npcGhost(e.npc, r.san) ? `<img class="tide-ghost" src="${npcArt(e.npc, r.san)}" alt="">` : ''}</i><span><small>人物檔案・${esc(e.npc)}</small><b>${esc(n.name)}</b><em>${esc(n.en)}・${n.age} 歲・${esc(n.role)}</em></span></div>` : ''; }
       if (e.frag) return `<div class="tide-get tide-get--frag"><b>未辨識的旋律・第${'一二三四'[e.frag - 1] || e.frag}段</b>收進了調查筆記${e.have ? `（已收集 ${e.have}／4 段）` : ''}。</div>`; // 湘 12/10 第四輪試玩：「01／04」會被看成收集進度
       if (e.trust) return `<span class="tide-chip">${esc(e.trust)}的信任 ${e.d > 0 ? '↑' : '↓'}</span>`;
@@ -228,7 +229,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     const rhyme = ['*One for the box beneath the ground,*｜一是埋在地下的盒子，', '*Two for the voices, one for the sound.*｜二是兩張嘴在說話，只有一個聲音。'];
     return `<div class="tide-notes"><div class="tide-notes__in"><header><h2>調查筆記</h2><button type="button" class="tide-mini" data-act="notes">關上</button></header>
       <h3>線索 ${clues.length}</h3>${clues.length ? `<ul>${clues.map(([id, c]) => `<li><b>${/^CL-/.test(id) ? esc(id) : ''}</b> ${esc(c.name)}${c.partial ? '（殘缺）' : ''}${c.main ? '<em>主線</em>' : ''}</li>`).join('')}</ul>` : '<p class="tide-note">還沒有。</p>'}
-      <h3>道具</h3>${r.items.length ? `<div class="tide-items">${r.items.map((i) => `<span>${ITEMS[i] ? `<img src="${ART}${ITEMS[i].art}.webp" alt="">` : ''}${esc(i)}</span>`).join('')}</div>` : '<p class="tide-note">還沒有。</p>'}
+      <h3>道具</h3>${r.items.length ? `<div class="tide-items">${r.items.map((i) => `<span>${ITEMS[itemName(i)]?.art ? `<img src="${ART}${ITEMS[itemName(i)].art}.webp" alt="">` : ''}${esc(itemName(i))}</span>`).join('')}</div>` : '<p class="tide-note">還沒有。</p>'}
       <h3>人物檔案</h3>${r.npcs.length ? `<div class="tide-items">${r.npcs.map((n) => `<span><img src="${npcArt(n)}" alt="">${esc(NPCS[n].name)}</span>`).join('')}</div>` : '<p class="tide-note">還沒有。</p>'}
       ${r.rhyme ? `<h3>《晚安，霧汐鎮》</h3>${rhyme.slice(0, CHAPTERS.indexOf(r.ch) + (r.wait?.kind === 'rested' ? 0 : 1) || 1).map((l) => `<p class="tide-p">${rich(l.replace('｜', '　'))}</p>`).join('')}` : ''}
       ${r.frags.length ? `<h3>未辨識的旋律（已收集 ${r.frags.length}／4 段）</h3>${[...r.frags].sort((a, b) => a - b).map((n) => `<p class="tide-p">第${'一二三四'[n - 1] || n}段　<em>${FRAG_TEXT[n] || ''}</em></p>`).join('')}` : ''}

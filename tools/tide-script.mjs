@@ -3,6 +3,7 @@
 // 格式見 dice-book-2/SCRIPT_FORMAT.md。轉不懂的行會列在最後（warn），不會默默吞掉。
 import fs from 'node:fs';
 import path from 'node:path';
+import { fixChapter } from './tide-fixes.mjs';
 
 const DIR = process.argv[2] || '/mnt/project-files/dice-book-2/script';
 const CHS = (process.argv.slice(3).length ? process.argv.slice(3) : ['1', '2']).map((n) => String(n).padStart(2, '0'));
@@ -385,7 +386,7 @@ function speakers(chd, ch) {
 }
 
 for (const ch of CHS) {
-  const data = chapter(ch);
+  const data = fixChapter(ch, chapter(ch)); // 試玩回饋的修正（tools/tide-fixes.mjs）
   verify(data, ch);
   speakers(data, ch);
   const js = `// 自動產生，不要手改：node tools/tide-script.mjs（來源 dice-book-2/script/CH${ch}.md）\nexport default ${JSON.stringify(data)};\n`;
