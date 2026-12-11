@@ -104,7 +104,7 @@ export const ENEMIES = {
     story: { before: "穿過散場的道中，小湘們來到月見町最深處的一間小房間。 這裡沒有燈籠，也沒有月光。 只有一張矮桌，和攤在桌上的一本厚厚名簿。 書頁自己翻動著。 每翻一頁，就有一個名字亮起來，又慢慢暗下去。 禿、番頭新造、太鼓新造、振袖新造…… 全都是這條街上的人。 翻到最後一頁時，小湘們看見了一行還沒乾的墨跡。 是花魁小湘自己的名字。 「我只是……不想再有人被忘記。」 花魁站在門邊，笑得很輕。 「所以這一次，就讓我一個人被忘記吧。」 名簿啪地闔上。 四周的紙頁像雪一樣捲了起來。", after: "最後一張紙落在榻榻米上。 名簿安靜下來，書頁一頁一頁變回空白。 被收走的名字像螢火蟲一樣，一個一個飛回街上。 月見町的天空，第一次亮了。 禿小湘揉揉眼睛，忽然大喊： 「花魁大人！我想起來了！」 大家一個接一個寫下名帖，堆滿了整張矮桌。 小湘把那疊名帖捧到花魁面前。 「花魁大人，這次換我們記得妳。」 花魁看著第一張名帖上的字，看了很久很久。 然後，她輕聲念出了那個名字。 她自己的名字。" } },
   // 第五章《沒有下班的國度》（湘 12/11 企劃）：舞台是永勤之國。敵人是制度的形狀，不是某個人。
   // 每隻有一組敵人技能（side.js SKILL_INFO 的 family／flipflop／audit／wage／tower，湘的概念技能拆成幾個效果，各有破解）。
-  // 首勝拿信物（WORKDAY_KEEPSAKES），五件收齊送 No.142 準時下班・小湘。圖還沒畫：art 是預定檔名，沒圖會顯示 emoji。
+  // 首勝拿信物（WORKDAY_KEEPSAKES），五件收齊送 No.142 準時下班・小湘。信物圖 assets/keepsakes/chapter-05/（湘 12/11 交）。
   'honey-contract': { bio: "由粉紅緞帶、愛心貼紙和契約紙張組成的小生物，住在永勤之國的城門口。每當有人想走，就用緞帶把對方纏住，溫柔地問：「你是不是對我們沒有感情了？」", stage: '5-1', name: '蜜語契約獸', emoji: '🎀', art: 'chapter-05/ch5-01-honey-contract', power: 165, minutes: 90, weak: ['friends', 'daily'], skill: 'family', keepsake: 'ws-contract',
     intro: "「歡迎加入！我們這裡不講那些冷冰冰的勞動關係。來，契約簽這裡，下班時間那一格空著就好。」", weakTag: "今天有約了", weakHit: "「咦？妳說今天跟朋友約好要吃晚餐？……可是我們也是妳的家人呀！」緞帶纏到一半，被小湘們解開了。",
     win: "「好嘛……妳要走就走。那這份契約，下班時間妳自己填吧。」", lose: "「你看，大家都還在呀。就幫這一次嘛，一家人不計較的。」",
@@ -146,11 +146,11 @@ const ORDER = CHAPTERS.flatMap((c) => c.stages);
 
 // 第五章信物（湘的企劃原文）：每關第一次打贏拿一件，存在 state.battle.keepsakes[id]＝拿到的時間；五件收齊送 No.142
 export const WORKDAY_KEEPSAKES = [
-  { id: 'ws-contract', stage: 'honey-contract', name: '寫有下班時間的契約', emoji: '📜', tag: '界線', text: '工作不是生命的全部。', note: '感情可以是額外的贈禮，卻不該成為索取勞動的理由。' },
-  { id: 'ws-note', stage: 'dusk-chameleon', name: '無法被竄改的便條紙', emoji: '🗒️', tag: '事實', text: '曾經說過的話不會憑空消失。', note: '記錄不是不信任，而是讓事實不必依附於權力。' },
-  { id: 'ws-record', stage: 'audit-owl', name: '被歸還的時間紀錄', emoji: '⏱️', tag: '時間', text: '每一刻付出都曾真實存在。', note: '沒有被記錄的勞動，並不因此失去存在過的事實。' },
-  { id: 'ws-pay', stage: 'wage-devourer', name: '足額的薪資袋', emoji: '💼', tag: '價值', text: '勞動值得相應的報酬。', note: '報酬不是恩惠，承諾也不是可以單方面修改的贈品。' },
-  { id: 'ws-name', stage: 'tower-lord', name: '沒有被塗去的姓名', emoji: '🪪', tag: '尊嚴', text: '你不是任何組織的附屬品。', note: '你可以離開一個地方，而不必否定曾經在那裡付出的自己。' },
+  { id: 'ws-contract', art: 'assets/keepsakes/chapter-05/ws-contract.webp', stage: 'honey-contract', name: '寫有下班時間的契約', emoji: '📜', tag: '界線', text: '工作不是生命的全部。', note: '感情可以是額外的贈禮，卻不該成為索取勞動的理由。' },
+  { id: 'ws-note', art: 'assets/keepsakes/chapter-05/ws-note.webp', stage: 'dusk-chameleon', name: '無法被竄改的便條紙', emoji: '🗒️', tag: '事實', text: '曾經說過的話不會憑空消失。', note: '記錄不是不信任，而是讓事實不必依附於權力。' },
+  { id: 'ws-record', art: 'assets/keepsakes/chapter-05/ws-record.webp', stage: 'audit-owl', name: '被歸還的時間紀錄', emoji: '⏱️', tag: '時間', text: '每一刻付出都曾真實存在。', note: '沒有被記錄的勞動，並不因此失去存在過的事實。' },
+  { id: 'ws-pay', art: 'assets/keepsakes/chapter-05/ws-pay.webp', stage: 'wage-devourer', name: '足額的薪資袋', emoji: '💼', tag: '價值', text: '勞動值得相應的報酬。', note: '報酬不是恩惠，承諾也不是可以單方面修改的贈品。' },
+  { id: 'ws-name', art: 'assets/keepsakes/chapter-05/ws-name.webp', stage: 'tower-lord', name: '沒有被塗去的姓名', emoji: '🪪', tag: '尊嚴', text: '你不是任何組織的附屬品。', note: '你可以離開一個地方，而不必否定曾經在那裡付出的自己。' },
 ];
 export const WORKDAY_RESIDENT = '142'; // 準時下班・小湘（SSR 主線限定，不進蛋池）
 export const workdayKeepsakes = (state) => WORKDAY_KEEPSAKES.filter((k) => state.battle?.keepsakes?.[k.id]);

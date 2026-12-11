@@ -1,5 +1,7 @@
 # No.142 準時下班・小湘（湘 12/11）
 
+> 立繪 assets/characters/siang-142-clock-out.webp（湘 12/11 交，原檔 between-pages/chapter-five/original/）。湘說台詞德寶直接寫：照立繪補了米色針織外套、紅緞帶紙袋、布丁罐、口袋裡的工作證、路燈。
+
 SSR・主線限定（第五章五件信物收齊送），系列：紀念限定（special，不進蛋池）。稱號：時間的所有者。
 
 ## 湘的原稿（已接）

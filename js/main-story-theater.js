@@ -34,7 +34,7 @@ const CH = {
   2: { name: '烏雲山谷', bg: 'valley', clues: 3 },
   3: { name: '故障的玩具星球', bg: 'mainToy', clues: 3 },
   4: { name: '花街無名帖', bg: 'tsukimi', clues: 4 },
-  5: { name: '沒有下班的國度', bg: 'wsCity', clues: 5, clueLabel: '📜 信物' }, // 第五章打完後拿的是信物（Boss 那件在終章劇場）
+  5: { name: '沒有下班的國度', bg: 'wsCity', clues: 5, clueLabel: '📜 信物', skin: 'paper' }, // paper：湘 12/11 要字直接寫在場景圖下方的紙框裡 // 第五章打完後拿的是信物（Boss 那件在終章劇場）
 };
 const W = [50, 50, 1];
 const L = (k) => [['siang', 'L'], [k, 'R']];
@@ -278,7 +278,7 @@ const STAGES = {
       { text: '小湘在城裡走了一圈。這個家裡，只有某些成員需要犧牲自己的時間。' },
       { text: '其他成員負責提醒他們，要有家庭意識。' },
       { text: '她拿起筆，在契約空白的那一格寫上：下午六點。' },
-      { clue: '寫有下班時間的契約' },
+      { clue: '寫有下班時間的契約', img: 'assets/keepsakes/chapter-05/ws-contract.webp' },
     ] },
   'dusk-chameleon': { ch: 5, code: '5-2', name: '朝暮變色龍',
     before: [
@@ -295,7 +295,7 @@ const STAGES = {
       { text: '變色龍跑走時掉了一張便條紙。牆上的字還在陸續消失，這張紙上的字一行都沒少。' },
       { text: '發布、否認、撤回、修改，全部照時間排好。' },
       { who: 'siang', text: '「下次誰再說『我什麼時候說過』，就拿這張給他看。」' },
-      { clue: '無法被竄改的便條紙' },
+      { clue: '無法被竄改的便條紙', img: 'assets/keepsakes/chapter-05/ws-note.webp' },
     ] },
   'audit-owl': { ch: 5, code: '5-3', name: '千目稽核官',
     before: [
@@ -311,7 +311,7 @@ const STAGES = {
       { text: '檔案館最底層的抽屜打開了，裡面是一疊疊的時間紀錄，每一張都寫著名字。' },
       { text: '那位居民在第三疊找到了自己的，從第一張往後翻。' },
       { text: '「這天我有來。這天也有。」' },
-      { clue: '被歸還的時間紀錄' },
+      { clue: '被歸還的時間紀錄', img: 'assets/keepsakes/chapter-05/ws-record.webp' },
     ] },
   'wage-devourer': { ch: 5, code: '5-4', name: '吞薪巨獸',
     before: [
@@ -330,7 +330,7 @@ const STAGES = {
       { act: '一枚不少', cast: L('wsWage'), who: 'wsWage', text: '「……好吧，帳重新算。」' },
       { text: '金庫裡塞滿了沒發出去的金幣，每袋都綁著名牌。' },
       { text: '小湘把薪資袋交還給居民。最後一袋綁著她自己的名字，她數了兩次，一枚不少。' },
-      { clue: '足額的薪資袋' },
+      { clue: '足額的薪資袋', img: 'assets/keepsakes/chapter-05/ws-pay.webp' },
     ] },
   'tower-lord': { ch: 5, code: '5-B', name: '永勤之主・無責者', boss: true,
     before: [
@@ -357,13 +357,13 @@ function build(id, part) {
   const st = STAGES[id], ch = CH[st.ch];
   const raw = st[part];
   const beats = raw.map((b, i) => {
-    if (b.clue) return { card: `${ch.clueLabel || '🔍 線索'} ${clueCount(id)} / ${ch.clues}`, sub: b.clue };
+    if (b.clue) return { card: `${ch.clueLabel || '🔍 線索'} ${clueCount(id)} / ${ch.clues}`, sub: b.clue, ...(b.img ? { img: b.img } : {}) };
     return i === 0 ? { bg: ch.bg, cam: W, tone: '', ...b } : b;
   });
   if (part === 'before') beats.unshift({ card: st.first ? `第${'一二三四五'[st.ch - 1]}章・${ch.name}` : `${st.code}${st.boss ? ' · BOSS' : ''}`, sub: st.first ? `${st.code} ${st.name}` : st.name });
   const label = part === 'before' ? '開打前' : '打完後';
   return {
-    chapter: `main-${st.ch}`, skin: '', title: st.name, subtitle: `${st.code}・${label}`,
+    chapter: `main-${st.ch}`, skin: ch.skin || '', title: st.name, subtitle: `${st.code}・${label}`,
     endSmall: `第 ${st.ch} 章 · ${ch.name} · ${st.code} ${label}`,
     endTitle: part === 'before' ? `${st.code}《${st.name}》` : `${st.code}《${st.name}》・完`,
     endNote: part === 'before' ? '準備好了就出發吧。這段劇情在關卡頁隨時可以重看。' : '線索收進了咕咕的故事檔案館。這段劇情在關卡頁隨時可以重看。',

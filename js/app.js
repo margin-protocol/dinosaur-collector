@@ -5301,7 +5301,10 @@ function renderBattle() {
       const ksList = battle.WORKDAY_KEEPSAKES.filter(k => ch.stages.includes(k.stage)); // 第五章信物列（湘 12/11）
       if (ksList.length) {
         const owned = state.battle?.keepsakes || {}; const n = ksList.filter(k => owned[k.id]).length;
-        const row = el('p', 'battle-keepsakes', `信物 ${n} / ${ksList.length}　${ksList.map(k => owned[k.id] ? k.emoji : '▫️').join(' ')}${n === ksList.length ? '　收齊了' : `　收齊送${CHARACTERS[battle.WORKDAY_RESIDENT]?.name || '主線限定居民'}`}`);
+        const row = el('p', 'battle-keepsakes', `信物 ${n} / ${ksList.length}`);
+        const icons = el('span', 'battle-keepsakes__icons'); // 信物圖（湘 12/11 交），沒拿到是灰色剪影
+        ksList.forEach(k => { const im = document.createElement('img'); im.src = k.art; im.alt = owned[k.id] ? k.name : '？'; im.loading = 'lazy'; im.className = owned[k.id] ? '' : 'is-locked'; im.onerror = () => im.replaceWith(document.createTextNode(owned[k.id] ? k.emoji : '▫️')); icons.append(im); });
+        row.append(icons, `${n === ksList.length ? '收齊了' : `收齊送${CHARACTERS[battle.WORKDAY_RESIDENT]?.name || '主線限定居民'}`}`);
         row.title = ksList.map(k => owned[k.id] ? `${k.name}｜${k.tag}：${k.text}` : '？？？').join('\n');
         row.hidden = grid.hidden; sec.append(h, grid, row); return sec;
       }

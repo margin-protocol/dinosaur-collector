@@ -431,7 +431,10 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .enemy-art.is-big { width:120px; } .enemy-art.is-big .enemy-art__emoji { font-size:64px; }
 .battle-stages { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:6px; }
 .battle-stages > .battle-stage-card.is-boss:last-child:nth-child(odd) { grid-column:1 / -1; } /* 第四章 5 關：落單的 Boss 卡占滿一整列 */
-.battle-keepsakes { margin:2px 2px 8px; font-size:.85rem; color:var(--muted, #8a7a6a); }
+.battle-keepsakes { margin:2px 2px 8px; font-size:.85rem; color:var(--muted, #8a7a6a); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.battle-keepsakes__icons { display:inline-flex; gap:4px; }
+.battle-keepsakes__icons img { width:30px; height:30px; object-fit:contain; }
+.battle-keepsakes__icons img.is-locked { filter:grayscale(1) brightness(.35) opacity(.35); }
 .battle-stage-card { display:grid; grid-template-columns:52px 1fr; align-items:center; gap:8px; padding:8px; border-radius:14px; border:1px solid #ffffff1f; background:#ffffff0a; color:inherit; text-align:left; }
 .battle-stage-card .enemy-art { width:52px; }
 .battle-stage-card.is-boss { border-color:#f0a8c066; background:#f0a8c010; }

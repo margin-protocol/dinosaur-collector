@@ -232,3 +232,16 @@
 /* 潮汐之下：理智低時對話框偶爾抖一下（湘 12/11） */
 .epi__box.is-jitter { animation: epi-jitter .5s steps(2, end) 1; }
 @keyframes epi-jitter { 0% { transform: translate(0,0); } 15% { transform: translate(-5px,1px) skewX(-1.5deg); } 30% { transform: translate(4px,-2px); } 45% { transform: translate(-3px,2px) skewX(1deg); filter: drop-shadow(2px 0 0 rgba(170,20,30,.55)); } 60% { transform: translate(3px,0); } 80% { transform: translate(-1px,1px); filter: none; } 100% { transform: none; } }
+
+/* 紙框（主線第五章，湘 12/11）：場景圖下方畫好了紙框，對話直接寫在框裡，不疊深色對話框 */
+.epi__stage[data-skin="paper"]::after { background:none; }
+.epi__stage[data-skin="paper"] .epi__box { left:9%; right:9%; bottom:5.5%; min-height:20%; padding:4px 4px 20px; border:0; border-radius:0; background:none; box-shadow:none; color:#3d302a; }
+.epi__stage[data-skin="paper"] .epi__name { position:static; display:block; width:max-content; margin:0 0 2px; padding:0 0 1px; border-radius:0; border-bottom:1px solid #a0705c88; background:none; color:#8a4b3c; font-size:12.5px; letter-spacing:.12em; }
+.epi__stage[data-skin="paper"] .epi__text { margin:0; color:#3d302a; font-size:14.5px; line-height:1.65; }
+.epi__stage[data-skin="paper"] .epi__box.is-narration .epi__text { color:#5c4b42; font-size:14px; }
+.epi__stage[data-skin="paper"] .epi__count { left:4px; bottom:0; color:#9a8576; }
+.epi__stage[data-skin="paper"] .epi__hint { right:4px; bottom:0; color:#8a4b3c; }
+.epi__stage[data-skin="paper"] .epi__actor { bottom:30%; width:44%; }
+.epi__stage[data-skin="paper"] .epi__actor.is-R { width:46%; }
+.epi__stage[data-skin="paper"] .epi__act { top:14%; }
+.epi__stage[data-skin="paper"] .epi__actor.is-C { width:48%; }
