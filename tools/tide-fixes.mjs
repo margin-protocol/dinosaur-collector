@@ -216,6 +216,9 @@ const FIX = {
     // E14 家的定義：「我們會記住這個回答。」在你回答之前就說了 → 那幾句搬到回答之後（湘 12/11 從頭玩）
     const e14 = scene(data, 'E14'); const k = e14 ? e14.body.findIndex((b) => b.p === '「我們會記住這個回答。」') : -1;
     if (k >= 0 && !e14.tail.length) e14.tail = e14.body.splice(k);
+    // E07 職業觀察：劇本每個職業寫成一整段，畫面上擠成一塊；其他場景都是一句一行（湘 12/11「拆」）
+    const e7 = scene(data, 'E07');
+    for (const b of e7?.body || []) if (b.then) b.then = b.then.flatMap((x) => (typeof x.p === 'string' && !x.who ? x.p.match(/[^。]+。?/g).map((t) => ({ p: t })) : [x]));
   },
   '10'(data) {
     // E04：劇本的說話人標籤（「芬奇：」）單獨一行 → 改成「芬奇小姐說：」（湘 12/11 實機：直接拿掉會看不出誰在說話）；韋爾依 RES 的模樣寫成敘述
