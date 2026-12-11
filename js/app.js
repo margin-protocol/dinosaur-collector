@@ -860,7 +860,7 @@ function renderEggChoices() {
     $('egg-picker-note').textContent = side ? `選一顆蛋放進這一格，主架的蛋不會動。原本的「${sideName}」會回到暫放架，進度都還在。` : '選一顆蛋放進這一格副架，主架的蛋不會動；放在副架的蛋也會自動保溫。';
    } else {
     $('egg-picker-title').textContent = '選擇培育的蛋';
-    $('egg-picker-note').textContent = firstHatched ? `先選一個分類。換蛋時，已經注入能量的蛋會放上暫放架（最多 ${SHELF_MAX} 顆），進度不會消失。` : '本源蛋是首次相遇的禮物；完成第一次孵化後，就能培育其他的蛋。';
+    $('egg-picker-note').textContent = firstHatched ? `先選一個分類。換蛋時，已經注入能量的蛋會放上暫放架（最多 ${SHELF_MAX} 顆），進度不會消失。用不到的蛋：點進那一種蛋，最下面有「⇄ 拿去換」。` : '本源蛋是首次相遇的禮物；完成第一次孵化後，就能培育其他的蛋。';
    }
     const tiles = eggCategories().map(id => {
       const egg = EGGS[id]; const info = categoryInfo(id);
