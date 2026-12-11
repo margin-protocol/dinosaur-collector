@@ -15,13 +15,26 @@ const ACTORS = {
   mainMirror: { name: '忘顏銅鏡', src: [`${E4}ch4-03-faceless-mirror.webp`] },
   mainFloat: { name: '無面花車', src: [`${E4}ch4-04-faceless-float.webp`] },
 };
-const BG = { mainConv: 'assets/places/conv.webp', mainToy: 'assets/scene/ch3-toy-planet-battle.webp' };
+// 第五章（湘 12/11）：敵人圖還沒畫，先放預定檔名，載不到就換成 emoji（wsArt）；圖來了直接放進 assets/enemies/chapter-05/ 就會換上
+const E5 = 'assets/enemies/chapter-05/';
+export const emojiArt = (e) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50" y="70" font-size="62" text-anchor="middle">${e}</text></svg>`)}`;
+const wsArt = (file, e) => [`${E5}${file}.webp`, emojiArt(e)];
+Object.assign(ACTORS, {
+  wsContract: { name: '蜜語契約獸', src: wsArt('ch5-01-honey-contract', '🎀') },
+  wsChameleon: { name: '朝暮變色龍', src: wsArt('ch5-02-dusk-chameleon', '🦎') },
+  wsOwl: { name: '千目稽核官', src: wsArt('ch5-03-audit-owl', '🦉') },
+  wsWage: { name: '吞薪巨獸', src: wsArt('ch5-04-wage-devourer', '💰') },
+  wsLord: { name: '永勤之主・無責者', src: wsArt('ch5-boss-tower-lord', '🗼') },
+});
+const S5 = 'assets/storybooks/chapter-five/'; // 場景圖還沒畫：沒有圖就不放背景
+const BG = { mainConv: 'assets/places/conv.webp', mainToy: 'assets/scene/ch3-toy-planet-battle.webp', wsCity: 'assets/scene/ch5-workday-battle.webp', wsTower: `${S5}tower-top.webp` };
 
 const CH = {
   1: { name: '布丁失竊事件', bg: 'mainConv', clues: 3 },
   2: { name: '烏雲山谷', bg: 'valley', clues: 3 },
   3: { name: '故障的玩具星球', bg: 'mainToy', clues: 3 },
   4: { name: '花街無名帖', bg: 'tsukimi', clues: 4 },
+  5: { name: '沒有下班的國度', bg: 'wsCity', clues: 5, clueLabel: '📜 信物' }, // 第五章打完後拿的是信物（Boss 那件在終章劇場）
 };
 const W = [50, 50, 1];
 const L = (k) => [['siang', 'L'], [k, 'R']];
@@ -248,6 +261,89 @@ const STAGES = {
       { act: '名簿闔上', flash: 'big', cast: L('book'), text: '名簿啪地闔上。四周的紙頁像雪一樣捲了起來。' },
       { who: 'book', text: '「契約已成。她用自己的名字，換所有人都不被遺忘。……妳們，是來毀約的嗎？」' },
     ] },
+  // 第五章《沒有下班的國度》（湘 12/11 企劃原文拆成對白，德寶只補接話）
+  'honey-contract': { ch: 5, code: '5-1', name: '蜜語契約獸', first: true,
+    before: [
+      { act: '沒有署名的信', cast: [['siang', 'L']], text: '研究室收到一封沒有署名的信。' },
+      { note: { title: '求救信', lines: ['我已經完成今天的工作了。', '可是今天一直沒有結束。', '請問，我可以回家了嗎？'], by: '（沒有署名）' } },
+      { text: '循著郵戳，小湘找到一座永遠亮著燈的城市。這裡沒有夜晚，只有還沒結束的工作日。' },
+      { act: '入職禮物', text: '城門掛滿彩帶，廣播放著歡樂的音樂。每位新來的人都會收到一份入職禮物：一張沒有填寫下班時間的契約。' },
+      { cast: L('wsContract'), who: 'wsContract', text: '「我們這裡不講究那些冷冰冰的勞動關係。」' },
+      { who: 'wsContract', text: '「大家都是一家人，有困難當然要互相幫忙呀！」' },
+      { who: 'siang', text: '「那下班時間那一格呢？」' },
+      { who: 'wsContract', text: '「你是不是對我們沒有感情了？」' },
+    ],
+    after: [
+      { act: '下午六點', cast: L('wsContract'), who: 'wsContract', text: '「好嘛……妳要走就走。那這份契約，下班時間妳自己填吧。」' },
+      { text: '小湘在城裡走了一圈。這個家裡，只有某些成員需要犧牲自己的時間。' },
+      { text: '其他成員負責提醒他們，要有家庭意識。' },
+      { text: '她拿起筆，在契約空白的那一格寫上：下午六點。' },
+      { clue: '寫有下班時間的契約' },
+    ] },
+  'dusk-chameleon': { ch: 5, code: '5-2', name: '朝暮變色龍',
+    before: [
+      { act: '會轉向的告示牌', cast: [['siang', 'L']], text: '城市第二區是一座不斷改變方向的迷宮。' },
+      { text: '居民照著告示牌往左走，下一秒，告示牌轉向了右邊。' },
+      { cast: L('wsChameleon'), who: 'wsChameleon', text: '「你為什麼往左？」' },
+      { text: '「可是您剛剛說……」一位居民小聲回答。' },
+      { who: 'wsChameleon', text: '「我什麼時候說過？」' },
+      { text: '居民想翻出剛才的指令，牆上的字已經自己消失了。' },
+      { text: '走錯路的人都受了處罰。設告示牌的人，一次也沒有。' },
+    ],
+    after: [
+      { act: '便條紙', cast: L('wsChameleon'), who: 'wsChameleon', text: '「好啦，我說過。……但我不是那個意思。」' },
+      { text: '變色龍跑走時掉了一張便條紙。牆上的字還在陸續消失，這張紙上的字一行都沒少。' },
+      { text: '發布、否認、撤回、修改，全部照時間排好。' },
+      { who: 'siang', text: '「下次誰再說『我什麼時候說過』，就拿這張給他看。」' },
+      { clue: '無法被竄改的便條紙' },
+    ] },
+  'audit-owl': { ch: 5, code: '5-3', name: '千目稽核官',
+    before: [
+      { act: '檔案館', cast: [['siang', 'L']], text: '城市第三區是一座巨大的檔案館。每張工作桌上方都懸掛著眼睛。' },
+      { text: '眼睛記下每個人幾點抵達、幾點離開、喝了幾次水、離開座位多久。' },
+      { text: '檔案館門口，一位居民握著一張空白的出勤紀錄，等了很久。' },
+      { text: '「他們說，沒有紀錄就代表我沒有來過。」' },
+      { text: '「可是……那些我做完的工作，明明都還在啊。」' },
+      { cast: L('wsOwl'), who: 'wsOwl', text: '「很抱歉，您沒有調閱權限。」' },
+    ],
+    after: [
+      { act: '最底層的抽屜', cast: L('wsOwl'), who: 'wsOwl', text: '「……調閱申請，核准。」' },
+      { text: '檔案館最底層的抽屜打開了，裡面是一疊疊的時間紀錄，每一張都寫著名字。' },
+      { text: '那位居民在第三疊找到了自己的，從第一張往後翻。' },
+      { text: '「這天我有來。這天也有。」' },
+      { clue: '被歸還的時間紀錄' },
+    ] },
+  'wage-devourer': { ch: 5, code: '5-4', name: '吞薪巨獸',
+    before: [
+      { act: '薪資分配所', cast: [['siang', 'L']], text: '城市第四區是薪資分配所。居民每天把一部分時間投進巨大的機器，換取生活需要的金幣。' },
+      { text: '最近，機器宣布城市營運困難，所有居民都必須少領一些。' },
+      { cast: L('wsWage'), who: 'wsWage', text: '「這是為了我們共同的未來。」' },
+      { text: '小湘抬頭，高塔頂端燈火通明，正在舉辦一場盛大的宴會。' },
+      { text: '有人問分配所的管理員，為什麼自己的金幣比原先承諾的少。' },
+      { who: 'wsWage', text: '「我們已經重新評估你的價值了。」' },
+      { text: '「什麼時候？」' },
+      { who: 'wsWage', text: '「上個月。」' },
+      { text: '「為什麼現在才告訴我？」' },
+      { who: 'wsWage', text: '「你應該要主動關心自己的權益呀。」' },
+    ],
+    after: [
+      { act: '一枚不少', cast: L('wsWage'), who: 'wsWage', text: '「……好吧，帳重新算。」' },
+      { text: '金庫裡塞滿了沒發出去的金幣，每袋都綁著名牌。' },
+      { text: '小湘把薪資袋交還給居民。最後一袋綁著她自己的名字，她數了兩次，一枚不少。' },
+      { clue: '足額的薪資袋' },
+    ] },
+  'tower-lord': { ch: 5, code: '5-B', name: '永勤之主・無責者', boss: true,
+    before: [
+      { act: '高塔頂端', bg: 'wsTower', cam: W, cast: [['siang', 'L']], text: '小湘終於抵達高塔頂端。這裡沒有暴君，也沒有兇惡的管理者，只有一張巨大的椅子。' },
+      { text: '椅子上坐著一具沒有面孔的人偶，身上掛滿了歷代管理者留下的勳章。' },
+      { act: '城市名冊', text: '高塔深處放著一本厚重的城市名冊，記錄了所有曾經在這裡工作的居民。其中有許多名字被塗黑了。' },
+      { text: '那些人修築過城市、維護過機器、撰寫過守則、照顧過新來的居民，有人在城市最艱難的時候留了下來。' },
+      { text: '只要他們選擇離開，所有貢獻就會被重新歸類為高塔的成果。' },
+      { cast: L('wsLord'), who: 'wsLord', text: '「離開的人，代表他們不認同我們的理念。」' },
+      { who: 'wsLord', text: '「既然不認同，又怎麼能算是我們的一部分？」' },
+      { act: '最後一頁', text: '小湘翻開《幸福勞動守則》的最後一頁。那裡只有一句話。' },
+      { flash: 'big', text: '「所有成果歸於高塔，所有過失歸於個人。」' },
+    ] },
 };
 
 export const MAIN_STAGE_IDS = Object.keys(STAGES);
@@ -261,10 +357,10 @@ function build(id, part) {
   const st = STAGES[id], ch = CH[st.ch];
   const raw = st[part];
   const beats = raw.map((b, i) => {
-    if (b.clue) return { card: `🔍 線索 ${clueCount(id)} / ${ch.clues}`, sub: b.clue };
+    if (b.clue) return { card: `${ch.clueLabel || '🔍 線索'} ${clueCount(id)} / ${ch.clues}`, sub: b.clue };
     return i === 0 ? { bg: ch.bg, cam: W, tone: '', ...b } : b;
   });
-  if (part === 'before') beats.unshift({ card: st.first ? `第${'一二三四'[st.ch - 1]}章・${ch.name}` : `${st.code}${st.boss ? ' · BOSS' : ''}`, sub: st.first ? `${st.code} ${st.name}` : st.name });
+  if (part === 'before') beats.unshift({ card: st.first ? `第${'一二三四五'[st.ch - 1]}章・${ch.name}` : `${st.code}${st.boss ? ' · BOSS' : ''}`, sub: st.first ? `${st.code} ${st.name}` : st.name });
   const label = part === 'before' ? '開打前' : '打完後';
   return {
     chapter: `main-${st.ch}`, skin: '', title: st.name, subtitle: `${st.code}・${label}`,

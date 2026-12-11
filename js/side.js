@@ -59,6 +59,15 @@ Object.assign(SKILL_INFO, {
   frozen: { name: '凍結足跡', text: '腳印被凍在原地，同系列加成不算、全隊戰力 −10%', counter: '隊上有打雷小湘：雷聲把屋簷的雪震下來' },
   display: { name: '收進玻璃框', text: '隊上戰力最高的一位被收進玻璃框，不算戰力', counter: '隊上有下雪小湘：「融化也不是一件可怕的事。」' },
 });
+// 主線第五章《沒有下班的國度》（湘 12/11）：湘的概念技能拆成幾個效果，一隻一組；Boss 的四個效果各自用前面學到的破解
+Object.assign(SKILL_INFO, {
+  family: { name: '我們是一家人', text: '一家人不計較（全隊戰力 −10%）、你就幫這一次（討伐時間 +25%）、我對你很失望（好感還沒到 Lv.3 的居民戰力 −30%）', counter: '隊上有好感 Lv.5 的居民：真正在乎妳的人，不會用感情要妳加班' },
+  flipflop: { name: '昨日的命令已經失效', text: '我不是這個意思（剋制加成不算）、你應該要自己想到（戰力最高的一位戰力減半）、這不是早就說過了嗎（全隊戰力 −10%）', counter: '隊上有律師／檢察官／法官ㄊㄧ或程不言：每一句都記下來了' },
+  audit: { name: '請證明你曾經努力', text: '請提供相關佐證（N、R 居民戰力 −30%）、您無權調閱（全隊戰力 −10%）、未登錄即未發生（料理、稱號、信物、居民技能加成都不算）', counter: '隊上有相遇滿 30 天的居民：一起過的日子都在' },
+  wage: { name: '感謝你的共體時艱', text: '營運考量（全隊戰力 −15%）、額外工作是學習機會（料理加成被吞掉）、共體時艱（打贏的能量、化石減半）', counter: '三位都是同一個系列：大家一起去談' },
+  tower: { name: '所有過失歸於個人', text: '這是個案問題（剋制不算）、我們一直都是這樣做的（全隊戰力 −15%）、不適合就離開（戰力最高、好感還沒到 Lv.5 的一位不算戰力）、組織永續（羈絆加成不算）', counter: '四個各自破解：ㄊㄧ或程不言／相遇滿 30 天的居民／好感 Lv.5 不會被趕走／三位同系列' },
+});
+export const LAW_WITNESS = ['115', '116', '120']; // 律師ㄊㄧ、檢察官ㄊㄧ、法官ㄊㄧ
 const SEVEN = ['聞止水', '徐汀云', '游未遲', '杜今朝', '程不言', '林晏洄', '簡牧陽'];
 const hasWho = (nos, who) => nos.some((no) => (CHARACTERS[no]?.name || '').includes(who));
 // 動物小湘分類（萬物不標價的技能、成就用）
@@ -324,7 +333,7 @@ export function lineSeriesBonus(lineId, nos) {
 
 // 將軍技能：回傳這一隊會被怎麼影響（teamPower 用）
 // opts.level(no)、opts.fed(no)：好感等級、有沒有吃過料理（rumor 免疫判斷）
-export function skillEffect(skill, nos, { level = () => 1, fed = () => false, power = () => 0 } = {}) {
+export function skillEffect(skill, nos, { level = () => 1, fed = () => false, power = () => 0, met = () => 0 } = {}) {
   const county = nos.filter((no) => CHARACTERS[no]?.series === 'county').length;
   const all = nos.length > 0 && county === nos.length && nos.length >= 3;
   const animals = nos.filter((no) => CHARACTERS[no]?.series === 'animals').length;
@@ -365,6 +374,23 @@ export function skillEffect(skill, nos, { level = () => 1, fed = () => false, po
   if (skill === 'nav') return hasWho(nos, '聞止水') ? ok : { mult: 0.85 };
   if (skill === 'dark') return hasWho(nos, '杜今朝') ? ok : { mult: 0.8 };
   if (skill === 'role') return hasWho(nos, '游未遲') ? ok : { noBuffs: true, noBond: true, mult: 1 };
+  // 沒有下班的國度（主線第五章）
+  if (['family', 'flipflop', 'audit', 'wage', 'tower'].includes(skill)) {
+    const top = (list) => (list.length ? list.reduce((a, b) => (power(b) > power(a) ? b : a)) : null);
+    const law = nos.some((no) => LAW_WITNESS.includes(no)) || hasWho(nos, '程不言');
+    const old = nos.some((no) => met(no) >= 30);
+    const union = nos.length >= 3 && nos.every((no) => CHARACTERS[no]?.series && CHARACTERS[no].series === CHARACTERS[nos[0]]?.series);
+    if (!nos.length) return ok;
+    if (skill === 'family') { if (nos.some((no) => level(no) >= 5)) return ok; const low = nos.filter((no) => level(no) < 3); return { mult: 0.9, slow: 0.25, ...(low.length ? { cut: Object.fromEntries(low.map((no) => [no, 0.3])) } : {}) }; }
+    if (skill === 'flipflop') return law ? ok : { noWeak: true, mult: 0.9, cut: { [top(nos)]: 0.5 }, top: top(nos) };
+    if (skill === 'audit') { if (old) return ok; const nr = nos.filter((no) => ['N', 'R'].includes(CHARACTERS[no]?.rarity)); return { mult: 0.9, noBuffs: true, ...(nr.length ? { cut: Object.fromEntries(nr.map((no) => [no, 0.3])) } : {}) }; }
+    if (skill === 'wage') return union ? ok : { mult: 0.85, noFood: true, lootHalf: true };
+    // tower：四個效果各自破解，全破才算 countered
+    const out = top(nos.filter((no) => level(no) < 5));
+    const parts = { case: !law, always: !old, leave: Boolean(out), forever: !union };
+    if (!Object.values(parts).some(Boolean)) return ok;
+    return { parts, mult: parts.always ? 0.85 : 1, ...(parts.case ? { noWeak: true } : {}), ...(parts.leave ? { out } : {}), ...(parts.forever ? { noBond: true } : {}) };
+  }
   // 偷走天空的人
   if (skill === 'stillnoon') return nos.filter((no) => CHARACTERS[no]?.series === 'weather').length >= 2 ? ok : { mult: 0.85 };
   if (skill === 'lostway') return nos.includes('068') ? ok : cutOf(nos.filter((no) => level(no) < 3), 0.5);
@@ -408,6 +434,18 @@ export function skillLines(skill, eff, nos) {
     role: ['🧥 終身職｜「只要世界上仍有願望，您就有義務繼續回應。」', '🧥 羈絆、技能、料理、信物加成都被大衣壓住了', '✦ 游未遲把紅色大衣摺好：「退休的人就不要搶年輕人的工作了。」'],
   }[skill];
   if (nl) return eff.countered ? [nl[0], nl[2]] : [nl[1]];
+  // 沒有下班的國度：每個效果一行，破解的那幾個換成破解句
+  if (skill === 'family') return eff.countered ? ['🎀 我們是一家人｜緞帶纏上來：「你是不是對我們沒有感情了？」', '✦ 好感 Lv.5 的居民把緞帶解開：「真正在乎我的人，不會這樣問我。」']
+    : ['🎀 一家人不計較｜全隊戰力 −10%', '🎀 你就幫這一次｜追加的工作一件接一件，討伐時間 +25%', ...(eff.cut ? [`🎀 我對你很失望｜${cutNames}低下頭（戰力 −30%）`] : [])];
+  if (skill === 'flipflop') return eff.countered ? ['🦎 昨日的命令已經失效｜告示牌翻來翻去：「我什麼時候說過？」', '✦ 「您三點十二分說過，這裡有紀錄。」每一句都記下來了'] : ['🦎 我不是這個意思｜弱點一直換，剋制加成不算', `🦎 你應該要自己想到｜${name(eff.top)}被反咬一口（戰力減半）`, '🦎 這不是早就說過了嗎｜全隊戰力 −10%'];
+  if (skill === 'audit') return eff.countered ? ['🦉 請證明你曾經努力｜幾百隻眼睛同時轉過來……', '✦ 相遇這麼多天的居民站出來：「這些日子我都在。」稽核官找不到可以刪的'] : [...(eff.cut ? [`🦉 請提供相關佐證｜${cutNames}拿不出證明（戰力 −30%）`] : []), '🦉 您無權調閱｜全隊戰力 −10%', '🦉 未登錄即未發生｜料理、稱號、信物、居民技能加成都不算'];
+  if (skill === 'wage') return eff.countered ? ['💰 感謝你的共體時艱｜算盤劈哩啪啦地響……', '✦ 三位同系列居民一起走到櫃台前：「我們一起來談。」帳重新算了'] : ['💰 營運考量｜全隊戰力 −15%', '💰 額外工作是學習機會｜料理加成被吞掉了', '💰 共體時艱｜打贏的能量、化石減半'];
+  if (skill === 'tower') {
+    if (eff.countered) return ['🗼 所有過失歸於個人｜人偶開始念守則……', '✦ 前面一路學到的，這次全用上了。四條守則都沒有生效'];
+    const p = eff.parts || {};
+    return [p.case ? '🗼 這是個案問題｜剋制加成不算' : '✦ 這是個案問題｜「同樣的事發生過很多次，這裡都有紀錄。」破解', p.always ? '🗼 我們一直都是這樣做的｜全隊戰力 −15%' : '✦ 我們一直都是這樣做的｜相遇很久的居民：「以前不是這樣的。」破解',
+      p.leave ? `🗼 不適合就離開｜${name(eff.out)}被請出高塔，這場不算戰力` : '✦ 不適合就離開｜大家好感都滿了，沒有人被趕走', p.forever ? '🗼 組織永續｜羈絆加成不算' : '✦ 組織永續｜三位同系列居民站在一起，羈絆照算'];
+  }
   return [];
 }
 

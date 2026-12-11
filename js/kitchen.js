@@ -217,9 +217,12 @@ export function teamFood(state, nos) {
 export function useFood(state, food) { if (food && state.kitchen?.buffs?.[food.no]) delete state.kitchen.buffs[food.no]; }
 
 // 討伐撿到的食材：一般關卡贏了保底 1 份、35% 多 1 份；Boss 2～3 份；輸了沒有。在出發時就決定好
+// 第五章起沒有新食材（湘 12/11 的企劃沒有），沿用舊食材：下班吃布丁、喝牛奶、吃晚餐
+export const CHAPTER_REUSE = { 5: ['pudding', 'milk', 'redbean', 'moon'] };
+export const chapterPool = (chapter) => (CHAPTER_REUSE[chapter] ? INGREDIENTS.filter((i) => CHAPTER_REUSE[chapter].includes(i.id)) : INGREDIENTS.filter((i) => i.chapter === chapter));
 export function dropsFor(chapter, { win, boss, gather = 0, event = null }, rand = Math.random) {
   if (!win) return [];
-  const pool = INGREDIENTS.filter((i) => (event ? i.event === event : i.chapter === chapter)); // 活動關卡掉活動食材
+  const pool = event ? INGREDIENTS.filter((i) => i.event === event) : chapterPool(chapter); // 活動關卡掉活動食材
   if (!pool.length) return [];
   const n = (boss ? 2 + (rand() < 0.5 ? 1 : 0) : 1 + (rand() < 0.35 ? 1 : 0)) + gather;
   return Array.from({ length: n }, () => pool[Math.floor(rand() * pool.length) % pool.length].id);

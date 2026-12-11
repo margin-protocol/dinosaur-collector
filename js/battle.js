@@ -1,8 +1,8 @@
 import { TEAM_BONDS, teamBond, discoverBond, effectText, countBondRuns } from './team-bonds.js';
 import { teamSkills } from './skills.js';
 import { EVENT_DEFS, ensureEvents, parseStageKey, eventEnemy, stageLock, eventNow, progressOf, recordEventRun, keepsakePower } from './events.js';
-import { SIDE_BADGES, sideOn, ensureSide, parseSideKey, sideEnemy, stageLock as sideStageLock, lineSeriesBonus, skillEffect, skillLines, recordSideRun, SIDE_LINES, ANIMAL_REPTILES } from './side.js';
-import { teamFood, useFood, dropsFor, addIngredients, ingredientText, buffText, INGREDIENTS, isEventRecipe } from './kitchen.js';
+import { SIDE_BADGES, sideOn, ensureSide, parseSideKey, sideEnemy, stageLock as sideStageLock, lineSeriesBonus, skillEffect, skillLines, recordSideRun, SIDE_LINES, ANIMAL_REPTILES, LAW_WITNESS } from './side.js';
+import { teamFood, useFood, dropsFor, addIngredients, ingredientText, buffText, INGREDIENTS, isEventRecipe, chapterPool } from './kitchen.js';
 // 討伐：派 1～3 位小湘去打敵人（像皮克敏那樣派遣，回來看戰報）。
 // 設計原則（皮寶 11/17）：剋制只影響效率與評分、不是通關必要條件；只有原味小湘也能打完入門關；
 // 戰敗提示依實際原因；保留分數、歷史最高與進步；徽章可以拿來特訓，讓下一次打得更好。
@@ -102,6 +102,29 @@ export const ENEMIES = {
     intro: "「契約已成。她用自己的名字，換所有人都不被遺忘。……妳們，是來毀約的嗎？」", weakTag: "有人記得妳！", weakHit: "「不可能……她的名字明明已經收進來了！為什麼妳們還叫得出來？為什麼這些書頁……一頁一頁在發燙？」",
     win: "「……墨水，回到了該回去的地方。原來名字，要有人一起記得，才留得下來。」", lose: "「回去吧。明天醒來，妳們不會記得今晚，也不會記得她。」",
     story: { before: "穿過散場的道中，小湘們來到月見町最深處的一間小房間。 這裡沒有燈籠，也沒有月光。 只有一張矮桌，和攤在桌上的一本厚厚名簿。 書頁自己翻動著。 每翻一頁，就有一個名字亮起來，又慢慢暗下去。 禿、番頭新造、太鼓新造、振袖新造…… 全都是這條街上的人。 翻到最後一頁時，小湘們看見了一行還沒乾的墨跡。 是花魁小湘自己的名字。 「我只是……不想再有人被忘記。」 花魁站在門邊，笑得很輕。 「所以這一次，就讓我一個人被忘記吧。」 名簿啪地闔上。 四周的紙頁像雪一樣捲了起來。", after: "最後一張紙落在榻榻米上。 名簿安靜下來，書頁一頁一頁變回空白。 被收走的名字像螢火蟲一樣，一個一個飛回街上。 月見町的天空，第一次亮了。 禿小湘揉揉眼睛，忽然大喊： 「花魁大人！我想起來了！」 大家一個接一個寫下名帖，堆滿了整張矮桌。 小湘把那疊名帖捧到花魁面前。 「花魁大人，這次換我們記得妳。」 花魁看著第一張名帖上的字，看了很久很久。 然後，她輕聲念出了那個名字。 她自己的名字。" } },
+  // 第五章《沒有下班的國度》（湘 12/11 企劃）：舞台是永勤之國。敵人是制度的形狀，不是某個人。
+  // 每隻有一組敵人技能（side.js SKILL_INFO 的 family／flipflop／audit／wage／tower，湘的概念技能拆成幾個效果，各有破解）。
+  // 首勝拿信物（WORKDAY_KEEPSAKES），五件收齊送 No.142 準時下班・小湘。圖還沒畫：art 是預定檔名，沒圖會顯示 emoji。
+  'honey-contract': { bio: "由粉紅緞帶、愛心貼紙和契約紙張組成的小生物，住在永勤之國的城門口。每當有人想走，就用緞帶把對方纏住，溫柔地問：「你是不是對我們沒有感情了？」", stage: '5-1', name: '蜜語契約獸', emoji: '🎀', art: 'chapter-05/ch5-01-honey-contract', power: 165, minutes: 90, weak: ['friends', 'daily'], skill: 'family', keepsake: 'ws-contract',
+    intro: "「歡迎加入！我們這裡不講那些冷冰冰的勞動關係。來，契約簽這裡，下班時間那一格空著就好。」", weakTag: "今天有約了", weakHit: "「咦？妳說今天跟朋友約好要吃晚餐？……可是我們也是妳的家人呀！」緞帶纏到一半，被小湘們解開了。",
+    win: "「好嘛……妳要走就走。那這份契約，下班時間妳自己填吧。」", lose: "「你看，大家都還在呀。就幫這一次嘛，一家人不計較的。」",
+    clue: "緞帶鬆開後，契約獸留下一張契約。原本空白的那一格，現在寫上了：下午六點。——取得信物「寫有下班時間的契約」。" },
+  'dusk-chameleon': { bio: "身體由無數可以翻轉的告示牌組成，背上背著一座倒著走的時鐘。前一秒指向左邊，下一秒問你為什麼往左。", stage: '5-2', name: '朝暮變色龍', emoji: '🦎', art: 'chapter-05/ch5-02-dusk-chameleon', power: 175, minutes: 90, weak: ['memorial', 'weather'], skill: 'flipflop', keepsake: 'ws-note',
+    intro: "「往左走。……你怎麼往左？我什麼時候說過往左？」", weakTag: "有照片為證", weakHit: "「這張照片……是我剛剛的告示牌？誰准你拍下來的！」變色龍把身體翻來翻去，翻不出一面跟照片不一樣的。",
+    win: "「好啦，我說過。……但我不是那個意思。」", lose: "「這不是早就說過了嗎？你應該要自己想到。」",
+    clue: "變色龍跑走時掉了一張便條紙。牆上的字還在陸續消失，這張紙上的字一行都沒少：每一次發布、否認、撤回、修改，都照時間排好。——取得信物「無法被竄改的便條紙」。" },
+  'audit-owl': { bio: "一隻全身長滿眼睛的金屬貓頭鷹。每隻眼睛都盯著居民幾點來、幾點走、喝了幾次水，只有一隻也沒看向高塔。", stage: '5-3', name: '千目稽核官', emoji: '🦉', art: 'chapter-05/ch5-03-audit-owl', power: 185, minutes: 105, weak: ['holiday', 'animals'], skill: 'audit', keepsake: 'ws-record',
+    intro: "「請出示今日的出勤紀錄。沒有紀錄？那麼依規定，您今天沒有來過。」", weakTag: "今天休假", weakHit: "「休、休假？休假的人不在我的監看範圍裡……那我要看哪裡？」幾百隻眼睛同時轉向不同方向，撞成一團。",
+    win: "「……調閱申請，核准。」稽核官把眼睛全部閉上了。", lose: "「您無權調閱。請回到座位上，繼續被記錄。」",
+    clue: "檔案館最底層的抽屜打開了。裡面是一疊疊的時間紀錄，每一張都寫著名字，幾點到、幾點走、做了哪些事。那位握著空白出勤紀錄的居民，在第三疊找到了自己的。——取得信物「被歸還的時間紀錄」。" },
+  'wage-devourer': { bio: "由金庫、薪資袋、破碎時鐘和巨大算盤組成的怪物。吞下居民的時間，吐出比承諾少的金幣，差額藏進背後的金庫。", stage: '5-4', name: '吞薪巨獸', emoji: '💰', art: 'chapter-05/ch5-04-wage-devourer', power: 200, minutes: 105, weak: ['county', 'friends'], skill: 'wage', keepsake: 'ws-pay',
+    intro: "「城市營運困難，請大家共體時艱。這是為了我們共同的未來。」算盤劈哩啪啦地響，沒有一顆珠子往居民那邊撥。", weakTag: "大家一起來談", weakHit: "「你們一起來？一個一個來比較好談吧……不要一起盯著我！」巨獸背後的金庫門，喀一聲鬆開了。",
+    win: "「……好吧，帳重新算。」算盤珠子劈哩啪啦撥了回去。", lose: "「你的價值，我們上個月已經重新評估過了。你應該要主動關心自己的權益呀。」",
+    clue: "金庫裡塞滿了沒發出去的金幣，每袋都綁著名牌。小湘把薪資袋交還給居民。最後一袋綁著她自己的名字，她數了兩次，一枚不少。——取得信物「足額的薪資袋」。" },
+  'tower-lord': { bio: "高塔頂端那張大椅子上的無臉人偶，身上掛滿歷代管理者留下的勳章。它不是某一位管理者，是許多沒被追究的責任、沒兌現的承諾，層層疊起來的樣子。", stage: '5-B', name: '永勤之主・無責者', emoji: '🗼', art: 'chapter-05/ch5-boss-tower-lord', power: 215, minutes: 150, boss: true, weak: ['daily', 'holiday'], skill: 'tower', keepsake: 'ws-name',
+    intro: "「離開的人，代表他們不認同我們的理念。既然不認同，又怎麼能算是我們的一部分？」", weakTag: "下班了", weakHit: "「你們在笑什麼？今天的工作明明還沒完成。」人偶身上的勳章接連鬆脫，掉在地上叮叮作響。",
+    win: "「……這是個案。」人偶說完這一句，就再也沒有出聲。", lose: "「不適合就離開。門一直開著，只是沒有人敢走。」",
+    story: { before: "小湘終於爬上高塔頂端。 這裡沒有暴君，也沒有兇惡的管理者，只有一張巨大的椅子。 椅子上坐著一具沒有面孔的人偶，身上掛滿了歷代管理者留下的勳章。 高塔深處放著一本厚重的城市名冊，記著所有曾經在這裡工作的居民。 其中有許多名字被塗黑了。 那些人修築過城市、維護過機器、寫過守則、照顧過新來的居民，有人在城市最難的時候留了下來。 只要他們選擇離開，這些貢獻就會被改寫成高塔的成果。 小湘翻開《幸福勞動守則》的最後一頁。 那裡只有一句話：「所有成果歸於高塔，所有過失歸於個人。」 人偶緩緩開口。", after: "人偶身上的勳章全掉光了。 高塔的燈從頂樓開始熄滅，運轉了數百年的機器停了下來。 小湘回到名冊前，用袖子擦那些被塗黑的地方。 墨跡底下的名字還在，一個也沒有少。 她把名冊抱在懷裡，走下高塔。 城門外，太陽正在往下落。" } },
   gugu: { stage: 'EX-01', name: '書靈咕咕', emoji: '👻', art: 'ex/ex-01-book-spirit-gugu', power: 48, minutes: 60, weak: ['memorial', 'daily'], extra: true, requires: 'caramel-king',
     bio: '棲息於研究室禁書庫的神祕書靈。自稱只對文學感興趣，卻會偷偷記錄所有人的八卦。最討厭折書角、劇透，以及不把借來的書還回去的人。',
     intro: '「噓……這裡是圖書館。要打架的話，請先抽號碼牌。」', weakTag: '劇透攻擊', weakHit: '「等等！你居然知道這本書的結局？！不准劇透！」',
@@ -116,8 +139,21 @@ export const CHAPTERS = [
   { id: 2, name: '烏雲山谷', stages: ['sneeze-cloud', 'lost-shadow', 'angry-mushroom', 'thunder-king'], bg: 'mountain' },
   { id: 3, name: '故障的玩具星球', stages: ['toy-bunny', 'glitch-gummy', 'melody-guard', 'director-giggle'], bg: 'toy-planet', scene: 'assets/scene/ch3-toy-planet-battle.webp' },
   { id: 4, name: '花街無名帖', stages: ['welcome-lantern', 'wild-taiko', 'faceless-mirror', 'faceless-float', 'nameless-book'], bg: 'tsukimi', scene: 'assets/scene/ch4-tsukimi-battle.webp' },
-];
+  // 第五章（湘 12/11）：openAt 沒填＝只有測試服；湘說「上」填開放時間（台灣時間字串），時間到正式服才出現
+  { id: 5, name: '沒有下班的國度', stages: ['honey-contract', 'dusk-chameleon', 'audit-owl', 'wage-devourer', 'tower-lord'], bg: 'workday', openAt: null }, // 戰鬥背景圖來了放 assets/scene/ch5-workday-battle.webp 再加 scene,
+].filter((c) => !('openAt' in c) || IS_TEST || (c.openAt && Date.now() >= Date.parse(c.openAt)));
 const ORDER = CHAPTERS.flatMap((c) => c.stages);
+
+// 第五章信物（湘的企劃原文）：每關第一次打贏拿一件，存在 state.battle.keepsakes[id]＝拿到的時間；五件收齊送 No.142
+export const WORKDAY_KEEPSAKES = [
+  { id: 'ws-contract', stage: 'honey-contract', name: '寫有下班時間的契約', emoji: '📜', tag: '界線', text: '工作不是生命的全部。', note: '感情可以是額外的贈禮，卻不該成為索取勞動的理由。' },
+  { id: 'ws-note', stage: 'dusk-chameleon', name: '無法被竄改的便條紙', emoji: '🗒️', tag: '事實', text: '曾經說過的話不會憑空消失。', note: '記錄不是不信任，而是讓事實不必依附於權力。' },
+  { id: 'ws-record', stage: 'audit-owl', name: '被歸還的時間紀錄', emoji: '⏱️', tag: '時間', text: '每一刻付出都曾真實存在。', note: '沒有被記錄的勞動，並不因此失去存在過的事實。' },
+  { id: 'ws-pay', stage: 'wage-devourer', name: '足額的薪資袋', emoji: '💼', tag: '價值', text: '勞動值得相應的報酬。', note: '報酬不是恩惠，承諾也不是可以單方面修改的贈品。' },
+  { id: 'ws-name', stage: 'tower-lord', name: '沒有被塗去的姓名', emoji: '🪪', tag: '尊嚴', text: '你不是任何組織的附屬品。', note: '你可以離開一個地方，而不必否定曾經在那裡付出的自己。' },
+];
+export const WORKDAY_RESIDENT = '142'; // 準時下班・小湘（SSR 主線限定，不進蛋池）
+export const workdayKeepsakes = (state) => WORKDAY_KEEPSAKES.filter((k) => state.battle?.keepsakes?.[k.id]);
 
 export const RARITY_POWER = { N: 10, R: 13, SR: 17, SSR: 22, UR: 28 };
 export const BOND_STEP = 0.2; // 好感度每級 +20%
@@ -200,6 +236,7 @@ export function ensureBattle(state) {
     weekBest: Number.isSafeInteger(old.weekBest) ? old.weekBest : 0,
     wildWins: Number.isSafeInteger(old.wildWins) ? old.wildWins : 0,
     pages: Array.isArray(old.pages) ? old.pages.filter(isStr) : [], // 預留：收集到的特殊書頁 id
+    ...(old.keepsakes && typeof old.keepsakes === 'object' ? { keepsakes: Object.fromEntries(Object.entries(old.keepsakes).filter(([k, v]) => WORKDAY_KEEPSAKES.some((x) => x.id === k) && isStr(v))) } : {}), // 第五章信物（拿到的時間；沒拿過就不寫進存檔）
     ...(old.gugu && typeof old.gugu === 'object' ? { gugu: { floor: old.gugu.floor | 0, dry: old.gugu.dry | 0, ...guguExtra(old.gugu) } } : {}), // 咕咕書架層數＋禁書保底（沒打過就不寫進存檔）
     ...(isStr(old.nightDay) ? { nightDay: old.nightDay, ...(Number.isSafeInteger(old.nightTix) && old.nightTix >= 0 ? { nightTix: Math.min(NIGHT.maxTickets, old.nightTix) } : {}) } : {}), // 連戰到天亮：夜戰券記帳日期＋剩幾張（沒用過、沒買過就不寫進存檔）
   };
@@ -256,6 +293,8 @@ export function siangPower(state, no) {
   return { no, base, bond, stars, train, power: Math.round(power * 10) / 10 };
 }
 
+// 跟這位居民相遇第幾天（圖鑑 dex[no].at 起算，第五章「時間紀錄」破解用）
+export const metDays = (state, no, now = Date.now()) => { const at = Date.parse(state.dex?.[no]?.at || ''); return Number.isFinite(at) ? Math.floor((now - at) / 864e5) + 1 : 0; };
 export function teamPower(state, nos, enemyId) {
   const enemy = enemyFor(state, enemyId);
   const members = nos.map((no) => siangPower(state, no)).filter(Boolean);
@@ -263,16 +302,17 @@ export function teamPower(state, nos, enemyId) {
   const counts = {};
   for (const no of nos) { const s = CHARACTERS[no]?.series; if (s) counts[s] = (counts[s] || 0) + 1; }
   const sameSeries = Object.values(counts).some((n) => n >= 2);
-  const weakHit = Boolean(enemy) && nos.some((no) => enemy.weak.includes(CHARACTERS[no]?.series));
+  // 敵人技能：支線、活動、第五章起的主線（family／flipflop… noWeak＝剋制不算、noFood＝料理不算、slow＝討伐時間加長）
+  const sideSkill = enemy?.skill && !enemy.wild ? skillEffect(enemy.skill, nos, { level: (no) => levelOf(state.affection?.[no]?.pts || 0), fed: (no) => Boolean(state.kitchen?.buffs?.[no]), power: (no) => siangPower(state, no)?.power || 0, met: (no) => metDays(state, no) }) : null;
+  const weakHit = Boolean(enemy) && nos.some((no) => enemy.weak.includes(CHARACTERS[no]?.series)) && !sideSkill?.noWeak;
   const heroIds = Object.values(BADGE_HEROES);
   const heroParty = heroIds.every(Boolean) && heroIds.every((no) => nos.includes(no));
   // 系列支線：將軍技能（rumor＝最強、沒吃料理也不是 Lv.5 的那位不算戰力）與系列居民加成
-  const sideSkill = (enemy?.side || enemy?.event) && enemy.skill ? skillEffect(enemy.skill, nos, { level: (no) => levelOf(state.affection?.[no]?.pts || 0), fed: (no) => Boolean(state.kitchen?.buffs?.[no]), power: (no) => siangPower(state, no)?.power || 0 }) : null;
   const sideBonus = enemy?.side ? lineSeriesBonus(enemy.side, nos) : { n: 0, power: 0 };
   const cut = sideSkill?.cut || (sideSkill?.out ? { [sideSkill.out]: 1 } : null);
   const rumorOut = cut ? members.reduce((n, m) => n + m.power * (cut[m.no] || 0), 0) : 0;
   const bond = sideSkill?.noBond ? null : teamBond(state, nos);
-  const food = sideSkill?.noBuffs ? null : teamFood(state, nos); // 小湘廚房：一隊最多用一份料理加成
+  const food = sideSkill?.noBuffs || sideSkill?.noFood ? null : teamFood(state, nos); // 小湘廚房：一隊最多用一份料理加成
   const skills = sideSkill?.noBuffs ? { speed: 0, power: 0, list: [] } : teamSkills(nos, { level: (no) => levelOf(state.affection?.[no]?.pts || 0), world: worldNo }); // 居民專屬技能（2.0）
   // 異世活動信物：只在該活動關卡有效
   const evDef = enemy?.event ? EVENT_DEFS[enemy.event] : null;
@@ -304,6 +344,12 @@ export function stageBoosts(state, no, enemyId) {
     if (e.skill === 'selective' && ANIMAL_REPTILES.includes(no)) add('counter', '破解', '能破解將軍技能', 0, 10);
     if (e.skill === 'rumor' && (lv >= 5 || state.kitchen?.buffs?.[no])) add('counter', '不怕謠言', '好感 Lv.5 或吃過料理，不會被謠言帶走', 0, 10);
   }
+  if (['family', 'flipflop', 'audit', 'tower'].includes(e.skill)) { // 第五章：能破解敵人技能的居民排前面
+    const lv = levelOf(state.affection?.[no]?.pts || 0);
+    if (e.skill === 'family' && lv >= 5) add('counter', '破解', '好感 Lv.5：解開「我們是一家人」', 0, 10);
+    if (['flipflop', 'tower'].includes(e.skill) && (LAW_WITNESS.includes(no) || (c.name || '').includes('程不言'))) add('counter', '破解', '每一句都記下來：破解「我不是這個意思」「這是個案問題」', 0, 10);
+    if (['audit', 'tower'].includes(e.skill) && metDays(state, no) >= 30) add('counter', '破解', '相遇滿 30 天：破解「請證明你曾經努力」「我們一直都是這樣做的」', 0, 10);
+  }
   if (e.event) {
     const def = EVENT_DEFS[e.event]; const owned = state.events?.[def?.id]?.keepsakes || {};
     for (const k of def?.keepsakes?.list || []) if (k.perk?.kind === 'power' && k.perk.who === no && owned[k.id]) add('keepsake', '信物', `信物「${k.name}」+${Math.round(k.perk.value * 100)}%`, Math.round(k.perk.value * 100));
@@ -320,7 +366,7 @@ export function forecast(state, nos, enemyId) {
   const ratio = team.total / enemyFor(state, enemyId).power;
   const chance = ratio >= 1 ? 1 : ratio < 0.7 ? 0 : (ratio - 0.7) / 0.3;
   const label = ratio >= 1.6 ? '輕鬆勝利' : ratio >= 1.2 ? '穩穩的' : ratio >= 1 ? '勢均力敵' : ratio >= 0.7 ? '有點危險' : '還打不贏';
-  return { ...team, ratio, chance, label, minutes: Math.max(1, Math.round(enemyFor(state, enemyId).minutes * (team.weakHit ? .75 : 1) * (1 - Math.min(SPEED_CAP, (team.bond?.speed || 0) + (team.food?.kind === 'speed' ? team.food.value : 0) + (team.skills?.speed || 0))))), stars: starsOf(ratio, chance === 1, threeStarOf(enemyFor(state, enemyId))) };
+  return { ...team, ratio, chance, label, minutes: Math.max(1, Math.round(enemyFor(state, enemyId).minutes * (team.weakHit ? .75 : 1) * (1 + (team.sideSkill?.slow || 0)) * (1 - Math.min(SPEED_CAP, (team.bond?.speed || 0) + (team.food?.kind === 'speed' ? team.food.value : 0) + (team.skills?.speed || 0))))), stars: starsOf(ratio, chance === 1, threeStarOf(enemyFor(state, enemyId))) };
 }
 
 export const scoreOf = (ratio, weakHit, win) => (win ? Math.round(ratio * 1000) + (weakHit ? 150 : 0) : Math.round(ratio * 400));
@@ -328,7 +374,7 @@ export const scoreOf = (ratio, weakHit, win) => (win ? Math.round(ratio * 1000) 
 export const STAR_GIFT = { badges: 1, fossils: 2 };
 export const STAR_BONUS = { fossils: 1 }; // 之後每次再打到三星的小小獎勵
 export function starGiftFor(chapter, rand = Math.random) {
-  const pool = INGREDIENTS.filter((i) => i.chapter === chapter);
+  const pool = chapterPool(chapter);
   return { ...STAR_GIFT, ingredients: pool.length ? [pool[Math.floor(rand() * pool.length) % pool.length].id] : [] };
 }
 export const starGiftText = (g) => [g.badges && `徽章 +${g.badges}`, g.fossils && `+${g.fossils} 化石`, g.ingredients?.length && ingredientText(g.ingredients)].filter(Boolean).join('、');
@@ -479,6 +525,7 @@ export function startBattle(state, enemyId, nos, { now = new Date(), rand = Math
     nightInfo = { runs, wins, mult: NIGHT.mult };
     setNightTickets(state, nightTickets(state, now) - 1, now);
   }
+  if (!sd && f.sideSkill?.lootHalf && win) { loot.energy = Math.floor(loot.energy / 2); loot.fossils = Math.floor(loot.fossils / 2); } // 第五章「共體時艱」
   const report = { win, score, stars, ratio: Math.round(f.ratio * 100) / 100, power: f.total, enemyPower: enemy.power, weakHit: f.weakHit, sameSeries: f.sameSeries, heroParty: f.heroParty, bond: f.bond?.id || null, discovered: discovered?.id || null, log, advice, loot, prevBest: prev.best, prevLast: prev.last, tries: prev.tries, ...(enemy.floor ? { floor: enemy.floor } : {}), ...(f.sideSkill?.lootHalf ? { lootHalf: true } : {}), ...(nightInfo ? { night: nightInfo } : {}) };
   if (nightInfo) log.push(`🌙 連戰到天亮｜一路打了 ${nightInfo.runs} 場、贏了 ${nightInfo.wins} 場，獎勵合計打 5 折帶回來`);
   if (enemy.story && !enemy.wild && !ev && !b.story[`${enemyId}:before`]) b.story[`${enemyId}:before`] = iso(now); // 看過 Boss 開場故事
@@ -538,6 +585,21 @@ export function collectBattle(state, id, now = new Date(), rand = Math.random) {
   if (r.night?.runs > 0) { b.total += r.night.runs; b.wins += Math.max(0, r.night.wins | 0); } else { b.total += 1; if (r.win) b.wins += 1; }
   const gains = [r.night && `🌙 連戰 ${r.night.runs} 場（贏 ${r.night.wins} 場）· 獎勵 5 折`, r.loot.badges && `徽章 +${r.loot.badges}`, r.loot.energy && `+${r.loot.energy} 能量`, r.loot.fossils && `+${r.loot.fossils} 化石`, r.loot.firstBoss && '第一次打倒 Boss：願望蛋 +1', r.loot.ingredients?.length && `食材：${ingredientText(r.loot.ingredients)}`, r.loot.starBonus && `再次三星 ⭐ +${r.loot.starBonus.fossils} 化石`, evGain?.tokens && `${EVENT_DEFS[enemy.event]?.token.icon || ''} ${EVENT_DEFS[enemy.event]?.token.name || '代幣'} +${evGain.tokens}`, evGain?.daily && `☀️ 今日首勝：${EVENT_DEFS[enemy.event]?.token.name || '代幣'} +${evGain.daily}`, evGain?.keepsake && `信物「${evGain.keepsake.name}」`, evGain?.title && `五件信物收齊：稱號「${EVENT_DEFS[enemy.event]?.titles?.[evGain.title] || ''}」`, sideGain?.fossils && `+${sideGain.fossils} 化石${sideGain.first ? '（首勝）' : sideGain.weekly ? '（本週首勝）' : ''}`, r.loot.fullSeries && `🛡️ 全隊都是${SERIES[enemy.weak?.[0]]?.short || ''}小湘：徽章再 +${r.loot.fullSeries}`, sideGain?.home && `🤝 ${SERIES[sideGain.series]?.short || ''}小湘同行 +${sideGain.home} 化石`, r.lootHalf && '💰 經濟制裁：能量、化石減半', sideGain?.candy && `🍬 ${SERIES[sideGain.series]?.short || ''}星光糖 +${sideGain.candy}（現在 ${state.side?.candy?.[sideGain.series] | 0} 顆・到圖鑑點${SERIES[sideGain.series]?.short || ''}小湘餵它升星）`, sideGain?.keepsake && `信物「${sideGain.keepsake.name}」`, sideGain?.title && `全線三星：稱號「${sideGain.title}」`, sideGain?.complete && `「${sideGain.lineName}」全線通關！`, sideGain?.resident && `🥚 ${CHARACTERS[sideGain.resident]?.name || ''}的紀念蛋送到蛋架了`, guguGain?.floor && `📚 爬上書架第 ${guguGain.floor} 層`, guguGain?.milestone && `🏆 第 ${guguGain.milestone.floor} 層里程碑：${milestoneText(guguGain.milestone)}`, guguGain?.starUp && `⭐ 第 ${guguGain.starUp.floor} 層 ${'★'.repeat(guguGain.starUp.to)}${'☆'.repeat(3 - guguGain.starUp.to)}（原本 ${guguGain.starUp.from} 星）`, ...(guguGain?.starRewards || []).map((x) => `🌟 書架星星 ${x.at} 顆：${starRewardText(x)}`), guguGain?.page && `📜 禁書一頁「${guguGain.page.title}」（${guguGain.pages} / ${GUGU_PAGES.length}）`].filter(Boolean);
   const firstClear = r.win && st.clears === 1;
+  // 第五章信物：第一次打贏拿一件，五件收齊送準時下班・小湘（紀念蛋，不進蛋池）
+  let workday = null;
+  if (!enemy.wild && !isEvent && !isSide && r.win && enemy.keepsake && !b.keepsakes?.[enemy.keepsake]) {
+    const k = WORKDAY_KEEPSAKES.find((x) => x.id === enemy.keepsake);
+    if (k) {
+      (b.keepsakes ||= {})[k.id] = now.toISOString(); workday = { keepsake: k };
+      gains.push(`${k.emoji} 信物「${k.name}」`);
+      const all = WORKDAY_KEEPSAKES.every((x) => b.keepsakes[x.id]);
+      const no = WORKDAY_RESIDENT;
+      if (all && CHARACTERS[no] && state.gifts && !state.dex?.[no] && !state.gifts.eggs?.some((g) => g.character === no)) {
+        (state.gifts.eggs ||= []).push({ egg: 'keepsake', character: no, from: 'main:5', at: now.toISOString() }); workday.resident = no;
+        gains.push(`五件信物收齊：${CHARACTERS[no].name}的紀念蛋送到蛋架`);
+      }
+    }
+  }
   // 異世活動：第一次通關才在戰報播「打完後」（MO-05 再接上卷結尾）；解鎖紀錄在 state.events[id].story
   const ksDef = isEvent ? EVENT_DEFS[enemy.event]?.keepsakes : null; // 拿到信物＝播那件的小劇情；收齊再接「收齊」
   const story = isEvent ? ((evGain?.first && enemy.story ? [enemy.story.after, enemy.story.ending] : evGain?.keepsake ? [evGain.keepsake.story, evGain.complete && ksDef?.completeStory] : []).filter(Boolean).join('\n') || null)
@@ -552,7 +614,7 @@ export function collectBattle(state, id, now = new Date(), rand = Math.random) {
   const note = observe(kind, r, enemy, prevStage);
   const review = lines.length ? { kind, text: lines[Math.floor(rand() * lines.length) % lines.length], ...(note ? { note } : {}), at: now.toISOString() } : null;
   if (!enemy.wild && !isEvent && !isSide) { st.lastWin = r.win; if (review) st.review = review; }
-  return { ...battle, report: r, record, best, starGift: gift, delta: r.tries ? r.score - r.prevLast : null, gains, story, clue, review, wild: Boolean(enemy.wild), ...(guguGain ? { gugu: guguGain } : {}), event: evGain ? { id: enemy.event, stage: enemy.eventStage, ...evGain } : null, side: sideGain ? { line: enemy.side, stage: enemy.sideStage, ...sideGain } : null, ...(isEvent || isSide ? { snapshot: undefined, eventEnemy: enemy } : {}) };
+  return { ...battle, report: r, record, best, starGift: gift, delta: r.tries ? r.score - r.prevLast : null, gains, story, clue, review, wild: Boolean(enemy.wild), ...(workday ? { workday } : {}), ...(guguGain ? { gugu: guguGain } : {}), event: evGain ? { id: enemy.event, stage: enemy.eventStage, ...evGain } : null, side: sideGain ? { line: enemy.side, stage: enemy.sideStage, ...sideGain } : null, ...(isEvent || isSide ? { snapshot: undefined, eventEnemy: enemy } : {}) };
 }
 
 // 徽章兌換專屬蛋：孵化後才加入隊伍，不進隨機蛋池

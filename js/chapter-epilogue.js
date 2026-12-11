@@ -47,6 +47,8 @@ const BG = {
   tsukimi: 'assets/scene/ch4-tsukimi-battle.webp', registerRoom: `${STORY4}register-room.webp`, firstMorning: `${STORY4}first-morning.webp`,
   gratitude: `${STORY4}gratitude-slips.webp`, returnName: `${STORY4}return-name.webp`, rememberName: `${STORY4}remember-name.webp`, townFinale: `${STORY4}town-finale.webp`,
   redBean: `${STORY4}red-bean-tangyuan.webp`, sea: `${STORY4}beyond-town-sea.webp`, sunrise: `${STORY4}sunrise-together.webp`,
+  // 第五章（湘 12/11，圖還沒畫）
+  wsTower: 'assets/storybooks/chapter-five/tower-top.webp', wsStreet: 'assets/storybooks/chapter-five/quiet-street.webp', wsSunset: 'assets/storybooks/chapter-five/first-dusk.webp',
 };
 
 export const EPILOGUES = {
@@ -322,6 +324,35 @@ export const EPILOGUES = {
       { cam: [50, 45, 1.12], pan: [50, 50, 1], stamp: '後日談・完' },
     ],
   },
+  // 第五章終章《今天到這裡就好》（湘 12/11 企劃原文，研究者的台詞照原稿用旁白帶出）。場景圖還沒畫，沒有圖就不放背景
+  'tower-lord': {
+    chapter: 5, title: '沒有下班的國度', subtitle: '終章・今天到這裡就好', next: '',
+    beats: [
+      { act: '停下來的高塔', bg: 'wsTower', tone: 'hush', cam: [50, 50, 1], cast: [['wsLord', 'C']], text: '人偶身上的勳章掉了一地。高塔的燈從頂樓開始熄滅。', fx: { wsLord: 'droop' } },
+      { cast: [['siang', 'C']], text: '小湘回到名冊前，用袖子擦那些被塗黑的地方。' },
+      { text: '墨跡底下的名字都還在，一個也沒有少。' },
+      { card: '📜 信物 5 / 5', sub: '沒有被塗去的姓名' },
+      { act: '今天到這裡就好', bg: 'wsStreet', tone: '', cast: [], text: '高塔停止運轉後，城市陷入前所未有的寂靜。' },
+      { text: '居民們站在街道上，不知道接下來該做什麼。' },
+      { text: '有人下意識地整理文件。有人反覆確認自己的工作證。' },
+      { text: '有人擔心，如果自己現在回家，明天會不會受到處罰。' },
+      { text: '一位居民走到研究者面前。「請問……我們接下來還需要完成什麼嗎？」' },
+      { text: '研究者搖了搖頭。「今天到這裡就好。」' },
+      { text: '「可是還有很多事情沒有做完。」' },
+      { text: '「那就明天再做。」' },
+      { text: '「可是明天也會有新的事情。」' },
+      { text: '「嗯，事情總是會有的。」' },
+      { text: '居民低下頭。「那我今天做得夠好了嗎？」' },
+      { text: '研究者沒有拿出評分表，也沒有檢查他的工作紀錄。只是替他推開了城市的大門。' },
+      { act: '第一次黃昏', bg: 'wsSunset', cam: [50, 40, 1.2], pan: [50, 50, 1], text: '門外，夕陽正在落下。' },
+      { text: '那是永勤之國數百年來，第一次真正迎來黃昏。' },
+      { cast: [['siang', 'L']], text: '有人回家煮飯，有人去散步，有人買了一份布丁。' },
+      { text: '有人什麼也沒有做，只是坐在長椅上，看著天空慢慢變暗。' },
+      { text: '城市並沒有因此毀滅。' },
+      { card: '原來，世界是可以在他們休息的時候，繼續運轉的。', over: true },
+      { cam: [50, 45, 1.12], pan: [50, 50, 1], stamp: '第五章・完' },
+    ],
+  },
 };
 export const epilogueFor = (enemyId) => EPILOGUES[enemyId] || null;
 // 其他劇情（異世活動）借用這個劇場：登記劇本＋演員＋背景。演員節點在播放時才補建。
@@ -432,7 +463,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     stage.classList.remove('is-shake'); if (b.shake && !reduced.matches) { void stage.offsetWidth; stage.classList.add('is-shake'); }
     if (b.kind === 'stamp') { q('.epi__stamp').textContent = b.stamp; full = ''; return finishLine(2600); }
     const who = b.who ? (b.as || ACTORS[b.who].name) : ''; // b.as：同一個立繪換名字講話（冬日奇譚：雪人取名後叫小冬）
-    const face = q('.epi__face'), src = b.who && ACTORS[b.who].src?.[0]; face.hidden = !src; if (src && !face.src.endsWith(src)) face.src = src; // 說書版：對話框裡的頭像
+    const face = q('.epi__face'), srcs = b.who && ACTORS[b.who].src, src = srcs?.[0]; face.hidden = !src; if (src && !face.src.endsWith(src)) { face.onerror = srcs.length > 1 ? () => { face.onerror = null; face.src = srcs[srcs.length - 1]; } : null; face.src = src; } // 說書版：對話框裡的頭像
     q('.epi__name').textContent = who; box.classList.toggle('is-narration', !who); box.classList.toggle('is-voice', b.voice);
     box.classList.remove('is-jitter'); if (ep?.jitter && b.text && !reduced.matches && Math.random() < ep.jitter) { void box.offsetWidth; box.classList.add('is-jitter'); } // ep.jitter：這句對話框震一下的機率（潮汐之下理智低）
     full = b.text; type(b.hold);

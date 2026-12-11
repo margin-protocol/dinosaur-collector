@@ -25,6 +25,9 @@ export const tideArchivistOwned = (state) => Boolean(state.dex?.[TIDE_ARCHIVIST_
 // 幕後金主・ㄊㄧ（No.140，湘 12/10）的開發系列稱號：擁有他才出現在稱號櫃；贊助只換裝飾，戴著不給加成（跟茶友一樣）
 export const SPONSOR_TITLE = { key: 'special:sponsor', name: '不願具名的最大贊助商', no: '140' };
 const sponsorOwned = (state) => Boolean(state.dex?.[SPONSOR_TITLE.no]);
+// 準時下班・小湘（No.142，主線第五章，湘 12/11）的稱號：擁有她才出現在稱號櫃
+export const CLOCKOUT_TITLE = { key: 'special:clock-out', name: '時間的所有者', no: '142' };
+const clockOutOwned = (state) => Boolean(state.dex?.[CLOCKOUT_TITLE.no]);
 
 const ACH_GROUP = { 孵化: '孵化', 收藏: '收藏', 願望: '願望', 旅行: '旅行', 陪伴: '陪伴', 廚房: '廚房', 討伐: '討伐', 數獨: '陪伴', 隱藏: '隱藏' }; // 數獨成就（12/10）的稱號歸陪伴
 export const TITLE_GROUPS = ['限定', '孵化', '收藏', '願望', '旅行', '陪伴', '廚房', '討伐', '隱藏', '活動', '系列支線', '特別'];
@@ -100,6 +103,7 @@ export function ownedTitles(state) {
   if (hasTitle(state) || bdayOn()) out.push({ key: XU_TITLE, name: XU_TITLE_NAME, group: '限定', owned: hasTitle(state), how: '徐汀云生日（12/3）當天打開遊戲' });
   // ㄊㄧ生日（12/16）：當天登入送
   if (tiB.hasTitle(state) || tiB.bdayOn()) out.push({ key: tiB.TITLE_KEY, name: tiB.TITLE_NAME, group: '限定', owned: tiB.hasTitle(state), how: 'ㄊㄧ生日（12/16）當天打開遊戲' });
+  if (clockOutOwned(state)) out.push({ key: CLOCKOUT_TITLE.key, name: CLOCKOUT_TITLE.name, group: '限定', owned: true, how: '主線第五章《沒有下班的國度》：準時下班・小湘入住時一起送來' });
   if (sponsorOwned(state)) out.push({ key: SPONSOR_TITLE.key, name: SPONSOR_TITLE.name, group: '限定', owned: true, how: '開發團隊系列：幕後金主・ㄊㄧ入住時一起送來（純裝飾，沒有加成）' });
   const got = new Set(state.title?.got || []);
   for (const m of TITLE_MILESTONES) if (m.title) out.push({ key: `special:${m.title}`, name: SPECIAL[m.title], group: '特別', owned: got.has(m.n), how: `收集 ${m.n} 個稱號` });

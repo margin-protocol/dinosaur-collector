@@ -11,6 +11,7 @@ import { SIDES as DICE_SIDES } from './dice-data.js';
 const ANIMAL_ALL = Object.keys(SIDE_CHARS).filter((no) => SIDE_CHARS[no].series === 'animals' && !SIDE_CHARS[no].sidePreview && no !== '119'); // 企劃定 14 位；通關送的 119 不算
 import { dishById, recipesFound, secretsFound } from './kitchen.js';
 import { CHAPTERS as BATTLE_CHAPTERS } from './battle.js';
+const WORKDAY_STAGES = ['honey-contract', 'dusk-chameleon', 'audit-owl', 'wage-devourer', 'tower-lord'];
 import { STORIES } from './errands.js';
 const darkDish = (id) => dishById(id)?.dark;
 // 成就：由進度直接推算是否達成；領取獎勵的紀錄存在 state.achievements.claimed
@@ -119,6 +120,9 @@ export const ACHIEVEMENTS = [
   { id: 'lucky-10', group: '收藏', title: '幸運萌芽', hint: '一般的蛋累計孵到新朋友 10 次（普通歐皇小湘會來找你）', goal: 10, value: (s) => s.newTotal || 0, reward: 30 },
   { id: 'lucky-50', group: '收藏', title: '歐氣爆發', hint: '一般的蛋累計孵到新朋友 30 次（中級歐皇小湘會來找你）', goal: 30, value: (s) => s.newTotal || 0, reward: 60 },
   { id: 'lucky-100', group: '收藏', title: '天選之湘', hint: '一般的蛋累計孵到新朋友 50 次（究級歐皇小湘會來找你）', goal: 50, value: (s) => s.newTotal || 0, reward: 100 },
+  // 主線第五章《沒有下班的國度》（湘 12/11 文案）：五關都打贏過（第五章只有測試服時正式服拿不到，成就是隱藏的，不會露出來）
+  { id: 'workday-5', group: '隱藏', title: '本公司沒有勞資爭議', hint: '？？？', reveal: '擊敗《沒有下班的國度》全部五名敵人', goal: 5, value: (s) => WORKDAY_STAGES.filter((id) => s.battle?.stages?.[id]?.clears).length, reward: 100, secret: true,
+    storyTitle: '本公司沒有勞資爭議', storyArt: 'siang-142-clock-out', storyOk: '準時下班', story: '因為提出爭議的人都已經離職了。' },
   { id: 'night', group: '隱藏', title: '夜行性', hint: '？？？', reveal: '在深夜孵出一顆蛋', goal: 1, value: (s) => t(s, 'nightHatch'), reward: 30, secret: true },
   { id: 'letter', group: '隱藏', title: '收到一封信', hint: '？？？', reveal: '收到湘寄來的紙條', goal: 1, value: (s) => siangMailCount(s), reward: 30, secret: true },
   { id: 'code', group: '隱藏', title: '解開暗號', hint: '？？？', reveal: '兌換一個暗號', goal: 1, value: (s) => s.gifts?.redeemed?.length || 0, reward: 30, secret: true },

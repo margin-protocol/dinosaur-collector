@@ -520,6 +520,9 @@ const CHARACTER_TABLE = {
   // 拾光而不藏・小湘（湘 12/10 畫）：天氣支線《偷走天空的人》通關 SSR，不進蛋池（side.js line.resident）。sidePreview:true＝只有測試服；湘說「上」改 '2026-12-21T00:00:00+08:00'
   // 文案是德寶暫稿，等皮寶 #273（docs/SIANG_141_GATHER_LIGHT.md）
   '141': { no: '141', name: '拾光而不藏・小湘', rarity: 'SSR', line: '「我收藏的是與你相遇的那一刻，而不是你。」', image: 'siang-141-gather-light', series: 'weather', sidePreview: true },
+  // 準時下班・小湘（湘 12/11 主線第五章《沒有下班的國度》）：SSR 主線限定，五件信物收齊送紀念蛋（battle.js WORKDAY_RESIDENT），不進蛋池。
+  // 稱號「時間的所有者」（titles.js CLOCKOUT_TITLE）。sidePreview:true＝只有測試服；第五章開放時改成跟 CHAPTERS openAt 同一個時間字串
+  '142': { no: '142', name: '準時下班・小湘', rarity: 'SSR', line: '「剩下的明天再做！我要回家了٩(˃̶͈̀௰˂̶͈́)و」', image: 'siang-142-clock-out', series: 'memorial', special: true, sidePreview: true },
   '127': { no: '127', name: '紅絲帶・小湘', rarity: 'SSR', line: '「我們可以共享一張餐桌，也可以共享一個明天。」', image: 'siang-127-red-ribbon', series: 'memorial', special: true },
   // 異世・骰命之書《以龍之名》（湘 11/29，皮寶文案、湘畫）：DI-001 初生之翼・小龍＝走到 E13 孵化那一刻送（不進任何蛋池）；DI-002～009 封面八位職業卡。
   // 骰命之書 2026-12-01 00:00 正式開放（湘 11/30「推上去」）：sidePreview＝DICE_OPEN，時間到正式服就看得到。開放／內測時改這裡（見 js/dice.js DICE_OPEN_AT）。文案原稿 /mnt 專案資料夾 dice-book/copy/

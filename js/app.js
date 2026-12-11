@@ -5298,6 +5298,13 @@ function renderBattle() {
       const clears = ch.stages.filter(id => b.stages[id]?.clears).length; const stars = ch.stages.reduce((n, id) => n + (b.stages[id]?.stars || 0), 0);
       sec.dataset.group = 'story';
       foldable(h, grid, `chapter:${ch.id}`, { summary: clears ? `${clears} / ${ch.stages.length} · ★${stars}` : `0 / ${ch.stages.length}`, done: clears === ch.stages.length, minis: ch.stages.map(id => ({ key: id, done: Boolean(b.stages[id]?.clears), locked: !battle.unlocked(state, id) })) });
+      const ksList = battle.WORKDAY_KEEPSAKES.filter(k => ch.stages.includes(k.stage)); // 第五章信物列（湘 12/11）
+      if (ksList.length) {
+        const owned = state.battle?.keepsakes || {}; const n = ksList.filter(k => owned[k.id]).length;
+        const row = el('p', 'battle-keepsakes', `信物 ${n} / ${ksList.length}　${ksList.map(k => owned[k.id] ? k.emoji : '▫️').join(' ')}${n === ksList.length ? '　收齊了' : `　收齊送${CHARACTERS[battle.WORKDAY_RESIDENT]?.name || '主線限定居民'}`}`);
+        row.title = ksList.map(k => owned[k.id] ? `${k.name}｜${k.tag}：${k.text}` : '？？？').join('\n');
+        row.hidden = grid.hidden; sec.append(h, grid, row); return sec;
+      }
       sec.append(h, grid); return sec;
     });
     // 分頁（湘 12/1）：📖 主線＝野外巡邏＋章節＋EX；🏮 活動＝異世活動；🗺️ 支線＝系列支線（12/5 島嶼開放後才出現）
@@ -6001,7 +6008,13 @@ function renderBattleStage() {
     } else {
     renderGuguTower(e.floor, top); // 湘 12/1 選 A：書架塔
     $('battle-gift-hint').textContent = `📚 ${top ? `已經爬到最頂層（第 ${gugu.SHELF.max} 層）了！` : `打贏就爬上第 ${e.floor} 層，咕咕會變強，獎勵也變多。`}${ms ? `第 ${ms.floor} 層里程碑：${gugu.milestoneText(ms)}。` : ''}\n📜 禁書 ${gugu.pagesOwned(state).length} / ${gugu.GUGU_PAGES.length}：打贏有機會掉一頁，連續 4 場沒掉第 5 場一定掉。`; }
-  } else if (!e.wild && !e.event && !e.side) $('battle-gift-hint').textContent = (st?.stars || 0) >= 3 ? `⭐ 已經三星了！之後每次再打到三星 +${battle.STAR_BONUS.fossils} 化石` : `🎁 第一次打到三星，收下戰報時自動送：${battle.starGiftText({ ...battle.STAR_GIFT, ingredients: [] })}、本章食材 1 份`;
+  } else if (!e.wild && !e.event && !e.side) {
+    $('battle-gift-hint').textContent = (st?.stars || 0) >= 3 ? `⭐ 已經三星了！之後每次再打到三星 +${battle.STAR_BONUS.fossils} 化石` : `🎁 第一次打到三星，收下戰報時自動送：${battle.starGiftText({ ...battle.STAR_GIFT, ingredients: [] })}、本章食材 1 份`;
+    // 第五章：敵人技能＋信物（湘 12/11）
+    const k = e.skill && side.SKILL_INFO[e.skill]; const ks = e.keepsake && battle.WORKDAY_KEEPSAKES.find(x => x.id === e.keepsake);
+    if (k) $('battle-gift-hint').textContent += `\n⚔️ 敵人技能「${k.name}」：${k.text}。破解：${k.counter}`;
+    if (ks) { const got = state.battle?.keepsakes?.[ks.id]; const n = battle.workdayKeepsakes(state).length; $('battle-gift-hint').textContent += `\n${ks.emoji} 信物「${ks.name}」${got ? `已收下：${ks.tag}｜${ks.text}` : '：第一次打贏就拿到'}（${n} / ${battle.WORKDAY_KEEPSAKES.length}，收齊送${CHARACTERS[battle.WORKDAY_RESIDENT]?.name || '主線限定居民'}）`; }
+  }
   const busy = allBusy(); const now = Date.now();
   const owned = Object.keys(CHARACTERS).filter(no => state.dex[no]);
   if (e.sealed) battlePicked = battlePicked.filter(no => no !== e.sealed); // 天候缺席：封存的那位不能選
