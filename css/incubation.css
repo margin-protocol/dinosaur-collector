@@ -1,17 +1,17 @@
 /* A quiet, dedicated incubation scene. Existing layered egg art stays intact. */
 body[data-view="incubate"] .app { min-height:100svh; height:auto; overflow:visible; }
-.view--incubate { display:flex; flex-direction:column; gap:0; min-height:0; padding:24px 0 12px; }
-.view--incubate .habitat-label { display:flex; justify-content:space-between; padding-bottom:14px; font-size:9px; letter-spacing:.14em; }
+.view--incubate { display:flex; flex-direction:column; gap:0; min-height:0; padding:8px 0 12px; }
+.view--incubate .habitat-label { display:flex; justify-content:space-between; padding-bottom:4px; font-size:9px; letter-spacing:.14em; }
 .view--incubate .online { font:11px var(--font-display); letter-spacing:.04em; }
 .view--incubate .eggtitle { display:flex; justify-content:space-between; align-items:center; }
 .view--incubate .eggtitle__name { font-size:28px; }
 .view--incubate .eggtitle__meta { display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
-.view--incubate .stage { flex:none; width:100%; height:clamp(290px,43svh,400px); min-height:0; margin:0; overflow:hidden; }
+.view--incubate .stage { flex:none; width:100%; height:clamp(160px,calc(100svh - 600px),400px); /* 湘 12/11 玩家要不用滑就按得到注入能量／一鍵餵養 */ min-height:0; margin:0; overflow:hidden; }
 .view--incubate .incubator { width:min(116cqw,132cqh); max-width:460px; left:50%; top:46%; }
 .view--incubate .side,.view--incubate .motes { display:none; }
 .incubation-omen { margin:-10px 0 14px; padding:0 10px; text-align:center; white-space:pre-line; color:#cfe0f0; font:11px/1.8 var(--font-display); letter-spacing:.04em; }
-.incubation-message { min-height:42px; margin:0 0 16px; padding:0 10px; text-align:center; color:var(--pearl); font:12px/1.9 var(--font-display); letter-spacing:.04em; }
-.view--incubate .vitals { display:grid; grid-template-columns:1fr auto; gap:12px; padding:16px 0; border-top:1px solid #b9a0bb40; border-bottom:0; }
+.incubation-message { min-height:0; margin:0 0 10px; padding:0 10px; text-align:center; color:var(--pearl); font:12px/1.9 var(--font-display); letter-spacing:.04em; }
+.view--incubate .vitals { display:grid; grid-template-columns:1fr auto; gap:12px; padding:10px 0; border-top:1px solid #b9a0bb40; border-bottom:0; }
 .view--incubate .vitals__zh { display:flex; align-items:center; gap:12px; font:12px var(--font-display); }
 #incubation-percent { font:15px var(--font-body); color:var(--ivory); }
 .view--incubate .vitals__meter { grid-row:2; grid-column:1 / -1; width:100%; }
@@ -39,7 +39,6 @@ body[data-view="incubate"] .app { min-height:100svh; height:auto; overflow:visib
 #incubate-wish-progress { font:10px var(--font-body); color:var(--silver); }
 body[data-view="incubate"] .game-footer { min-height:70px; padding-top:8px; padding-bottom:calc(var(--safe-bottom) + 18px); }
 @media(max-width:374px) { .view--incubate { padding-top:18px; } .view--incubate .eggtitle__name { font-size:25px; } }
-@media(max-height:700px) { .view--incubate .stage { height:280px; } }
 body[data-view="incubate"] { background-image:linear-gradient(180deg,#151722c9,#151722a6 45%,#151722e8),url('../assets/scene/home-bg.webp'); }
 .egg-select-entry { align-self:center; display:flex; align-items:center; gap:8px; min-height:44px; margin:0 0 8px; padding:6px 12px; border:1px solid #aa94b14d; border-radius:24px; background:#282532; color:var(--pearl); font:11px var(--font-display); }
 .egg-select-entry:active { background:#43374e; }
