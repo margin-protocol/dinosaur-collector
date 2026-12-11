@@ -14,6 +14,7 @@ import { characterSources, loadWithFallback, CHARACTERS } from './eggs.js';
 const STORY = 'assets/storybooks/chapter-one/', STORY2 = 'assets/storybooks/chapter-two/', STORY3 = 'assets/storybooks/chapter-three/', STORY4 = 'assets/storybooks/chapter-four/';
 const ACTORS = {
   siang: { name: '原味小湘', src: characterSources(CHARACTERS['001'].image) },
+  ws142: { name: '準時下班・小湘', src: characterSources(CHARACTERS['142'].image) }, // 第五章終章（湘 12/11 選全章由 142 演）
   king: { name: '焦糖大王', src: ['assets/enemies/chapter-01/ch1-boss-caramel-king.webp'] },
   kingCry: { name: '焦糖大王', src: [`${STORY}king-shy.webp`] },
   mochi: { name: '偷吃鬼糰子', src: ['assets/enemies/chapter-01/ch1-01-mochi-thief.webp'] },
@@ -329,7 +330,7 @@ export const EPILOGUES = {
     chapter: 5, title: '沒有下班的國度', subtitle: '終章・今天到這裡就好', next: '', skin: 'paper', // 字寫在場景圖的紙框裡，鏡頭不推近（推了紙框會跑掉）
     beats: [
       { act: '停下來的高塔', bg: 'wsTower', tone: 'hush', cam: [50, 50, 1], cast: [['wsLord', 'C']], text: '人偶身上的勳章掉了一地。高塔的燈從頂樓開始熄滅。', fx: { wsLord: 'droop' } },
-      { cast: [['siang', 'C']], text: '小湘回到名冊前，用袖子擦那些被塗黑的地方。' },
+      { cast: [['ws142', 'C']], text: '小湘回到名冊前，用袖子擦那些被塗黑的地方。' },
       { text: '墨跡底下的名字都還在，一個也沒有少。' },
       { card: '📜 信物 5 / 5', sub: '沒有被塗去的姓名', img: 'assets/keepsakes/chapter-05/ws-name.webp' },
       { act: '今天到這裡就好', bg: 'wsStreet', tone: '', cast: [], text: '高塔停止運轉後，城市陷入前所未有的寂靜。' },
@@ -346,7 +347,7 @@ export const EPILOGUES = {
       { text: '研究者沒有拿出評分表，也沒有檢查他的工作紀錄。只是替他推開了城市的大門。' },
       { act: '第一次黃昏', bg: 'wsSunset', text: '門外，夕陽正在落下。' },
       { text: '那是永勤之國數百年來，第一次真正迎來黃昏。' },
-      { cast: [['siang', 'L']], text: '有人回家煮飯，有人去散步，有人買了一份布丁。' },
+      { cast: [['ws142', 'L']], text: '有人回家煮飯，有人去散步，有人買了一份布丁。' },
       { text: '有人什麼也沒有做，只是坐在長椅上，看著天空慢慢變暗。' },
       { text: '城市並沒有因此毀滅。' },
       { card: '原來，世界是可以在他們休息的時候，繼續運轉的。', over: true },
