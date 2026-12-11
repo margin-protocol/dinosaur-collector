@@ -180,5 +180,9 @@ export function fixChapter(ch, data) {
   const s = JSON.stringify(data.scenes).replace(/"item":"ITEM-[A-Z]+-\d+ /g, '"item":"');
   data.scenes = JSON.parse(s);
   FIX[ch]?.(data);
+  // 標成「對話（選一）」的對話只能問一題：原本每題都能問、每題都加信任，一次就能刷滿（湘 12/11：只能問一題）
+  for (const sc of data.scenes) if (sc.pick == null && /對話（選一）/.test(sc.type || '')) sc.pick = 1;
+  // 第七章韋爾的研究室也一樣（湘 12/11）
+  if (ch === '07') { const e11 = data.scenes.find((x) => x.id === 'E11'); if (e11 && e11.pick == null) e11.pick = 1; }
   return data;
 }
