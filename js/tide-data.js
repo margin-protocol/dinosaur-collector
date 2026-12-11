@@ -68,7 +68,8 @@ export const ITEMS = {
   韋爾的私人筆記: { id: 'ITEM-MW-002', art: 'item-mw-002-notes' },
   海底房間平面圖: { id: 'ITEM-MW-003', art: 'item-mw-003-sea-room-plan' },
   地下設施平面圖: { id: 'ITEM-MW-004', art: 'item-mw-004-floorplan' },
-  未辨識生命體: { id: 'ITEM-MW-005' },
+  未辨識生命體: { id: 'ITEM-MW-005', art: 'item-mw-006-handkerchief-box' }, // 牠還在卵裡，用墊著手帕的盒子（湘 12/11 第二輪：筆記裡這格沒圖）
+  旅館的麵包: { id: 'ITEM-MW-007', art: 'item-mw-007-bread-bag' },
   麵包紙袋: { id: 'ITEM-MW-007', art: 'item-mw-007-bread-bag' },
 };
 

@@ -209,7 +209,7 @@ function exec(run, blocks, rng, { mode = 'collect', from = 0, snap = null, ctx =
     if (b.fx) {
       const fx = b.fx;
       if (fx.go || fx.end || fx.die) {
-        const r = fx.go ? { go: fx.go } : fx.end ? { end: true } : { die: true };
+        const r = fx.go ? { go: fx.go, ...(fx.call ? { call: true } : {}) } : fx.end ? { end: true } : { die: true }; // call：去主線場景看完還要回來（CH07 檔案室聽唱片）
         if (mode === 'stop' || r.end || r.die) return { ...r, idx: i + 1 };
         out ||= r; continue;
       }
@@ -288,7 +288,7 @@ function advance(run, ch, rng) {
       leave(run, ch); continue;
     }
     if (f.phase === 'opts') {
-      if (f.chosen && !isHub(ch, sc)) { f.phase = 'tail'; continue; }
+      if (f.exit || (f.chosen && !isHub(ch, sc))) { f.phase = 'tail'; continue; }
       if (sc.ask && (run.asked[sc.id] || 0) >= sc.ask) { f.phase = 'done'; continue; }
       if (sc.pick && (run.done[sc.id] || []).length >= sc.pick) { f.phase = 'tail'; continue; }
       if (sc.locs.length && !run.loc && (run.visited[sc.id] || []).length >= (sc.leave || sc.locs.length)) { leave(run, ch); continue; }
@@ -385,12 +385,12 @@ function resolve(run, ch, o, kind, rng, roll = null) {
   const loc = run.loc ? sc.locs.find((l) => l.key === run.loc) : null;
   const r = exec(run, outcomeBlocks(o, kind), rng, { ctx: { tag: o.tag || loc?.tag || sc.tag } }); // 選項、地點、場景任一標了海域都算
   if (roll?.gift) for (const b of o.out.ok || []) if (b.fx?.clue && !run.clues[b.fx.clue]) apply(run, { ...b.fx, partial: !b.fx.main }, rng);
-  f.chosen = true;
+  f.chosen = true; if (o.exit) f.exit = true; // exit：告辭類選項，選了就結束這段對話（湘 12/11 第二輪）
   run.wait = null;
   if (run.dead || r?.die) { run.dead = true; run.wait = { kind: 'dead' }; return run; }
   if (r?.end) { run.frames = []; run.wait = { kind: 'end' }; return run; }
   if (r?.go) {
-    if (isMain(r.go)) jump(run, ch, r.go); else call(run, ch, r.go);
+    if (isMain(r.go) && !r.call) jump(run, ch, r.go); else call(run, ch, r.go);
   }
   return advance(run, ch, rng);
 }
