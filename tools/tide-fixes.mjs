@@ -16,14 +16,19 @@ function seaTags(data) {
   for (const sc of data.scenes) { strip(sc); for (const l of sc.locs || []) strip(l); }
 }
 
-// 「芬奇：「……」」這種劇本寫法：說話人名字會跟著印出來 → 拿掉名字，改標說話者
+// 「芬奇：「……」」這種劇本寫法：名字會跟著印出來 → 改成台詞＋「芬奇說。」（書頁不顯示說話者，名字要留在敘述裡）
 const SPEAKER = { 芬奇: 'MW-006', 管家: 'NAME:管家' };
 function inlineSpeakers(data) {
   const walk = (x) => {
-    if (Array.isArray(x)) return x.forEach(walk);
+    if (Array.isArray(x)) {
+      for (let i = 0; i < x.length; i++) {
+        const m = typeof x[i]?.p === 'string' && x[i].p.match(/^(芬奇|管家)：(「.*」)$/);
+        if (m) { x.splice(i, 1, { p: m[2], who: x[i].who || SPEAKER[m[1]] }, { p: `${m[1]}說。` }); i++; continue; }
+        walk(x[i]);
+      }
+      return;
+    }
     if (!x || typeof x !== 'object') return;
-    const m = typeof x.p === 'string' && x.p.match(/^(芬奇|管家)：(「.*」)$/);
-    if (m) { x.p = m[2]; x.who ||= SPEAKER[m[1]]; }
     Object.values(x).forEach(walk);
   };
   walk(data.scenes);
@@ -71,11 +76,13 @@ const FIX = {
     }
   },
   '10'(data) {
-    // E04：劇本的說話人標籤（「維克多：」）會單獨印成一行；韋爾依 RES 的模樣寫成敘述
+    // E04：劇本的說話人標籤（「芬奇：」）單獨一行 → 改成「芬奇小姐說：」（湘 12/11 實機：直接拿掉會看不出誰在說話）；韋爾依 RES 的模樣寫成敘述
     const sc = scene(data, 'E04');
     if (sc) {
       const WEIR = { '韋爾：空椅子旁傳來他的聲音。': '韋爾醫師的聲音從空椅子旁傳來。', '韋爾：偶爾看見模糊的身影。': '你偶爾能看見韋爾醫師模糊的身影。', '韋爾：能看見完整輪廓，但細節不穩定。': '你能看見韋爾醫師完整的輪廓，但細節並不穩定。', '韋爾：與其他在場者幾乎沒有可辨認的差異。': '韋爾醫師看起來與其他在場者幾乎沒有差別。' };
-      const fix = (blocks) => blocks.filter((b) => !/^(維克多|芬奇|馬修|韋爾)：$/.test(b.p || '')).map((b) => {
+      const LABEL = { '維克多：': null, '芬奇：': '芬奇小姐說：', '馬修：': '馬修神父說：', '韋爾：': '韋爾醫師說：' }; // 維克多前一句已經是「維克多率先開口。」
+      const fix = (blocks) => blocks.filter((b) => LABEL[b.p] !== null).map((b) => {
+        if (b.p && LABEL[b.p]) return { ...b, p: LABEL[b.p] };
         if (b.p && WEIR[b.p]) return { ...b, p: WEIR[b.p] };
         if (b.then) return { ...b, then: fix(b.then), ...(b.else ? { else: fix(b.else) } : {}) };
         return b;
