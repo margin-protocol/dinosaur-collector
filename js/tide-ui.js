@@ -346,9 +346,9 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     // 配樂（12/10 湘挑 Crime Piano）：在書裡點任何按鈕就接著播（手機要在點擊裡才能出聲）；回封面就停
     if (b.dataset.act === 'cover') stopTheaterMusic(); else if (mode === 'play' || ['start', 'next', 'resume'].includes(b.dataset.act) || b.dataset.file != null) startTheaterMusic(track());
     const d = b.dataset;
-    if (d.act === 'new') { mode = 'prof'; prof = null; pick = []; slot = null; return render(); }
-    if (d.act === 'cover') { mode = 'cover'; notes = false; return render(); }
-    // 換頁從最上面開始（湘 12/11 第二輪：選存檔格一打開就在最底下）
+    // 換頁從最上面開始（湘 12/11 第二輪：選存檔格一打開就在最底下；12/11 實機：從章節離開、開始新的調查也一樣）
+    if (d.act === 'new') { mode = 'prof'; prof = null; pick = []; slot = null; await render(); return window.scrollTo(0, 0); }
+    if (d.act === 'cover') { mode = 'cover'; notes = false; await render(); return window.scrollTo(0, 0); }
     if (d.act === 'prof') { mode = 'prof'; await render(); return window.scrollTo(0, 0); }
     if (d.act === 'team') { mode = 'team'; await render(); return window.scrollTo(0, 0); }
     if (d.act === 'slot') { mode = 'slot'; await render(); return window.scrollTo(0, 0); }

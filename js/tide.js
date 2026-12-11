@@ -239,7 +239,9 @@ function enter(run, ch, id, ret) {
   if (/^END\d+$/.test(id)) run.ending = id;
   // 湘 12/10 第三輪試玩：地點裡的子場景沿用章節圖（港口下面冒出教堂）→ 改用地點自己的圖；沒標題又跟上一張同圖就不再貼一次（進鎮前又出現一次海岸公路）
   const bg = locBgFor(run, ch, id, sc) || sc.bg || null;
-  if (sc.title || (bg && bg !== run.lastBg)) run.feed.push({ scene: cleanTitle(sc.title), en: sc.en || '', bg: bg && bg === run.lastBg && !sc.title ? null : bg, time: sc.time || '', ...(sc.fx ? { fx: sc.fx } : {}) });
+  // 湘 12/11 實機：同一頁裡連續幾個標題都是同一張圖（地下實驗室連貼三次）→ 這一頁已經有這張圖就只放標題
+  const shown = bg && bg === run.lastBg && run.feed.some((e) => e.bg === bg);
+  if (sc.title || (bg && bg !== run.lastBg)) run.feed.push({ scene: cleanTitle(sc.title), en: sc.en || '', bg: bg && bg === run.lastBg && (!sc.title || shown) ? null : bg, time: sc.time || '', ...(sc.fx && !shown ? { fx: sc.fx } : {}) });
   if (bg) run.lastBg = bg;
   return f;
 }
