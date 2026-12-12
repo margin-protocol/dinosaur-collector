@@ -517,9 +517,9 @@ const CHARACTER_TABLE = {
   // 只給贊助（課金）玩家，不進任何蛋池。贊助系統上線前由湘從營運後台「指定居民」寄（gifts.js 會換成贊助紀念蛋）。
   // sponsor：沒有的人圖鑑看不到這格（dexVisible），也不算進圖鑑總數
   '140': { no: '140', name: '幕後金主・ㄊㄧ', rarity: 'UR', line: '「……妳又要做什麼了？」', image: 'siang-140-sponsor-ti', series: 'devteam', special: true, sponsor: true, he: true },
-  // 拾光而不藏・小湘（湘 12/10 畫）：天氣支線《偷走天空的人》通關 SSR，不進蛋池（side.js line.resident）。sidePreview:true＝只有測試服；湘說「上」改 '2026-12-21T00:00:00+08:00'
+  // 拾光而不藏・小湘（湘 12/10 畫）：天氣支線《偷走天空的人》通關 SSR，不進蛋池（side.js line.resident）。湘 12/12 說「上」：sidePreview＝12/21 00:00，之前只有測試服
   // 文案是德寶暫稿，等皮寶 #273（docs/SIANG_141_GATHER_LIGHT.md）
-  '141': { no: '141', name: '拾光而不藏・小湘', rarity: 'SSR', line: '「我收藏的是與你相遇的那一刻，而不是你。」', image: 'siang-141-gather-light', series: 'weather', sidePreview: true },
+  '141': { no: '141', name: '拾光而不藏・小湘', rarity: 'SSR', line: '「我收藏的是與你相遇的那一刻，而不是你。」', image: 'siang-141-gather-light', series: 'weather', sidePreview: '2026-12-21T00:00:00+08:00' },
   // 準時下班・小湘（湘 12/11 主線第五章《沒有下班的國度》）：SSR 主線限定，五件信物收齊送紀念蛋（battle.js WORKDAY_RESIDENT），不進蛋池。
   // 稱號「時間的所有者」（titles.js CLOCKOUT_TITLE）。sidePreview:true＝只有測試服；第五章開放時改成跟 CHAPTERS openAt 同一個時間字串
   '142': { no: '142', name: '準時下班・小湘', rarity: 'SSR', line: '「剩下的明天再做！我要回家了٩(˃̶͈̀௰˂̶͈́)و」', image: 'siang-142-clock-out', series: 'memorial', special: true, sidePreview: '2026-12-11T14:00:00+08:00' },

@@ -153,7 +153,7 @@ export const SIDE_LINES = {
         keepsake: { id: 'life-heart', art: 'assets/keepsakes/side/animals/life-heart.webp', name: '無價的生命之心', text: '活著，本身就不需要理由。' } },
     ],
   },
-  // 天氣支線《偷走天空的人》（湘 12/10 企劃）：12/21 那週輪到。testOnly＝只有測試服看得到，湘說「上」拿掉
+  // 天氣支線《偷走天空的人》（湘 12/10 企劃）：12/21 那週輪到。湘 12/12 說「上」，拿掉 testOnly，照輪替日期正式開
   // 支線機制「天候缺席」：每關鎖一位對應的天氣居民（stage.sealed），那一關不能出戰；重打照樣鎖、只鎖那一關、不累積
   // 敵人台詞、信物說明是德寶暫稿，等皮寶劇本；敵人、信物、場景、主視覺湘 12/10 都交了（原檔 /mnt/project-files/side-quest/weather/originals/）
   weather: {
@@ -170,7 +170,6 @@ export const SIDE_LINES = {
     seriesBonus: { per: 0.2, cap: 0.6 },
     reward: { first: 10, firstBoss: 25, repeat: 2, repeatBoss: 4 },
     resident: '141', // 湘 12/10 畫的 SSR 拾光而不藏・小湘：五關全通＋信物齊送（eggs.js sidePreview）
-    testOnly: true,
     stages: [
       { id: 'wea-1', scene: 'assets/scene/side/weather-sun.webp', code: 'EX-01', label: '★', name: '凝日守衛', emoji: '🌻', power: 60, minutes: 45, sealed: '068', skill: 'stillnoon',
         intro: '「請勿移動花朵，客人醒來時，庭園必須和他記得的一模一樣。」', win: '「主人，今天的太陽落下了，明天還會升起嗎？」', lose: '「請兩位離開，客人還需要一個安靜的午後。」',
