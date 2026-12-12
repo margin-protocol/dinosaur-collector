@@ -5225,6 +5225,7 @@ function battleTripRow(a, now) { // 討伐中的一隊（上方清單、關卡�
   if (back) { const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn'; btn.textContent = '戰報'; btn.addEventListener('click', () => void collectBattle(a.id)); row.append(btn); }
   return row;
 }
+let battleBackTimer = 0;
 function renderBattle() {
   renderPresetGlance();
   if (!$('atlas-pane').hidden) renderAtlasPane();
@@ -5238,7 +5239,9 @@ function renderBattle() {
   // 出征中收成一行（湘 12/1）：點開看每一隊；有隊伍回來就自動展開
   { const tg = $('battle-active-toggle'); const backN = b.active.filter(a => battle.isBack(a, now)).length; const fold = b.active.length > 0;
     const open = fold && (backN > 0 || tripsOpen()); tg.hidden = !fold;
-    if (fold) { const soon = Math.min(...b.active.map(a => Date.parse(a.until) - now)); tg.replaceChildren(el('b', null, `出征中 ${b.active.length} 隊`), el('small', null, backN ? `${backN} 隊回來了，看戰報` : `最快 ${battle.fmtMinutes(soon)}回來`), el('i', null, open ? '▾' : '▸')); tg.setAttribute('aria-expanded', String(open)); tg.classList.toggle('has-back', backN > 0); }
+    if (fold) { const soon = Math.min(...b.active.map(a => Date.parse(a.until) - now)); tg.replaceChildren(el('b', null, `出征中 ${b.active.length} 隊`), el('small', null, backN ? `${backN} 隊回來了，看戰報` : `最快 ${battle.fmtMinutes(soon)}回來`), el('i', null, open ? '▾' : '▸')); tg.setAttribute('aria-expanded', String(open)); tg.classList.toggle('has-back', backN > 0);
+      // 湘 12/12：快回來的隊伍（測試服 15 秒）到點就重畫，不用等 30 秒的定時更新
+      clearTimeout(battleBackTimer); if (!backN && soon > 0 && soon < 30e3) battleBackTimer = setTimeout(() => { if (!document.hidden && !$('battle-pane').hidden && $('errand-dialog').open && !battleEnemy) renderBattle(); }, soon + 300); }
     $('battle-active').hidden = fold && !open; }
   // 關卡畫面和特訓只能開一個：從戰報「再打一次」、通知等地方選了關卡就收起特訓（玩家 11/28 回報兩個疊在一起）
   if (battleEnemy) $('battle-train').hidden = true;
@@ -5867,7 +5870,7 @@ async function buyEventItem(eventId, itemId) {
 // 小湘出勤狀態：不用點進關卡就能看誰可以出戰、誰在休息（還要多久）、誰出門了；收合狀態記在這台裝置
 const ROSTER_KEY = 'siang-collector:battle-roster:v1';
 let rosterOpen = (() => { try { return localStorage.getItem(ROSTER_KEY) === 'open'; } catch { return false; } })();
-const shortLeft = ms => { const m = Math.max(1, Math.ceil(ms / 60e3)); return m >= 60 ? (m % 60 ? `${Math.floor(m / 60)} 時 ${m % 60} 分` : `${m / 60} 小時`) : `${m} 分`; };
+const shortLeft = ms => { if (ms < 60e3) return `${Math.max(1, Math.ceil(ms / 1e3))} 秒`; const m = Math.max(1, Math.ceil(ms / 60e3)); return m >= 60 ? (m % 60 ? `${Math.floor(m / 60)} 時 ${m % 60} 分` : `${m / 60} 小時`) : `${m} 分`; };
 // 關卡卡片上的「討伐中」標記（湘 11/21：不用點進去就知道這關已經有隊伍在打）
 function stageFight(btn, info, id) {
   const now = Date.now(); const list = (state.battle?.active || []).filter(a => a.enemy === id);

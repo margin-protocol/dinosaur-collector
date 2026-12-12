@@ -393,7 +393,8 @@ export function skillEffect(skill, nos, { level = () => 1, fed = () => false, po
   }
   // 偷走天空的人
   if (skill === 'stillnoon') return nos.filter((no) => CHARACTERS[no]?.series === 'weather').length >= 2 ? ok : { mult: 0.85 };
-  if (skill === 'lostway') return nos.includes('068') ? ok : cutOf(nos.filter((no) => level(no) < 3), 0.5);
+  // 湘 12/12：沒有晴天小湘、但全隊好感都到 Lv.3 → 沒人迷路，戰報不能讓晴天小湘出來講話
+  if (skill === 'lostway') { if (nos.includes('068')) return ok; const low = nos.filter((no) => level(no) < 3); return low.length ? cutOf(low, 0.5) : { ...ok, known: true }; }
   if (skill === 'replay') return nos.includes('071') ? ok : { noBond: true, mult: 1 };
   if (skill === 'frozen') return nos.includes('067') ? ok : { noSeries: true, mult: 0.9 };
   if (skill === 'display') { if (!nos.length || nos.includes('072')) return ok; return { out: nos.reduce((a, b) => (power(b) > power(a) ? b : a)), mult: 1 }; }
@@ -427,10 +428,10 @@ export function skillLines(skill, eff, nos) {
     nav: ['🧭 導航拒絕前往｜「目的地不具節慶服務價值。」', '🧭 雪橇繞了遠路（戰力 −15%）', '✦ 聞止水：「關掉導航。」'],
     dark: ['🕯️ 街燈熄滅｜諾耶爾一盞一盞暗下來……', '🕯️ 看不清路（戰力 −20%）', '✦ 杜今朝的提燈還亮著，大家跟著光走'],
     stillnoon: ['🌻 午後不落｜「今天的陽光必須維持到客人醒來。」', '🌻 庭園停在同一個午後（戰力 −15%）', '✦ 天氣小湘們抬頭：「太陽本來就會落下呀！」'],
-    lostway: ['🫙 忘了回家的路｜陳列室的走道一條一條長得一樣……', `🫙 ${cutNames}在陳列室迷路了（戰力減半）`, '✦ 晴天小湘：「跟我走，出口在有光的那邊！」'],
+    lostway: ['🫙 忘了回家的路｜陳列室的走道一條一條長得一樣……', `🫙 ${cutNames}在陳列室迷路了（戰力減半）`, eff.known ? '✦ 大家都常來研究室，認得回家的路，沒有人迷路' : '✦ 晴天小湘：「跟我走，出口在有光的那邊！」'],
     replay: ['⛈️ 重複播放｜同一段雷聲又從頭開始……', '⛈️ 大家的話被雷聲蓋過，羈絆加成不算', '✦ 下雨小湘的雨聲蓋過了音樂盒，大家聽得見彼此了'],
     frozen: ['❄️ 凍結足跡｜腳印被凍在路燈下……', '❄️ 大家的腳步被凍住（同系列不算、戰力 −10%）', '✦ 打雷小湘：「轟隆——！」屋簷的雪被震了下來'],
-    display: ['🌈 收進玻璃框｜「請再給我一點時間。」', `🌈 ${name(eff.out)}被收進玻璃框，這場不算戰力`, '✦ 下雪小湘：「融化也不是一件可怕的事呢。」玻璃框打不開了'],
+    display: ['🌈 收進玻璃框｜「請再給我一點時間。」', `🌈 ${name(eff.out)}被收進玻璃框，這場不算戰力`, '✦ 下雪小湘：「融化也不是一件可怕的事呢。」玻璃框再也關不住誰了'],
     role: ['🧥 終身職｜「只要世界上仍有願望，您就有義務繼續回應。」', '🧥 羈絆、技能、料理、信物加成都被大衣壓住了', '✦ 游未遲把紅色大衣摺好：「退休的人就不要搶年輕人的工作了。」'],
   }[skill];
   if (nl) return eff.countered ? [nl[0], nl[2]] : [nl[1]];

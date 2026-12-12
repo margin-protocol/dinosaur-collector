@@ -21,5 +21,5 @@ console.log('side-badges ok');
 { // 收戰報：徽章入帳＋戰報寫出全隊加成
   const s = mk(); const b = battle.startBattle(s, 'side:island:isl-1', county, { rand: () => 0, now: new Date('2026-12-07T10:00:00+08:00') });
   const got = battle.collectBattle(s, b.id, new Date('2026-12-08T10:00:00+08:00'), () => 0.99);
-  assert.equal(s.battle.badges, 5); assert(got.gains.some((g) => g.includes('徽章再 +2')), got.gains.join('|'));
+  assert.equal(s.battle.badges, 5); assert(got.gains.some((g) => g.includes('（含全隊都是縣市小湘 +2）')), got.gains.join('|'));
 }
