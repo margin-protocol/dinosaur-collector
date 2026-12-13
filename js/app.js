@@ -5962,7 +5962,7 @@ function chapterScene(id) { return sceneOf(battle.CHAPTERS.find(c => c.stages.in
 const BOOST_STYLE = 'c'; // 選隊加成樣式（湘 11/28）：a 角落金牌、b 下方小標、c 分區＋金牌
 // 選隊排序（玩家 11/29：想依系列或戰力排），記在這台裝置上；頭像下面寫短名字
 const PICK_KEY = 'siang-collector:battle-pick:v1';
-const PICK_SORTS = [['boost', '推薦'], ['series', '系列'], ['power', '戰力']];
+const PICK_SORTS = [['boost', '推薦'], ['series', '系列'], ['power', '戰力'], ['bond', '羈絆']];
 function readPickSort() { try { const v = JSON.parse(localStorage.getItem(PICK_KEY) || '{}').sort; return PICK_SORTS.some(([k]) => k === v) ? v : 'boost'; } catch { return 'boost'; } }
 // 選隊格子的短名字（湘 11/29）：摯友小湘（把拔ver）→把拔、墨衣護衛・聞止水→聞止水、小湘 × 律師ㄊㄧ→律師ㄊㄧ
 function pickName(no) {
@@ -5978,6 +5978,37 @@ function renderPickBar(bar, rerender) {
     btn.addEventListener('click', () => { try { localStorage.setItem(PICK_KEY, JSON.stringify({ sort: k })); } catch {} rerender(); }); seg.append(btn); }
   bar.replaceChildren(el('span', 'pick-bar__label', '排序'), seg);
   return cur;
+}
+// 羈絆小隊（湘 12/14 選 A）：選隊排序多一顆「羈絆」，列出已收藏合照的羈絆，成員有空就一鍵選好；不改數值、不加隊伍數
+function renderBondTeams(on, id, e, grid) {
+  let host = $('battle-bond-teams');
+  if (!host) { host = el('div', 'battle-bond-teams'); host.id = 'battle-bond-teams'; grid.before(host); }
+  host.hidden = !on; if (!on) { host.replaceChildren(); return; }
+  const known = state.teamBonds?.unlocked || {};
+  const free = new Set(battle.available(state, Date.now(), allBusy()).filter(no => no !== e.sealed));
+  const list = TEAM_BONDS.filter(b => known[b.id] && b.nos.every(no => state.dex[no])).map(b => ({ b, away: b.nos.filter(no => !free.has(no)) }))
+    .sort((x, y) => x.away.length - y.away.length || (y.b.power + y.b.speed) - (x.b.power + x.b.speed));
+  if (!list.length) { host.replaceChildren(el('p', 'team-glance__empty', '還沒收藏羈絆合照。到「圖鑑」→「羈絆合照」看線索，讓三位 Lv.5 一起出發就能收藏，收藏後會出現在這裡一鍵組隊。')); return; }
+  const row = ({ b, away }) => {
+    const r = el('article', 'team-glance__row'); r.dataset.bondTeam = b.id;
+    const picked = b.nos.every(no => battlePicked.includes(no));
+    const head = el('div', 'team-glance__head'); head.append(el('b', null, `♡ ${b.name}`), el('small', away.length ? 'is-away' : 'is-ok', away.length ? `${away.length} 位休息或忙碌` : picked ? '已選好' : '都可以出發'));
+    const faces = el('div', 'team-glance__faces');
+    faces.append(...b.nos.map(no => { const f = el('span', `team-glance__face is-max${free.has(no) ? '' : ' is-away'}`); f.append(siangImg(no), el('small', null, pickName(no))); return f; }));
+    if (b.nos.length < 3) { const f = el('span', 'team-glance__face is-any'); f.append(el('b', null, '＋'), el('small', null, '任一位')); faces.append(f); }
+    const fc = !away.length && b.nos.length >= 3 ? battle.forecast(state, b.nos, id) : null;
+    r.append(head, faces, el('p', 'team-glance__bond is-bond', `${effectText(b)}${fc ? ` · 這一關戰力 ${Math.round(fc.total)} vs ${e.power}` : ''}`));
+    const btn = el('button', 'btn btn--quiet team-preset__btn is-main', picked ? '已選這一隊' : b.nos.length < 3 ? '選這兩位' : '選用這一隊'); btn.type = 'button';
+    btn.disabled = Boolean(away.length) || picked;
+    btn.addEventListener('click', () => { battlePicked = [...b.nos]; if (b.nos.length < 3) toast('再從下面選一位，就能一起出發。'); renderBattleStage(); });
+    const act = el('div', 'team-preset__actions'); act.append(btn); r.append(act);
+    return r;
+  };
+  const ready = list.filter(x => !x.away.length), rest = list.filter(x => x.away.length);
+  const box = el('div', 'team-glance battle-bond-teams__box');
+  box.append(el('p', 'team-glance__empty', `已收藏的羈絆 ${list.length} 組${ready.length ? `，${ready.length} 組現在可以出發` : '，現在都有人休息或忙碌'}。`), ...ready.map(row));
+  if (rest.length) { const more = el('details', 'battle-bond-teams__more'); more.append(el('summary', null, `有人休息或忙碌 · ${rest.length} 組`), ...rest.map(row)); box.append(more); }
+  host.replaceChildren(box);
 }
 function renderBattleStage() {
   const id = battleEnemy; const e = battle.enemyFor(state, id);
@@ -6081,6 +6112,7 @@ function renderBattleStage() {
     }));
   }
   if (sealedCell) grid.prepend(siangCell(e.sealed));
+  renderBondTeams(sort === 'bond', id, e, grid);
   function siangCell(no) {
     const p = battle.siangPower(state, no); const rest = battle.restLeft(state, no, now); const sealed = e.sealed === no; const off = busy.has(no) || rest > 0 || sealed;
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = `errand-siang${sealed ? ' is-sealed' : ''}`; btn.dataset.siang = no; btn.disabled = off;

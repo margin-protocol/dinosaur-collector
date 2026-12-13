@@ -1,0 +1,40 @@
+// 羈絆小隊（湘 12/14 選 A）：選隊排序「羈絆」列出已收藏羈絆，一鍵選好；休息中的收進「有人休息或忙碌」；沒收藏時顯示提示
+// 預覽：SHOT=dir W=360 THEME=sakura
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
+const W=+process.env.W||390;
+const ctx=await b.newContext({viewport:{width:W,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',deviceScaleFactor:process.env.SHOT?2:1});const p=await ctx.newPage();
+await p.addInitScript(()=>{try{localStorage.setItem('siang-collector:battle-tab:v1','main');localStorage.setItem('siang-collector:battle-pick:v1',JSON.stringify({sort:'boost'}))}catch{}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+const team=['001','002','005','006','008','009','036','037','040','003','010','016'];
+const setup=async(unlock)=>{await p.evaluate(({team,unlock,theme})=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=40;s.tutorial=null;
+  s.dex=Object.fromEntries(team.map(n=>[n,{at:'x',dup:2}]));s.affection=Object.fromEntries(team.map(n=>[n,{pts:150}]));
+  s.battle={stages:{},train:{},rest:{'009':new Date(Date.now()+3600e3).toISOString()}};
+  s.teamBonds={unlocked:unlock?{dessert:'2026-12-01T00:00:00.000Z',garden:'2026-12-02T00:00:00.000Z',gym:'2026-12-03T00:00:00.000Z'}:{},presets:[null,null,null,null,null]};
+  s.clock={offset:0,seen:Date.now()};localStorage.setItem(k,JSON.stringify(s));if(theme)localStorage.setItem('siang-collector:theme:v1',theme);},{team,unlock,theme:process.env.THEME||''});
+  await p.reload();await p.waitForTimeout(300);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+  await p.evaluate(()=>document.getElementById('open-battle')?.click());await p.waitForTimeout(400);
+  await p.evaluate(()=>document.querySelector('#battle-map .battle-stage-card:not([disabled])').click());await p.waitForTimeout(400);
+  if(await p.locator('#chapter-epilogue[open]').count())await p.evaluate(()=>document.getElementById('chapter-epilogue').close());};
+await setup(false);
+await p.click('#battle-pick-bar [data-pick="bond"]');await p.waitForTimeout(200);
+assert.match(await p.locator('#battle-bond-teams').textContent(),/還沒收藏羈絆合照/);
+await setup(true);
+assert.ok(await p.locator('#battle-bond-teams').isHidden(),'推薦排序時不顯示');
+await p.click('#battle-pick-bar [data-pick="bond"]');await p.waitForTimeout(200);
+const rows=await p.$$eval('#battle-bond-teams .battle-bond-teams__box > .team-glance__row',r=>r.map(x=>x.dataset.bondTeam));
+assert.deepEqual(rows.sort(),['dessert','gym'],'可出發的兩組');
+assert.equal(await p.locator('.battle-bond-teams__more [data-bond-team="garden"] button').isDisabled(),true,'有人休息的那組不能選');
+assert.equal(await p.locator('#battle-siangs .errand-siang').count(),team.length,'下面格子照樣在');
+if(process.env.SHOT){await p.evaluate(()=>{document.querySelector('.battle-bond-teams__more').open=true;});
+  const a=await p.locator('#battle-pick-bar').boundingBox(),g=await p.locator('#battle-bond-teams').boundingBox();
+  await p.evaluate(y=>window.scrollTo(0,y),a.y+await p.evaluate(()=>scrollY)-60);await p.waitForTimeout(200);
+  const a2=await p.locator('#battle-pick-bar').boundingBox();
+  await p.screenshot({path:`${process.env.SHOT}/bond-${W}.png`,clip:{x:0,y:Math.max(0,a2.y-50),width:W,height:Math.min(1400,g.height+a2.height+300)},fullPage:true});}
+await p.click('#battle-bond-teams [data-bond-team="gym"] button');await p.waitForTimeout(200);
+const picked=await p.$$eval('#battle-siangs .errand-siang[aria-pressed="true"]',bs=>bs.map(x=>x.dataset.siang).sort());
+assert.deepEqual(picked,['036','037','040']);
+assert.match(await p.locator('#battle-forecast').textContent(),/戰力 \+18%/);
+assert.equal(await p.locator('#battle-bond-teams [data-bond-team="gym"] button').textContent(),'已選這一隊');
+assert.ok(!(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth)),'沒有橫向捲動');
+assert.equal(errs.length,0,errs.join('\n'));console.log('battle-bond-teams PASS');await b.close();})().catch(e=>{console.error(e);process.exit(1)});

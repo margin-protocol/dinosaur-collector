@@ -1939,3 +1939,12 @@ button.series-badge[aria-pressed="true"] span::after { content:'戴著'; display
 /* 蛋拿去換（湘 12/10）：選蛋詳細頁 */
 .egg-trade { margin-top:12px; }
 .egg-trade__note { margin:0; font-size:12px; color:var(--t-muted,#d6cadc); }
+/* 羈絆小隊（湘 12/14 選 A）：選隊排序「羈絆」→ 已收藏羈絆一鍵選用 */
+.battle-bond-teams .team-glance { margin:0 0 10px; }
+.battle-bond-teams .team-glance__empty { margin:0 0 4px; }
+.team-glance .team-glance__face.is-any { align-content:center; border:1px dashed var(--t-line); background:none; color:var(--t-muted); }
+.team-glance__face.is-any b { font:20px/52px var(--font-body); height:52px; }
+.battle-bond-teams__more { border-top:1px solid var(--t-line); }
+.battle-bond-teams__more summary { cursor:pointer; min-height:40px; padding-top:8px; font:13px/1.7 var(--font-display); color:var(--t-muted); }
+.battle-bond-teams .team-preset__actions .btn { width:100%; }
+@media (max-width:400px) { .pick-bar__seg button { padding:0 10px; } }
