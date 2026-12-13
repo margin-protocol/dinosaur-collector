@@ -5,7 +5,7 @@ import { poolOpen } from './eggs.js';
 export const FOSSIL_ENERGY = 15; // 3 化石換多少能量
 export const FOSSIL_OFFERS = [
   { id: 'energy', name: '15 能量', cost: 3, desc: '馬上可以拿去孵蛋' }, // 湘 11/20：從 30 調成 15，化石留著換蛋比較划算
-  { id: 'wish', name: '一顆願望蛋', cost: 10, desc: '比較容易遇到稀有的小湘' },
+  { id: 'wish', name: '一顆願望蛋', cost: 15, desc: '比較容易遇到稀有的小湘' }, // 湘 12/13：10 → 15，跟暗號蛋一樣
   { id: 'cipher', name: '一顆暗號蛋', cost: 15, desc: '隨機小湘，摯友和動物也在裡面' },
   { id: 'date', name: '一顆約會蛋', cost: 500, desc: '一定是 SSR 以上的約會小湘', weekly: 2 }, // 湘 11/30：999 → 500、每週限 2 顆（星期一換週）
   { id: 'pick', name: '指定一位小湘', cost: 30, desc: '從還沒遇見、蛋裡可以孵出的小湘中選一位；越稀有越貴', from: true },
