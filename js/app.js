@@ -2429,9 +2429,27 @@ function achievementTile(a) {
   tile.append(icon, title, bar, foot);
   return tile;
 }
-function showAchievementInfo(a) {
-  $('achievement-info').hidden = false;
-  $('achievement-info').textContent = `${a.secret && !a.done ? '？？？ · 隱藏成就' : `${a.title} · ${a.secret ? a.reveal : a.hint}`}（${a.secret && !a.done ? '?' : `${a.value}/${a.goal}`}，獎勵 +${a.reward} 能量${a.claimed ? '，已領取' : ''}）`;
+// 說明直接展開在被點那格的那一排下面（湘 12/13 選 C；原本在視窗最上面，格子在下面要往上滑才看得到）
+function showAchievementInfo(a, tile) {
+  const info = $('achievement-info');
+  if (!info.hidden && info.dataset.ach === a.id) { hideAchievementInfo(); return; }
+  info.hidden = false; info.dataset.ach = a.id;
+  info.textContent = `${a.secret && !a.done ? '？？？ · 隱藏成就' : `${a.title} · ${a.secret ? a.reveal : a.hint}`}（${a.secret && !a.done ? '?' : `${a.value}/${a.goal}`}，獎勵 +${a.reward} 能量${a.claimed ? '，已領取' : ''}）`;
+  const grid = tile?.closest('.ach-grid');
+  if (!grid) return;
+  const tiles = [...grid.querySelectorAll('.ach-tile')];
+  const cols = Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length);
+  const i = tiles.indexOf(tile);
+  tiles[Math.min(tiles.length - 1, i - i % cols + cols - 1)].after(info);
+  grid.querySelectorAll('.ach-tile.is-picked').forEach(t => t.classList.remove('is-picked'));
+  tile.classList.add('is-picked');
+  info.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+function hideAchievementInfo() {
+  const info = $('achievement-info');
+  info.hidden = true; delete info.dataset.ach;
+  document.querySelectorAll('#achievement-list .ach-tile.is-picked').forEach(t => t.classList.remove('is-picked'));
+  $('achievement-list').before(info);
 }
 function openAchievements() {
   const list = achievementStatus(state, CHARACTERS);
@@ -2449,15 +2467,16 @@ function openAchievements() {
     const all = list.filter(a => a.group === group);
     return items.length ? section(`${group} · ${all.filter(a => a.done).length}/${all.length}`, items) : null;
   }).filter(Boolean);
+  hideAchievementInfo();
   $('achievement-list').replaceChildren(...(ready.length ? [section('🎁 待領取', ready)] : []), ...groups);
-  if (!$('achievement-dialog').open) { $('achievement-info').hidden = true; $('achievement-dialog').showModal(); syncRoomActivity(); }
+  if (!$('achievement-dialog').open) { $('achievement-dialog').showModal(); syncRoomActivity(); }
 }
 $('achievement-list').addEventListener('click', async event => {
   const tile = event.target.closest('[data-ach]');
   if (!tile) return;
   const a = achievementStatus(state, CHARACTERS).find(x => x.id === tile.dataset.ach);
   if (!a) return;
-  if (!(a.done && !a.claimed)) { showAchievementInfo(a); if (a.claimed && a.story) showAchievementStory(a); return; }
+  if (!(a.done && !a.claimed)) { showAchievementInfo(a, tile); if (a.claimed && a.story) showAchievementStory(a); return; }
   tile.disabled = true;
   const t = await updateState(current => claimAchievement(current, a.id, CHARACTERS));
   state = t.state; renderAll();

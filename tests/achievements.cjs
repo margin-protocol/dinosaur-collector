@@ -23,5 +23,11 @@ if(process.env.SHOT) await p.screenshot({path:process.env.SHOT});
 await p.locator('.ach-tile.is-ready[data-ach="hatch-1"]').click();await p.waitForTimeout(300);
 s=await save();assert.deepEqual(s.achievements.claimed,['hatch-1']);assert.equal(s.energy,40);
 assert.equal(await p.locator('.ach-tile.is-ready').count(),2);await p.locator('.ach-tile[data-ach="hatch-30"]').click();assert.match(await p.textContent('#achievement-info'),/孵化 30/);
+// 說明展開在被點那格的那一排下面、看得到（不用往上滑）
+const low=p.locator('.ach-tile.is-locked').nth(20);await low.scrollIntoViewIfNeeded();await low.click();await p.waitForTimeout(400);
+const lowId=await low.getAttribute('data-ach');
+assert.equal(await p.evaluate(id=>{const i=document.getElementById('achievement-info');return !i.hidden&&i.parentElement===document.querySelector(`[data-ach="${id}"]`).parentElement&&i.dataset.ach===id;},lowId),true);
+const box=await p.locator('#achievement-info').boundingBox();assert.ok(box.y>=0&&box.y+box.height<=844,'info in viewport');
+await low.click();assert.equal(await p.locator('#achievement-info').isHidden(),true);
 assert.equal(errs.length,0,errs.join('\n'));
 console.log('achievements: snap cheers, duplicate photo reminder, achievement claim PASS');await b.close();})().catch(e=>{console.error(e);process.exit(1)});
