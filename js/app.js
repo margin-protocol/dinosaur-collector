@@ -146,7 +146,7 @@ let saveWarned = false;
 // 活動封存後剩下的代幣（墨玉）也在這裡 1:1 換成能量，只換一次
 // 12/1：這三件事任何一件出錯，整個遊戲都會停在空白首頁，所以各自包起來，出錯就這次先跳過
 const bootStep = (fn, fallback) => { try { return fn(); } catch (e) { console.error('[siang] 開遊戲結算出錯', e); return fallback; } };
-const initialSave = await updateState(current => ({ homeBond: bootStep(() => homeTick(current, residentsFor(current.dex), todayKey()), null), leftover: bootStep(() => events.settleLeftovers(current, events.eventNow(structuredClone({ clock: current.clock }))), []), dragonFix: bootStep(() => (CHARACTERS['DI-001'] ? repairHatchGift(current) : false), false) }));
+const initialSave = await updateState(current => ({ homeBond: bootStep(() => homeTick(current, residentsFor(current.dex), todayKey()), null), leftover: bootStep(() => events.settleLeftovers(current, events.eventNow(structuredClone({ clock: current.clock }))), []), dragonFix: bootStep(() => (CHARACTERS['DI-001'] ? repairHatchGift(current) : false), false), memorialFix: bootStep(() => [...side.repairLineResidents(current), ...(battle.grantWorkdayResident(current) ? [battle.WORKDAY_RESIDENT] : [])], []) })); // memorialFix：通關紀念蛋漏發的補一顆（湘 12/13）
 let state = initialSave.state;
 side.setSideClock(() => events.eventNow(structuredClone({ clock: state.clock }))); // 支線開放時間用伺服器校正過的時間
 // 舊存檔搬家（11/25）：存檔裡的照片縮圖搬到手機縮圖倉庫，存檔變小，才不會存不進去、備份也不會超過上限
@@ -1004,7 +1004,7 @@ function eggCard(egg) {
         : egg.id === 'qh' ? `持有 ${stock} 顆（權衡之書：第一次翻到終局時收到）`
         : egg.id === 'tide' ? `持有 ${stock} 顆（潮汐之下：讀完一章有機會收到，每天第一章必給）`
         : egg.id === 'date' ? (stock ? `持有 ${stock} 顆：${state.gifts.eggs.filter(e => e.egg === 'date').map(e => CHARACTERS[e.character]?.name || '隨機').join('、')}` : '見面時掃描湘的約會 QR Code，或到化石交換所用 500 化石換')
-        : egg.id === 'keepsake' ? (stock ? `持有 ${stock} 顆：${state.gifts.eggs.filter(e => e.egg === 'keepsake').map(e => CHARACTERS[e.character]?.name).join('、')}` : '節日、小湘生日、走遍臺灣時會收到')
+        : egg.id === 'keepsake' ? (stock ? `持有 ${stock} 顆：${state.gifts.eggs.filter(e => e.egg === 'keepsake').map(e => CHARACTERS[e.character]?.name || '紀念蛋').join('、')}` : '節日、小湘生日、走遍臺灣時會收到')
         : stock ? `另外還有 ${stock} 顆，列在下面，可以自己選` : '到新的縣市按「探索」，那裡的小湘就會想出現';
       content.append(own);
     }

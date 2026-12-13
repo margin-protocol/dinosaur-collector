@@ -3,7 +3,7 @@
 // - 本週支線：每週一 00:00（台灣時間、可信時間）換一個系列；進度永久保留，輪回來可以補三星、補信物
 // 關卡 key＝`side:<線>:<關>`；進度存在 state.side.lines[線]
 // 開放時間（湘 11/28 定 12/5）：之前只有測試服（?test）看得到；時間用 app 設的可信時間（events.eventNow），不用重新推版。
-import { CHARACTERS } from './eggs.js';
+import { CHARACTERS, grantMemorialEgg } from './eggs.js';
 import { ISLAND_STORY, ISLAND_KEEPSAKE_TEXT, ANIMALS_STORY, ANIMALS_KEEPSAKE_TEXT, WEATHER_STORY, WEATHER_KEEPSAKE_TEXT } from './side-story.js';
 import { nextStarCost, MAX_CANDY_STARS } from './candy.js';
 
@@ -533,18 +533,26 @@ export function recordSideRun(state, lineId, stageId, report, nos, { now = new D
   }
   const done = line.stages.every((x) => prog.stages[x.id]?.clears);
   let complete = false;
-  let resident = null;
-  if (done && !prog.doneAt) {
-    prog.doneAt = now.toISOString(); complete = true;
-    const no = line.resident; const allKs = line.stages.every((x) => !x.keepsake || prog.keepsakes[x.keepsake.id]);
-    if (no && CHARACTERS[no] && allKs && state.gifts && !state.dex?.[no] && !state.gifts.eggs?.some((g) => g.character === no)) {
-      (state.gifts.eggs ||= []).push({ egg: 'keepsake', character: no, from: `side:${lineId}`, at: now.toISOString() }); resident = no;
-    }
-  }
+  if (done && !prog.doneAt) { prog.doneAt = now.toISOString(); complete = true; }
+  // 紀念蛋跟「已通關」分開（湘 12/13）：每次打贏都檢查一次，之前漏發的會補
+  const resident = report.win ? grantLineResident(state, lineId, now) : null;
   // 稱號：全線三星
   let title = null;
   if (line.title && !prog.titleAt && line.stages.every((x) => (prog.stages[x.id]?.stars | 0) >= 3)) { prog.titleAt = now.toISOString(); title = line.title; }
   return { first, weekly, fossils, home, keepsake, complete, lineName: line.name, candy, series: line.series, title, resident };
+}
+
+// 支線紀念蛋：全線通關＋信物齊、圖鑑和蛋架（含副架）都沒有她 → 發一顆，記在 residentAt（只發一次）
+export function grantLineResident(state, lineId, now = new Date()) {
+  const line = SIDE_LINES[lineId]; const no = line?.resident; const prog = state.side?.lines?.[lineId];
+  if (!no || !prog || prog.residentAt) return null;
+  if (!line.stages.every((x) => prog.stages?.[x.id]?.clears && (!x.keepsake || prog.keepsakes?.[x.keepsake.id]))) return null;
+  if (!grantMemorialEgg(state, no, `side:${lineId}`, now)) return null;
+  prog.residentAt = new Date(now).toISOString(); return no;
+}
+// 開遊戲時補發（舊存檔：通關了但當時手機時間慢、蛋沒發）
+export function repairLineResidents(state, now = new Date()) {
+  return Object.keys(state.side?.lines || {}).map((id) => grantLineResident(state, id, now)).filter(Boolean);
 }
 
 export const lineCleared = (state, lineId) => Boolean(state.side?.lines?.[lineId]?.doneAt);

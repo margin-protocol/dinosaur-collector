@@ -607,13 +607,27 @@ const CHARACTER_TABLE = {
 const DICE_BETA = !globalThis.__SIANG_TEST__ && (() => { try { return Boolean(JSON.parse(globalThis.localStorage?.getItem('siang-collector:v1') || 'null')?.dice?.beta); } catch { return false; } })();
 // 開著遊戲跨過開放時間（12/1 湘抓到）：載入時藏起來的居民要記下來，孵專屬蛋時不能當成隨機蛋；時間一到 app 會重整
 const TIMED_HIDDEN = {};
+const TIMED_DEFS = {}; // 手機時間還沒到才藏起來的居民（伺服器時間可能已經開了）：發紀念蛋要認得她，見 memorialEgg
 if (!globalThis.__SIANG_TEST__) for (const [no, c] of Object.entries(CHARACTER_TABLE)) {
   const later = typeof c.sidePreview === 'string' && Date.now() < Date.parse(c.sidePreview);
-  if (later) TIMED_HIDDEN[no] = Date.parse(c.sidePreview);
+  if (later) { TIMED_HIDDEN[no] = Date.parse(c.sidePreview); TIMED_DEFS[no] = c; }
   if ((c.sidePreview === true && !(DICE_BETA && c.series === 'dice')) || later) delete CHARACTER_TABLE[no];
 }
 if (!globalThis.__SIANG_TEST__ && DICE_BETA && Date.now() < Date.parse(DICE_OPEN)) TIMED_HIDDEN['dice-pool'] = Date.parse(DICE_OPEN); // 內測存檔：八位進普通蛋池也要等重整
 export const timedHidden = (no) => Object.hasOwn(TIMED_HIDDEN, no);
+// 紀念蛋（支線／主線通關送的固定居民，湘 12/13 抓到漏發）：「通關」跟「蛋發了沒」分開判斷。
+// 手機時間慢、伺服器時間已開放時，居民被 sidePreview 藏起來（CHARACTERS 查不到），舊寫法就不發蛋、之後也不補。
+// 這裡用 TIMED_DEFS 認得她；條件＝圖鑑沒有、蛋庫／主架／副架也沒有這顆蛋，才發一顆。
+export const characterDef = (no) => CHARACTER_TABLE[no] || TIMED_DEFS[no] || null;
+export function memorialEggHeld(state, no) {
+  const has = (e) => e && e.character === no;
+  return Boolean(state.dex?.[no]) || (state.gifts?.eggs || []).some(has) || has(state.egg) || (Array.isArray(state.shelf) && state.shelf.some(has));
+}
+export function grantMemorialEgg(state, no, from, now = new Date()) {
+  if (!no || !characterDef(no) || !state.gifts || memorialEggHeld(state, no)) return false;
+  (state.gifts.eggs ||= []).push({ egg: 'keepsake', character: no, from, at: new Date(now).toISOString() });
+  return true;
+}
 export const openedSinceLoad = (now = Date.now()) => Object.values(TIMED_HIDDEN).some((t) => now >= t);
 const byNo = (a, b) => (typeof a === 'string' && typeof b === 'string' ? Number(a) - Number(b) || a.localeCompare(b) : 0);
 export const CHARACTERS = new Proxy(CHARACTER_TABLE, {

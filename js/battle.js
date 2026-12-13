@@ -6,7 +6,7 @@ import { teamFood, useFood, dropsFor, addIngredients, ingredientText, buffText, 
 // 討伐：派 1～3 位小湘去打敵人（像皮克敏那樣派遣，回來看戰報）。
 // 設計原則（皮寶 11/17）：剋制只影響效率與評分、不是通關必要條件；只有原味小湘也能打完入門關；
 // 戰敗提示依實際原因；保留分數、歷史最高與進步；徽章可以拿來特訓，讓下一次打得更好。
-import { CHARACTERS, SERIES, worldOf } from './eggs.js';
+import { CHARACTERS, SERIES, worldOf, grantMemorialEgg, characterDef } from './eggs.js';
 import { levelOf } from './affection.js';
 import { ensureGifts } from './gifts.js';
 import { todayKey } from './wishes.js';
@@ -153,6 +153,13 @@ export const WORKDAY_KEEPSAKES = [
   { id: 'ws-name', art: 'assets/keepsakes/chapter-05/ws-name.webp', stage: 'tower-lord', name: '沒有被塗去的姓名', emoji: '🪪', tag: '尊嚴', text: '你不是任何組織的附屬品。', note: '你可以離開一個地方，而不必否定曾經在那裡付出的自己。' },
 ];
 export const WORKDAY_RESIDENT = '142'; // 準時下班・小湘（SSR 主線限定，不進蛋池）
+// 第五章紀念蛋：五件信物齊、圖鑑和蛋架（含副架）都沒有 142 → 發一顆，記在 battle.workdayEggAt（只發一次）
+export function grantWorkdayResident(state, now = new Date()) {
+  const b = state.battle; if (!b || b.workdayEggAt) return false;
+  if (!WORKDAY_KEEPSAKES.every((x) => b.keepsakes?.[x.id])) return false;
+  if (!grantMemorialEgg(state, WORKDAY_RESIDENT, 'main:5', now)) return false;
+  b.workdayEggAt = new Date(now).toISOString(); return true;
+}
 export const workdayKeepsakes = (state) => WORKDAY_KEEPSAKES.filter((k) => state.battle?.keepsakes?.[k.id]);
 
 export const RARITY_POWER = { N: 10, R: 13, SR: 17, SSR: 22, UR: 28 };
@@ -583,7 +590,7 @@ export function collectBattle(state, id, now = new Date(), rand = Math.random) {
   for (const no of battle.nos) b.rest[no] = restUntil;
   // 連戰到天亮：每一場都算進討伐場數／勝場（成就用）；首勝、信物、劇情照舊只看第一場
   if (r.night?.runs > 0) { b.total += r.night.runs; b.wins += Math.max(0, r.night.wins | 0); } else { b.total += 1; if (r.win) b.wins += 1; }
-  const gains = [r.night && `🌙 連戰 ${r.night.runs} 場（贏 ${r.night.wins} 場）· 獎勵 5 折`, r.loot.badges && `徽章 +${r.loot.badges}${r.loot.fullSeries ? `（含全隊都是${SERIES[enemy.weak?.[0]]?.short || ''}小湘 +${r.loot.fullSeries}）` : ''}`, r.loot.energy && `+${r.loot.energy} 能量`, r.loot.fossils && `+${r.loot.fossils} 化石`, r.loot.firstBoss && '第一次打倒 Boss：願望蛋 +1', r.loot.ingredients?.length && `食材：${ingredientText(r.loot.ingredients)}`, r.loot.starBonus && `再次三星 ⭐ +${r.loot.starBonus.fossils} 化石`, evGain?.tokens && `${EVENT_DEFS[enemy.event]?.token.icon || ''} ${EVENT_DEFS[enemy.event]?.token.name || '代幣'} +${evGain.tokens}`, evGain?.daily && `☀️ 今日首勝：${EVENT_DEFS[enemy.event]?.token.name || '代幣'} +${evGain.daily}`, evGain?.keepsake && `信物「${evGain.keepsake.name}」`, evGain?.title && `五件信物收齊：稱號「${EVENT_DEFS[enemy.event]?.titles?.[evGain.title] || ''}」`, sideGain?.fossils && `+${sideGain.fossils} 化石${sideGain.first ? '（首勝）' : sideGain.weekly ? '（本週首勝）' : ''}`, sideGain?.home && `🤝 ${SERIES[sideGain.series]?.short || ''}小湘同行 +${sideGain.home} 化石`, r.lootHalf && '💰 經濟制裁：能量、化石減半', sideGain?.candy && `🍬 ${SERIES[sideGain.series]?.short || ''}星光糖 +${sideGain.candy}（現在 ${state.side?.candy?.[sideGain.series] | 0} 顆・到圖鑑點${SERIES[sideGain.series]?.short || ''}小湘餵它升星）`, sideGain?.keepsake && `信物「${sideGain.keepsake.name}」`, sideGain?.title && `全線三星：稱號「${sideGain.title}」`, sideGain?.complete && `「${sideGain.lineName}」全線通關！`, sideGain?.resident && `🥚 ${CHARACTERS[sideGain.resident]?.name || ''}的紀念蛋送到蛋架了`, guguGain?.floor && `📚 爬上書架第 ${guguGain.floor} 層`, guguGain?.milestone && `🏆 第 ${guguGain.milestone.floor} 層里程碑：${milestoneText(guguGain.milestone)}`, guguGain?.starUp && `⭐ 第 ${guguGain.starUp.floor} 層 ${'★'.repeat(guguGain.starUp.to)}${'☆'.repeat(3 - guguGain.starUp.to)}（原本 ${guguGain.starUp.from} 星）`, ...(guguGain?.starRewards || []).map((x) => `🌟 書架星星 ${x.at} 顆：${starRewardText(x)}`), guguGain?.page && `📜 禁書一頁「${guguGain.page.title}」（${guguGain.pages} / ${GUGU_PAGES.length}）`].filter(Boolean);
+  const gains = [r.night && `🌙 連戰 ${r.night.runs} 場（贏 ${r.night.wins} 場）· 獎勵 5 折`, r.loot.badges && `徽章 +${r.loot.badges}${r.loot.fullSeries ? `（含全隊都是${SERIES[enemy.weak?.[0]]?.short || ''}小湘 +${r.loot.fullSeries}）` : ''}`, r.loot.energy && `+${r.loot.energy} 能量`, r.loot.fossils && `+${r.loot.fossils} 化石`, r.loot.firstBoss && '第一次打倒 Boss：願望蛋 +1', r.loot.ingredients?.length && `食材：${ingredientText(r.loot.ingredients)}`, r.loot.starBonus && `再次三星 ⭐ +${r.loot.starBonus.fossils} 化石`, evGain?.tokens && `${EVENT_DEFS[enemy.event]?.token.icon || ''} ${EVENT_DEFS[enemy.event]?.token.name || '代幣'} +${evGain.tokens}`, evGain?.daily && `☀️ 今日首勝：${EVENT_DEFS[enemy.event]?.token.name || '代幣'} +${evGain.daily}`, evGain?.keepsake && `信物「${evGain.keepsake.name}」`, evGain?.title && `五件信物收齊：稱號「${EVENT_DEFS[enemy.event]?.titles?.[evGain.title] || ''}」`, sideGain?.fossils && `+${sideGain.fossils} 化石${sideGain.first ? '（首勝）' : sideGain.weekly ? '（本週首勝）' : ''}`, sideGain?.home && `🤝 ${SERIES[sideGain.series]?.short || ''}小湘同行 +${sideGain.home} 化石`, r.lootHalf && '💰 經濟制裁：能量、化石減半', sideGain?.candy && `🍬 ${SERIES[sideGain.series]?.short || ''}星光糖 +${sideGain.candy}（現在 ${state.side?.candy?.[sideGain.series] | 0} 顆・到圖鑑點${SERIES[sideGain.series]?.short || ''}小湘餵它升星）`, sideGain?.keepsake && `信物「${sideGain.keepsake.name}」`, sideGain?.title && `全線三星：稱號「${sideGain.title}」`, sideGain?.complete && `「${sideGain.lineName}」全線通關！`, sideGain?.resident && `🥚 ${characterDef(sideGain.resident)?.name || ''}的紀念蛋送到蛋架了`, guguGain?.floor && `📚 爬上書架第 ${guguGain.floor} 層`, guguGain?.milestone && `🏆 第 ${guguGain.milestone.floor} 層里程碑：${milestoneText(guguGain.milestone)}`, guguGain?.starUp && `⭐ 第 ${guguGain.starUp.floor} 層 ${'★'.repeat(guguGain.starUp.to)}${'☆'.repeat(3 - guguGain.starUp.to)}（原本 ${guguGain.starUp.from} 星）`, ...(guguGain?.starRewards || []).map((x) => `🌟 書架星星 ${x.at} 顆：${starRewardText(x)}`), guguGain?.page && `📜 禁書一頁「${guguGain.page.title}」（${guguGain.pages} / ${GUGU_PAGES.length}）`].filter(Boolean);
   const firstClear = r.win && st.clears === 1;
   // 第五章信物：第一次打贏拿一件，五件收齊送準時下班・小湘（紀念蛋，不進蛋池）
   let workday = null;
@@ -592,13 +599,12 @@ export function collectBattle(state, id, now = new Date(), rand = Math.random) {
     if (k) {
       (b.keepsakes ||= {})[k.id] = now.toISOString(); workday = { keepsake: k };
       gains.push(`${k.emoji} 信物「${k.name}」`);
-      const all = WORKDAY_KEEPSAKES.every((x) => b.keepsakes[x.id]);
-      const no = WORKDAY_RESIDENT;
-      if (all && CHARACTERS[no] && state.gifts && !state.dex?.[no] && !state.gifts.eggs?.some((g) => g.character === no)) {
-        (state.gifts.eggs ||= []).push({ egg: 'keepsake', character: no, from: 'main:5', at: now.toISOString() }); workday.resident = no;
-        gains.push(`五件信物收齊：${CHARACTERS[no].name}的紀念蛋送到蛋架`);
-      }
     }
+  }
+  // 紀念蛋跟信物分開判斷（湘 12/13）：第五章每次打贏都檢查，手機時間慢而漏發的會補
+  if (!enemy.wild && !isEvent && !isSide && r.win && enemy.keepsake && grantWorkdayResident(state, now)) {
+    (workday ||= {}).resident = WORKDAY_RESIDENT;
+    gains.push(`五件信物收齊：${characterDef(WORKDAY_RESIDENT)?.name || ''}的紀念蛋送到蛋架`);
   }
   // 異世活動：第一次通關才在戰報播「打完後」（MO-05 再接上卷結尾）；解鎖紀錄在 state.events[id].story
   const ksDef = isEvent ? EVENT_DEFS[enemy.event]?.keepsakes : null; // 拿到信物＝播那件的小劇情；收齊再接「收齊」

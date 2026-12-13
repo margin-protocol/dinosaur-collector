@@ -78,6 +78,7 @@
 - **測試服**：網址加 `?test`（test-boot.js、test-server.js），存檔跟正式服分開，第一次打開會拿到一份全滿的存檔。
 - **後台**：server/worker.js（Cloudflare Worker＋D1）負責雲端備份（要邀請碼）、回家和討伐的手機通知（push.js、push-timers.js）、全服信箱、審核室和營運看板（review.js、ops.js、ops-ui.js、cloud.js）。營運分頁另有「玩家」名冊→個人頁（player-ops.js、player-ops-ui.js，湘 12/1 選 A）：進度讀玩家的 `backups/latest.json`，上線日讀 D1 `player_days`（只記邀請碼玩家編號＋台灣日期，留 60 天，GET /admin/player-days 審核員才讀得到）；沒邀請碼的玩家看不到個人。禮物格子統一（湘 12/8 選「全部統一」）：出題寄紙條、全服信、兌換碼、個人頁都用 js/gift-form.js `createGiftForm`（能量／化石／討伐徽章／墨玉／星光糖＋六種蛋＋指定居民＋骰命內測，一次最多 8 樣；紙條只附一樣時同時寫 `reward` 給舊版）。個人頁「✉️ 寄紙條／禮物」（原「寄紙條」「🎁 寄禮物」合一，湘 12/8）：能量／化石／討伐徽章自己填數量（快速 +N 按鈕，按兩次才寄），12/8 再加蛋（願望／天氣／暗號／約會／星光／墨痕各填顆數＋指定居民暗號蛋，一張最多 8 樣），用湘的印章蓋成附 `rewards` 的紙條寫進那位玩家的 `letters/`，不用改 Worker；獎勵型別 `badges`＝討伐徽章（gifts.js，加到 state.battle.badges），全服信／兌換碼表單也能送。邀請碼和 token 只存在玩家自己的裝置上。沒有邀請碼的玩家寄委託照片或「問題反饋」（原寄照片給湘，回報問題／分享生活）時，遊戲跟後台拿一組訪客碼 GUEST-…（localStorage `siang-collector:guest:v1`，不進存檔），只能寄照片、看湘的回覆；用訪客碼寄的委託／記憶記 `guest: true`。給所有人的委託放 `shared/missions/`（公開 GET /missions）。
 - **可信時間**：活動和支線開關看伺服器時間（events.js `eventNow`、side.js `sideNowMs`），不看手機時間。
+- **通關紀念蛋**（湘 12/13 抓到漏發）：`sidePreview` 日期居民是用「手機時間」在載入時藏起來的，手機慢、伺服器已開放時 `CHARACTERS[no]` 查不到。所以發固定居民的紀念蛋一律走 eggs.js `grantMemorialEgg`（用 `characterDef` 認得被藏起來的居民；圖鑑、蛋庫 `gifts.eggs`、主架 `egg`、副架 `shelf` 都沒有才發），「已通關」跟「蛋發了沒」分開記：支線 `side.lines[線].residentAt`（side.js `grantLineResident`，每次打贏都檢查）、第五章 `battle.workdayEggAt`（battle.js `grantWorkdayResident`）；開遊戲 app.js `memorialFix` 也會補發一次。新增「通關送居民」的玩法照這套寫。測試 tests/memorial-egg-clock.mjs。
 
 ## 4. 湘定好的規則（不能改，除非湘明說要改）
 
