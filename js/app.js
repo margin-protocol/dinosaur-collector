@@ -5452,7 +5452,7 @@ function battleTabs(cur) {
 }
 // 副本有還沒打贏、已經解鎖的支線關卡＝分頁亮小紅點
 function sideNews(now) {
-  const lines = [side.weeklyNow(now)?.line, ...Object.values(side.SIDE_LINES).filter(l => l.permanent)].filter(Boolean);
+  const lines = [side.weeklyNow(now)?.line, ...Object.values(side.SIDE_LINES).filter(l => l.permanent && !l.retired)].filter(Boolean);
   return lines.some(l => l.stages.some(s => !side.stageWon(state, l.id, s.id) && !side.stageLock(state, l.id, s.id, now)));
 }
 function sideFaces(series) {
@@ -5546,7 +5546,7 @@ function sideSections(now) {
   const wk = side.weeklyNow(now);
   if (wk) out.push(sideLineSection(wk.line, now, { weekly: wk }));
   for (const l of side.previewLines(now)) out.push(sideLineSection(l, now, { preview: true })); // 測試服：還沒輪到的新線先給湘跑
-  for (const l of Object.values(side.SIDE_LINES)) if (l.permanent) out.push(sideLineSection(l, now));
+  for (const l of Object.values(side.SIDE_LINES)) if (l.permanent && !l.retired) out.push(sideLineSection(l, now));
   return out;
 }
 // ── 討伐頁收合（湘 11/25：頁面太長）。收合狀態只存在這支手機

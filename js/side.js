@@ -82,6 +82,7 @@ export const SIDE_LINES = {
   island: {
     id: 'island',
     permanent: true,
+    retired: true, // 湘 12/14：島嶼下了 → 討伐頁、首頁都不放；permanent 留著讓已出征的隊伍照常回來、信物／稱號／118 保留
     series: 'county',
     name: '島嶼不歸檔',
     title: '島嶼守望隊', // 全線三星的稱號
