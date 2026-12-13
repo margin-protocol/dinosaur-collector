@@ -260,8 +260,8 @@ export function weeklyNow(nowMs) {
   const planned = WEEKLY_ORDER[i % WEEKLY_ORDER.length];
   return { line: SIDE_LINES[id], endsMs: Math.max(ends, nowMs + 1), next: SIDE_LINES[builtLineAt(i + 1)], repeat: id !== planned, planned };
 }
-// 線現在開著嗎：常駐一直開；本週支線只有輪到的那週開（已經派出去的隊伍照樣能回來領）
-export const lineOpen = (lineId, nowMs) => Boolean(SIDE_LINES[lineId]?.permanent) || weeklyNow(nowMs)?.line?.id === lineId || (Boolean(globalThis.__SIANG_TEST__) && lineReady(lineId));
+// 線現在開著嗎：常駐一直開（retired＝下檔的不算）；本週支線只有輪到的那週開（湘 12/14：新的一開舊的就收，已經派出去的隊伍照樣能回來領）
+export const lineOpen = (lineId, nowMs) => Boolean(SIDE_LINES[lineId]?.permanent && !SIDE_LINES[lineId]?.retired) || weeklyNow(nowMs)?.line?.id === lineId || (Boolean(globalThis.__SIANG_TEST__) && lineReady(lineId));
 // 玩家看得到的線（testOnly 的線只有測試服有：稱號櫃、徽章用）
 export const shownLines = () => Object.values(SIDE_LINES).filter((l) => !l.testOnly || globalThis.__SIANG_TEST__);
 // 天候缺席（天氣支線）：這一關被封存、不能出戰的居民編號

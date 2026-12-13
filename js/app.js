@@ -4701,8 +4701,18 @@ function sidePvList() {
   ];
 }
 const sidePvOf = (lineId) => sidePvList().find(p => p.line === lineId) || null;
-// 湘 12/9：萬物在上、島嶼在下；湘 12/14：島嶼首頁入口拿掉（home: false），萬物開放後只剩「出發」入口
-function homeSidePvConfs(nowMs) { return sidePvList().filter(p => p.home !== false && (side.SIDE_LINES[p.line]?.permanent || side.lineReady(p.line)) && nowMs >= p.showMs && (side.SIDE_LINES[p.line]?.permanent || nowMs < p.openMs + 7 * 24 * 3600e3)); }
+// 湘 12/14：支線每週輪替，首頁只留本週那條——開放前照 showMs 掛預告；開放後只有 side.weeklyNow 輪到的那條留「出發」入口，下一條一開舊的自動收（不用再手動改）
+// 常駐線 retired（島嶼 12/14 下檔）或 home: false 就不放
+function homeSidePvConfs(nowMs) {
+  const cur = side.weeklyNow(nowMs)?.line?.id;
+  return sidePvList().filter(p => {
+    const line = side.SIDE_LINES[p.line];
+    if (!line || p.home === false || line.retired || nowMs < p.showMs) return false;
+    if (line.permanent) return true;
+    if (!side.lineReady(p.line)) return false;
+    return nowMs < p.openMs || cur === p.line;
+  });
+}
 function homeSidePv(el, nowMs) { homeSidePvConfs(nowMs).forEach(c => homeSidePvCard(el, nowMs, c)); }
 function homeSidePvCard(el, nowMs, SIDE_PV) {
   const open = nowMs >= SIDE_PV.openMs; const line = side.SIDE_LINES[SIDE_PV.line];
