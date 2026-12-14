@@ -49,6 +49,9 @@ export const EGGS = {
       '139': 2, // SR 洗衣機換新・小湘（湘 12/10，動物）
 
       '143': 2, '144': 2, // SR 珍珠貝小湘・珊瑚小湘（湘 12/14，動物）
+
+
+      '145': 5, // R 青蛙小湘（湘 12/14，動物）
     },
     // 正式三層素材：assets/eggs/ordinary/{shell,glow,cracks}.webp
   },
@@ -75,6 +78,9 @@ export const EGGS = {
       '139': 5, // SR 洗衣機換新・小湘
 
       '143': 5, '144': 5, // SR 珍珠貝小湘・珊瑚小湘（湘 12/14，動物）
+
+
+      '145': 6, // R 青蛙小湘（湘 12/14，動物）
     },
     // 正式三層素材：assets/eggs/wish/{shell,glow,cracks}.webp
   },
@@ -129,6 +135,9 @@ export const EGGS = {
       '139': 5, // SR 洗衣機換新・小湘
 
       '143': 5, '144': 5, // SR 珍珠貝小湘・珊瑚小湘（湘 12/14，動物）
+
+
+      '145': 8, // R 青蛙小湘（湘 12/14，動物）
     },
     // 正式三層素材：assets/eggs/cipher/{shell,glow,cracks}.webp
   },
@@ -522,6 +531,8 @@ const CHARACTER_TABLE = {
   // 湘 12/14 立繪：海洋動物兩位（湘說放動物系列）；名字、全部文案德寶寫，docs/SIANG_143-144_PEARL_CORAL.md。SR 動物，蛋池比照 139
   '143': { no: '143', name: '珍珠貝小湘', rarity: 'SR', line: "「只給你看一下喔。……好，看完了，我要關起來了。」", image: 'siang-143-pearl-shell', series: 'animals' },
   '144': { no: '144', name: '珊瑚小湘', rarity: 'SR', line: "「進來坐！小丑魚、海星、寄居蟹都住我這裡，再多一個你也住得下！」", image: 'siang-144-coral', series: 'animals' },
+  // 湘 12/14 立繪：青蛙小湘（湘定 R、動物）；名字、全部文案德寶寫，docs/SIANG_145_FROG.md。R 動物，蛋池比照柴犬（普通 5／願望 6／暗號 8）
+  '145': { no: '145', name: '青蛙小湘', rarity: 'R', line: "「親我也不會變成王子喔。我本來就是青蛙，青蛙比較好當。」", image: 'siang-145-frog', series: 'animals' },
   // 幕後金主・ㄊㄧ（湘 12/10 交立繪＋代表台詞＋介紹＋稱號，其他台詞德寶寫，docs/SIANG_140_SPONSOR_TI.md）：UR 開發團隊系列。
   // 只給贊助（課金）玩家，不進任何蛋池。贊助系統上線前由湘從營運後台「指定居民」寄（gifts.js 會換成贊助紀念蛋）。
   // sponsor：沒有的人圖鑑看不到這格（dexVisible），也不算進圖鑑總數

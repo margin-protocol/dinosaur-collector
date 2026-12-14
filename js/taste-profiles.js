@@ -131,6 +131,7 @@ export const TASTES = {
   '139': { like: '奶香', dislike: '怪味', secret: ["cloud", "milk", "rainbow"] }, // 洗衣機換新・小湘：牛奶＋雲朵＋彩虹果凍：白白的泡泡、表面一圈彩光，像洗衣機窗戶
   '143': { like: '奶香', dislike: '怪味', secret: ["milk", "moon", "tangyuan"] }, // 珍珠貝小湘：牛奶裡的白玉湯圓淋月光露，一顆顆發亮像珍珠
   '144': { like: '清涼', dislike: '刺激', secret: ["moon", "rainbow", "sakura"] }, // 珊瑚小湘：櫻花粉＋彩虹果凍＋月光露的冰涼果凍，像一片沒褪色的礁石
+  '145': { like: '清涼', dislike: '濃甜', secret: ["matcha", "moon", "rainbow"] }, // 青蛙小湘：抹茶果凍荷葉＋彩虹（雨停的天空）＋月光露
   '133': { like: '奶香', dislike: '刺激', secret: ["glitch", "milk", "moon"] }, // 奇怪的公文又增加了・ㄊㄧ：重開機熱飲＝故障晶片＋牛奶＋月光露
   '130': { like: '菇香', dislike: '刺激', secret: ["gear", "matcha", "milk"] }, // 奉公守法・ㄊㄧ：皮寶口味方向＝家常、口味適中，討厭刺激怪味；隱藏最愛＝保溫杯熱抹茶拿鐵配米果
   '131': { like: '濃甜', dislike: '怪味', secret: ["pudding", "rainbow", "star"] }, // 程序外申請人・小湘：三公尺蛋糕試吃版＝布丁＋彩虹糖＋星星糖
