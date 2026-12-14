@@ -2160,13 +2160,10 @@ for (const type of ['pointerup', 'pointercancel', 'pointerleave', 'scroll']) doc
 // 長按完不要順便選到她
 document.addEventListener('click', e => { if (pressShown && e.target.closest(PRESS_SEL)) { e.stopPropagation(); e.preventDefault(); pressShown = false; } }, true);
 document.addEventListener('contextmenu', e => { if (e.target.closest(PRESS_SEL)) e.preventDefault(); });
-// 討伐選隊長按去特訓（湘 12/14）：'a' 跳到特訓頁、捲到她、可以回剛剛的關卡；'b' 原地跳出特訓小卡，不離開關卡
-const PRESS_TRAIN_STYLE = new URLSearchParams(location.search).get('ptrain') || 'b';
-let trainReturn = null; // 從關卡長按過來的：{ enemy, picked }
+// 討伐選隊長按去特訓（湘 12/14 選 B）：原地跳出特訓小卡，不離開關卡、選好的人留著
 function closePressTrain() { document.querySelector('.press-train')?.remove(); }
 function pressToTrain(btn) {
   const no = btn.dataset.siang; buzz(15);
-  if (PRESS_TRAIN_STYLE === 'a') { openTrainFor(no); return; }
   closePressTrain(); hidePressTip();
   const card = el('div', 'press-train'); card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', `特訓${CHARACTERS[no].name}`);
   const host = btn.closest('dialog') || document.body; host.append(card);
@@ -2195,13 +2192,6 @@ function pressToTrain(btn) {
   const above = r.top - hr.top > card.offsetHeight + 16; // 上面放不下就放下面
   card.classList.toggle('is-below', !above);
   card.style.top = `${(above ? r.top - hr.top - 6 : r.bottom - hr.top + 6) + host.scrollTop}px`;
-}
-function openTrainFor(no) {
-  const back = battleEnemy ? { enemy: battleEnemy, picked: [...battlePicked] } : null;
-  battleEnemy = null; trainReturn = back; $('battle-train').hidden = false; $('train-status').textContent = ''; $('hero-status').textContent = '';
-  renderBattle(); renderHeroShop(); renderTrain();
-  const tile = document.querySelector(`#train-list .train-tile[data-siang="${no}"]`);
-  if (tile) { tile.classList.add('is-focus'); setTimeout(() => tile.classList.remove('is-focus'), 2400); smoothInto(tile, 'center'); }
 }
 // 料理小書的頭像本來點了沒反應，輕點也顯示是誰
 document.addEventListener('click', e => { const el = e.target.closest('.cookbook-eater[data-siang], .cookbook-eater-more'); if (!el || pressShown) return; showPressTip(el); setTimeout(hidePressTip, 1800); });
@@ -5338,8 +5328,7 @@ function renderBattle() {
       clearTimeout(battleBackTimer); if (!backN && soon > 0 && soon < 30e3) battleBackTimer = setTimeout(() => { if (!document.hidden && !$('battle-pane').hidden && $('errand-dialog').open && !battleEnemy) renderBattle(); }, soon + 300); }
     $('battle-active').hidden = fold && !open; }
   // 關卡畫面和特訓只能開一個：從戰報「再打一次」、通知等地方選了關卡就收起特訓（玩家 11/28 回報兩個疊在一起）
-  if (battleEnemy) { $('battle-train').hidden = true; trainReturn = null; }
-  $('train-back').textContent = trainReturn ? '⟵ 回剛剛的關卡' : '⟵ 回關卡列表';
+  if (battleEnemy) $('battle-train').hidden = true;
   const inStage = Boolean(battleEnemy); const inTrain = !$('battle-train').hidden;
   if (!inStage) $('team-presets-glance').hidden = false;
   $('battle-map').hidden = inStage || inTrain; $('battle-stage').hidden = !inStage; $('battle-tabbar').hidden = inStage || inTrain;
@@ -6474,9 +6463,9 @@ async function redeemHeroFor(no) {
   renderAll(); renderHeroShop(); renderTrain(); buzz([20, 40, 30]);
   toast(`獲得${CHARACTERS[no].name}專屬蛋，到培育室迎接她吧！`);
 }
-$('open-train').addEventListener('click', () => { trainReturn = null; battleEnemy = null; $('battle-train').hidden = false; $('train-status').textContent = ''; $('hero-status').textContent = ''; renderBattle(); renderHeroShop(); renderTrain(); smoothInto($('battle-train')); }); // 內容出現在下面，自動捲過去才知道切換了（湘 11/29）
-$('train-back').addEventListener('click', () => { $('battle-train').hidden = true; const back = trainReturn; trainReturn = null; if (back) { battleEnemy = back.enemy; battlePicked = back.picked; } renderBattle(); });
-$('errand-dialog').addEventListener('close', () => { closePressTrain(); trainReturn = null; battleEnemy = null; $('battle-train').hidden = true; showErrandTab('errand'); });
+$('open-train').addEventListener('click', () => { battleEnemy = null; $('battle-train').hidden = false; $('train-status').textContent = ''; $('hero-status').textContent = ''; renderBattle(); renderHeroShop(); renderTrain(); smoothInto($('battle-train')); }); // 內容出現在下面，自動捲過去才知道切換了（湘 11/29）
+$('train-back').addEventListener('click', () => { $('battle-train').hidden = true; renderBattle(); });
+$('errand-dialog').addEventListener('close', () => { closePressTrain(); battleEnemy = null; $('battle-train').hidden = true; showErrandTab('errand'); });
 setInterval(() => { if (!document.hidden && !$('battle-pane').hidden && $('errand-dialog').open && !battleEnemy) renderBattle(); }, 30 * 1000);
 
 // ── 咕咕的故事檔案館（只讀現有存檔）

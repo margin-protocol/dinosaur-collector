@@ -1976,5 +1976,3 @@ button.series-badge[aria-pressed="true"] span::after { content:'戴著'; display
 .press-train__foot { text-align:center; color:var(--t-muted, #e6d3dc); font-size:11px; }
 .press-train__foot:empty { display:none; }
 .press-train__x { position:absolute; top:4px; right:6px; width:30px; height:30px; border:0; background:none; color:inherit; font-size:18px; line-height:1; opacity:.7; }
-.train-tile.is-focus { outline:2px solid var(--t-accent); outline-offset:1px; animation:train-focus 0.8s ease-in-out 3; }
-@keyframes train-focus { 50% { box-shadow:0 0 0 5px color-mix(in srgb, var(--t-accent) 35%, transparent); } }
