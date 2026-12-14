@@ -2537,6 +2537,28 @@
       ]
     },
     {
+      "no": "146",
+      "name": "守宮小湘",
+      "like": "濃甜",
+      "dislike": "清涼",
+      "secret_combo": [
+        "pudding",
+        "redbean",
+        "star"
+      ]
+    },
+    {
+      "no": "147",
+      "name": "松鼠小湘",
+      "like": "酥脆",
+      "dislike": "怪味",
+      "secret_combo": [
+        "cloud",
+        "gear",
+        "redbean"
+      ]
+    },
+    {
       "no": "140",
       "name": "幕後金主・ㄊㄧ",
       "like": "清涼",

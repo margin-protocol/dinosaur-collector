@@ -52,6 +52,10 @@ export const EGGS = {
 
 
       '145': 5, // R 青蛙小湘（湘 12/14，動物）
+
+
+
+      '146': 5, '147': 5, // R 守宮小湘・松鼠小湘（湘 12/14，動物）
     },
     // 正式三層素材：assets/eggs/ordinary/{shell,glow,cracks}.webp
   },
@@ -81,6 +85,10 @@ export const EGGS = {
 
 
       '145': 6, // R 青蛙小湘（湘 12/14，動物）
+
+
+
+      '146': 6, '147': 6, // R 守宮小湘・松鼠小湘（湘 12/14，動物）
     },
     // 正式三層素材：assets/eggs/wish/{shell,glow,cracks}.webp
   },
@@ -138,6 +146,10 @@ export const EGGS = {
 
 
       '145': 8, // R 青蛙小湘（湘 12/14，動物）
+
+
+
+      '146': 8, '147': 8, // R 守宮小湘・松鼠小湘（湘 12/14，動物）
     },
     // 正式三層素材：assets/eggs/cipher/{shell,glow,cracks}.webp
   },
@@ -533,6 +545,9 @@ const CHARACTER_TABLE = {
   '144': { no: '144', name: '珊瑚小湘', rarity: 'SR', line: "「進來坐！小丑魚、海星、寄居蟹都住我這裡，再多一個你也住得下！」", image: 'siang-144-coral', series: 'animals' },
   // 湘 12/14 立繪：青蛙小湘（湘定 R、動物）；名字、全部文案德寶寫，docs/SIANG_145_FROG.md。R 動物，蛋池比照柴犬（普通 5／願望 6／暗號 8）
   '145': { no: '145', name: '青蛙小湘', rarity: 'R', line: "「親我也不會變成王子喔。我本來就是青蛙，青蛙比較好當。」", image: 'siang-145-frog', series: 'animals' },
+  // 湘 12/14 立繪：守宮、松鼠小湘（比照 145 青蛙 R 動物）；名字、全部文案德寶寫，docs/SIANG_146-147_GECKO_SQUIRREL.md
+  '146': { no: '146', name: '守宮小湘', rarity: 'R', line: "「我的尾巴很胖對不對！這代表我很健康，不是吃太多。」", image: 'siang-146-gecko', series: 'animals' },
+  '147': { no: '147', name: '松鼠小湘', rarity: 'R', line: "「我在後院埋了三十七顆橡實。……位置我記得兩顆。」", image: 'siang-147-squirrel', series: 'animals' },
   // 幕後金主・ㄊㄧ（湘 12/10 交立繪＋代表台詞＋介紹＋稱號，其他台詞德寶寫，docs/SIANG_140_SPONSOR_TI.md）：UR 開發團隊系列。
   // 只給贊助（課金）玩家，不進任何蛋池。贊助系統上線前由湘從營運後台「指定居民」寄（gifts.js 會換成贊助紀念蛋）。
   // sponsor：沒有的人圖鑑看不到這格（dexVisible），也不算進圖鑑總數
