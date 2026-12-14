@@ -17,12 +17,12 @@ const [h,r]=await Promise.all([p.locator('.home-heading h1').boundingBox(),chip.
 assert.ok(r.x+r.width<=width-8,'inside viewport');
 if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}-${process.env.THEME||'default'}-${width}.png`,clip:{x:0,y:0,width,height:420}});
 await chip.click();await p.locator('#title-sheet[open]').waitFor({timeout:3000});
-await p.locator('#title-sheet .title-pill',{hasText:'孵化室常客'}).click();await p.waitForTimeout(500);
+await p.locator('#title-sheet .title-row',{hasText:'孵化室常客'}).click();await p.waitForTimeout(500);
 assert.equal((await save()).title.worn,'ach:hatch-30');
 await p.evaluate(()=>document.getElementById('title-sheet')?.close());await p.waitForTimeout(200);
 assert.match(await chip.textContent(),/孵化室常客/,'home chip updates after swapping');
 // 拿下稱號 → 虛線「戴稱號」
-await chip.click();await p.locator('#title-sheet .title-pill',{hasText:'孵化室常客'}).click();await p.waitForTimeout(500);
+await chip.click();await p.locator('#title-sheet .title-row',{hasText:'孵化室常客'}).click();await p.waitForTimeout(500);
 await p.evaluate(()=>document.getElementById('title-sheet')?.close());
 assert.match(await chip.textContent(),/戴稱號/);assert.ok(await chip.evaluate(e=>e.classList.contains('is-empty')));
 // 最長的稱號在小螢幕也不撐破

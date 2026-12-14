@@ -48,7 +48,7 @@ import * as eggTrade from './egg-trade.js'; // 蛋拿去換（湘 12/10）
 import { offersFor, pickable, exchange, pickCost, cheapestPick, PICK_COSTS, PICK_TIERS, FOSSIL_ENERGY, dateLeft } from './fossils.js';
 import { CANDY_TIERS, CANDY_PRICES, CANDY_WEEKLY, MERGE_CANDY, candyCount, grantDupCandy, nextStarCost, feedCandy, mergeCandy, buyCandy, buyLeft } from './candy.js';
 import { FLAVORS, makeOffer, eggLabel, naughtyRequest, NAUGHTY_BONUS } from './egg-traits.js';
-import { ACHIEVEMENT_GROUPS, achievementStatus, claimAchievement } from './achievements.js';
+import { ACHIEVEMENTS, ACHIEVEMENT_GROUPS, achievementStatus, claimAchievement } from './achievements.js';
 import { RECIPES } from './recipes.js';
 import * as lab from './lab.js';
 import { ensureBingo, bingoStatus, bingoReady, claimBingo, REWARDS as BINGO_REWARDS } from './bingo.js';
@@ -2426,15 +2426,33 @@ function achievementTile(a) {
   const title = document.createElement('b'); title.textContent = a.secret && !a.done ? '？？？' : a.title;
   const bar = document.createElement('span'); bar.className = 'ach__bar'; const fill = document.createElement('i'); fill.style.width = `${Math.round(100 * a.value / a.goal)}%`; bar.append(fill);
   const foot = document.createElement('small'); foot.textContent = ready ? `領取 +${a.reward}` : a.claimed ? '已領取' : a.secret ? '隱藏' : `${a.value}/${a.goal}`;
-  tile.append(icon, title, bar, foot);
+  tile.append(icon, title);
+  if (!(a.secret && !a.done)) tile.append(el('span', 'ach-tile__hint', a.secret ? a.reveal : a.hint));
+  tile.append(bar, foot);
   return tile;
 }
 // 說明直接展開在被點那格的那一排下面（湘 12/13 選 C；原本在視窗最上面，格子在下面要往上滑才看得到）
+// 12/14 湘選 B：格子上直接寫條件；點開的說明也寫出獎勵、送的稱號和戴著的效果
+function achTitleOf(a) {
+  const t = titles.ownedTitles(state).find(x => x.key === `ach:${a.id}`);
+  return t ? { name: t.name, buff: titles.buffOf(t.key, t.group) } : null;
+}
+function achInfoNodes(a) {
+  const hidden = a.secret && !a.done;
+  const out = [el('b', 'ach-info__head', hidden ? '？？？' : a.title)];
+  const row = (k, v, cls) => { const r = el('span', `ach-info__row${cls ? ` ${cls}` : ''}`); r.append(el('i', null, k), el('span', null, v)); return r; };
+  out.push(row(a.done ? '達成原因' : '達成條件', hidden ? '隱藏成就，達成後才知道' : a.secret ? a.reveal : a.hint));
+  if (!a.done) out.push(row('目前進度', hidden ? '?' : `${a.value} / ${a.goal}`));
+  const t = achTitleOf(a);
+  out.push(row('獎勵', `+${a.reward} 能量${t && !hidden ? `＋稱號「${t.name}」` : ''}${a.claimed ? '（已領取）' : ''}`));
+  if (t && !hidden) out.push(row('戴著效果', t.buff ? t.buff.text : '純紀念，沒有加成', 'is-buff'));
+  return out;
+}
 function showAchievementInfo(a, tile) {
   const info = $('achievement-info');
   if (!info.hidden && info.dataset.ach === a.id) { hideAchievementInfo(); return; }
   info.hidden = false; info.dataset.ach = a.id;
-  info.textContent = `${a.secret && !a.done ? '？？？ · 隱藏成就' : `${a.title} · ${a.secret ? a.reveal : a.hint}`}（${a.secret && !a.done ? '?' : `${a.value}/${a.goal}`}，獎勵 +${a.reward} 能量${a.claimed ? '，已領取' : ''}）`;
+  info.replaceChildren(...achInfoNodes(a));
   const grid = tile?.closest('.ach-grid');
   if (!grid) return;
   const tiles = [...grid.querySelectorAll('.ach-tile')];
@@ -2480,7 +2498,8 @@ $('achievement-list').addEventListener('click', async event => {
   tile.disabled = true;
   const t = await updateState(current => claimAchievement(current, a.id, CHARACTERS));
   state = t.state; renderAll();
-  if (t.result) { restart($('chip-energy'), 'is-bump'); toast(`🏆 ${a.title} · +${t.result} 能量`); }
+  const tt = achTitleOf(a);
+  if (t.result) { restart($('chip-energy'), 'is-bump'); toast(`🏆 ${a.title} · +${t.result} 能量${tt ? `｜獲得稱號「${tt.name}」${tt.buff ? `（戴著：${tt.buff.text}）` : ''}` : ''}`); }
   openAchievements();
   if (t.result && a.story) showAchievementStory(a);
 });
@@ -5386,6 +5405,12 @@ function revealBelow(target, anchor) { requestAnimationFrame(() => {
 }); }
 // ── 稱號櫃＋圖鑑系列徽章（湘 11/27 A＋B）
 const BADGE_ICON = { county: '🗺️', animals: '🐾', weather: '☁️', holiday: '🎄', friends: '💌', daily: '🍓', recipe: '🍰', tsukimi: '🌙' };
+// 稱號怎麼拿到的（湘 12/14）：成就稱號寫成「成就「名字」：條件」
+function titleHow(t) {
+  if (t.key.startsWith('ach:')) { const a = ACHIEVEMENTS.find(x => `ach:${x.id}` === t.key); if (a) return `成就「${a.title}」：${a.secret ? a.reveal : a.hint}`; }
+  if (t.key.startsWith('event:')) return `活動《${t.how}》`;
+  return t.how;
+}
 function openTitleSheet() {
   let d = $('title-sheet');
   if (!d) { d = el('dialog', 'residents-dialog sheet title-sheet'); d.id = 'title-sheet'; d.setAttribute('aria-labelledby', 'title-sheet-h'); document.body.append(d); d.addEventListener('click', ev => { if (ev.target === d) d.close(); }); }
@@ -5394,7 +5419,8 @@ function openTitleSheet() {
   const worn = titles.wornTitle(state); const list = titles.ownedTitles(state);
   const buffNow = state.title?.buff;
   const body = [close, h, el('p', 'residents-intro', '點一下戴上，再點一次拿下來。戴著的稱號會顯示在研究者等級旁邊，一次只能戴一個，戴著才有加成。')];
-  const wearing = el('div', 'title-sheet__worn'); wearing.append(el('small', null, '戴著'), el('b', null, worn ? `「${worn.name}」` : '還沒戴'), el('span', null, buffNow ? `✦ ${buffNow.text}` : worn ? '這個稱號只是紀念' : '戴上稱號就有小加成'));
+  const wearing = el('div', 'title-sheet__worn'); wearing.append(el('small', null, '戴著'), el('b', null, worn ? `「${worn.name}」` : '還沒戴'), el('span', null, buffNow ? `✦ 戴著效果：${buffNow.text}` : worn ? '這個稱號只是紀念，沒有加成' : '戴上稱號就有小加成'));
+  const wornT = worn && list.find(t => t.key === worn.key); if (wornT) wearing.append(el('em', null, titleHow(wornT)));
   body.push(wearing);
   // C：集稱號獎勵
   const n = titles.titleCount(state); const ms = titles.milestones(state); const next = ms.find(m => !m.done);
@@ -5411,9 +5437,13 @@ function openTitleSheet() {
     const owned = items.filter(t => t.owned); const locked = items.length - owned.length;
     const sample = titles.buffOf(items[0].key, g);
     body.push(el('small', 'title-sheet__group', `${g} · ${owned.length} / ${items.length}${g !== '活動' && sample ? `｜戴著：${sample.text}` : ''}`)); const row = el('div', 'title-sheet__list');
+    const wear = (t) => void updateState(cur => ({ name: titles.wearTitle(cur, worn?.key === t.key ? null : t.key) })).then(r => { state = r.state; const bf = state.title?.buff; toast(r.result.name ? `戴上稱號「${r.result.name}」${bf ? `｜${bf.text}` : ''}` : '拿下稱號了'); renderPlayer(); openTitleSheet(); });
     for (const t of owned) {
-      const b = el('button', 'title-pill', t.name); b.type = 'button'; b.setAttribute('aria-pressed', String(worn?.key === t.key)); b.title = t.how;
-      b.addEventListener('click', () => void updateState(cur => ({ name: titles.wearTitle(cur, worn?.key === t.key ? null : t.key) })).then(r => { state = r.state; const bf = state.title?.buff; toast(r.result.name ? `戴上稱號「${r.result.name}」${bf ? `｜${bf.text}` : ''}` : '拿下稱號了'); renderPlayer(); openTitleSheet(); }));
+      const bf = titles.buffOf(t.key, g);
+      // B：一行一個，名字、怎麼拿到、戴著效果直接寫出來，點一下戴上
+      const b = el('button', 'title-row'); b.type = 'button'; b.setAttribute('aria-pressed', String(worn?.key === t.key));
+      b.append(el('b', null, t.name), el('span', 'title-row__how', titleHow(t)), el('span', 'title-row__buff', bf ? `✦ ${bf.text}` : '純紀念'));
+      b.addEventListener('click', () => wear(t));
       row.append(b);
     }
     if (locked) { const b = el('button', 'title-pill is-off', `還有 ${locked} 個`); b.type = 'button'; const hints = items.filter(t => !t.owned).slice(0, 4).map(t => t.secret ? '？？？（隱藏成就）' : t.how.replace(/^成就：/, '')); b.addEventListener('click', () => toast(`在「成就」領取就會拿到：${hints.join('、')}${locked > 4 ? '……' : ''}`)); row.append(b); }
