@@ -47,6 +47,8 @@ export const EGGS = {
       '128': 5, // R 吃不到奇拿富小湘（湘 12/6，日常）
       '136': 2, '137': 2, // SR 沙發告急・棉花雪崩小湘（湘 12/9，動物；兩位調配出 138 網購小湘）
       '139': 2, // SR 洗衣機換新・小湘（湘 12/10，動物）
+
+      '143': 2, '144': 2, // SR 珍珠貝小湘・珊瑚小湘（湘 12/14，動物）
     },
     // 正式三層素材：assets/eggs/ordinary/{shell,glow,cracks}.webp
   },
@@ -71,6 +73,8 @@ export const EGGS = {
       '124': 6, // R 蝦子小湘
       '136': 5, '137': 5, // SR 沙發告急・棉花雪崩小湘（比照 SR 動物）
       '139': 5, // SR 洗衣機換新・小湘
+
+      '143': 5, '144': 5, // SR 珍珠貝小湘・珊瑚小湘（湘 12/14，動物）
     },
     // 正式三層素材：assets/eggs/wish/{shell,glow,cracks}.webp
   },
@@ -123,6 +127,8 @@ export const EGGS = {
       '128': 8, // R 吃不到奇拿富小湘
       '136': 5, '137': 5, // SR 沙發告急・棉花雪崩小湘
       '139': 5, // SR 洗衣機換新・小湘
+
+      '143': 5, '144': 5, // SR 珍珠貝小湘・珊瑚小湘（湘 12/14，動物）
     },
     // 正式三層素材：assets/eggs/cipher/{shell,glow,cracks}.webp
   },
@@ -513,6 +519,9 @@ const CHARACTER_TABLE = {
   '138': { no: '138', name: '立即購買・網購小湘', rarity: 'SSR', line: '「這張綠色的防潑水、防貓抓，外套還可以拆下來洗……嗚，立即購買。」', image: 'siang-138-buy-now', series: 'recipe', special: true },
   // 湘 12/10 立繪：洗衣機壞掉換一台（呼應 Koda 尿床危機）；名字、文案德寶寫，docs/SIANG_139_NEW_WASHER.md。SR 動物，蛋池比照 136／137
   '139': { no: '139', name: '洗衣機換新・小湘', rarity: 'SR', line: '「門打不開、水也退不掉，舊的那台走了。……新的這台，以後拜託你了。」', image: 'siang-139-new-washer', series: 'animals' },
+  // 湘 12/14 立繪：海洋動物兩位（湘說放動物系列）；名字、全部文案德寶寫，docs/SIANG_143-144_PEARL_CORAL.md。SR 動物，蛋池比照 139
+  '143': { no: '143', name: '珍珠貝小湘', rarity: 'SR', line: "「只給你看一下喔。……好，看完了，我要關起來了。」", image: 'siang-143-pearl-shell', series: 'animals' },
+  '144': { no: '144', name: '珊瑚小湘', rarity: 'SR', line: "「進來坐！小丑魚、海星、寄居蟹都住我這裡，再多一個你也住得下！」", image: 'siang-144-coral', series: 'animals' },
   // 幕後金主・ㄊㄧ（湘 12/10 交立繪＋代表台詞＋介紹＋稱號，其他台詞德寶寫，docs/SIANG_140_SPONSOR_TI.md）：UR 開發團隊系列。
   // 只給贊助（課金）玩家，不進任何蛋池。贊助系統上線前由湘從營運後台「指定居民」寄（gifts.js 會換成贊助紀念蛋）。
   // sponsor：沒有的人圖鑑看不到這格（dexVisible），也不算進圖鑑總數

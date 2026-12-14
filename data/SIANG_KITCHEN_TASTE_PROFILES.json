@@ -2504,6 +2504,28 @@
       ]
     },
     {
+      "no": "143",
+      "name": "珍珠貝小湘",
+      "like": "奶香",
+      "dislike": "怪味",
+      "secret_combo": [
+        "milk",
+        "moon",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "144",
+      "name": "珊瑚小湘",
+      "like": "清涼",
+      "dislike": "刺激",
+      "secret_combo": [
+        "moon",
+        "rainbow",
+        "sakura"
+      ]
+    },
+    {
       "no": "140",
       "name": "幕後金主・ㄊㄧ",
       "like": "清涼",
