@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fbf4eb">
+<title>動物與天氣｜羈絆合照第三輯</title>
+<style>
+*{box-sizing:border-box}
+body{background:#fbf4eb;color:#423333;font:16px/1.7 "Noto Serif TC","Songti TC",serif;margin:0;padding:calc(28px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+main{max-width:1040px;margin:auto}
+a,summary,button{color:#88422b;cursor:pointer;text-underline-offset:.25em}
+summary,nav a{padding:10px 0;min-height:44px}
+nav{display:flex;flex-wrap:wrap;gap:0 18px}
+small{font:600 12px/1.5 system-ui;letter-spacing:.15em;color:#87593d}
+h1,h2,h3{font-weight:600;margin:.5em 0}
+h1{font-size:clamp(28px,5vw,44px)}
+h2{font-size:23px;border-top:1px solid #d9bfa8;padding-top:1em;margin:1em 0}
+p{margin:.45em 0}
+.grid{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,372px),1fr))}
+article{min-width:0}
+img{width:100%;display:block;border-radius:10px}
+article button{display:block;border:0;padding:0;background:none;width:100%}
+details{border-top:1px solid #e1ccbb;font-size:15px;margin-top:12px}
+dialog{max-width:min(96vw,1120px);border:none;padding:12px;background:#fbf4eb;border-radius:12px}
+dialog::backdrop{background:#211519e8}
+dialog button{font:inherit;border:0;min-height:44px;background:none;display:block;margin-left:auto}
+dialog img{max-height:75svh;object-fit:contain}
+</style>
+<main>
+<small>頁間居民　／　羈絆合照　03</small>
+<h1>動物與天氣</h1>
+<p>第三輯的八張合照。點圖片放大，展開小故事會看到三位成員。</p>
+<nav><a href="#animals">動物小湘 · 6</a><a href="#weather">天氣與時間 · 2</a><a href="../../../">回遊戲</a></nav>
+<section id="animals"><h2>動物小湘</h2><div class="grid"></div></section>
+<section id="weather"><h2>天氣與時間</h2><div class="grid"></div></section>
+<details><summary>手機遊戲畫面（測試存檔）</summary><nav><a href="./mobile/animals-album.png">動物相簿</a><a href="./mobile/animals-story.png">動物故事</a><a href="./mobile/weather-album.png">天氣相簿</a><a href="./mobile/weather-story.png">天氣故事</a></nav></details>
+</main>
+<dialog aria-label="完整合照"><form method="dialog"><button>關閉　×</button></form><img alt=""></dialog>
+<script type="module">
+import { THIRD_BONDS } from '../../../js/team-bonds-v3.js';
+import { CHARACTERS } from '../../../js/eggs.js';
+import { effectText } from '../../../js/team-bonds.js';
+const el=(tag,txt)=>Object.assign(document.createElement(tag),{textContent:txt});
+const viewer=document.querySelector('dialog');
+for(const b of THIRD_BONDS){
+  const card=el('article',''), btn=el('button',''), img=new Image(384,288);
+  img.style.height='auto';
+  img.src='../../../assets/bonds/thumbs/'+b.id+'.webp';
+  img.alt=b.alt;
+  btn.append(img);
+  btn.setAttribute('aria-label','放大'+b.name);
+  btn.onclick=()=>{
+    const full=viewer.querySelector('img');
+    full.alt=b.alt;
+    full.src='../../../assets/bonds/'+b.id+'.webp';
+    viewer.showModal();
+  };
+  const story=el('details','');
+  story.append(el('summary','合照小故事與加成'));
+  for(const [no,line] of b.story)story.append(el('p',CHARACTERS[no].name+'「'+line+'」'));
+  story.append(el('p',effectText(b)));
+  card.append(btn,el('h3',b.name),el('p',b.caption),story);
+  document.querySelector('#'+b.album.slice(3)+' .grid').append(card);
+}
+</script>
+</html>

@@ -1,6 +1,7 @@
 // Finished story illustrations share existing bond ids; never used to unlock a bond.
 import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
 import { SECOND_BONDS } from './team-bonds-v2.js';
+import { THIRD_BONDS } from './team-bonds-v3.js';
 export const BOND_ART = {
  dessert:{alt:'原味小湘抱著布丁，草莓和甜點小湘在兩側偷偷伸出湯匙。',caption:'說好一起保護布丁，怎麼大家都拿著湯匙？'},
  rainbow:{alt:'雨傘小湘替朋友撐傘，下雨小湘跳過水坑，彩虹小湘伸手接住她。',caption:'捷徑有一點濕，但牽著手就不怕走錯。'},
@@ -16,12 +17,16 @@ export const BOND_ART = {
  islands:{alt:'馬祖小湘捧著發光的藍眼淚瓶，澎湖小湘舀一匙仙人掌冰餵朋友，金門小湘抱著風獅爺，三人坐在海邊石牆上看夕陽。',caption:'海會發光、潮汐查好了、風獅爺也在。這座島，我們一起守著。'},
  gallery:{alt:'日落底片小湘舉起相機，星夜書房和月光花園小湘抬頭對她微笑。',caption:'把今天的光留好，明天還有新的故事。'},
 };
-for(const b of SECOND_BONDS) BOND_ART[b.id]={alt:b.alt||`${b.name}：${b.caption}`,caption:b.caption,thumb:`assets/bonds/thumbs/${b.id}.webp`};
+for(const b of [...SECOND_BONDS, ...THIRD_BONDS]) BOND_ART[b.id]={alt:b.alt||`${b.name}：${b.caption}`,caption:b.caption,thumb:`assets/bonds/thumbs/${b.id}.webp`};
 // 修圖使用新URL，避免已收藏玩家沿用素材快取。
 BOND_ART['cat-dayoff'].src='assets/bonds/cat-dayoff-v2.webp';
 BOND_ART['cat-dayoff'].thumb='assets/bonds/thumbs/cat-dayoff-v2.webp';
+export function bondArtSrc(id) {
+  const art = BOND_ART[id];
+  return art ? art.src || `assets/bonds/${id}.webp` : null;
+}
 function fallback(bond){const row=document.createElement('span');row.className='bond-art-fallback';row.setAttribute('role','img');row.setAttribute('aria-label',`${bond.name}的三位小湘`);for(const no of bond.nos){const img=document.createElement('img');img.alt=CHARACTERS[no].name;loadWithFallback(img,characterSources(CHARACTERS[no].image));row.append(img);}return row;}
-export function bondImage(bond,{lazy=true,thumb=false}={}){if(!BOND_ART[bond.id])return fallback(bond);const img=document.createElement('img');img.className='bond-story-art';img.alt=BOND_ART[bond.id].alt;img.width=BOND_ART[bond.id].w||1448;img.height=BOND_ART[bond.id].h||1086;img.loading=lazy?'lazy':'eager';img.decoding='async';img.onerror=()=>img.replaceWith(fallback(bond));img.src=thumb&&BOND_ART[bond.id].thumb?BOND_ART[bond.id].thumb:BOND_ART[bond.id].src||`assets/bonds/${bond.id}.webp`;return img;}
+export function bondImage(bond,{lazy=true,thumb=false}={}){if(!BOND_ART[bond.id])return fallback(bond);const img=document.createElement('img');img.className='bond-story-art';img.alt=BOND_ART[bond.id].alt;img.width=BOND_ART[bond.id].w||1448;img.height=BOND_ART[bond.id].h||1086;img.loading=lazy?'lazy':'eager';img.decoding='async';img.onerror=()=>img.replaceWith(fallback(bond));img.src=thumb&&BOND_ART[bond.id].thumb?BOND_ART[bond.id].thumb:bondArtSrc(bond.id);return img;}
 let viewer,opener;
 function getViewer(){
  if(viewer)return viewer;

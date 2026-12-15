@@ -1,6 +1,6 @@
 // Presentation only: consumes a collected report snapshot; never imports state or reward code.
 import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
-import { BOND_ART } from './bond-art.js';
+import { bondArtSrc } from './bond-art.js';
 import { TEAM_BONDS } from './team-bonds.js';
 import { PARTY_LINES } from './badge-heroes.js';
 const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text)node.textContent=text;if(cls)node.className=cls;return node;};
@@ -9,7 +9,7 @@ export function buildBattleScenes(snapshot){
  const scenes=[{kind:'intro',label:'對手登場',speaker:enemy.name||'討伐紀錄',text:log[0]||'這次的冒險，從這裡開始。',ms:1800}];
  nos.forEach((no,i)=>scenes.push({kind:'attack',label:'小湘出手',speaker:CHARACTERS[no].name,no,text:log[i+1]||CHARACTERS[no].line,ms:1800}));
  if(report.bond||report.heroParty){const bond=TEAM_BONDS.find(b=>b.id===report.bond);const lines=log.filter(line=>PARTY_LINES.some(p=>line===`${p.speaker}：「${p.text}」`));const recorded=log.find(line=>line.startsWith('♡'));
-  scenes.push({kind:'bond',label:report.heroParty?'勇者小隊連攜':'默契共鳴',speaker:bond&&snapshot.bondUnlocked?bond.name:report.heroParty?'勇者小隊':'一起出手',text:lines.length?lines.slice(-2).join('\n'):recorded||'這一刻，大家的步調對上了。',art:bond&&snapshot.bondUnlocked&&BOND_ART[bond.id]?`assets/bonds/${bond.id}.webp`:null,ms:3000});
+  scenes.push({kind:'bond',label:report.heroParty?'勇者小隊連攜':'默契共鳴',speaker:bond&&snapshot.bondUnlocked?bond.name:report.heroParty?'勇者小隊':'一起出手',text:lines.length?lines.slice(-2).join('\n'):recorded||'這一刻，大家的步調對上了。',art:bond&&snapshot.bondUnlocked?bondArtSrc(bond.id):null,ms:3000});
  }
  const end=report.win?enemy.win:enemy.lose;
  scenes.push({kind:report.win?'win':'lose',label:report.win?'平安歸來':'先回家休息',speaker:enemy.name||'討伐紀錄',text:log.find(line=>line===end)|| (report.win?'這次的討伐成功了。':'先撤退，休息好了再一起出發。'),ms:2200});

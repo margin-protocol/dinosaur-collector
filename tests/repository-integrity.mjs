@@ -9,7 +9,7 @@ import { ENEMIES } from '../js/battle.js';
 import { PLACES, HOME_TASKS } from '../js/errands.js';
 import { RECIPES, ensureRecipes } from '../js/recipes.js';
 import { TEAM_BONDS } from '../js/team-bonds.js';
-import { BOND_ART } from '../js/bond-art.js';
+import { BOND_ART, bondArtSrc } from '../js/bond-art.js';
 import { INTROS, MYSTERY_INTROS } from '../js/intros.js';
 import { BOND_LINES, BOND_STORIES } from '../js/bond-copy.js';
 import { TASTES } from '../js/taste-profiles.js';
@@ -43,8 +43,9 @@ const members = new Set();
 for (const bond of TEAM_BONDS) {
   assert.equal(bond.nos.length, 3, `bond size: ${bond.id}`);
   for (const no of bond.nos) { assert(CHARACTERS[no] && !members.has(no), `unique bond member: ${no}`); members.add(no); }
-  // Explicit outstanding commission, documented in REPOSITORY_AUDIT.md. Runtime uses portraits.
-  assert(BOND_ART[bond.id] && image(`assets/bonds/${bond.id}`), `bond illustration: ${bond.id}`);
+  const art = BOND_ART[bond.id];
+  assert(art && exists(bondArtSrc(bond.id)), `bond illustration: ${bond.id}`);
+  if (art.thumb) assert(exists(art.thumb), `bond thumbnail: ${bond.id}`);
 }
 const targets = new Set();
 for (const recipe of RECIPES) {

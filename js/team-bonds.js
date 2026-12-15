@@ -2,6 +2,7 @@
 import { CHARACTERS } from './eggs.js';
 import { LEVELS } from './affection.js';
 import { SECOND_BONDS } from './team-bonds-v2.js';
+import { THIRD_BONDS } from './team-bonds-v3.js';
 export const TEAM_BONDS = [
   {id:'dessert',name:'布丁保衛戰',nos:['001','002','005'],clue:'一位把日常裝進口袋，一位摘草莓，一位總帶著甜點。',power:.16,speed:0},
   {id:'rainbow',name:'雨後的捷徑',nos:['003','071','074'],clue:'撐傘的人、踩水坑的人，和雨停後才出現的那道光。',power:0,speed:.20},
@@ -17,6 +18,7 @@ export const TEAM_BONDS = [
   {id:'islands',name:'離島守護聯盟',nos:['092','093','094'],clue:'一位等海發光，一位查好潮汐，一位抱著風獅爺說這裡我來守護。',power:.05,speed:.15},
   {id:'gallery',name:'留給明天的光',nos:['076','077','080'],clue:'星夜的書房、日落的底片，和月光下還沒關門的花園。',power:.12,speed:.08},
   ...SECOND_BONDS,
+  ...THIRD_BONDS,
 ];
 export const BOND_ALBUMS = [
   {id:'v1',name:'第一輯・一起長大的默契'},
@@ -24,6 +26,8 @@ export const BOND_ALBUMS = [
   {id:'v2-jh',name:'第二輯・墨痕江湖'},
   {id:'v2-cats',name:'第二輯・棲川貓貓'},
   {id:'v2-childhood',name:'第二輯・棲川往昔'},
+  {id:'v3-animals',name:'第三輯・動物小湘'},
+  {id:'v3-weather',name:'第三輯・天氣與時間'},
 ];
 // 由原有發現日期推導集滿紀念，不另發獎、不新增或重置存檔欄位。
 export function albumProgress(state,id) {
