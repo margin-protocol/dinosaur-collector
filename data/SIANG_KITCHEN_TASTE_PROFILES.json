@@ -2570,6 +2570,28 @@
       ]
     },
     {
+      "no": "149",
+      "name": "月蝕小湘",
+      "like": "濃甜",
+      "dislike": "刺激",
+      "secret_combo": [
+        "moon",
+        "redbean",
+        "strawberry"
+      ]
+    },
+    {
+      "no": "150",
+      "name": "日蝕小湘",
+      "like": "刺激",
+      "dislike": "清涼",
+      "secret_combo": [
+        "caramel",
+        "lightning",
+        "star"
+      ]
+    },
+    {
       "no": "140",
       "name": "幕後金主・ㄊㄧ",
       "like": "清涼",

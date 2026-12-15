@@ -135,6 +135,8 @@ export const TASTES = {
   '146': { like: '濃甜', dislike: '清涼', secret: ["pudding", "redbean", "star"] }, // 蜥蜴小湘：黃布丁點紅豆＋星星糖，像她的黃底咖啡點點
   '147': { like: '酥脆', dislike: '怪味', secret: ["cloud", "gear", "redbean"] }, // 松鼠小湘：齒輪餅乾（橡實）＋紅豆＋雲朵棉花糖（蓬鬆的尾巴）
   '148': { like: '清涼', dislike: '怪味', secret: ["cloud", "matcha", "moon"] }, // 極光小湘：抹茶（綠色極光）＋月光露（夜晚）＋雲朵棉花糖（白白軟軟的麻糬）
+  '149': { like: '濃甜', dislike: '刺激', secret: ["moon", "redbean", "strawberry"] }, // 月蝕小湘：蜜紅豆＋草莓（紅色的月亮）＋月光露
+  '150': { like: '刺激', dislike: '清涼', secret: ["caramel", "lightning", "star"] }, // 日蝕小湘：焦糖（燒焦的金色日冕）＋雷電糖＋星星糖（鑽石環）
   '133': { like: '奶香', dislike: '刺激', secret: ["glitch", "milk", "moon"] }, // 奇怪的公文又增加了・ㄊㄧ：重開機熱飲＝故障晶片＋牛奶＋月光露
   '130': { like: '菇香', dislike: '刺激', secret: ["gear", "matcha", "milk"] }, // 奉公守法・ㄊㄧ：皮寶口味方向＝家常、口味適中，討厭刺激怪味；隱藏最愛＝保溫杯熱抹茶拿鐵配米果
   '131': { like: '濃甜', dislike: '怪味', secret: ["pudding", "rainbow", "star"] }, // 程序外申請人・小湘：三公尺蛋糕試吃版＝布丁＋彩虹糖＋星星糖
