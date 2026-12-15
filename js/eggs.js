@@ -561,7 +561,7 @@ const CHARACTER_TABLE = {
   // 湘 12/14 立繪：蜥蜴、松鼠小湘（146 湘說是蜥蜴，不是守宮；爬爬梗湘說可以留）（比照 145 青蛙 R 動物）；名字、全部文案德寶寫，docs/SIANG_146-147_LIZARD_SQUIRREL.md
   '146': { no: '146', name: '蜥蜴小湘', rarity: 'R', line: "「讓我先在石頭上曬十分鐘太陽，曬暖了才跑得動！」", image: 'siang-146-gecko', series: 'animals' },
   '147': { no: '147', name: '松鼠小湘', rarity: 'R', line: "「我在後院埋了三十七顆橡實。……位置我記得兩顆。」", image: 'siang-147-squirrel', series: 'animals' },
-  '148': { no: '148', name: '極光小湘', rarity: 'SSR', line: "「快點快點！它在動了，再晚一分鐘就換形狀了！」", image: 'siang-148-aurora', series: 'weather' },
+  '148': { no: '148', name: '極光小湘', rarity: 'SSR', line: "「快點快點！它在動了，再晚一分鐘就換形狀了！」", image: 'siang-148-aurora-v2', series: 'weather' },
   // 幕後金主・ㄊㄧ（湘 12/10 交立繪＋代表台詞＋介紹＋稱號，其他台詞德寶寫，docs/SIANG_140_SPONSOR_TI.md）：UR 開發團隊系列。
   // 只給贊助（課金）玩家，不進任何蛋池。贊助系統上線前由湘從營運後台「指定居民」寄（gifts.js 會換成贊助紀念蛋）。
   // sponsor：沒有的人圖鑑看不到這格（dexVisible），也不算進圖鑑總數

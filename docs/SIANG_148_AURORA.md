@@ -12,6 +12,6 @@
 | 口頭禪 | 無 |
 
 - 個性：手機裝三個極光預報 App，數字變高就往北跑、找沒有路燈的地方等，等不到也不氣，隔天再看。小海豹叫「麻糬」（代名詞「牠」），綁綠色格紋圍巾。羈絆故事〈肉眼看到的顏色〉：肉眼看到的極光比較淡，相機拍起來才綠。
-- 立繪原檔：/mnt/project-files/between-pages/siang-148-aurora/original.jpeg（白底）。保留整個極光框景，用 tools/resident-art.py --white 去外面的白底；腳位以冰面底緣對齊 y=940。
+- 立繪 12/15 湘換成第二張（圓形冰面底座＋渾天儀＋極光圓框）：原檔 /mnt/project-files/between-pages/siang-148-aurora/original-v2.jpeg（白底；第一張 original.jpeg 不用了）。先跑 tools/resident-art.py --white，再跑同資料夾 cutout-pocket.py 去掉緞帶和頭髮之間被包住的白底（臉、裙子中間白荷葉、靴子毛邊、下方雪地和海豹框起來不動）。
 
 全部文案都已接進遊戲，沒有待接文案。
