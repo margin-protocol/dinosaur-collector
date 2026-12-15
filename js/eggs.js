@@ -751,21 +751,16 @@ export const WORLDS = {
 export const REALMS = ['原典', '異世'];
 export const worldOf = (c) => (c && (c.world || SERIES[c.series]?.world)) || 'origin';
 // 圖鑑「異世」分大類（湘 12/8 選 A 方格＋細分頁）：一世界一顆膠囊會滑不完，改成「大類 → 這一本」兩層。
-// book 用 worlds（整個世界）、nos（指定居民）或 series（系列收藏）。同一張卡依目錄順序歸入第一本符合的圖鑑。
-// chooseBook 的大類可選單本；其他大類仍整類瀏覽。舊書籤繼續支援。
+// book 用 worlds（整個世界）或 nos（指定居民，例如創始編號的ㄊㄧ生日 130～133 也收進「本日壽星」）。存的 key 是 book id（舊的 'mo' 照樣有效），「全部」存 'all:<大類 id>'。
 // 新的異世世界沒寫進這裡也不會不見：dexGroups() 會自己幫它開一類。
 export const DEX_GROUPS = [
   { id: 'event', name: '特殊活動', seal: '慶', books: [{ id: 'mo', name: '墨痕江湖', worlds: ['mo'] }, { id: 'tibday', name: '本日壽星', nos: ['130', '131', '132', '133'] }, { id: 'nl', name: '冬日奇譚', worlds: ['nl'] }] },
   { id: 'dice', name: '骰命之書', seal: '骰', books: [{ id: 'di', name: '以龍之名', worlds: ['di'] }, { id: 'mw', name: '潮汐之下', worlds: ['mw'] }] }, // 之後的新本加在這（湘 12/10：《潮汐之下》）
   { id: 'qh', name: '權衡之書', seal: '衡', books: [{ id: 'qh', name: '千金之重', worlds: ['qh'] }] },
-  { id: 'collect', name: '系列收藏', seal: '藏', chooseBook: true, books: [
-    { id: 'sx', name: '十二生肖', worlds: ['sx'] },
-    { id: 'animals', name: '動物小湘', series: ['animals'], intro: '耳朵、尾巴和毛茸茸的小日常，都在這一頁留下腳印。' },
-    { id: 'weather', name: '天氣與時間', series: ['weather'], intro: '把晴天、雨聲與每一個不同的天空，好好收藏起來。' },
-  ] },
+  { id: 'collect', name: '系列收藏', seal: '藏', books: [{ id: 'sx', name: '十二生肖', worlds: ['sx'] }] },
 ];
 // 這位居民在圖鑑哪一本（沒有就 null，照 worldOf 放在創始／原典）
-export const dexBookOf = (c) => { if (!c) return null; for (const g of DEX_GROUPS) for (const b of g.books) if (b.nos?.includes(c.no) || b.worlds?.includes(worldOf(c)) || b.series?.includes(c.series)) return b.id; return null; };
+export const dexBookOf = (c) => { if (!c) return null; for (const g of DEX_GROUPS) for (const b of g.books) if (b.nos?.includes(c.no) || b.worlds?.includes(worldOf(c))) return b.id; return null; };
 // 所有大類（含沒寫進 DEX_GROUPS 的異世世界）
 export const dexGroups = () => { const known = new Set(DEX_GROUPS.flatMap((g) => g.books.flatMap((b) => b.worlds || []))); return DEX_GROUPS.concat(Object.entries(WORLDS).filter(([id, w]) => w.realm === '異世' && !known.has(id)).map(([id, w]) => ({ id: `w-${id}`, name: w.name, seal: w.seal || w.name[0], books: [{ id, name: w.name, worlds: [id] }] }))); };
 // 圖鑑分頁 key：book id，沒有就世界 id（origin／ch）
