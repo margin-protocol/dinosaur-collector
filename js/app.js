@@ -4750,8 +4750,8 @@ function homeTiBday(el) {
 function sidePvList() {
   return [
     { line: 'animals', src: 'assets/video/animals-pv.mp4', poster: 'assets/video/animals-pv-poster.jpg', card: 'assets/events/side/animals-key.webp', openMs: side.WEEKLY_ANCHOR, showMs: Date.parse('2026-12-09T00:00:00+08:00'), seal: '萬', when: '12/14（一）00:00 開放', go: '五關等你挑戰 · 本週支線' },
-    // 天氣（湘 12/10 要入口卡）：沒有預告片 → 開放前點了也是去支線頁（那裡有「下週」預告）；萬物開跑那天起掛，測試服一直掛
-    { line: 'weather', card: 'assets/events/side/weather-key.webp', openMs: side.WEEKLY_ANCHOR + 7 * 24 * 3600e3, showMs: globalThis.__SIANG_TEST__ ? 0 : side.WEEKLY_ANCHOR, seal: '天', when: '12/21（一）00:00 開放', go: '五座收藏室等你解封' },
+    // 天氣（湘 12/10 要入口卡）：萬物開跑那天起掛，測試服一直掛；湘 12/15 宣傳片（收藏目錄＋碎裂上色，44 秒）接上 → 開放前點了播預告
+    { line: 'weather', src: 'assets/video/weather-pv.mp4', poster: 'assets/video/weather-pv-poster.jpg', card: 'assets/events/side/weather-key.webp', openMs: side.WEEKLY_ANCHOR + 7 * 24 * 3600e3, showMs: globalThis.__SIANG_TEST__ ? 0 : side.WEEKLY_ANCHOR, seal: '天', when: '12/21（一）00:00 開放', go: '五座收藏室等你解封' },
     { line: 'island', src: 'assets/video/island-pv.mp4', poster: 'assets/video/island-pv-poster.jpg', openMs: side.SIDE_OPEN_MS, showMs: 0, seal: '島', when: '12/5 中午 12:00 開放', go: '五位將軍等你挑戰 · 常駐', home: false }, // 湘 12/14：島嶼下了，首頁不再放入口（影片仍留在支線卡）
   ];
 }
@@ -5543,7 +5543,7 @@ function sideLineSection(line, now, { weekly = null, preview = false } = {}) {
   const time = weekly ? `剩 ${leftText(weekly.endsMs - now)} · 每週一換系列` : preview ? '測試服預覽 · 正式服照輪替日期開' : '常駐 · 隨時都能打';
   hero.append(el('small', null, line.kicker), el('b', null, line.name), el('span', null, time));
   if (line.disclaimer) hero.append(el('em', 'side-line__note', line.disclaimer));
-  if (sidePvOf(line.id)?.src) { const pv = el('button', 'side-line__pv', '▶ 宣傳影片'); pv.type = 'button'; pv.addEventListener('click', () => openSidePv(line.id, true)); hero.append(pv); } // 湘 12/5：首頁卡改成入口，影片留在這
+  if (sidePvOf(line.id)?.src) { const pv = el('button', 'side-line__pv', '▶ 宣傳影片'); pv.type = 'button'; pv.addEventListener('click', () => openSidePv(line.id, side.sideNowMs() >= sidePvOf(line.id).openMs)); hero.append(pv); } // 湘 12/5：首頁卡改成入口，影片留在這
   const prog = state.side?.lines?.[line.id] || {}; const won = line.stages.filter(s => prog.stages?.[s.id]?.clears).length;
   const h = el('h3', 'egg-choices__heading', line.permanent ? '五位將軍' : '本週關卡');
   const body = [];
