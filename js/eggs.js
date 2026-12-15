@@ -107,6 +107,7 @@ export const EGGS = {
       '066': 1.5, '067': 1.5, '070': 1, '065': 1, // SSR：陰天、打雷、冰雹、天氣觀測師
       '148': 1, // SSR 極光小湘（湘 12/15，天氣），比照冰雹、天氣觀測師；星光蛋下面自動加
       '149': 1, '150': 1, // SSR 月蝕小湘・日蝕小湘（湘 12/15，天氣），比照極光
+      '151': 1, // SSR 熱浪小湘（湘 12/15，天氣），比照極光
     },
     // 正式天氣蛋圖層：assets/eggs/weather/{shell,glow,cracks}.webp
   },
@@ -565,6 +566,7 @@ const CHARACTER_TABLE = {
   '148': { no: '148', name: '極光小湘', rarity: 'SSR', line: "「快點快點！它在動了，再晚一分鐘就換形狀了！」", image: 'siang-148-aurora-v2', series: 'weather' },
   '149': { no: '149', name: '月蝕小湘', rarity: 'SSR', line: "「下一次月全食的時間我抄好了。那天晚上，把時間空下來給我。」", image: 'siang-149-lunar-eclipse', series: 'weather' },
   '150': { no: '150', name: '日蝕小湘', rarity: 'SSR', line: "「戴好眼鏡！只有全黑那幾分鐘可以拿下來，到時候我會喊你！」", image: 'siang-150-solar-eclipse', series: 'weather' },
+  '151': { no: '151', name: '熱浪小湘', rarity: 'SSR', line: "「今天三十七度！太好了，換我上場了！……你先去喝水。」", image: 'siang-151-heatwave', series: 'weather' },
   // 幕後金主・ㄊㄧ（湘 12/10 交立繪＋代表台詞＋介紹＋稱號，其他台詞德寶寫，docs/SIANG_140_SPONSOR_TI.md）：UR 開發團隊系列。
   // 只給贊助（課金）玩家，不進任何蛋池。贊助系統上線前由湘從營運後台「指定居民」寄（gifts.js 會換成贊助紀念蛋）。
   // sponsor：沒有的人圖鑑看不到這格（dexVisible），也不算進圖鑑總數
