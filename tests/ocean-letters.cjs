@@ -9,7 +9,7 @@ const W=Number(process.env.W||360);
 const ctx=await b.newContext({viewport:{width:W,height:800},deviceScaleFactor:Number(process.env.DPR||1),isMobile:true,hasTouch:true,serviceWorkers:'block'});await serve(ctx);
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const shot=async(n,full)=>{if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}-${n}.png`,fullPage:false});};
-const scrollShot=async(n,sel)=>{if(!process.env.SHOT)return;await p.evaluate(s=>document.querySelector(s)?.scrollIntoView({block:'start'}),sel);await p.waitForTimeout(150);await shot(n);};
+const scrollShot=async(n,sel)=>{if(!process.env.SHOT)return;await p.evaluate(s=>document.querySelector(s)?.scrollIntoView({block:'start',inline:'start'}),sel);await p.waitForTimeout(150);await shot(n);};
 await p.goto('http://127.0.0.1:8000/');await p.waitForTimeout(800);
 assert.equal(await p.evaluate(()=>document.getElementById('open-ocean').hidden),true,'正式服還沒有入口');
 await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(900);
@@ -21,6 +21,12 @@ const st=()=>p.evaluate(()=>{const k=Object.keys(localStorage).find(k=>/siang-co
 // 撿瓶子 → 第 1 章
 await p.click('.oc-bottle[data-act="pick"]');await p.locator('.oc-paper').first().waitFor();
 assert.match(await p.textContent('.oc-head h3'),/CH\.01/);
+// 全螢幕、左右滑翻頁（湘 12/15）
+const fs1=await p.evaluate(()=>{const d=document.getElementById('ocean-dialog');const r=d.getBoundingClientRect();return {w:r.width,h:r.height,vw:innerWidth,vh:innerHeight,pages:document.querySelectorAll('.oc-page').length};});
+assert.ok(fs1.w>=fs1.vw-1&&fs1.h>=fs1.vh-1,'讀信是全螢幕');assert.ok(fs1.pages>=4,'封面＋信＋單字＋題目');
+await shot('2a-cover');
+await p.click('.oc-nav [data-act="next"]');await p.waitForTimeout(500);
+assert.equal(await p.evaluate(()=>{const b=document.querySelector('.oc-pages');return Math.round(b.scrollLeft/b.clientWidth);}),1,'下一頁');
 await shot('2-letter');
 // 點字查意思
 await p.click('.oc-paper .oc-w[data-w="reef"]');
@@ -28,7 +34,9 @@ assert.equal(await p.isVisible('#ocean-word'),true);assert.match(await p.textCon
 await shot('3-word');
 await p.click('.oc-pop__x');assert.equal(await p.isVisible('#ocean-word'),false);
 // 中文翻譯
-await p.click('.oc-zh-toggle');assert.match(await p.textContent('.oc-paper.is-zh'),/星期二/);
+await p.click('.oc-zh-toggle');await p.waitForTimeout(100);assert.match(await p.evaluate(()=>[...document.querySelectorAll('.oc-zh')].map(x=>x.textContent).join('')),/星期二/);
+assert.equal(await p.evaluate(()=>{const b=document.querySelector('.oc-pages');return Math.round(b.scrollLeft/b.clientWidth);}),1,'開中文留在同一頁');
+await shot('2b-zh');
 // 答錯不扣
 await p.click('.oc-quiz .oc-opt[data-i="0"]');await p.waitForTimeout(150);
 assert.equal(await p.isVisible('.oc-hint'),true);let s=await st();assert.equal(s.ocean.pearls,0);

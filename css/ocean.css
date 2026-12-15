@@ -125,3 +125,42 @@ button.oc-bottle:not(.is-wait) .oc-bottle__svg { animation:oc-bob 3.2s ease-in-o
 .oc-pop > span > span { display:block; }
 .oc-pop__say { width:40px; height:40px; flex:none; border-radius:50%; border:1px solid var(--oc-sea); background:transparent; font-size:18px; }
 .oc-pop__x { flex:none; width:30px; height:30px; border:0; background:none; color:inherit; font-size:20px; opacity:.7; }
+
+/* 全螢幕讀信、左右滑翻頁（湘 12/15 選） */
+.oc-dialog.is-reading { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; margin:0; padding:0; border:0; border-radius:0; overflow:hidden; background:radial-gradient(130% 80% at 50% 0%,#17394a,#0b1a24 70%); }
+.oc-dialog.is-reading > .drawer-heading, .oc-dialog.is-reading > .oc-tabs { display:none; }
+.oc-dialog.is-reading .oc-body { height:100%; }
+.oc-reader { display:flex; flex-direction:column; height:100%; padding:calc(var(--safe-top,env(safe-area-inset-top,0px)) + 8px) 0 calc(env(safe-area-inset-bottom,0px) + 8px); }
+.oc-bar { display:flex; align-items:center; gap:8px; padding:0 12px 6px; }
+.oc-bar .oc-back { margin:0; flex:none; }
+.oc-bar__t { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; font:13px var(--font-display); opacity:.75; }
+.oc-bar .oc-zh-toggle { margin:0; flex:none; width:34px; height:34px; padding:0; border-radius:50%; font-size:14px; }
+.oc-bar .oc-zh-toggle[aria-pressed="true"] { border-color:var(--oc-sea); background:#9fe3d926; color:var(--oc-sea); }
+.oc-bar__x { flex:none; width:34px; height:34px; border:0; border-radius:50%; background:#ffffff14; color:inherit; font-size:20px; }
+.oc-pages { flex:1; min-height:0; display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; scrollbar-width:none; }
+.oc-pages::-webkit-scrollbar { display:none; }
+.oc-page { flex:0 0 100%; min-width:0; scroll-snap-align:start; scroll-snap-stop:always; overflow-y:auto; overscroll-behavior-y:contain; padding:8px 18px 20px; box-sizing:border-box; }
+.oc-page > .oc-paper { min-height:calc(100% - 4px); box-sizing:border-box; font-size:18px; line-height:1.75; padding:22px 20px 16px; }
+.oc-page.is-cover { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
+.oc-page.is-cover .oc-head h3 { font-size:21px; margin-top:10px; }
+.oc-page.is-cover .oc-head__sub { font-size:15px; margin-top:4px; }
+.oc-page.is-cover .oc-from { flex-direction:column; margin:22px 0 6px; }
+.oc-page.is-cover .oc-from img { width:min(58vw,240px); height:min(58vw,240px); border-width:2px; box-shadow:0 0 40px #9fe3d933; }
+.oc-page.is-cover .oc-from b { font-size:18px; }
+.oc-page.is-cover .oc-from.is-all { flex-direction:row; max-width:320px; gap:6px; }
+.oc-page.is-cover .oc-from.is-all img { width:52px; height:52px; border-width:1px; box-shadow:none; }
+.oc-seal { margin:14px 0 0; font:600 12px var(--font-body); letter-spacing:.3em; color:var(--oc-gold); }
+.oc-swipe { margin:18px 0 0; font-size:13px; color:var(--oc-sea); animation:oc-nudge 1.8s ease-in-out infinite; }
+@keyframes oc-nudge { 50% { transform:translateX(-6px); } }
+.oc-paper .oc-zh { margin:-6px 0 14px; padding-left:10px; border-left:2px solid #c9ad86; font:14.5px/1.7 var(--font-display); color:#6b5643; }
+.oc-page > .oc-words, .oc-page > .oc-quiz { margin-top:6px; }
+.oc-page .oc-word { padding:14px 14px; }
+.oc-page .oc-word b { font-size:20px; }
+.oc-page .oc-word span { font-size:14.5px; }
+.oc-nav { display:flex; align-items:center; justify-content:center; gap:14px; padding:6px 0 0; }
+.oc-nav button { width:40px; height:40px; border-radius:50%; border:1px solid #9fe3d955; background:#ffffff0a; color:var(--oc-sea); font-size:22px; line-height:1; }
+.oc-nav button:disabled { opacity:.25; }
+.oc-dots { display:flex; gap:6px; }
+.oc-dots i { width:6px; height:6px; border-radius:50%; background:#ffffff33; transition:.2s; }
+.oc-dots i.is-on { width:18px; border-radius:3px; background:var(--oc-sea); }
+.oc-dialog.is-reading .oc-pop { bottom:calc(64px + env(safe-area-inset-bottom,0px)); }
