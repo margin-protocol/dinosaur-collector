@@ -37,6 +37,7 @@ dialog img{max-height:75svh;object-fit:contain}
 </main>
 <dialog aria-label="完整合照"><form method="dialog"><button>關閉　×</button></form><img alt=""></dialog>
 <script type="module">
+import { BOND_ART, bondArtSrc } from '../../../js/bond-art.js';
 import { THIRD_BONDS } from '../../../js/team-bonds-v3.js';
 import { CHARACTERS } from '../../../js/eggs.js';
 import { effectText } from '../../../js/team-bonds.js';
@@ -45,14 +46,14 @@ const viewer=document.querySelector('dialog');
 for(const b of THIRD_BONDS){
   const card=el('article',''), btn=el('button',''), img=new Image(384,288);
   img.style.height='auto';
-  img.src='../../../assets/bonds/thumbs/'+b.id+'.webp';
+  img.src='../../../'+BOND_ART[b.id].thumb;
   img.alt=b.alt;
   btn.append(img);
   btn.setAttribute('aria-label','放大'+b.name);
   btn.onclick=()=>{
     const full=viewer.querySelector('img');
     full.alt=b.alt;
-    full.src='../../../assets/bonds/'+b.id+'.webp';
+    full.src='../../../'+bondArtSrc(b.id);
     viewer.showModal();
   };
   const story=el('details','');

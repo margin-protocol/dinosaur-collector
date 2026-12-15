@@ -35,7 +35,8 @@ for(const bond of [...SECOND_BONDS,...THIRD_BONDS]){
  const f=forecast(s,bond.nos,'mochi');assert.equal(f.bond.id,bond.id);assert.equal(teamBond(s,bond.nos).id,bond.id);
  const scene=unlocked=>buildBattleScenes({bondUnlocked:unlocked,report:{bond:bond.id}}).find(s=>s.kind==='bond');
  assert.equal(scene(false).art,null);
- assert.equal(scene(true).art,`assets/bonds/${bond.id==='cat-dayoff'?'cat-dayoff-v2':bond.id}.webp`);
+ const suffix = ['cat-dayoff','sun-rock'].includes(bond.id) ? '-v2' : '';
+ assert.equal(scene(true).art,`assets/bonds/${bond.id}${suffix}.webp`);
  const missing=structuredClone(s);delete missing.dex[bond.nos[0]];assert.equal(teamBond(missing,bond.nos),null);
  const low=structuredClone(s);low.affection[bond.nos[0]].pts=max-1;assert.equal(teamBond(low,bond.nos),null);
  const trip=startBattle(s,'mochi',bond.nos,{now,rand:()=>0});assert.equal(typeof trip,'object');assert.equal(trip.report.discovered,bond.id);assert.equal(trip.report.bond,bond.id);assert.equal(s.teamBonds.unlocked[bond.id],now.toISOString());assert.equal(s.energy,123);assert.equal(s.fossils,45);

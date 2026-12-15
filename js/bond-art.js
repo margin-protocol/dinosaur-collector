@@ -19,8 +19,10 @@ export const BOND_ART = {
 };
 for(const b of [...SECOND_BONDS, ...THIRD_BONDS]) BOND_ART[b.id]={alt:b.alt||`${b.name}：${b.caption}`,caption:b.caption,thumb:`assets/bonds/thumbs/${b.id}.webp`};
 // 修圖使用新URL，避免已收藏玩家沿用素材快取。
-BOND_ART['cat-dayoff'].src='assets/bonds/cat-dayoff-v2.webp';
-BOND_ART['cat-dayoff'].thumb='assets/bonds/thumbs/cat-dayoff-v2.webp';
+for (const id of ['cat-dayoff', 'sun-rock']) {
+  BOND_ART[id].src = `assets/bonds/${id}-v2.webp`;
+  BOND_ART[id].thumb = `assets/bonds/thumbs/${id}-v2.webp`;
+}
 export function bondArtSrc(id) {
   const art = BOND_ART[id];
   return art ? art.src || `assets/bonds/${id}.webp` : null;

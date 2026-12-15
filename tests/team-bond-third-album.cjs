@@ -17,6 +17,7 @@ const fs = require('node:fs');
     if (await page.locator('#intro-ok').isVisible()) await page.click('#intro-ok');
     const locked = await page.evaluate(async () => {
       const { TEAM_BONDS } = await import('./js/team-bonds.js');
+      const { BOND_ART, bondArtSrc } = await import('./js/bond-art.js');
       const { loadState } = await import('./js/state.js');
       const state = loadState(), at = '2026-12-15T04:00:00Z';
       const discovered = b => !b.album?.startsWith('v3-') || ['sofa-snow', 'snow-hat'].includes(b.id);
@@ -28,7 +29,7 @@ const fs = require('node:fs');
       state.teamBonds = { unlocked: Object.fromEntries(TEAM_BONDS.filter(discovered).map(b => [b.id, at])) };
       localStorage.setItem('siang-collector:v1', JSON.stringify(state));
       localStorage.setItem('siang-collector:residents:v1', '[]');
-      return TEAM_BONDS.filter(b => !discovered(b)).map(b => b.id);
+      return TEAM_BONDS.filter(b => !discovered(b)).flatMap(b => [bondArtSrc(b.id), BOND_ART[b.id].thumb]);
     });
     await page.reload();
     await page.click('#home-errand');
@@ -66,7 +67,7 @@ const fs = require('node:fs');
         await dialog.getByRole('button', { name: '關閉羈絆合照' }).click();
       }
     }
-    assert(!images.some(url => locked.some(id => url.includes('/' + id + '.webp'))));
+    assert(!images.some(url => locked.some(path => url.includes('/' + path))));
     assert.equal(await save(), before);
     await page.goto(new URL('docs/review/team-bonds-v3/', page.url()).href);
     await page.locator('article').last().waitFor();
