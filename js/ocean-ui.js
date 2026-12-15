@@ -3,7 +3,7 @@
 // 讀信：英文在上，每個字都可以點，跳出這段文意的中文（js/ocean-gloss.js）＋🔊 念給你聽；中文翻譯預設收合。
 import { LETTERS, OCEAN_TITLE, OCEAN_PROLOGUE, OCEAN_SECRETS, letterOf, partOf, LAST_STORY } from './ocean-letters.js';
 import { GLOSS } from './ocean-gloss.js';
-import { ensureOcean, nextBottle, openBottle, answer, reply, reviewOf, reviewDone, answerReview, tradePearls, solved, storyDone, PEARL_PER_EGG } from './ocean.js';
+import { ensureOcean, nextBottle, openBottle, answer, reply, solved, storyDone } from './ocean.js';
 import { CHARACTERS } from './eggs.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -42,7 +42,7 @@ const BOTTLE_SVG = '<img class="oc-bottle__svg" src="assets/ocean/bottle.webp" a
 export function setupOcean({ $, getState, commit, todayKey, test = false, toast, onReward, onOpenChange }) {
   const dlg = $('ocean-dialog'); const body = $('ocean-body');
   let tab = 'shore'; let view = null; // view：正在讀的信 n
-  let showZh = false; let wrongPick = -1; let reviewWrong = -1; let page = 0; // page：讀信時翻到第幾頁（湘 12/15：全螢幕左右滑）
+  let showZh = false; let wrongPick = -1; let page = 0; // page：讀信時翻到第幾頁（湘 12/15：全螢幕左右滑）
 
   const today = () => todayKey();
   const S = () => getState();
@@ -69,15 +69,7 @@ export function setupOcean({ $, getState, commit, todayKey, test = false, toast,
     } else {
       parts.push(`<div class="oc-bottle is-wait">${BOTTLE_SVG}<span><b>十三個瓶子都收到了</b><small>信都收在信櫃裡，隨時可以再讀</small></span></div>`);
     }
-    // 珍珠
-    parts.push(`<div class="oc-pearls"><span class="oc-pearls__n"><i aria-hidden="true"></i>珍珠 <b>${o.pearls || 0}</b></span><button type="button" class="oc-btn" data-act="trade" ${(o.pearls || 0) < PEARL_PER_EGG ? 'disabled' : ''}>${PEARL_PER_EGG} 顆換深海蛋</button></div><p class="oc-note">答對閱讀題、每日複習都會拿到珍珠。深海蛋裡是深海綺譚的居民。</p>`);
-    // 每日複習
-    const rn = reviewOf(s, today());
-    if (rn) {
-      const l = letterOf(rn);
-      if (reviewDone(s, today())) parts.push('<section class="oc-review is-done"><h4>今日複習</h4><p>答對了！明天再來一題。</p></section>');
-      else parts.push(`<section class="oc-review"><h4>今日複習<small>LETTER ${String(rn).padStart(3, '0')}・${esc(l.title)}</small></h4><p class="oc-q">${enHtml(l.quiz.q)}</p><div class="oc-opts">${l.quiz.opts.map((t, i) => `<button type="button" class="oc-opt${reviewWrong === i ? ' is-wrong' : ''}" data-act="review" data-i="${i}"><span>${'ABC'[i]}</span>${esc(t)}</button>`).join('')}</div>${reviewWrong >= 0 ? '<p class="oc-hint">不太對，可以到信櫃重讀那封信再回來。</p>' : ''}</section>`);
-    }
+    parts.push('<p class="oc-note">讀完信、答對閱讀題，寄信的居民會送你一顆深海蛋。</p>');
     // 三個秘密
     parts.push(`<details class="oc-secrets"><summary>世界觀｜海洋的三個秘密</summary>${OCEAN_SECRETS.map((x) => `<h5>${esc(x.title)}</h5><p>${esc(x.text)}</p>`).join('')}</details>`);
     return parts.join('');
@@ -220,31 +212,21 @@ export function setupOcean({ $, getState, commit, todayKey, test = false, toast,
       if (!res.ok) { wrongPick = i; rerender(); return; }
       wrongPick = -1; rerender();
       if (res.first) {
-        const bits = [`珍珠 +${res.pearl}`];
+        const bits = [];
         if (res.egg) bits.push(`${nameOf(res.egg)}寄來一顆深海蛋（培育室蛋架）`);
         if (res.recipe) bits.push('研究室出現新的配方');
-        toast?.(bits.join('｜')); onReward?.();
+        if (bits.length) { toast?.(bits.join('｜')); onReward?.(); }
       }
       dlg.querySelector('.oc-reply')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
     if (a === 'reply') { await act((s) => reply(s, view, i)); rerender(); dlg.querySelector('.oc-found')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-    if (a === 'review') {
-      const res = await act((s) => answerReview(s, today(), i));
-      if (res?.ok) { reviewWrong = -1; toast?.('答對了！珍珠 +1'); onReward?.(); } else if (res) reviewWrong = i;
-      render(); return;
-    }
-    if (a === 'trade') {
-      const ok = await act((s) => tradePearls(s));
-      if (ok) { toast?.('換到一顆深海蛋，放在培育室蛋架'); onReward?.(); }
-      render();
-    }
   });
   dlg.addEventListener('close', () => { hideWord(); try { globalThis.speechSynthesis?.cancel(); } catch {} onOpenChange?.(); });
   $('close-ocean')?.addEventListener('click', () => dlg.close());
 
   return function open(n) {
-    tab = 'shore'; view = null; reviewWrong = -1;
+    tab = 'shore'; view = null;
     if (!dlg.open) { dlg.showModal(); onOpenChange?.(); }
     if (n) openLetter(n); else render();
     body.scrollTop = 0;

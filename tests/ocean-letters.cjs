@@ -1,5 +1,5 @@
-// 深海綺譚｜瓶中信（湘 12/15）：正式服沒有入口；測試服撿瓶子 → 點字查意思 → 答錯不扣 → 答對拿珍珠＋寄信人的深海蛋 → 回信 → 失物簿
-// → 一路讀到第 12 章 → 研究室出現 OC-012 配方 → 第 13 封沒有題目 → 複習＋珍珠換蛋
+// 深海綺譚｜瓶中信（湘 12/15）：正式服沒有入口；測試服撿瓶子 → 點字查意思 → 答錯不扣 → 答對拿寄信人的深海蛋 → 回信 → 失物簿
+// → 一路讀到第 12 章 → 研究室出現 OC-012 配方 → 第 13 封沒有題目 → 沒有珍珠、複習、換蛋
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const ROOT=path.join(__dirname,'..');
 const TYPES={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.mp3':'audio/mpeg','.woff2':'font/woff2'};
@@ -41,11 +41,11 @@ assert.equal(await p.evaluate(()=>{const b=document.querySelector('.oc-pages');r
 await shot('2b-zh');
 // 答錯不扣
 await p.click('.oc-quiz .oc-opt[data-i="0"]');await p.waitForTimeout(150);
-assert.equal(await p.isVisible('.oc-hint'),true);let s=await st();assert.equal(s.ocean.pearls,0);
+assert.equal(await p.isVisible('.oc-hint'),true);let s=await st();assert.equal((s.gifts?.eggs||[]).filter(e=>e.egg==='ocean').length,0,'答錯不送蛋');
 await scrollShot('4-quiz','.oc-words');
 // 答對
 await p.click('.oc-quiz .oc-opt[data-i="1"]');await p.waitForTimeout(250);
-s=await st();assert.equal(s.ocean.pearls,1);assert.equal(s.ocean.read[1].ok,true);
+s=await st();assert.equal(s.ocean.read[1].ok,true);
 assert.ok(s.gifts.eggs.some(e=>e.egg==='ocean'&&e.character==='OC-001'),'寄信人送深海蛋');
 await scrollShot('5-reply','.oc-quiz');
 await p.click('.oc-reply .oc-opt[data-i="1"]');await p.waitForTimeout(200);
@@ -59,7 +59,7 @@ await shot('7-shore-after');
 // 一路讀到第 12 章
 const L=await p.evaluate(async()=>{const m=await import('/js/ocean-letters.js');return m.LETTERS.map(l=>({n:l.n,ans:l.quiz?.ans}));});
 for(const l of L.slice(1,12)){await p.click('.oc-bottle[data-act="pick"]');await p.locator('.oc-quiz').waitFor();await p.click(`.oc-quiz .oc-opt[data-i="${l.ans}"]`);await p.waitForTimeout(120);await p.click('.oc-reply .oc-opt[data-i="0"]');await p.waitForTimeout(80);if(l.n===12)await scrollShot('8-ch12','.oc-found');await p.click('.oc-back');await p.waitForTimeout(60);}
-s=await st();assert.equal(s.ocean.pearls,12);
+s=await st();assert.equal(s.ocean.pearls,undefined,'沒有珍珠了');
 assert.equal(s.gifts.eggs.filter(e=>e.egg==='ocean'&&e.character).length,11,'11 位寄信人各一顆');
 assert.ok(!s.gifts.eggs.some(e=>e.character==='OC-012'),'OC-012 不送蛋，走配方');
 const lab=await p.evaluate(async(k)=>{const L=await import('/js/lab.js');const R=await import('/js/recipes.js');const r=R.RECIPES.find(x=>x.id==='ocean-return');const st={...k,dex:{'OC-001':{},'OC-002':{}}};return {hidden:L.recipeHidden(st,r),before:L.recipeHidden({...st,ocean:{read:{}}},r)};},s);
@@ -72,13 +72,10 @@ await p.click('.oc-back');
 // 失物簿、信櫃
 await p.click('.oc-tabs [data-tab="items"]');assert.equal(await p.locator('.oc-item:not(.is-locked)').count(),12);await shot('10-items');
 await p.click('.oc-tabs [data-tab="cabinet"]');assert.equal(await p.locator('.oc-list li').count(),13);await shot('11-cabinet');
-// 複習＋換蛋
+// 湘 12/15：拿掉珍珠／複習／換蛋
 await p.click('.oc-tabs [data-tab="shore"]');
-const rn=await p.evaluate(async()=>{const O=await import('/js/ocean.js');const {todayKey}=await import('/js/wishes.js');const k=Object.keys(localStorage).find(k=>/siang-collector:.*v1$/.test(k)&&localStorage.getItem(k).includes('"ocean"'));const L=await import('/js/ocean-letters.js');return L.letterOf(O.reviewOf(JSON.parse(localStorage.getItem(k)),todayKey())).quiz.ans;});
-await p.click(`.oc-review .oc-opt[data-i="${rn}"]`);await p.waitForTimeout(150);
-s=await st();assert.equal(s.ocean.pearls,13);
-await p.click('[data-act="trade"]');await p.waitForTimeout(150);
-s=await st();assert.equal(s.ocean.pearls,10);assert.equal(s.gifts.eggs.filter(e=>e.egg==='ocean').length,12);
+assert.equal(await p.locator('.oc-review,.oc-pearls,[data-act="trade"]').count(),0,'湘 12/15：沒有複習、珍珠、換蛋');
+s=await st();assert.equal(s.gifts.eggs.filter(e=>e.egg==='ocean').length,11);
 await shot('12-shore-done');
 // 不會左右捲
 assert.equal(await p.evaluate(()=>{const d=document.getElementById('ocean-dialog');return d.scrollWidth<=d.clientWidth+1;}),true,'不會左右捲');
