@@ -265,3 +265,13 @@ body:not([data-view="home"]) .scene { filter: brightness(0.4); }
 .dex-worlds[data-realm="原典"] .dex-world b { letter-spacing: 0.14em; }
 .dex-worlds[data-realm="原典"] .dex-world[aria-selected="true"] { background: #fbefd9; border-color: #b9824a; color: #5c3d22; }
 .dex-worlds[data-realm="原典"] .dex-world[aria-selected="true"] .dex-world__seal { color: #fff8ec; }
+
+/* 系列收藏：動物、天氣與生肖各自翻閱，沿用介面字體與主題色。 */
+.dex-books{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 12px}
+.dex-books[hidden],.dex-book-intro[hidden]{display:none}
+.dex-book{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;min-height:44px;padding:10px 12px;border:1px solid var(--t-line);border-radius:10px;background:var(--t-raised);color:var(--t-text);font:14px/1.6 var(--font-display);cursor:pointer;touch-action:manipulation}
+.dex-book small{flex:none;font:11px/1.6 var(--font-mono);color:inherit}
+.dex-book[aria-selected="true"]{border-color:var(--t-accent);background:var(--t-light);color:var(--t-ink)}
+.dex-book:focus-visible{outline:2px solid var(--t-accent);outline-offset:3px}
+.dex-book-intro{margin:0 0 14px;color:var(--t-muted);font:14px/1.9 var(--font-display)}
+@media(min-width:600px){.dex-books{grid-template-columns:repeat(4,minmax(0,1fr))}}

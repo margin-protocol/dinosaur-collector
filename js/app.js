@@ -1117,11 +1117,11 @@ document.querySelectorAll('[data-dex-mode]').forEach((button) => button.addEvent
 
 // 圖鑑分世界（頁間居民 2.0，湘 11/25）：創始系列＝小湘們，其他是「異世」的各個世界
 const DEX_WORLD_KEY = 'siang-collector:dex-world:v1';
-// key：'origin'／'ch'（世界）或 'all:<大類 id>'（異世一類全部；湘 12/8：不要細分頁，本來就有「依系列」）。舊存的 'mo' 等 book id 換成它的大類
+// key：世界或 all:<大類>。系列收藏新增獨立選書；其他大類沿用整類瀏覽，舊書籤照樣有效。
 function dexWorld() {
   let w = 'origin'; try { w = localStorage.getItem(DEX_WORLD_KEY) || 'origin'; } catch {}
   const g = dexGroups().find((x) => `all:${x.id}` === w || x.books.some((b) => b.id === w));
-  if (g) return `all:${g.id}`;
+  if (g) return g.chooseBook && g.books.some((b) => b.id === w) ? w : `all:${g.id}`;
   return WORLDS[w] && WORLDS[w].realm !== '異世' ? w : 'origin';
 }
 // 這個 key 底下的居民（異世照 book 順序、每本照顯示編號排）
@@ -1138,7 +1138,7 @@ function renderDexWorlds(current) {
   const sum = (keys) => keys.reduce((a, k) => { const [g, n] = tally(k); return [a[0] + g, a[1] + n]; }, [0, 0]);
   // 異世：有居民的大類、每類有居民的本
   const groups = dexGroups().filter((g) => tally(`all:${g.id}`)[1]);
-  const groupOf = (key) => groups.find((g) => `all:${g.id}` === key);
+  const groupOf = (key) => groups.find((g) => `all:${g.id}` === key || g.books.some((b) => b.id === key));
   const yuan = Object.keys(WORLDS).filter((id) => WORLDS[id].realm === '原典' && tally(id)[1]);
   const pick = (id) => { try { localStorage.setItem(DEX_WORLD_KEY, id); } catch {} renderDex(); };
   const tab = (cls, selected, onClick) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(selected)); b.addEventListener('click', onClick); return b; };
@@ -1164,6 +1164,24 @@ function renderDexWorlds(current) {
     b.append(el('span', 'dex-group__seal', gr.seal), el('b', '', gr.name), el('small', '', `${g}/${n}`));
     return b;
   }));
+  // 系列收藏可以直接翻一本；只記介面書籤，居民的世界、編號和遊戲存檔不變。
+  const shelf = $('dex-books'), intro = $('dex-book-intro');
+  if (shelf) {
+    const books = curGroup?.chooseBook ? curGroup.books.filter((b) => tally(b.id)[1]) : [];
+    shelf.hidden = !books.length; shelf.replaceChildren();
+    if (books.length) {
+      const choices = [{ id: `all:${curGroup.id}`, name: '全部' }, ...books];
+      for (const book of choices) {
+        const [g, n] = tally(book.id), b = tab('dex-book', book.id === current, () => pick(book.id));
+        b.dataset.dexBook = book.id;
+        b.append(el('span', '', book.name), el('small', '', `${g}/${n}`)); shelf.append(b);
+      }
+    }
+    if (intro) {
+      const book = books.find((b) => b.id === current);
+      intro.textContent = book?.intro || ''; intro.hidden = !book?.intro;
+    }
+  }
 }
 
 function dexCard(c) {

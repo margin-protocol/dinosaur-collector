@@ -6,6 +6,8 @@
 
 ## 文件
 
+- 動物與天氣系列圖鑑：[新增書目、入口與驗收](docs/SERIES_DEX_BOOKS.md)
+
 - 現況與素材缺件：[盤點報告](docs/REPOSITORY_AUDIT.md)（目前規則與歷史文件的優先順序）
 - 初期企劃存檔：[docs/PLAN.md](docs/PLAN.md)
 - 每日願望主持人專屬語氣（完整角色表）：[每日願望語氣表與玩法說明](docs/WISH_CHARACTER_VOICES_91.md)
