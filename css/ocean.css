@@ -164,3 +164,9 @@ button.oc-bottle:not(.is-wait) .oc-bottle__svg { animation:oc-bob 3.2s ease-in-o
 .oc-dots i { width:6px; height:6px; border-radius:50%; background:#ffffff33; transition:.2s; }
 .oc-dots i.is-on { width:18px; border-radius:3px; background:var(--oc-sea); }
 .oc-dialog.is-reading .oc-pop { bottom:calc(64px + env(safe-area-inset-bottom,0px)); }
+
+/* 首頁入口（湘 12/15：房間左側，瓶子 emoji） */
+.room-left .room-ocean { border-color:#9fe3d966; background:#10303acc; touch-action:manipulation; }
+.room-left .room-ocean.is-ready { animation:oc-room-glow 2.4s ease-in-out infinite; }
+@keyframes oc-room-glow { 50% { box-shadow:0 0 0 3px #9fe3d955, 0 0 14px #9fe3d988; } }
+@media (prefers-reduced-motion: reduce) { .room-ocean.is-ready { animation:none; } }

@@ -98,6 +98,7 @@ try { if (navigator.webdriver) for (const id of Object.keys(events.EVENT_DEFS)) 
 import { SEGMENTS, STAKES, WHEEL_SPINS, spin as spinWheel, spinsLeft } from './wheel.js';
 import { setupSudoku, sudokuOn } from './sudoku-ui.js';
 import { setupOcean, oceanSub } from './ocean-ui.js';
+import { nextBottle } from './ocean.js';
 import { gain as gainBond, homeTick, bondInfo, bondText, LEVELS, MAX_LEVEL, UNLOCK_LABEL, DAILY_CAP, GAIN as BOND_GAIN, describeLevelReward, cookLeft, COOK_CAP, capLeft, capLeftAll } from './affection.js';
 const GAIN_ERRAND = BOND_GAIN.errand;
 import * as battle from './battle.js';
@@ -4665,9 +4666,18 @@ const openOcean = setupOcean({
   commit: async (fn) => { const t = await updateState(fn); state = t.state; return t; },
   onReward: () => { renderResources(); },
 });
-function renderOceanEntry() { $('open-ocean').hidden = !oceanOn(); if (oceanOn()) $('ocean-sub').textContent = oceanSub(state, todayKey(), IS_TEST); }
+function renderOceanEntry() { $('open-ocean').hidden = !oceanOn(); if (oceanOn()) $('ocean-sub').textContent = oceanSub(state, todayKey(), IS_TEST); renderHomeOcean(); }
+// 首頁瓶中信入口（湘 12/15：底下卡片太多 → 放房間左側布丁、愛心那排，用瓶子 emoji；有新瓶子時發藍光，不用紅點）
+function renderHomeOcean() {
+  const room = $('home-ocean'); if (!room) return;
+  const on = oceanOn() && state.seenIntro;
+  room.hidden = !on;
+  room.classList.toggle('is-ready', on && !!nextBottle(state, todayKey(), { test: IS_TEST })?.ready);
+  if (on) room.setAttribute('aria-label', `深海綺譚・瓶中信：${oceanSub(state, todayKey(), IS_TEST)}`);
+}
 renderOceanEntry();
 $('open-ocean').addEventListener('click', () => { $('function-center').close(); openOcean(); });
+$('home-ocean')?.addEventListener('click', () => openOcean());
 $('open-center').addEventListener('click', renderOceanEntry);
 $('open-sudoku').hidden = !sudokuOn();
 // 首頁捷徑（湘 12/8：放在骰命下面）；今天三種難度都解完就變淡，跟轉盤一樣
@@ -4707,6 +4717,7 @@ function renderHomeEvent() {
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }; // renderAll 很早就會跑，不能用檔尾的 el
   document.querySelectorAll('.home-event,.home-bday').forEach(n => n.remove());
   if (state.seenIntro) { homeXuBday(el); homeTiBday(el); homeTide(el); }
+  try { renderHomeOcean(); } catch {} // renderAll 很早就跑，深海綺譚的 const 可能還沒初始化；之後 renderOceanEntry 會再畫
   if (!state.seenIntro || !guide.isUnlocked(state, 'battle')) return;
   const nowMs = events.eventNow(structuredClone({ clock: state.clock })); const list = events.activeEvents(state, nowMs);
   homeSidePv(el, nowMs);

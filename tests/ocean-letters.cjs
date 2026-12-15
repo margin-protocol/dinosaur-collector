@@ -12,10 +12,12 @@ const shot=async(n,full)=>{if(process.env.SHOT)await p.screenshot({path:`${proce
 const scrollShot=async(n,sel)=>{if(!process.env.SHOT)return;await p.evaluate(s=>document.querySelector(s)?.scrollIntoView({block:'start',inline:'start'}),sel);await p.waitForTimeout(150);await shot(n);};
 await p.goto('http://127.0.0.1:8000/');await p.waitForTimeout(800);
 assert.equal(await p.evaluate(()=>document.getElementById('open-ocean').hidden),true,'正式服還沒有入口');
+assert.equal(await p.evaluate(()=>document.getElementById('home-ocean').hidden),true,'正式服首頁也沒有');
 await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(900);
 if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');
 assert.equal(await p.evaluate(()=>document.getElementById('open-ocean').hidden),false,'測試服有入口');
-await p.evaluate(()=>document.getElementById('open-ocean').click());await p.locator('#ocean-dialog[open]').waitFor();
+assert.equal(await p.isVisible('#home-ocean.is-ready'),true,'首頁左側瓶子在發光');
+await p.click('#home-ocean');await p.locator('#ocean-dialog[open]').waitFor();
 await shot('1-shore');
 const st=()=>p.evaluate(()=>{const k=Object.keys(localStorage).find(k=>/siang-collector:.*v1$/.test(k)&&localStorage.getItem(k).includes('"ocean"'));return k?JSON.parse(localStorage.getItem(k)):null;});
 // 撿瓶子 → 第 1 章
