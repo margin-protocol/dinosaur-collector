@@ -34,8 +34,8 @@ export function speak(text) {
   } catch { return false; }
 }
 
-// 失物簿收藏品的圖（湘 12/15 畫，assets/ocean/items/item-NN.webp）；還沒交的先用 emoji
-const ITEM_ART = new Set([1, 2, 3, 4, 5, 6]);
+// 失物簿收藏品的圖（湘 12/15 畫，assets/ocean/items/item-NN.webp）；之後的新故事沒有圖就用 emoji
+const ITEM_ART = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
 const itemIcon = (l, cls = '') => (ITEM_ART.has(l.n) ? `<img class="oc-item__img${cls}" src="assets/ocean/items/item-${String(l.n).padStart(2, '0')}.webp" alt="">` : `<span class="oc-item__icon">${l.item.icon}</span>`);
 const BOTTLE_SVG = '<img class="oc-bottle__svg" src="assets/ocean/bottle.webp" alt="" aria-hidden="true">'; // 湘 12/15 畫的漂流瓶
 
