@@ -97,6 +97,7 @@ if (IS_TEST) for (const def of Object.values(events.EVENT_DEFS)) if (def.start |
 try { if (navigator.webdriver) for (const id of Object.keys(events.EVENT_DEFS)) { const v = localStorage.getItem(`siang-collector:test-event-start:${id}`); if (v) events.EVENT_DEFS[id].start = v === 'null' ? null : v; } } catch {}
 import { SEGMENTS, STAKES, WHEEL_SPINS, spin as spinWheel, spinsLeft } from './wheel.js';
 import { setupSudoku, sudokuOn } from './sudoku-ui.js';
+import { setupOcean, oceanSub } from './ocean-ui.js';
 import { gain as gainBond, homeTick, bondInfo, bondText, LEVELS, MAX_LEVEL, UNLOCK_LABEL, DAILY_CAP, GAIN as BOND_GAIN, describeLevelReward, cookLeft, COOK_CAP, capLeft, capLeftAll } from './affection.js';
 const GAIN_ERRAND = BOND_GAIN.errand;
 import * as battle from './battle.js';
@@ -655,7 +656,7 @@ function renderGrowth() {
 }
 
 // 存在 gifts.eggs 裡的蛋（暗號、紀念、約會、星光、墨痕）
-const GIFT_EGGS = ['cipher', 'keepsake', 'date', 'star', 'mohen', 'dice', 'qh', 'nl', 'tide']; // tide：潮汐蛋（湘 12/10）；dice：骰命蛋（命運書頁送，湘 11/29）
+const GIFT_EGGS = ['cipher', 'keepsake', 'date', 'star', 'mohen', 'dice', 'qh', 'nl', 'tide', 'ocean']; // ocean：深海蛋（瓶中信，湘 12/15） // tide：潮汐蛋（湘 12/10）；dice：骰命蛋（命運書頁送，湘 11/29）
 // 從蛋庫取出的蛋（願望蛋、縣市蛋）
 function eggStock(s, id) {
   if (id === 'wish') return s.wishEgg?.stock || 0;
@@ -716,7 +717,7 @@ function canChooseEgg(current, id) {
 // 選擇蛋：先選六個分類（普通、願望、天氣、縣市、暗號、紀念），再選那一類裡的蛋
 const EGG_CATEGORIES = ['ordinary', 'wish', 'weather', 'county', 'cipher', 'keepsake', 'date', 'star'];
 // 異世活動的蛋：有排活動、或手上／架上有這種蛋才顯示分類
-const eggCategories = () => EGG_CATEGORIES.concat(['mohen', 'nl', 'dice', 'qh', 'tide'].filter(id => eggStock(state, id) || state.egg.id === id || state.shelf.some(x => x.id === id) || events.activeEvents(state, Date.now()).some(x => x.def.world === EGGS[id].world)));
+const eggCategories = () => EGG_CATEGORIES.concat(['mohen', 'nl', 'dice', 'qh', 'tide', 'ocean'].filter(id => eggStock(state, id) || state.egg.id === id || state.shelf.some(x => x.id === id) || events.activeEvents(state, Date.now()).some(x => x.def.world === EGGS[id].world)));
 let eggCategory = null;
 const eggArt = (egg, pct = 0) => { const art = document.createElement('div'); art.className = 'egg-choice__art'; art.setAttribute('aria-hidden', 'true'); const v = createEggView(egg); v.setProgress(pct); art.append(v.el); return art; };
 const swapLabel = () => sideTarget !== null ? (pickBlocked() ? '暫放架滿了，先孵完一顆' : state.shelf[sideTarget] ? '換進這一格副架' : '放進這一格副架') : shelfFull(state) ? '暫放架滿了，先孵完一顆' : state.egg.warmth > 0 ? '換這顆（目前的蛋會暫放）' : '選擇這顆蛋';
@@ -1003,6 +1004,7 @@ function eggCard(egg) {
         : egg.id === 'dice' ? `持有 ${stock} 顆（骰命之書：第一次翻到命運書頁時收到）`
         : egg.id === 'qh' ? `持有 ${stock} 顆（權衡之書：第一次翻到終局時收到）`
         : egg.id === 'tide' ? `持有 ${stock} 顆（潮汐之下：讀完一章有機會收到，每天第一章必給）`
+        : egg.id === 'ocean' ? `持有 ${stock} 顆（深海綺譚：答對瓶中信送寄信人的蛋；珍珠 3 顆換一顆）`
         : egg.id === 'date' ? (stock ? `持有 ${stock} 顆：${state.gifts.eggs.filter(e => e.egg === 'date').map(e => CHARACTERS[e.character]?.name || '隨機').join('、')}` : '見面時掃描湘的約會 QR Code，或到化石交換所用 500 化石換')
         : egg.id === 'keepsake' ? (stock ? `持有 ${stock} 顆：${state.gifts.eggs.filter(e => e.egg === 'keepsake').map(e => CHARACTERS[e.character]?.name || '紀念蛋').join('、')}` : '節日、小湘生日、走遍臺灣時會收到')
         : stock ? `另外還有 ${stock} 顆，列在下面，可以自己選` : '到新的縣市按「探索」，那裡的小湘就會想出現';
@@ -4655,6 +4657,18 @@ const openSudoku = setupSudoku({
   commit: async (fn) => { const t = await updateState(fn); state = t.state; return t; },
   onReward: () => { renderResources(); restart($('chip-energy'), 'is-bump'); },
 });
+// 深海綺譚｜瓶中信（湘 12/15）：先只開測試服（oceanOn），湘說「上」再開正式服
+const OCEAN_LIVE = false;
+const oceanOn = () => IS_TEST || OCEAN_LIVE;
+const openOcean = setupOcean({
+  $, getState: () => state, todayKey, test: IS_TEST, toast, onOpenChange: () => { syncRoomActivity(); renderOceanEntry(); },
+  commit: async (fn) => { const t = await updateState(fn); state = t.state; return t; },
+  onReward: () => { renderResources(); },
+});
+function renderOceanEntry() { $('open-ocean').hidden = !oceanOn(); if (oceanOn()) $('ocean-sub').textContent = oceanSub(state, todayKey(), IS_TEST); }
+renderOceanEntry();
+$('open-ocean').addEventListener('click', () => { $('function-center').close(); openOcean(); });
+$('open-center').addEventListener('click', renderOceanEntry);
 $('open-sudoku').hidden = !sudokuOn();
 // 首頁捷徑（湘 12/8：放在骰命下面）；今天三種難度都解完就變淡，跟轉盤一樣
 function renderHomeSudoku() {
@@ -6824,7 +6838,7 @@ $('today-dialog').addEventListener('close', syncRoomActivity);
 setInterval(() => { if (!document.hidden) { renderToday(); renderHomeEvent(); } }, 60 * 1000); // 首頁活動卡：停在首頁跨過開跑時間也會換成「活動進行中」
 // 玩法指南：各功能說明（還沒解鎖的會寫解鎖條件）
 function renderGuideFeatures() {
-  const avail = { dice: () => diceOn(state), sudoku: () => sudokuOn() }; // when：還沒開放的玩法不寫進指南
+  const avail = { dice: () => diceOn(state), sudoku: () => sudokuOn(), ocean: () => oceanOn() }; // when：還沒開放的玩法不寫進指南
   $('guide-features').replaceChildren(...Object.entries(guide.FEATURES).filter(([, f]) => !f.when || avail[f.when]?.()).map(([id, f]) => {
     const open = guide.isUnlocked(state, id);
     const card = document.createElement('div'); card.className = `guide-feature${open ? '' : ' is-locked'}`;

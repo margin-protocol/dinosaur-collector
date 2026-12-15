@@ -190,6 +190,19 @@ export const TASTES = {
   'CH-027': { like: '滑順', dislike: '怪味', secret: ["pudding","rainbow","sakura"] }, // 副駕專屬甜點：布丁加彩虹果凍和櫻花蜜
   'CH-028': { like: '濃甜', dislike: '刺激', secret: ["caramel","pudding","sakura"] }, // 兜風必買的焦糖布丁加櫻花蜜
   'SX-013': { like: '清涼', dislike: '刺激', secret: ["matcha", "milk", "tangyuan"] }, // 他自己查來的越南過年那碗
+  // 深海綺譚 OC-001～012（湘 12/15，德寶寫）
+  'OC-001': { like: '滑順', dislike: '刺激', secret: ["milk", "tangyuan"] }, // 牛奶裡泡著一顆一顆的湯圓，像杯子裡裝滿的小珍珠。
+  'OC-002': { like: '清涼', dislike: '濃甜', secret: ["matcha", "moon"] }, // 冷、苦、帶一點光，是她門口那片海水的味道。
+  'OC-003': { like: '濃甜', dislike: '刺激', secret: ["caramel", "mushroom"] }, // 瑪格麗特號廚房飄出來的味道，焦糖燒焦的甜，加上燉洋菇。
+  'OC-004': { like: '奶香', dislike: '怪味', secret: ["milk", "strawberry"] }, // 鮮奶油加草莓，是他在瓶中信裡讀到、人類慶祝出生那天吃的蛋糕。
+  'OC-005': { like: '刺激', dislike: '綿軟', secret: ["lightning", "redbean"] }, // 開庭前含一顆紅豆糖配雷電糖，甜的穩住，電的讓腦袋醒。
+  'OC-006': { like: '奶香', dislike: '怪味', secret: ["milk", "redbean", "star"] }, // 黑白分明的紅豆牛奶，加上他換氣時才看得到的星星。
+  'OC-007': { like: '濃甜', dislike: '怪味', secret: ["caramel", "lightning", "strawberry"] }, // 會在嘴裡跳的派對口味：焦糖的甜、雷電糖的劈啪、草莓的酸。送完一整天的信，他想吃點熱鬧的。
+  'OC-008': { like: '果香', dislike: '刺激', secret: ["cloud", "sakura", "star"] }, // 他編好夢用的三樣材料：棉花糖當枕頭，櫻花蜜當香味，星星糖放進深海裡沒有的星星。
+  'OC-009': { like: '怪味', dislike: '綿軟', secret: ["gear", "glitch", "strawberry"] }, // 虎鯊什麼都往嘴裡放，他偏愛有咬勁、帶點怪味的；草莓是他唯一承認的正常口味。
+  'OC-010': { like: '酥脆', dislike: '怪味', secret: ["gear", "pudding", "rainbow"] }, // 防水小包裡的固定班底。別的點心他都分給別人，只有這一組，他會替自己留一份。
+  'OC-011': { like: '清涼', dislike: '濃甜', secret: ["glitch", "matcha", "moon"] }, // 深海泡的茶：抹茶的苦、月光露的涼，最後那一滴故障糖漿，是他替自己加的條款。
+  'OC-012': { like: '滑順', dislike: '怪味', secret: ["caramel", "moon", "tangyuan"] }, // 兩個杯子的味道：焦糖是那杯很難喝的咖啡，湯圓是杯子裡裝滿的小珍珠，月光露是門外那盞在水裡燒的燈。
   'SX-001': { like: '星光', dislike: '清涼', secret: ["glitch", "star", "strawberry"] }, // 錦囊裡藏的星星糖
   'SX-004': { like: '綿軟', dislike: '怪味', secret: ["cloud", "moon", "sakura"] }, // 月宮的味道
   'SX-011': { like: '濃甜', dislike: '清涼', secret: ["caramel", "star", "tangyuan"] }, // 過年吃的好運湯圓

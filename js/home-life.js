@@ -1,5 +1,5 @@
 // 首頁的生活感：跟著真實天氣、時間、節日變化的場景，以及入住小湘之間的對話
-import { MW_CHATS, MW_RAIN_CHATS, MW_NIGHT_CHATS, MW_CROSS_CHATS, MW_DEEP, MW_DEEP_CHATS, MW_DEEP_CROSS_CHATS, MW_DEEP_RAIN_CHATS, MW_DEEP_NIGHT_CHATS, archivistNight, PAIR_CHATS, PAIR_CHANCE, SX_CHATS, SX_RAIN_CHATS, SX_NIGHT_CHATS, SX_CROSS_CHATS, NOEL_CHATS, NOEL_RAIN_CHATS, NOEL_NIGHT_CHATS, NOEL_CROSS_CHATS, URBAN_CHATS, URBAN_RAIN_CHATS, URBAN_NIGHT_CHATS, URBAN_CROSS_CHATS, CAT_CHATS, CAT_RAIN_CHATS, CAT_NIGHT_CHATS, CAT_CROSS_CHATS, CAT_CH_CHATS, QH_CHATS, QH_RAIN_CHATS, QH_NIGHT_CHATS, QH_CROSS_CHATS, isMoVoice, voiceOf, CH_CHATS, CH_RAIN_CHATS, CH_NIGHT_CHATS, CH_CROSS_CHATS, CH_MO_CHATS, MO_CHATS, MO_RAIN_CHATS, MO_NIGHT_CHATS, CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS, DI_CHATS, DI_RAIN_CHATS, DI_NIGHT_CHATS, DI_CROSS_CHATS, DI_MO_CHATS, CH_DI_CHATS } from './world-voice.js';
+import { MW_CHATS, MW_RAIN_CHATS, MW_NIGHT_CHATS, MW_CROSS_CHATS, MW_DEEP, MW_DEEP_CHATS, MW_DEEP_CROSS_CHATS, MW_DEEP_RAIN_CHATS, MW_DEEP_NIGHT_CHATS, archivistNight, PAIR_CHATS, PAIR_CHANCE, SX_CHATS, SX_RAIN_CHATS, SX_NIGHT_CHATS, SX_CROSS_CHATS, NOEL_CHATS, NOEL_RAIN_CHATS, NOEL_NIGHT_CHATS, NOEL_CROSS_CHATS, URBAN_CHATS, URBAN_RAIN_CHATS, URBAN_NIGHT_CHATS, URBAN_CROSS_CHATS, CAT_CHATS, CAT_RAIN_CHATS, CAT_NIGHT_CHATS, CAT_CROSS_CHATS, CAT_CH_CHATS, QH_CHATS, QH_RAIN_CHATS, QH_NIGHT_CHATS, QH_CROSS_CHATS, isMoVoice, voiceOf, CH_CHATS, CH_RAIN_CHATS, CH_NIGHT_CHATS, CH_CROSS_CHATS, CH_MO_CHATS, MO_CHATS, MO_RAIN_CHATS, MO_NIGHT_CHATS, CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS, DI_CHATS, DI_RAIN_CHATS, DI_NIGHT_CHATS, DI_CROSS_CHATS, DI_MO_CHATS, CH_DI_CHATS , OC_CHATS, OC_RAIN_CHATS, OC_NIGHT_CHATS, OC_CROSS_CHATS } from './world-voice.js';
 
 const reduceMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -65,7 +65,7 @@ const NIGHT_CHATS = [['好睏喔……', '再撐一下，等飼養員說晚安�
 // 誰跟誰聊、聊哪一組：兩位小湘用 CHATS；兩位異世居民用 MO_CHATS；一位異世一位小湘用 CROSS_CHATS（異世居民先開口）
 // 此生護卿（MO-012）、有妳的方向（CH-028）是兩個人的卡，不參加首頁閒聊
 export function chatPick(ids, ctx = {}, rand = Math.random) {
-  const talkers = ids.filter((n) => n !== 'MO-012' && n !== 'CH-028');
+  const talkers = ids.filter((n) => n !== 'MO-012' && n !== 'CH-028' && n !== 'OC-012');
   if (talkers.length < 2) return null;
   // 指定兩位都在才有的小對話（湘 12/10 潮汐之下）：有這種組合才多擲一次，其他人的閒聊順序不變
   const pairs = PAIR_CHATS.filter((p) => p.nos.every((n) => talkers.includes(n)));
@@ -87,6 +87,9 @@ export function chatPick(ids, ctx = {}, rand = Math.random) {
   } else if (vA === 'nl' || vB === 'nl') { // 冬日奇譚的居民先開口（12/7）：跟小湘 nlcross；其他都聊諾耶爾的事
     if (vA !== 'nl') [a, b] = [b, a];
     kind = (vA === 'nl' ? vB : vA) === null ? 'nlcross' : 'nl';
+  } else if (vA === 'oc' || vB === 'oc') { // 深海綺譚的海洋居民先開口（12/15）：跟小湘 occross；其他都聊海裡的事
+    if (vA !== 'oc') [a, b] = [b, a];
+    kind = (vA === 'oc' ? vB : vA) === null ? 'occross' : 'oc';
   } else if (vA === 'sx' || vB === 'sx') { // 十二生肖的歲神先開口（12/7）：跟小湘 sxcross；其他都聊山海和過年
     if (vA !== 'sx') [a, b] = [b, a];
     kind = (vA === 'sx' ? vB : vA) === null ? 'sxcross' : 'sx';
@@ -105,7 +108,7 @@ export function chatPick(ids, ctx = {}, rand = Math.random) {
     kind = other === 'di' ? 'di' : other === 'mo' ? 'dimo' : 'dicross';
   } else if (moA && moB) kind = 'mo';
   else if (moA || moB) { kind = 'cross'; if (!moA) [a, b] = [b, a]; }
-  const sets = { mw: [MW_CHATS, MW_RAIN_CHATS, MW_NIGHT_CHATS], mwcross: [MW_CROSS_CHATS, MW_RAIN_CHATS, MW_NIGHT_CHATS], deep: [MW_DEEP_CHATS, MW_DEEP_RAIN_CHATS, MW_DEEP_NIGHT_CHATS], deepcross: [MW_DEEP_CROSS_CHATS, MW_DEEP_RAIN_CHATS, MW_DEEP_NIGHT_CHATS], sx: [SX_CHATS, SX_RAIN_CHATS, SX_NIGHT_CHATS], sxcross: [SX_CROSS_CHATS, SX_RAIN_CHATS, SX_NIGHT_CHATS], nl: [NOEL_CHATS, NOEL_RAIN_CHATS, NOEL_NIGHT_CHATS], nlcross: [NOEL_CROSS_CHATS, NOEL_RAIN_CHATS, NOEL_NIGHT_CHATS], origin: [CHATS, RAIN_CHATS, NIGHT_CHATS], mo: [MO_CHATS, MO_RAIN_CHATS, MO_NIGHT_CHATS], cross: [CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS], ch: [CH_CHATS, CH_RAIN_CHATS, CH_NIGHT_CHATS], chcross: [CH_CROSS_CHATS, CH_RAIN_CHATS, CH_NIGHT_CHATS], chmo: [CH_MO_CHATS, [], []], chdi: [CH_DI_CHATS, [], []], di: [DI_CHATS, DI_RAIN_CHATS, DI_NIGHT_CHATS], dicross: [DI_CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS], dimo: [DI_MO_CHATS, DI_RAIN_CHATS, DI_NIGHT_CHATS], qh: [QH_CHATS, QH_RAIN_CHATS, QH_NIGHT_CHATS], qhcross: [QH_CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS], cat: [CAT_CHATS, CAT_RAIN_CHATS, CAT_NIGHT_CHATS], catcross: [CAT_CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS], catch: [CAT_CH_CHATS, [], []], urban: [URBAN_CHATS, URBAN_RAIN_CHATS, URBAN_NIGHT_CHATS], urbancross: [URBAN_CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS] }[kind];
+  const sets = { mw: [MW_CHATS, MW_RAIN_CHATS, MW_NIGHT_CHATS], mwcross: [MW_CROSS_CHATS, MW_RAIN_CHATS, MW_NIGHT_CHATS], deep: [MW_DEEP_CHATS, MW_DEEP_RAIN_CHATS, MW_DEEP_NIGHT_CHATS], deepcross: [MW_DEEP_CROSS_CHATS, MW_DEEP_RAIN_CHATS, MW_DEEP_NIGHT_CHATS], oc: [OC_CHATS, OC_RAIN_CHATS, OC_NIGHT_CHATS], occross: [OC_CROSS_CHATS, OC_RAIN_CHATS, OC_NIGHT_CHATS], sx: [SX_CHATS, SX_RAIN_CHATS, SX_NIGHT_CHATS], sxcross: [SX_CROSS_CHATS, SX_RAIN_CHATS, SX_NIGHT_CHATS], nl: [NOEL_CHATS, NOEL_RAIN_CHATS, NOEL_NIGHT_CHATS], nlcross: [NOEL_CROSS_CHATS, NOEL_RAIN_CHATS, NOEL_NIGHT_CHATS], origin: [CHATS, RAIN_CHATS, NIGHT_CHATS], mo: [MO_CHATS, MO_RAIN_CHATS, MO_NIGHT_CHATS], cross: [CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS], ch: [CH_CHATS, CH_RAIN_CHATS, CH_NIGHT_CHATS], chcross: [CH_CROSS_CHATS, CH_RAIN_CHATS, CH_NIGHT_CHATS], chmo: [CH_MO_CHATS, [], []], chdi: [CH_DI_CHATS, [], []], di: [DI_CHATS, DI_RAIN_CHATS, DI_NIGHT_CHATS], dicross: [DI_CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS], dimo: [DI_MO_CHATS, DI_RAIN_CHATS, DI_NIGHT_CHATS], qh: [QH_CHATS, QH_RAIN_CHATS, QH_NIGHT_CHATS], qhcross: [QH_CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS], cat: [CAT_CHATS, CAT_RAIN_CHATS, CAT_NIGHT_CHATS], catcross: [CAT_CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS], catch: [CAT_CH_CHATS, [], []], urban: [URBAN_CHATS, URBAN_RAIN_CHATS, URBAN_NIGHT_CHATS], urbancross: [URBAN_CROSS_CHATS, CROSS_RAIN_CHATS, CROSS_NIGHT_CHATS] }[kind];
   const pool = [...sets[0], ...(ctx.rain ? sets[1] : []), ...(ctx.night ? sets[2] : [])];
   return { a, b, kind, pool };
 }

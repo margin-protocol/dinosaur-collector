@@ -5,6 +5,7 @@
 // 時間到一樣送紀念蛋，孵出來算重複遇見（★+1，滿 ★5 給星光糖）。state.recipes[id].runs 記完成幾次。
 // 第二個研究欄位（湘 11/25，玩家許願）：化石交換所或研究室花 500 化石開，之後可以同時調配兩組。
 // 存檔：第一格沿用 state.lab，第二格是 state.lab2，state.labSlots 記開了幾格（沒有就是 1）。
+import { storyDone as oceanDone } from './ocean.js';
 import { RECIPES, ensureRecipes } from './recipes.js';
 import { levelOf } from './affection.js';
 
@@ -36,7 +37,9 @@ export const freeSlot = (state) => keysOf(state).findIndex((k) => !state[k]);
 // recipe.bond（例如此生護卿 5）：兩位好感都要到這個等級才出現在研究筆記、才能調配
 export const bondReady = (state, recipe) => !recipe?.bond || recipe.members.every((no) => levelOf(state.affection?.[no]?.pts || 0) >= recipe.bond);
 // 研究筆記要不要藏起來：secret＝兩位都到手才出現；bond＝好感也要到
-export const recipeHidden = (state, recipe) => Boolean(recipe?.secret && !recipe.members.every((no) => state.dex?.[no])) || !bondReady(state, recipe);
+// recipe.story（例如 'ocean'＝深海綺譚第 12 章讀完）：故事走完才出現在研究筆記、才能調配
+export const storyReady = (state, recipe) => !recipe?.story || (recipe.story === 'ocean' && oceanDone(state));
+export const recipeHidden = (state, recipe) => Boolean(recipe?.secret && !recipe.members.every((no) => state.dex?.[no])) || !bondReady(state, recipe) || !storyReady(state, recipe);
 export const recipeDone = (state, recipe) => Boolean(state.recipes?.[recipe.id]?.done || state.dex?.[recipe.target]);
 // 這次放進去要調配幾天：完成過（或已經有這位）就是再調配，天數 × REPEAT_DAYS_MULT
 export const brewDays = (state, recipe) => recipe.days * (recipeDone(state, recipe) ? REPEAT_DAYS_MULT : 1);
@@ -51,6 +54,7 @@ export function startBrew(state, recipeId, { now = Date.now(), busy = new Set() 
   if (slot < 0) return labSlots(state) > 1 ? '研究室兩格都在調配，等其中一組完成再來吧。' : '研究室正在調配另一組，等她們完成再來吧。';
   if (!recipe.members.every((no) => state.dex?.[no])) return '還沒遇見這組配方的兩位小湘。';
   if (!bondReady(state, recipe)) return `兩位的好感都要到 Lv.${recipe.bond}，才能一起放進研究室。`;
+  if (!storyReady(state, recipe)) return '要先讀完深海綺譚的十二封信。';
   const inLab = new Set(labNos(state));
   if (recipe.members.some((no) => inLab.has(no))) return '有一位小湘正在研究室調配另一組，等她完成再來吧。';
   const out = recipe.members.find((no) => busy.has(no));

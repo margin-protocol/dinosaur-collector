@@ -2961,6 +2961,133 @@
         "milk",
         "tangyuan"
       ]
+    },
+    {
+      "no": "OC-001",
+      "name": "潮光海妖・小湘",
+      "like": "滑順",
+      "dislike": "刺激",
+      "secret_combo": [
+        "milk",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "OC-002",
+      "name": "深淵鮫人・聞止水",
+      "like": "清涼",
+      "dislike": "濃甜",
+      "secret_combo": [
+        "matcha",
+        "moon"
+      ]
+    },
+    {
+      "no": "OC-003",
+      "name": "死亡見證者・游未遲",
+      "like": "濃甜",
+      "dislike": "刺激",
+      "secret_combo": [
+        "caramel",
+        "mushroom"
+      ]
+    },
+    {
+      "no": "OC-004",
+      "name": "巡海哲人・徐汀云",
+      "like": "奶香",
+      "dislike": "怪味",
+      "secret_combo": [
+        "milk",
+        "strawberry"
+      ]
+    },
+    {
+      "no": "OC-005",
+      "name": "利刃辯護者・程不言",
+      "like": "刺激",
+      "dislike": "綿軟",
+      "secret_combo": [
+        "lightning",
+        "redbean"
+      ]
+    },
+    {
+      "no": "OC-006",
+      "name": "黑潮搜查官・杜今朝",
+      "like": "奶香",
+      "dislike": "怪味",
+      "secret_combo": [
+        "milk",
+        "redbean",
+        "star"
+      ]
+    },
+    {
+      "no": "OC-007",
+      "name": "綿浪精靈・簡牧陽",
+      "like": "濃甜",
+      "dislike": "怪味",
+      "secret_combo": [
+        "caramel",
+        "lightning",
+        "strawberry"
+      ]
+    },
+    {
+      "no": "OC-008",
+      "name": "浮華織夢者・林晏洄",
+      "like": "果香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "cloud",
+        "sakura",
+        "star"
+      ]
+    },
+    {
+      "no": "OC-009",
+      "name": "滄海白虎・ㄅㄅ",
+      "like": "怪味",
+      "dislike": "綿軟",
+      "secret_combo": [
+        "gear",
+        "glitch",
+        "strawberry"
+      ]
+    },
+    {
+      "no": "OC-010",
+      "name": "踏浪海熊・ㄊㄧ",
+      "like": "酥脆",
+      "dislike": "怪味",
+      "secret_combo": [
+        "gear",
+        "pudding",
+        "rainbow"
+      ]
+    },
+    {
+      "no": "OC-011",
+      "name": "滄溟蛇君・小蝰",
+      "like": "清涼",
+      "dislike": "濃甜",
+      "secret_combo": [
+        "glitch",
+        "matcha",
+        "moon"
+      ]
+    },
+    {
+      "no": "OC-012",
+      "name": "歸潮之約・小湘＆聞止水",
+      "like": "滑順",
+      "dislike": "怪味",
+      "secret_combo": [
+        "caramel",
+        "moon",
+        "tangyuan"
+      ]
     }
   ]
 }

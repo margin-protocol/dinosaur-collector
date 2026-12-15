@@ -1,0 +1,127 @@
+/* 深海綺譚｜瓶中信（湘 12/15） */
+.oc-dialog { --oc-sea:#9fe3d9; --oc-paper:#f6ecda; --oc-ink:#2b2420; --oc-gold:#ffd9a8; }
+.oc-dialog .drawer-heading small { color:var(--oc-sea); letter-spacing:.18em; }
+.oc-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:0 0 12px; }
+.oc-tabs button { padding:8px 0; border-radius:12px; border:1px solid #ffffff22; background:#ffffff08; color:inherit; font:13px var(--font-display); }
+.oc-tabs button[aria-selected="true"] { border-color:var(--oc-sea); background:#9fe3d91a; color:var(--oc-sea); }
+.oc-dialog.is-reading .oc-tabs { display:none; }
+.oc-body { text-align:left; line-height:1.65; }
+.oc-note { margin:6px 2px 12px; font-size:12px; opacity:.72; }
+.oc-note.is-gold { color:var(--oc-gold); opacity:1; text-align:center; }
+.oc-empty { text-align:center; opacity:.7; padding:28px 0; }
+.oc-btn { padding:8px 14px; border-radius:999px; border:1px solid var(--oc-sea); background:#9fe3d91a; color:var(--oc-sea); font:13px var(--font-display); }
+.oc-btn:disabled { opacity:.4; }
+.oc-btn.is-wide { display:block; width:100%; margin:16px 0 4px; padding:12px; font-size:15px; letter-spacing:.12em; }
+
+/* 序章 */
+.oc-prologue { margin:0 0 12px; padding:14px 16px; border-radius:16px; background:linear-gradient(180deg,#123848aa,#0b1f2baa); border:1px solid #9fe3d933; }
+.oc-prologue small { display:block; color:var(--oc-sea); font:italic 12px var(--font-latin); letter-spacing:.06em; }
+.oc-prologue h3 { margin:2px 0 8px; font:600 17px var(--font-display); letter-spacing:.12em; }
+.oc-prologue p { margin:0 0 4px; font-size:13.5px; }
+.oc-prologue p.is-it { font-style:italic; opacity:.8; }
+
+/* 瓶子 */
+.oc-bottle { display:flex; align-items:center; gap:12px; width:100%; margin:0 0 12px; padding:12px 14px; border-radius:18px; border:1px solid #9fe3d955; background:radial-gradient(120% 140% at 0% 100%,#1d5a63aa,#0f2731cc 60%); color:inherit; text-align:left; }
+button.oc-bottle:not(.is-wait) { box-shadow:0 0 0 0 #9fe3d955; animation:oc-glow 2.6s ease-in-out infinite; }
+.oc-bottle.is-wait { opacity:.8; border-color:#ffffff1f; }
+.oc-bottle.is-ribbon { border-color:#ffd9a888; }
+.oc-bottle__svg { width:76px; height:76px; flex:none; }
+button.oc-bottle:not(.is-wait) .oc-bottle__svg { animation:oc-bob 3.2s ease-in-out infinite; }
+.oc-bottle b { display:block; font:600 15px var(--font-display); }
+.oc-bottle small { display:block; margin-top:2px; font-size:12px; opacity:.75; letter-spacing:.04em; }
+@keyframes oc-bob { 50% { transform:translateY(-4px) rotate(-3deg); } }
+@keyframes oc-glow { 50% { box-shadow:0 0 18px 2px #9fe3d944; } }
+
+/* 珍珠 */
+.oc-pearls { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; border-radius:14px; background:#ffffff08; border:1px solid #ffffff14; }
+.oc-pearls__n { display:flex; align-items:center; gap:8px; font-size:14px; }
+.oc-pearls__n i { width:18px; height:18px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff,#e9dfe9 45%,#a99bb5); box-shadow:0 0 6px #fff6; }
+.oc-pearls__n b { font:600 18px "Noto Serif TC", serif; color:#fff; }
+
+/* 複習、題目 */
+.oc-review, .oc-quiz, .oc-reply, .oc-words { margin:14px 0 0; }
+.oc-review { padding:12px 14px; border-radius:16px; background:#ffffff06; border:1px solid #ffffff14; }
+.oc-review.is-done p { margin:0; color:#9fe3c0; }
+.oc-body h4 { margin:0 0 8px; font:600 14px var(--font-display); letter-spacing:.12em; color:var(--oc-sea); }
+.oc-body h4 small { display:block; margin-top:1px; font:12px var(--font-body); letter-spacing:0; color:inherit; opacity:.65; }
+.oc-q { margin:0 0 8px; font:500 16px/1.5 Georgia, "Noto Serif TC", serif; color:#fff; }
+.oc-opts { display:grid; gap:7px; }
+.oc-opt { display:grid; grid-template-columns:24px 1fr; align-items:start; gap:8px; width:100%; padding:10px 12px; border-radius:12px; border:1px solid #ffffff24; background:#ffffff0a; color:#f6ede6; text-align:left; font:15px/1.45 Georgia, "Noto Serif TC", serif; }
+.oc-opt > span { display:grid; place-items:center; width:22px; height:22px; border-radius:50%; border:1px solid #ffffff44; font:12px var(--font-body); opacity:.8; }
+.oc-opt.is-wrong { border-color:#ff9aa8aa; background:#ff9aa814; animation:oc-shake .35s; }
+.oc-opt.is-right { border-color:var(--oc-sea); background:#173231; color:#bff3ea; }
+.oc-opt.is-dim { opacity:.4; }
+.oc-opt.is-reply b { font-weight:400; }
+.oc-opt.is-reply small { grid-column:2; font:12.5px var(--font-body); opacity:.7; }
+.oc-hint { margin:8px 2px 0; font-size:12.5px; color:#ffc6cf; }
+@keyframes oc-shake { 25% { transform:translateX(-4px); } 75% { transform:translateX(4px); } }
+
+/* 秘密 */
+.oc-secrets { margin:16px 0 4px; padding:10px 14px; border-radius:14px; border:1px solid #ffffff14; background:#ffffff05; font-size:13px; }
+.oc-secrets summary { cursor:pointer; font:600 13.5px var(--font-display); color:var(--oc-sea); }
+.oc-secrets h5 { margin:10px 0 2px; font:600 13px var(--font-display); }
+.oc-secrets p { margin:0; opacity:.85; }
+
+/* 信櫃 */
+.oc-list { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+.oc-list button { display:flex; align-items:center; gap:12px; width:100%; padding:10px 12px; border-radius:14px; border:1px solid #ffffff18; background:#ffffff08; color:inherit; text-align:left; }
+.oc-list__no { font:600 14px Georgia, serif; color:var(--oc-sea); min-width:30px; }
+.oc-list__t { flex:1; min-width:0; }
+.oc-list__t b { display:block; font:600 14px var(--font-display); }
+.oc-list__t small { display:block; font-size:12px; opacity:.7; }
+.oc-list__st { color:#9fe3c0; font-size:13px; }
+.oc-list__st.is-todo { color:var(--oc-gold); font-size:12px; }
+
+/* 失物簿 */
+.oc-items { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.oc-item { display:flex; flex-direction:column; align-items:center; gap:3px; padding:12px 10px; border-radius:14px; border:1px solid #ffd9a855; background:linear-gradient(180deg,#ffd9a812,#ffffff04); color:inherit; text-align:center; }
+.oc-item.is-locked { border-color:#ffffff14; opacity:.5; }
+.oc-item b { font:600 13px var(--font-display); }
+.oc-item small { font-size:11px; line-height:1.45; opacity:.72; }
+.oc-item small:first-of-type { font-style:italic; font-family:Georgia, serif; }
+.oc-item__icon { font-size:30px; line-height:1.2; }
+
+/* 讀信 */
+.oc-back { margin:0 0 6px; padding:4px 2px; border:0; background:none; color:var(--oc-sea); font:14px var(--font-display); }
+.oc-head { text-align:center; margin:0 0 10px; }
+.oc-head small { color:var(--oc-sea); font-size:12px; letter-spacing:.08em; }
+.oc-head__en { margin:0; font:italic 11.5px var(--font-latin); opacity:.6; letter-spacing:.08em; }
+.oc-head h3 { margin:6px 0 0; font:600 18px var(--font-display); letter-spacing:.06em; }
+.oc-head__sub { margin:0; font:italic 13px Georgia, serif; opacity:.75; }
+.oc-from { display:flex; align-items:center; justify-content:center; gap:10px; margin:0 0 10px; }
+.oc-from img { width:58px; height:58px; border-radius:50%; object-fit:cover; object-position:50% 18%; background:#0f2731; border:1px solid #9fe3d955; }
+.oc-from small { display:block; font-size:11px; opacity:.65; }
+.oc-from b { font:600 15px var(--font-display); }
+.oc-from.is-all { flex-wrap:wrap; gap:4px; }
+.oc-from.is-all img { width:34px; height:34px; }
+.oc-paper { position:relative; padding:18px 18px 14px; border-radius:6px 6px 14px 14px; background:linear-gradient(180deg,#fbf3e4,var(--oc-paper)); color:var(--oc-ink); box-shadow:0 6px 20px #0006, inset 0 0 40px #d9c3a033; font:16.5px/1.7 Georgia, "Times New Roman", serif; }
+.oc-paper p { margin:0 0 10px; }
+.oc-paper em { color:#5a4a3c; }
+.oc-paper__no { display:block; margin:0 0 8px; font:600 11px var(--font-body); letter-spacing:.2em; color:#9b7f5f; }
+.oc-paper.is-zh { margin-top:8px; font:15px/1.8 var(--font-display); background:#f3ece1; }
+.oc-tip { margin:6px 0 0 !important; font:12px var(--font-body); color:#9b7f5f; text-align:right; }
+.oc-w { cursor:pointer; border-radius:3px; -webkit-tap-highlight-color:transparent; }
+.oc-w:active, .oc-w.is-on { background:#9fe3d966; box-shadow:0 2px 0 #4aa79a; }
+.oc-q .oc-w.is-on { background:#9fe3d955; }
+.oc-zh-toggle { display:block; margin:10px auto 0; padding:6px 16px; border-radius:999px; border:1px solid #ffffff2c; background:transparent; color:inherit; font:13px var(--font-display); }
+.oc-word { display:grid; grid-template-columns:auto auto 1fr auto; align-items:baseline; gap:8px; width:100%; margin:0 0 6px; padding:9px 12px; border-radius:12px; border:1px solid #ffffff1c; background:#ffffff08; color:inherit; text-align:left; }
+.oc-word b { font:600 17px Georgia, serif; color:#fff; }
+.oc-word i { font-size:11.5px; opacity:.6; }
+.oc-word span { font-size:13px; }
+.oc-word em { font-style:normal; font-size:14px; }
+.oc-myreply { margin:0; padding:10px 14px; border-left:2px solid var(--oc-sea); font:15px Georgia, serif; }
+.oc-myreply small { display:block; font:12.5px var(--font-body); opacity:.7; }
+.oc-found { display:flex; flex-direction:column; align-items:center; margin:16px 0 4px; padding:14px; border-radius:16px; border:1px solid #ffd9a866; background:radial-gradient(100% 120% at 50% 0%,#ffd9a81f,#ffffff05); text-align:center; }
+.oc-found > small { color:var(--oc-gold); font-size:11.5px; letter-spacing:.12em; }
+.oc-found b { font:600 15px var(--font-display); }
+.oc-found p { margin:4px 0 0; font-size:13px; opacity:.85; }
+
+/* 點字的小卡 */
+.oc-pop { position:fixed; left:50%; bottom:calc(14px + env(safe-area-inset-bottom,0px)); z-index:5; translate:-50% 0; display:flex; align-items:center; gap:10px; width:min(92vw,400px); padding:10px 12px; border-radius:16px; background:#0f2731f2; border:1px solid var(--oc-sea); color:#f6ede6; box-shadow:0 8px 28px #000a; }
+.oc-pop[hidden] { display:none; }
+.oc-pop > span { flex:1; min-width:0; font-size:14px; line-height:1.4; }
+.oc-pop b { font:600 18px Georgia, serif; color:#fff; margin-right:6px; }
+.oc-pop i { font-size:12px; opacity:.65; margin-right:6px; }
+.oc-pop > span > span { display:block; }
+.oc-pop__say { width:40px; height:40px; flex:none; border-radius:50%; border:1px solid var(--oc-sea); background:transparent; font-size:18px; }
+.oc-pop__x { flex:none; width:30px; height:30px; border:0; background:none; color:inherit; font-size:20px; opacity:.7; }

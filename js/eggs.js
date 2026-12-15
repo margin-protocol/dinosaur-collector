@@ -224,6 +224,18 @@ export const EGGS = {
     pool: { 'MW-018': 1, 'MW-020': 1, 'MW-021': 1, 'MW-023': 1, 'MW-016': 2, 'MW-017': 2, 'MW-019': 2, 'MW-022': 2, 'MW-001': 3, 'MW-002': 3, 'MW-003': 3, 'MW-004': 3, 'MW-005': 3, 'MW-006': 3, 'MW-007': 3, 'MW-008': 3 }, // NPC R 卡 MW-001～008 3 份（12/10，跟骰命蛋的 R 卡一樣）
     mix: { from: 'ordinary', share: 0.3, pity: 10 },
   },
+  // 深海蛋（湘 12/15）：深海綺譚瓶中信。答對閱讀題，寄信人送一顆指定的深海蛋；珍珠 3 顆換一顆隨機的（只出 OC-001～011，不混普通蛋）。
+  // 圖先用普通蛋染成海色（assets/eggs/ocean），之後有正式圖再換。SR 2 份、R 3 份。
+  ocean: {
+    id: 'ocean',
+    name: '深海蛋',
+    code: 'OC',
+    warmthNeeded: 150,
+    hatches: null,
+    stocked: true,
+    world: 'oc',
+    pool: { 'OC-001': 2, 'OC-002': 2, 'OC-011': 2, 'OC-003': 3, 'OC-004': 3, 'OC-005': 3, 'OC-006': 3, 'OC-007': 3, 'OC-008': 3, 'OC-009': 3, 'OC-010': 3 },
+  },
   // 權衡蛋（湘 12/1）：權衡之書七位顧問卡的蛋。每頁終局第一次翻到送 1 顆、之後每走完一趟 20%（js/qh.js）。
   // 七位合計 30%，另外 70% 照普通蛋池；連 9 顆沒出，第 10 顆一定出（跟骰命蛋一樣）。SSR 1 份、SR 2 份。
   qh: {
@@ -614,6 +626,21 @@ const CHARACTER_TABLE = {
   'MW-024': { no: 'MW-024', name: '港口老水手・ㄊㄧ', rarity: 'SSR', line: "「外地人？沒事別往海裡看。」", image: 'mw-024-ti-sailor', series: 'tide', worldRole: '港口老水手', quote: "有事情請在上班時間再來。", he: true, special: true, sidePreview: TIDE_OPEN },
   'MW-025': { no: 'MW-025', name: '旅館幽靈・ㄊㄧ', rarity: 'SSR', line: "「……怎麼還沒放假。」", image: 'mw-025-ti-ghost', series: 'tide', worldRole: '旅館幽靈', quote: "如果是公事，請重新提出申請。", he: true, special: true, sidePreview: TIDE_OPEN },
   'MW-026': { no: 'MW-026', name: '萬象歸檔者・ㄊㄧ', rarity: 'UR', line: "「不可名狀不代表可以不填姓名。請補件。」", image: 'mw-026-ti-archivist', series: 'tide', worldRole: '萬象歸檔者', quote: "世界的盡頭沒有時間，也沒有死亡。所以我在那裡設置了服務時間。下午五點以後，概不受理。", he: true, special: true, sidePreview: TIDE_OPEN },
+  // 深海綺譚 Ocean Letters（湘 12/15）：異世「深海綺譚」OC。OC-001～011 是瓶中信的寄信人（答對那一章的閱讀題，寄信人送一顆指定的深海蛋）；
+  // OC-012 歸潮之約＝研究室配方（海妖小湘＋鮫人聞止水，第 12 章讀完才出現）。稀有度湘 12/15 定：OC-012 SSR、小湘／聞止水／小蝰 SR、其他 R。
+  // sidePreview: true＝先只在測試服（湘說「上」再拿掉）。信件 js/ocean-letters.js、規則 js/ocean.js。
+  'OC-001': { no: 'OC-001', name: '潮光海妖・小湘', rarity: 'SR', line: "「欸欸！你看，這張收據上寫著兩杯咖啡耶！」", image: 'oc-001-siren-xiang', series: 'ocean', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '海妖｜潮光海妖', sidePreview: true },
+  'OC-002': { no: 'OC-002', name: '深淵鮫人・聞止水', rarity: 'SR', line: "「大潮那晚我會在淺灘等她。燈我會留著。」", image: 'oc-002-abyss-wen-zhishui', series: 'ocean', origin: { id: 'wen-zhishui', world: '棲川市', role: '紀實攝影師' }, worldRole: '鮫人｜深淵鮫人', sidePreview: true },
+  'OC-003': { no: 'OC-003', name: '死亡見證者・游未遲', rarity: 'R', line: "「四百年前的事我都記得。我早餐放哪，你知道嗎？」", image: 'oc-003-greenland-you-weichi', series: 'ocean', origin: { id: 'you-weichi', world: '棲川市', role: '法醫' }, worldRole: '格陵蘭鯊｜死亡見證者', he: true, sidePreview: true },
+  'OC-004': { no: 'OC-004', name: '巡海哲人・徐汀云', rarity: 'R', line: "「人類為什麼要慶祝自己出生的那一天？我想先聽你的說法。」", image: 'oc-004-manta-xu-tingyun', series: 'ocean', origin: { id: 'xu-tingyun', world: '棲川市', role: '犯罪與人類行為學者' }, worldRole: '鬼蝠魟｜巡海哲人', he: true, sidePreview: true },
+  'OC-005': { no: 'OC-005', name: '利刃辯護者・程不言', rarity: 'R', line: "「她拿走那盞燈，是為了一個沒寫下來的約定。本席請求採信。」", image: 'oc-005-marlin-cheng-buyan', series: 'ocean', origin: { id: 'cheng-buyan', world: '棲川市', role: '刑事辯護律師' }, worldRole: '馬林魚｜利刃辯護者', he: true, sidePreview: true },
+  'OC-006': { no: 'OC-006', name: '黑潮搜查官・杜今朝', rarity: 'R', line: "「瑪格麗特號的東西，一件都不能少。燈去哪了？」", image: 'oc-006-orca-du-jinzhao', series: 'ocean', origin: { id: 'du-jinzhao', world: '棲川市', role: '刑警' }, worldRole: '虎鯨｜黑潮搜查官', he: true, sidePreview: true },
+  'OC-007': { no: 'OC-007', name: '綿浪精靈・簡牧陽', rarity: 'R', line: "「瓶子遞送部報到！今天的信，一封都還沒迷路！」", image: 'oc-007-seahare-jian-muyang', series: 'ocean', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '海兔｜綿浪精靈', he: true, sidePreview: true },
+  'OC-008': { no: 'OC-008', name: '浮華織夢者・林晏洄', rarity: 'R', line: "「今晚想做什麼夢？雨我已經調好了，是往下落的。」", image: 'oc-008-jellyfish-lin-yanhui', series: 'ocean', origin: { id: 'lin-yanhui', world: '棲川市', role: '環境顧問' }, worldRole: '花笠水母｜浮華織夢者', he: true, sidePreview: true },
+  'OC-009': { no: 'OC-009', name: '滄海白虎・ㄅㄅ', rarity: 'R', line: "「別緊張，我只是來看熱鬧的。……順便看看你。」", image: 'oc-009-tigershark-bb', series: 'ocean', origin: { id: 'bb', world: '棲川市', role: '生物老師' }, worldRole: '虎鯊｜滄海白虎', he: true, sidePreview: true },
+  'OC-010': { no: 'OC-010', name: '踏浪海熊・ㄊㄧ', rarity: 'R', line: "「吵完了沒？吵完了過來吃東西，我有多帶。」", image: 'oc-010-dolphin-ti', series: 'ocean', origin: { id: 'ti', world: '棲川市', role: '公務員' }, worldRole: '康氏海豚｜踏浪海熊', he: true, sidePreview: true },
+  'OC-011': { no: 'OC-011', name: '滄溟蛇君・小蝰', rarity: 'SR', line: "「界線是我畫的。要為妳挪一點，也是我說了算。」", image: 'oc-011-seasnake-kuikui', series: 'ocean', origin: { id: 'kuikui', world: '創始系列', role: '小湘的蝰蝰' }, worldRole: '海蛇｜滄溟蛇君', he: true, sidePreview: true },
+  'OC-012': { no: 'OC-012', name: '歸潮之約・小湘＆聞止水', rarity: 'SSR', line: "小湘：「我回來了！在潮水轉向之前喔！」止水：「嗯。燈一直亮著。」", image: 'oc-012-return-tide', series: 'ocean', worldRole: '歸潮之約', pron: '她們', sidePreview: true },
   // 十二生肖（湘 12/7）：異世「十二生肖」SX。角色版 SX-001～012 照生肖順序（001／004／011 是 R，其他 SR），SX-013 是越南生肖的貓（特例）。worldRole＝「丑牛｜厚土承歲」。湘 12/7「直接上正式服」
   'SX-001': { no: 'SX-001', name: '銀鼠・小蝰', rarity: 'R', line: "「算計？親愛的，我只是恰好知道妳會喜歡什麼。」", image: 'sx-001-kuikui-rat', series: 'zodiac', origin: { id: 'kuikui', world: '創始系列', role: '小湘的蝰蝰' }, worldRole: '子鼠｜藏巧於心', he: true },
   'SX-002': { no: 'SX-002', name: '玄牛・杜今朝', rarity: 'SR', line: "「慢慢來，值得的事，從來不必急於一時。」", image: 'sx-002-du-jinzhao-ox', series: 'zodiac', origin: { id: 'du-jinzhao', world: '棲川市', role: '刑警' }, worldRole: '丑牛｜厚土承歲', he: true },
@@ -691,6 +718,7 @@ if (!DICE_BETA || Date.now() >= Date.parse(DICE_OPEN)) for (const no of Object.k
 // special＝深海居民 MW-010～015、ㄊㄧ MW-024～026 不進蛋池（湘 12/10）
 for (const [no, c] of Object.entries(CHARACTER_TABLE)) if (c.series === 'tide' && !c.special) { const [o, k] = { SSR: [0.6, 1.5], SR: [2, 4], R: [5, 8] }[c.rarity] || [2, 4]; EGGS.ordinary.pool[no] = o; EGGS.cipher.pool[no] = k; }
 for (const no of Object.keys(EGGS.tide.pool)) if (!CHARACTER_TABLE[no]) delete EGGS.tide.pool[no]; // 潮汐蛋：開放前正式服沒有這八位
+for (const no of Object.keys(EGGS.ocean.pool)) if (!CHARACTER_TABLE[no]) delete EGGS.ocean.pool[no]; // 深海蛋：正式服還沒開（sidePreview）時沒有這些居民
 
 // 十二生肖角色版（湘 12/7：九位都 SR）：普通 2／暗號 4，星光蛋下面自動加；之後的生肖小湘是 R（普通 5／暗號 8）
 for (const [no, c] of Object.entries(CHARACTER_TABLE)) if (c.series === 'zodiac') { const [o, k] = { SSR: [0.6, 1.5], SR: [2, 4], R: [5, 8] }[c.rarity] || [2, 4]; EGGS.ordinary.pool[no] = o; EGGS.cipher.pool[no] = k; }
@@ -728,6 +756,7 @@ export const SERIES = {
   cats: { name: '貓貓系列', short: '貓貓', world: 'ch', theme: '棲川市的貓' }, // 原典・棲川市（湘 12/3）：大家長大以後和各自的貓，CH-011～018，全員 R
   urban: { name: '城市漫遊', short: '漫遊', world: 'ch', theme: '每一位居民，都有自己抵達幸福的方式。' }, // 原典・棲川市 Urban Journey（湘 12/7）：居民×微縮交通工具，CH-020～028
   chbday: { name: '生日紀念', short: '生日', world: 'ch', theme: '十二月三日' }, // 原典・棲川市的生日卡（湘 12/3：徐汀云 CH-019） // 原典・棲川市（湘 11/28）：墨痕居民 7～10 歲的童年版，CH-001～
+  ocean: { name: '深海綺譚', short: '深海', world: 'oc', theme: '海洋所收藏的事物' }, // 異世・深海綺譚 Ocean Letters（湘 12/15）：OC-001～012
   zodiac: { name: '十二生肖', short: '生肖', world: 'sx', theme: '十二生肖' }, // 異世・十二生肖（湘 12/7）：SX-001～012 照生肖順序；老鼠／兔兔／狗狗小湘用 label 搬進來
   noel: { name: '冬日奇譚', short: '冬日', world: 'nl', theme: '聖誕老人離職了！' }, // 異世・冬日奇譚（湘 12/7）：NL-001～009 冬日限定居民
   qh: { name: '權衡系列', short: '權衡', world: 'qh', theme: '千金之重' }, // 異世・權衡之書（湘 12/1）：QH-001～008
@@ -741,6 +770,7 @@ export const WORLDS = {
   origin: { name: '創始系列', short: '創始', realm: '' },
   mo: { name: '墨痕江湖', short: '墨痕', realm: '異世', code: 'MO', seal: '墨' },
   ch: { name: '棲川市', short: '棲川', realm: '原典', code: 'CH', seal: '棲' }, // 湘 11/28：原典＝大家原本的世界，圖鑑第一層「創始｜原典｜異世」
+  oc: { name: '深海綺譚', short: '深海', realm: '異世', code: 'OC', seal: '海' }, // 湘 12/15：瓶中信英文連載
   di: { name: '骰命之書', short: '骰命', realm: '異世', code: 'DI', seal: '骰' }, // 湘 11/29：《以龍之名》跑團副本的世界
   qh: { name: '權衡之書', short: '權衡', realm: '異世', code: 'QH', seal: '衡' },
   sx: { name: '十二生肖', short: '生肖', realm: '異世', code: 'SX', seal: '肖' }, // 湘 12/7
@@ -757,7 +787,7 @@ export const DEX_GROUPS = [
   { id: 'event', name: '特殊活動', seal: '慶', books: [{ id: 'mo', name: '墨痕江湖', worlds: ['mo'] }, { id: 'tibday', name: '本日壽星', nos: ['130', '131', '132', '133'] }, { id: 'nl', name: '冬日奇譚', worlds: ['nl'] }] },
   { id: 'dice', name: '骰命之書', seal: '骰', books: [{ id: 'di', name: '以龍之名', worlds: ['di'] }, { id: 'mw', name: '潮汐之下', worlds: ['mw'] }] }, // 之後的新本加在這（湘 12/10：《潮汐之下》）
   { id: 'qh', name: '權衡之書', seal: '衡', books: [{ id: 'qh', name: '千金之重', worlds: ['qh'] }] },
-  { id: 'collect', name: '系列收藏', seal: '藏', books: [{ id: 'sx', name: '十二生肖', worlds: ['sx'] }] },
+  { id: 'collect', name: '系列收藏', seal: '藏', books: [{ id: 'sx', name: '十二生肖', worlds: ['sx'] }, { id: 'oc', name: '深海綺譚', worlds: ['oc'], intro: '海洋把人類弄丟的東西都收了起來。瓶中信一天漂來一封。' }] },
 ];
 // 這位居民在圖鑑哪一本（沒有就 null，照 worldOf 放在創始／原典）
 export const dexBookOf = (c) => { if (!c) return null; for (const g of DEX_GROUPS) for (const b of g.books) if (b.nos?.includes(c.no) || b.worlds?.includes(worldOf(c))) return b.id; return null; };
