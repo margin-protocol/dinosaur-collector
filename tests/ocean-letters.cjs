@@ -1,4 +1,4 @@
-// 深海綺譚｜瓶中信（湘 12/15）：正式服沒有入口；測試服撿瓶子 → 點字查意思 → 答錯不扣 → 答對拿寄信人的深海蛋 → 回信 → 失物簿
+// 深海綺譚｜瓶中信（湘 12/15）：正式服、測試服都有入口；測試服撿瓶子 → 點字查意思 → 答錯不扣 → 答對拿寄信人的深海蛋 → 回信 → 失物簿
 // → 一路讀到第 12 章 → 研究室出現 OC-012 配方 → 第 13 封沒有題目 → 沒有珍珠、複習、換蛋
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const ROOT=path.join(__dirname,'..');
@@ -11,8 +11,7 @@ const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.messag
 const shot=async(n,full)=>{if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}-${n}.png`,fullPage:false});};
 const scrollShot=async(n,sel)=>{if(!process.env.SHOT)return;await p.evaluate(s=>document.querySelector(s)?.scrollIntoView({block:'start',inline:'start'}),sel);await p.waitForTimeout(150);await shot(n);};
 await p.goto('http://127.0.0.1:8000/');await p.waitForTimeout(800);
-assert.equal(await p.evaluate(()=>document.getElementById('open-ocean').hidden),true,'正式服還沒有入口');
-assert.equal(await p.evaluate(()=>document.getElementById('home-ocean').hidden),true,'正式服首頁也沒有');
+assert.equal(await p.evaluate(()=>document.getElementById('open-ocean').hidden),false,'正式服有入口（湘 12/15 上）');
 await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(900);
 if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');
 assert.equal(await p.evaluate(()=>document.getElementById('open-ocean').hidden),false,'測試服有入口');

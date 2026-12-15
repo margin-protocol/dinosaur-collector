@@ -4659,7 +4659,7 @@ const openSudoku = setupSudoku({
   onReward: () => { renderResources(); restart($('chip-energy'), 'is-bump'); },
 });
 // 深海綺譚｜瓶中信（湘 12/15）：先只開測試服（oceanOn），湘說「上」再開正式服
-const OCEAN_LIVE = false;
+const OCEAN_LIVE = true; // 湘 12/15 21:30 說「上」
 const oceanOn = () => IS_TEST || OCEAN_LIVE;
 const openOcean = setupOcean({
   $, getState: () => state, todayKey, test: IS_TEST, toast, onOpenChange: () => { syncRoomActivity(); renderOceanEntry(); },
