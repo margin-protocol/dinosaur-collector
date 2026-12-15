@@ -34,6 +34,9 @@ export function speak(text) {
   } catch { return false; }
 }
 
+// 失物簿收藏品的圖（湘 12/15 畫，assets/ocean/items/item-NN.webp）；還沒交的先用 emoji
+const ITEM_ART = new Set([1, 2, 3, 4, 5, 6]);
+const itemIcon = (l, cls = '') => (ITEM_ART.has(l.n) ? `<img class="oc-item__img${cls}" src="assets/ocean/items/item-${String(l.n).padStart(2, '0')}.webp" alt="">` : `<span class="oc-item__icon">${l.item.icon}</span>`);
 const BOTTLE_SVG = '<img class="oc-bottle__svg" src="assets/ocean/bottle.webp" alt="" aria-hidden="true">'; // 湘 12/15 畫的漂流瓶
 
 export function setupOcean({ $, getState, commit, todayKey, test = false, toast, onReward, onOpenChange }) {
@@ -96,7 +99,7 @@ export function setupOcean({ $, getState, commit, todayKey, test = false, toast,
     const s = S(); const all = LETTERS.filter((l) => l.item);
     const n = all.filter((l) => solved(s, l.n)).length;
     return `<p class="oc-note">海洋失物簿 ${n} / ${all.length}　答對那一章的閱讀題就會收進來</p><div class="oc-items">${all.map((l) => solved(s, l.n)
-      ? `<button type="button" class="oc-item" data-act="open" data-n="${l.n}"><span class="oc-item__icon">${l.item.icon}</span><b>${esc(l.item.name)}</b><small>${esc(l.item.en)}</small><small>${esc(l.item.zh)}</small></button>`
+      ? `<button type="button" class="oc-item" data-act="open" data-n="${l.n}">${itemIcon(l)}<b>${esc(l.item.name)}</b><small>${esc(l.item.en)}</small><small>${esc(l.item.zh)}</small></button>`
       : `<div class="oc-item is-locked"><span class="oc-item__icon">？</span><b>第 ${l.n} 章</b></div>`).join('')}</div>`;
   }
 
@@ -130,7 +133,7 @@ export function setupOcean({ $, getState, commit, todayKey, test = false, toast,
         q.push(`<section class="oc-reply"><h4>${r.reply == null ? '寫一封回信' : '你的回信'}</h4>${r.reply == null
           ? `<div class="oc-opts">${l.replies.map((x, i) => `<button type="button" class="oc-opt is-reply" data-act="reply" data-i="${i}"><span>${'ABC'[i]}</span><b>${esc(x.en)}</b><small>${esc(x.zh)}</small></button>`).join('')}</div><p class="oc-note">回信沒有對錯。</p>`
           : `<p class="oc-myreply">“${enHtml(l.replies[r.reply].en)}”<small>${esc(l.replies[r.reply].zh)}</small></p>`}</section>`);
-        if (l.item) q.push(`<section class="oc-found"><small>收進海洋失物簿</small><span class="oc-item__icon">${l.item.icon}</span><b>收藏品・${esc(l.item.name)}</b><p><em>${esc(l.item.en)}</em></p><p>${esc(l.item.zh)}</p></section>`);
+        if (l.item) q.push(`<section class="oc-found"><small>收進海洋失物簿</small>${itemIcon(l, ' is-big')}<b>收藏品・${esc(l.item.name)}</b><p><em>${esc(l.item.en)}</em></p><p>${esc(l.item.zh)}</p></section>`);
         if (n === LAST_STORY && storyDone(s)) q.push('<p class="oc-note is-gold">研究室出現新的配方：海妖小湘＋鮫人聞止水。</p>');
       }
       pages.push(`<section class="oc-page">${q.join('')}</section>`);
