@@ -129,7 +129,7 @@ test('all speed sources share one 25% cap', () => {
 });
 
 test('event battle end to end: progress goes to state.events, not battle.stages; snapshot survives event removal', () => withStart(() => {
-  const s = { dex: { '001': { at: 'x' } }, affection: {}, energy: 0, fossils: 0, wishEgg: { stock: 0 }, gifts: { eggs: [] }, clock: { offset: 0, seen: h(1) } };
+  const s = { dex: { '001': { at: 'x' } }, affection: {}, energy: 0, fossils: 0, wishEgg: { stock: 0 }, gifts: { eggs: [] }, clock: { offset: h(1) - Date.now(), seen: h(1) } };
   ensureBattle(s);
   const key = stageKey('mo', 'mo-01');
   assert.equal(enemyFor(s, key).name, '迎親紙傀');
@@ -147,7 +147,7 @@ test('event battle end to end: progress goes to state.events, not battle.stages;
 }));
 
 test('event battle win records clears and tokens', () => withStart(() => {
-  const s = { dex: { '001': {}, '002': {}, '003': {} }, affection: {}, energy: 0, fossils: 0, wishEgg: { stock: 0 }, gifts: { eggs: [] }, clock: { offset: 0, seen: h(1) } };
+  const s = { dex: { '001': {}, '002': {}, '003': {} }, affection: {}, energy: 0, fossils: 0, wishEgg: { stock: 0 }, gifts: { eggs: [] }, clock: { offset: h(1) - Date.now(), seen: h(1) } };
   ensureBattle(s); s.battle.train = { '001': 5, '002': 5, '003': 5 };
   for (const no of ['001', '002', '003']) s.dex[no].dup = 5;
   const key = stageKey('mo', 'mo-01');
