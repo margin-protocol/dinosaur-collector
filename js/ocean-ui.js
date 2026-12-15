@@ -34,7 +34,7 @@ export function speak(text) {
   } catch { return false; }
 }
 
-const BOTTLE_SVG = '<svg class="oc-bottle__svg" viewBox="0 0 120 120" aria-hidden="true"><path d="M30 80c10-14 30-30 52-40l8-4 6 10-6 6c-18 18-34 34-48 40-8 3-16-4-12-12z" fill="#cfeff1" fill-opacity=".35" stroke="#e8fbff" stroke-width="2"/><path d="M88 30l10-6 6 10-8 4z" fill="#c9a27a" stroke="#f3dcc0" stroke-width="2"/><rect x="44" y="58" width="26" height="12" rx="6" transform="rotate(-36 57 64)" fill="#f6ead2" stroke="#d9b98c" stroke-width="1.5"/><path d="M10 100c14 6 26 6 40 0s26-6 40 0 20 6 26 2" fill="none" stroke="#9fe3d9" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const BOTTLE_SVG = '<img class="oc-bottle__svg" src="assets/ocean/bottle.webp" alt="" aria-hidden="true">'; // 湘 12/15 畫的漂流瓶
 
 export function setupOcean({ $, getState, commit, todayKey, test = false, toast, onReward, onOpenChange }) {
   const dlg = $('ocean-dialog'); const body = $('ocean-body');
@@ -54,7 +54,7 @@ export function setupOcean({ $, getState, commit, todayKey, test = false, toast,
     const first = !Object.keys(o.read || {}).length;
     const parts = [];
     if (first) {
-      parts.push(`<section class="oc-prologue"><small>${esc(OCEAN_TITLE.en)}</small><h3>${esc(OCEAN_TITLE.sub)}</h3>${OCEAN_PROLOGUE.map((p, i) => `<p${i < 4 ? ' class="is-it"' : ''}>${esc(p)}</p>`).join('')}</section>`);
+      parts.push(`<section class="oc-prologue"><small>${esc(OCEAN_TITLE.en)}</small><h3>${esc(OCEAN_TITLE.zh)}<span>${esc(OCEAN_TITLE.sub)}</span></h3>${OCEAN_PROLOGUE.map((p, i) => `<p${i < 4 ? ' class="is-it"' : ''}>${esc(p)}</p>`).join('')}</section>`);
     }
     if (next?.ready) {
       const l = letterOf(next.n);

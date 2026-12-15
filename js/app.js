@@ -4667,13 +4667,13 @@ const openOcean = setupOcean({
   onReward: () => { renderResources(); },
 });
 function renderOceanEntry() { $('open-ocean').hidden = !oceanOn(); if (oceanOn()) $('ocean-sub').textContent = oceanSub(state, todayKey(), IS_TEST); renderHomeOcean(); }
-// 首頁瓶中信入口（湘 12/15：底下卡片太多 → 放房間左側布丁、愛心那排，用瓶子 emoji；有新瓶子時發藍光，不用紅點）
+// 首頁瓶中信入口（湘 12/15 系統名「頁外來信」，深海綺譚是第一個故事；瓶子圖湘畫的 assets/ocean/bottle.webp；底下卡片太多 → 放房間左側布丁、愛心那排，用瓶子 emoji；有新瓶子時發藍光，不用紅點）
 function renderHomeOcean() {
   const room = $('home-ocean'); if (!room) return;
   const on = oceanOn() && state.seenIntro;
   room.hidden = !on;
   room.classList.toggle('is-ready', on && !!nextBottle(state, todayKey(), { test: IS_TEST })?.ready);
-  if (on) room.setAttribute('aria-label', `深海綺譚・瓶中信：${oceanSub(state, todayKey(), IS_TEST)}`);
+  if (on) room.setAttribute('aria-label', `頁外來信：${oceanSub(state, todayKey(), IS_TEST)}`);
 }
 renderOceanEntry();
 $('open-ocean').addEventListener('click', () => { $('function-center').close(); openOcean(); });

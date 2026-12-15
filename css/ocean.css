@@ -25,7 +25,7 @@
 button.oc-bottle:not(.is-wait) { box-shadow:0 0 0 0 #9fe3d955; animation:oc-glow 2.6s ease-in-out infinite; }
 .oc-bottle.is-wait { opacity:.8; border-color:#ffffff1f; }
 .oc-bottle.is-ribbon { border-color:#ffd9a888; }
-.oc-bottle__svg { width:76px; height:76px; flex:none; }
+.oc-bottle__svg { width:76px; height:76px; flex:none; object-fit:contain; }
 button.oc-bottle:not(.is-wait) .oc-bottle__svg { animation:oc-bob 3.2s ease-in-out infinite; }
 .oc-bottle b { display:block; font:600 15px var(--font-display); }
 .oc-bottle small { display:block; margin-top:2px; font-size:12px; opacity:.75; letter-spacing:.04em; }
@@ -167,6 +167,8 @@ button.oc-bottle:not(.is-wait) .oc-bottle__svg { animation:oc-bob 3.2s ease-in-o
 
 /* 首頁入口（湘 12/15：房間左側，瓶子 emoji） */
 .room-left .room-ocean { border-color:#9fe3d966; background:#10303acc; touch-action:manipulation; }
+.room-ocean img.snack-icon { width:30px; height:30px; object-fit:contain; }
 .room-left .room-ocean.is-ready { animation:oc-room-glow 2.4s ease-in-out infinite; }
 @keyframes oc-room-glow { 50% { box-shadow:0 0 0 3px #9fe3d955, 0 0 14px #9fe3d988; } }
 @media (prefers-reduced-motion: reduce) { .room-ocean.is-ready { animation:none; } }
+.oc-prologue h3 span { display:block; margin-top:2px; font:13px var(--font-display); letter-spacing:.08em; opacity:.75; }
