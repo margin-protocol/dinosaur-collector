@@ -1,5 +1,5 @@
 import { hydrateProgression, reconcileGrowthEnergy } from './progression.js';
-import { IS_TEST, testSeed } from './test-server.js';
+import { IS_TEST, testSeed, testTopUp } from './test-server.js';
 import { restoreFromMirror, mirrorSave, dexCount } from './save-mirror.js';
 // 遊戲進度存在手機本機（Phase 2 會加上備份到私人 repo）
 const KEY = 'siang-collector:v1';
@@ -41,7 +41,7 @@ export function loadState() {
   }
   if (!parsed) return hydrateProgression(fresh());
   try {
-    return hydrateProgression({ ...fresh(), ...parsed });
+    return hydrateProgression(IS_TEST ? testTopUp({ ...fresh(), ...parsed }) : { ...fresh(), ...parsed });
   } catch (e) {
     // 12/1：存檔本身是好的，是新版補齊舊欄位的程式出錯。這不是玩家的錯，絕對不能把存檔蓋成新遊戲：
     // 另存一份、這次開遊戲都不寫回，等修好的版本再打開，原本的進度就還在

@@ -28,3 +28,20 @@ export function testSeed(base, now = new Date()) {
     testServer: at,
   };
 }
+
+// 測試服每次開遊戲：之後才上架的居民也補進圖鑑（湘 12/16「測試服可以全開圖鑑嗎」）。
+// 只補缺的，已經有的進度不動。
+export function testTopUp(state, now = new Date()) {
+  const at = now.toISOString();
+  const maxPts = LEVELS[LEVELS.length - 1];
+  const missing = Object.keys(CHARACTERS).filter((no) => !state.dex?.[no]);
+  if (!missing.length) return state;
+  const dex = { ...state.dex }, affection = { ...state.affection };
+  const train = { ...(state.battle?.train || {}) };
+  for (const no of missing) {
+    dex[no] = { at, dup: MAX_STARS };
+    if (!affection[no]) affection[no] = { pts: maxPts, day: '', today: 0, home: '' };
+    if (train[no] == null) train[no] = MAX_TRAIN;
+  }
+  return { ...state, dex, affection, battle: { ...(state.battle || {}), train } };
+}
