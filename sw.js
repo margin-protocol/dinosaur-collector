@@ -14,12 +14,14 @@ const ASSET_FRESH_MS = 24 * 60 * 60 * 1000;
 // 它們不會跟著我們的程式改，要升級就換資料夾名稱（例如 vendor/mediapipe-0.11/）。影片也一起算素材。
 // boot-guard.js 有一份一樣的規則，改這裡要一起改（CACHE 名稱也是）
 const isAsset = (url) => (url.pathname.includes('/assets/') && /\.(webp|png|jpe?g|svg|gif|mp3|mp4)$/i.test(url.pathname)) || url.pathname.includes('/vendor/');
-const passThrough = (url) => /\/(changelog\.json|sw\.js)$/.test(url.pathname);
+const passThrough = (url) => /\/(changelog\.json|sw\.js|art-refresh\.json)$/.test(url.pathname);
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => caches.open(CACHE)).then((cache) => dropRefreshed(cache, self.registration.scope)) // 新的 sw.js 第一次啟用也清一次（舊版 sw 不會清）
+      .then(() => self.clients.claim()),
   );
 });
 
@@ -36,8 +38,19 @@ async function checkVersion(cache, scope) {
     if (old && (await old.text()) === sig) return;
     const keys = await cache.keys();
     await Promise.all(keys.filter((req) => !isAsset(new URL(req.url))).map((req) => cache.delete(req)));
+    await dropRefreshed(cache, scope);
     await cache.put(META, new Response(sig));
   } catch { /* 離線就沿用快取 */ }
+}
+
+// 12/16：同檔名換圖（美術統一重畫）以前要等一天才換。換版時讀 art-refresh.json，把列在裡面的圖從快取刪掉，下次載入就抓新的
+async function dropRefreshed(cache, scope) {
+  try {
+    const res = await fetch(new URL('art-refresh.json', scope).href, { cache: 'no-store' });
+    if (!res.ok) return;
+    const { files = [] } = await res.json();
+    await Promise.all(files.map((f) => cache.delete(new URL(f, scope).href, { ignoreSearch: true })));
+  } catch { /* 沒有這個檔就算了 */ }
 }
 
 async function page(request) {

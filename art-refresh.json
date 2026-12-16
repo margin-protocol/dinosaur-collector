@@ -1,0 +1,19 @@
+{
+ "note": "同檔名換圖時把路徑加進來：換版時 sw.js 會把這些圖從快取刪掉、重抓新的（只留最近換的就好）",
+ "files": [
+  "assets/characters/siang-128-cinavu.webp",
+  "assets/characters/siang-131-applicant.webp",
+  "assets/characters/siang-088-idea-overload-siang.webp",
+  "assets/characters/siang-110-kamuro.webp",
+  "assets/characters/siang-111-banto.webp",
+  "assets/characters/siang-112-taiko.webp",
+  "assets/characters/siang-113-furisode.webp",
+  "assets/characters/siang-114-oiran.webp",
+  "assets/characters/siang-101-unlucky.webp",
+  "assets/characters/siang-102-unluckier.webp",
+  "assets/characters/siang-103-unluckiest.webp",
+  "assets/characters/siang-104-lucky.webp",
+  "assets/characters/siang-105-luckier.webp",
+  "assets/characters/siang-106-luckiest.webp"
+ ]
+}
