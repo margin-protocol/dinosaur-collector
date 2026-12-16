@@ -133,11 +133,11 @@ export function tiState(state) {
   t.endings ||= {}; t.pd ||= {}; t.gifted ||= {}; t.runs = t.runs | 0;
   return t;
 }
-// 今天開到第幾件（12/16 四件、每天多四件；測試服全開）
+// 開到第幾件：湘 12/16 選一次全開（原本每天四件），活動開跑後 16 件都能審；測試服全開
 export function openCount(now = Date.now(), test = IS_TEST) {
   if (test) return CASES.length;
   if (now < START) return 0;
-  return Math.min(CASES.length, (Math.floor((now - START) / DAY_MS) + 1) * 4);
+  return CASES.length;
 }
 export function startRun(state, now = Date.now()) {
   const t = tiState(state);

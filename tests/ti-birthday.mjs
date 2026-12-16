@@ -1,12 +1,12 @@
-// node tests/ti-birthday.mjs — ㄊㄧ生日特別篇：每天開四件、四數值、結局判定、TRUE END 要默契、PD 小卡、結局送居民
+// node tests/ti-birthday.mjs — ㄊㄧ生日特別篇：16 件一次開、四數值、結局判定、TRUE END 要默契、PD 小卡、結局送居民
 import assert from 'node:assert/strict';
 globalThis.__SIANG_TEST__ = true;
 const tb = await import('../js/ti-birthday.js');
 const t = (s) => Date.parse(s);
 assert.equal(tb.CASES.length, 16); assert(tb.CASES.at(-1).boss);
 assert.equal(tb.openCount(t('2026-12-15T23:59:00+08:00'), false), 0);
-assert.equal(tb.openCount(t('2026-12-16T00:00:00+08:00'), false), 4);
-assert.equal(tb.openCount(t('2026-12-18T09:00:00+08:00'), false), 12);
+assert.equal(tb.openCount(t('2026-12-16T00:00:00+08:00'), false), 16, '湘 12/16：一次全開');
+
 assert.equal(tb.openCount(t('2026-12-19T09:00:00+08:00'), false), 16);
 for (const cs of tb.CASES) { for (const k of ['approve', 'reject', 'amend']) { assert(cs.opts[k]?.r, `${cs.id} ${k}`); } assert(!/熊貓|泰毅/.test(JSON.stringify(cs)), `${cs.id} 名字寫ㄊㄧ`); }
 const now = t('2026-12-19T12:00:00+08:00');
@@ -19,8 +19,9 @@ const play = (picks, { siang = false } = {}) => {
   }
   return { s, r };
 };
-// 第一天只能審四件
-{ const s = {}; tb.startRun(s); for (let i = 0; i < 4; i++) assert(tb.decide(s, 'reject', t('2026-12-16T10:00:00+08:00'), { test: false })); assert.equal(tb.decide(s, 'reject', t('2026-12-16T10:00:00+08:00'), { test: false }), null, '第五件明天才開'); }
+// 湘 12/16：開跑當天就能一路審到 BOSS；開跑前一件都不能審
+{ const s = {}; tb.startRun(s); for (let i = 0; i < 16; i++) assert(tb.decide(s, 'reject', t('2026-12-16T10:00:00+08:00'), { test: false }), `第 ${i + 1} 件`); }
+{ const s = {}; tb.startRun(s); assert.equal(tb.decide(s, 'reject', t('2026-12-15T10:00:00+08:00'), { test: false }), null); }
 { const { r, s } = play('reject'); assert.equal(r.ending, 'END03'); assert.equal(s.fossils, 50, '第一次結局 50 化石'); assert.equal(r.fossils, 50); assert(s.tiBday.pd['PD-007'], '小湘兩件都退'); assert(s.tiBday.pd['PD-009']); }
 { const { r } = play('amend'); assert.equal(r.ending, 'END02'); }
 { const { r, s } = play('approve'); assert.equal(r.ending, 'END04', '一直核准焦慮爆表'); assert(s.tiBday.pd['PD-004']); }
@@ -49,4 +50,4 @@ const play = (picks, { siang = false } = {}) => {
   s.tiBday.endings = { TRUE: 'x' }; assert.deepEqual(tb.checkIn(s, now), { letter: false, ti: true, title: false }, 'TRUE END 後寄ㄊㄧ的信'); assert.equal(s.letters.mail[1].from, 'ㄊㄧ'); assert.equal(s.letters.mail[1].gift.amount, 100); assert.equal(tb.checkIn(s, now).ti, false, 'ㄊㄧ的信只寄一次'); }
 // 連點：畫面上是 BD-001，第二下帶的還是 BD-001，不能審到 BD-002
 { const s = {}; tb.startRun(s, now); assert(tb.decide(s, 'approve', now, { test: false, caseId: 'BD-001' })); assert.equal(tb.decide(s, 'approve', now, { test: false, caseId: 'BD-001' }), null, '第二下不審'); assert.equal(s.tiBday.run.i, 1); }
-console.log('ti birthday: double-tap guard, daily batches, endings END02/03/04/05/TRUE, PD cards, rewards once, title PASS');
+console.log('ti birthday: double-tap guard, all cases open, endings END02/03/04/05/TRUE, PD cards, rewards once, title PASS');
