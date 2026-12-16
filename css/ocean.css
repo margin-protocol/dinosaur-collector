@@ -130,7 +130,7 @@ button.oc-bottle:not(.is-wait) .oc-bottle__svg { animation:oc-bob 3.2s ease-in-o
 .oc-dialog.is-reading { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; margin:0; padding:0; border:0; border-radius:0; overflow:hidden; background:radial-gradient(130% 80% at 50% 0%,#17394a,#0b1a24 70%); }
 .oc-dialog.is-reading > .drawer-heading, .oc-dialog.is-reading > .oc-tabs { display:none; }
 .oc-dialog.is-reading .oc-body { height:100%; }
-.oc-reader { display:flex; flex-direction:column; height:100%; padding:calc(var(--safe-top,env(safe-area-inset-top,0px)) + 8px) 0 calc(env(safe-area-inset-bottom,0px) + 8px); }
+.oc-reader { display:flex; flex-direction:column; height:100%; padding:calc(max(var(--safe-top,0px), env(safe-area-inset-top,0px)) + 14px) 0 calc(env(safe-area-inset-bottom,0px) + 8px); }
 .oc-bar { display:flex; align-items:center; gap:8px; padding:0 12px 6px; }
 .oc-bar .oc-back { margin:0; flex:none; }
 .oc-bar__t { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; font:13px var(--font-display); opacity:.75; }
@@ -166,7 +166,7 @@ button.oc-bottle:not(.is-wait) .oc-bottle__svg { animation:oc-bob 3.2s ease-in-o
 .oc-dialog.is-reading .oc-pop { bottom:calc(64px + env(safe-area-inset-bottom,0px)); }
 
 /* 首頁入口（湘 12/15：房間左側，瓶子 emoji） */
-.room-left .room-ocean { border-color:#9fe3d966; background:#10303acc; touch-action:manipulation; }
+.room-left .room-ocean { touch-action:manipulation; } /* 湘 12/16：底色跟定位、布丁一樣，不另外上深青 */
 .room-ocean img.snack-icon { width:30px; height:30px; object-fit:contain; }
 .room-left .room-ocean.is-ready { animation:oc-room-glow 2.4s ease-in-out infinite; }
 @keyframes oc-room-glow { 50% { box-shadow:0 0 0 3px #9fe3d955, 0 0 14px #9fe3d988; } }
@@ -174,3 +174,24 @@ button.oc-bottle:not(.is-wait) .oc-bottle__svg { animation:oc-bob 3.2s ease-in-o
 .oc-prologue h3 span { display:block; margin-top:2px; font:13px var(--font-display); letter-spacing:.08em; opacity:.75; }
 .oc-item__img { width:84px; height:84px; object-fit:contain; filter:drop-shadow(0 4px 8px #0006); }
 .oc-item__img.is-big { width:148px; height:148px; margin:6px 0 4px; }
+
+/* 讀信頁自己是深海底，字固定淺色（淺色主題也不會變深字） */
+.oc-dialog.is-reading { color:#e8f6f4; }
+/* 淺色主題對比（湘 12/16 回報看不清楚）：樣式 a 整個視窗深海／b 淺色卡片深字／c 卡片維持深海、字改淺 */
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog.oc-look-a { background:linear-gradient(180deg,#123848,#0b1f2b); color:#e8f6f4; border-color:#9fe3d955; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog.oc-look-a .drawer-heading h2 { color:#fff; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog.oc-look-a .close-button { background:#ffffff14; color:#e8f6f4; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog.oc-look-a .oc-tabs button { color:#e8f6f4; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog.oc-look-b .oc-prologue { background:linear-gradient(180deg,#e6f4f2,#d8ece9); border-color:#4aa79a55; color:#1f3b3a; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog.oc-look-b .oc-prologue small { color:#2f6f78; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog.oc-look-b .oc-bottle { background:radial-gradient(120% 140% at 0% 100%,#cdeae6,#eef7f5 60%); border-color:#4aa79a88; color:#1f3b3a; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog.oc-look-b .oc-tabs button[aria-selected="true"], :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog.oc-look-b .oc-secrets summary, :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog.oc-look-b .oc-body h4 { color:#2f6f78; border-color:#2f6f78; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog.oc-look-b :is(.oc-list button,.oc-item,.oc-secrets) { border-color:#8a7a6a55; background:#ffffff80; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog.oc-look-b .oc-list__no { color:#2f6f78; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog.oc-look-c :is(.oc-prologue,.oc-bottle) { color:#eaf6f4; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog.oc-look-c .oc-prologue { background:linear-gradient(180deg,#17465a,#0d2530); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog.oc-look-c .oc-bottle { background:radial-gradient(120% 140% at 0% 100%,#1d5a63,#0f2731 60%); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog.oc-look-c .oc-tabs button[aria-selected="true"], :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog.oc-look-c .oc-secrets summary { color:#2f6f78; border-color:#2f6f78; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog.oc-look-c :is(.oc-list button,.oc-item,.oc-secrets) { border-color:#8a7a6a55; background:#ffffff80; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog.oc-look-c .oc-list__no { color:#2f6f78; }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog:is(.oc-look-b,.oc-look-c) .drawer-heading small { color:#2f6f78; }
