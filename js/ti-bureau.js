@@ -105,6 +105,7 @@ export function openBureau(deps) {
     const card = el('article', 'tib__paper tib__wait');
     card.append(el('h3', null, '今天的公文審完了'), el('p', null, `ㄊㄧ把桌面收乾淨，把明天那疊推到右邊。下一批：${tb.DAYS[tb.CASES[run.i].day]}`));
     body.append(card);
+    body.append(btn('tib__go', '下班，回首頁', () => dlg.close()));
   }
   function drawEnding(body, id, t) {
     const e = tb.ENDINGS[id];
