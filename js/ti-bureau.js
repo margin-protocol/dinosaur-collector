@@ -41,7 +41,9 @@ export function openBureau(deps) {
     for (const s of tb.STATS) {
       const row = el('div', `tib__stat tib__stat--${s.key}`);
       row.append(el('span', 'tib__stat-name', s.name), el('span', 'tib__stat-val', `${run.s[s.key]}/100`));
-      const bar = el('i', 'tib__bar'); const fill = el('i', 'tib__fill'); fill.style.width = `${run.s[s.key]}%`; bar.append(fill); row.append(bar);
+      const bar = el('i', 'tib__bar'); const fill = el('i', 'tib__fill'); fill.style.width = `${run.s[s.key]}%`; bar.append(fill);
+      if (s.key === 'bond') { const mark = el('i', 'tib__mark'); mark.style.left = `${tb.BOSS_SIANG.need}%`; bar.append(mark); } // 湘 12/16 打不到 TRUE END：默契條上標出 80 的位置
+      row.append(bar);
       if (d[s.key]) row.append(el('em', `tib__delta${d[s.key] > 0 ? ' is-up' : ' is-down'}`, sign(d[s.key])));
       box.append(row);
     }
@@ -59,6 +61,7 @@ export function openBureau(deps) {
     const n = Object.keys(t.endings || {}).length;
     body.append(btn('tib__go', t.runs ? '重新收文，再審一次' : '開始審件', async () => { await act((cur) => tb.startRun(cur)); draw(); }));
     if (n) body.append(el('p', 'tib__hint', `已達成結局 ${n}/${tb.ENDING_ORDER.length}`));
+    body.append(el('p', 'tib__hint', `小提示：審到最後一件時，友情默契值有 ${tb.BOSS_SIANG.need}（默契條上的金色刻度），會多一個選項。`));
   }
 
   function drawCase(body, run, state) {
@@ -77,7 +80,8 @@ export function openBureau(deps) {
     for (const ch of tb.CHOICES) row.append(btn(`tib__choice tib__choice--${ch.key}`, ch.name, () => choose(ch.key, cs.id)));
     body.append(row);
     if (tb.canSiang(state)) body.append(btn('tib__choice tib__choice--siang', `🤝 ${tb.BOSS_SIANG.name}`, () => choose('siang', cs.id)));
-    else if (cs.boss) body.append(el('p', 'tib__hint', `友情默契值到 ${tb.BOSS_SIANG.need}，會多一個選項。`));
+    else if (cs.boss) body.append(el('p', 'tib__hint', `友情默契值到 ${tb.BOSS_SIANG.need}，會多一個選項。這次差一點，下次多選「補件」試試看。`));
+    else if (run.s.bond < tb.BOSS_SIANG.need) body.append(el('p', 'tib__hint', `友情默契值 ${run.s.bond}／${tb.BOSS_SIANG.need}：最後一件前到 ${tb.BOSS_SIANG.need}，會多一個選項。`));
   }
   let busy = false;
   async function choose(k, caseId) {

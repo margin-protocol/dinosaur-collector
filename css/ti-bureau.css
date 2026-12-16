@@ -30,7 +30,8 @@
 .tib__stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; background: var(--paper); border-radius: 8px; padding: 10px 12px; border: 1px solid #D6D0BF; }
 .tib__stat { position: relative; display: grid; grid-template-columns: 1fr auto; font-size: 12px; row-gap: 3px; }
 .tib__stat-val { font-family: 'JetBrains Mono', monospace; font-size: 11px; }
-.tib__bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: #DDD8CA; overflow: hidden; }
+.tib__bar { grid-column: 1 / -1; position: relative; height: 6px; border-radius: 3px; background: #DDD8CA; overflow: hidden; }
+.tib__mark { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--gold); }
 .tib__fill { display: block; height: 100%; background: var(--g2); transition: width .5s; }
 .tib__stat--anx .tib__fill { background: var(--red); }
 .tib__stat--joy .tib__fill { background: var(--gold); }
