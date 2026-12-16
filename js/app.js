@@ -30,7 +30,7 @@ import * as shop from './shop.js';
 import { createTutorial, startTutorial } from './tutorial.js';
 import { EGGS, SHELF_MAX, CHARACTERS, SERIES, DUPLICATE_FOSSILS, rollFor, limitedTimes, isRandomEgg, isHigh, activePool, JOIN_WHEN_OWNED, NEW_FACE_TIMES, DUP_PITY, SR_PITY, COUNTY_CHARACTER, characterSources, loadWithFallback, eggLayerSources, WORLDS, REALMS, pronoun, worldOf, worldLabel, noLabel, timedHidden, dexGroups, dexKeyOf, openedSinceLoad, dexVisible } from './eggs.js';
 import { createIncubator, createEggView, stageOf, restart, reducedMotion } from './egg-view.js';
-import { loadState, updateState, resetState, newEgg, onSave, saveGuarded, unreadableSave, clearUnreadableSave, checkSaveText } from './state.js';
+import { loadState, updateState, resetState, newEgg, onSave, saveGuarded, unreadableSave, clearUnreadableSave, checkSaveText, noteBuild } from './state.js';
 import { RESET_KEY as MIRROR_RESET_KEY, RESCUED_KEY as MIRROR_RESCUED_KEY } from './save-mirror.js';
 import { WISH_STAMPS_PER_EGG } from './wish-egg.js';
 import { unlockedMilestones, allLetters, unreadCount, lockedMilestones, stampLetters, starredLetters, isStarred, toggleStar } from './letters.js';
@@ -4457,8 +4457,10 @@ function fillWhatsNew(entries, freshVersions = new Set()) {
   }));
 }
 async function showWhatsNew(tries = 0) {
-  if (navigator.webdriver && !window.__testWhatsNew) return; // 自動化測試不跳更新內容
+  if (navigator.webdriver && !window.__testWhatsNew && !window.__testBuild) return; // 自動化測試不跳更新內容
   const list = await loadChangelog();
+  noteBuild(list[0]?.version); // 12/16：記下這頁的版本，舊版分頁存檔前會發現自己過期（state.js staleBuild）
+  if (navigator.webdriver && !window.__testWhatsNew) return;
   if (serverTime) { const t = serverTime; void updateState(c => { noteServerTime(c, t.serverMs, t.deviceMs); }); }
   const fresh = unseen(list, { returning: isReturning() });
   $('updates-new').hidden = !fresh.length;

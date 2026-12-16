@@ -77,9 +77,36 @@ export function checkSaveText(text) {
 
 const notify = (type) => { try { globalThis.dispatchEvent?.(new Event(type)); } catch {} };
 // 存檔之後要通知的地方（例如回家／討伐提醒重排）；出錯不影響存檔
+// 12/16 泰毅事件：手機上同時開著舊版遊戲（12/11 前打開、一直沒關的分頁），舊版存檔時會把它不認識的新資料（第五章關卡）刪掉，
+// 新版補回來、舊版又刪，紀錄一直「回溯」。做法：最後打開的那一頁在 BUILD_KEY 記下自己的版本（changelog 最上面一筆）和代號；
+// 存檔前看到 BUILD_KEY 已經換成別頁的「另一個版本」，代表這頁是舊版：不存、直接重新整理換新版。
+// 不比時間（手機改時間會出錯）；重新整理後這頁就是最後打開的，不會一直重整。
+const BUILD_KEY = 'siang-collector:build';
+const PAGE_ID = Math.random().toString(36).slice(2, 10);
+let buildVer = null;
+let staleReload = false;
+const readBuild = () => { try { const b = JSON.parse(localStorage.getItem(BUILD_KEY) || 'null'); return b && typeof b.v === 'string' && typeof b.id === 'string' ? b : null; } catch { return null; } };
+// 開遊戲讀到 changelog 後呼叫一次（app.js showWhatsNew）
+export function noteBuild(version) {
+  if (buildVer || typeof version !== 'string' || !version) return;
+  buildVer = version;
+  try { localStorage.setItem(BUILD_KEY, JSON.stringify({ v: version, id: PAGE_ID })); } catch {}
+}
+export function staleBuild() {
+  if (!buildVer) return false;
+  const b = readBuild();
+  return Boolean(b && b.id !== PAGE_ID && b.v !== buildVer);
+}
+function reloadForNewBuild() {
+  if (staleReload) return; staleReload = true;
+  try { globalThis.console?.warn?.('[siang] 這一頁是舊版，換新版再存檔'); } catch {}
+  try { setTimeout(() => globalThis.location?.reload(), 0); } catch {}
+}
+
 const saveHooks = [];
 export const onSave = (fn) => { saveHooks.push(fn); };
 export function saveState(state) {
+  if (staleBuild()) { reloadForNewBuild(); return; }
   try {
     if (guardRaw) {
       let still = false; try { still = localStorage.getItem(KEY) === guardRaw; } catch { still = true; }

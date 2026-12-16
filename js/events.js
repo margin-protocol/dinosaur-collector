@@ -1,6 +1,6 @@
 // 異世活動框架（2.0 · 湘 11/25）：活動全部寫成資料，程式只寫一次。
 // 墨痕江湖（EVENT 001）是第一筆資料；下一個異世活動只要在 EVENT_DEFS 加一筆、放素材。
-// 存檔放 state.events[活動 id]，跟 state.battle.stages 分開（ensureBattle 會清掉不認得的關卡），
+// 存檔放 state.events[活動 id]，跟 state.battle.stages 分開（12/16 前的 ensureBattle 會清掉不認得的關卡），
 // 而且永遠不清除：活動結束後，通關紀錄、劇情、信物、商店購買都留著（之後可以復刻）。
 // 時間：一律用 eventNow()（GitHub Pages 回應的 Date 標頭校正過的時間，而且不會往回撥）。
 

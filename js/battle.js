@@ -6,7 +6,7 @@ import { teamFood, useFood, dropsFor, addIngredients, ingredientText, buffText, 
 // 討伐：派 1～3 位小湘去打敵人（像皮克敏那樣派遣，回來看戰報）。
 // 設計原則（皮寶 11/17）：剋制只影響效率與評分、不是通關必要條件；只有原味小湘也能打完入門關；
 // 戰敗提示依實際原因；保留分數、歷史最高與進步；徽章可以拿來特訓，讓下一次打得更好。
-import { CHARACTERS, SERIES, worldOf, grantMemorialEgg, characterDef } from './eggs.js';
+import { CHARACTERS, SERIES, worldOf, grantMemorialEgg, memorialEggHeld, characterDef } from './eggs.js';
 import { levelOf } from './affection.js';
 import { ensureGifts } from './gifts.js';
 import { todayKey } from './wishes.js';
@@ -222,7 +222,8 @@ export function ensureBattle(state) {
   const old = state.battle || {};
   const stages = {};
   for (const [id, v] of Object.entries(old.stages || {})) {
-    if (!ENEMIES[id] || !v) continue;
+    // 12/16 泰毅事件：不認識的關卡也留著（以前直接丟掉）。舊版遊戲讀到新版才有的關卡，不會再把紀錄刪掉
+    if (!v || typeof v !== 'object') continue;
     stages[id] = { stars: v.stars | 0, best: v.best | 0, last: v.last | 0, clears: v.clears | 0, tries: v.tries | 0 };
     if (isStr(v.firstAt)) stages[id].firstAt = v.firstAt; // 首次通關日期（改版前通關的沒有這個欄位）
     if (v.review && isStr(v.review.kind) && isStr(v.review.text)) stages[id].review = v.review; // 咕咕書評：結算時選定並保存
@@ -243,12 +244,39 @@ export function ensureBattle(state) {
     weekBest: Number.isSafeInteger(old.weekBest) ? old.weekBest : 0,
     wildWins: Number.isSafeInteger(old.wildWins) ? old.wildWins : 0,
     pages: Array.isArray(old.pages) ? old.pages.filter(isStr) : [], // 預留：收集到的特殊書頁 id
-    ...(old.keepsakes && typeof old.keepsakes === 'object' ? { keepsakes: Object.fromEntries(Object.entries(old.keepsakes).filter(([k, v]) => WORKDAY_KEEPSAKES.some((x) => x.id === k) && isStr(v))) } : {}), // 第五章信物（拿到的時間；沒拿過就不寫進存檔）
+    ...(old.keepsakes && typeof old.keepsakes === 'object' ? { keepsakes: Object.fromEntries(Object.entries(old.keepsakes).filter(([, v]) => isStr(v))) } : {}), // 主線信物（第五章起；拿到的時間；沒拿過就不寫進存檔。不認識的也留著，之後的章節用得到）
+    ...(isStr(old.workdayEggAt) ? { workdayEggAt: old.workdayEggAt } : {}),
     ...(old.gugu && typeof old.gugu === 'object' ? { gugu: { floor: old.gugu.floor | 0, dry: old.gugu.dry | 0, ...guguExtra(old.gugu) } } : {}), // 咕咕書架層數＋禁書保底（沒打過就不寫進存檔）
     ...(isStr(old.nightDay) ? { nightDay: old.nightDay, ...(Number.isSafeInteger(old.nightTix) && old.nightTix >= 0 ? { nightTix: Math.min(NIGHT.maxTickets, old.nightTix) } : {}) } : {}), // 連戰到天亮：夜戰券記帳日期＋剩幾張（沒用過、沒買過就不寫進存檔）
   };
+  repairWorkday(state);
   ensureWild(state);
   return state.battle;
+}
+
+// 12/16 泰毅事件：12/11 以前的舊版遊戲一直開著沒關，它存檔時會把不認識的第五章關卡和信物刪掉（舊版 ensureBattle 只留認識的關卡）。
+// 用舊版刪不掉的痕跡補回：拿過 No.142 或領過「本公司沒有勞資爭議」＝五關全過；看過某關的開打前劇場＝前一關打贏過。
+// 補回的紀錄：通關 1 次、1 星（原本幾星查不到）、信物照補；已經有通關紀錄的關卡不動
+export function repairWorkday(state) {
+  const b = state.battle; if (!b) return false;
+  const ids = WORKDAY_KEEPSAKES.map((k) => k.stage);
+  if (ids.every((id) => b.stages[id]?.clears)) return false;
+  const story = b.story || {};
+  const egg = (state.gifts?.eggs || []).find((e) => e?.character === WORKDAY_RESIDENT);
+  const allAt = state.dex?.[WORKDAY_RESIDENT]?.at || egg?.at || (memorialEggHeld(state, WORKDAY_RESIDENT) || state.achievements?.claimed?.includes?.('workday-5') ? new Date().toISOString() : null);
+  let fixed = false;
+  ids.forEach((id, i) => {
+    if (b.stages[id]?.clears) return;
+    const at = allAt || (i + 1 < ids.length ? story[`main:${ids[i + 1]}:before`] : null);
+    if (!isStr(at)) return;
+    const st = (b.stages[id] ||= { stars: 0, best: 0, last: 0, clears: 0, tries: 0 });
+    st.clears = 1; st.stars = Math.max(1, st.stars | 0); st.tries = Math.max(1, st.tries | 0); st.firstAt ||= at;
+    const ks = WORKDAY_KEEPSAKES[i].id;
+    if (!b.keepsakes?.[ks]) (b.keepsakes ||= {})[ks] = at;
+    fixed = true;
+  });
+  if (allAt && memorialEggHeld(state, WORKDAY_RESIDENT) && !b.workdayEggAt) { b.workdayEggAt = allAt; fixed = true; }
+  return fixed;
 }
 
 // 章節敵人或野生小怪（wild:<id>）都用這個取得資料
