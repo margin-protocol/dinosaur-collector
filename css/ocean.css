@@ -195,3 +195,13 @@ button.oc-bottle:not(.is-wait) .oc-bottle__svg { animation:oc-bob 3.2s ease-in-o
 :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog.oc-look-c :is(.oc-list button,.oc-item,.oc-secrets) { border-color:#8a7a6a55; background:#ffffff80; }
 :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog.oc-look-c .oc-list__no { color:#2f6f78; }
 :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .oc-dialog:is(.oc-look-b,.oc-look-c) .drawer-heading small { color:#2f6f78; }
+/* 12/17：答對拿到深海蛋，直接寫在閱讀題下面（toast 會被讀信視窗蓋住） */
+.oc-gain { display:flex; align-items:center; gap:10px; margin:12px 0 0; padding:10px 12px; border-radius:14px; border:1px solid color-mix(in srgb, var(--oc-gold) 55%, transparent); background:color-mix(in srgb, var(--oc-gold) 10%, transparent); animation:oc-gain-in .5s ease-out both; }
+.oc-gain img { width:56px; height:56px; margin:-6px -4px -6px -6px; object-fit:contain; flex:none; filter:drop-shadow(0 3px 6px #0005); }
+.oc-gain span { display:grid; gap:2px; }
+.oc-gain b { color:var(--oc-gold); font-size:14px; }
+.oc-gain small { font-size:12px; opacity:.8; }
+@keyframes oc-gain-in { from { opacity:0; transform:translateY(6px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .oc-gain { animation:none; } }
+/* 首頁瓶子：有新瓶子時除了發光，也跟布丁一樣掛一個小數字 */
+.room-ocean small[hidden] { display:none; }

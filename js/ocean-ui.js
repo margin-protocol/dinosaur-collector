@@ -122,6 +122,7 @@ export function setupOcean({ $, getState, commit, todayKey, test = false, toast,
         return `<button type="button" class="oc-opt${cls}" data-act="answer" data-i="${i}" ${ok ? 'disabled' : ''}><span>${'ABC'[i]}</span>${esc(t)}</button>`;
       }).join('')}</div>${!ok && wrongPick >= 0 ? '<p class="oc-hint">往回滑再讀一次信看看？答錯不會扣任何東西。</p>' : ''}</section>`];
       if (ok) {
+        if (l.from && n !== LAST_STORY) q.push(`<p class="oc-gain"><img src="assets/eggs/ocean/shell.webp" alt="" aria-hidden="true"><span><b>${esc(nameOf(l.from))}寄來一顆深海蛋</b><small>放在培育室的「選擇蛋」，想孵的時候拿出來</small></span></p>`); // 12/17：原本用 toast，被讀信視窗蓋住看不到
         q.push(`<section class="oc-reply"><h4>${r.reply == null ? '寫一封回信' : '你的回信'}</h4>${r.reply == null
           ? `<div class="oc-opts">${l.replies.map((x, i) => `<button type="button" class="oc-opt is-reply" data-act="reply" data-i="${i}"><span>${'ABC'[i]}</span><b>${esc(x.en)}</b><small>${esc(x.zh)}</small></button>`).join('')}</div><p class="oc-note">回信沒有對錯。</p>`
           : `<p class="oc-myreply">“${enHtml(l.replies[r.reply].en)}”<small>${esc(l.replies[r.reply].zh)}</small></p>`}</section>`);
@@ -211,13 +212,8 @@ export function setupOcean({ $, getState, commit, todayKey, test = false, toast,
       if (!res) return;
       if (!res.ok) { wrongPick = i; rerender(); return; }
       wrongPick = -1; rerender();
-      if (res.first) {
-        const bits = [];
-        if (res.egg) bits.push(`${nameOf(res.egg)}寄來一顆深海蛋（培育室蛋架）`);
-        if (res.recipe) bits.push('研究室出現新的配方');
-        if (bits.length) { toast?.(bits.join('｜')); onReward?.(); }
-      }
-      dlg.querySelector('.oc-reply')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (res.first && (res.egg || res.recipe)) onReward?.(); // 拿到什麼直接寫在閱讀題下面（.oc-gain／配方那行）；toast 在讀信視窗後面看不到
+      (dlg.querySelector('.oc-gain') || dlg.querySelector('.oc-reply'))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
     if (a === 'reply') { await act((s) => reply(s, view, i)); rerender(); dlg.querySelector('.oc-found')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }

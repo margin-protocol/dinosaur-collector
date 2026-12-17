@@ -4674,7 +4674,9 @@ function renderHomeOcean() {
   const room = $('home-ocean'); if (!room) return;
   const on = oceanOn() && state.seenIntro;
   room.hidden = !on;
-  room.classList.toggle('is-ready', on && !!nextBottle(state, todayKey(), { test: IS_TEST })?.ready);
+  const ready = on && !!nextBottle(state, todayKey(), { test: IS_TEST })?.ready;
+  room.classList.toggle('is-ready', ready);
+  if ($('ocean-new')) $('ocean-new').hidden = !ready; // 12/17 湘：新信只有淡淡藍光看不出來 → 跟布丁、愛心一樣掛小數字（同色細框，不是紅點）
   if (on) room.setAttribute('aria-label', `頁外來信：${oceanSub(state, todayKey(), IS_TEST)}`);
 }
 renderOceanEntry();
@@ -6804,6 +6806,7 @@ function todayItems() {
   if (state.seenIntro && !checkedToday(state)) add('checkin', '月簽到', `這個月已經簽 ${state.checkin?.days?.length || 0} 天，滿 28 天送星光蛋`, () => { $('today-dialog').close(); openCheckin(); });
   if (!$('daily-gift').hidden) add('gift', '領今天的見面禮', '首頁右邊的禮物', () => { $('today-dialog').close(); $('daily-gift').click(); });
   if (!$('letter-badge')?.hidden) add('letter', '看新的紙條', '首頁右邊的紙條', () => { $('today-dialog').close(); $('home-letter').click(); });
+  if ($('home-ocean') && !$('home-ocean').hidden && $('home-ocean').classList.contains('is-ready')) add('ocean', '撿今天的瓶中信', '首頁左邊的漂流瓶', () => { $('today-dialog').close(); openOcean(); });
   const done = state.wishes?.date === today ? state.wishes.done.length : 0;
   if (done < 3) add('wish', `完成今日願望（${done} / 3）`, '拍顏色、陪小湘、主題拍照各一個', () => showView('wish'));
   if (state.eggOffer) add('offer', '挑一顆新蛋', '小恐龍找到三顆蛋', () => showView('incubate'));
