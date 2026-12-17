@@ -5367,7 +5367,8 @@ function renderBattle() {
     const wh = document.createElement('h3'); wh.className = 'egg-choices__heading'; wh.textContent = '野外巡邏 · 今天的野生小怪';
     const wnote = document.createElement('p'); wnote.className = 'residents-intro';
     const wb = battle.weekBest(state);
-    wnote.textContent = `每天換一批，強度跟著你的隊伍變化。打跑的那隻今天不會再出現。${wb ? `本週最高分 ${wb}` : ''}`;
+    const wchest = battle.wildChestOf(state.battle.wild?.date); const wopen = Boolean(state.battle.wild?.chest);
+    wnote.textContent = `每天換一批，強度跟著你的隊伍變化。打跑一隻拿徽章、能量和化石。${wopen ? `🎁 今天的巡邏寶箱開過了（${wchest.label}）。` : `🎁 ${wild.length || battle.WILD_PER_DAY} 隻都打跑開巡邏寶箱，今天會開出 ${wchest.label}＋一份食材。`}${wb ? ` 本週最高分 ${wb}` : ''}`;
     const wgrid = document.createElement('div'); wgrid.className = 'battle-stages';
     const busyKeys = new Set(state.battle.active.map(a => a.enemy));
     wgrid.append(...wild.map(w => {

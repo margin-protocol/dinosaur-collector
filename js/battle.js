@@ -14,6 +14,7 @@ import { GUGU_REVIEWS, REVIEW_ORDER } from './gugu-reviews.js';
 import { SHELF, guguOn, starRewardText, shelfFloor, floorPower, floorBadges, recordGugu, milestoneText, GUGU_BOOK, GUGU_PAGES } from './gugu.js';
 import { HERO_SHOP, HERO_LINES, PARTY_LINES, PARTY_REPORT, heroOffer } from './badge-heroes.js';
 import { WEATHER_LINES } from './weather-lines.js';
+import { candyOf } from './candy.js';
 import { RECIPE_LINES } from './recipe-lines.js';
 import { FRIEND_LINES } from './friend-lines.js';
 import { NAP_LINES } from './nap-lines.js';
@@ -537,7 +538,7 @@ export function startBattle(state, enemyId, nos, { now = new Date(), rand = Math
   const advice = win ? null : diagnose(state, nos, enemyId, free.filter((no) => !nos.includes(no)));
   const prev = enemy.wild ? { stars: 0, best: b.weekBest, last: wildEntry?.last || 0, clears: 0, tries: wildEntry?.tries || 0 } : ev ? { last: 0, ...(progressOf(state, ev.eventId).stages[ev.stageId] || { stars: 0, best: 0, clears: 0, tries: 0 }) } : sd ? { last: 0, ...(state.side?.lines?.[sd.lineId]?.stages?.[sd.stageId] || { stars: 0, best: 0, clears: 0, tries: 0 }) } : (b.stages[enemyId] || { stars: 0, best: 0, last: 0, clears: 0, tries: 0 });
   const loot = enemy.wild
-    ? (win ? { badges: Math.max(1, Math.round((enemy.boss ? 3 : 1) * enemy.reward)), energy: Math.round(enemy.power * 0.4 * enemy.reward), fossils: (enemy.trait.id === 'shiny' ? 3 : 0) + (enemy.boss ? 2 : 0) } : { badges: 0, energy: 5, fossils: 0 })
+    ? (win ? wildLoot(enemy) : { badges: 0, energy: 5, fossils: 0 })
     : win
       ? { badges: enemy.boss ? 3 : enemy.floor ? floorBadges(enemy.floor) : 1, energy: Math.round(enemy.power * (0.5 + 0.1 * stars)), fossils: enemy.boss ? 3 : 0, firstBoss: enemy.boss && !prev.clears }
       : { badges: 0, energy: 5, fossils: 0 };
@@ -580,7 +581,7 @@ export function collectBattle(state, id, now = new Date(), rand = Math.random) {
   const [battle] = b.active.splice(i, 1);
   const { report: r } = battle; const isEvent = battle.enemy.startsWith('event:'); const isSide = battle.enemy.startsWith('side:');
   const enemy = isEvent || isSide ? (battle.snapshot || enemyFor(state, battle.enemy)) : battle.snapshot ? wildEnemy(battle.snapshot) : ENEMIES[battle.enemy];
-  let st, evGain = null, sideGain = null;
+  let st, evGain = null, sideGain = null, wildChest = null;
   countBondRuns(state, battle.nos);
   if (isSide) {
     // 系列支線：進度記在 state.side
@@ -600,6 +601,7 @@ export function collectBattle(state, id, now = new Date(), rand = Math.random) {
     st = { best: b.weekBest, clears: r.win ? 1 : 0 };
     if (r.score > b.weekBest) b.weekBest = r.score;
     if (r.win) b.wildWins += 1;
+    if (r.win) wildChest = openWildChest(state, now, rand);
   } else {
     st = (b.stages[battle.enemy] ||= { stars: 0, best: 0, last: 0, clears: 0, tries: 0 });
     st.tries += 1; st.last = r.score;
@@ -618,7 +620,7 @@ export function collectBattle(state, id, now = new Date(), rand = Math.random) {
   for (const no of battle.nos) b.rest[no] = restUntil;
   // 連戰到天亮：每一場都算進討伐場數／勝場（成就用）；首勝、信物、劇情照舊只看第一場
   if (r.night?.runs > 0) { b.total += r.night.runs; b.wins += Math.max(0, r.night.wins | 0); } else { b.total += 1; if (r.win) b.wins += 1; }
-  const gains = [r.night && `🌙 連戰 ${r.night.runs} 場（贏 ${r.night.wins} 場）· 獎勵 5 折`, r.loot.badges && `徽章 +${r.loot.badges}${r.loot.fullSeries ? `（含全隊都是${SERIES[enemy.weak?.[0]]?.short || ''}小湘 +${r.loot.fullSeries}）` : ''}`, r.loot.energy && `+${r.loot.energy} 能量`, r.loot.fossils && `+${r.loot.fossils} 化石`, r.loot.firstBoss && '第一次打倒 Boss：願望蛋 +1', r.loot.ingredients?.length && `食材：${ingredientText(r.loot.ingredients)}`, r.loot.starBonus && `再次三星 ⭐ +${r.loot.starBonus.fossils} 化石`, evGain?.tokens && `${EVENT_DEFS[enemy.event]?.token.icon || ''} ${EVENT_DEFS[enemy.event]?.token.name || '代幣'} +${evGain.tokens}`, evGain?.daily && `☀️ 今日首勝：${EVENT_DEFS[enemy.event]?.token.name || '代幣'} +${evGain.daily}`, evGain?.keepsake && `信物「${evGain.keepsake.name}」`, evGain?.title && `五件信物收齊：稱號「${EVENT_DEFS[enemy.event]?.titles?.[evGain.title] || ''}」`, sideGain?.fossils && `+${sideGain.fossils} 化石${sideGain.first ? '（首勝）' : sideGain.weekly ? '（本週首勝）' : ''}`, sideGain?.home && `🤝 ${SERIES[sideGain.series]?.short || ''}小湘同行 +${sideGain.home} 化石`, r.lootHalf && '💰 經濟制裁：能量、化石減半', sideGain?.candy && `🍬 ${SERIES[sideGain.series]?.short || ''}星光糖 +${sideGain.candy}（現在 ${state.side?.candy?.[sideGain.series] | 0} 顆・到圖鑑點${SERIES[sideGain.series]?.short || ''}小湘餵它升星）`, sideGain?.keepsake && `信物「${sideGain.keepsake.name}」`, sideGain?.title && `全線三星：稱號「${sideGain.title}」`, sideGain?.complete && `「${sideGain.lineName}」全線通關！`, sideGain?.resident && `🥚 ${characterDef(sideGain.resident)?.name || ''}的紀念蛋送到蛋架了`, guguGain?.floor && `📚 爬上書架第 ${guguGain.floor} 層`, guguGain?.milestone && `🏆 第 ${guguGain.milestone.floor} 層里程碑：${milestoneText(guguGain.milestone)}`, guguGain?.starUp && `⭐ 第 ${guguGain.starUp.floor} 層 ${'★'.repeat(guguGain.starUp.to)}${'☆'.repeat(3 - guguGain.starUp.to)}（原本 ${guguGain.starUp.from} 星）`, ...(guguGain?.starRewards || []).map((x) => `🌟 書架星星 ${x.at} 顆：${starRewardText(x)}`), guguGain?.page && `📜 禁書一頁「${guguGain.page.title}」（${guguGain.pages} / ${GUGU_PAGES.length}）`].filter(Boolean);
+  const gains = [r.night && `🌙 連戰 ${r.night.runs} 場（贏 ${r.night.wins} 場）· 獎勵 5 折`, r.loot.badges && `徽章 +${r.loot.badges}${r.loot.fullSeries ? `（含全隊都是${SERIES[enemy.weak?.[0]]?.short || ''}小湘 +${r.loot.fullSeries}）` : ''}`, r.loot.energy && `+${r.loot.energy} 能量`, r.loot.fossils && `+${r.loot.fossils} 化石`, r.loot.firstBoss && '第一次打倒 Boss：願望蛋 +1', r.loot.ingredients?.length && `食材：${ingredientText(r.loot.ingredients)}`, r.loot.starBonus && `再次三星 ⭐ +${r.loot.starBonus.fossils} 化石`, evGain?.tokens && `${EVENT_DEFS[enemy.event]?.token.icon || ''} ${EVENT_DEFS[enemy.event]?.token.name || '代幣'} +${evGain.tokens}`, evGain?.daily && `☀️ 今日首勝：${EVENT_DEFS[enemy.event]?.token.name || '代幣'} +${evGain.daily}`, evGain?.keepsake && `信物「${evGain.keepsake.name}」`, evGain?.title && `五件信物收齊：稱號「${EVENT_DEFS[enemy.event]?.titles?.[evGain.title] || ''}」`, sideGain?.fossils && `+${sideGain.fossils} 化石${sideGain.first ? '（首勝）' : sideGain.weekly ? '（本週首勝）' : ''}`, sideGain?.home && `🤝 ${SERIES[sideGain.series]?.short || ''}小湘同行 +${sideGain.home} 化石`, r.lootHalf && '💰 經濟制裁：能量、化石減半', sideGain?.candy && `🍬 ${SERIES[sideGain.series]?.short || ''}星光糖 +${sideGain.candy}（現在 ${state.side?.candy?.[sideGain.series] | 0} 顆・到圖鑑點${SERIES[sideGain.series]?.short || ''}小湘餵它升星）`, sideGain?.keepsake && `信物「${sideGain.keepsake.name}」`, sideGain?.title && `全線三星：稱號「${sideGain.title}」`, sideGain?.complete && `「${sideGain.lineName}」全線通關！`, sideGain?.resident && `🥚 ${characterDef(sideGain.resident)?.name || ''}的紀念蛋送到蛋架了`, guguGain?.floor && `📚 爬上書架第 ${guguGain.floor} 層`, guguGain?.milestone && `🏆 第 ${guguGain.milestone.floor} 層里程碑：${milestoneText(guguGain.milestone)}`, guguGain?.starUp && `⭐ 第 ${guguGain.starUp.floor} 層 ${'★'.repeat(guguGain.starUp.to)}${'☆'.repeat(3 - guguGain.starUp.to)}（原本 ${guguGain.starUp.from} 星）`, ...(guguGain?.starRewards || []).map((x) => `🌟 書架星星 ${x.at} 顆：${starRewardText(x)}`), guguGain?.page && `📜 禁書一頁「${guguGain.page.title}」（${guguGain.pages} / ${GUGU_PAGES.length}）`, wildChest && `🎁 今天 ${WILD_PER_DAY} 隻都打跑了！巡邏寶箱：${wildChestText(wildChest)}`].filter(Boolean);
   const firstClear = r.win && st.clears === 1;
   // 第五章信物：第一次打贏拿一件，五件收齊送準時下班・小湘（紀念蛋，不進蛋池）
   let workday = null;
@@ -742,6 +744,38 @@ export function wildEnemy(w) {
     emoji: base.emoji, art: base.art, power: w.power, minutes: Math.round(base.minutes * (w.boss ? 1 : 0.8)), weak: w.weak, reward: trait.reward * (w.boss ? 1.5 : 1),
     intro: `${trait.line}${base.intro}`, weakHit: base.weakHit, weakTag: base.weakTag, win: base.win, lose: base.lose, clue: null, story: null,
   };
+}
+
+// 野生小怪打贏的獎勵（湘 12/17 選 B：每隻小加量＋全清寶箱）
+export const WILD_BONUS = { badges: 1, fossils: 1 };
+export function wildLoot(enemy) {
+  return {
+    badges: Math.max(1, Math.round((enemy.boss ? 3 : 1) * enemy.reward)) + WILD_BONUS.badges,
+    energy: Math.round(enemy.power * 0.4 * enemy.reward),
+    fossils: WILD_BONUS.fossils + (enemy.trait.id === 'shiny' ? 3 : 0) + (enemy.boss ? 2 : 0),
+  };
+}
+// 今日巡邏寶箱：當天的野生小怪全部打跑自動打開，三種每天輪流，另外都附一份食材
+export const WILD_CHESTS = [
+  { kind: 'wish', label: '願望蛋 1 顆' },
+  { kind: 'candy', rarity: 'R', label: 'R 星光糖 1 顆' },
+  { kind: 'fossils', n: 15, label: '15 化石' },
+];
+export const wildChestOf = (date = todayKey()) => WILD_CHESTS[Math.floor(Date.parse(`${date}T00:00:00Z`) / 864e5) % WILD_CHESTS.length] || WILD_CHESTS[0];
+export const wildChestText = (c) => [c.label, c.ingredients?.length && `食材：${ingredientText(c.ingredients)}`].filter(Boolean).join('、');
+export function openWildChest(state, now = new Date(), rand = Math.random) {
+  const w = state.battle?.wild;
+  if (!w?.list?.length || w.chest || !w.list.every((x) => x.defeated)) return null;
+  const chest = { ...wildChestOf(w.date) };
+  if (chest.kind === 'wish') { state.wishEgg ||= { stock: 0 }; state.wishEgg.stock = (state.wishEgg.stock | 0) + 1; }
+  else if (chest.kind === 'candy') { const c = candyOf(state); c[chest.rarity] += 1; }
+  else state.fossils = (state.fossils || 0) + chest.n;
+  const chapterNo = Math.max(...CHAPTERS.filter((c) => unlocked(state, c.stages[0])).map((c) => c.id), 1);
+  const pool = chapterPool(chapterNo);
+  chest.ingredients = pool.length ? [pool[Math.floor(rand() * pool.length) % pool.length].id] : [];
+  addIngredients(state, chest.ingredients);
+  w.chest = now.toISOString();
+  return chest;
 }
 
 // 每天換一批：強度從「很好打」到「要努力」，偶爾有閃亮小怪或流浪 Boss
