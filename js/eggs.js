@@ -561,8 +561,8 @@ const CHARACTER_TABLE = {
   // 湘 12/14 立繪：青蛙小湘（湘定 R、動物）；名字、全部文案德寶寫，docs/SIANG_145_FROG.md。R 動物，蛋池比照柴犬（普通 5／願望 6／暗號 8）
   '145': { no: '145', name: '青蛙小湘', rarity: 'R', line: "「親我也不會變成王子喔。我本來就是青蛙，青蛙比較好當。」", image: 'siang-145-frog', series: 'animals' },
   // 湘 12/14 立繪：蜥蜴、松鼠小湘（146 湘說是蜥蜴，不是守宮；爬爬梗湘說可以留）（比照 145 青蛙 R 動物）；名字、全部文案德寶寫，docs/SIANG_146-147_LIZARD_SQUIRREL.md
-  '146': { no: '146', name: '蜥蜴小湘', rarity: 'R', line: "「讓我先在石頭上曬十分鐘太陽，曬暖了才跑得動！」", image: 'siang-146-gecko', series: 'animals' },
-  '147': { no: '147', name: '松鼠小湘', rarity: 'R', line: "「我在後院埋了三十七顆橡實。……位置我記得兩顆。」", image: 'siang-147-squirrel', series: 'animals' },
+  '146': { no: '146', name: '蜥蜴小湘', rarity: 'R', line: "「讓我先在石頭上曬十分鐘太陽，曬暖了才跑得動！」", image: 'siang-146-gecko-v2', series: 'animals' },
+  '147': { no: '147', name: '松鼠小湘', rarity: 'R', line: "「我在後院埋了三十七顆橡實。……位置我記得兩顆。」", image: 'siang-147-squirrel-v2', series: 'animals' },
   '148': { no: '148', name: '極光小湘', rarity: 'SSR', line: "「快點快點！它在動了，再晚一分鐘就換形狀了！」", image: 'siang-148-aurora-v2', series: 'weather' },
   '149': { no: '149', name: '月蝕小湘', rarity: 'SSR', line: "「下一次月全食的時間我抄好了。那天晚上，把時間空下來給我。」", image: 'siang-149-lunar-eclipse', series: 'weather' },
   '150': { no: '150', name: '日蝕小湘', rarity: 'SSR', line: "「戴好眼鏡！只有全黑那幾分鐘可以拿下來，到時候我會喊你！」", image: 'siang-150-solar-eclipse', series: 'weather' },

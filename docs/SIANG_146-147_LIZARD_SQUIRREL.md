@@ -18,3 +18,6 @@
 - 立繪原檔：/mnt/project-files/between-pages/siang-146-gecko/、siang-147-squirrel/original.jpeg。去背 cutout-1926.py，PROTECT 保護臉（146 另保護帽子眼睛高光）。
 
 全部文案都已接進遊戲，沒有待接文案。
+
+## 12/17 換立繪
+湘 12/17 交兩張場景版（墨綠底、森林／岩洞微縮場景＋提燈），換成 siang-146-gecko-v2、siang-147-squirrel-v2。原檔與腳本在 /mnt/project-files/between-pages/siang-146-147-v2/：colorbg.py 去純色底（含被包住的底色口袋），glow.py 把提燈的光暈轉成半透明暖光（不然在淺色底會是一圈墨綠）。
