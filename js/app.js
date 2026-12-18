@@ -94,7 +94,7 @@ const { noteServerTime } = events;
 // 測試服（?test）：活動當作已經開跑 73 小時，上卷、下卷都能直接進去
 import { IS_TEST, TEST_EVENT_HOURS_IN } from './test-server.js';
 if (IS_TEST) for (const def of Object.values(events.EVENT_DEFS)) if (def.start || def.testStart) def.start = new Date(Date.now() - (def.testHoursIn ?? TEST_EVENT_HOURS_IN) * 3600e3).toISOString(); // testStart：還沒排正式時間的活動，測試服照樣開
-try { if (navigator.webdriver) for (const id of Object.keys(events.EVENT_DEFS)) { const v = localStorage.getItem(`siang-collector:test-event-start:${id}`); if (v) events.EVENT_DEFS[id].start = v === 'null' ? null : v; } } catch {}
+try { if (navigator.webdriver) for (const id of Object.keys(events.EVENT_DEFS)) { const v = localStorage.getItem(`siang-collector:test-event-start:${id}`); if (v) { events.EVENT_DEFS[id].start = v === 'null' ? null : v; events.EVENT_DEFS[id].retired = false; } } } catch {}
 import { SEGMENTS, STAKES, WHEEL_SPINS, spin as spinWheel, spinsLeft } from './wheel.js';
 import { setupSudoku, sudokuOn } from './sudoku-ui.js';
 import { setupOcean, oceanSub } from './ocean-ui.js';
@@ -1000,7 +1000,7 @@ function eggCard(egg) {
         : egg.id === 'weather' ? `持有 ${stock} 顆（每天第一次感應到天氣時取得）`
         : egg.id === 'cipher' ? `持有 ${stock} 顆（輸入湘給的暗號、完成她的委託時取得）`
         : egg.id === 'star' ? `持有 ${stock} 顆（月簽到滿 28 天取得，一定是 SR 以上）`
-        : egg.id === 'mohen' ? `持有 ${stock} 顆（墨痕江湖活動期間，在墨玉閣用墨玉兌換）`
+        : egg.id === 'mohen' ? `持有 ${stock} 顆（墨痕江湖活動已結束，手上的蛋照樣能孵，也能拿去換）`
         : egg.id === 'nl' ? `持有 ${stock} 顆（冬日奇譚活動期間，在冬日小舖用星火兌換）`
         : egg.id === 'dice' ? `持有 ${stock} 顆（骰命之書：第一次翻到命運書頁時收到）`
         : egg.id === 'qh' ? `持有 ${stock} 顆（權衡之書：第一次翻到終局時收到）`
@@ -2629,7 +2629,7 @@ function howToGet(c) {
   if (c.no === 'MW-024' || c.no === 'MW-025') return state.dex[c.no] ? '異世副本「潮汐之下」：在霧汐鎮偶然遇見他' : '異世副本「潮汐之下」：霧汐鎮裡，好像有人一直在休假……';
   if (c.no === nlRun.RUNAWAY_NO) return '異世活動「冬日奇譚」：活動期間她會突然從畫面跑過去，抓到三次就會來你家';
   if (EGGS.nl.pool[c.no]) return '異世活動「冬日奇譚」：冬日蛋（活動卡池），在冬日小舖用星火兌換';
-  if (c.no === '117' || c.no === 'MO-001' || EGGS.mohen.pool[c.no]) return c.no === 'MO-001' ? '異世活動「墨痕江湖」：墨痕蛋（活動卡池），或在墨玉閣用 500 墨玉直接兌換' : '異世活動「墨痕江湖」：墨痕蛋（活動卡池）';
+  if (c.no === '117' || c.no === 'MO-001' || EGGS.mohen.pool[c.no]) return '異世活動「墨痕江湖」限定（活動已結束）：當時的墨痕蛋卡池' + (c.no === 'MO-001' ? '，或墨玉閣直接兌換' : '');
   const eggs = Object.values(EGGS).filter(e => (e.mix ? e.pool[c.no] : activePool(e)?.[c.no])).map(e => e.name);
   return eggs.length ? `${eggs.join('、')}可能孵出` : '特殊方式取得';
 }
@@ -6635,6 +6635,42 @@ function dialogueParas(text, maxLen) {
 function setParas(node, text, maxLen = 70, dialogue = false) { node.replaceChildren(...(dialogue ? dialogueParas(text, maxLen) : storyParas(text, maxLen)).map(t => el('span', 'para', t))); }
 const storyBox = (text) => { const box = el('div', 'archive-text'); box.append(...storyParas(text).map(t => el('p', '', t))); return box; };
 let archiveSeries = 'all';
+// 撤下的異世活動（湘 12/18 墨痕江湖）：討伐頁活動區收掉後，看過的劇情、拿到的信物故事搬到這裡重看（只讀存檔）
+function retiredEventArchive() {
+  const out = [];
+  for (const def of Object.values(events.EVENT_DEFS)) {
+    if (!def.retired) continue;
+    const prog = state.events?.[def.id]; if (!prog) continue;
+    const rows = []; const stageRows = [];
+    for (const sid of events.stageOrder(def)) {
+      const st = def.stages[sid]; const pst = prog.stages?.[sid] || {}; const base = `${def.id}:${sid}`;
+      const btns = [];
+      if ((prog.story?.[`${sid}:before`] || pst.tries || pst.clears) && epilogue.has(`${base}:before`)) btns.push(epilogueButton(`${base}:before`, '▶ 開打前'));
+      if (pst.clears && epilogue.has(`${base}:after`)) btns.push(epilogueButton(`${base}:after`, '▶ 打完後'));
+      if (!btns.length) continue;
+      const row = el('div', 'archive-event-row'); row.append(el('b', '', `${st.label}　${st.title}`));
+      const go = el('div', 'battle-story__play'); go.append(...btns); row.append(go); stageRows.push(row);
+    }
+    if (stageRows.length) { const det = el('details', 'archive-card archive-story'); const sum = el('summary'); sum.append(el('b', '', `📖 關卡劇情 · ${stageRows.length} 關`)); det.append(sum, ...stageRows); rows.push(det); }
+    const ks = def.keepsakes?.list || []; const owned = ks.filter(k => prog.keepsakes?.[k.id]);
+    if (owned.length) {
+      const row = el('div', 'archive-card archive-event-row'); row.append(el('b', '', `信物 ${owned.length} / ${ks.length}`));
+      const go = el('div', 'battle-story__play');
+      go.append(...owned.filter(k => epilogue.has(`${def.id}:keepsake:${k.id}`)).map(k => epilogueButton(`${def.id}:keepsake:${k.id}`, `▶ ${k.name}`)));
+      if (owned.length === ks.length && epilogue.has(`${def.id}:keepsake:complete`)) go.append(epilogueButton(`${def.id}:keepsake:complete`, '▶ 五件信物・收齊'));
+      row.append(go); rows.push(row);
+    }
+    if (def.id === studio.EVENT_ID) {
+      const seen = state.studioJh?.seen || {}; const btns = [['opening', '▶ 江湖開業第一日'], ['merge', '▶ 不祥的金光']].filter(([k]) => seen[k] && epilogue.has(`studio:${k}`)).map(([k, t]) => epilogueButton(`studio:${k}`, t));
+      if (btns.length) { const row = el('div', 'archive-card archive-event-row'); row.append(el('b', '', '頁邊茶肆')); const go = el('div', 'battle-story__play'); go.append(...btns); row.append(go); rows.push(row); }
+    }
+    if (!rows.length) continue;
+    const sec = el('section', 'archive-section');
+    sec.append(el('h3', 'archive-section__title', `${def.name.replace(/^異世・/, '')}《${def.subtitle}》`), el('p', 'archive-note', '活動已結束，你看過的劇情收在這裡。'), ...rows);
+    out.push(sec);
+  }
+  return out;
+}
 function lockedCard(text) { const c = el('div', 'archive-card is-locked'); c.append(el('b', '', '🔒 ？？？'), el('small', '', text)); return c; }
 function renderArchive() {
   const ba = battleArchive(state); const bo = bondArchive(state); const tr = travelArchive(state);
@@ -6673,6 +6709,7 @@ function renderArchive() {
       if (x.file.locked) continue;
       const sec = el('section', 'archive-section'); sec.append(el('h3', 'archive-section__title', x.title), stageCard(x.file)); body.append(sec);
     }
+    for (const sec of retiredEventArchive()) body.append(sec);
     const pages = el('section', 'archive-section');
     if (!ba.pages.slots.length) pages.append(el('h3', 'archive-section__title', `特殊書頁 ${ba.pages.owned.length}`), lockedCard('這一頁還是空白的……咕咕說，有些故事要等時候到了才會出現。'));
     else { // 咕咕的禁書（湘 11/28 方案 A）：拿到的照順序顯示，沒拿到的是空白頁

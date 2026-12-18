@@ -12,10 +12,10 @@ await r.locator('#rv-claim').click();await r.locator('#rv-backup:not([hidden])')
 await r.click('#key-generate');await r.waitForFunction(()=>document.querySelector('#key-public').value.length>20);
 const pub=JSON.parse(await r.inputValue('#key-public'));
 await r.click('#tab-all');assert.ok(await r.locator('#all-locked').isHidden(),'登入又有印章就不顯示鎖住提示');
-// 全服信：100 墨玉＋50 化石＋2 顆星光蛋；按兩次才寄
+// 全服信：100 徽章＋50 化石＋2 顆星光蛋；按兩次才寄
 await r.fill('#bc-title','謝謝大家一起闖江湖');await r.fill('#bc-body','各位飼養員：\n墨痕江湖開跑啦！\n—— 湘 ♡');
-await r.fill('#bc-moyu','100');await r.fill('#bc-fossils','50');await r.fill('#bc-egg-star','2');
-assert.match(await r.textContent('#bc-preview'),/50 化石碎片、100 墨玉、2 顆星光蛋/);
+await r.fill('#bc-badges','100');await r.fill('#bc-fossils','50');await r.fill('#bc-egg-star','2');
+assert.match(await r.textContent('#bc-preview'),/50 化石碎片、100 枚討伐徽章、2 顆星光蛋/);
 await r.click('#bc-send');assert.match(await r.textContent('#bc-status'),/確認一下/);
 await r.click('#bc-send');await r.waitForFunction(()=>/寄出了/.test(document.getElementById('bc-status').textContent));
 await r.waitForFunction(()=>/已經有 0 人領了禮物/.test(document.getElementById('bc-list').textContent));
@@ -39,11 +39,11 @@ const save=(g)=>g.evaluate(()=>JSON.parse(localStorage.getItem('siang-collector:
 const g=await game();
 await g.waitForFunction(()=>JSON.parse(localStorage.getItem('siang-collector:v1')).letters.mail.some(m=>m.id.startsWith('all-')),null,{timeout:15000});
 let s=await save(g);const mail=s.letters.mail.find(m=>m.all);assert.equal(mail.gifts.length,3);assert.ok(!mail.giftAt);
-const before={fossils:s.fossils||0,star:(s.gifts.eggs||[]).filter(e=>e.egg==='star').length};
+const before={fossils:s.fossils||0,badges:s.battle?.badges||0,star:(s.gifts.eggs||[]).filter(e=>e.egg==='star').length};
 if(STYLE===''||STYLE==='c'){
   // 預設 c：一收到就跳信封小卡
   await g.locator('#bc-pop[open]').waitFor({timeout:30000});
-  assert.match(await g.textContent('#bc-pop-chips'),/×100墨玉/);assert.equal(await g.locator('#bc-pop-chips .gift-chip').count(),3);
+  assert.match(await g.textContent('#bc-pop-chips'),/×100討伐徽章/);assert.equal(await g.locator('#bc-pop-chips .gift-chip').count(),3);
   if(process.env.SHOT_POP)await g.screenshot({path:process.env.SHOT_POP});
   await g.click('#bc-pop-ok');await g.locator('#bc-pop').waitFor({state:'hidden'});
   s=await save(g);assert.ok(s.letters.mail.find(m=>m.all).giftAt);assert.ok(s.letters.read.includes(mail.id),'按收下也算讀過');
@@ -52,16 +52,16 @@ await g.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.clos
 await g.click('#home-letter');await g.locator('#letter-box[open]').waitFor();
 assert.match(await g.textContent('#letter-list'),/湘寄給大家的/);
 await g.locator('.letter-item',{hasText:'謝謝大家一起闖江湖'}).click();await g.locator('#letter-read[open]').waitFor();
-if(STYLE==='a'){await g.waitForFunction(()=>/已收下/.test(document.getElementById('letter-read-gift').textContent));assert.match(await g.textContent('#letter-read-gift'),/50 化石碎片、100 墨玉、2 顆星光蛋/);}
+if(STYLE==='a'){await g.waitForFunction(()=>/已收下/.test(document.getElementById('letter-read-gift').textContent));assert.match(await g.textContent('#letter-read-gift'),/50 化石碎片、100 枚討伐徽章、2 顆星光蛋/);}
 else{
   if(STYLE==='b'){assert.equal(await g.textContent('#letter-read-claim'),'收下禮物');if(process.env.SHOT_LETTER_BEFORE)await g.screenshot({path:process.env.SHOT_LETTER_BEFORE});await g.click('#letter-read-claim');}
   await g.waitForFunction(()=>/已收下/.test(document.getElementById('letter-read-claim').textContent));
   assert.ok(await g.locator('#letter-read-chips.is-got').isVisible());assert.ok(await g.locator('#letter-read-gift').isHidden());
 }
-s=await save(g);assert.equal(s.fossils,before.fossils+50);assert.equal(s.events.mo.tokens,100);assert.equal(s.gifts.eggs.filter(e=>e.egg==='star').length,before.star+2);
+s=await save(g);assert.equal(s.fossils,before.fossils+50);assert.equal(s.battle.badges,before.badges+100);assert.equal(s.gifts.eggs.filter(e=>e.egg==='star').length,before.star+2);
 if(process.env.SHOT_LETTER)await g.screenshot({path:process.env.SHOT_LETTER});
 // 重新整理：不會再收一次
-await g.reload();await g.waitForTimeout(2500);s=await save(g);assert.equal(s.letters.mail.filter(m=>m.all).length,1);assert.equal(s.events.mo.tokens,100);
+await g.reload();await g.waitForTimeout(2500);s=await save(g);assert.equal(s.letters.mail.filter(m=>m.all).length,1);assert.equal(s.battle.badges,before.badges+100);
 // 兌換碼
 const redeem=async(gg,text)=>{await gg.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));await gg.click('#open-center');await gg.click('#open-code');await gg.fill('#code-input',text);await gg.click('#code-submit');await gg.waitForFunction(()=>{const t=document.getElementById('code-status').textContent;return t&&t!=='確認中…';});return gg.textContent('#code-status');};
 const energy0=(await save(g)).energy;

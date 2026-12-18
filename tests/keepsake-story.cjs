@@ -8,7 +8,7 @@ const ctx=await b.newContext({viewport:{width:W,height:800},isMobile:true,hasTou
 const shot=async(name)=>{if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}/${name}-${W}.png`});};
 await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
 const start=async()=>{await p.reload();await p.waitForTimeout(300);if(await p.locator('#intro-ok').isVisible().catch(()=>false))await p.click('#intro-ok');
-  await p.evaluate(async()=>{const E=await import('/js/events.js');E.EVENT_DEFS.mo.start=localStorage.getItem('siang-collector:event-start-test');});
+  await p.evaluate(async()=>{const E=await import('/js/events.js');E.EVENT_DEFS.mo.start=localStorage.getItem('siang-collector:event-start-test');E.EVENT_DEFS.mo.retired=false;});
   await p.evaluate(()=>document.getElementById('open-battle')?.click());await p.waitForTimeout(500);};
 await p.evaluate(({theme})=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=30;
   const team=['001','002','003','004','005','006'];s.dex=Object.fromEntries(team.map(n=>[n,{at:'x',dup:5}]));s.battle={stages:{},train:Object.fromEntries(team.map(n=>[n,30]))};

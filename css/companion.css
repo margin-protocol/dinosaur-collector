@@ -523,6 +523,10 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .archive-card { position:relative; padding:11px 13px; border-radius:14px; background:#ffffff0b; border:1px solid #ffffff14; box-shadow:inset 0 1px 0 #ffffff0d; }
 .archive-card::after { content:''; position:absolute; right:0; top:0; width:14px; height:14px; border-radius:0 14px 0 6px; background:linear-gradient(225deg,#e3b6a040 50%,transparent 50%); } /* 書頁摺角 */
 .archive-card.is-locked { display:grid; gap:2px; opacity:.6; background:#00000026; border-style:dashed; border-color:#e3b6a033; }
+.archive-event-row { display:grid; gap:2px; margin-top:10px; }
+.archive-card.archive-event-row { margin-top:0; } /* 撤下的活動劇情（湘 12/18） */
+.archive-event-row .battle-story__play { flex-wrap:wrap; margin:6px 0 0; }
+.archive-event-row .epilogue-cta { flex:1 1 calc(50% - 4px); min-height:40px; font-size:13px; }
 .archive-card.is-locked::after { display:none; }
 .archive-card.is-locked b { font-size:13px; color:#f6e6dcb3; } .archive-card.is-locked small { font-size:11px; color:#f6e6dc80; }
 .archive-story summary { display:flex; align-items:center; gap:8px; cursor:pointer; list-style:none; }

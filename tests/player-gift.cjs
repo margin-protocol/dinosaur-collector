@@ -36,9 +36,9 @@ assert.match(await r.textContent('#pl-gift-preview'),/朋朋會收到：150 能�
 await r.fill('#pl-gift-egg-date','2');await r.locator('#pl-gift .gf__tile',{hasText:'暗號蛋'}).getByRole('button',{name:'+1'}).click();await r.selectOption('#pl-gift-char','001');
 assert.match(await r.textContent('#pl-gift-preview'),/一顆暗號蛋、2 顆約會蛋、一顆暗號蛋（裡面是.+）/);
 // 超過 8 樣不能寄
-for(const id of ['wish','weather','star','mohen'])await r.fill(`#pl-gift-egg-${id}`,'1');
+for(const id of ['wish','weather','star'])await r.fill(`#pl-gift-egg-${id}`,'1');
 assert.match(await r.textContent('#pl-gift-preview'),/最多 8 樣/);assert.ok(await r.locator('#pl-gift-send').isDisabled());
-for(const id of ['wish','weather','star','mohen'])await r.fill(`#pl-gift-egg-${id}`,'');
+for(const id of ['wish','weather','star'])await r.fill(`#pl-gift-egg-${id}`,'');
 await r.fill('#pl-gift-body','謝謝你幫忙抓 bug！');
 if(process.env.SHOT)await r.screenshot({path:`${process.env.SHOT}-review.png`,fullPage:true});
 assert.equal(await r.evaluate(()=>document.documentElement.scrollWidth),width,'no horizontal scroll');

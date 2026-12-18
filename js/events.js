@@ -27,6 +27,7 @@ export const EVENT_DEFS = {
     subtitle: '十萬兩紅妝',
     titles: { 'mo-pen': '執筆入江湖', 'mo-unwed': '紅妝不嫁' }, // 活動稱號：墨玉閣買／信物收齊
     tagline: '江湖有盡，書頁無涯。',
+    retired: true, // 湘 12/18：活動結束，撤下討伐頁活動區、墨痕蛋分類（手上還有墨痕蛋的照樣能孵）；劇情移到故事檔案館重看
     start: '2026-11-26T12:00:00+08:00', // 湘 11/25：明天開始（中午 12 點）；下卷 11/29 12:00、討伐到 12/10、墨玉閣到 12/17
     poolArt: { up: 'assets/events/mo/pool-up.webp', down: 'assets/events/mo/pool-down.webp' }, // 墨玉閣墨痕蛋上方的卡池圖：下卷開放後換 down（德寶合成，湘 11/25 OK）
     keyArt: 'assets/events/mo/key-visual.webp', // 湘 11/25 主視覺（聞止水護海棠新娘），人物在右半，左邊留給文字
@@ -212,8 +213,9 @@ export function teaserEvents(nowMs) {
   return Object.values(EVENT_DEFS).filter((def) => !def.start && def.teaseStart && nowMs < Date.parse(def.teaseStart))
     .map((def) => ({ def, sch: { state: 'upcoming', startMs: Date.parse(def.teaseStart), teaser: true, phases: [] } }));
 }
+// retired：已撤下的活動（湘 12/18 墨痕江湖），不再出現在討伐頁、首頁、蛋池分類；存檔照留，剩餘代幣照樣結算
 export function activeEvents(state, nowMs) {
-  return Object.values(EVENT_DEFS).map((def) => ({ def, sch: schedule(def, nowMs) })).filter((x) => x.sch.state !== 'unscheduled');
+  return Object.values(EVENT_DEFS).filter((def) => !def.retired).map((def) => ({ def, sch: schedule(def, nowMs) })).filter((x) => x.sch.state !== 'unscheduled');
 }
 
 // ───────── 存檔 ─────────

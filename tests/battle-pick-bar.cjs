@@ -13,7 +13,7 @@ await p.evaluate(({team,theme})=>{const k='siang-collector:v1',s=JSON.parse(loca
   localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:event-start-test',new Date(now-2*3600e3).toISOString());
   if(theme)localStorage.setItem('siang-collector:theme:v1',theme);},{team,theme:process.env.THEME||''});
 await p.reload();await p.waitForTimeout(300);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
-await p.evaluate(async()=>{const E=await import('/js/events.js');E.EVENT_DEFS.mo.start=localStorage.getItem('siang-collector:event-start-test');});
+await p.evaluate(async()=>{const E=await import('/js/events.js');E.EVENT_DEFS.mo.start=localStorage.getItem('siang-collector:event-start-test');E.EVENT_DEFS.mo.retired=false;});
 await p.evaluate(()=>document.getElementById('open-battle')?.click());await p.waitForTimeout(500);
 const openMo=async()=>{await p.locator('.event-hub [data-event-stage="mo-02"]').click();await p.waitForTimeout(400);
   if(await p.locator('#chapter-epilogue[open]').count())await p.evaluate(()=>document.getElementById('chapter-epilogue').close());};

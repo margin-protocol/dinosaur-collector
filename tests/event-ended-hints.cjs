@@ -15,7 +15,7 @@ const setup=async(daysAgo,{clearedUp,keepsakes})=>{await p.evaluate(({daysAgo,cl
   s.events={mo:{stages:clearedUp?Object.fromEntries(['mo-01','mo-02','mo-03','mo-04','mo-05'].map(id=>[id,{clears:1,stars:3,best:1500}])):{},tokens:120,keepsakes:Object.fromEntries(keepsakes.map(id=>[id,new Date(now-5*86400e3).toISOString()])),keepsakeSeen:Object.fromEntries(keepsakes.map(id=>[id,'x'])),keepsakeMiss:2,story:{'mo-01:before':'x'}}};
   localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:event-start-test',new Date(now-daysAgo*86400e3).toISOString());},{daysAgo,clearedUp,keepsakes});
   await p.reload();await p.waitForTimeout(300);if(await p.locator('#intro-ok').isVisible().catch(()=>false))await p.click('#intro-ok');
-  await p.evaluate(async()=>{const E=await import('/js/events.js');E.EVENT_DEFS.mo.start=localStorage.getItem('siang-collector:event-start-test');});
+  await p.evaluate(async()=>{const E=await import('/js/events.js');E.EVENT_DEFS.mo.start=localStorage.getItem('siang-collector:event-start-test');E.EVENT_DEFS.mo.retired=false;});
   await p.evaluate(()=>document.getElementById('open-battle')?.click());await p.waitForTimeout(500);};
 const box=p.locator('.event-hub[data-event="mo"] .event-keepsakes');
 for(const [label,days] of [['shop',15],['archived',22]]){

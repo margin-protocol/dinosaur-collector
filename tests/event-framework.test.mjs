@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EVENT_DEFS, schedule, stageLock, ensureEvents, recordEventRun, tokenDrop, buy, shopList, settleLeftover, settleLeftovers, eventNow, noteServerTime, stageKey } from '../js/events.js';
+import { EVENT_DEFS, schedule, stageLock, ensureEvents, recordEventRun, tokenDrop, buy, shopList, settleLeftover, settleLeftovers, activeEvents, eventNow, noteServerTime, stageKey } from '../js/events.js';
 import { forecast, startBattle, collectBattle, ensureBattle, SPEED_CAP, enemyFor } from '../js/battle.js';
 import { teamSkills } from '../js/skills.js';
 import { TEAM_BONDS, teamBond, countBondRuns } from '../js/team-bonds.js';
@@ -208,3 +208,10 @@ test('settleLeftovers: only after shop closes, once, nothing for empty or untouc
   assert.deepEqual(settleLeftovers(z, h(22 * 24)), []); assert.equal(z.energy, 0);
   const none = { energy: 0 }; assert.deepEqual(settleLeftovers(none, h(22 * 24)), []); assert.equal('events' in none, false, '沒有活動進度不新增');
 }));
+
+test('湘 12/18：墨痕江湖撤下（retired）——不再列在活動清單，剩餘墨玉照樣結算', () => {
+  assert.equal(def.retired, true);
+  assert.equal(activeEvents({}, Date.parse('2026-12-18T12:00:00+08:00')).some((x) => x.def.id === 'mo'), false);
+  const s = { energy: 0 }; ensureEvents(s); s.events.mo = { ...s.events.mo, tokens: 7 };
+  assert.equal(settleLeftovers(s, Date.parse('2026-12-18T12:00:00+08:00')).length, 1); assert.equal(s.energy, 7);
+});

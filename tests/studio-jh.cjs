@@ -12,7 +12,7 @@ async function setup(fn,{open='open'}={}){
     (new Function('s',fn))(s);localStorage.setItem('siang-collector:v1',JSON.stringify(s));
     localStorage.setItem('siang-collector:event-start-test',new Date(Date.now()-80*3600e3).toISOString());localStorage.setItem('siang-collector:test-studio-open',open);},{fn,open});
   await p.reload();await p.waitForTimeout(300);
-  await p.evaluate(async()=>{const E=await import('/js/events.js');E.EVENT_DEFS.mo.start=localStorage.getItem('siang-collector:event-start-test');});
+  await p.evaluate(async()=>{const E=await import('/js/events.js');E.EVENT_DEFS.mo.start=localStorage.getItem('siang-collector:event-start-test');E.EVENT_DEFS.mo.retired=false;});
   await p.evaluate(()=>document.getElementById('open-battle')?.click());await p.waitForTimeout(600);
 }
 const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY);
@@ -74,7 +74,7 @@ s=await save();assert.ok(s.gifts.eggs.some(e=>e.character==='MO-009'),'先修門
 // 討伐結束、只剩墨玉閣那一週：關卡那滴改在茶肆卡上
 await setup("s.studioJh={ink:{banner:'x',keepsake:'x',shop:'x',door:'x'}}");
 await p.evaluate(()=>localStorage.setItem('siang-collector:event-start-test',new Date(Date.now()-16*24*3600e3).toISOString()));await p.reload();await p.waitForTimeout(300);
-await p.evaluate(async()=>{const E=await import('/js/events.js');E.EVENT_DEFS.mo.start=localStorage.getItem('siang-collector:event-start-test');});
+await p.evaluate(async()=>{const E=await import('/js/events.js');E.EVENT_DEFS.mo.start=localStorage.getItem('siang-collector:event-start-test');E.EVENT_DEFS.mo.retired=false;});
 await p.evaluate(()=>document.getElementById('open-battle')?.click());await p.waitForTimeout(600);
 assert.equal(await p.locator('[data-event-stage]').count(),0,'墨玉閣週沒有關卡');
 await p.locator('.studio-card .studio-ink--late').click();await p.waitForTimeout(500);

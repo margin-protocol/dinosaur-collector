@@ -1,16 +1,15 @@
 // 共用禮物格子（湘 12/8 選「全部統一」）：出題寄紙條、全服信、兌換碼、玩家個人頁都用這一套。
 // 數字留空＝不送；一張紙條／一組碼最多 8 樣（gifts.js MAX_REWARDS）。
-// 欄位 id：<id>-energy／-fossils／-badges／-moyu／-candy＋-candy-r／-egg-<蛋>／-char／-beta
+// 欄位 id：<id>-energy／-fossils／-badges／-candy＋-candy-r／-egg-<蛋>／-char／-beta
 import { MAX_REWARDS } from './gifts.js';
 
 const KINDS = [
   { key: 'energy', label: '能量', icon: '⚡', max: 9999, quick: [100, 500], make: (n) => ({ type: 'energy', amount: n }) },
   { key: 'fossils', label: '化石', icon: '🦴', max: 9999, quick: [10, 50], make: (n) => ({ type: 'fossils', amount: n }) },
   { key: 'badges', label: '討伐徽章', icon: '🛡️', max: 999, quick: [5, 20], make: (n) => ({ type: 'badges', amount: n }) },
-  { key: 'moyu', label: '墨玉', icon: '🪙', max: 9999, quick: [50, 100], make: (n) => ({ type: 'token', event: 'mo', amount: n }) },
 ];
 // 冬日蛋活動還沒開先不放
-export const GIFT_FORM_EGGS = [['wish', '願望蛋'], ['weather', '天氣蛋'], ['cipher', '暗號蛋'], ['date', '約會蛋'], ['star', '星光蛋'], ['mohen', '墨痕蛋']];
+export const GIFT_FORM_EGGS = [['wish', '願望蛋'], ['weather', '天氣蛋'], ['cipher', '暗號蛋'], ['date', '約會蛋'], ['star', '星光蛋']]; // 墨痕蛋 12/18 隨活動撤下
 const RARITIES = ['N', 'R', 'SR', 'SSR', 'UR'];
 
 const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
