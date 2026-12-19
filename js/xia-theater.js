@@ -48,17 +48,25 @@ function stage(lines, bgKey, act, acts) {
 const base = { chapter: 'xia', skin: '', endSmall: `異世 ${XIA.code} · ${XIA.world}`, closeLabel: '回到夏宅' };
 const play = (id, ep, acts) => { registerStory(id, { ...base, ...ep }, { actors: acts, bg: BG }); return id; };
 
-// 前導（湘 12/19 選 A 名片登場＋C 反差收尾、毛筆字）：每一席 名片 → 亮場（左上名牌）→ 停一拍（台詞置中）；
+// 前導（湘 12/19）：開場從棲川地圖講到長桌第一張椅子（A 城市開場）→ 每一席 剪影＋直排大名字 → 亮燈講他的事 → 停一拍台詞置中（C 剪影亮燈），黑金配色、毛筆字；
 // 結尾先冷（長桌暗下來），「在棲川市開始畏懼……」轉暖、七個小孩排一排，最後在家門口「我們回家吃飯」。
 const KIDS = ['du', 'cheng', 'xu', 'xiang', 'you', 'lin', 'jian'];
 export function prologueStory() {
   const acts = { ...adultActors(), ...actors() };
-  const beats = [{ bg: 'xia:pro-table', act: '八席', cam: [50, 50, 1], tone: 'hush', card: XIA.name, pre: '頁間居民・異世', sub: XIA.world }];
+  const beats = [{ bg: 'xia:pro-city', act: '棲川', cam: [50, 50, 1], tone: 'night', card: XIA.name, pre: '頁間居民・異世', sub: XIA.world }];
+  const intro = PROLOGUE.intro;
+  intro.forEach((t, i) => {
+    const scene = i === 0 ? { bg: 'xia:pro-city', act: '棲川', cam: [50, 50, 1], pan: [50, 45, 1.15], tone: 'night' } // 地圖慢慢推近
+      : i === intro.length - 2 ? { bg: 'xia:pro-table', act: '長桌', cam: [50, 50, 1], pan: [45, 60, 1.25], tone: 'hush' }
+        : i === intro.length - 1 ? { cam: [30, 66, 2.2] } : {}; // 最後一句推到長桌末端那張椅子
+    beats.push({ ...scene, cast: [], quote: true, text: t });
+  });
   for (const [title, sub, body, quote] of PROLOGUE.seats) {
     const [seat, name] = title.split('｜'); const key = `xiaA_${ADULT[name]}`; const cast = acts[key] ? [[key, 'C']] : [];
-    beats.push({ card: name, pre: [...seat].join(' '), sub: `《${sub}》`, seat: true });
+    const plate = [`${seat}・${sub}`, name];
+    beats.push({ bg: `xia:${SEAT_BG[name] || 'pro-table'}`, act: title, cam: [50, 50, 1], tone: 'dark', cast, plate, sil: true, quote: true, text: '' });
     const ls = body.split('\n');
-    for (let i = 0; i < ls.length; i += 2) beats.push({ ...(i === 0 ? { bg: `xia:${SEAT_BG[name] || 'pro-table'}`, act: title, cam: [50, 50, 1], tone: 'hush', plate: [seat, name, sub] } : {}), cast, text: ls.slice(i, i + 2).join('\n') });
+    for (let i = 0; i < ls.length; i += 2) beats.push({ ...(i === 0 ? { tone: 'hush' } : {}), cast, text: ls.slice(i, i + 2).join('\n') });
     beats.push({ cast, tone: 'dark', plate: null, quote: `— ${seat}・${name}`, text: quote });
   }
   const kids = KIDS.map((k, i) => [`xia_${k}`, `k${i + 1}`]);

@@ -166,3 +166,20 @@
 .epi__stage[data-skin="xia-pro"] .epi__end-card h2 { font-family:"Xia Brush","Noto Serif TC",serif; font-weight:400; font-size:24px; }
 .epi__stage[data-skin="xia-pro"] .epi__end-card :is(small,p) { color:#7a5a3a; }
 .epi__stage[data-skin="xia-pro"] .epi__end-row .btn[data-a="close"] { background:linear-gradient(180deg,#f7d9a0,#e0a860); border-color:#c98a48; color:#3a2410; font-weight:700; letter-spacing:.2em; }
+
+/* 黑金配色（湘 12/19 選）＋城市開場＋剪影亮燈 */
+.epi__stage[data-skin="xia-pro"] .epi__box { background:#0b0908ea; border-color:#b8925a88; color:#f3e6cf; }
+.epi__stage[data-skin="xia-pro"] :is(.epi__chip,.epi__btn) { background:#0b0908c8; color:#e9c98f; border:1px solid #b8925a66; }
+.epi__stage[data-skin="xia-pro"] .epi__btn[aria-pressed="true"] { background:#3a2a16; color:#f2d9a8; }
+.epi__stage[data-skin="xia-pro"] .epi__card { background:radial-gradient(80% 60% at 50% 45%,#231a12,#000); }
+.epi__stage[data-skin="xia-pro"][data-tone="night"] .epi__bg { filter:brightness(.4) saturate(.5) hue-rotate(-15deg); }
+.epi__stage[data-skin="xia-pro"][data-tone="warm"] :is(.epi__chip,.epi__btn) { background:#fff6e8d8; color:#6a4320; border-color:#d9b98a; }
+/* 直排大名字放右上（取代左上名牌） */
+.epi__stage[data-skin="xia-pro"].has-plate:not([data-kind="card"]) .epi__plate { left:auto; right:4%; top:12%; border:0; padding:0; display:flex; flex-direction:row-reverse; align-items:flex-start; gap:6px; }
+.epi__stage[data-skin="xia-pro"] .epi__plate b { width:1em; font-size:50px; line-height:1.08; word-break:break-all; color:#f2d9a8; text-shadow:0 0 18px #000,0 0 26px #e2b87744; }
+.epi__stage[data-skin="xia-pro"] .epi__plate small { width:1em; margin-top:6px; font-size:12px; line-height:1.5; letter-spacing:0; word-break:break-all; }
+.epi__stage[data-skin="xia-pro"] .epi__plate em { display:none; }
+/* 剪影：人是黑的、外圈一圈金光，背景壓暗；下一句亮燈 */
+.epi__stage[data-skin="xia-pro"].is-sil .epi__bg { filter:brightness(.38) saturate(.5); }
+.epi__stage[data-skin="xia-pro"].is-sil .epi__actor img { filter:brightness(0) drop-shadow(0 0 2px #e2b877) drop-shadow(0 0 10px #e2b87788); }
+.epi__stage[data-skin="xia-pro"] .epi__actor img { transition:filter .9s; }

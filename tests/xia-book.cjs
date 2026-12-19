@@ -25,12 +25,13 @@ await p.click('[data-act="prologue"]');await p.waitForTimeout(300);
 assert.ok(await isOpen(),'先播前導');
 // 前導 A 名片登場＋C 反差收尾（湘 12/19）：名片卡、左上名牌、台詞置中、結尾轉暖七個小孩
 const goStep=async(n)=>{for(let i=0;i<200;i++){const st=await p.evaluate(()=>{const s=document.querySelector('.epi__stage');return [Number(s.dataset.step),s.dataset.tone,document.querySelector('.epi__chip').textContent];});if(typeof n==='number'?st[0]>=n:n(st))break;await p.evaluate(()=>document.querySelector('.epi__stage').click());await p.waitForTimeout(30);}};
-const stepInfo=()=>p.evaluate(()=>{const s=document.querySelector('.epi__stage');return{step:Number(s.dataset.step),card:s.dataset.card,kind:s.dataset.kind,skin:s.dataset.skin,plate:s.classList.contains('has-plate'),quote:s.classList.contains('is-quote'),tone:s.dataset.tone,pre:document.querySelector('.epi__card-pre').textContent};});
+const stepInfo=()=>p.evaluate(()=>{const s=document.querySelector('.epi__stage');return{step:Number(s.dataset.step),card:s.dataset.card,kind:s.dataset.kind,skin:s.dataset.skin,plate:s.classList.contains('has-plate'),quote:s.classList.contains('is-quote'),tone:s.dataset.tone,sil:s.classList.contains('is-sil'),pre:document.querySelector('.epi__card-pre').textContent};});
 let info=await stepInfo();assert.equal(info.skin,'xia-pro');assert.equal(info.kind,'card');
-const SHOTS=[[1,'pro-card'],[2,'pro-plate'],[6,'pro-quote'],[(st)=>st[2]==='第七席｜夏湘','pro-xiang'],[(st)=>st[2]==='聞氏家主｜聞止水','pro-wen'],[(st)=>st[1]==='cold','pro-cold'],[(st)=>st[1]==='warm','pro-warm'],[(st)=>st[2]==='回家','pro-home']];
-for(const [n,name] of SHOTS){await goStep(n);await p.waitForTimeout(n===1?700:2800);info=await stepInfo();
-  if(name==='pro-card'){assert.equal(info.card,'seat');assert.equal(info.pre,'第 一 席');}
-  if(name==='pro-plate')assert.ok(info.plate,'有名牌');
+const SHOTS=[[1,'pro-city'],[5,'pro-chair'],[6,'pro-sil'],[7,'pro-lit'],[(st)=>st[2]==='第一席｜杜今朝'&&st[0]>=11,'pro-quote'],[(st)=>st[2]==='第七席｜夏湘'&&st[0]%6===1,'pro-xiang'],[(st)=>st[2]==='聞氏家主｜聞止水','pro-wen'],[(st)=>st[1]==='cold','pro-cold'],[(st)=>st[1]==='warm','pro-warm'],[(st)=>st[2]==='回家','pro-home']];
+for(const [n,name] of SHOTS){await goStep(n);await p.waitForTimeout(2800);info=await stepInfo();
+  if(name==='pro-city')assert.ok(info.quote,'開場字置中');
+  if(name==='pro-sil'){assert.ok(info.sil&&info.plate,'剪影＋直排名字');}
+  if(name==='pro-lit'){assert.ok(!info.sil&&info.plate,'亮燈、名字還在');}
   if(name==='pro-quote'){assert.ok(info.quote&&!info.plate,'台詞置中、沒名牌');}
   if(name==='pro-cold')assert.equal(await p.evaluate(async()=>(await import('/js/theater-music.js')).musicDebug().want),'xiaPro','前半弦樂');
   if(name==='pro-warm'){assert.equal(await p.evaluate(async()=>(await import('/js/theater-music.js')).musicDebug().want),'xiaHome','轉暖換旋轉木馬');assert.equal(info.tone,'warm');assert.equal(await p.locator('.epi__actor[class*="is-k"]').count(),7,'七個小孩');}

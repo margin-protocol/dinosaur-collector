@@ -368,7 +368,7 @@ export function resolveBeats(ep) {
     if (b.note) return { ...cur, kind: 'note', note: b.note, who: null, text: [b.note.title, ...b.note.lines, b.note.by].filter(Boolean).join('\n'), fx: {}, hold: 0 }; // 紙條：整張攤開在舞台上（世界愛滋日故事牆，湘 12/1）
     pulled = b.prop === 'cards' && (pulled || b.fx?.kingCry === 'pulled');
     cur = { ...cur, ...Object.fromEntries(['bg', 'cam', 'cast', 'tone', 'act', 'plate'].filter((k) => k in b).map((k) => [k, b[k]])) };
-    return { ...cur, kind: b.stamp ? 'stamp' : 'line', who: b.who || null, as: b.as || null, text: b.text || '', fx: b.fx || {}, prop: b.prop || null, sign: b.sign || null, screen: b.screen || null, flash: b.flash || null, pulled, pan: b.pan || null, voice: Boolean(b.voice), shake: Boolean(b.shake), hold: b.hold || 0, stamp: b.stamp || null, sfx: b.sfx || null, quote: b.quote || null, music: b.music || null, newAct: 'act' in b };
+    return { ...cur, kind: b.stamp ? 'stamp' : 'line', who: b.who || null, as: b.as || null, text: b.text || '', fx: b.fx || {}, prop: b.prop || null, sign: b.sign || null, screen: b.screen || null, flash: b.flash || null, pulled, pan: b.pan || null, voice: Boolean(b.voice), shake: Boolean(b.shake), hold: b.hold || 0, stamp: b.stamp || null, sfx: b.sfx || null, quote: b.quote || null, sil: Boolean(b.sil), music: b.music || null, newAct: 'act' in b };
   });
 }
 
@@ -426,7 +426,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     stage.dataset.kind = b.kind; stage.dataset.step = String(index);
     q('.epi__count').textContent = `${String(index + 1).padStart(2, '0')} / ${String(beats.length).padStart(2, '0')}`;
     if (b.kind === 'card') {
-      q('.epi__card b').textContent = b.card; q('.epi__card-pre').textContent = b.pre || ''; stage.classList.remove('has-plate', 'is-quote'); q('.epi__card small').textContent = b.sub || ''; const ci = q('.epi__card-img'); ci.hidden = !b.img; if (b.img) ci.src = b.img; // 信物開場卡：字卡上方放信物圖
+      q('.epi__card b').textContent = b.card; q('.epi__card-pre').textContent = b.pre || ''; stage.classList.remove('has-plate', 'is-quote', 'is-sil'); q('.epi__card small').textContent = b.sub || ''; const ci = q('.epi__card-img'); ci.hidden = !b.img; if (b.img) ci.src = b.img; // 信物開場卡：字卡上方放信物圖
       stage.dataset.card = b.boom ? 'boom' : b.seat ? 'seat' : b.over ? 'over' : b.unseal ? 'unseal' : ''; // unseal：天氣支線解除封存（湘 12/10）
       stage.classList.remove('is-shake'); if (b.boom && !reduced.matches) { void stage.offsetWidth; stage.classList.add('is-shake'); }
       full = ''; return finishLine(1800);
@@ -458,6 +458,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     }
     stage.classList.toggle('has-cards', b.prop === 'cards');
     stage.classList.toggle('has-plate', Boolean(b.plate)); if (b.plate) q('.epi__plate').replaceChildren(el('small', '', b.plate[0]), el('b', '', b.plate[1]), el('em', '', b.plate[2] || '')); // plate：左上角名牌 [席位, 名字, 稱號]（夏宅前導，湘 12/19 選 A）
+    stage.classList.toggle('is-sil', b.sil); // sil：立繪先是黑色剪影，下一句才亮燈（夏宅前導，湘 12/19 選 C）
     stage.classList.toggle('is-quote', Boolean(b.quote)); box.dataset.by = typeof b.quote === 'string' ? b.quote : ''; // quote：台詞置中放大、不要對話框（字串＝署名）
     stage.classList.toggle('has-notes', b.prop === 'notes'); renderScreen(b.screen);
     stage.classList.toggle('has-sign', b.prop === 'sign'); q('.epi__sign').replaceChildren(...(b.sign || []).map((t) => el('span', '', t)));
