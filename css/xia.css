@@ -118,7 +118,7 @@
 /* 首頁右側捷徑＋傍晚活動卡（湘 12/19 選 B1） */
 .home-event--xia .home-event__seal { background: #6a4a30; color: #fbe3b8; }
 .xia-cover p { text-wrap: balance; }
-.xia-egg { width: 120px; height: 120px; object-fit: contain; border-radius: 50%; filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); mix-blend-mode: multiply; background: #fbf3e8; }
+.xia-egg { width: 132px; height: 132px; object-fit: contain; filter: drop-shadow(0 0 18px rgba(255,214,150,.45)) drop-shadow(0 8px 12px rgba(0,0,0,.4)) brightness(1.12); }
 /* 湘 12/19 交圖：地圖放棲川分頁最上面、打工按鈕左邊小圖 */
 .xia-map { margin: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--x-line); height: 220px; }
 .xia-map img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; display: block; }
@@ -139,11 +139,16 @@
 .epi__stage[data-skin="xia-pro"] .epi__plate b { font-family:"Xia Brush","Noto Serif TC",serif; }
 .epi__stage[data-skin="xia-pro"] .epi__box { background:#1b1622e8; border-color:#6a5a78; color:#f6ecdf; }
 .epi__stage[data-skin="xia-pro"] .epi__box.is-narration .epi__text { color:#eadfd2; }
+.epi__stage[data-skin="xia-pro"] :is(.epi__hint,.epi__count) { color:#e9c98f; opacity:.95; }
+.epi__stage[data-skin="xia-pro"][data-tone="warm"] :is(.epi__hint,.epi__count) { color:#8a5a2a; }
 .epi__stage[data-skin="xia-pro"] .epi__act { font-family:"Xia Brush","Noto Serif TC",serif; font-weight:400; font-size:26px; }
-.epi__stage[data-skin="xia-pro"].is-quote[data-tone] .epi__box { background:none; border:0; box-shadow:none; }
+.epi__stage[data-skin="xia-pro"].is-quote[data-tone] .epi__box { background:none; border:0; box-shadow:none; left:4px; right:4px; padding-inline:6px; }
+.epi__stage[data-skin="xia-pro"].is-quote .epi__text { font-size:15.5px; letter-spacing:0; text-wrap:balance; }
 .epi__stage[data-skin="xia-pro"].is-quote .epi__actor.is-C { width:50%; bottom:36%; }
-.epi__stage[data-skin="xia-pro"][data-tone="dark"] .epi__bg { filter:brightness(.35) saturate(.6); }
-.epi__stage[data-skin="xia-pro"][data-tone="cold"] .epi__bg { filter:brightness(.55) saturate(.35) hue-rotate(-10deg); }
+.epi__stage[data-skin="xia-pro"][data-tone="hush"] .epi__bg { filter:brightness(1) saturate(.95); }
+.epi__stage[data-skin="xia-pro"]::after { background:radial-gradient(130% 95% at 50% 40%,transparent 65%,#0006); }
+.epi__stage[data-skin="xia-pro"][data-tone="dark"] .epi__bg { filter:brightness(.62) saturate(.8); }
+.epi__stage[data-skin="xia-pro"][data-tone="cold"] .epi__bg { filter:brightness(.72) saturate(.45) hue-rotate(-10deg); }
 /* 轉暖：小時候的房間，對話框變米色 */
 .epi__stage[data-skin="xia-pro"][data-tone="warm"] .epi__bg { filter:sepia(.25) saturate(1.2) brightness(1.08); }
 .epi__stage[data-skin="xia-pro"][data-tone="warm"]::after { background:linear-gradient(180deg,#fff3d055,#ffe0a022); }
