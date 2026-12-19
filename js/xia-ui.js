@@ -25,7 +25,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     const say = !s.chapter ? '……' : ate ? '今天大家都吃飽了。' : out.length ? (night ? '哥哥們又沒回家吃飯了！幫我叫他回家～' : '哥哥們出門了，晚上要記得回來吃飯喔。') : '今天要煮什麼呢？';
     return `<header class="xia-hero${night ? ' is-night' : ''}" style="--house:url('${new URL(h.bg, document.baseURI).href}')">
       <div class="xia-hero__top"><small>${XIA.world}｜${XIA.theme}</small><h1>${XIA.name}</h1><span class="xia-chip">${esc(h.name)}・Lv.${xia.houseLevel(s)}</span></div>
-      <div class="xia-hero__bottom"><div class="xia-say"><img src="${PEOPLE.xiang.art}" alt=""><p><small>小湘</small>${esc(say)}</p></div>
+      <div class="xia-hero__bottom"><div class="xia-say"><img src="${PEOPLE.xiang.face}" alt=""><p><small>小湘</small>${esc(say)}</p></div>
       <dl class="xia-stats"><div><dt>夏宅資金</dt><dd>${s.fund}</dd></div><div><dt>今晚</dt><dd>${ate ? '吃過了' : `${xia.portions(s)} 份`}</dd></div><div><dt>${night ? '🌙 晚上' : '☀ 白天'}</dt><dd>${night ? '叫回家' : '出門打工'}</dd></div></dl></div>
     </header>`;
   }
@@ -39,7 +39,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
   function personCard(s, id) {
     const p = s.people[id]; const j = xia.jobOf(s, id); const ate = xia.ateToday(s, now()).includes(id);
     const st = j ? (j.end <= now().getTime() ? '<em class="is-back">回來了</em>' : `<em>${esc(JOBS[j.job].name)}・<span data-end="${j.end}">${left(j.end - now().getTime())}</span></em>`) : ate ? '<em class="is-fed">吃飽了</em>' : id === 'xiang' ? '<em>在家等</em>' : '<em>在外面晃</em>';
-    return `<div class="xia-person"><img src="${PEOPLE[id].art}" alt="" loading="lazy"><div><b>${esc(PEOPLE[id].name)}<small>${id === 'xiang' ? PEOPLE[id].no : `${PEOPLE[id].short}・${PEOPLE[id].no}`}</small></b>${st}
+    return `<div class="xia-person"><img src="${PEOPLE[id].face}" alt="" loading="lazy"><div><b>${esc(PEOPLE[id].name)}<small>${id === 'xiang' ? PEOPLE[id].no : `${PEOPLE[id].short}・${PEOPLE[id].no}`}</small></b>${st}
       <span class="xia-meter">惡值 ${evilBar(p.evil)} <i>${p.evil}</i></span><span class="xia-meter">羈絆 <i>${p.bond}</i>・吃飯 ${p.meals} 次</span></div></div>`;
   }
 
@@ -61,7 +61,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
       ${ch ? `<div class="xia-next"><p>下一章要存到 <b>${ch.cost}</b> 夏宅資金（現在 ${s.fund}）</p><span class="xia-bar is-gold"><i style="width:${Math.min(100, Math.round(s.fund / ch.cost * 100))}%"></i></span>
         <button type="button" class="xia-primary" data-act="advance" ${info.ok ? '' : 'disabled'}>${info.ok ? `翻開第 ${ch.n} 章` : esc(info.why)}</button></div>` : '<p class="xia-note">童年篇看完了。第二季《第七席》之後開。</p>'}</section>
       <section class="xia-panel"><h2>他們的過去</h2><p class="xia-note">跟哥哥一起吃 ${STORY_MEALS} 次晚餐，他才會說起自己的事。</p>
-        <div class="xia-stories">${BROTHERS.filter((b) => s.people[b]?.joined).map((b) => { const open = xia.storyOpen(s, b); return `<button type="button" class="xia-story${open ? ' is-on' : ''}" ${open ? `data-story="${b}"` : 'disabled'}><img src="${PEOPLE[b].art}" alt=""><span><b>${esc(PEOPLE[b].name)}</b><small>${open ? `《${esc(STORIES[b].title)}》` : `一起吃飯 ${s.people[b].meals}／${STORY_MEALS}`}</small></span></button>`; }).join('')}</div></section>`;
+        <div class="xia-stories">${BROTHERS.filter((b) => s.people[b]?.joined).map((b) => { const open = xia.storyOpen(s, b); return `<button type="button" class="xia-story${open ? ' is-on' : ''}" ${open ? `data-story="${b}"` : 'disabled'}><img src="${PEOPLE[b].face}" alt=""><span><b>${esc(PEOPLE[b].name)}</b><small>${open ? `《${esc(STORIES[b].title)}》` : `一起吃飯 ${s.people[b].meals}／${STORY_MEALS}`}</small></span></button>`; }).join('')}</div></section>`;
   }
 
   function cityTab(s) {
@@ -69,7 +69,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     if (who && !free.includes(who)) who = null;
     const f = xia.fx(s);
     return `<figure class="xia-map"><img src="assets/xia/map.webp" alt="棲川地圖：賭場、拳館、市場、巷口、診所、菜市場、書攤" loading="lazy"></figure><section class="xia-panel"><h2>派誰出門</h2><p class="xia-note">照真實時間出門，回來帶夏宅資金和一小段故事。狠的工作錢多，但惡值會漲；惡值太高的人派出去容易出事。小湘只能接溫和的工作。</p>
-      <div class="xia-who">${free.length ? free.map((id) => `<button type="button" class="xia-pick${who === id ? ' is-on' : ''}" data-who="${id}" aria-pressed="${who === id}"><img src="${PEOPLE[id].art}" alt=""><span>${esc(PEOPLE[id].short)}</span><i>惡 ${s.people[id].evil}</i></button>`).join('') : '<p class="xia-note">大家都出門了。</p>'}</div></section>
+      <div class="xia-who">${free.length ? free.map((id) => `<button type="button" class="xia-pick${who === id ? ' is-on' : ''}" data-who="${id}" aria-pressed="${who === id}"><img src="${PEOPLE[id].face}" alt=""><span>${esc(PEOPLE[id].short)}</span><i>惡 ${s.people[id].evil}</i></button>`).join('') : '<p class="xia-note">大家都出門了。</p>'}</div></section>
       ${who ? `<section class="xia-panel"><h2>${esc(PEOPLE[who].name)}今天去哪裡？</h2><div class="xia-jobs">${JOB_ORDER.map((jid) => { const j = JOBS[jid]; const k = KINDS[j.kind]; const err = xia.canTake(s, who, jid); const risk = xia.riskOf(s, who, jid);
         return `<button type="button" class="xia-job is-${j.kind}" data-job="${jid}" ${err ? 'disabled' : ''}>${jobPic(jid)}<span class="xia-job__text"><b>${esc(j.name)}<em>${k.label}</em>${j.best === who ? '<em class="is-best">最擅長</em>' : ''}</b>
           <small>${xia.minutesOf(s, jid)} 分鐘・資金 ${k.fund[0]}～${k.fund[1]}${j.best === who ? ' ×1.5' : ''}・惡值 ${k.evil > 0 ? '+' : ''}${k.evil}</small><small>副獎：${esc(j.extraText)}</small>
@@ -78,14 +78,14 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
 
   function tableTab(s) {
     const today = xia.ateToday(s, now());
-    if (xia.dinnerDone(s, now())) return `<section class="xia-panel"><h2>今天的晚餐</h2><div class="xia-ate">${today.map((id) => `<span><img src="${PEOPLE[id].art}" alt="">${esc(PEOPLE[id].short)}${s.dinner.dish[id] ? `・${esc(dishById(s.dinner.dish[id])?.name || '')}` : ''}</span>`).join('')}</div><p class="xia-note">明天再一起吃飯。</p></section>`;
+    if (xia.dinnerDone(s, now())) return `<section class="xia-panel"><h2>今天的晚餐</h2><div class="xia-ate">${today.map((id) => `<span><img src="${PEOPLE[id].face}" alt="">${esc(PEOPLE[id].short)}${s.dinner.dish[id] ? `・${esc(dishById(s.dinner.dish[id])?.name || '')}` : ''}</span>`).join('')}</div><p class="xia-note">明天再一起吃飯。</p></section>`;
     const bros = xia.brothersIn(s); const meals = Object.entries(getState().kitchen?.meals || {}).filter(([, c]) => c > 0);
     for (const k of Object.keys(seats)) if (!bros.includes(k) || xia.jobOf(s, k)) delete seats[k];
     const used = (id) => Object.values(seats).filter((d) => d === id).length;
     return `<section class="xia-panel"><h2>叫誰回家吃飯 <span>${Object.keys(seats).length}／${xia.portions(s)} 份</span></h2>
       <p class="xia-note">點名字＝叫他回家。每個人面前放一道廚房煮好的菜（沒有就是家常便飯，效果少一點）。吃到喜歡的菜，惡值和羈絆效果加倍。</p>
       <div class="xia-seats">${bros.map((id) => { const on = id in seats; const j = xia.jobOf(s, id); const dish = seats[id] ? dishById(seats[id]) : null; const liked = dish && dish.ings.some((i) => PEOPLE[id].likes.includes(i));
-        return `<div class="xia-seat${on ? ' is-on' : ''}"><button type="button" class="xia-call" data-call="${id}" ${j ? 'disabled' : ''} aria-pressed="${on}"><img src="${PEOPLE[id].art}" alt=""><span><b>${esc(PEOPLE[id].short)}</b><small>${j ? '還在打工' : on ? '回家了' : xia.backtalk(s, id) ? '惡值很高，會先頂嘴' : '在外面晃'}</small></span></button>
+        return `<div class="xia-seat${on ? ' is-on' : ''}"><button type="button" class="xia-call" data-call="${id}" ${j ? 'disabled' : ''} aria-pressed="${on}"><img src="${PEOPLE[id].face}" alt=""><span><b>${esc(PEOPLE[id].short)}</b><small>${j ? '還在打工' : on ? '回家了' : xia.backtalk(s, id) ? '惡值很高，會先頂嘴' : '在外面晃'}</small></span></button>
           ${on ? `<label class="xia-dish"><span>放什麼菜</span><select data-dish="${id}"><option value="">家常便飯</option>${meals.map(([mid, c]) => `<option value="${mid}" ${seats[id] === mid ? 'selected' : ''} ${c - used(mid) + (seats[id] === mid ? 1 : 0) <= 0 ? 'disabled' : ''}>${esc(dishById(mid)?.name || mid)}（${c}）</option>`).join('')}</select></label>${liked ? '<small class="xia-like">♥ 他喜歡</small>' : `<small class="xia-hint">他喜歡：${esc(PEOPLE[id].dish)}</small>`}` : ''}</div>`; }).join('')}</div>
       <button type="button" class="xia-primary" data-act="dinner" ${Object.keys(seats).length ? '' : 'disabled'}>一起吃飯</button></section>`;
   }

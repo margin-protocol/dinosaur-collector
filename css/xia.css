@@ -28,7 +28,7 @@
 .xia-chip { display: inline-block; margin-top: 4px; font-size: 12px; padding: 3px 10px; border-radius: 999px; background: rgba(0,0,0,.35); border: 1px solid rgba(226,184,119,.5); }
 .xia-hero__bottom { display: grid; gap: 10px; }
 .xia-say { display: flex; gap: 8px; align-items: flex-end; }
-.xia-say img { width: 64px; height: 64px; object-fit: cover; object-position: 50% 12%; border-radius: 50%; border: 2px solid var(--x-gold); background: #f3e6d8; flex: none; }
+.xia-say img { width: 64px; height: 64px; object-fit: cover; object-position: 50% 50%; border-radius: 50%; border: 2px solid var(--x-gold); background: #f3e6d8; flex: none; }
 .xia-say p { background: #fbf3e8; color: #3a2a20; border-radius: 14px 14px 14px 4px; padding: 8px 12px; font-size: 14px; line-height: 1.5; }
 .xia-say p small { display: block; font-size: 11px; color: #9a6a42; }
 .xia-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; }
@@ -44,7 +44,7 @@
 
 .xia-people { display: grid; gap: 8px; }
 .xia-person { display: grid; grid-template-columns: 56px 1fr; gap: 10px; align-items: center; background: rgba(0,0,0,.18); border-radius: 12px; padding: 8px; }
-.xia-person img, .xia-pick img, .xia-call img, .xia-story img, .xia-ate img { width: 56px; height: 56px; object-fit: cover; object-position: 50% 12%; border-radius: 12px; background: #f3e6d8; }
+.xia-person img, .xia-pick img, .xia-call img, .xia-story img, .xia-ate img { width: 56px; height: 56px; object-fit: cover; object-position: 50% 50%; border-radius: 12px; background: #f3e6d8; }
 .xia-person > div { display: grid; gap: 3px; min-width: 0; }
 .xia-person b { font-size: 15px; display: flex; gap: 6px; align-items: baseline; }
 .xia-person b small { font: 500 11px var(--font-mono); color: var(--x-muted); }
