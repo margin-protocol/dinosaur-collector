@@ -26,4 +26,10 @@
 - tide-sanity-sting.mp3：《潮汐之下》心神檢定音效。
   原曲「Horror Music」（Pixabay 編號 629101，上傳者 yevhenastafiev，依湘給的檔名）開頭 4.6 秒，Pixabay Content License（可商用、可剪輯、不需標示作者）。
   湘 2026-12-10 選定。剪輯：取開頭重擊、尾端 1.4 秒淡出、-16 LUFS、64k MP3。
+- xia-strings.mp3：夏宅前導劇場前半（八席）配樂。
+  原曲「Orchestral Investigation & Breakthrough（Fast Strings）」（Pixabay 編號 647097，依湘給的檔名），Pixabay Content License（可商用、可剪輯、不需標示作者）。
+  湘 2026-12-19 選定。剪輯：去頭空白、-16 LUFS、64k MP3。原檔 /mnt/project-files/between-pages/xia-mansion/music/。
+- xia-carousel.mp3：夏宅前導劇場後半（轉暖、回家吃飯）配樂。
+  原曲「Carousel of Dreams（Enchanted Fantasy Instrumental）」（Pixabay 編號 585300，上傳者 moonpetalmedia，依湘給的檔名），Pixabay Content License。
+  湘 2026-12-19 選定。剪輯同上。
 - 這些檔案的權利屬於原作者，不在本專案 LICENSE 的範圍內，請勿單獨取用或轉售。

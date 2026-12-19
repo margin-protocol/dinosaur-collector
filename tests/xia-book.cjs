@@ -32,7 +32,8 @@ for(const [n,name] of SHOTS){await goStep(n);await p.waitForTimeout(n===1?700:28
   if(name==='pro-card'){assert.equal(info.card,'seat');assert.equal(info.pre,'第 一 席');}
   if(name==='pro-plate')assert.ok(info.plate,'有名牌');
   if(name==='pro-quote'){assert.ok(info.quote&&!info.plate,'台詞置中、沒名牌');}
-  if(name==='pro-warm'){assert.equal(info.tone,'warm');assert.equal(await p.locator('.epi__actor[class*="is-k"]').count(),7,'七個小孩');}
+  if(name==='pro-cold')assert.equal(await p.evaluate(async()=>(await import('/js/theater-music.js')).musicDebug().want),'xiaPro','前半弦樂');
+  if(name==='pro-warm'){assert.equal(await p.evaluate(async()=>(await import('/js/theater-music.js')).musicDebug().want),'xiaHome','轉暖換旋轉木馬');assert.equal(info.tone,'warm');assert.equal(await p.locator('.epi__actor[class*="is-k"]').count(),7,'七個小孩');}
   if(process.env.SHOT){await p.waitForTimeout(600);await (await p.$('.epi__stage')).screenshot({path:`${process.env.SHOT}-${name}.png`});}}
 assert.ok(await p.evaluate(()=>document.fonts.check('40px "Xia Brush"','杜今朝')),'毛筆字有載到');
 await closeTheater(); // 前導 → 第一章

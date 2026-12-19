@@ -66,11 +66,11 @@ export function prologueStory() {
   PROLOGUE.ending.forEach((t, i) => {
     const last = i === PROLOGUE.ending.length - 1;
     if (i === 0) beats.push({ bg: 'xia:pro-table', act: '傳說', cam: [50, 50, 1], tone: 'cold', cast: [], plate: null, text: t });
-    else if (i === turn) beats.push({ bg: 'xia:room', act: '在那之前', cam: [50, 50, 1], tone: 'warm', cast: kids, text: t });
+    else if (i === turn) beats.push({ bg: 'xia:room', act: '在那之前', cam: [50, 50, 1], tone: 'warm', cast: kids, music: 'xiaHome', text: t });
     else if (last) beats.push({ bg: 'xia:pro-home', act: '回家', cam: [50, 50, 1], tone: 'warm', cast: [], quote: true, text: t });
     else beats.push({ text: t });
   });
-  return play('xia:prologue', { title: XIA.name, subtitle: '前導', skin: 'xia-pro', endTitle: '《我們回家吃飯》', endNote: '小湘在家等。今天，哥哥們會回來嗎？', closeLabel: PROLOGUE.button, beats }, acts);
+  return play('xia:prologue', { title: XIA.name, subtitle: '前導', skin: 'xia-pro', music: 'xiaPro', endTitle: '《我們回家吃飯》', endNote: '小湘在家等。今天，哥哥們會回來嗎？', closeLabel: PROLOGUE.button, beats }, acts);
 }
 
 export function chapterStory(n) {

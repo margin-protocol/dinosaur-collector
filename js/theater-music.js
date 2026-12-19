@@ -8,7 +8,8 @@
 // tideEnd：潮汐之下章末黑底童謠（12/10 湘挑 The Devil Sleeps Upstairs），關掉章末畫面再換回 tide
 // tideSea：潮汐之下海底房間（12/10 湘挑 Underwater Cavern）
 // tideEnding：潮汐之下結局／孵化（12/10 湘挑 Whispered Orchestration for Music Box and Celesta）
-const TRACKS = { tide: 'assets/music/tide-crime-piano.mp3', tideEnding: 'assets/music/tide-music-box-celesta.mp3', tideSea: 'assets/music/tide-underwater-cavern.mp3', tideEnd: 'assets/music/tide-devil-sleeps-upstairs.mp3', mo: 'assets/music/mohen-guzheng.mp3', island: 'assets/music/island-mambo.mp3', animals: 'assets/music/animals-little-story.mp3' };
+// xiaPro／xiaHome：夏宅前導（12/19 湘給）前半八席弦樂，講到「連飯都吃不起的小孩子」換旋轉木馬（beat.music 中途換歌）
+const TRACKS = { tide: 'assets/music/tide-crime-piano.mp3', tideEnding: 'assets/music/tide-music-box-celesta.mp3', tideSea: 'assets/music/tide-underwater-cavern.mp3', tideEnd: 'assets/music/tide-devil-sleeps-upstairs.mp3', mo: 'assets/music/mohen-guzheng.mp3', island: 'assets/music/island-mambo.mp3', animals: 'assets/music/animals-little-story.mp3', xiaPro: 'assets/music/xia-strings.mp3', xiaHome: 'assets/music/xia-carousel.mp3' };
 const KEY = 'siang-collector:theater-music:v1';
 const VOLUME = 0.42; // 淡淡的，不蓋過看字的節奏
 const FADE_IN = 1.6, FADE_OUT = 0.7;

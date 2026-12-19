@@ -368,7 +368,7 @@ export function resolveBeats(ep) {
     if (b.note) return { ...cur, kind: 'note', note: b.note, who: null, text: [b.note.title, ...b.note.lines, b.note.by].filter(Boolean).join('\n'), fx: {}, hold: 0 }; // 紙條：整張攤開在舞台上（世界愛滋日故事牆，湘 12/1）
     pulled = b.prop === 'cards' && (pulled || b.fx?.kingCry === 'pulled');
     cur = { ...cur, ...Object.fromEntries(['bg', 'cam', 'cast', 'tone', 'act', 'plate'].filter((k) => k in b).map((k) => [k, b[k]])) };
-    return { ...cur, kind: b.stamp ? 'stamp' : 'line', who: b.who || null, as: b.as || null, text: b.text || '', fx: b.fx || {}, prop: b.prop || null, sign: b.sign || null, screen: b.screen || null, flash: b.flash || null, pulled, pan: b.pan || null, voice: Boolean(b.voice), shake: Boolean(b.shake), hold: b.hold || 0, stamp: b.stamp || null, sfx: b.sfx || null, quote: b.quote || null, newAct: 'act' in b };
+    return { ...cur, kind: b.stamp ? 'stamp' : 'line', who: b.who || null, as: b.as || null, text: b.text || '', fx: b.fx || {}, prop: b.prop || null, sign: b.sign || null, screen: b.screen || null, flash: b.flash || null, pulled, pan: b.pan || null, voice: Boolean(b.voice), shake: Boolean(b.shake), hold: b.hold || 0, stamp: b.stamp || null, sfx: b.sfx || null, quote: b.quote || null, music: b.music || null, newAct: 'act' in b };
   });
 }
 
@@ -465,6 +465,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     stage.classList.toggle('is-pulled', b.pulled);
     stage.classList.toggle('has-spark', b.fx.dino === 'sparkle');
     stage.classList.remove('is-shake'); if (b.shake && !reduced.matches) { void stage.offsetWidth; stage.classList.add('is-shake'); }
+    if (b.music && ep.music) startTheaterMusic(b.music); // beat.music：這句起換配樂（夏宅前導轉暖）
     if (b.sfx) playSfx(b.sfx); // 這句配一個短音效（潮汐之下棺木的敲擊聲，湘 12/11）
     if (b.kind === 'stamp') { q('.epi__stamp').textContent = b.stamp; full = ''; return finishLine(2600); }
     const who = b.who ? (b.as || ACTORS[b.who].name) : ''; // b.as：同一個立繪換名字講話（冬日奇譚：雪人取名後叫小冬）
@@ -492,6 +493,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     if (ep.noEnd) { stopTimers(); return dialog.close(); } // 章節中途的小劇場（潮汐之下）：演完直接回書頁，不出結尾卡
     stopTimers(); const b = beats[beats.length - 1];
     if (beats[index] !== b) { index = beats.length - 1; render(); stopTimers(); }
+    { const m = ep.music && beats.findLast((x) => x.music)?.music; if (m) startTheaterMusic(m); } // 跳過到結尾也換到最後那首
     stage.dataset.kind = 'end'; q('.epi__end').hidden = false;
     dialog.dispatchEvent(new CustomEvent('epilogue-end', { detail: { chapter: ep.chapter } })); // 看到結尾卡（例如世界愛滋日劇場看完收插畫）
     q('.epi__end small').textContent = ep.endSmall || `CHAPTER ${ep.chapter} CLEAR`;
