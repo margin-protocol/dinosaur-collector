@@ -2,7 +2,7 @@
 // 規則在 xia.js，畫面在 xia-ui.js，劇場在 xia-theater.js。故事來源：湘的故事站《第七席》（起源篇、惡人線）。
 // 文案多半是暫稿（標 draft），圖全部是暫用圖：立繪先借棲川往昔 CH 童年版，背景是 assets/xia/ 的色塊圖。
 
-export const XIA = { code: 'XS', world: '棲川夏氏', name: '夏宅' };
+export const XIA = { code: 'XS', world: '棲川夏氏', name: '夏宅', theme: '棲川市的地下世界' }; // theme＝簡介（湘 12/19）
 
 // 家人：小湘在家等，六個哥哥照章節回家。likes＝喜歡的食材（原作最愛的菜對到遊戲食材，暫定）
 export const PEOPLE = {

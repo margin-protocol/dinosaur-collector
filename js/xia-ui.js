@@ -21,14 +21,14 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     const out = xia.notHome(s, now()); const ate = xia.dinnerDone(s, now());
     const say = !s.chapter ? '……' : ate ? '今天大家都吃飽了。' : out.length ? (night ? '哥哥們又沒回家吃飯了！幫我叫他回家～' : '哥哥們出門了，晚上要記得回來吃飯喔。') : '今天要煮什麼呢？';
     return `<header class="xia-hero${night ? ' is-night' : ''}" style="--house:url('${h.bg}')">
-      <div class="xia-hero__top"><small>異世 ${XIA.code}・${XIA.world}</small><h1>${XIA.name}</h1><span class="xia-chip">${esc(h.name)}・Lv.${xia.houseLevel(s)}</span></div>
+      <div class="xia-hero__top"><small>${XIA.world}｜${XIA.theme}</small><h1>${XIA.name}</h1><span class="xia-chip">${esc(h.name)}・Lv.${xia.houseLevel(s)}</span></div>
       <div class="xia-hero__bottom"><div class="xia-say"><img src="${PEOPLE.xiang.art}" alt=""><p><small>小湘</small>${esc(say)}</p></div>
       <dl class="xia-stats"><div><dt>夏宅資金</dt><dd>${s.fund}</dd></div><div><dt>今晚</dt><dd>${ate ? '吃過了' : `${xia.portions(s)} 份`}</dd></div><div><dt>${night ? '🌙 晚上' : '☀ 白天'}</dt><dd>${night ? '叫回家' : '出門打工'}</dd></div></dl></div>
     </header>`;
   }
 
   function cover() {
-    return `<section class="xia-cover"><small>頁間居民・異世</small><h1>${XIA.name}</h1><p>在棲川市開始畏懼他們的名字以前，<br>他們不過是一群連飯都吃不起的小孩子。</p>
+    return `<section class="xia-cover"><small>異世・${XIA.world}｜${XIA.theme}</small><h1>${XIA.name}</h1><p>在棲川市開始畏懼他們的名字以前，<br>他們不過是一群連飯都吃不起的小孩子。</p>
       <button type="button" class="xia-primary" data-act="prologue">翻開前導</button><p class="xia-note">測試服骨架：圖和大部分文案都是暫用的。</p></section>`;
   }
 
