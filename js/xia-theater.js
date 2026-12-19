@@ -13,7 +13,7 @@ function actors() {
 }
 const ADULT = { 杜今朝: 'MO-005', 程不言: 'MO-006', 徐汀云: 'MO-004', 游未遲: 'MO-003', 林晏洄: 'MO-007', 簡牧陽: 'MO-008', 夏湘: '001', 聞止水: 'MO-001' };
 // 湘 12/19 畫的夏氏成年版（其他人先用 MO／001 立繪）
-const ADULT_ART = { 杜今朝: 'assets/xia/adult-du.webp', 程不言: 'assets/xia/adult-cheng.webp', 徐汀云: 'assets/xia/adult-xu.webp', 游未遲: 'assets/xia/adult-you.webp' };
+const ADULT_ART = { 杜今朝: 'assets/xia/adult-du.webp', 程不言: 'assets/xia/adult-cheng.webp', 徐汀云: 'assets/xia/adult-xu.webp', 游未遲: 'assets/xia/adult-you.webp', 林晏洄: 'assets/xia/adult-lin.webp', 簡牧陽: 'assets/xia/adult-jian.webp' };
 // 前導每一席的場景背景
 const SEAT_BG = { 杜今朝: 'pro-du', 程不言: 'pro-cheng', 徐汀云: 'pro-xu', 游未遲: 'pro-you', 林晏洄: 'pro-lin', 簡牧陽: 'pro-jian', 夏湘: 'pro-xiang', 聞止水: 'pro-wen' };
 function adultActors() {
