@@ -19,11 +19,9 @@
 .xia-text { min-height: 36px; background: none; border: 0; color: var(--x-gold); font: 500 13px var(--font-display); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0 4px; }
 
 /* 家宅：背景跟著家宅階段換；晚上調暗＋窗戶亮燈（湘 12/19：夜景德寶調） */
-.xia-hero { position: relative; min-height: 250px; border-radius: 18px; overflow: hidden; display: grid; align-content: space-between; padding: 14px; border: 1px solid var(--x-line);
-  background: linear-gradient(180deg, rgba(0,0,0,.05) 30%, rgba(20,12,8,.72)), var(--house) center 40%/cover no-repeat, #3a2a20; }
-.xia-hero.is-night { background: linear-gradient(180deg, rgba(10,14,40,.55), rgba(8,8,20,.82)), var(--house) center 40%/cover no-repeat, #141428; }
-.xia-hero.is-night::after { content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(18px 22px at 22% 38%, rgba(255,196,110,.75), transparent 70%), radial-gradient(18px 22px at 70% 34%, rgba(255,196,110,.6), transparent 70%), radial-gradient(14px 18px at 48% 46%, rgba(255,210,140,.45), transparent 70%); mix-blend-mode: screen; }
+.xia-hero { position: relative; min-height: 300px; border-radius: 18px; overflow: hidden; display: grid; align-content: space-between; padding: 14px; border: 1px solid var(--x-line);
+  background: linear-gradient(180deg, rgba(20,12,8,.6) 0%, rgba(20,12,8,0) 38%, rgba(20,12,8,.05) 55%, rgba(20,12,8,.75)), var(--house) center 55%/cover no-repeat, #3a2a20; }
+.xia-hero.is-night { background: linear-gradient(180deg, rgba(10,14,40,.6), rgba(8,8,20,.85)), var(--house) center 55%/cover no-repeat, #141428; }
 .xia-hero > * { position: relative; z-index: 1; }
 .xia-hero__top small { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; color: var(--x-gold); }
 .xia-hero__top h1 { font-size: 26px; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
@@ -120,3 +118,11 @@
 /* 首頁右側捷徑＋傍晚活動卡（湘 12/19 選 B1） */
 .home-event--xia .home-event__seal { background: #6a4a30; color: #fbe3b8; }
 .xia-cover p { text-wrap: balance; }
+.xia-egg { width: 120px; height: 120px; object-fit: contain; border-radius: 50%; filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); mix-blend-mode: multiply; background: #fbf3e8; }
+/* 湘 12/19 交圖：地圖放棲川分頁最上面、打工按鈕左邊小圖 */
+.xia-map { margin: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--x-line); height: 220px; }
+.xia-map img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; display: block; }
+.xia-job { grid-template-columns: 56px 1fr; column-gap: 12px; align-items: center; }
+.xia-job__text { display: grid; gap: 3px; min-width: 0; }
+.xia-job__pic { width: 56px; height: 56px; border-radius: 12px; background: #fbf3e8 center/cover no-repeat; }
+.xia-job__pic.is-icon { background-size: 120%; }

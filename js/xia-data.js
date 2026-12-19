@@ -6,13 +6,13 @@ export const XIA = { code: 'XS', world: '棲川夏氏', name: '夏宅', theme: '
 
 // 家人：小湘在家等，六個哥哥照章節回家。likes＝喜歡的食材（原作最愛的菜對到遊戲食材，暫定）
 export const PEOPLE = {
-  xiang: { name: '小湘', short: '小湘', no: 'XS-001', art: 'assets/characters/ch-008-xiang.webp', evil: 0, likes: ['pudding'], dish: '布丁' },
-  du: { name: '杜今朝', short: '大哥', no: 'XS-002', art: 'assets/characters/ch-004-du-jinzhao.webp', evil: 40, likes: ['mushroom', 'moon'], dish: '湯裡多放薑' },
-  cheng: { name: '程不言', short: '二哥', no: 'XS-003', art: 'assets/characters/ch-005-cheng-buyan.webp', evil: 25, likes: ['matcha', 'milk'], dish: '醬汁不要太甜' },
-  xu: { name: '徐汀云', short: '三哥', no: 'XS-004', art: 'assets/characters/ch-002-xu-tingyun.webp', evil: 35, likes: ['redbean', 'tangyuan'], dish: '燉到入口即化的肉' },
-  you: { name: '游未遲', short: '四哥', no: 'XS-005', art: 'assets/characters/ch-003-you-weichi.webp', evil: 55, likes: ['caramel', 'strawberry'], dish: '糖醋排骨' },
-  lin: { name: '林晏洄', short: '五哥', no: 'XS-006', art: 'assets/characters/ch-006-lin-yanhui.webp', evil: 35, likes: ['milk', 'cloud'], dish: '奶油燉菜' },
-  jian: { name: '簡牧陽', short: '六哥', no: 'XS-007', art: 'assets/characters/ch-007-jian-muyang.webp', evil: 20, likes: ['pudding', 'tangyuan'], dish: '滑嫩的蒸蛋' },
+  xiang: { name: '小湘', short: '小湘', no: 'XS-001', art: 'assets/xia/xs-001-xiang.webp', evil: 0, likes: ['pudding'], dish: '布丁' },
+  du: { name: '杜今朝', short: '大哥', no: 'XS-002', art: 'assets/xia/xs-002-du.webp', evil: 40, likes: ['mushroom', 'moon'], dish: '湯裡多放薑' },
+  cheng: { name: '程不言', short: '二哥', no: 'XS-003', art: 'assets/xia/xs-003-cheng.webp', evil: 25, likes: ['matcha', 'milk'], dish: '醬汁不要太甜' },
+  xu: { name: '徐汀云', short: '三哥', no: 'XS-004', art: 'assets/xia/xs-004-xu.webp', evil: 35, likes: ['redbean', 'tangyuan'], dish: '燉到入口即化的肉' },
+  you: { name: '游未遲', short: '四哥', no: 'XS-005', art: 'assets/xia/xs-005-you.webp', evil: 55, likes: ['caramel', 'strawberry'], dish: '糖醋排骨' },
+  lin: { name: '林晏洄', short: '五哥', no: 'XS-006', art: 'assets/xia/xs-006-lin.webp', evil: 35, likes: ['milk', 'cloud'], dish: '奶油燉菜' },
+  jian: { name: '簡牧陽', short: '六哥', no: 'XS-007', art: 'assets/xia/xs-007-jian.webp', evil: 20, likes: ['pudding', 'tangyuan'], dish: '滑嫩的蒸蛋' },
 };
 export const BROTHERS = ['du', 'cheng', 'xu', 'you', 'lin', 'jian'];
 

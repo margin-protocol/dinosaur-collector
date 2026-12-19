@@ -4774,7 +4774,7 @@ function homeXia(el) {
   const x = xiaState(structuredClone({ xia: state.xia })); if (!x.chapter || !xiaNight()) return;
   const away = xiaNotHome(x); if (!away.length) return;
   const all = 1 + xiaBrothers(x).length;
-  const btn = el('button', 'home-event home-event--c home-event--xia has-art'); btn.type = 'button'; btn.style.setProperty('--key-art', `url("${new URL('assets/characters/ch-008-xiang.webp', document.baseURI).href}")`); btn.setAttribute('aria-label', '前往夏宅：叫哥哥們回家吃飯');
+  const btn = el('button', 'home-event home-event--c home-event--xia has-art'); btn.type = 'button'; btn.style.setProperty('--key-art', `url("${new URL('assets/xia/xs-001-xiang.webp', document.baseURI).href}")`); btn.setAttribute('aria-label', '前往夏宅：叫哥哥們回家吃飯');
   const seal = el('i', 'home-event__seal', '夏'); seal.setAttribute('aria-hidden', 'true');
   const txt = el('span', 'home-event__text'); txt.append(el('small', null, '夏宅・傍晚'), el('b', null, '哥哥們又沒回家吃飯了'), el('small', 'home-event__when', `今晚 ${all - away.length}／${all} 人回家`));
   btn.append(seal, txt, el('span', 'home-event__go', '⟶'));
