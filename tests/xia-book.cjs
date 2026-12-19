@@ -23,7 +23,18 @@ await p.evaluate(()=>document.getElementById('home-xia').click());await p.waitFo
 assert.match(await p.textContent('#xia-root'),/連飯都吃不起的小孩子/);await shot('cover');
 await p.click('[data-act="prologue"]');await p.waitForTimeout(300);
 assert.ok(await isOpen(),'先播前導');
-if(process.env.SHOT){for(let k=0;k<4;k++){await p.click('.epi__stage',{position:{x:W/2,y:300}});await p.waitForTimeout(200);}await p.waitForTimeout(1200);await shot('prologue',false);}
+// 前導 A 名片登場＋C 反差收尾（湘 12/19）：名片卡、左上名牌、台詞置中、結尾轉暖七個小孩
+const goStep=async(n)=>{for(let i=0;i<200;i++){const st=await p.evaluate(()=>{const s=document.querySelector('.epi__stage');return [Number(s.dataset.step),s.dataset.tone,document.querySelector('.epi__chip').textContent];});if(typeof n==='number'?st[0]>=n:n(st))break;await p.evaluate(()=>document.querySelector('.epi__stage').click());await p.waitForTimeout(30);}};
+const stepInfo=()=>p.evaluate(()=>{const s=document.querySelector('.epi__stage');return{step:Number(s.dataset.step),card:s.dataset.card,kind:s.dataset.kind,skin:s.dataset.skin,plate:s.classList.contains('has-plate'),quote:s.classList.contains('is-quote'),tone:s.dataset.tone,pre:document.querySelector('.epi__card-pre').textContent};});
+let info=await stepInfo();assert.equal(info.skin,'xia-pro');assert.equal(info.kind,'card');
+const SHOTS=[[1,'pro-card'],[2,'pro-plate'],[6,'pro-quote'],[(st)=>st[2]==='第七席｜夏湘','pro-xiang'],[(st)=>st[2]==='聞氏家主｜聞止水','pro-wen'],[(st)=>st[1]==='cold','pro-cold'],[(st)=>st[1]==='warm','pro-warm'],[(st)=>st[2]==='回家','pro-home']];
+for(const [n,name] of SHOTS){await goStep(n);await p.waitForTimeout(n===1?700:2800);info=await stepInfo();
+  if(name==='pro-card'){assert.equal(info.card,'seat');assert.equal(info.pre,'第 一 席');}
+  if(name==='pro-plate')assert.ok(info.plate,'有名牌');
+  if(name==='pro-quote'){assert.ok(info.quote&&!info.plate,'台詞置中、沒名牌');}
+  if(name==='pro-warm'){assert.equal(info.tone,'warm');assert.equal(await p.locator('.epi__actor[class*="is-k"]').count(),7,'七個小孩');}
+  if(process.env.SHOT){await p.waitForTimeout(600);await (await p.$('.epi__stage')).screenshot({path:`${process.env.SHOT}-${name}.png`});}}
+assert.ok(await p.evaluate(()=>document.fonts.check('40px "Xia Brush"','杜今朝')),'毛筆字有載到');
 await closeTheater(); // 前導 → 第一章
 await closeTheater();
 let txt=await p.textContent('#xia-root');

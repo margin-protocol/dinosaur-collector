@@ -12,8 +12,8 @@ function actors() {
   return out;
 }
 const ADULT = { 杜今朝: 'MO-005', 程不言: 'MO-006', 徐汀云: 'MO-004', 游未遲: 'MO-003', 林晏洄: 'MO-007', 簡牧陽: 'MO-008', 夏湘: '001', 聞止水: 'MO-001' };
-// 湘 12/19 畫的夏氏成年版（其他人先用 MO／001 立繪）
-const ADULT_ART = { 杜今朝: 'assets/xia/adult-du.webp', 程不言: 'assets/xia/adult-cheng.webp', 徐汀云: 'assets/xia/adult-xu.webp', 游未遲: 'assets/xia/adult-you.webp', 林晏洄: 'assets/xia/adult-lin.webp', 簡牧陽: 'assets/xia/adult-jian.webp' };
+// 湘 12/19 畫的夏氏成年版（夏湘、聞止水 12/19 晚重畫成 3 頭身）
+const ADULT_ART = { 杜今朝: 'assets/xia/adult-du.webp', 程不言: 'assets/xia/adult-cheng.webp', 徐汀云: 'assets/xia/adult-xu.webp', 游未遲: 'assets/xia/adult-you.webp', 林晏洄: 'assets/xia/adult-lin.webp', 簡牧陽: 'assets/xia/adult-jian.webp', 夏湘: 'assets/xia/adult-xiang.webp', 聞止水: 'assets/xia/adult-wen.webp' };
 // 前導每一席的場景背景
 const SEAT_BG = { 杜今朝: 'pro-du', 程不言: 'pro-cheng', 徐汀云: 'pro-xu', 游未遲: 'pro-you', 林晏洄: 'pro-lin', 簡牧陽: 'pro-jian', 夏湘: 'pro-xiang', 聞止水: 'pro-wen' };
 function adultActors() {
@@ -48,18 +48,29 @@ function stage(lines, bgKey, act, acts) {
 const base = { chapter: 'xia', skin: '', endSmall: `異世 ${XIA.code} · ${XIA.world}`, closeLabel: '回到夏宅' };
 const play = (id, ep, acts) => { registerStory(id, { ...base, ...ep }, { actors: acts, bg: BG }); return id; };
 
-// 前導：八席一人一段（大人版立繪站中間）→ 結尾 → 按鈕「一起吃飯」
+// 前導（湘 12/19 選 A 名片登場＋C 反差收尾、毛筆字）：每一席 名片 → 亮場（左上名牌）→ 停一拍（台詞置中）；
+// 結尾先冷（長桌暗下來），「在棲川市開始畏懼……」轉暖、七個小孩排一排，最後在家門口「我們回家吃飯」。
+const KIDS = ['du', 'cheng', 'xu', 'xiang', 'you', 'lin', 'jian'];
 export function prologueStory() {
-  const acts = adultActors(); const beats = [{ bg: 'xia:pro-table', act: '八席', cam: [50, 50, 1], tone: 'hush', card: '頁間居民 · 異世', sub: `${XIA.name}｜${XIA.world}` }];
+  const acts = { ...adultActors(), ...actors() };
+  const beats = [{ bg: 'xia:pro-table', act: '八席', cam: [50, 50, 1], tone: 'hush', card: XIA.name, pre: '頁間居民・異世', sub: XIA.world }];
   for (const [title, sub, body, quote] of PROLOGUE.seats) {
-    const name = title.split('｜')[1]; const key = `xiaA_${ADULT[name]}`;
-    beats.push({ card: title, sub });
-    const ls = body.split('\n'); const cast = acts[key] ? [[key, 'C']] : [];
-    for (let i = 0; i < ls.length; i += 2) beats.push({ ...(i === 0 ? { bg: `xia:${SEAT_BG[name] || 'pro-table'}`, act: title, cam: [50, 50, 1], tone: 'hush' } : {}), cast, text: ls.slice(i, i + 2).join('\n') });
-    beats.push({ cast, who: acts[key] ? key : undefined, text: quote });
+    const [seat, name] = title.split('｜'); const key = `xiaA_${ADULT[name]}`; const cast = acts[key] ? [[key, 'C']] : [];
+    beats.push({ card: name, pre: [...seat].join(' '), sub: `《${sub}》`, seat: true });
+    const ls = body.split('\n');
+    for (let i = 0; i < ls.length; i += 2) beats.push({ ...(i === 0 ? { bg: `xia:${SEAT_BG[name] || 'pro-table'}`, act: title, cam: [50, 50, 1], tone: 'hush', plate: [seat, name, sub] } : {}), cast, text: ls.slice(i, i + 2).join('\n') });
+    beats.push({ cast, tone: 'dark', plate: null, quote: `— ${seat}・${name}`, text: quote });
   }
-  PROLOGUE.ending.forEach((t, i) => beats.push({ ...(i === 0 ? { bg: 'xia:room', act: '在那之前', cam: [50, 50, 1], tone: '', cast: [] } : {}), text: t }));
-  return play('xia:prologue', { title: XIA.name, subtitle: '前導', endTitle: '《我們回家吃飯》', endNote: '小湘在家等。今天，哥哥們會回來嗎？', closeLabel: PROLOGUE.button, beats }, acts);
+  const kids = KIDS.map((k, i) => [`xia_${k}`, `k${i + 1}`]);
+  const turn = PROLOGUE.ending.findIndex((t) => t.startsWith('在棲川市開始畏懼'));
+  PROLOGUE.ending.forEach((t, i) => {
+    const last = i === PROLOGUE.ending.length - 1;
+    if (i === 0) beats.push({ bg: 'xia:pro-table', act: '傳說', cam: [50, 50, 1], tone: 'cold', cast: [], plate: null, text: t });
+    else if (i === turn) beats.push({ bg: 'xia:room', act: '在那之前', cam: [50, 50, 1], tone: 'warm', cast: kids, text: t });
+    else if (last) beats.push({ bg: 'xia:pro-home', act: '回家', cam: [50, 50, 1], tone: 'warm', cast: [], quote: true, text: t });
+    else beats.push({ text: t });
+  });
+  return play('xia:prologue', { title: XIA.name, subtitle: '前導', skin: 'xia-pro', endTitle: '《我們回家吃飯》', endNote: '小湘在家等。今天，哥哥們會回來嗎？', closeLabel: PROLOGUE.button, beats }, acts);
 }
 
 export function chapterStory(n) {

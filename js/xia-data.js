@@ -31,6 +31,7 @@ export const SCENES = {
   // 前導（湘 12/19）：八席長桌＋八席各自的場景
   'pro-table': 'assets/xia/pro-table.webp', 'pro-du': 'assets/xia/pro-du.webp', 'pro-cheng': 'assets/xia/pro-cheng.webp', 'pro-xu': 'assets/xia/pro-xu.webp', 'pro-you': 'assets/xia/pro-you.webp',
   'pro-lin': 'assets/xia/pro-lin.webp', 'pro-jian': 'assets/xia/pro-jian.webp', 'pro-xiang': 'assets/xia/pro-xiang.webp', 'pro-wen': 'assets/xia/pro-wen.webp',
+  'pro-home': 'assets/xia/house-2.webp', // 前導最後一幕（暫借門口鞋子圖，#348 結尾圖畫好再換）
 };
 
 // 打工：kind harsh 狠（錢多、惡值漲、可能出事）／mid 中／gentle 溫和（錢少、惡值降；小湘只能接這種）

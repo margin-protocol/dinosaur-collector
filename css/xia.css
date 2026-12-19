@@ -126,3 +126,38 @@
 .xia-job__text { display: grid; gap: 3px; min-width: 0; }
 .xia-job__pic { width: 56px; height: 56px; border-radius: 12px; background: #fbf3e8 center/cover no-repeat; }
 .xia-job__pic.is-icon { background-size: 120%; }
+
+/* ───── 夏宅前導劇場（湘 12/19 選 A 名片登場＋C 反差收尾、毛筆字）───── */
+/* 毛筆字：Yuji Boku（SIL OFL 1.1），只裁出前導會用到的字（assets/fonts/xia-brush.woff2，換字要重裁） */
+@font-face { font-family:"Xia Brush"; src:url("../assets/fonts/xia-brush.woff2") format("woff2"); font-display:swap; }
+.epi__stage[data-skin="xia-pro"] { background:#050304; }
+.epi__stage[data-skin="xia-pro"] .epi__card { background:radial-gradient(80% 60% at 50% 45%,#2a1a12,#050304); color:#f2d9a8; }
+.epi__stage[data-skin="xia-pro"] .epi__card b { font-family:"Xia Brush","Noto Serif TC",serif; font-weight:400; font-size:44px; letter-spacing:.1em; text-shadow:0 0 24px #e2b87755; }
+.epi__stage[data-skin="xia-pro"] .epi__card-pre { font-family:"Xia Brush","Noto Serif TC",serif; font-size:13px; letter-spacing:.5em; color:#c9a070; }
+.epi__stage[data-skin="xia-pro"] .epi__card small { font-family:"Xia Brush","Noto Serif TC",serif; font-size:16px; letter-spacing:.3em; color:#e9d2b6; }
+.epi__stage[data-skin="xia-pro"][data-card="seat"] .epi__card b { font-size:58px; letter-spacing:.08em; }
+.epi__stage[data-skin="xia-pro"] .epi__plate b { font-family:"Xia Brush","Noto Serif TC",serif; }
+.epi__stage[data-skin="xia-pro"] .epi__box { background:#1b1622e8; border-color:#6a5a78; color:#f6ecdf; }
+.epi__stage[data-skin="xia-pro"] .epi__box.is-narration .epi__text { color:#eadfd2; }
+.epi__stage[data-skin="xia-pro"] .epi__act { font-family:"Xia Brush","Noto Serif TC",serif; font-weight:400; font-size:26px; }
+.epi__stage[data-skin="xia-pro"].is-quote[data-tone] .epi__box { background:none; border:0; box-shadow:none; }
+.epi__stage[data-skin="xia-pro"].is-quote .epi__actor.is-C { width:50%; bottom:36%; }
+.epi__stage[data-skin="xia-pro"][data-tone="dark"] .epi__bg { filter:brightness(.35) saturate(.6); }
+.epi__stage[data-skin="xia-pro"][data-tone="cold"] .epi__bg { filter:brightness(.55) saturate(.35) hue-rotate(-10deg); }
+/* 轉暖：小時候的房間，對話框變米色 */
+.epi__stage[data-skin="xia-pro"][data-tone="warm"] .epi__bg { filter:sepia(.25) saturate(1.2) brightness(1.08); }
+.epi__stage[data-skin="xia-pro"][data-tone="warm"]::after { background:linear-gradient(180deg,#fff3d055,#ffe0a022); }
+.epi__stage[data-skin="xia-pro"][data-tone="warm"] .epi__box { background:#fff6e8ee; border-color:#d9b98a; color:#3a2410; }
+.epi__stage[data-skin="xia-pro"][data-tone="warm"] .epi__box.is-narration .epi__text { color:#3a2410; }
+.epi__stage[data-skin="xia-pro"][data-tone="warm"].is-quote .epi__text { color:#3a2410; text-shadow:0 0 6px #fff8e8,0 0 14px #fff8e8,0 0 22px #fff3d8; font-size:20px; font-weight:600; }
+.epi__stage[data-skin="xia-pro"][data-tone="warm"].is-quote .epi__box { bottom:auto; top:20%; }
+/* 七個小孩排一排 */
+.epi__stage[data-skin="xia-pro"] .epi__actor:is(.is-k1,.is-k2,.is-k3,.is-k4,.is-k5,.is-k6,.is-k7) { width:31%; bottom:31%; }
+.epi__stage[data-skin="xia-pro"] .epi__actor.is-k1 { left:-4%; } .epi__stage[data-skin="xia-pro"] .epi__actor.is-k2 { left:10%; }
+.epi__stage[data-skin="xia-pro"] .epi__actor.is-k3 { left:24%; } .epi__stage[data-skin="xia-pro"] .epi__actor.is-k4 { left:38%; width:24%; z-index:1; }
+.epi__stage[data-skin="xia-pro"] .epi__actor.is-k5 { left:47%; } .epi__stage[data-skin="xia-pro"] .epi__actor.is-k6 { left:61%; }
+.epi__stage[data-skin="xia-pro"] .epi__actor.is-k7 { left:75%; }
+.epi__stage[data-skin="xia-pro"] .epi__end-card { background:#fff6e8; color:#3a2410; border-color:#d9b98a; }
+.epi__stage[data-skin="xia-pro"] .epi__end-card h2 { font-family:"Xia Brush","Noto Serif TC",serif; font-weight:400; font-size:24px; }
+.epi__stage[data-skin="xia-pro"] .epi__end-card :is(small,p) { color:#7a5a3a; }
+.epi__stage[data-skin="xia-pro"] .epi__end-row .btn[data-a="close"] { background:linear-gradient(180deg,#f7d9a0,#e0a860); border-color:#c98a48; color:#3a2410; font-weight:700; letter-spacing:.2em; }
