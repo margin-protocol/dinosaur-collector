@@ -1,0 +1,212 @@
+// 夏宅（棲川夏氏 XS，湘 12/19）的規則：前導 → 第一章（小湘＋大哥）→ 白天派人打工（真實時間）→ 晚上叫回家吃飯 →
+// 存夏宅資金升級播下一章（每章回來一個哥哥）→ 吃飯次數解鎖個人故事 → 組合解鎖相簿 → 化石買擺設拿加成。
+// 只動 state.xia（加上副獎寫到 fossils／energy／battle.badges／wishEgg.stock），所有函式都在 updateState 的同一筆交易裡呼叫。
+// 存檔 state.xia：{ chapter 0＝還沒看前導, fund, people{id:{evil,bond,meals,joined}}, jobs[{who,job,start,end}], dinner{date,ate[],dish{}},
+//   decor{id:時間}, album{id:時間}, stories{id:時間}, seen{章:時間}, daily{date,fossils,first,candy}, frag, log{date:{who:[job]}} }
+import { PEOPLE, BROTHERS, HOUSES, KINDS, JOBS, CHAPTERS, DECOR, ALBUM, STORY_MEALS } from './xia-data.js';
+import { dishById } from './kitchen.js';
+import { ensureWishEgg } from './wish-egg.js';
+
+export const xiaOn = () => Boolean(globalThis.__SIANG_TEST__); // 先只開測試服
+export const DAILY_FOSSIL_CAP = 30;
+export const FRAG_PER_EGG = 3;
+export const NIGHT_FROM = 17; // 傍晚 5 點後算晚上（只換畫面和台詞，不鎖功能，湘 12/19）
+export const NIGHT_UNTIL = 5;
+const p2 = (n) => String(n).padStart(2, '0');
+export const dayOf = (d = new Date()) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+export const isNight = (d = new Date()) => d.getHours() >= NIGHT_FROM || d.getHours() < NIGHT_UNTIL;
+const clamp = (v, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, Math.round(v)));
+const num = (v, d = 0) => (Number.isFinite(v) ? v : d);
+
+export function ensureXia(state) {
+  const o = state.xia && typeof state.xia === 'object' ? state.xia : {};
+  const people = {};
+  for (const id of Object.keys(PEOPLE)) {
+    const p = o.people?.[id];
+    if (p && typeof p === 'object') people[id] = { evil: clamp(num(p.evil, PEOPLE[id].evil)), bond: Math.max(0, Math.round(num(p.bond))), meals: Math.max(0, Math.floor(num(p.meals))), joined: typeof p.joined === 'string' ? p.joined : null };
+  }
+  const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+  state.xia = {
+    chapter: Math.max(0, Math.min(CHAPTERS.length, Math.floor(num(o.chapter)))),
+    fund: Math.max(0, Math.floor(num(o.fund))),
+    people,
+    jobs: Array.isArray(o.jobs) ? o.jobs.filter((j) => j && PEOPLE[j.who] && JOBS[j.job] && Number.isFinite(j.end)) : [],
+    dinner: o.dinner && typeof o.dinner.date === 'string' ? { date: o.dinner.date, ate: (o.dinner.ate || []).filter((x) => PEOPLE[x]), dish: obj(o.dinner.dish) } : { date: '', ate: [], dish: {} },
+    decor: Object.fromEntries(Object.entries(obj(o.decor)).filter(([k]) => DECOR[k])),
+    album: Object.fromEntries(Object.entries(obj(o.album)).filter(([k]) => ALBUM[k])),
+    stories: obj(o.stories), seen: obj(o.seen),
+    daily: o.daily && typeof o.daily.date === 'string' ? { date: o.daily.date, fossils: num(o.daily.fossils), first: Boolean(o.daily.first), candy: Boolean(o.daily.candy) } : { date: '', fossils: 0, first: false, candy: false },
+    frag: Math.max(0, Math.floor(num(o.frag))),
+    log: obj(o.log),
+  };
+  return state.xia;
+}
+
+// ── 誰在家 ──
+export const joined = (x) => Object.keys(PEOPLE).filter((id) => x.people[id]?.joined);
+export const brothersIn = (x) => BROTHERS.filter((id) => x.people[id]?.joined);
+export const houseLevel = (x) => (x.chapter ? CHAPTERS[x.chapter - 1].house : 1);
+export const house = (x) => HOUSES[houseLevel(x)];
+export const jobOf = (x, who) => x.jobs.find((j) => j.who === who) || null;
+export const nextChapter = (x) => CHAPTERS[x.chapter] || null;
+function join(x, id, now) { if (!x.people[id]) x.people[id] = { evil: PEOPLE[id].evil, bond: 0, meals: 0, joined: null }; if (!x.people[id].joined) x.people[id].joined = now.toISOString(); }
+
+// 前導看完：第一章開始，小湘＋大哥在家
+export function begin(state, now = new Date()) {
+  const x = ensureXia(state);
+  if (x.chapter) return null;
+  x.chapter = 1; join(x, 'xiang', now); join(x, 'du', now); x.seen[1] = now.toISOString();
+  return { chapter: CHAPTERS[0] };
+}
+
+// ── 擺設加成 ──
+export function fx(x) {
+  const f = { bondMul: 0, calm: 0, bondAll: 0, time: 0, dinnerEvil: 0, xiangFund: 0, firstFund: 0, fundOf: {}, frag: 0, fundAll: 0, evilOf: {}, odds: false, safe: 0, candy: false };
+  for (const id of Object.keys(x.decor)) {
+    const d = DECOR[id].fx;
+    for (const [k, v] of Object.entries(d)) {
+      if (k === 'fundOf' || k === 'evilOf') f[k][v[0]] = (f[k][v[0]] || 0) + v[1];
+      else if (typeof v === 'boolean') f[k] = f[k] || v;
+      else f[k] += v;
+    }
+  }
+  return f;
+}
+
+// ── 打工 ──
+export function canTake(x, who, jobId) {
+  const job = JOBS[jobId]; const p = x.people[who];
+  if (!job || !p?.joined) return '還沒回家的人不能派。';
+  if (jobOf(x, who)) return `${PEOPLE[who].name}已經出門了。`;
+  if (who === 'xiang' && job.kind !== 'gentle') return '小湘只能接溫和的工作。';
+  return '';
+}
+export function riskOf(x, who, jobId) {
+  const k = KINDS[JOBS[jobId]?.kind]; const p = x.people[who];
+  if (!k?.risk || !p) return 0;
+  const base = Math.max(0, p.evil - 50) / 100 * (JOBS[jobId].kind === 'harsh' ? 1 : 0.5);
+  return Math.round(base * (1 - fx(x).safe) * 100) / 100;
+}
+export const minutesOf = (x, jobId) => Math.round(KINDS[JOBS[jobId].kind].minutes * (1 - fx(x).time));
+// speed：測試服把分鐘當秒（xia-ui 傳 60）
+export function dispatch(state, who, jobId, now = new Date(), speed = 1) {
+  const x = ensureXia(state);
+  const err = canTake(x, who, jobId); if (err) return err;
+  const ms = minutesOf(x, jobId) * 60e3 / speed;
+  const j = { who, job: jobId, start: now.getTime(), end: now.getTime() + ms };
+  x.jobs.push(j);
+  return { job: j };
+}
+export const doneJobs = (x, now = new Date()) => x.jobs.filter((j) => j.end <= now.getTime());
+
+function rollDaily(x, now) { const d = dayOf(now); if (x.daily.date !== d) x.daily = { date: d, fossils: 0, first: false, candy: false }; return x.daily; }
+
+// 收回來的人：資金、惡值、副獎、可能出事。rand 給測試用
+export function collect(state, now = new Date(), rand = Math.random) {
+  const x = ensureXia(state); const f = fx(x); const daily = rollDaily(x, now);
+  const done = doneJobs(x, now); if (!done.length) return [];
+  x.jobs = x.jobs.filter((j) => !done.includes(j));
+  return done.map((j) => {
+    const job = JOBS[j.job]; const k = KINDS[job.kind]; const p = x.people[j.who];
+    let fund = k.fund[0] + Math.floor(rand() * (k.fund[1] - k.fund[0] + 1));
+    let mul = 1 + f.fundAll + (f.fundOf[j.who] || 0) + (j.who === 'xiang' ? f.xiangFund : 0);
+    if (job.best === j.who) mul += 0.5;
+    if (!daily.first) { daily.first = true; mul += f.firstFund; }
+    const accident = rand() < riskOf(x, j.who, j.job);
+    fund = Math.round(fund * mul * (accident ? 0.5 : 1));
+    let evil = k.evil > 0 ? k.evil * (1 - (f.evilOf[j.who] || 0)) : k.evil;
+    if (accident) evil += 5;
+    const before = p.evil; p.evil = clamp(p.evil + evil);
+    x.fund += fund;
+    const gains = []; const e = job.extra || {};
+    if (e.fossils) { const n = Math.max(0, Math.min(e.fossils, DAILY_FOSSIL_CAP - daily.fossils)); if (n) { state.fossils = (state.fossils || 0) + n; daily.fossils += n; gains.push(`化石 +${n}`); } else gains.push('今天的化石拿滿了'); }
+    if (e.energy) { state.energy = (state.energy || 0) + e.energy; gains.push(`能量 +${e.energy}`); }
+    if (e.badges) { state.battle ||= {}; state.battle.badges = (state.battle.badges || 0) + e.badges; gains.push(`討伐徽章 +${e.badges}`); }
+    if (e.frag) { x.frag += e.frag + f.frag; gains.push(`願望蛋碎片 +${e.frag + f.frag}`); while (x.frag >= FRAG_PER_EGG) { x.frag -= FRAG_PER_EGG; ensureWishEgg(state).stock += 1; gains.push('碎片湊滿，換到一顆願望蛋'); } }
+    if (e.hint) gains.push('拿到一則消息：下一顆蛋的提示（之後接）');
+    if (j.who === 'xiang' && f.candy && !daily.candy) { daily.candy = true; state.energy = (state.energy || 0) + 5; gains.push('布丁杯收藏架：能量 +5'); }
+    const d = dayOf(now); x.log[d] ||= {}; (x.log[d][j.who] ||= []).push(j.job);
+    for (const old of Object.keys(x.log)) if (old < dayOf(new Date(now.getTime() - 7 * 864e5))) delete x.log[old];
+    albumCheck(x, now);
+    return { who: j.who, job: j.job, fund, accident, evil: p.evil - before, gains };
+  });
+}
+
+// ── 晚餐 ──
+export const portions = (x) => house(x).portions;
+export const ateToday = (x, now = new Date()) => (x.dinner.date === dayOf(now) ? x.dinner.ate : []);
+export const dinnerDone = (x, now = new Date()) => x.dinner.date === dayOf(now);
+// 還沒回家吃飯的哥哥（今天還沒吃、而且已經回家）
+export const notHome = (x, now = new Date()) => (dinnerDone(x, now) ? [] : brothersIn(x));
+const likes = (who, dish) => Boolean(dish && dish.ings.some((i) => PEOPLE[who].likes.includes(i)));
+export function backtalk(x, who) { return (x.people[who]?.evil || 0) >= 70 + fx(x).calm; }
+
+// picks：[{ who, dish（state.kitchen.meals 的料理 id，可省略＝家常便飯）}]；小湘一定在。
+export function dinner(state, picks, now = new Date()) {
+  const x = ensureXia(state); const f = fx(x);
+  if (dinnerDone(x, now)) return '今天已經吃過晚餐了。';
+  const list = (picks || []).filter((p) => p && BROTHERS.includes(p.who) && x.people[p.who]?.joined);
+  if (!list.length) return '先叫一個哥哥回家。';
+  if (list.length > portions(x)) return `今天只準備得出 ${portions(x)} 份。`;
+  if (new Set(list.map((p) => p.who)).size !== list.length) return '同一個人只能坐一個位子。';
+  const busy = list.find((p) => jobOf(x, p.who)); if (busy) return `${PEOPLE[busy.who].name}還在打工，等他回來。`;
+  const meals = { ...(state.kitchen?.meals || {}) };
+  for (const p of list) if (p.dish) { if (!(meals[p.dish] > 0)) return '那道料理不夠了。'; meals[p.dish] -= 1; }
+  const out = [];
+  for (const p of [...list, { who: 'xiang', dish: null }]) {
+    const dish = p.dish ? dishById(p.dish) : null; const liked = likes(p.who, dish); const person = x.people[p.who];
+    const talk = p.who !== 'xiang' && backtalk(x, p.who);
+    const evilDrop = Math.round(((dish ? 10 : 6) + f.dinnerEvil) * (liked ? 2 : 1));
+    const bondUp = Math.round((dish ? 10 : 5) * (liked ? 2 : 1) * (1 + f.bondMul + f.bondAll));
+    const before = person.evil; person.evil = clamp(person.evil - evilDrop); person.bond += bondUp; person.meals += 1;
+    if (p.dish) { state.kitchen.meals[p.dish] -= 1; if (!state.kitchen.meals[p.dish]) delete state.kitchen.meals[p.dish]; }
+    out.push({ who: p.who, dish: dish?.name || '家常便飯', liked, talk, evil: person.evil - before, bond: bondUp, storyReady: p.who !== 'xiang' && person.meals === STORY_MEALS });
+  }
+  x.dinner = { date: dayOf(now), ate: out.map((r) => r.who), dish: Object.fromEntries(list.map((p) => [p.who, p.dish || null])) };
+  const unlocked = albumCheck(x, now);
+  return { seats: out, unlocked };
+}
+
+// ── 相簿 ──
+function albumCheck(x, now) {
+  const got = []; const at = now.toISOString(); const ate = x.dinner.date === dayOf(now) ? x.dinner.ate : [];
+  const log = x.log[dayOf(now)] || {};
+  const cond = {
+    firstEgg: ate.includes('you'),
+    pudding: ['xiang', 'cheng', 'you'].every((w) => ate.includes(w)),
+    fullTable: BROTHERS.every((w) => ate.includes(w)),
+    casinoDuo: (log.du || []).some((j) => j === 'casino' || j === 'gym') && (log.you || []).some((j) => j === 'casino' || j === 'gym'),
+  };
+  for (const [k, ok] of Object.entries(cond)) if (ok && !x.album[k]) { x.album[k] = at; got.push(k); }
+  return got;
+}
+
+// ── 章節 ──
+export function advanceInfo(x) {
+  const ch = nextChapter(x); if (!x.chapter || !ch) return { ch: null, ok: false, why: x.chapter ? '童年篇全部看完了' : '先看前導' };
+  if (x.fund < ch.cost) return { ch, ok: false, why: `夏宅資金還差 ${ch.cost - x.fund}` };
+  if (ch.needAllAte && brothersIn(x).some((w) => !x.people[w].meals)) return { ch, ok: false, why: '每個哥哥都要一起吃過一次晚餐' };
+  return { ch, ok: true, why: '' };
+}
+export function advance(state, now = new Date()) {
+  const x = ensureXia(state); const info = advanceInfo(x);
+  if (!info.ok) return info.why;
+  const oldHouse = houseLevel(x);
+  x.fund -= info.ch.cost; x.chapter = info.ch.n; x.seen[info.ch.n] = now.toISOString();
+  if (info.ch.who) join(x, info.ch.who, now);
+  return { chapter: info.ch, joined: info.ch.who, houseUp: houseLevel(x) > oldHouse ? HOUSES[houseLevel(x)] : null };
+}
+
+// ── 個人故事 ──
+export const storyOpen = (x, who) => (x.people[who]?.meals || 0) >= STORY_MEALS;
+
+// ── 擺設 ──
+export function buyDecor(state, id, now = new Date()) {
+  const x = ensureXia(state); const d = DECOR[id];
+  if (!d) return '沒有這樣東西。';
+  if (x.decor[id]) return '已經擺上去了。';
+  if (d.owner && !x.people[d.owner]?.joined) return `等${PEOPLE[d.owner].name}回家再買。`;
+  if ((state.fossils || 0) < d.cost) return `化石不夠（要 ${d.cost}）。`;
+  state.fossils -= d.cost; x.decor[id] = now.toISOString();
+  return { id, decor: d };
+}

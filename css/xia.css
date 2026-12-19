@@ -1,0 +1,122 @@
+/* 夏宅（棲川夏氏 XS，湘 12/19，測試服骨架）：舊公寓的暖木色＋米白紙。自己帶底色，亮色主題也看得清楚。手機 360～430 寬為主 */
+.view--xia { padding: 10px 0 28px; }
+.xia {
+  --x-ink: #f6ecdf; --x-muted: #cdbba6; --x-gold: #e2b877; --x-red: #e08a74; --x-green: #9fcf9f;
+  --x-panel: #2b211c; --x-panel2: #352920; --x-line: #5a4535;
+  display: grid; gap: 12px; color: var(--x-ink); font-family: var(--font-display); max-width: 560px; margin: 0 auto; padding: 0 14px;
+}
+.xia h1, .xia h2 { margin: 0; font-weight: 700; letter-spacing: .02em; }
+.xia p { margin: 0; line-height: 1.7; }
+.xia-note { font-size: 13px; color: var(--x-muted); }
+.xia-panel, .xia-cover { background: linear-gradient(180deg, var(--x-panel2), var(--x-panel)); border: 1px solid var(--x-line); border-radius: 16px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 8px 22px rgba(0,0,0,.25); }
+.xia-panel h2 { font-size: 17px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.xia-panel h2 > span { font-family: var(--font-mono); font-size: 12px; color: var(--x-gold); font-weight: 500; }
+.xia-cover { text-align: center; justify-items: center; padding: 30px 16px; background: radial-gradient(120% 90% at 50% 0%, #4a3628 0%, #2b211c 70%); }
+.xia-cover small { font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em; color: var(--x-gold); }
+.xia-cover h1 { font-size: 30px; }
+.xia-primary { min-height: var(--tap, 52px); border-radius: 999px; border: 1px solid var(--x-gold); background: linear-gradient(180deg, #5a4030, #3a2a20); color: #fbe3b8; font: 700 16px var(--font-display); padding: 0 22px; cursor: pointer; justify-self: center; box-shadow: 0 0 12px rgba(226,184,119,.22); }
+.xia-primary:disabled { opacity: .5; cursor: default; font-size: 14px; }
+.xia-text { min-height: 36px; background: none; border: 0; color: var(--x-gold); font: 500 13px var(--font-display); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0 4px; }
+
+/* 家宅：背景跟著家宅階段換；晚上調暗＋窗戶亮燈（湘 12/19：夜景德寶調） */
+.xia-hero { position: relative; min-height: 250px; border-radius: 18px; overflow: hidden; display: grid; align-content: space-between; padding: 14px; border: 1px solid var(--x-line);
+  background: linear-gradient(180deg, rgba(0,0,0,.05) 30%, rgba(20,12,8,.72)), var(--house) center 40%/cover no-repeat, #3a2a20; }
+.xia-hero.is-night { background: linear-gradient(180deg, rgba(10,14,40,.55), rgba(8,8,20,.82)), var(--house) center 40%/cover no-repeat, #141428; }
+.xia-hero.is-night::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(18px 22px at 22% 38%, rgba(255,196,110,.75), transparent 70%), radial-gradient(18px 22px at 70% 34%, rgba(255,196,110,.6), transparent 70%), radial-gradient(14px 18px at 48% 46%, rgba(255,210,140,.45), transparent 70%); mix-blend-mode: screen; }
+.xia-hero > * { position: relative; z-index: 1; }
+.xia-hero__top small { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; color: var(--x-gold); }
+.xia-hero__top h1 { font-size: 26px; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.xia-chip { display: inline-block; margin-top: 4px; font-size: 12px; padding: 3px 10px; border-radius: 999px; background: rgba(0,0,0,.35); border: 1px solid rgba(226,184,119,.5); }
+.xia-hero__bottom { display: grid; gap: 10px; }
+.xia-say { display: flex; gap: 8px; align-items: flex-end; }
+.xia-say img { width: 64px; height: 64px; object-fit: cover; object-position: 50% 12%; border-radius: 50%; border: 2px solid var(--x-gold); background: #f3e6d8; flex: none; }
+.xia-say p { background: #fbf3e8; color: #3a2a20; border-radius: 14px 14px 14px 4px; padding: 8px 12px; font-size: 14px; line-height: 1.5; }
+.xia-say p small { display: block; font-size: 11px; color: #9a6a42; }
+.xia-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; }
+.xia-stats div { background: rgba(0,0,0,.42); border-radius: 10px; padding: 6px 8px; text-align: center; }
+.xia-stats dt { font-size: 11px; color: var(--x-muted); }
+.xia-stats dd { margin: 0; font: 700 16px var(--font-mono); color: #fbe3b8; }
+
+.xia-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; background: var(--x-panel); border: 1px solid var(--x-line); border-radius: 999px; padding: 4px; position: sticky; top: 6px; z-index: 3; }
+.xia-tabs button { min-height: 40px; border: 0; border-radius: 999px; background: none; color: var(--x-muted); font: 600 14px var(--font-display); cursor: pointer; }
+.xia-tabs button[aria-selected="true"] { background: #fbf3e8; color: #3a2a20; }
+.xia-body { display: grid; gap: 12px; }
+.xia-back { width: 100%; font-size: 15px; }
+
+.xia-people { display: grid; gap: 8px; }
+.xia-person { display: grid; grid-template-columns: 56px 1fr; gap: 10px; align-items: center; background: rgba(0,0,0,.18); border-radius: 12px; padding: 8px; }
+.xia-person img, .xia-pick img, .xia-call img, .xia-story img, .xia-ate img { width: 56px; height: 56px; object-fit: cover; object-position: 50% 12%; border-radius: 12px; background: #f3e6d8; }
+.xia-person > div { display: grid; gap: 3px; min-width: 0; }
+.xia-person b { font-size: 15px; display: flex; gap: 6px; align-items: baseline; }
+.xia-person b small { font: 500 11px var(--font-mono); color: var(--x-muted); }
+.xia-person em { font-style: normal; font-size: 12px; color: var(--x-gold); }
+.xia-person em.is-back { color: var(--x-green); }
+.xia-person em.is-fed { color: var(--x-green); }
+.xia-meter { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--x-muted); }
+.xia-meter i { font-style: normal; font-family: var(--font-mono); color: var(--x-ink); }
+.xia-bar { flex: 1; max-width: 140px; height: 6px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; display: block; }
+.xia-bar i { display: block; height: 100%; background: linear-gradient(90deg, #c9a070, #e08a74); }
+.xia-bar.is-hot i { background: linear-gradient(90deg, #e08a74, #ff5a4a); }
+.xia-bar.is-gold { max-width: none; height: 8px; }
+.xia-bar.is-gold i { background: linear-gradient(90deg, #c9a070, #f2cf8f); }
+
+.xia-decor { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.xia-item { display: grid; gap: 4px; align-content: start; background: rgba(0,0,0,.18); border: 1px solid transparent; border-radius: 12px; padding: 10px; }
+.xia-item.is-on { border-color: rgba(226,184,119,.55); background: rgba(226,184,119,.1); }
+.xia-item b { font-size: 14px; }
+.xia-item small { font-size: 12px; color: var(--x-muted); line-height: 1.45; }
+.xia-lock { font-style: italic; }
+.xia-buy { min-height: 34px; border-radius: 999px; border: 1px solid var(--x-gold); background: none; color: var(--x-gold); font: 600 13px var(--font-mono); cursor: pointer; justify-self: start; padding: 0 12px; }
+
+.xia-chapters { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.xia-chapters li { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,.16); font-size: 14px; }
+.xia-chapters li b { font: 600 12px var(--font-mono); color: var(--x-gold); }
+.xia-chapters li small { font-size: 12px; color: var(--x-muted); }
+.xia-chapters li.is-next { outline: 1px dashed var(--x-gold); }
+.xia-chapters li:not(.is-seen) span { color: var(--x-muted); }
+.xia-next { display: grid; gap: 8px; }
+.xia-next p { font-size: 14px; }
+.xia-stories { display: grid; gap: 6px; }
+.xia-story { display: flex; gap: 10px; align-items: center; text-align: left; background: rgba(0,0,0,.16); border: 1px solid transparent; border-radius: 12px; padding: 6px; color: inherit; cursor: pointer; }
+.xia-story.is-on { border-color: rgba(226,184,119,.55); }
+.xia-story:disabled { cursor: default; opacity: .7; }
+.xia-story img { width: 44px; height: 44px; }
+.xia-story span { display: grid; } .xia-story small { font-size: 12px; color: var(--x-muted); }
+
+.xia-who { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.xia-pick { display: grid; justify-items: center; gap: 2px; background: rgba(0,0,0,.18); border: 1px solid transparent; border-radius: 12px; padding: 6px 2px; color: inherit; cursor: pointer; font: 600 13px var(--font-display); }
+.xia-pick.is-on { border-color: var(--x-gold); background: rgba(226,184,119,.14); }
+.xia-pick i { font: 500 11px var(--font-mono); font-style: normal; color: var(--x-muted); }
+.xia-jobs { display: grid; gap: 8px; }
+.xia-job { display: grid; gap: 3px; text-align: left; background: rgba(0,0,0,.18); border: 1px solid var(--x-line); border-left: 4px solid var(--x-gold); border-radius: 12px; padding: 10px 12px; color: inherit; cursor: pointer; }
+.xia-job.is-harsh { border-left-color: #e0705a; } .xia-job.is-gentle { border-left-color: #9fcf9f; }
+.xia-job:disabled { opacity: .45; cursor: default; }
+.xia-job b { font-size: 15px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.xia-job b em { font: 500 11px var(--font-display); font-style: normal; padding: 1px 8px; border-radius: 99px; background: rgba(255,255,255,.1); }
+.xia-job b em.is-best { background: rgba(226,184,119,.25); color: #fbe3b8; }
+.xia-job small { font-size: 12px; color: var(--x-muted); }
+.xia-risk { color: var(--x-red) !important; }
+
+.xia-seats { display: grid; gap: 8px; }
+.xia-seat { display: grid; gap: 6px; background: rgba(0,0,0,.16); border: 1px solid transparent; border-radius: 12px; padding: 6px; }
+.xia-seat.is-on { border-color: var(--x-gold); background: rgba(226,184,119,.1); }
+.xia-call { display: flex; gap: 10px; align-items: center; background: none; border: 0; color: inherit; text-align: left; cursor: pointer; padding: 0; }
+.xia-call:disabled { opacity: .5; cursor: default; }
+.xia-call img { width: 48px; height: 48px; }
+.xia-call span { display: grid; } .xia-call small { font-size: 12px; color: var(--x-muted); }
+.xia-dish { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+.xia-dish select { flex: 1; min-height: 38px; border-radius: 10px; border: 1px solid var(--x-line); background: #fbf3e8; color: #3a2a20; font: 500 14px var(--font-display); padding: 0 8px; }
+.xia-like { color: #ffb4a8; font-size: 12px; } .xia-hint { color: var(--x-muted); font-size: 12px; }
+.xia-ate { display: flex; flex-wrap: wrap; gap: 8px; }
+.xia-ate span { display: grid; justify-items: center; font-size: 12px; gap: 2px; }
+.xia-ate img { width: 48px; height: 48px; }
+
+.xia-album { display: grid; gap: 8px; }
+.xia-photo { display: grid; gap: 4px; padding: 12px; border-radius: 4px 12px 12px 4px; background: #f3e6d8; color: #3a2a20; border-left: 6px solid #c9a070; }
+.xia-photo:not(.is-on) { background: rgba(0,0,0,.2); color: var(--x-muted); border-left-color: var(--x-line); }
+.xia-photo small { font-size: 12px; line-height: 1.5; }
+
+/* 首頁右側捷徑＋傍晚活動卡（湘 12/19 選 B1） */
+.home-event--xia .home-event__seal { background: #6a4a30; color: #fbe3b8; }
+.xia-cover p { text-wrap: balance; }

@@ -77,6 +77,8 @@ import { diceOn, repairHatchGift, tixLeft as diceTixLeft, storyOpen as diceStory
 import { BAG as DICE_BAG, BAG_SIZE as DICE_BAG_SIZE } from './dice-data.js';
 import { createQhBook } from './qh-ui.js';
 import { qhOn, urLine as qhUrLine } from './qh.js';
+import { createXiaBook } from './xia-ui.js';
+import { xiaOn, ensureXia as xiaState, isNight as xiaNight, notHome as xiaNotHome, brothersIn as xiaBrothers } from './xia.js';
 import { createTideBook } from './tide-ui.js';
 import { tideOn, chapterOpen as tideChapterOpen, openLabel as tideOpenLabel } from './tide.js';
 import { CHAPTERS as TIDE_CHAPTERS } from './tide-data.js';
@@ -179,8 +181,9 @@ let toastTimer = 0;
 let sayTimer = 0;
 let bubbleTimer = 0;
 let sayOverride = null; // 小恐龍暫時要說的話（提醒、歡呼），幾秒後回到平常的提示
-const VIEWS = ['home', 'incubate', 'wish', 'dex', 'research', 'dice', 'qh', 'tide'];
+const VIEWS = ['home', 'incubate', 'wish', 'dex', 'research', 'dice', 'qh', 'tide', 'xia'];
 let tideBook = null; // 骰命之書 II《潮汐之下》（12/9 試玩版，測試服）
+let xiaBook = null; // 夏宅（棲川夏氏 XS，湘 12/19，測試服）
 let qhBook = null; // 權衡之書《千金之重》（湘 12/1，測試服）
 let diceBook = null; // 骰命之書（湘 11/29，測試服），劇場建好之後才掛上
 const STAGE_NAMES = ['', '蛋有動靜了', '蛋殼裂開了', '就快出來了', '可以破殼了'];
@@ -1339,6 +1342,8 @@ function renderAll() {
   if (typeof renderHomeSudoku === 'function') try { renderHomeSudoku(); } catch {}
   if ($('home-ribbon')) { $('home-ribbon').hidden = !(state.seenIntro && ribbon.ribbonOn()); $('ribbon-badge').hidden = ribbon.hasKeepsake(state); }
   if ($('open-qh')) $('open-qh').hidden = !qhOn();
+  if ($('open-xia')) $('open-xia').hidden = !xiaOn();
+  renderHomeXia();
   if ($('open-tide')) $('open-tide').hidden = !tideOn();
   renderHomeEvent();
   if ($('checkin-badge')) $('checkin-badge').hidden = !state.seenIntro || checkedToday(state);
@@ -1364,7 +1369,7 @@ function renderAll() {
 }
 
 function showView(name, options = {}) {
-  if (!VIEWS.includes(name) || (name === 'dice' && !diceOn(state)) || (name === 'qh' && !qhOn()) || (name === 'tide' && !tideOn())) name = 'home';
+  if (!VIEWS.includes(name) || (name === 'dice' && !diceOn(state)) || (name === 'qh' && !qhOn()) || (name === 'xia' && !xiaOn()) || (name === 'tide' && !tideOn())) name = 'home';
   if (name === 'dice' && diceBetaPending()) { location.hash = '#dice'; location.reload(); return; }
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
   for (const view of document.querySelectorAll('.view')) view.hidden = view.dataset.view !== name;
@@ -1375,7 +1380,7 @@ function showView(name, options = {}) {
   if ($('function-center').open) $('function-center').close();
   $('back-home').hidden = name === 'home';
   if (['wish', 'incubate', 'dex'].includes(name)) setTimeout(() => showTip(name, document.querySelector(`.view[data-view="${name}"]`)), 50);
-  $('location-label').textContent = { home: '書頁之間 / HOME', incubate: '培育 / INCUBATION', wish: '願望 / WISHES', dex: '圖鑑 / COLLECTION', research: '研究 / RESEARCH', dice: '骰命之書 / DICE', qh: '權衡之書 / QH', tide: '潮汐之下 / MW' }[name];
+  $('location-label').textContent = { home: '書頁之間 / HOME', incubate: '培育 / INCUBATION', wish: '願望 / WISHES', dex: '圖鑑 / COLLECTION', research: '研究 / RESEARCH', dice: '骰命之書 / DICE', qh: '權衡之書 / QH', tide: '潮汐之下 / MW', xia: '夏宅 / XS' }[name];
   const nextHash = name === 'home' ? '#home' : `#${name}`;
   if (location.hash !== nextHash) history[options.replace ? 'replaceState' : 'pushState'](null, '', nextHash);
   $('header').hidden = !TITLES[name];
@@ -1386,6 +1391,7 @@ function showView(name, options = {}) {
   // 骰命之書整頁會重畫，解說放在頁面外面；離開就收起來
   if (name === 'dice') setTimeout(() => showTip('dice', $('dice-root'), 'before'), 50); else document.querySelector('.guide-tip[data-tip="dice"]')?.remove();
   if (name === 'qh') qhBook?.update();
+  if (name === 'xia') xiaBook?.update(); else xiaBook?.stop?.();
   if (name === 'tide') tideBook?.update();
   if (name === 'incubate') setTimeout(showEggOffer, 60);
   window.scrollTo(0, 0);
@@ -4692,6 +4698,7 @@ function renderHomeSudoku() {
 }
 renderHomeSudoku();
 $('home-sudoku').addEventListener('click', () => openSudoku());
+$('home-xia')?.addEventListener('click', () => showView('xia'));
 $('sudoku-dialog').addEventListener('close', renderHomeSudoku);
 $('open-sudoku').addEventListener('click', () => { $('function-center').close(); openSudoku(); });
 $('home-wheel').addEventListener('click', openWheel);
@@ -4720,7 +4727,7 @@ function openEventHub(id) {
 function renderHomeEvent() {
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }; // renderAll 很早就會跑，不能用檔尾的 el
   document.querySelectorAll('.home-event,.home-bday').forEach(n => n.remove());
-  if (state.seenIntro) { homeXuBday(el); homeTiBday(el); homeTide(el); }
+  if (state.seenIntro) { homeXuBday(el); homeTiBday(el); homeTide(el); homeXia(el); }
   try { renderHomeOcean(); } catch {} // renderAll 很早就跑，深海綺譚的 const 可能還沒初始化；之後 renderOceanEntry 會再畫
   if (!state.seenIntro || !guide.isUnlocked(state, 'battle')) return;
   const nowMs = events.eventNow(structuredClone({ clock: state.clock })); const list = events.activeEvents(state, nowMs);
@@ -4751,6 +4758,28 @@ function homeXuBday(el) {
   btn.append(q, txt, el('span', 'home-bday__go', '翻開看看'));
   document.querySelector('.view--home .home-actions').before(btn);
   btn.addEventListener('click', () => epilogue.play(XU_BDAY_THEATER));
+}
+// 夏宅首頁入口（湘 12/19 選 B1）：平常右側「夏宅」小按鈕；傍晚 5 點後還有哥哥沒回家吃飯，才跳活動卡
+function renderHomeXia() {
+  const b = $('home-xia'); if (!b) return;
+  b.hidden = !(state.seenIntro && xiaOn());
+  if (b.hidden) return;
+  // 右側按鈕各自用 top 排，數量會變：接在最後一顆看得到的按鈕下面（首頁沒顯示時量不到就先不動）
+  const base = b.offsetParent?.getBoundingClientRect(); if (!base) return;
+  const tops = [...b.parentElement.querySelectorAll('.room-letter:not([hidden])')].filter(n => n !== b).map(n => n.getBoundingClientRect().top - base.top);
+  if (tops.length) b.style.top = `${Math.max(...tops) + 46}px`;
+}
+function homeXia(el) {
+  if (!xiaOn()) return;
+  const x = xiaState(structuredClone({ xia: state.xia })); if (!x.chapter || !xiaNight()) return;
+  const away = xiaNotHome(x); if (!away.length) return;
+  const all = 1 + xiaBrothers(x).length;
+  const btn = el('button', 'home-event home-event--c home-event--xia has-art'); btn.type = 'button'; btn.style.setProperty('--key-art', `url("${new URL('assets/characters/ch-008-xiang.webp', document.baseURI).href}")`); btn.setAttribute('aria-label', '前往夏宅：叫哥哥們回家吃飯');
+  const seal = el('i', 'home-event__seal', '夏'); seal.setAttribute('aria-hidden', 'true');
+  const txt = el('span', 'home-event__text'); txt.append(el('small', null, '夏宅・傍晚'), el('b', null, '哥哥們又沒回家吃飯了'), el('small', 'home-event__when', `今晚 ${all - away.length}／${all} 人回家`));
+  btn.append(seal, txt, el('span', 'home-event__go', '⟶'));
+  document.querySelector('.view--home .home-actions').before(btn);
+  btn.addEventListener('click', () => showView('xia'));
 }
 // 骰命之書 II《潮汐之下》首頁入口卡（湘 12/10 第二輪試玩：首頁找不到，只能從研究者手記進）：開放後一直留著，寫今天開到第幾章
 function homeTide(el) {
@@ -6311,6 +6340,12 @@ qhBook = createQhBook({
   playTheater: (id, done) => { if (!epilogue.play(id)) return done(); $('chapter-epilogue').addEventListener('close', () => done(), { once: true }); },
 });
 if (document.body.dataset.view === 'qh') qhBook.update();
+xiaBook = createXiaBook({
+  root: $('xia-root'), getState: () => state, toast, speed: globalThis.__SIANG_TEST__ ? 60 : 1, // 測試服：打工時間 60 倍速，好試玩
+  update: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
+  playTheater: (id, done) => { if (!epilogue.play(id)) return done(); $('chapter-epilogue').addEventListener('close', () => done(), { once: true }); },
+});
+if (document.body.dataset.view === 'xia') xiaBook.update();
 if (globalThis.__SIANG_TEST__) globalThis.__epilogue = epilogue; // 測試服：給劇場樣式截圖用
 tideBook = createTideBook({
   root: $('tide-root'), getState: () => state, toast,
@@ -6892,7 +6927,7 @@ $('today-dialog').addEventListener('close', syncRoomActivity);
 setInterval(() => { if (!document.hidden) { renderToday(); renderHomeEvent(); } }, 60 * 1000); // 首頁活動卡：停在首頁跨過開跑時間也會換成「活動進行中」
 // 玩法指南：各功能說明（還沒解鎖的會寫解鎖條件）
 function renderGuideFeatures() {
-  const avail = { dice: () => diceOn(state), sudoku: () => sudokuOn(), ocean: () => oceanOn() }; // when：還沒開放的玩法不寫進指南
+  const avail = { dice: () => diceOn(state), sudoku: () => sudokuOn(), ocean: () => oceanOn(), xia: () => xiaOn() }; // when：還沒開放的玩法不寫進指南
   $('guide-features').replaceChildren(...Object.entries(guide.FEATURES).filter(([, f]) => !f.when || avail[f.when]?.()).map(([id, f]) => {
     const open = guide.isUnlocked(state, id);
     const card = document.createElement('div'); card.className = `guide-feature${open ? '' : ' is-locked'}`;
