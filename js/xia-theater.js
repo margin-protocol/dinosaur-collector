@@ -12,9 +12,13 @@ function actors() {
   return out;
 }
 const ADULT = { 杜今朝: 'MO-005', 程不言: 'MO-006', 徐汀云: 'MO-004', 游未遲: 'MO-003', 林晏洄: 'MO-007', 簡牧陽: 'MO-008', 夏湘: '001', 聞止水: 'MO-001' };
+// 湘 12/19 畫的夏氏成年版（其他人先用 MO／001 立繪）
+const ADULT_ART = { 杜今朝: 'assets/xia/adult-du.webp', 程不言: 'assets/xia/adult-cheng.webp', 徐汀云: 'assets/xia/adult-xu.webp', 游未遲: 'assets/xia/adult-you.webp' };
+// 前導每一席的場景背景
+const SEAT_BG = { 杜今朝: 'pro-du', 程不言: 'pro-cheng', 徐汀云: 'pro-xu', 游未遲: 'pro-you', 林晏洄: 'pro-lin', 簡牧陽: 'pro-jian', 夏湘: 'pro-xiang', 聞止水: 'pro-wen' };
 function adultActors() {
   const out = {};
-  for (const [name, no] of Object.entries(ADULT)) if (CHARACTERS[no]) out[`xiaA_${no}`] = { name, src: characterSources(CHARACTERS[no].image) };
+  for (const [name, no] of Object.entries(ADULT)) if (ADULT_ART[name] || CHARACTERS[no]) out[`xiaA_${no}`] = { name, src: ADULT_ART[name] ? [ADULT_ART[name]] : characterSources(CHARACTERS[no].image) };
   return out;
 }
 
@@ -46,12 +50,12 @@ const play = (id, ep, acts) => { registerStory(id, { ...base, ...ep }, { actors:
 
 // 前導：八席一人一段（大人版立繪站中間）→ 結尾 → 按鈕「一起吃飯」
 export function prologueStory() {
-  const acts = adultActors(); const beats = [{ card: '頁間居民 · 異世', sub: `${XIA.name}｜${XIA.world}` }];
+  const acts = adultActors(); const beats = [{ bg: 'xia:pro-table', act: '八席', cam: [50, 50, 1], tone: 'hush', card: '頁間居民 · 異世', sub: `${XIA.name}｜${XIA.world}` }];
   for (const [title, sub, body, quote] of PROLOGUE.seats) {
     const name = title.split('｜')[1]; const key = `xiaA_${ADULT[name]}`;
     beats.push({ card: title, sub });
     const ls = body.split('\n'); const cast = acts[key] ? [[key, 'C']] : [];
-    for (let i = 0; i < ls.length; i += 2) beats.push({ ...(i === 0 ? { bg: 'xia:table', act: title, cam: [50, 50, 1], tone: 'hush' } : {}), cast, text: ls.slice(i, i + 2).join('\n') });
+    for (let i = 0; i < ls.length; i += 2) beats.push({ ...(i === 0 ? { bg: `xia:${SEAT_BG[name] || 'pro-table'}`, act: title, cam: [50, 50, 1], tone: 'hush' } : {}), cast, text: ls.slice(i, i + 2).join('\n') });
     beats.push({ cast, who: acts[key] ? key : undefined, text: quote });
   }
   PROLOGUE.ending.forEach((t, i) => beats.push({ ...(i === 0 ? { bg: 'xia:room', act: '在那之前', cam: [50, 50, 1], tone: '', cast: [] } : {}), text: t }));

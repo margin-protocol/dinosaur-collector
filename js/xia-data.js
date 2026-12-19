@@ -28,6 +28,9 @@ export const SCENES = {
   room: 'assets/xia/bg-room.webp', casino: 'assets/xia/bg-casino.webp', gym: 'assets/xia/bg-gym.webp', market: 'assets/xia/bg-market.webp',
   alley: 'assets/xia/bg-alley.webp', clinic: 'assets/xia/bg-clinic.webp', street: 'assets/xia/bg-street.webp', books: 'assets/xia/bg-books.webp',
   table: 'assets/xia/bg-table.webp', desk: 'assets/xia/bg-desk.webp',
+  // 前導（湘 12/19）：八席長桌＋八席各自的場景
+  'pro-table': 'assets/xia/pro-table.webp', 'pro-du': 'assets/xia/pro-du.webp', 'pro-cheng': 'assets/xia/pro-cheng.webp', 'pro-xu': 'assets/xia/pro-xu.webp', 'pro-you': 'assets/xia/pro-you.webp',
+  'pro-lin': 'assets/xia/pro-lin.webp', 'pro-jian': 'assets/xia/pro-jian.webp', 'pro-xiang': 'assets/xia/pro-xiang.webp', 'pro-wen': 'assets/xia/pro-wen.webp',
 };
 
 // 打工：kind harsh 狠（錢多、惡值漲、可能出事）／mid 中／gentle 溫和（錢少、惡值降；小湘只能接這種）
