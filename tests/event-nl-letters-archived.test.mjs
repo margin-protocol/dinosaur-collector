@@ -14,18 +14,18 @@ const mk = (firstAtMs) => { const s = { energy: 0, events: {} }; const p = progr
   assert.equal(r.tokens, 5); assert.equal(r.energy, 0); assert.equal(s.events.nl.tokens, 5); assert.equal(s.energy, 0); }
 
 // 小舖期：還是星火
-{ const s = mk(startMs + D); const r = replyLetter(s, 2, 'b', new Date(startMs + (def.battleDays + 1) * D));
+{ const s = mk(startMs + D); const r = replyLetter(s, 2, 'b', new Date(startMs + (def.battleDays + 0.5) * D));
   assert.equal(r.tokens, 5); assert.equal(s.events.nl.tokens, 5); }
 
 // 封存後、已結算：回第 28 封 → 能量，不留星火
-{ const s = mk(startMs + (def.battleDays - 1) * D); const arch = startMs + (def.shopDays + 1) * D;
+{ const s = mk(startMs + D); const arch = startMs + (def.shopDays + 1) * D;
   progressOf(s, 'nl').tokens = 40; settleLeftovers(s, arch); assert.equal(s.energy, 40);
   const r = replyLetter(s, 28, 'a', new Date(arch));
   assert.equal(r.tokens, 0); assert.equal(r.energy, 5); assert.equal(s.energy, 45); assert.equal(s.events.nl.tokens, 0);
   assert.equal(settleLeftovers(s, arch + D).length, 0); }
 
 // 封存後、還沒結算：也直接給能量，之後結算只換原本的星火
-{ const s = mk(startMs + (def.battleDays - 1) * D); const arch = startMs + (def.shopDays + 1) * D;
+{ const s = mk(startMs + D); const arch = startMs + (def.shopDays + 1) * D;
   progressOf(s, 'nl').tokens = 10;
   const r = replyLetter(s, 4, 'a', new Date(arch)); assert.equal(r.energy, 5); assert.equal(s.energy, 5);
   settleLeftovers(s, arch); assert.equal(s.energy, 15); assert.equal(s.events.nl.tokens, 0); }

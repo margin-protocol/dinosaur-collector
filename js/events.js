@@ -105,7 +105,7 @@ export const EVENT_DEFS = {
     postmark: ['NOËL', '12.20', 'POST'], // 湘 12/4：右上角用郵局章，不用印章
     shopName: '冬日小舖', // 暫名
     battleDays: 14,
-    shopDays: 21,
+    shopDays: 15, // 湘 12/20：照工作台，小舖到 1/4 12:00（討伐 14 天到 1/3 12:00）
     token: { id: 'spark', name: '星火', icon: '✦', art: 'assets/events/nl/spark.webp' }, // 湘 12/7 畫
     firstClear: 60,
     loseDrop: 2,
