@@ -112,8 +112,8 @@ section.block + section.block{border-top:1px solid var(--line)}
 .event__more{display:flex;flex-wrap:wrap;gap:8px}
 .event--winter .event__status{color:#3d6a8f}
 .event--winter .event__status::before{background:#3d6a8f;box-shadow:0 0 0 4px rgba(61,106,143,.15)}
-.event--island .event__status{color:#b23a3a}
-.event--island .event__status::before{background:#b23a3a;box-shadow:0 0 0 4px rgba(178,58,58,.15)}
+.event--weather .event__status{color:#b07a2a}
+.event--weather .event__status::before{background:#b07a2a;box-shadow:0 0 0 4px rgba(176,122,42,.15)}
 .event--dragon{background:linear-gradient(160deg,#2a1d1f,#1d1416);border-color:#4a3530;color:#f3e6d6}
 .event--dragon .event__desc,.event--dragon dl{color:#c9b6a4}
 .event--dragon dt,.event--dragon .event__quote{color:#f3e6d6}
@@ -286,20 +286,20 @@ footer .latin{font-family:var(--latin);letter-spacing:.2em}
         <a class="btn-line" href="../assets/video/winter-pv.mp4" target="_blank" rel="noopener">▶ 觀看宣傳影片</a>
       </div>
     </article>
-    <article class="event event--island">
-      <img class="event__kv" src="../assets/events/side/island-key.webp" alt="系列支線《島嶼不歸檔》主視覺" loading="lazy" width="1600" height="900">
+    <article class="event event--weather" id="event-weather">
+      <img class="event__kv" src="../assets/events/side/weather-key.webp" alt="本週支線《偷走天空的人》主視覺" loading="lazy" width="1600" height="900">
       <div class="event__body">
-        <span class="event__status" id="island-status">12/5（六）中午 12:00 開放</span>
-        <h3>島嶼不歸檔<span class="event__tag">常駐支線</span></h3>
-        <p class="event__quote">「我們住在這裡，不是因為誰允許我們住在這裡。」</p>
-        <p class="event__desc">頁間世界的東方海域，有一座由各縣市居民一起生活的島。海峽另一端的「赤印帝國」派出五位將軍，要把島嶼重新裝訂進帝國的書冊。於是，全台小湘組成了「島嶼居民守望隊」。</p>
+        <span class="event__status" id="weather-status">12/21（一）開放</span>
+        <h3>偷走天空的人<span class="event__tag">本週支線</span></h3>
+        <p class="event__quote">「我只是想讓美好的事物，再多停留一會兒。」</p>
+        <p class="event__desc">世界盡頭有一座不受時間影響的玻璃莊園。沒有名字的收藏家把陽光封進琥珀、把雨水盛進水晶瓶、把雷鳴收進音樂盒，最後連彩虹也收走了。圖鑑裡幾位天氣小湘失去了色彩，夾頁裡多了一張燙金邀請函。</p>
         <dl>
-          <dt>關卡</dt><dd>五位將軍・漁港、市集到山海步道</dd>
-          <dt>主場</dt><dd>縣市小湘出戰有加成</dd>
-          <dt>獎勵</dt><dd>將軍信物，五關全通送 SSR 島嶼守望・小湘</dd>
+          <dt>關卡</dt><dd>五章・從凝日守衛到無名收藏家</dd>
+          <dt>機制</dt><dd>天候缺席：每章有一位天氣小湘被封存不能出戰，打贏就把她救回來</dd>
+          <dt>主場</dt><dd>天氣小湘出戰有加成</dd>
+          <dt>獎勵</dt><dd>五件信物，五章全通送 SSR 拾光而不藏・小湘</dd>
         </dl>
-        <p class="event__desc" style="font-size:12.5px">本故事純屬虛構</p>
-        <a class="btn-line" href="../assets/video/island-pv.mp4" target="_blank" rel="noopener">▶ 觀看預告片</a>
+        <a class="btn-line" href="../assets/video/weather-pv.mp4" target="_blank" rel="noopener">▶ 觀看預告片</a>
       </div>
     </article>
     <article class="event event--dragon" id="event-dragon">
@@ -381,9 +381,9 @@ footer .latin{font-family:var(--latin);letter-spacing:.2em}
       else if (now >= T('2026-12-25T12:00:00')) nl.textContent = '活動進行中・上下卷都開了';
       else if (now >= T('2026-12-20T12:00:00')) nl.textContent = '活動進行中・下卷 12/25（五）開放';
     }
-    // 島嶼不歸檔：12/5 開放後一直開著
-    var isl = document.getElementById('island-status');
-    if (isl && now >= Date.parse('2026-12-05T12:00:00+08:00')) isl.textContent = '開放中・常駐';
+    // 本週支線《偷走天空的人》：12/21 00:00 開放（之後輪到的線還沒做好就重播這條，所以不自動收）
+    var we = document.getElementById('weather-status');
+    if (we && now >= Date.parse('2026-12-21T00:00:00+08:00')) we.textContent = '本週支線・開放中';
     // 以龍之名：12/31 23:59 闔上就收起來
     var dr = document.getElementById('dragon-status');
     if (dr && now >= Date.parse('2027-01-01T00:00:00+08:00')) document.getElementById('event-dragon').hidden = true;
