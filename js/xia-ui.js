@@ -76,7 +76,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
   function originTab(s) {
     const info = xia.advanceInfo(s); const ch = info.ch;
     return `<section class="xia-panel"><h2>童年篇 <span>${s.chapter}／${CHAPTERS.length}</span></h2>
-      <ol class="xia-chapters">${CHAPTERS.map((c) => { const seen = s.chapter >= c.n; return `<li class="${seen ? 'is-seen' : c === ch ? 'is-next' : ''}"><b>第 ${c.n} 章</b><span>${seen ? esc(c.title) : '・・・'}</span>${seen ? `<button type="button" class="xia-text" data-chapter="${c.n}">重看</button>` : c.who ? `<small>${esc(PEOPLE[c.who].short)}回家</small>` : '<small>季終</small>'}</li>`; }).join('')}</ol>
+      <ol class="xia-chapters"><li class="is-seen"><b>前導</b><span>八席</span><button type="button" class="xia-text" data-act="replay-prologue">重看</button></li>${CHAPTERS.map((c) => { const seen = s.chapter >= c.n; return `<li class="${seen ? 'is-seen' : c === ch ? 'is-next' : ''}"><b>第 ${c.n} 章</b><span>${seen ? esc(c.title) : '・・・'}</span>${seen ? `<button type="button" class="xia-text" data-chapter="${c.n}">重看</button>` : c.who ? `<small>${esc(PEOPLE[c.who].short)}回家</small>` : '<small>季終</small>'}</li>`; }).join('')}</ol>
       ${ch ? `<div class="xia-next"><p>下一章要存到 <b>${ch.cost}</b> 夏宅資金（現在 ${s.fund}）</p><span class="xia-bar is-gold"><i style="width:${Math.min(100, Math.round(s.fund / ch.cost * 100))}%"></i></span>
         <button type="button" class="xia-primary" data-act="advance" ${info.ok ? '' : 'disabled'}>${info.ok ? `翻開第 ${ch.n} 章` : esc(info.why)}</button></div>` : '<p class="xia-note">童年篇看完了。第二季《第七席》之後開。</p>'}</section>
       <section class="xia-panel"><h2>他們的過去</h2><p class="xia-note">跟哥哥一起吃 ${STORY_MEALS} 次晚餐，他才會說起自己的事。</p>
@@ -147,6 +147,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
       return;
     }
     const act = b.dataset.act;
+    if (act === 'replay-prologue') { await play(prologueStory()); return; } // 湘 12/21：前導看完要能重看
     if (act === 'arrange') { arrange = !arrange; render(); return; }
     if (act === 'prologue') {
       await play(prologueStory());

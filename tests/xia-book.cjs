@@ -49,6 +49,7 @@ assert.ok(await p.locator('.xia-thing.is-empty').count()>=5,'擺設模式亮出�
 await p.evaluate(()=>document.querySelector('.xia-thing.is-empty[data-decor="scallion"]').click());
 await closeTheater();await p.waitForTimeout(300);
 assert.equal(await p.locator('.xia-thing.is-on[data-decor-see="scallion"]').count(),1,'買了的蔥擺進房間');
+await p.click('[data-tab="origin"]');await p.click('[data-act="replay-prologue"]');await closeTheater();await p.click('[data-tab="home"]');
 await p.click('[data-act="arrange"]');await p.waitForTimeout(200);
 assert.equal(await p.locator('.xia-thing.is-empty').count(),0,'離開擺設模式不顯示空位');
 // 派大哥去賭場跑腿（測試服 60 倍速：180 分鐘＝3 分鐘）
