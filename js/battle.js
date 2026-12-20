@@ -715,6 +715,9 @@ export const WILD_TRAITS = [
 ];
 const WILD_SERIES = ['daily', 'weather', 'animals', 'friends', 'county', 'holiday', 'date'];
 export const WILD_PER_DAY = 4;
+// 四隻的強度＝目前最強三人戰力 × 這個比例。12/20 湘反映打不過（原本 0.55/0.85/1.05/1.35，第四隻比最強隊還強），改成最強隊都打得贏
+export const WILD_RATIOS = [0.5, 0.7, 0.85, 1];
+const OLD_WILD_RATIOS = [0.55, 0.85, 1.05, 1.35];
 // 野外只會遇到「已經解鎖的關卡」的敵人，避免還沒打到的章節、EX 先在野外劇透（湘 11/19 決定）
 const BOSS_IDS = Object.keys(ENEMIES).filter((id) => ENEMIES[id].boss);
 const MINION_IDS = Object.keys(ENEMIES).filter((id) => !ENEMIES[id].boss);
@@ -781,11 +784,15 @@ export function openWildChest(state, now = new Date(), rand = Math.random) {
 // 每天換一批：強度從「很好打」到「要努力」，偶爾有閃亮小怪或流浪 Boss
 export function ensureWild(state, date = todayKey()) {
   const b = state.battle;
-  if (b.wild?.date === date) return b.wild;
+  if (b.wild?.date === date) {
+    // 12/20 前排好的今天那批：照新比例縮小（已經打跑的不變）
+    if (!b.wild.v) { b.wild.list.forEach((w, i) => { if (!w.defeated && OLD_WILD_RATIOS[i]) w.power = Math.max(6, Math.round(w.power * WILD_RATIOS[i] / OLD_WILD_RATIOS[i])); }); b.wild.v = 2; }
+    return b.wild;
+  }
   const rand = seeded(`wild:${date}`);
   const pick = (list) => list[Math.floor(rand() * list.length) % list.length];
   const base = strength(state);
-  const ratios = [0.55, 0.85, 1.05, 1.35];
+  const ratios = WILD_RATIOS;
   const commons = WILD_TRAITS.filter((t) => !t.rare);
   const pool = wildBases(state);
   const list = ratios.map((ratio, i) => {
@@ -796,7 +803,7 @@ export function ensureWild(state, date = todayKey()) {
     const power = Math.max(6, Math.round(base * ratio * (wandering ? 1.15 : 1) * (0.9 + rand() * 0.2)));
     return { key: `wild:${date}:${i}`, base: enemy, trait: trait.id, boss: wandering, weak, power, defeated: false };
   });
-  b.wild = { date, list };
+  b.wild = { date, list, v: 2 };
   return b.wild;
 }
 export const weekBest = (state, now = new Date()) => (state.battle?.week === weekOf(now) ? state.battle.weekBest : 0);

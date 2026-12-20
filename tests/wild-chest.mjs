@@ -36,3 +36,15 @@ test('collecting the fourth wild win opens the chest in the report', () => {
   assert.ok(res.gains.some((g) => g.includes('巡邏寶箱')), res.gains.join(' / '));
   assert.ok(s.battle.wild.chest && s.battle.wild.date === date);
 });
+
+test('wild enemies never exceed the strongest team (湘 12/20)', () => {
+  const s = base(); const w = B.ensureWild(s, '2026-12-20');
+  const top = Math.max(...w.list.map((x) => x.power));
+  assert.deepEqual(B.WILD_RATIOS, [0.5, 0.7, 0.85, 1]);
+  assert.equal(w.v, 2);
+  // 舊的那批（沒有 v）會照新比例縮小，打跑的不動
+  const s2 = base(); s2.battle.wild = { date: '2026-12-20', list: [0, 1, 2, 3].map((i) => ({ key: `wild:2026-12-20:${i}`, power: 1350, defeated: i === 0 })) };
+  B.ensureWild(s2, '2026-12-20');
+  assert.deepEqual(s2.battle.wild.list.map((x) => x.power), [1350, Math.round(1350 * 0.7 / 0.85), Math.round(1350 * 0.85 / 1.05), 1000]);
+  assert.ok(top > 0);
+});

@@ -1,8 +1,6 @@
 // 今日巡邏寶箱的開箱演出（湘 12/20「讓他們有開寶箱的感覺」）
 // 獎勵在 battle.openWildChest 已經發好，這裡只負責演出。
-// 三種樣式給湘挑：A 點一下開箱（彈跳等你點，蓋子彈開、獎勵一件件跳出來）
-//                B 敲三下（每敲一下晃得更大、縫裡透光，第三下爆開）
-//                C 戰報裡開（不另開視窗，寶箱放在戰報獎勵上面，點了就地打開）
+// 湘選 A 點一下開箱：收下戰報後跳出寶箱，彈跳等你點，蓋子彈開、獎勵一件件跳出來（B 敲三下、C 戰報裡開沒選）
 // 不用紅點；動畫只動 transform/opacity（iPhone Safari 動 filter 會卡在洗白）。
 
 const esc = (t = '') => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -52,66 +50,36 @@ export function chestItems(chest, ING = {}) {
 const itemHtml = (it, i) => `<li class="wcx-item" style="--i:${i}"><span class="wcx-item__art">${it.img ? `<img src="${esc(it.img)}" alt="">` : esc(it.icon)}</span><b>${esc(it.label)}</b><small>${esc(it.n)}</small></li>`;
 const RAYS = '<span class="wcx-rays" aria-hidden="true"></span><span class="wcx-burst" aria-hidden="true"></span><i class="wcx-sp s1">✦</i><i class="wcx-sp s2">✧</i><i class="wcx-sp s3">✦</i><i class="wcx-sp s4">✧</i>';
 
-/* ---------- A／B：開一個視窗 ---------- */
-// opts：{ chest, ING, style: 'a'|'b', count, onDone }
-export function playWildChest({ chest, ING, style = 'a', count = 4, onDone } = {}) {
+/* ---------- 開箱視窗 ---------- */
+// opts：{ chest, ING, count, onDone }
+export function playWildChest({ chest, ING, count = 4, onDone } = {}) {
   if (!chest) { onDone?.(); return null; }
   const items = chestItems(chest, ING);
   const d = document.createElement('dialog');
-  d.className = `sheet wcx wcx--${style}`;
-  const hint = style === 'b' ? '敲三下打開它！' : '點一下打開';
+  d.className = 'sheet wcx';
   d.innerHTML = `<small class="wcx__eyebrow">DAILY PATROL · 今日巡邏寶箱</small>`
     + `<h2 class="wcx__title">今天 ${count} 隻都打跑了！</h2>`
-    + `<button class="wcx__stage" type="button" aria-label="${hint}">${RAYS}${CHEST_SVG}<span class="wcx__knocks" aria-hidden="true">${style === 'b' ? '<i></i><i></i><i></i>' : ''}</span></button>`
-    + `<p class="wcx__hint">${hint}</p>`
+    + `<button class="wcx__stage" type="button" aria-label="點一下打開">${RAYS}${CHEST_SVG}</button>`
+    + `<p class="wcx__hint">點一下打開</p>`
     + `<ul class="wcx__items">${items.map(itemHtml).join('')}</ul>`
     + `<p class="wcx__note">已經放進背包了，明天還有新的寶箱。</p>`
     + `<div class="wcx__actions"><button class="btn wcx__ok" type="button">收下</button></div>`;
   document.body.append(d);
   const stage = d.querySelector('.wcx__stage');
-  let hits = 0; let opened = false;
+  let opened = false;
   const open = () => {
     if (opened) return; opened = true;
-    d.classList.remove('is-knock1', 'is-knock2');
     d.classList.add('is-open');
     stage.setAttribute('aria-label', '已經打開了'); stage.tabIndex = -1;
     d.querySelector('.wcx__hint').textContent = '打開了！';
     buzz([30, 50, 60]);
     setTimeout(() => d.querySelector('.wcx__ok')?.focus(), reduce() ? 0 : 1200);
   };
-  stage.addEventListener('click', () => {
-    if (opened) return;
-    if (style !== 'b') { open(); return; }
-    hits += 1;
-    d.querySelectorAll('.wcx__knocks i').forEach((x, i) => x.classList.toggle('is-on', i < hits));
-    if (hits >= 3) { open(); return; }
-    d.classList.remove('is-knock1', 'is-knock2'); void stage.offsetWidth; // 重播晃動
-    d.classList.add(`is-knock${hits}`);
-    d.querySelector('.wcx__hint').textContent = hits === 1 ? '裡面有東西在發光……再敲兩下' : '快開了！最後一下';
-    buzz(hits === 1 ? 18 : 30);
-  });
+  stage.addEventListener('click', open);
   const close = () => { if (!d.open) return; d.close(); d.remove(); onDone?.(); };
   d.querySelector('.wcx__ok').addEventListener('click', () => { if (!opened) { open(); return; } close(); });
   d.addEventListener('cancel', (e) => { e.preventDefault(); if (!opened) open(); else close(); });
   d.showModal();
   requestAnimationFrame(() => d.classList.add('is-in'));
   return d;
-}
-
-/* ---------- C：在戰報裡開 ---------- */
-export function wildChestInline(chest, ING, count = 4) {
-  const items = chestItems(chest, ING);
-  const box = document.createElement('div');
-  box.className = 'wcx-inline';
-  box.innerHTML = `<button class="wcx__stage" type="button" aria-label="打開今日巡邏寶箱">${RAYS}${CHEST_SVG}</button>`
-    + `<div class="wcx-inline__text"><small>今日巡邏寶箱</small><b>${count} 隻都打跑了！</b><span class="wcx__hint">點寶箱打開</span></div>`
-    + `<ul class="wcx__items">${items.map(itemHtml).join('')}</ul>`;
-  const stage = box.querySelector('.wcx__stage');
-  stage.addEventListener('click', () => {
-    if (box.classList.contains('is-open')) return;
-    box.classList.add('is-open'); box.querySelector('.wcx__hint').textContent = '已經放進背包了';
-    buzz([30, 50, 60]);
-  });
-  requestAnimationFrame(() => box.classList.add('is-in'));
-  return box;
 }

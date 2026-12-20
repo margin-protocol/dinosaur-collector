@@ -35,28 +35,13 @@
 .wcx-item b { font-size: 12px; font-weight: 600; color: var(--t-text, var(--ivory)); white-space: nowrap; }
 .wcx-item small { font: 600 13px/1.1 var(--font-body); color: var(--t-accent, var(--rose-light)); }
 
-/* 等你點：A 彈跳、B 靜靜擺著 */
-.wcx--a.is-in:not(.is-open) .wcx-chest { animation: wcxWait 1.6s ease-in-out .4s infinite; transform-origin: 50% 100%; }
-.wcx--a.is-in:not(.is-open) .wcx-chest__lid { animation: wcxPeek 1.6s ease-in-out .4s infinite; }
+/* 等你點：彈跳、蓋子偷偷掀一下 */
+.wcx.is-in:not(.is-open) .wcx-chest { animation: wcxWait 1.6s ease-in-out .4s infinite; transform-origin: 50% 100%; }
+.wcx.is-in:not(.is-open) .wcx-chest__lid { animation: wcxPeek 1.6s ease-in-out .4s infinite; }
 .wcx.is-in:not(.is-open) .wcx__hint { animation: wcxBlink 1.6s ease-in-out infinite; }
 @keyframes wcxWait { 0%, 60%, 100% { transform: none; } 70% { transform: translateY(-10px) scaleY(1.04); } 80% { transform: translateY(0) scaleY(.94); } 88% { transform: translateY(-3px); } }
 @keyframes wcxPeek { 0%, 62%, 100% { transform: none; } 72% { transform: translateY(-5px) rotate(-3deg); } 82% { transform: none; } }
 @keyframes wcxBlink { 50% { opacity: .45; } }
-
-/* B 敲三下 */
-.wcx--b .wcx__hint { margin-top: 20px; }
-.wcx__knocks { position: absolute; left: 0; right: 0; bottom: -12px; display: flex; justify-content: center; gap: 6px; }
-.wcx__knocks i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--t-accent, #f8dccd); opacity: .6; }
-.wcx__knocks i.is-on { background: var(--t-accent, #f8dccd); opacity: 1; }
-.wcx.is-open .wcx__knocks { opacity: 0; transition: opacity .2s; }
-.wcx.is-knock1 .wcx-chest { animation: wcxShake1 .4s ease-out; transform-origin: 50% 100%; }
-.wcx.is-knock2 .wcx-chest { animation: wcxShake2 .5s ease-out; transform-origin: 50% 100%; }
-.wcx.is-knock1 .wcx-chest__cracks .c1, .wcx.is-knock2 .wcx-chest__cracks .c1, .wcx.is-knock2 .wcx-chest__cracks .c2 { opacity: 1; transition: opacity .2s; }
-.wcx.is-knock1 .wcx-chest__mouth, .wcx.is-knock2 .wcx-chest__mouth { opacity: .7; transition: opacity .3s; }
-.wcx.is-knock2 .wcx-chest__lid { transform: translateY(-4px) rotate(2deg); transition: transform .2s; }
-.wcx.is-knock2 .wcx-rays { opacity: .35; transform: scale(.7); transition: opacity .3s, transform .3s; }
-@keyframes wcxShake1 { 20% { transform: rotate(-5deg); } 45% { transform: rotate(4deg); } 70% { transform: rotate(-2deg); } 100% { transform: none; } }
-@keyframes wcxShake2 { 15% { transform: rotate(-9deg) translateY(-6px); } 35% { transform: rotate(8deg); } 55% { transform: rotate(-5deg); } 75% { transform: rotate(3deg); } 100% { transform: none; } }
 
 /* 打開 */
 .is-open .wcx-chest__lock { animation: wcxLock .5s ease-in both; }
@@ -81,22 +66,6 @@
 @keyframes wcxFade { from { opacity: 0; } }
 .is-open .wcx-rays { opacity: .8; transform: scale(1); }
 
-/* C：戰報裡的寶箱 */
-.wcx-inline { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 4px 10px; margin: 12px 0 4px; padding: 8px 12px 10px; border-radius: 16px;
-  background: linear-gradient(180deg, #ffd9a01a, #ffffff05); border: 1px solid #f8dccd55; text-align: left; overflow: hidden; }
-.wcx-inline .wcx__stage { width: 112px; height: 100px; margin: 0; }
-.wcx-inline .wcx-chest { left: 6px; bottom: 2px; width: 100px; height: 88px; }
-.wcx-inline .wcx-rays { width: 170px; height: 170px; margin: -85px 0 0 -85px; }
-.wcx-inline .wcx-burst { width: 110px; height: 110px; margin: -55px 0 0 -55px; }
-.wcx-inline .wcx-sp.s1 { left: 4px; top: 20px; } .wcx-inline .wcx-sp.s2 { right: 4px; top: 12px; } .wcx-inline .wcx-sp.s3 { right: 10px; top: 64px; } .wcx-inline .wcx-sp.s4 { left: 10px; top: 70px; }
-.wcx-inline__text { display: grid; gap: 2px; }
-.wcx-inline__text small { font-size: 11px; letter-spacing: .12em; color: var(--rose-metal); }
-.wcx-inline__text b { font: 600 15px/1.4 var(--font-display); color: var(--t-text, var(--ivory)); }
-.wcx-inline .wcx__items { grid-column: 1 / -1; display: none; margin: 4px 0 0; }
-.wcx-inline.is-open .wcx__items { display: flex; }
-.wcx-inline.is-in:not(.is-open) .wcx-chest { animation: wcxWait 1.6s ease-in-out .4s infinite; transform-origin: 50% 100%; }
-.wcx-inline.is-in:not(.is-open) .wcx__hint { animation: wcxBlink 1.6s ease-in-out infinite; }
-
 @media (prefers-reduced-motion: reduce) {
-  .wcx *, .wcx-inline * { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+  .wcx * { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
 }
