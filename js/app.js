@@ -125,6 +125,7 @@ import { refreshPush } from './push.js';
 import { setupNotify, msgPushOn } from './notify-ui.js';
 import { setupEggArrive, clearNewEggs } from './egg-arrive.js';
 import { showDone, setupDoneFx } from './done-fx.js';
+import { playWildChest, wildChestInline } from './wild-chest-fx.js';
 import { queueTimerSync, syncTimers } from './push-timers.js';
 import { PRESENTER_KEY, selectedPresenter, presenterCopy, recentPresenters, rememberPresenter } from './wish-presenter.js';
 
@@ -6353,8 +6354,10 @@ tideBook = createTideBook({
   update: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
 });
 if (document.body.dataset.view === 'tide') tideBook.update();
-let pendingEpilogue = null; let pendingKeepsake = null;
-$('battle-result').addEventListener('close', () => { const id = pendingEpilogue; pendingEpilogue = null; const ks = pendingKeepsake; pendingKeepsake = null; if (id) epilogue.play(id); else if (ks && events.EVENT_DEFS[ks.event]) showKeepsakeReveal(events.EVENT_DEFS[ks.event], ks.id, ks.complete); });
+let pendingEpilogue = null; let pendingKeepsake = null; let pendingWildChest = null;
+// 今日巡邏寶箱開箱演出（湘 12/20）：a 點一下開箱、b 敲三下、c 戰報裡開
+const CHEST_FX = (new URLSearchParams(location.search).get('chestfx') || 'a').toLowerCase();
+$('battle-result').addEventListener('close', () => { const id = pendingEpilogue; pendingEpilogue = null; const ks = pendingKeepsake; pendingKeepsake = null; const wc = pendingWildChest; pendingWildChest = null; if (wc) { playWildChest({ chest: wc, ING: kitchen.ING, style: CHEST_FX, count: battle.WILD_PER_DAY }); return; } if (id) epilogue.play(id); else if (ks && events.EVENT_DEFS[ks.event]) showKeepsakeReveal(events.EVENT_DEFS[ks.event], ks.id, ks.complete); });
 function epilogueButton(id, label, before) { const btn = el('button', 'epilogue-cta', label); btn.type = 'button'; btn.addEventListener('click', () => { before?.(); epilogue.play(id); }); return btn; }
 async function collectBattle(id) {
   const t = await updateState(current => battle.collectBattle(current, id));
@@ -6387,7 +6390,10 @@ async function collectBattle(id) {
   const epiLines = ksLines || (epi ? [...(r.clue ? storyParas(`🔍 線索：${r.clue}`) : []), evEpi === epi ? '📖 收下戰報後，會播放這一關的劇情。' : '📖 這一章的故事迎來了尾聲。收下戰報後，會播放尾聲劇場。'] : storyLines);
   $('battle-result-story').hidden = !epiLines.length; $('battle-result-story').replaceChildren(...epiLines.map(t => el('span', 'para', t)));
   if (epi) $('battle-result-story').append(epilogueButton(epi, evEpi === epi ? '▶ 現在觀看劇情' : '▶ 現在觀看尾聲', () => { pendingEpilogue = null; $('battle-result').close(); }));
-  $('battle-result-gains').replaceChildren(...r.gains.map(g => Object.assign(document.createElement('li'), { textContent: g })));
+  $('battle-result-gains').replaceChildren(...r.gains.filter(g => !(r.wildChest && g.startsWith('🎁 今天'))).map(g => Object.assign(document.createElement('li'), { textContent: g })));
+  document.querySelector('#battle-result .wcx-inline')?.remove(); pendingWildChest = null;
+  if (r.wildChest && CHEST_FX === 'c') $('battle-result-gains').before(wildChestInline(r.wildChest, kitchen.ING, battle.WILD_PER_DAY));
+  else if (r.wildChest) { pendingWildChest = r.wildChest; $('battle-result-gains').append(Object.assign(document.createElement('li'), { className: 'is-chest', textContent: `🎁 今天 ${battle.WILD_PER_DAY} 隻都打跑了！收下戰報後打開今日巡邏寶箱` })); }
   // 再打一次（湘 11/25）：收下後直接回到同一關的出戰畫面；剛打完的隊伍要休息，所以先幫忙選還能出戰的人
   const againKey = r.eventEnemy ? r.eventEnemy.key : r.enemy; const againOk = againKey && !(r.wild && rep.win) && battle.unlocked(state, againKey);
   $('battle-again').hidden = !againOk; $('battle-again').dataset.key = againOk ? againKey : ''; $('battle-again').dataset.nos = (r.nos || []).join(',');

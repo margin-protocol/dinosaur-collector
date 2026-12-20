@@ -1,0 +1,102 @@
+/* 今日巡邏寶箱開箱演出（湘 12/20）。動畫只動 transform/opacity。 */
+.wcx { width: min(88vw, 350px); padding: 18px 18px 20px; text-align: center; overflow: visible; }
+.wcx::backdrop { background: #0b070acc; backdrop-filter: blur(2px); }
+.wcx__eyebrow { display: block; font: 600 11px/1 var(--font-latin); letter-spacing: .22em; color: var(--rose-metal); }
+.wcx__title { margin: 8px 0 0; font: 600 19px/1.45 var(--font-display); color: var(--t-text, var(--ivory)); }
+.wcx__hint { margin: 2px 0 0; font-size: 13px; color: var(--t-accent, var(--rose-light)); }
+.wcx__note { margin: 10px 0 14px; font-size: 12px; color: var(--t-muted, #d6cadc); }
+.wcx__actions .btn { width: 100%; min-height: 46px; margin: 0; }
+.wcx__note, .wcx__actions { opacity: 0; pointer-events: none; transition: opacity .3s ease .9s; }
+.wcx.is-open .wcx__note, .wcx.is-open .wcx__actions { opacity: 1; pointer-events: auto; }
+
+/* 舞台 */
+.wcx__stage { position: relative; display: block; width: 200px; height: 180px; margin: 4px auto 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wcx__stage, .wcx__stage:focus, .wcx__stage:focus-visible { outline: none; }
+.wcx-chest { position: absolute; left: 20px; right: 20px; bottom: 6px; width: 160px; height: 140px; overflow: visible; }
+.wcx-chest__lid, .wcx-chest__lock, .wcx-chest > g { transform-box: fill-box; }
+.wcx-chest__lid { transform-origin: 50% 100%; }
+.wcx-chest__lock { transform-origin: 50% 0; }
+.wcx-chest__mouth { opacity: 0; }
+.wcx-chest__cracks path { opacity: 0; }
+.wcx-rays { position: absolute; left: 50%; top: 46%; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; opacity: 0; transform: scale(.4);
+  background: repeating-conic-gradient(from 0deg, #ffe3c255 0 9deg, transparent 9deg 24deg);
+  -webkit-mask: radial-gradient(circle, #000 22%, transparent 68%); mask: radial-gradient(circle, #000 22%, transparent 68%); pointer-events: none; }
+.wcx-burst { position: absolute; left: 50%; top: 52%; width: 160px; height: 160px; margin: -80px 0 0 -80px; border-radius: 50%; opacity: 0; transform: scale(.2);
+  background: radial-gradient(circle, #fff6e0 0%, #ffd9a0aa 35%, transparent 70%); pointer-events: none; }
+.wcx-sp { position: absolute; font-style: normal; color: #ffe3c2; text-shadow: 0 0 8px #ffd9c4; opacity: 0; pointer-events: none; }
+.wcx-sp.s1 { left: 18px; top: 40px; } .wcx-sp.s2 { right: 16px; top: 28px; font-size: 20px; } .wcx-sp.s3 { right: 30px; top: 96px; font-size: 12px; } .wcx-sp.s4 { left: 34px; top: 104px; font-size: 16px; }
+
+/* 獎勵 */
+.wcx__items { display: flex; justify-content: center; gap: 10px; margin: 10px 0 0; padding: 0; list-style: none; }
+.wcx-item { display: grid; justify-items: center; gap: 2px; min-width: 76px; padding: 8px 8px 6px; border-radius: 14px;
+  background: linear-gradient(180deg, #ffffff14, #ffffff06); border: 1px solid #f8dccd44; opacity: 0; transform: translateY(-60px) scale(.3); }
+.wcx-item__art { display: grid; place-items: center; width: 44px; height: 44px; font-size: 32px; line-height: 1; }
+.wcx-item__art img { width: 44px; height: 44px; object-fit: contain; }
+.wcx-item b { font-size: 12px; font-weight: 600; color: var(--t-text, var(--ivory)); white-space: nowrap; }
+.wcx-item small { font: 600 13px/1.1 var(--font-body); color: var(--t-accent, var(--rose-light)); }
+
+/* 等你點：A 彈跳、B 靜靜擺著 */
+.wcx--a.is-in:not(.is-open) .wcx-chest { animation: wcxWait 1.6s ease-in-out .4s infinite; transform-origin: 50% 100%; }
+.wcx--a.is-in:not(.is-open) .wcx-chest__lid { animation: wcxPeek 1.6s ease-in-out .4s infinite; }
+.wcx.is-in:not(.is-open) .wcx__hint { animation: wcxBlink 1.6s ease-in-out infinite; }
+@keyframes wcxWait { 0%, 60%, 100% { transform: none; } 70% { transform: translateY(-10px) scaleY(1.04); } 80% { transform: translateY(0) scaleY(.94); } 88% { transform: translateY(-3px); } }
+@keyframes wcxPeek { 0%, 62%, 100% { transform: none; } 72% { transform: translateY(-5px) rotate(-3deg); } 82% { transform: none; } }
+@keyframes wcxBlink { 50% { opacity: .45; } }
+
+/* B 敲三下 */
+.wcx--b .wcx__hint { margin-top: 20px; }
+.wcx__knocks { position: absolute; left: 0; right: 0; bottom: -12px; display: flex; justify-content: center; gap: 6px; }
+.wcx__knocks i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--t-accent, #f8dccd); opacity: .6; }
+.wcx__knocks i.is-on { background: var(--t-accent, #f8dccd); opacity: 1; }
+.wcx.is-open .wcx__knocks { opacity: 0; transition: opacity .2s; }
+.wcx.is-knock1 .wcx-chest { animation: wcxShake1 .4s ease-out; transform-origin: 50% 100%; }
+.wcx.is-knock2 .wcx-chest { animation: wcxShake2 .5s ease-out; transform-origin: 50% 100%; }
+.wcx.is-knock1 .wcx-chest__cracks .c1, .wcx.is-knock2 .wcx-chest__cracks .c1, .wcx.is-knock2 .wcx-chest__cracks .c2 { opacity: 1; transition: opacity .2s; }
+.wcx.is-knock1 .wcx-chest__mouth, .wcx.is-knock2 .wcx-chest__mouth { opacity: .7; transition: opacity .3s; }
+.wcx.is-knock2 .wcx-chest__lid { transform: translateY(-4px) rotate(2deg); transition: transform .2s; }
+.wcx.is-knock2 .wcx-rays { opacity: .35; transform: scale(.7); transition: opacity .3s, transform .3s; }
+@keyframes wcxShake1 { 20% { transform: rotate(-5deg); } 45% { transform: rotate(4deg); } 70% { transform: rotate(-2deg); } 100% { transform: none; } }
+@keyframes wcxShake2 { 15% { transform: rotate(-9deg) translateY(-6px); } 35% { transform: rotate(8deg); } 55% { transform: rotate(-5deg); } 75% { transform: rotate(3deg); } 100% { transform: none; } }
+
+/* 打開 */
+.is-open .wcx-chest__lock { animation: wcxLock .5s ease-in both; }
+.is-open .wcx-chest__lid { animation: wcxLid .7s cubic-bezier(.3,1.5,.5,1) .12s both; }
+.is-open .wcx-chest__mouth { animation: wcxFade .4s ease-out .2s both; opacity: 1; }
+.is-open .wcx-chest__cracks path { opacity: 0; }
+.is-open .wcx-chest { animation: wcxPop .45s cubic-bezier(.3,1.6,.5,1) both; transform-origin: 50% 100%; }
+.is-open .wcx-burst { animation: wcxBurst .9s ease-out .18s both; }
+.is-open .wcx-rays { animation: wcxRays .7s ease-out .2s both, wcxSpin 16s linear .2s infinite; }
+.is-open .wcx-sp { animation: wcxTwinkle 1.8s ease-in-out .6s infinite both; }
+.is-open .wcx-sp.s2 { animation-delay: .9s; } .is-open .wcx-sp.s3 { animation-delay: 1.15s; } .is-open .wcx-sp.s4 { animation-delay: .75s; }
+.is-open .wcx-item { animation: wcxItem .6s cubic-bezier(.3,1.5,.5,1) calc(.45s + var(--i) * .22s) both; }
+.is-open .wcx__hint { animation: none; }
+@keyframes wcxLock { 40% { transform: translateY(-3px) rotate(-12deg); opacity: 1; } 100% { transform: translateY(40px) rotate(-40deg); opacity: 0; } }
+@keyframes wcxLid { 0% { transform: none; } 55% { transform: translateY(-46px) rotate(-16deg); } 100% { transform: translateY(-26px) rotate(-9deg); } }
+@keyframes wcxPop { 0% { transform: scaleY(.86) scaleX(1.06); } 100% { transform: none; } }
+@keyframes wcxBurst { 0% { opacity: 0; transform: scale(.2); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.8); } }
+@keyframes wcxRays { from { opacity: 0; } to { opacity: .8; } }
+@keyframes wcxSpin { from { transform: scale(1) rotate(0); } to { transform: scale(1) rotate(360deg); } }
+@keyframes wcxTwinkle { 0%, 100% { opacity: .15; transform: scale(.6); } 50% { opacity: 1; transform: scale(1); } }
+@keyframes wcxItem { 0% { opacity: 0; transform: translateY(-70px) scale(.3); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes wcxFade { from { opacity: 0; } }
+.is-open .wcx-rays { opacity: .8; transform: scale(1); }
+
+/* C：戰報裡的寶箱 */
+.wcx-inline { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 4px 10px; margin: 12px 0 4px; padding: 8px 12px 10px; border-radius: 16px;
+  background: linear-gradient(180deg, #ffd9a01a, #ffffff05); border: 1px solid #f8dccd55; text-align: left; overflow: hidden; }
+.wcx-inline .wcx__stage { width: 112px; height: 100px; margin: 0; }
+.wcx-inline .wcx-chest { left: 6px; bottom: 2px; width: 100px; height: 88px; }
+.wcx-inline .wcx-rays { width: 170px; height: 170px; margin: -85px 0 0 -85px; }
+.wcx-inline .wcx-burst { width: 110px; height: 110px; margin: -55px 0 0 -55px; }
+.wcx-inline .wcx-sp.s1 { left: 4px; top: 20px; } .wcx-inline .wcx-sp.s2 { right: 4px; top: 12px; } .wcx-inline .wcx-sp.s3 { right: 10px; top: 64px; } .wcx-inline .wcx-sp.s4 { left: 10px; top: 70px; }
+.wcx-inline__text { display: grid; gap: 2px; }
+.wcx-inline__text small { font-size: 11px; letter-spacing: .12em; color: var(--rose-metal); }
+.wcx-inline__text b { font: 600 15px/1.4 var(--font-display); color: var(--t-text, var(--ivory)); }
+.wcx-inline .wcx__items { grid-column: 1 / -1; display: none; margin: 4px 0 0; }
+.wcx-inline.is-open .wcx__items { display: flex; }
+.wcx-inline.is-in:not(.is-open) .wcx-chest { animation: wcxWait 1.6s ease-in-out .4s infinite; transform-origin: 50% 100%; }
+.wcx-inline.is-in:not(.is-open) .wcx__hint { animation: wcxBlink 1.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wcx *, .wcx-inline * { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+}
