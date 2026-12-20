@@ -152,6 +152,17 @@ export const DECOR = {
   firstaid: { name: '急救箱', cost: 100, owner: 'jian', fx: { safe: 0.2 }, fxText: '狠的打工出事機率 −20%', line: '簡牧陽：「四哥，過來。也是流血。」' },
   puddings: { name: '布丁杯收藏架', cost: 80, owner: 'xiang', fx: { candy: true }, fxText: '小湘打工多帶回 5 能量（之後換星光糖，每天 1 次）', line: '小湘：「老闆現在想吃布丁。」' },
 };
+// 家宅房間裡的位置（湘 12/20 選 A 整頁房間＋C 擺設模式）：x／y＝中心點佔房間寬高的 %，w＝寬度 %；家具圖 assets/xia/decor-<id>.webp 畫好再列進 DECOR_ART
+export const DECOR_SPOT = {
+  scallion: { x: 16, y: 31, w: 22, short: '窗台的蔥' }, name: { x: 50, y: 31, w: 22, short: '命名紀錄' }, mirror: { x: 84, y: 31, w: 22, short: '鏡子' },
+  firstaid: { x: 16, y: 45, w: 22, short: '急救箱' }, musicbox: { x: 50, y: 45, w: 22, short: '音樂盒' }, note: { x: 84, y: 45, w: 22, short: '冰箱紙條' },
+  copybook: { x: 14, y: 59, w: 22, short: '練字簿' }, puddings: { x: 38, y: 59, w: 22, short: '布丁架' }, textbook: { x: 62, y: 59, w: 22, short: '國文課本' }, fan: { x: 86, y: 59, w: 22, short: '電風扇' },
+  osmanthus: { x: 14, y: 73, w: 22, short: '桂花盆栽' }, table: { x: 62, y: 73, w: 34, short: '六人份的餐桌' },
+  shoes: { x: 14, y: 87, w: 22, short: '鞋櫃' }, quilt: { x: 40, y: 87, w: 24, short: '兩床棉被' },
+};
+export const DECOR_ART = new Set([]);
+// 回家的人站的位置（x＝中心 %、b＝離底 %），照回家順序排；小湘固定第一位
+export const PEOPLE_SPOT = [[34, 4], [64, 3], [86, 8], [14, 9], [50, 14], [76, 17], [26, 19]];
 export const DECOR_ORDER = ['table', 'note', 'name', 'shoes', 'quilt', 'scallion', 'fan', 'osmanthus', 'textbook', 'musicbox', 'mirror', 'copybook', 'firstaid', 'puddings'];
 
 // 相簿：特定組合解鎖（文案待補）

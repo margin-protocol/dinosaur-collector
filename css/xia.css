@@ -19,12 +19,37 @@
 .xia-text { min-height: 36px; background: none; border: 0; color: var(--x-gold); font: 500 13px var(--font-display); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0 4px; }
 
 /* 家宅：背景跟著家宅階段換；晚上調暗＋窗戶亮燈（湘 12/19：夜景德寶調） */
-.xia-hero { position: relative; min-height: 300px; border-radius: 18px; overflow: hidden; display: grid; align-content: space-between; padding: 14px; border: 1px solid var(--x-line);
-  background: linear-gradient(180deg, rgba(20,12,8,.6) 0%, rgba(20,12,8,0) 38%, rgba(20,12,8,.05) 55%, rgba(20,12,8,.75)), var(--house) center 55%/cover no-repeat, #3a2a20; }
-.xia-hero.is-night { background: linear-gradient(180deg, rgba(10,14,40,.6), rgba(8,8,20,.85)), var(--house) center 55%/cover no-repeat, #141428; }
-.xia-hero > * { position: relative; z-index: 1; }
-.xia-hero__top small { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; color: var(--x-gold); }
-.xia-hero__top h1 { font-size: 26px; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.xia-hero { display: grid; gap: 8px; }
+/* 整頁房間（湘 12/20 選 A＋C）：房間圖當背景、人站在地上、擺設放固定位置 */
+.xia-room { position: relative; aspect-ratio: 3 / 4; max-height: 72vh; width: 100%; border-radius: 18px; overflow: hidden; border: 1px solid var(--x-line);
+  background: linear-gradient(180deg, rgba(20,12,8,.55) 0%, rgba(20,12,8,0) 22%, rgba(20,12,8,0) 78%, rgba(20,12,8,.5)), var(--house) center 62%/cover no-repeat, #3a2a20; }
+.xia-hero.is-night .xia-room { background: linear-gradient(180deg, rgba(10,14,40,.55), rgba(8,8,24,.62)), var(--house) center 62%/cover no-repeat, #141428; }
+.xia-hero.is-arrange .xia-room::before { content: ""; position: absolute; inset: 0; z-index: 1; background: rgba(10,6,4,.45); pointer-events: none; }
+.xia-room__things, .xia-room__people { position: absolute; inset: 0; }
+.xia-room__people { z-index: 3; pointer-events: none; }
+.xia-hero.is-arrange .xia-room__people { opacity: .35; }
+.xia-room__things { z-index: 2; }
+.xia-dweller { position: absolute; width: 36%; transform: translateX(-50%); filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+.xia-thing { position: absolute; transform: translate(-50%, -50%); min-height: 32px; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: inherit; }
+.xia-thing img { width: 100%; display: block; filter: drop-shadow(0 4px 5px rgba(0,0,0,.35)); }
+.xia-thing > span { display: grid; place-content: center; min-height: 34px; padding: 4px 5px; border-radius: 9px; text-align: center; font-size: 11px; white-space: nowrap; line-height: 1.35; color: #fff8ec; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+.xia-thing > span small { display: block; font-size: 10px; color: #ffe2a8; }
+.xia-thing.is-on:not(.has-art) > span { background: rgba(43,29,20,.78); border: 1px solid rgba(226,184,119,.75); }
+.xia-thing.is-empty > span { border: 2px dashed rgba(255,226,168,.85); background: rgba(255,255,255,.12); }
+.xia-thing.is-lock { cursor: default; } .xia-thing.is-lock > span { border: 1px dashed rgba(255,255,255,.35); color: rgba(255,248,236,.6); }
+.xia-hero.is-arrange .xia-thing { z-index: 4; }
+.xia-bubble { position: absolute; z-index: 5; max-width: 54%; margin: 0; background: #fff7ea; color: #3a2410; font-size: 13px; line-height: 1.55; padding: 7px 11px; border-radius: 13px 13px 13px 4px; box-shadow: 0 4px 10px rgba(0,0,0,.3); }
+.xia-hero__top { position: absolute; z-index: 6; left: 12px; right: 12px; top: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.xia-hero__top h1 { margin: 0; font-size: 28px; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.xia-arrange { flex: none; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--x-gold); background: rgba(43,29,20,.85); color: #f2d9a8; font: 600 13px var(--font-display); cursor: pointer; }
+.xia-arrange[aria-pressed="true"] { background: var(--x-gold); color: #2a1a10; }
+.xia-room__hint { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; margin: 0; padding: 22px 12px 10px; font-size: 12.5px; color: #ffe2a8; background: linear-gradient(transparent, rgba(0,0,0,.75)); }
+.xia-away { position: absolute; z-index: 6; left: 10px; bottom: 10px; }
+.xia-away small { font-size: 11px; color: #ffe2a8; text-shadow: 0 1px 3px #000; }
+.xia-away div { display: flex; gap: 4px; margin-top: 2px; }
+.xia-away img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #fff6e8; filter: grayscale(.5) brightness(.9); background: #f3e6d8; }
+.xia-owned { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.xia-owned li { display: grid; font-size: 13px; } .xia-owned small { color: var(--x-muted); }
 .xia-chip { display: inline-block; margin-top: 4px; font-size: 12px; padding: 3px 10px; border-radius: 999px; background: rgba(0,0,0,.35); border: 1px solid rgba(226,184,119,.5); }
 .xia-hero__bottom { display: grid; gap: 10px; }
 .xia-say { display: flex; gap: 8px; align-items: flex-end; }

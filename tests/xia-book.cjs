@@ -42,6 +42,15 @@ await closeTheater();
 let txt=await p.textContent('#xia-root');
 assert.match(txt,/杜今朝/,'大哥入住');assert.equal(await p.locator('.xia-person').count(),2,'小湘＋大哥，二哥還沒回來');
 await shot('home');
+// 整頁房間＋擺設模式（湘 12/20 選 A＋C）：回家的人站在房間裡；按擺設亮出空位，點空位買
+assert.ok(await p.locator('.xia-room .xia-dweller').count()>=1,'房間裡有人');
+await p.click('[data-act="arrange"]');await p.waitForTimeout(200);
+assert.ok(await p.locator('.xia-thing.is-empty').count()>=5,'擺設模式亮出空位');await shot('arrange',false);
+await p.evaluate(()=>document.querySelector('.xia-thing.is-empty[data-decor="scallion"]').click());
+await closeTheater();await p.waitForTimeout(300);
+assert.equal(await p.locator('.xia-thing.is-on[data-decor-see="scallion"]').count(),1,'買了的蔥擺進房間');
+await p.click('[data-act="arrange"]');await p.waitForTimeout(200);
+assert.equal(await p.locator('.xia-thing.is-empty').count(),0,'離開擺設模式不顯示空位');
 // 派大哥去賭場跑腿（測試服 60 倍速：180 分鐘＝3 分鐘）
 await p.click('[data-tab="city"]');await p.click('[data-who="du"]');await shot('city');
 await p.click('[data-job="casino"]');await p.waitForTimeout(250);
