@@ -109,6 +109,7 @@ export const EGGS = {
       '149': 1, '150': 1, // SSR 月蝕小湘・日蝕小湘（湘 12/15，天氣），比照極光
       '151': 1, // SSR 熱浪小湘（湘 12/15，天氣），比照極光
       '152': 1, '153': 1, // SSR 永晝小湘・永夜小湘（湘 12/21，天氣）；154 永恆・日月共軌小湘是兩位的配方
+      '156': 1, '157': 1, // SSR 寒流小湘・暴雪小湘（湘 12/21，天氣）
     },
     // 正式天氣蛋圖層：assets/eggs/weather/{shell,glow,cracks}.webp
   },
@@ -571,6 +572,8 @@ const CHARACTER_TABLE = {
   '152': { no: '152', name: '永晝小湘', rarity: 'SSR', line: "「天還亮著！今天還沒用完，我們再去一個地方！」", image: 'siang-152-eternal-day', series: 'weather' },
   '153': { no: '153', name: '永夜小湘', rarity: 'SSR', line: "「燈我幫你留著。慢慢走，天沒那麼快亮。」", image: 'siang-153-eternal-night', series: 'weather' },
   '154': { no: '154', name: '永恆・日月共軌小湘', rarity: 'UR', line: "「早上我叫你起床，晚上我等你回家。兩件事，我現在都做得到了。」", image: 'siang-154-sun-moon-orbit', series: 'recipe', special: true },
+  '156': { no: '156', name: '寒流小湘', rarity: 'SSR', line: "「寒流來了！先把這杯喝掉，手套借你一隻。」", image: 'siang-156-cold-wave', series: 'weather' },
+  '157': { no: '157', name: '暴雪小湘', rarity: 'SSR', line: "「別說話，熱氣會跑掉。靠過來一點，等雪小一點再走。」", image: 'siang-157-blizzard', series: 'weather' },
   // 幕後金主・ㄊㄧ（湘 12/10 交立繪＋代表台詞＋介紹＋稱號，其他台詞德寶寫，docs/SIANG_140_SPONSOR_TI.md）：UR 開發團隊系列。
   // 只給贊助（課金）玩家，不進任何蛋池。贊助系統上線前由湘從營運後台「指定居民」寄（gifts.js 會換成贊助紀念蛋）。
   // sponsor：沒有的人圖鑑看不到這格（dexVisible），也不算進圖鑑總數

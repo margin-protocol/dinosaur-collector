@@ -3165,6 +3165,28 @@
         "moon",
         "sakura"
       ]
+    },
+    {
+      "no": "156",
+      "name": "寒流小湘",
+      "like": "濃甜",
+      "dislike": "清涼",
+      "secret_combo": [
+        "caramel",
+        "cloud",
+        "redbean"
+      ]
+    },
+    {
+      "no": "157",
+      "name": "暴雪小湘",
+      "like": "綿軟",
+      "dislike": "刺激",
+      "secret_combo": [
+        "cloud",
+        "star",
+        "tangyuan"
+      ]
     }
   ]
 }
