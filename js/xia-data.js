@@ -162,6 +162,32 @@ export const DECOR_SPOT = {
 };
 // 湘 12/21 交的家具圖（兩張拼圖切開去背，原圖 xia-mansion/art-from-siang/decor/）；沒有圖的會顯示名牌
 export const DECOR_ART = new Set(['table', 'note', 'name', 'shoes', 'quilt', 'scallion', 'fan', 'osmanthus', 'textbook', 'musicbox', 'mirror', 'copybook', 'firstaid', 'puddings']);
+// 湘 12/21：每個家宅階段畫「空房間」＋同構圖「擺滿的房間」，德寶比對切出每樣家具一層（[左, 上, 寬, 高, 前後順序(可省，預設＝底邊)]，佔房間 %），買了就疊上去，位置跟角度都對。
+// 原圖 /mnt/project-files/between-pages/xia-mansion/art-from-siang/room-lv1/；切圖做法：GrabCut＋跟空房間的差異，地上的家具邊緣羽化接地板。
+// 房間圖 3:4，畫面要剛好 3:4 才對得上。沒有這份的階段照舊用 DECOR_SPOT＋單張家具圖。
+export const ON_TABLE = ['musicbox', 'firstaid', 'textbook', 'copybook']; // 放在餐桌上的：要先有餐桌才看得到
+export const ROOM_LAYERS = {
+  // slots：擺設模式空位名牌放哪（[中心左右, 中心上下] %），故意錯開不疊在一起
+  1: { dir: 'assets/xia/room1/', slots: { name: [62, 16], mirror: [86, 17], scallion: [14, 29], fan: [40, 29], osmanthus: [62, 32], puddings: [71, 45], note: [89, 56],
+    shoes: [13, 50], table: [50, 84], musicbox: [34, 57], firstaid: [62, 57], textbook: [34, 69], copybook: [62, 69], quilt: [84, 88] }, layers: {
+    name: [48.53, 1.17, 23.66, 15.88],
+    mirror: [71.92, 3.38, 12.71, 14.85],
+    scallion: [8.1, 20.93, 9.39, 13.26],
+    fan: [38.95, 15.19, 18.14, 26.52],
+    osmanthus: [52.21, 21.13, 14.18, 23.83],
+    puddings: [61.79, 20.03, 21.09, 28.11],
+    note: [80.39, 0.0, 19.61, 59.94],
+    shoes: [0.0, 31.98, 27.81, 68.02, 67],
+    table: [17.4, 43.02, 65.93, 53.45],
+    musicbox: [30.76, 53.11, 13.08, 10.08],
+    firstaid: [51.75, 56.01, 11.14, 7.94],
+    textbook: [41.16, 61.19, 12.8, 7.6],
+    copybook: [51.75, 60.43, 13.9, 8.84],
+    quilt: [64.27, 69.96, 35.73, 29.21],
+  } },
+};
+// 有分層圖的房間，人站在地板空著的地方（[中心左右 %, 腳離底部 %]），第一個是小湘
+export const ROOM_PEOPLE = [[16, 24], [66, 2], [86, 31], [33, 53], [70, 42], [12, 6], [38, 1]];
 // 回家的人站的位置（x＝中心 %、b＝離底 %），照回家順序排；小湘固定第一位
 export const PEOPLE_SPOT = [[34, 4], [64, 3], [86, 8], [14, 9], [50, 14], [76, 17], [26, 19]];
 export const DECOR_ORDER = ['table', 'note', 'name', 'shoes', 'quilt', 'scallion', 'fan', 'osmanthus', 'textbook', 'musicbox', 'mirror', 'copybook', 'firstaid', 'puddings'];

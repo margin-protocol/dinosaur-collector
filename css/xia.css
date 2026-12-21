@@ -29,7 +29,18 @@
 .xia-room__people { z-index: 3; pointer-events: none; }
 .xia-hero.is-arrange .xia-room__people { opacity: .35; }
 .xia-room__things { z-index: 2; }
-.xia-dweller { position: absolute; width: 31%; transform: translateX(-50%); filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+.xia-dweller { position: absolute; width: 31%; transform: translateX(-50%); }
+.xia-dweller img { position: relative; width: 100%; display: block; filter: drop-shadow(0 3px 3px rgba(0,0,0,.25)); }
+/* 腳下的影子：圖的腳在 y=940/1024 */
+.xia-dweller::before { content: ""; position: absolute; left: 22%; right: 22%; bottom: 4.5%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(40,20,8,.5), rgba(40,20,8,0)); }
+/* 分層房間（湘 12/21 擺滿＋空房間兩張比對切出來）：畫面剛好 3:4 跟原圖對齊，人和家具同一層依腳的高低排前後 */
+.xia-room.is-layered { max-height: none; max-width: calc(72vh * 3 / 4); margin-inline: auto; background-size: 100% 100%, 100% 100%; background-position: center, center; }
+.xia-room.is-layered .xia-thing.is-layer { transform: none; min-height: 0; }
+.xia-room.is-layered .xia-thing.is-layer img { filter: none; }
+.xia-hero.is-arrange .xia-room.is-layered .xia-dweller { opacity: .35; pointer-events: none; }
+.xia-hero.is-arrange .xia-room.is-layered .xia-thing.is-layer img { filter: brightness(.55); }
+.xia-hero.is-arrange .xia-room.is-layered .xia-thing:not(.is-layer) { z-index: 120 !important; }
+.xia-room.is-layered .xia-dweller { pointer-events: none; }
 .xia-thing { position: absolute; transform: translate(-50%, -50%); min-height: 32px; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: inherit; }
 .xia-thing img { width: 100%; display: block; filter: drop-shadow(0 4px 5px rgba(0,0,0,.35)); }
 .xia-thing > span { display: grid; min-width: 62px; place-content: center; min-height: 34px; padding: 4px 5px; border-radius: 9px; text-align: center; font-size: 11px; white-space: nowrap; line-height: 1.35; color: #fff8ec; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
@@ -208,3 +219,5 @@
 .epi__stage[data-skin="xia-pro"].is-sil .epi__bg { filter:brightness(.38) saturate(.5); }
 .epi__stage[data-skin="xia-pro"].is-sil .epi__actor img { filter:brightness(0) drop-shadow(0 0 2px #e2b877) drop-shadow(0 0 10px #e2b87788); }
 .epi__stage[data-skin="xia-pro"] .epi__actor img { transition:filter .9s; }
+.xia-hero.is-night .xia-room.is-layered { background-size: 100% 100%, 100% 100%; background-position: center, center; }
+.xia-hero.is-night .xia-room.is-layered .xia-room__things { filter: brightness(.62) saturate(.8) hue-rotate(-8deg); }

@@ -1,7 +1,7 @@
 // 夏宅的畫面（湘 12/19，測試服骨架）：像培育室一樣獨立一頁。上面是家宅（背景跟著家宅階段換、傍晚 5 點後夜景），
 // 下面五個分頁：家宅（家人狀態＋擺設）／起源（章節＋個人故事）／棲川（派人打工）／餐桌（叫回家吃飯）／相簿。
 // 規則在 xia.js，文字在 xia-data.js，劇場在 xia-theater.js。存檔一律走 update(fn)。
-import { PEOPLE, BROTHERS, JOBS, JOB_ORDER, KINDS, CHAPTERS, DECOR, DECOR_ORDER, DECOR_SPOT, DECOR_ART, PEOPLE_SPOT, ALBUM, STORIES, STORY_MEALS, XIA, SCENES } from './xia-data.js';
+import { PEOPLE, BROTHERS, JOBS, JOB_ORDER, KINDS, CHAPTERS, DECOR, DECOR_ORDER, DECOR_SPOT, DECOR_ART, PEOPLE_SPOT, ROOM_LAYERS, ROOM_PEOPLE, ON_TABLE, ALBUM, STORIES, STORY_MEALS, XIA, SCENES } from './xia-data.js';
 // 打工小圖：湘 12/19 畫的八個地點小圖示（沒有的就裁劇場背景）
 const JOB_ICON = { casino: 'icon-casino', letters: 'icon-letters', flea: 'icon-market', gym: 'icon-gym', rumor: 'icon-alley', clinic: 'icon-clinic', street: 'icon-street', books: 'icon-books' };
 const jobPic = (jid) => JOB_ICON[jid] ? `<span class="xia-job__pic is-icon" style="background-image:url('assets/xia/${JOB_ICON[jid]}.webp')"></span>` : `<span class="xia-job__pic" style="background-image:url('${SCENES[JOBS[jid].scene]}')"></span>`;
@@ -28,23 +28,31 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     const away = xia.joined(s).filter((id) => { const j = xia.jobOf(s, id); return j && j.end > t; });
     const home = xia.joined(s).filter((id) => !away.includes(id)).sort((a, b) => (a === 'xiang' ? -1 : b === 'xiang' ? 1 : 0));
     const fossils = getState().fossils || 0;
+    // 有分層圖的階段（ROOM_LAYERS）：家具照原圖位置疊上去，人跟家具一起依腳的高低排前後；沒有的照舊用固定位置＋單張圖
+    const room = ROOM_LAYERS[xia.houseLevel(s)]; const spots = room ? ROOM_PEOPLE : PEOPLE_SPOT;
+    const tableZ = room ? Math.round(room.layers.table[1] + room.layers.table[3]) : 0;
     const decor = DECOR_ORDER.map((id) => { const d = DECOR[id]; const p = DECOR_SPOT[id]; const on = s.decor[id]; const lock = d.owner && !s.people[d.owner]?.joined;
-      const pos = `left:${p.x}%;top:${p.y}%;z-index:${Math.round(p.y)};${on && DECOR_ART.has(id) ? `width:${p.w}%` : `min-width:${p.w}%`}`; // 越下面越前面；有圖照比例畫，名牌和空位用最小寬度
+      const L = room?.layers[id]; const needTable = room && ON_TABLE.includes(id) && !s.decor.table;
+      if (L && on) { const z = ON_TABLE.includes(id) ? tableZ + 1 : L[4] ?? Math.round(L[1] + L[3]);
+        return needTable ? '' : `<button type="button" class="xia-thing is-on is-layer" style="left:${L[0]}%;top:${L[1]}%;width:${L[2]}%;z-index:${z}" data-decor-see="${id}" aria-label="${esc(d.name)}：看那一段"><img src="${room.dir}decor-${id}.webp" alt=""></button>`; }
+      const sp = room?.slots[id]; const pos = sp ? `left:${sp[0]}%;top:${sp[1]}%`
+        : `left:${p.x}%;top:${p.y}%;z-index:${Math.round(p.y)};${on && DECOR_ART.has(id) ? `width:${p.w}%` : `min-width:${p.w}%`}`; // 越下面越前面；有圖照比例畫，名牌和空位用最小寬度
       if (on) return `<button type="button" class="xia-thing is-on${DECOR_ART.has(id) ? ' has-art' : ''}" style="${pos}" data-decor-see="${id}" aria-label="${esc(d.name)}：看那一段">${DECOR_ART.has(id) ? `<img src="assets/xia/decor-${id}.webp" alt="">` : `<span>${esc(p.short)}</span>`}</button>`;
-      if (!arrange) return '';
+      if (!arrange || needTable) return ''; // 桌上的小物等餐桌擺好才亮
       return lock ? `<span class="xia-thing is-lock" style="${pos}"><span>${esc(p.short)}<small>等${esc(PEOPLE[d.owner].short)}</small></span></span>`
         : `<button type="button" class="xia-thing is-empty" style="${pos}" data-decor="${id}"><span>${esc(p.short)}<small>${d.cost} 化石</small></span></button>`; }).join('');
-    const people = home.map((id, i) => { const [x, bt] = PEOPLE_SPOT[i % PEOPLE_SPOT.length]; return `<img class="xia-dweller" src="${PEOPLE[id].art}" alt="${esc(PEOPLE[id].name)}在家" style="left:${x}%;bottom:${bt}%;z-index:${20 - Math.floor(bt)}" loading="lazy">`; }).join('');
-    const xi = home.indexOf('xiang'); const [sx, sb] = PEOPLE_SPOT[Math.max(0, xi)];
+    const people = home.map((id, i) => { const [x, bt] = spots[i % spots.length]; const z = room ? Math.round(100 - bt) : 20 - Math.floor(bt);
+      return `<span class="xia-dweller" style="left:${x}%;bottom:${bt}%;z-index:${z}"><img src="${PEOPLE[id].art}" alt="${esc(PEOPLE[id].name)}在家" loading="lazy"></span>`; }).join('');
+    const xi = home.indexOf('xiang'); const [sx, sb] = spots[Math.max(0, xi)];
     return `<header class="xia-hero${night ? ' is-night' : ''}${arrange ? ' is-arrange' : ''}">
-      <div class="xia-room" style="--house:url('${new URL(h.bg, document.baseURI).href}')">
-        <div class="xia-room__things">${decor}</div><div class="xia-room__people">${people}</div>
+      <div class="xia-room${room ? ' is-layered' : ''}" style="--house:url('${new URL(h.bg, document.baseURI).href}')">
+        ${room ? `<div class="xia-room__things">${decor}${people}</div>` : `<div class="xia-room__things">${decor}</div><div class="xia-room__people">${people}</div>`}
         ${!arrange && xi >= 0 ? `<p class="xia-bubble" style="left:${Math.min(62, Math.max(4, sx - 14))}%;bottom:${sb + 24}%">${esc(say)}</p>` : ''}
         <div class="xia-hero__top"><div><h1>${XIA.name}</h1><span class="xia-chip">${esc(h.name)}・Lv.${xia.houseLevel(s)}</span></div>
           <button type="button" class="xia-arrange" data-act="arrange" aria-pressed="${arrange}">${arrange ? '✓ 擺好了' : '🪑 擺設'}</button></div>
         ${!arrange && away.length ? `<div class="xia-away"><small>出門中</small><div>${away.map((id) => `<img src="${PEOPLE[id].face}" alt="${esc(PEOPLE[id].name)}出門中">`).join('')}</div></div>` : ''}
       </div>
-      ${arrange ? '<p class="xia-note xia-arrange-hint">點亮著的空位，用化石買下來擺上去，每樣都有一段小劇場。虛線淡的要等那位哥哥回家。</p>' : ''}
+      ${arrange ? '<p class="xia-note xia-arrange-hint">點亮著的空位，用化石買下來擺上去，每樣都有一段小劇場。虛線淡的要等那位哥哥回家；桌上的小東西要先擺好餐桌。</p>' : ''}
       <dl class="xia-stats">${arrange ? `<div><dt>化石</dt><dd>${fossils}</dd></div><div><dt>已擺</dt><dd>${Object.keys(s.decor).length}／${DECOR_ORDER.length}</dd></div><div><dt>夏宅資金</dt><dd>${s.fund}</dd></div>`
         : `<div><dt>夏宅資金</dt><dd>${s.fund}</dd></div><div><dt>今晚</dt><dd>${ate ? '吃過了' : `${xia.portions(s)} 份`}</dd></div><div><dt>${night ? '🌙 晚上' : '☀ 白天'}</dt><dd>${night ? '叫回家' : '出門打工'}</dd></div>`}</dl>
     </header>`;
