@@ -199,11 +199,10 @@ export const SIDE_LINES = {
     ],
   },
   // 摯友支線《無名親屬｜THE UNREGISTERED KIN》（湘 12/21 自己寫的劇本）：12/28 那週輪到。testOnly＝先只在測試服，湘說「上」再拿掉
-  // 圖都還沒交（敵人、信物、主視覺、場景、UR 立繪）：先用 emoji、foeArt:false；UR 無名親屬・小湘（預定 No.155，152～154 被永晝／永夜／日月共軌用掉）有圖再接 resident
+  // 敵人圖湘 12/21 交了（assets/enemies/side/friends/fri-N.webp，原檔 /mnt/project-files/side-quest/friends/originals/）；信物、主視覺、場景還沒交先用 emoji；UR 無名親屬・小湘（預定 No.155，152～154 被永晝／永夜／日月共軌用掉）有圖再接 resident
   friends: {
     id: 'friends',
     testOnly: true,
-    foeArt: false,
     series: 'friends',
     name: '無名親屬',
     title: '頁邊的名字',
