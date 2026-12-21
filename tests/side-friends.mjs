@@ -1,11 +1,11 @@
 // 摯友支線《無名親屬》（湘 12/21 劇本）：技能破解、隱藏成就、testOnly、劇本接上
 import assert from 'node:assert/strict';
-// 正式服：testOnly → 12/28 那週還是重播前面做好的線、看不到摯友
+// 正式服（湘 12/21 說「上」）：12/21 那週還是天氣，12/28 那週輪到摯友
 {
   const side = await import('../js/side.js?live');
+  assert.equal(side.weeklyNow(Date.parse('2026-12-24T12:00:00+08:00')).line.id, 'weather');
   const w = side.weeklyNow(Date.parse('2026-12-29T12:00:00+08:00'));
-  assert.equal(w.planned, 'friends'); assert.equal(w.repeat, true); assert.notEqual(w.line.id, 'friends');
-  assert.ok(!side.shownLines().some((l) => l.id === 'friends'));
+  assert.equal(w.line.id, 'friends'); assert.equal(w.repeat, false);
 }
 globalThis.__SIANG_TEST__ = true;
 const side = await import('../js/side.js?test');

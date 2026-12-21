@@ -198,11 +198,10 @@ export const SIDE_LINES = {
         keepsake: { id: 'free-light', art: 'assets/keepsakes/side/weather/free-light.webp', name: '自由的七色光', text: '' } },
     ],
   },
-  // 摯友支線《無名親屬｜THE UNREGISTERED KIN》（湘 12/21 自己寫的劇本）：12/28 那週輪到。testOnly＝先只在測試服，湘說「上」再拿掉
+  // 摯友支線《無名親屬｜THE UNREGISTERED KIN》（湘 12/21 自己寫的劇本）：12/28 那週輪到。湘 12/21 說「上」，拿掉 testOnly，照輪替日期正式開
   // 敵人圖湘 12/21 交了（assets/enemies/side/friends/fri-N.webp，原檔 /mnt/project-files/side-quest/friends/originals/）；主視覺＋三張場景 12/21 也交了（1、2、4 街道／3 典禮花園／5 親緣塔）；五件信物 12/21 也交了；UR 無名親屬・小湘（預定 No.155，152～154 被永晝／永夜／日月共軌用掉）有圖再接 resident
   friends: {
     id: 'friends',
-    testOnly: true,
     series: 'friends',
     name: '無名親屬',
     title: '頁邊的名字',
