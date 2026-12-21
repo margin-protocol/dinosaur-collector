@@ -3132,6 +3132,39 @@
         "moon",
         "tangyuan"
       ]
+    },
+    {
+      "no": "152",
+      "name": "永晝小湘",
+      "like": "濃甜",
+      "dislike": "清涼",
+      "secret_combo": [
+        "caramel",
+        "milk",
+        "sakura"
+      ]
+    },
+    {
+      "no": "153",
+      "name": "永夜小湘",
+      "like": "清涼",
+      "dislike": "刺激",
+      "secret_combo": [
+        "moon",
+        "star",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "154",
+      "name": "永恆・日月共軌小湘",
+      "like": "濃甜",
+      "dislike": "怪味",
+      "secret_combo": [
+        "caramel",
+        "moon",
+        "sakura"
+      ]
     }
   ]
 }

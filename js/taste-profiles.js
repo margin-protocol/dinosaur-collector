@@ -138,6 +138,9 @@ export const TASTES = {
   '149': { like: '濃甜', dislike: '刺激', secret: ["moon", "redbean", "strawberry"] }, // 月蝕小湘：蜜紅豆＋草莓（紅色的月亮）＋月光露
   '150': { like: '刺激', dislike: '清涼', secret: ["caramel", "lightning", "star"] }, // 日蝕小湘：焦糖（燒焦的金色日冕）＋雷電糖＋星星糖（鑽石環）
   '151': { like: '奶香', dislike: '怪味', secret: ["milk", "redbean", "strawberry"] }, // 熱浪小湘：牛奶＋蜜紅豆＋草莓（草莓牛奶冰）
+  '152': { like: '濃甜', dislike: '清涼', secret: ["caramel", "milk", "sakura"] }, // 永晝小湘：焦糖牛奶＋櫻花蜜（她家那邊夏天早上喝的）
+  '153': { like: '清涼', dislike: '刺激', secret: ["moon", "star", "tangyuan"] }, // 永夜小湘：月光露＋星星糖＋白玉湯圓（池塘裡的月亮）
+  '154': { like: '濃甜', dislike: '怪味', secret: ["caramel", "moon", "sakura"] }, // 日月共軌小湘：焦糖（太陽）＋月光露（月亮）＋櫻花蜜（金盞花和睡蓮插在同一個杯子）
   '133': { like: '奶香', dislike: '刺激', secret: ["glitch", "milk", "moon"] }, // 奇怪的公文又增加了・ㄊㄧ：重開機熱飲＝故障晶片＋牛奶＋月光露
   '130': { like: '菇香', dislike: '刺激', secret: ["gear", "matcha", "milk"] }, // 奉公守法・ㄊㄧ：皮寶口味方向＝家常、口味適中，討厭刺激怪味；隱藏最愛＝保溫杯熱抹茶拿鐵配米果
   '131': { like: '濃甜', dislike: '怪味', secret: ["pudding", "rainbow", "star"] }, // 程序外申請人・小湘：三公尺蛋糕試吃版＝布丁＋彩虹糖＋星星糖
