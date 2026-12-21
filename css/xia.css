@@ -29,16 +29,16 @@
 .xia-room__people { z-index: 3; pointer-events: none; }
 .xia-hero.is-arrange .xia-room__people { opacity: .35; }
 .xia-room__things { z-index: 2; }
-.xia-dweller { position: absolute; width: 36%; transform: translateX(-50%); filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+.xia-dweller { position: absolute; width: 31%; transform: translateX(-50%); filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
 .xia-thing { position: absolute; transform: translate(-50%, -50%); min-height: 32px; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: inherit; }
 .xia-thing img { width: 100%; display: block; filter: drop-shadow(0 4px 5px rgba(0,0,0,.35)); }
-.xia-thing > span { display: grid; place-content: center; min-height: 34px; padding: 4px 5px; border-radius: 9px; text-align: center; font-size: 11px; white-space: nowrap; line-height: 1.35; color: #fff8ec; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+.xia-thing > span { display: grid; min-width: 62px; place-content: center; min-height: 34px; padding: 4px 5px; border-radius: 9px; text-align: center; font-size: 11px; white-space: nowrap; line-height: 1.35; color: #fff8ec; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
 .xia-thing > span small { display: block; font-size: 10px; color: #ffe2a8; }
 .xia-thing.is-on:not(.has-art) > span { background: rgba(43,29,20,.78); border: 1px solid rgba(226,184,119,.75); }
 .xia-thing.is-empty > span { border: 2px dashed rgba(255,226,168,.85); background: rgba(255,255,255,.12); }
 .xia-thing.is-lock { cursor: default; } .xia-thing.is-lock > span { border: 1px dashed rgba(255,255,255,.35); color: rgba(255,248,236,.6); }
 .xia-hero.is-arrange .xia-thing { z-index: 4; }
-.xia-bubble { position: absolute; z-index: 5; max-width: 54%; margin: 0; background: #fff7ea; color: #3a2410; font-size: 13px; line-height: 1.55; padding: 7px 11px; border-radius: 13px 13px 13px 4px; box-shadow: 0 4px 10px rgba(0,0,0,.3); }
+.xia-bubble { position: absolute; z-index: 5; max-width: 46%; margin: 0; background: #fff7ea; color: #3a2410; font-size: 12px; line-height: 1.5; padding: 6px 10px; border-radius: 13px 13px 13px 4px; box-shadow: 0 4px 10px rgba(0,0,0,.3); }
 .xia-hero__top { position: absolute; z-index: 6; left: 12px; right: 12px; top: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .xia-hero__top h1 { margin: 0; font-size: 28px; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
 .xia-arrange { flex: none; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--x-gold); background: rgba(43,29,20,.85); color: #f2d9a8; font: 600 13px var(--font-display); cursor: pointer; }

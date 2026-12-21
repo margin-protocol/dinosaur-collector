@@ -154,13 +154,14 @@ export const DECOR = {
 };
 // 家宅房間裡的位置（湘 12/20 選 A 整頁房間＋C 擺設模式）：x／y＝中心點佔房間寬高的 %，w＝寬度 %；家具圖 assets/xia/decor-<id>.webp 畫好再列進 DECOR_ART
 export const DECOR_SPOT = {
-  scallion: { x: 16, y: 31, w: 22, short: '窗台的蔥' }, name: { x: 50, y: 31, w: 22, short: '命名紀錄' }, mirror: { x: 84, y: 31, w: 22, short: '鏡子' },
-  firstaid: { x: 16, y: 45, w: 22, short: '急救箱' }, musicbox: { x: 50, y: 45, w: 22, short: '音樂盒' }, note: { x: 84, y: 45, w: 22, short: '冰箱紙條' },
-  copybook: { x: 14, y: 59, w: 22, short: '練字簿' }, puddings: { x: 38, y: 59, w: 22, short: '布丁架' }, textbook: { x: 62, y: 59, w: 22, short: '國文課本' }, fan: { x: 86, y: 59, w: 22, short: '電風扇' },
-  osmanthus: { x: 14, y: 73, w: 22, short: '桂花盆栽' }, table: { x: 62, y: 73, w: 34, short: '六人份的餐桌' },
-  shoes: { x: 14, y: 87, w: 22, short: '鞋櫃' }, quilt: { x: 40, y: 87, w: 24, short: '兩床棉被' },
+  name: { x: 58, y: 29, w: 14, short: '命名紀錄' }, mirror: { x: 78, y: 27, w: 10, short: '鏡子' }, scallion: { x: 21, y: 43, w: 8, short: '窗台的蔥' },
+  puddings: { x: 42, y: 47, w: 12, short: '布丁架' }, firstaid: { x: 8, y: 56, w: 12, short: '急救箱' }, note: { x: 87, y: 50, w: 21, short: '冰箱紙條' },
+  osmanthus: { x: 31, y: 55, w: 12, short: '桂花盆栽' }, musicbox: { x: 70, y: 49, w: 10, short: '音樂盒' }, shoes: { x: 13, y: 69, w: 25, short: '鞋櫃' },
+  table: { x: 56, y: 62, w: 40, short: '六人份的餐桌' }, fan: { x: 90, y: 68, w: 12, short: '電風扇' },
+  quilt: { x: 20, y: 86, w: 27, short: '兩床棉被' }, copybook: { x: 50, y: 90, w: 16, short: '練字簿' }, textbook: { x: 76, y: 88, w: 15, short: '國文課本' },
 };
-export const DECOR_ART = new Set([]);
+// 湘 12/21 交的家具圖（兩張拼圖切開去背，原圖 xia-mansion/art-from-siang/decor/）；沒有圖的會顯示名牌
+export const DECOR_ART = new Set(['table', 'note', 'name', 'shoes', 'quilt', 'scallion', 'fan', 'osmanthus', 'textbook', 'musicbox', 'mirror', 'copybook', 'firstaid', 'puddings']);
 // 回家的人站的位置（x＝中心 %、b＝離底 %），照回家順序排；小湘固定第一位
 export const PEOPLE_SPOT = [[34, 4], [64, 3], [86, 8], [14, 9], [50, 14], [76, 17], [26, 19]];
 export const DECOR_ORDER = ['table', 'note', 'name', 'shoes', 'quilt', 'scallion', 'fan', 'osmanthus', 'textbook', 'musicbox', 'mirror', 'copybook', 'firstaid', 'puddings'];

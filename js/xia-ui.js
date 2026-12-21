@@ -29,7 +29,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     const home = xia.joined(s).filter((id) => !away.includes(id)).sort((a, b) => (a === 'xiang' ? -1 : b === 'xiang' ? 1 : 0));
     const fossils = getState().fossils || 0;
     const decor = DECOR_ORDER.map((id) => { const d = DECOR[id]; const p = DECOR_SPOT[id]; const on = s.decor[id]; const lock = d.owner && !s.people[d.owner]?.joined;
-      const pos = `left:${p.x}%;top:${p.y}%;width:${p.w}%`;
+      const pos = `left:${p.x}%;top:${p.y}%;z-index:${Math.round(p.y)};${on && DECOR_ART.has(id) ? `width:${p.w}%` : `min-width:${p.w}%`}`; // 越下面越前面；有圖照比例畫，名牌和空位用最小寬度
       if (on) return `<button type="button" class="xia-thing is-on${DECOR_ART.has(id) ? ' has-art' : ''}" style="${pos}" data-decor-see="${id}" aria-label="${esc(d.name)}：看那一段">${DECOR_ART.has(id) ? `<img src="assets/xia/decor-${id}.webp" alt="">` : `<span>${esc(p.short)}</span>`}</button>`;
       if (!arrange) return '';
       return lock ? `<span class="xia-thing is-lock" style="${pos}"><span>${esc(p.short)}<small>等${esc(PEOPLE[d.owner].short)}</small></span></span>`
@@ -39,7 +39,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     return `<header class="xia-hero${night ? ' is-night' : ''}${arrange ? ' is-arrange' : ''}">
       <div class="xia-room" style="--house:url('${new URL(h.bg, document.baseURI).href}')">
         <div class="xia-room__things">${decor}</div><div class="xia-room__people">${people}</div>
-        ${!arrange && xi >= 0 ? `<p class="xia-bubble" style="left:${Math.min(62, Math.max(4, sx - 14))}%;bottom:${sb + 27}%">${esc(say)}</p>` : ''}
+        ${!arrange && xi >= 0 ? `<p class="xia-bubble" style="left:${Math.min(62, Math.max(4, sx - 14))}%;bottom:${sb + 24}%">${esc(say)}</p>` : ''}
         <div class="xia-hero__top"><div><h1>${XIA.name}</h1><span class="xia-chip">${esc(h.name)}・Lv.${xia.houseLevel(s)}</span></div>
           <button type="button" class="xia-arrange" data-act="arrange" aria-pressed="${arrange}">${arrange ? '✓ 擺好了' : '🪑 擺設'}</button></div>
         ${!arrange && away.length ? `<div class="xia-away"><small>出門中</small><div>${away.map((id) => `<img src="${PEOPLE[id].face}" alt="${esc(PEOPLE[id].name)}出門中">`).join('')}</div></div>` : ''}
