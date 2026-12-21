@@ -328,6 +328,7 @@ export const dailyWinReady = (prog, def, now = new Date()) => Boolean(def.dailyW
 export function recordEventRun(state, eventId, stageId, report, { now = new Date(), rand = Math.random, worldOf = () => null, nos = [] } = {}) {
   const def = EVENT_DEFS[eventId]; if (!def?.stages[stageId]) return null;
   const prog = progressOf(state, eventId);
+  const before = prog.tokens;
   const st = (prog.stages[stageId] ||= { stars: 0, best: 0, clears: 0, tries: 0 });
   const first = report.win && !st.clears;
   st.tries += 1; prog.runs += 1;
@@ -357,6 +358,13 @@ export function recordEventRun(state, eventId, stageId, report, { now = new Date
         if (missing.length === 1) { addTokens(prog, ks.completeBonus || 0); out.tokens += ks.completeBonus || 0; out.complete = true; prog.completeAt = now.toISOString(); if (ks.completeTitle && !prog.titles.includes(ks.completeTitle)) { prog.titles.push(ks.completeTitle); out.title = ks.completeTitle; } }
       } else prog.keepsakeMiss += 1;
     }
+  }
+  // 封存後才收的戰報：小舖已關、剩餘代幣也結算過了，這場拿到的代幣直接換能量（跟封存後回信一致）
+  const gained = prog.tokens - before;
+  if (gained > 0 && def.leftover && (prog.leftoverAt || schedule(def, now.getTime()).state === 'archived')) {
+    const energy = Math.floor(gained * (def.leftover.rate ?? 1));
+    if (def.leftover.type === 'energy') state.energy = (state.energy || 0) + energy;
+    prog.tokens = before; out.leftoverEnergy = energy; out.leftoverTokens = gained;
   }
   return out;
 }
