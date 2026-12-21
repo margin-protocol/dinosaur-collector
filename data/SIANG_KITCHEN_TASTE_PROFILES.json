@@ -3187,6 +3187,17 @@
         "star",
         "tangyuan"
       ]
+    },
+    {
+      "no": "155",
+      "name": "無名親屬・小湘",
+      "like": "酥脆",
+      "dislike": "怪味",
+      "secret_combo": [
+        "gear",
+        "milk",
+        "sakura"
+      ]
     }
   ]
 }

@@ -188,6 +188,7 @@ export const ACHIEVEMENTS = [
     { id: 'fri-snack', group: '隱藏', title: '可以順便幫我買宵夜嗎', hint: '？？？', reveal: '帶著雙人卡居民擊敗冠冕師・至愛', goal: 1, value: (s) => (hasFeat(s, 'fri-snack') ? 1 : 0), reward: 50, secret: true },
     { id: 'fri-4', group: '隱藏', title: '沒有資格悲傷的人', hint: '？？？', reveal: '擊敗送葬人・末席', goal: 1, value: (s) => (stageWon(s, 'friends', 'fri-4') ? 1 : 0), reward: 30, secret: true },
     { id: 'fri-5', group: '隱藏', title: '請自行填寫', hint: '？？？', reveal: '擊敗親緣之主・正統', goal: 1, value: (s) => (stageWon(s, 'friends', 'fri-5') ? 1 : 0), reward: 50, secret: true },
+    { id: 'fri-kin', group: '隱藏', title: '我們還在想', hint: '？？？', reveal: '帶著無名親屬・小湘再打贏一次 EX-05', goal: 1, value: (s) => (hasFeat(s, 'fri-kin') ? 1 : 0), reward: 50, secret: true },
     { id: 'fri-all', group: '隱藏', title: '其他，請說明', hint: '？？？', reveal: '完成整條「無名親屬」', goal: 1, value: (s) => (lineCleared(s, 'friends') ? 1 : 0), reward: 100, secret: true },
   ] : []),
   // 萬物不標價（皮寶 11/27 企劃）：本週支線 12/14 起

@@ -208,11 +208,12 @@ export const SIDE_LINES = {
     title: '頁邊的名字',
     kicker: '本週支線 · 摯友小湘',
     tagline: '「我只是覺得，你應該先問問我們。」',
-    keyArt: 'assets/events/side/friends-key.webp', // 湘 12/21 主視覺（標題字在圖裡）
+    keyArt: 'assets/events/side/friends-key-v2.webp', // 湘 12/21 主視覺第二張（書桌＋標題字在圖裡）；人物大合照 friends-cast.webp 放首頁卡
     scene: 'assets/scene/side/friends-street.webp',
     intro: '有籍之城是一座相信文字勝過一切的城市。每位居民出生時都會拿到一本《親緣之書》：父母的名字自動出現在第一頁，結婚會多出金色書頁，孩子出生書脊就變厚。唯獨朋友的名字，寫上多少次都只能停在頁邊。平常沒什麼不方便，直到人生真正重要的事情發生，頁邊的名字就突然不算數了。',
     seriesBonus: { per: 0.2, cap: 0.6 },
     reward: { first: 10, firstBoss: 25, repeat: 2, repeatBoss: 4 },
+    resident: '155', // 湘 12/21 畫的 UR 無名親屬・小湘：五關全通＋信物齊送（eggs.js sidePreview）
     stages: [
       { id: 'fri-1', scene: 'assets/scene/side/friends-street.webp', code: 'EX-01', label: '★', name: '守門者・無權', emoji: '🚪', power: 60, minutes: 45, skill: 'kinbook',
         intro: '「請問您是病人的什麼人？」', win: '「可是……她們並不是家屬。」', lose: '「很遺憾，您不具備探視資格。」',

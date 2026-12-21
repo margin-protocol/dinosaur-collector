@@ -574,6 +574,7 @@ const CHARACTER_TABLE = {
   '154': { no: '154', name: '永恆・日月共軌小湘', rarity: 'UR', line: "「早上我叫你起床，晚上我等你回家。兩件事，我現在都做得到了。」", image: 'siang-154-sun-moon-orbit', series: 'recipe', special: true },
   '156': { no: '156', name: '寒流小湘', rarity: 'SSR', line: "「寒流來了！先把這杯喝掉，手套借你一隻。」", image: 'siang-156-cold-wave', series: 'weather' },
   '157': { no: '157', name: '暴雪小湘', rarity: 'SSR', line: "「別說話，熱氣會跑掉。靠過來一點，等雪小一點再走。」", image: 'siang-157-blizzard', series: 'weather' },
+  '155': { no: '155', name: '無名親屬・小湘', rarity: 'UR', line: '「不用急著替我們取名字呀，我們還有好多故事可以一起寫。」', image: 'siang-155-unregistered-kin', series: 'friends', sidePreview: true }, // 摯友支線《無名親屬》通關送（湘 12/21 立繪；不進任何蛋池；湘說「上」改成 '2026-12-28T00:00:00+08:00'）
   // 幕後金主・ㄊㄧ（湘 12/10 交立繪＋代表台詞＋介紹＋稱號，其他台詞德寶寫，docs/SIANG_140_SPONSOR_TI.md）：UR 開發團隊系列。
   // 只給贊助（課金）玩家，不進任何蛋池。贊助系統上線前由湘從營運後台「指定居民」寄（gifts.js 會換成贊助紀念蛋）。
   // sponsor：沒有的人圖鑑看不到這格（dexVisible），也不算進圖鑑總數
