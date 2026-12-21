@@ -4,7 +4,7 @@
 // 關卡 key＝`side:<線>:<關>`；進度存在 state.side.lines[線]
 // 開放時間（湘 11/28 定 12/5）：之前只有測試服（?test）看得到；時間用 app 設的可信時間（events.eventNow），不用重新推版。
 import { CHARACTERS, grantMemorialEgg } from './eggs.js';
-import { ISLAND_STORY, ISLAND_KEEPSAKE_TEXT, ANIMALS_STORY, ANIMALS_KEEPSAKE_TEXT, WEATHER_STORY, WEATHER_KEEPSAKE_TEXT } from './side-story.js';
+import { ISLAND_STORY, ISLAND_KEEPSAKE_TEXT, ANIMALS_STORY, ANIMALS_KEEPSAKE_TEXT, WEATHER_STORY, WEATHER_KEEPSAKE_TEXT, FRIENDS_STORY, FRIENDS_KEEPSAKE_TEXT } from './side-story.js';
 import { nextStarCost, MAX_CANDY_STARS } from './candy.js';
 
 export const SIDE_OPEN_AT = '2026-12-05T12:00:00+08:00';
@@ -67,6 +67,15 @@ Object.assign(SKILL_INFO, {
   wage: { name: '感謝你的共體時艱', text: '營運考量（全隊戰力 −15%）、額外工作是學習機會（料理加成被吞掉）、共體時艱（打贏的能量、化石減半）', counter: '三位都是同一個系列：大家一起去談' },
   tower: { name: '所有過失歸於個人', text: '這是個案問題（剋制不算）、我們一直都是這樣做的（全隊戰力 −15%）、不適合就離開（戰力最高、好感還沒到 Lv.5 的一位不算戰力）、組織永續（羈絆加成不算）', counter: '四個各自破解：ㄊㄧ或程不言／相遇滿 30 天的居民／好感 Lv.5 不會被趕走／三位同系列' },
 });
+// 無名親屬（湘 12/21 劇本；技能德寶設計，等湘確認）：五個敵人都在替別人決定「誰算數」，破解是玩家自己選的隊伍
+Object.assign(SKILL_INFO, {
+  kinbook: { name: '請出示親緣之書', text: '頁邊的名字不算有效欄位，隊伍羈絆加成不算', counter: '隊上 2 位以上摯友小湘：「她想見的人，由她自己決定。」' },
+  household: { name: '拆戶登記', text: '大家被拆成獨立住戶，同系列加成不算、全隊戰力 −10%', counter: '三位來自三個不同系列：沒有共同的姓氏，也是一個家' },
+  ranking: { name: '至愛排序', text: '只有戰力最高的一位算「至愛」，其他人被排到「其他」，戰力 −20%', counter: '全隊好感都到 Lv.3：每一位都重要，只是不是同一種重要' },
+  lastseat: { name: '請移至指定區域', text: '隊上戰力最低的一位被請到末席，不算戰力', counter: '隊上有相遇滿 30 天的居民：「因為認識太久了嘛。」' },
+  trimming: { name: '裁除頁邊', text: '羈絆、居民技能、料理、信物加成都被裁掉', counter: '三位都是摯友小湘：這些名字是我自己寫的' },
+});
+export const TI_FRIENDS = ['037', '115', '116', '120', '130', '131', '132', '133']; // ㄊㄧ相關（十五年的朋友）
 export const LAW_WITNESS = ['115', '116', '120']; // 律師ㄊㄧ、檢察官ㄊㄧ、法官ㄊㄧ
 const SEVEN = ['聞止水', '徐汀云', '游未遲', '杜今朝', '程不言', '林晏洄', '簡牧陽'];
 const hasWho = (nos, who) => nos.some((no) => (CHARACTERS[no]?.name || '').includes(who));
@@ -189,6 +198,38 @@ export const SIDE_LINES = {
         keepsake: { id: 'free-light', art: 'assets/keepsakes/side/weather/free-light.webp', name: '自由的七色光', text: '' } },
     ],
   },
+  // 摯友支線《無名親屬｜THE UNREGISTERED KIN》（湘 12/21 自己寫的劇本）：12/28 那週輪到。testOnly＝先只在測試服，湘說「上」再拿掉
+  // 圖都還沒交（敵人、信物、主視覺、場景、UR 立繪）：先用 emoji、foeArt:false；UR 無名親屬・小湘（預定 No.152）有圖再接 resident
+  friends: {
+    id: 'friends',
+    testOnly: true,
+    foeArt: false,
+    series: 'friends',
+    name: '無名親屬',
+    title: '頁邊的名字',
+    kicker: '本週支線 · 摯友小湘',
+    tagline: '「我只是覺得，你應該先問問我們。」',
+    intro: '有籍之城是一座相信文字勝過一切的城市。每位居民出生時都會拿到一本《親緣之書》：父母的名字自動出現在第一頁，結婚會多出金色書頁，孩子出生書脊就變厚。唯獨朋友的名字，寫上多少次都只能停在頁邊。平常沒什麼不方便，直到人生真正重要的事情發生，頁邊的名字就突然不算數了。',
+    seriesBonus: { per: 0.2, cap: 0.6 },
+    reward: { first: 10, firstBoss: 25, repeat: 2, repeatBoss: 4 },
+    stages: [
+      { id: 'fri-1', code: 'EX-01', label: '★', name: '守門者・無權', emoji: '🚪', power: 60, minutes: 45, skill: 'kinbook',
+        intro: '「請問您是病人的什麼人？」', win: '「可是……她們並不是家屬。」', lose: '「很遺憾，您不具備探視資格。」',
+        keepsake: { id: 'visit-pass', name: '未獲准的探視證', text: '' } },
+      { id: 'fri-2', code: 'EX-02', label: '★★', name: '築戶獸・同姓', emoji: '🏠', power: 85, minutes: 60, skill: 'household',
+        intro: '「本住宅共有四位居民，卻無任何血緣或婚姻關係。」', win: '「地圖上的四個名字……怎麼拆不開？」', lose: '「請各位重新登記為四個獨立住戶。」',
+        keepsake: { id: 'nameless-plate', name: '沒有姓氏的門牌', text: '' } },
+      { id: 'fri-3', code: 'EX-03', label: '★★★', name: '冠冕師・至愛', emoji: '👑', power: 115, minutes: 60, skill: 'ranking',
+        intro: '「每位居民僅能選擇一名至愛。」', win: '「那麼……究竟誰才是第一名？」', lose: '「配偶與戀人優先，血親次之，其他請排在最後。」',
+        keepsake: { id: 'ungiven-crown', name: '未被授予的冠冕', text: '' } },
+      { id: 'fri-4', code: 'EX-04', label: '★★★★', name: '送葬人・末席', emoji: '💐', power: 150, minutes: 75, skill: 'lastseat',
+        intro: '「請非親屬居民移至指定區域。」', win: '「名冊……合不起來了。」', lose: '「告別時間有限，請優先留給關係更為密切的人。」',
+        keepsake: { id: 'unsigned-bouquet', name: '沒有署名的悼念花束', text: '' } },
+      { id: 'fri-5', code: 'EX-05', label: '★★★★★', name: '親緣之主・正統', emoji: '✂️', power: 190, minutes: 90, boss: true, skill: 'trimming',
+        intro: '「本城決定全面裁除多餘頁邊。」\n小湘：「我只是覺得，你應該先問問我們。」', win: '「沒有了固定的欄位……這些關係要如何管理？」\n系統提示：親緣塔的欄位，被畫寬了一些。', lose: '「朋友並不具備親屬資格。」',
+        keepsake: { id: 'blank-page', name: '尚未書寫的親緣之頁', text: '' } },
+    ],
+  },
 };
 
 // 本週支線的輪替順序（湘 12/10 定）：12/14 動物 → 12/21 天氣 → 12/28 摯友 → 1/4 日常，之後照這個順序重來
@@ -219,6 +260,14 @@ SIDE_LINES.weather.stages.forEach((st) => {
   if (st.keepsake && WEATHER_KEEPSAKE_TEXT[st.keepsake.id]) st.keepsake.text = WEATHER_KEEPSAKE_TEXT[st.keepsake.id];
 });
 SIDE_LINES.weather.finale = WEATHER_STORY.finale;
+// 湘 12/21 的《無名親屬》劇本
+SIDE_LINES.friends.stages.forEach((st) => {
+  const story = FRIENDS_STORY[st.id]; if (!story) return;
+  Object.assign(st, { title: story.title, story: { before: story.before, after: story.after } });
+  if (st.keepsake && FRIENDS_KEEPSAKE_TEXT[st.keepsake.id]) st.keepsake.text = FRIENDS_KEEPSAKE_TEXT[st.keepsake.id];
+});
+SIDE_LINES.friends.finale = FRIENDS_STORY.finale;
+SIDE_LINES.friends.finaleEnd = '「不用急著替我們取名字呀，我們還有好多故事可以一起寫。」';
 SIDE_LINES.weather.finaleEnd = '「可是下一次下雨的時候，我們還可以一起等。」';
 SIDE_LINES.island.finaleEnd = '本島正常營業，恕不接受強制裝訂。';
 SIDE_LINES.animals.finaleEnd = '「你不必可愛、不必聽話，也不必為誰帶來快樂。能夠好好活著，就已經很好了。」';
@@ -398,6 +447,20 @@ export function skillEffect(skill, nos, { level = () => 1, fed = () => false, po
   if (skill === 'replay') return nos.includes('071') ? ok : { noBond: true, mult: 1 };
   if (skill === 'frozen') return nos.includes('067') ? ok : { noSeries: true, mult: 0.9 };
   if (skill === 'display') { if (!nos.length || nos.includes('072')) return ok; return { out: nos.reduce((a, b) => (power(b) > power(a) ? b : a)), mult: 1 }; }
+  // 無名親屬
+  if (['kinbook', 'household', 'ranking', 'lastseat', 'trimming'].includes(skill)) {
+    if (!nos.length) return ok;
+    const fr = nos.filter((no) => CHARACTERS[no]?.series === 'friends').length;
+    if (skill === 'kinbook') return fr >= 2 ? ok : { noBond: true, mult: 1 };
+    if (skill === 'household') return nos.length >= 3 && new Set(nos.map((no) => CHARACTERS[no]?.series || no)).size === nos.length ? ok : { noSeries: true, mult: 0.9 };
+    if (skill === 'ranking') {
+      if (nos.every((no) => level(no) >= 3)) return ok;
+      const top = nos.reduce((a, b) => (power(b) > power(a) ? b : a)); const rest = nos.filter((no) => no !== top);
+      return rest.length ? { cut: Object.fromEntries(rest.map((no) => [no, 0.2])), top, mult: 1 } : ok;
+    }
+    if (skill === 'lastseat') { if (nos.some((no) => met(no) >= 30)) return ok; const low = nos.reduce((a, b) => (power(b) < power(a) ? b : a)); return { cut: { [low]: 1 }, low, mult: 1 }; }
+    return nos.length >= 3 && fr === nos.length ? ok : { noBuffs: true, noBond: true, mult: 1 };
+  }
   return { mult: 1 };
 }
 
@@ -432,6 +495,11 @@ export function skillLines(skill, eff, nos) {
     replay: ['⛈️ 重複播放｜同一段雷聲又從頭開始……', '⛈️ 大家的話被雷聲蓋過，羈絆加成不算', '✦ 下雨小湘的雨聲蓋過了音樂盒，大家聽得見彼此了'],
     frozen: ['❄️ 凍結足跡｜腳印被凍在路燈下……', '❄️ 大家的腳步被凍住（同系列不算、戰力 −10%）', '✦ 打雷小湘：「轟隆——！」屋簷的雪被震了下來'],
     display: ['🌈 收進玻璃框｜「請再給我一點時間。」', `🌈 ${name(eff.out)}被收進玻璃框，這場不算戰力`, '✦ 下雪小湘：「融化也不是一件可怕的事呢。」玻璃框再也關不住誰了'],
+    kinbook: ['🚪 請出示親緣之書｜「這不是有效欄位。」', '🚪 頁邊的名字不算數，羈絆加成不算', '✦ 摯友小湘們把紙條遞進去：「快叫她進來，我快無聊死了。」'],
+    household: ['🏠 拆戶登記｜築戶獸把門牌拆了下來……', '🏠 大家被拆成獨立住戶（同系列不算、戰力 −10%）', '✦ 三個不同系列的居民一起掛上新門牌：「我們家啦。」'],
+    ranking: ['👑 至愛排序｜金色階梯一階一階升起……', `👑 ${name(eff.top)}被排成「至愛」，${cutNames}被排到「其他」（戰力 −20%）`, '✦ 大家都站在同一階：「今天又不是在辦比賽。」'],
+    lastseat: ['💐 請移至指定區域｜名冊自己翻了起來……', `💐 ${name(eff.low)}被請到末席，這場不算戰力`, '✦ 認識很久的居民握住大家的手：「我們一起把花送進去。」'],
+    trimming: ['✂️ 裁除頁邊｜裁紙刀落向書頁的邊緣……', '✂️ 羈絆、技能、料理、信物加成都被裁掉了', '✦ 三位摯友小湘抱緊自己的書：「這些名字是我自己寫的！」'],
     role: ['🧥 終身職｜「只要世界上仍有願望，您就有義務繼續回應。」', '🧥 羈絆、技能、料理、信物加成都被大衣壓住了', '✦ 游未遲把紅色大衣摺好：「退休的人就不要搶年輕人的工作了。」'],
   }[skill];
   if (nl) return eff.countered ? [nl[0], nl[2]] : [nl[1]];
@@ -530,6 +598,15 @@ export function recordSideRun(state, lineId, stageId, report, nos, { now = new D
       if (!wx.length) f.add('wea-noweather');
       if (line.resident && nos.includes(line.resident)) f.add('wea-date');
     }
+    if (f.size) sd.feats = [...f];
+  }
+  // 無名親屬隱藏成就：打贏時隊上有誰
+  if (report.win && lineId === 'friends') {
+    const sd = ensureSide(state); const f = new Set(sd.feats || []);
+    if (stageId === 'fri-1' && nos.some((no) => TI_FRIENDS.includes(no))) f.add('fri-15');
+    if (stageId === 'fri-2' && nos.length >= 3 && new Set(nos.map((no) => CHARACTERS[no]?.series || no)).size === nos.length) f.add('fri-house');
+    if (stageId === 'fri-3' && nos.some((no) => CHARACTERS[no]?.pair)) f.add('fri-snack');
+    if (stageId === 'fri-5' && line.resident && nos.includes(line.resident)) f.add('fri-kin');
     if (f.size) sd.feats = [...f];
   }
   const done = line.stages.every((x) => prog.stages[x.id]?.clears);

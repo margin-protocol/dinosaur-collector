@@ -178,6 +178,18 @@ export const ACHIEVEMENTS = [
     { id: 'wea-noweather', group: '隱藏', title: '替天空赴約', hint: '？？？', reveal: '隊上沒有任何天氣系列居民，打贏 EX-05', goal: 1, value: (s) => (hasFeat(s, 'wea-noweather') ? 1 : 0), reward: 50, secret: true },
     { id: 'wea-date', group: '隱藏', title: '尚未決定的日期', hint: '？？？', reveal: '帶著拾光而不藏・小湘再打贏一次 EX-05', goal: 1, value: (s) => (hasFeat(s, 'wea-date') ? 1 : 0), reward: 50, secret: true },
   ] : []),
+  // 無名親屬（湘 12/21 劇本）：testOnly 時只有測試服有
+  ...(weeklyOn() && lineReady('friends') ? [
+    { id: 'fri-1', group: '隱藏', title: '請問您是她的什麼人？', hint: '？？？', reveal: '擊敗守門者・無權', goal: 1, value: (s) => (stageWon(s, 'friends', 'fri-1') ? 1 : 0), reward: 30, secret: true },
+    { id: 'fri-15', group: '隱藏', title: '十五年了', hint: '？？？', reveal: '帶著ㄊㄧ（任何一版）擊敗守門者・無權', goal: 1, value: (s) => (hasFeat(s, 'fri-15') ? 1 : 0), reward: 50, secret: true },
+    { id: 'fri-2', group: '隱藏', title: '我們只是住在一起', hint: '？？？', reveal: '擊敗築戶獸・同姓', goal: 1, value: (s) => (stageWon(s, 'friends', 'fri-2') ? 1 : 0), reward: 30, secret: true },
+    { id: 'fri-house', group: '隱藏', title: '我們家啦', hint: '？？？', reveal: '三位來自三個不同系列，擊敗築戶獸・同姓', goal: 1, value: (s) => (hasFeat(s, 'fri-house') ? 1 : 0), reward: 50, secret: true },
+    { id: 'fri-3', group: '隱藏', title: '比朋友更重要的人', hint: '？？？', reveal: '擊敗冠冕師・至愛', goal: 1, value: (s) => (stageWon(s, 'friends', 'fri-3') ? 1 : 0), reward: 30, secret: true },
+    { id: 'fri-snack', group: '隱藏', title: '可以順便幫我買宵夜嗎', hint: '？？？', reveal: '帶著雙人卡居民擊敗冠冕師・至愛', goal: 1, value: (s) => (hasFeat(s, 'fri-snack') ? 1 : 0), reward: 50, secret: true },
+    { id: 'fri-4', group: '隱藏', title: '沒有資格悲傷的人', hint: '？？？', reveal: '擊敗送葬人・末席', goal: 1, value: (s) => (stageWon(s, 'friends', 'fri-4') ? 1 : 0), reward: 30, secret: true },
+    { id: 'fri-5', group: '隱藏', title: '請自行填寫', hint: '？？？', reveal: '擊敗親緣之主・正統', goal: 1, value: (s) => (stageWon(s, 'friends', 'fri-5') ? 1 : 0), reward: 50, secret: true },
+    { id: 'fri-all', group: '隱藏', title: '其他，請說明', hint: '？？？', reveal: '完成整條「無名親屬」', goal: 1, value: (s) => (lineCleared(s, 'friends') ? 1 : 0), reward: 100, secret: true },
+  ] : []),
   // 萬物不標價（皮寶 11/27 企劃）：本週支線 12/14 起
   ...(weeklyOn() ? [
     { id: 'ani-1', group: '隱藏', title: '本生命非賣品', hint: '？？？', reveal: '擊敗標價商人・金秤', goal: 1, value: (s) => (stageWon(s, 'animals', 'ani-1') ? 1 : 0), reward: 30, secret: true },

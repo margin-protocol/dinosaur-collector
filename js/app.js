@@ -4811,6 +4811,8 @@ function sidePvList() {
     { line: 'animals', src: 'assets/video/animals-pv.mp4', poster: 'assets/video/animals-pv-poster.jpg', card: 'assets/events/side/animals-key.webp', openMs: side.WEEKLY_ANCHOR, showMs: Date.parse('2026-12-09T00:00:00+08:00'), seal: '萬', when: '12/14（一）00:00 開放', go: '五關等你挑戰 · 本週支線' },
     // 天氣（湘 12/10 要入口卡）：萬物開跑那天起掛，測試服一直掛；湘 12/15 宣傳片（收藏目錄＋碎裂上色，44 秒）接上 → 開放前點了播預告
     { line: 'weather', src: 'assets/video/weather-pv.mp4', poster: 'assets/video/weather-pv-poster.jpg', card: 'assets/events/side/weather-key.webp', openMs: side.WEEKLY_ANCHOR + 7 * 24 * 3600e3, showMs: globalThis.__SIANG_TEST__ ? 0 : side.WEEKLY_ANCHOR, seal: '天', when: '12/21（一）00:00 開放', go: '五座收藏室等你解封' },
+    // 摯友《無名親屬》（湘 12/21 劇本）：testOnly 時只有測試服掛；沒圖、沒預告片先用印章字
+    { line: 'friends', openMs: side.WEEKLY_ANCHOR + 14 * 24 * 3600e3, showMs: globalThis.__SIANG_TEST__ ? 0 : side.WEEKLY_ANCHOR + 7 * 24 * 3600e3, seal: '親', when: '12/28（一）00:00 開放', go: '五場討伐，同一群居民' },
     { line: 'island', src: 'assets/video/island-pv.mp4', poster: 'assets/video/island-pv-poster.jpg', openMs: side.SIDE_OPEN_MS, showMs: 0, seal: '島', when: '12/5 中午 12:00 開放', go: '五位將軍等你挑戰 · 常駐', home: false }, // 湘 12/14：島嶼下了，首頁不再放入口（影片仍留在支線卡）
   ];
 }
@@ -4831,8 +4833,9 @@ function homeSidePv(el, nowMs) { homeSidePvConfs(nowMs).forEach(c => homeSidePvC
 function homeSidePvCard(el, nowMs, SIDE_PV) {
   const open = nowMs >= SIDE_PV.openMs; const line = side.SIDE_LINES[SIDE_PV.line];
   const noPv = !SIDE_PV.src; // 沒預告片的線：開放前顯示日期，點了一樣進支線頁
-  const btn = el('button', 'home-event home-event--c home-event--pv has-art'); btn.type = 'button'; btn.dataset.sidePv = SIDE_PV.line;
-  btn.style.setProperty('--key-art', `url("${new URL(SIDE_PV.card || SIDE_PV.poster, document.baseURI).href}")`);
+  const art = SIDE_PV.card || SIDE_PV.poster; // 主視覺還沒交的線（無名親屬）就不放底圖
+  const btn = el('button', `home-event home-event--c home-event--pv${art ? ' has-art' : ''}`); btn.type = 'button'; btn.dataset.sidePv = SIDE_PV.line;
+  if (art) btn.style.setProperty('--key-art', `url("${new URL(art, document.baseURI).href}")`);
   // 湘 12/5：開放後這張卡改成遊戲入口（點了直接進討伐頁的支線），宣傳影片移到支線卡上
   if (open) btn.classList.add('is-open');
   btn.setAttribute('aria-label', open ? `前往系列支線：${line.name}` : `${line.name}宣傳影片`);
