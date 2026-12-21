@@ -199,7 +199,7 @@ export const SIDE_LINES = {
     ],
   },
   // 摯友支線《無名親屬｜THE UNREGISTERED KIN》（湘 12/21 自己寫的劇本）：12/28 那週輪到。testOnly＝先只在測試服，湘說「上」再拿掉
-  // 敵人圖湘 12/21 交了（assets/enemies/side/friends/fri-N.webp，原檔 /mnt/project-files/side-quest/friends/originals/）；信物、主視覺、場景還沒交先用 emoji；UR 無名親屬・小湘（預定 No.155，152～154 被永晝／永夜／日月共軌用掉）有圖再接 resident
+  // 敵人圖湘 12/21 交了（assets/enemies/side/friends/fri-N.webp，原檔 /mnt/project-files/side-quest/friends/originals/）；主視覺＋三張場景 12/21 也交了（1、2、4 街道／3 典禮花園／5 親緣塔）；信物還沒交先用 emoji；UR 無名親屬・小湘（預定 No.155，152～154 被永晝／永夜／日月共軌用掉）有圖再接 resident
   friends: {
     id: 'friends',
     testOnly: true,
@@ -208,23 +208,25 @@ export const SIDE_LINES = {
     title: '頁邊的名字',
     kicker: '本週支線 · 摯友小湘',
     tagline: '「我只是覺得，你應該先問問我們。」',
+    keyArt: 'assets/events/side/friends-key.webp', // 湘 12/21 主視覺（標題字在圖裡）
+    scene: 'assets/scene/side/friends-street.webp',
     intro: '有籍之城是一座相信文字勝過一切的城市。每位居民出生時都會拿到一本《親緣之書》：父母的名字自動出現在第一頁，結婚會多出金色書頁，孩子出生書脊就變厚。唯獨朋友的名字，寫上多少次都只能停在頁邊。平常沒什麼不方便，直到人生真正重要的事情發生，頁邊的名字就突然不算數了。',
     seriesBonus: { per: 0.2, cap: 0.6 },
     reward: { first: 10, firstBoss: 25, repeat: 2, repeatBoss: 4 },
     stages: [
-      { id: 'fri-1', code: 'EX-01', label: '★', name: '守門者・無權', emoji: '🚪', power: 60, minutes: 45, skill: 'kinbook',
+      { id: 'fri-1', scene: 'assets/scene/side/friends-street.webp', code: 'EX-01', label: '★', name: '守門者・無權', emoji: '🚪', power: 60, minutes: 45, skill: 'kinbook',
         intro: '「請問您是病人的什麼人？」', win: '「可是……她們並不是家屬。」', lose: '「很遺憾，您不具備探視資格。」',
         keepsake: { id: 'visit-pass', name: '未獲准的探視證', text: '' } },
-      { id: 'fri-2', code: 'EX-02', label: '★★', name: '築戶獸・同姓', emoji: '🏠', power: 85, minutes: 60, skill: 'household',
+      { id: 'fri-2', scene: 'assets/scene/side/friends-street.webp', code: 'EX-02', label: '★★', name: '築戶獸・同姓', emoji: '🏠', power: 85, minutes: 60, skill: 'household',
         intro: '「本住宅共有四位居民，卻無任何血緣或婚姻關係。」', win: '「地圖上的四個名字……怎麼拆不開？」', lose: '「請各位重新登記為四個獨立住戶。」',
         keepsake: { id: 'nameless-plate', name: '沒有姓氏的門牌', text: '' } },
-      { id: 'fri-3', code: 'EX-03', label: '★★★', name: '冠冕師・至愛', emoji: '👑', power: 115, minutes: 60, skill: 'ranking',
+      { id: 'fri-3', scene: 'assets/scene/side/friends-garden.webp', code: 'EX-03', label: '★★★', name: '冠冕師・至愛', emoji: '👑', power: 115, minutes: 60, skill: 'ranking',
         intro: '「每位居民僅能選擇一名至愛。」', win: '「那麼……究竟誰才是第一名？」', lose: '「配偶與戀人優先，血親次之，其他請排在最後。」',
         keepsake: { id: 'ungiven-crown', name: '未被授予的冠冕', text: '' } },
-      { id: 'fri-4', code: 'EX-04', label: '★★★★', name: '送葬人・末席', emoji: '💐', power: 150, minutes: 75, skill: 'lastseat',
+      { id: 'fri-4', scene: 'assets/scene/side/friends-street.webp', code: 'EX-04', label: '★★★★', name: '送葬人・末席', emoji: '💐', power: 150, minutes: 75, skill: 'lastseat',
         intro: '「請非親屬居民移至指定區域。」', win: '「名冊……合不起來了。」', lose: '「告別時間有限，請優先留給關係更為密切的人。」',
         keepsake: { id: 'unsigned-bouquet', name: '沒有署名的悼念花束', text: '' } },
-      { id: 'fri-5', code: 'EX-05', label: '★★★★★', name: '親緣之主・正統', emoji: '✂️', power: 190, minutes: 90, boss: true, skill: 'trimming',
+      { id: 'fri-5', scene: 'assets/scene/side/friends-tower.webp', code: 'EX-05', label: '★★★★★', name: '親緣之主・正統', emoji: '✂️', power: 190, minutes: 90, boss: true, skill: 'trimming',
         intro: '「本城決定全面裁除多餘頁邊。」\n小湘：「我只是覺得，你應該先問問我們。」', win: '「沒有了固定的欄位……這些關係要如何管理？」\n系統提示：親緣塔的欄位，被畫寬了一些。', lose: '「朋友並不具備親屬資格。」',
         keepsake: { id: 'blank-page', name: '尚未書寫的親緣之頁', text: '' } },
     ],
