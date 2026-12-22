@@ -8,3 +8,6 @@
 !assets/video/animals-pv.mp4
 !assets/video/winter-pv.mp4
 !assets/video/weather-pv.mp4
+
+# python 的暫存檔
+__pycache__/
