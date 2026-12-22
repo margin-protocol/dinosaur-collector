@@ -62,6 +62,9 @@ const free = Object.keys(DECOR).find((id) => !DECOR[id].owner);
 assert.ok(xia.buyDecor(s2, free, T(10)).id); assert.equal(s2.fossils, 1000 - DECOR[free].cost);
 assert.equal(xia.buyDecor(s2, free, T(10)), '已經擺上去了。');
 assert.match(xia.buyDecor(s2, 'chandelier', T(10)), /要搬到夏氏宅邸/, 'Lv.3 才有的擺設，前面買不到');
+// 湘 12/22：每章三幕、約 30 句；舊擺設搬家後每級一句新的
+for (const ch of CHAPTERS) { assert.equal(ch.acts.length, 3, `第 ${ch.n} 章三幕`); assert.ok(ch.lines.length >= 30, `第 ${ch.n} 章至少 30 句`); }
+for (const id of ['table', 'note', 'name', 'shoes', 'quilt', 'scallion', 'fan', 'osmanthus', 'textbook', 'musicbox', 'mirror', 'copybook', 'firstaid', 'puddings']) for (const lv of [2, 3, 4]) assert.ok(DECOR[id].lines?.[lv], `${id} Lv.${lv} 要有搬家台詞`);
 // 壞存檔不會炸
 const s3 = { xia: { chapter: 'x', people: 5, jobs: [{ who: 'nobody' }], decor: [] } }; xia.ensureXia(s3); assert.equal(s3.xia.chapter, 0); assert.deepEqual(s3.xia.jobs, []);
 console.log('xia-rules ok');

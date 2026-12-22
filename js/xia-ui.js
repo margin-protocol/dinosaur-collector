@@ -79,7 +79,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     return `${back.length ? `<button type="button" class="xia-primary xia-back" data-act="collect">${back.map((j) => PEOPLE[j.who].name).join('、')}回來了，看看帶了什麼</button>` : ''}
       <section class="xia-panel"><h2>家人 <span>${xia.joined(s).length}／7</span></h2><div class="xia-people">${xia.joined(s).map((id) => personCard(s, id)).join('')}</div>
       ${BROTHERS.filter((b) => !s.people[b]?.joined).length ? `<p class="xia-note">還有 ${BROTHERS.filter((b) => !s.people[b]?.joined).length} 個哥哥沒回家。存夠夏宅資金，到「起源」翻下一章。</p>` : ''}</section>
-      <section class="xia-panel"><h2>家裡的擺設 <span>${owned}／${DECOR_ORDER.filter((id) => (DECOR[id].house || 1) <= xia.houseLevel(s)).length}</span></h2><p class="xia-note">按房間右上的「🪑 擺設」，空位會在房間裡亮出來，點一下用化石買。擺上去就一直有效；點房間裡的擺設可以重看那一段。</p>
+      <section class="xia-panel"><h2>家裡的擺設 <span>${owned}／${DECOR_ORDER.filter((id) => (DECOR[id].house || 1) <= xia.houseLevel(s)).length}</span></h2><p class="xia-note">按房間右上的「🪑 擺設」，空位會在房間裡亮出來，點一下用化石買。擺上去就一直有效；點房間裡的擺設可以重看那一段，搬家以後每樣東西都會多一段新的。</p>
         ${owned ? `<ul class="xia-owned">${DECOR_ORDER.filter((id) => s.decor[id]).map((id) => `<li><b>${esc(DECOR[id].name)}</b><small>${esc(DECOR[id].fxText)}</small></li>`).join('')}</ul>` : ''}</section>`;
   }
 
@@ -145,10 +145,10 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     if (b.dataset.call) { const id = b.dataset.call; const s = xia.ensureXia({ xia: structuredClone(getState().xia || {}) }); if (id in seats) delete seats[id]; else if (Object.keys(seats).length >= xia.portions(s)) toast(`今天只準備得出 ${xia.portions(s)} 份。`); else seats[id] = null; render(); return; }
     if (b.dataset.chapter) { await play(chapterStory(Number(b.dataset.chapter))); return; }
     if (b.dataset.story) { await play(personalStory(b.dataset.story)); return; }
-    if (b.dataset.decorSee) { await play(decorStory(b.dataset.decorSee)); return; }
+    if (b.dataset.decorSee) { await play(decorStory(b.dataset.decorSee, xia.houseLevel(xia.ensureXia({ xia: structuredClone(getState().xia || {}) })))); return; }
     if (b.dataset.decor) {
       const t = await save((st) => ({ r: xia.buyDecor(st, b.dataset.decor, now()) })); const r = resultOf(t, 'r');
-      if (typeof r === 'string') toast(r); else if (r) { render(); await play(decorStory(r.id)); toast(`擺上了${r.decor.name}：${r.decor.fxText}`); }
+      if (typeof r === 'string') toast(r); else if (r) { render(); await play(decorStory(r.id, xia.houseLevel(xia.ensureXia({ xia: structuredClone(getState().xia || {}) })))); toast(`擺上了${r.decor.name}：${r.decor.fxText}`); }
       return;
     }
     if (b.dataset.job) {
@@ -172,7 +172,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     if (act === 'advance') {
       const t = await save((st) => ({ r: xia.advance(st, now()) })); const r = resultOf(t, 'r');
       if (typeof r === 'string') { toast(r); return; }
-      if (r) { render(); await play(chapterStory(r.chapter.n)); toast(r.joined ? `${PEOPLE[r.joined].name}回家了（拿到 ${PEOPLE[r.joined].no} 的卡）${r.houseUp ? `，家宅升級成「${r.houseUp.name}」` : ''}` : '童年篇・完'); render(); }
+      if (r) { render(); await play(chapterStory(r.chapter.n)); toast(r.joined ? `${PEOPLE[r.joined].name}回家了（拿到 ${PEOPLE[r.joined].no} 的卡）${r.houseUp ? `，家宅升級成「${r.houseUp.name}」，點點看搬過來的擺設` : ''}` : '童年篇・完'); render(); }
       return;
     }
     if (act === 'dinner') {

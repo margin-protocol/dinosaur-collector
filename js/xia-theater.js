@@ -81,9 +81,19 @@ export function prologueStory() {
   return play('xia:prologue', { title: XIA.name, subtitle: '前導', skin: 'xia-pro', music: 'xiaPro', endTitle: '《我們回家吃飯》', endNote: '小湘在家等。今天，哥哥們會回來嗎？', closeLabel: PROLOGUE.button, beats }, acts);
 }
 
+// 湘 12/22：每章三幕。幕一、幕二是哥哥們小時候（回憶，畫面壓暗），幕三回到小湘。
+const ACT_NO = ['幕一', '幕二', '幕三', '幕四'];
 export function chapterStory(n) {
   const ch = CHAPTERS[n - 1]; if (!ch) return null; const acts = actors();
-  return play('xia:chapter', { title: ch.title, subtitle: `童年篇・第 ${n} 章`, endTitle: `《${ch.title}》`, endNote: ch.who ? `${PEOPLE[ch.who].name}回家了。` : '童年篇・完', beats: [{ card: `第 ${n} 章`, sub: ch.title }, ...stage(ch.lines.map((l) => parse(l)), `xia:${ch.scene}`, ch.title, acts)] }, acts);
+  const parts = ch.acts || [{ title: ch.title, scene: ch.scene, lines: ch.lines }];
+  const beats = [{ card: `第 ${n} 章`, sub: ch.title }];
+  parts.forEach((a, i) => {
+    beats.push({ card: ACT_NO[i] || '', sub: a.title });
+    const st = stage(a.lines.map((l) => parse(l)), `xia:${a.scene}`, a.title, acts);
+    if (parts.length > 1 && i < parts.length - 1 && st[0]) st[0].tone = 'hush';
+    beats.push(...st);
+  });
+  return play('xia:chapter', { title: ch.title, subtitle: `童年篇・第 ${n} 章`, endTitle: `《${ch.title}》`, endNote: ch.who ? `${PEOPLE[ch.who].name}回家了。` : '童年篇・完', beats }, acts);
 }
 
 export function jobStory(r) {
@@ -104,9 +114,14 @@ export function dinnerStory(res) {
   return play('xia:dinner', { title: '晚餐', subtitle: '一起吃飯', endTitle: '《今天也回家吃飯了》', endNote: '吃完飯，大家的惡值都降了一點。', beats: stage(lines, 'xia:table', '晚餐', acts) }, acts);
 }
 
-export function decorStory(id) {
+// 湘 12/22：舊擺設跟著搬家，每升一級換一句（DECOR.lines[家宅等級]）
+export function decorLine(d, lv = 1) {
+  for (let k = lv; k > 1; k--) if (d.lines?.[k]) return d.lines[k];
+  return d.line;
+}
+export function decorStory(id, lv = 1) {
   const d = DECOR[id]; const acts = actors();
-  const lines = d.line.split(/(?<=」)|(?=旁白：)/).map((l) => l.trim()).filter(Boolean).map((l) => parse(l));
+  const lines = decorLine(d, lv).split(/(?<=」)|(?=旁白：)|(?<=[。！？])(?=[^：「」。！？]{1,6}：「)/).map((l) => l.trim()).filter(Boolean).map((l) => parse(l));
   return play('xia:decor', { title: d.name, subtitle: '家裡多了一樣東西', endTitle: `《${d.name}》`, endNote: d.fxText, beats: stage(lines, 'xia:room', d.name, acts) }, acts);
 }
 
