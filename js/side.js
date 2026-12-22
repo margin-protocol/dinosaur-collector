@@ -239,7 +239,7 @@ export const SIDE_LINES = {
         keepsake: { id: 'blank-page', art: 'assets/keepsakes/side/friends/blank-page.webp', name: '尚未書寫的親緣之頁', text: '' } },
     ],
   },
-  // 日常支線《今天沒什麼》（湘 12/22 選定）：testOnly＝先只在測試服；圖還沒交（foeArt:false、沒 keyArt／scene）
+  // 日常支線《今天沒什麼》（湘 12/22 選定）：testOnly＝先只在測試服；主視覺和場景還沒交（沒 keyArt／scene）
   daily: {
     id: 'daily',
     series: 'daily',
@@ -248,7 +248,6 @@ export const SIDE_LINES = {
     kicker: '本週支線 · 日常小湘',
     tagline: '「今天沒什麼事。你要聽嗎？」',
     testOnly: true,
-    foeArt: false,
     intro: '摘要之城的居民每晚十點把今天交出去，隔天早上領回一張比較短的。城裡只留重點，沒有重點的日子會整頁變白。有位女兒每天打電話給爸爸，兩個人都說沒什麼事。這個月，她領回了三十張白紙。',
     mechanic: { icon: '🍚', name: '平凡加成', text: 'N、R 居民在這條支線戰力 +60%。' },
     plainBonus: 0.6, // N、R 居民每位戰力加成（battle.js teamPower）
