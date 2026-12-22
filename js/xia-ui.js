@@ -83,6 +83,14 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
         ${owned ? `<ul class="xia-owned">${DECOR_ORDER.filter((id) => s.decor[id]).map((id) => `<li><b>${esc(DECOR[id].name)}</b><small>${esc(DECOR[id].fxText)}</small></li>`).join('')}</ul>` : ''}</section>`;
   }
 
+  // 測試服專用：湘看圖、看台詞不用等存錢和吃飯；只播劇場，不寫存檔
+  function peekPanel() {
+    if (!globalThis.__SIANG_TEST__) return '';
+    const row = (label, list) => `<div class="xia-peek"><b>${label}</b>${list.map(([attr, text]) => `<button type="button" ${attr}>${esc(text)}</button>`).join('')}</div>`;
+    return `<section class="xia-panel"><h2>直接看 <span>測試服才有</span></h2><p class="xia-note">不用存錢、不用等吃飯，點了就播。只是先看，進度不會變。</p>
+      ${row('章節', CHAPTERS.map((c) => [`data-chapter="${c.n}"`, `${c.n}　${c.title}`]))}${row('過去', BROTHERS.map((b) => [`data-story="${b}"`, PEOPLE[b].name]))}${row('打工', JOB_ORDER.map((j) => [`data-peek-job="${j}"`, JOBS[j].name]))}</section>`;
+  }
+
   function originTab(s) {
     const info = xia.advanceInfo(s); const ch = info.ch;
     return `<section class="xia-panel"><h2>童年篇 <span>${s.chapter}／${CHAPTERS.length}</span></h2>
@@ -90,7 +98,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
       ${ch ? `<div class="xia-next"><p>下一章要存到 <b>${ch.cost}</b> 夏宅資金（現在 ${s.fund}）</p><span class="xia-bar is-gold"><i style="width:${Math.min(100, Math.round(s.fund / ch.cost * 100))}%"></i></span>
         <button type="button" class="xia-primary" data-act="advance" ${info.ok ? '' : 'disabled'}>${info.ok ? `翻開第 ${ch.n} 章` : esc(info.why)}</button></div>` : '<p class="xia-note">童年篇看完了。第二季《第七席》之後開。</p>'}</section>
       <section class="xia-panel"><h2>他們的過去</h2><p class="xia-note">跟哥哥一起吃 ${STORY_MEALS} 次晚餐，他才會說起自己的事。</p>
-        <div class="xia-stories">${BROTHERS.filter((b) => s.people[b]?.joined).map((b) => { const open = xia.storyOpen(s, b); return `<button type="button" class="xia-story${open ? ' is-on' : ''}" ${open ? `data-story="${b}"` : 'disabled'}><img src="${PEOPLE[b].face}" alt=""><span><b>${esc(PEOPLE[b].name)}</b><small>${open ? `《${esc(STORIES[b].title)}》` : `一起吃飯 ${s.people[b].meals}／${STORY_MEALS}`}</small></span></button>`; }).join('')}</div></section>`;
+        <div class="xia-stories">${BROTHERS.filter((b) => s.people[b]?.joined).map((b) => { const open = xia.storyOpen(s, b); return `<button type="button" class="xia-story${open ? ' is-on' : ''}" ${open ? `data-story="${b}"` : 'disabled'}><img src="${PEOPLE[b].face}" alt=""><span><b>${esc(PEOPLE[b].name)}</b><small>${open ? `《${esc(STORIES[b].title)}》` : `一起吃飯 ${s.people[b].meals}／${STORY_MEALS}`}</small></span></button>`; }).join('')}</div></section>${peekPanel()}`;
   }
 
   function cityTab(s) {
@@ -145,6 +153,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     if (b.dataset.call) { const id = b.dataset.call; const s = xia.ensureXia({ xia: structuredClone(getState().xia || {}) }); if (id in seats) delete seats[id]; else if (Object.keys(seats).length >= xia.portions(s)) toast(`今天只準備得出 ${xia.portions(s)} 份。`); else seats[id] = null; render(); return; }
     if (b.dataset.chapter) { await play(chapterStory(Number(b.dataset.chapter))); return; }
     if (b.dataset.story) { await play(personalStory(b.dataset.story)); return; }
+    if (b.dataset.peekJob) { const j = JOBS[b.dataset.peekJob]; await play(jobStory({ job: b.dataset.peekJob, who: j.best, fund: KINDS[j.kind].fund[1], gains: [], accident: false })); return; }
     if (b.dataset.decorSee) { await play(decorStory(b.dataset.decorSee, xia.houseLevel(xia.ensureXia({ xia: structuredClone(getState().xia || {}) })))); return; }
     if (b.dataset.decor) {
       const t = await save((st) => ({ r: xia.buyDecor(st, b.dataset.decor, now()) })); const r = resultOf(t, 'r');

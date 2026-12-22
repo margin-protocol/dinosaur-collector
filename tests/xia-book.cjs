@@ -77,6 +77,11 @@ await p.click('[data-tab="table"]');await p.click('[data-call="du"]');await shot
 await p.click('[data-act="dinner"]');await closeTheater();
 assert.match(await p.textContent('#xia-root'),/明天再一起吃飯/);
 await p.click('[data-tab="origin"]');await shot('origin');
+// 測試服「直接看」：不用存錢、不用等吃飯就能播，存檔不變
+assert.equal(await p.locator('.xia-peek button').count(),21,'七章＋六段過去＋八個打工');
+const book=()=>p.evaluate(()=>[...document.querySelectorAll('.xia-stats dd')].map(n=>n.textContent).join());const before=await book();
+for(const sel of ['[data-peek-job="gym"]','.xia-peek [data-story="lin"]','.xia-peek [data-chapter="7"]']){await p.click(sel);await closeTheater();}
+assert.equal(await book(),before,'直接看不會動到進度');
 await p.click('[data-tab="home"]');await shot('home-night');
 await p.goto('http://127.0.0.1:8000/?test#home');await p.waitForTimeout(1200);
 assert.equal(await p.locator('.home-event--xia').count(),0,'吃過飯就不跳活動卡');

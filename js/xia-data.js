@@ -1,6 +1,6 @@
 // 夏宅（異世：棲川夏氏 XS，湘 12/19 企劃，測試服骨架）的資料：人、打工、章節、家宅、擺設、相簿、前導劇情。
 // 規則在 xia.js，畫面在 xia-ui.js，劇場在 xia-theater.js。故事來源：湘的故事站《第七席》（起源篇、惡人線）。
-// 文案多半是暫稿（標 draft），圖全部是暫用圖：立繪先借棲川往昔 CH 童年版，背景是 assets/xia/ 的色塊圖。
+// 劇本、立繪、背景 12/22 湘都看過；背景是湘畫的，指令在專案檔 xia-mansion/SCENE-PROMPTS.md。
 
 export const XIA = { code: 'XS', world: '棲川夏氏', name: '夏宅', theme: '棲川市的地下世界' }; // theme＝簡介（湘 12/19）
 
@@ -15,6 +15,8 @@ export const PEOPLE = {
   jian: { name: '簡牧陽', short: '六哥', no: 'XS-007', art: 'assets/xia/xs-007-jian.webp', face: 'assets/xia/xs-007-jian-face.webp', evil: 20, likes: ['pudding', 'tangyuan'], dish: '滑嫩的蒸蛋' },
 };
 export const BROTHERS = ['du', 'cheng', 'xu', 'you', 'lin', 'jian'];
+// 長大後的七個人（湘 12/22 畫）：第七章後兩幕用（acts 寫 grown: true）；前導的八席是另一套 xia-theater ADULT_ART
+export const GROWN_ART = Object.fromEntries(['xiang', ...BROTHERS].map((k) => [k, `assets/xia/grown-${k}.webp`]));
 
 // 家宅四階段：portions＝每天能準備幾份晚餐（給哥哥的，小湘自己另算）
 export const HOUSES = {
@@ -28,6 +30,12 @@ export const SCENES = {
   room: 'assets/xia/bg-room.webp', casino: 'assets/xia/bg-casino.webp', gym: 'assets/xia/bg-gym.webp', market: 'assets/xia/bg-market.webp',
   alley: 'assets/xia/bg-alley.webp', clinic: 'assets/xia/bg-clinic.webp', street: 'assets/xia/bg-street.webp', books: 'assets/xia/bg-books.webp',
   table: 'assets/xia/bg-table.webp', desk: 'assets/xia/bg-desk.webp',
+  // 七章三幕的場景（湘 12/22）：育幼院
+  dorm: 'assets/xia/bg-dorm.webp', yard: 'assets/xia/bg-yard.webp', laundry: 'assets/xia/bg-laundry.webp', stairs: 'assets/xia/bg-stairs.webp', canteen: 'assets/xia/bg-canteen.webp',
+  // 哥哥們原本的家（個人故事也用）、錢莊
+  'home-cheng': 'assets/xia/bg-home-cheng.webp', 'home-xu': 'assets/xia/bg-home-xu.webp', loan: 'assets/xia/bg-loan.webp',
+  'home-du': 'assets/xia/bg-home-du.webp', 'home-you': 'assets/xia/bg-home-you.webp', 'home-lin': 'assets/xia/bg-home-lin.webp', 'home-jian': 'assets/xia/bg-home-jian.webp',
+  hospital: 'assets/xia/bg-hospital.webp', shop: 'assets/xia/bg-shop.webp', living: 'assets/xia/bg-living.webp', ballroom: 'assets/xia/bg-ballroom.webp',
   // 前導（湘 12/19）：八席長桌＋八席各自的場景
   'pro-table': 'assets/xia/pro-table.webp', 'pro-du': 'assets/xia/pro-du.webp', 'pro-cheng': 'assets/xia/pro-cheng.webp', 'pro-xu': 'assets/xia/pro-xu.webp', 'pro-you': 'assets/xia/pro-you.webp',
   'pro-lin': 'assets/xia/pro-lin.webp', 'pro-jian': 'assets/xia/pro-jian.webp', 'pro-xiang': 'assets/xia/pro-xiang.webp', 'pro-wen': 'assets/xia/pro-wen.webp',
@@ -62,7 +70,18 @@ export const JOBS = {
 };
 export const JOB_ORDER = ['casino', 'letters', 'flea', 'gym', 'rumor', 'clinic', 'street', 'books'];
 
+// 劇場配角立繪（湘 12/22 畫，assets/xia/npc-*.webp）。NPC_ART＝名字固定的人；爸爸／媽媽每章不同人，寫在 NPC_BY_CHAPTER。
+// has＝這張圖裡已經畫了的主角（林媽那張有小小的林晏洄）：同一幕就不再站第二個他。
+export const NPC_ART = {
+  梁九爺: 'assets/xia/npc-liang.webp', 抽菸的男人: 'assets/xia/npc-loan.webp',
+  許醫師: 'assets/xia/npc-xu-doctor.webp', 教練: 'assets/xia/npc-coach.webp', 菜販阿姨: 'assets/xia/npc-veg-auntie.webp', 舊書攤阿伯: 'assets/xia/npc-book-uncle.webp',
+};
+const NPC_BY_CHAPTER = {
+  2: { 爸爸: 'assets/xia/npc-cheng-dad.webp' }, 3: { 爸爸: 'assets/xia/npc-xu-dad.webp' }, 4: { 媽媽: 'assets/xia/npc-you-mom.webp' },
+  5: { 媽媽: { src: 'assets/xia/npc-lin-mom.webp', has: '林晏洄' } }, 6: { 爸爸: 'assets/xia/npc-jian-dad.webp' },
+};
 // 章節：cost＝要存到的夏宅資金（升級時花掉）；who＝這章回家的哥哥；house＝這章之後的家宅階段
+// acts：scene＝這一幕的背景；then＝演到第幾句換到哪裡（從 0 算）；grown＝用長大後的立繪；all＝這一句七個人一起站出來
 // 第一章前導看完就開（小湘＋大哥）。湘 12/22：每章三幕、取自惡人線Ⅰ～Ⅵ（幕一他小時候／幕二怎麼變成大哥的弟弟／幕三他和小湘），定稿在審稿 Doc。
 export const CHAPTERS = [
   { n: 1, title: '哥哥抱妳', who: 'du', cost: 0, house: 1, scene: 'casino', acts: [
@@ -81,7 +100,7 @@ export const CHAPTERS = [
       '杜今朝：「很舒服。您今年幾歲？」',
       '旁白：那時候，所有人都把它當成一句童言童語。',
     ] },
-    { title: '牆角', scene: 'alley', lines: [
+    { title: '牆角', scene: 'yard', lines: [
       '旁白：那年冬天，他在育幼院後面撿到一個小女孩。',
       '旁白：她裹著一條洗得發白的薄毯，右腳踝繫著一根細細的紅繩。',
       '旁白：杜今朝伸手過去，她就抱住自己的腦袋，整個人縮進牆角。',
@@ -92,7 +111,7 @@ export const CHAPTERS = [
       '杜今朝：「沒關係，哥哥抱妳。」',
       '旁白：她在他懷裡僵了很久。',
     ] },
-    { title: '玉米濃湯', scene: 'room', lines: [
+    { title: '玉米濃湯', scene: 'dorm', lines: [
       '旁白：回到宿舍，爐子上煮著玉米濃湯。她從外套裡探出頭。',
       '旁白：她吃掉兩碗濃湯、半個煎蛋，還有櫃子裡最後一個焦糖布丁。',
       '旁白：她咬著塑膠湯匙，忽然笑了。',
@@ -106,7 +125,7 @@ export const CHAPTERS = [
     ] },
   ] },
   { n: 2, title: '不會改的承諾', who: 'cheng', cost: 200, house: 1, scene: 'desk', acts: [
-    { title: '白桌巾', scene: 'desk', lines: [
+    { title: '白桌巾', scene: 'home-cheng', lines: [
       '旁白：程不言的家有整面牆的書，餐桌上永遠鋪著白色桌巾。',
       '旁白：爸爸規定，不管發生什麼事，都要先聽完對方的解釋。',
       '旁白：有一次，爸爸把媽媽推倒，杯子摔碎了。爸爸蹲下來替她包紮手上的傷口。',
@@ -117,7 +136,7 @@ export const CHAPTERS = [
       '旁白：媽媽在他五歲那年離開。他偷偷留下一本她教過的國文課本。',
       '旁白：書頁裡夾著一張便條，寫著媽媽原本要教學生的成語：言而有信。',
     ] },
-    { title: '洗衣房', scene: 'room', lines: [
+    { title: '洗衣房', scene: 'laundry', lines: [
       '旁白：育幼院的規定很多。程不言把每一條都抄在紙上，連自己該拿的工錢也記下來。院長一次也沒有付。',
       '旁白：他三天沒吃到完整一頓飯的那天，杜今朝在洗衣房找到他。',
       '杜今朝：「寫什麼？」',
@@ -134,7 +153,7 @@ export const CHAPTERS = [
       '杜今朝：「不用。你明天幫我寫數學作業。」',
       '旁白：後來程不言替他寫了三年數學作業，題目太簡單還會附上其他解法。',
     ] },
-    { title: '果醬指印', scene: 'desk', lines: [
+    { title: '果醬指印', scene: 'dorm', lines: [
       '旁白：小湘剛來的時候，程不言九歲。他是最晚接受妹妹的人。',
       '旁白：他整理了三個月的帳本，她趴在桌邊，用沾果醬的手指按了五個紅指印。',
       '程不言：「夏湘。妳知道哥哥寫了多久嗎？」',
@@ -153,7 +172,7 @@ export const CHAPTERS = [
     ] },
   ] },
   { n: 3, title: '以後買七個', who: 'xu', cost: 450, house: 2, scene: 'room', acts: [
-    { title: '音樂盒', scene: 'room', lines: [
+    { title: '音樂盒', scene: 'home-xu', then: { 8: 'loan' }, lines: [
       '旁白：徐汀云小時候有一個音樂盒。木盒有道裂痕，裡面的小馬轉起來會卡卡響。他每天睡前都要聽一遍。',
       '旁白：有一天，爸爸要拿它去賣。',
       '徐汀云：「那個可以賣多少錢？」',
@@ -167,7 +186,7 @@ export const CHAPTERS = [
       '抽菸的男人：「怎麼？你要替你爸還？」',
       '徐汀云：「我只是想知道，我值多少錢。」',
     ] },
-    { title: '空鐵盒', scene: 'clinic', lines: [
+    { title: '空鐵盒', scene: 'dorm', then: { 8: 'hospital' }, lines: [
       '旁白：那年冬天，程不言發高燒，院長不肯花錢送醫。大哥去吵，回來時臉上帶著傷。',
       '旁白：徐汀云把存了快一年的錢全倒在床上。',
       '徐汀云：「這些夠嗎？」',
@@ -179,7 +198,7 @@ export const CHAPTERS = [
       '旁白：杜今朝背起程不言出門。那晚他們在醫院走廊等了很久，徐汀云餓得胃痛也不肯走。',
       '旁白：直到聽見程不言沒事了，他才抱著空鐵盒哭出來。',
     ] },
-    { title: '草莓布丁', scene: 'street', lines: [
+    { title: '草莓布丁', scene: 'shop', lines: [
       '旁白：徐汀云帶小湘去巷口小店，讓她自己挑一樣零食。',
       '旁白：她在貨架前站了半天，拿了一包最便宜的餅乾。',
       '徐汀云：「妳喜歡這個？那個呢？」',
@@ -196,7 +215,7 @@ export const CHAPTERS = [
     ] },
   ] },
   { n: 4, title: '哥哥也玩', who: 'you', cost: 800, house: 2, scene: 'room', acts: [
-    { title: '裂開的鏡子', scene: 'room', lines: [
+    { title: '裂開的鏡子', scene: 'home-you', lines: [
       '旁白：游未遲家浴室的鏡子裂了一道縫，照起來臉會被分成兩半。',
       '旁白：媽媽的男朋友常常動手。他很早就聽得出皮帶扣碰撞的聲音、酒瓶被放下的聲音。',
       '旁白：有一次他咬住男人的手不放。男人大叫，他坐在地上，臉腫著，卻笑了。',
@@ -206,7 +225,7 @@ export const CHAPTERS = [
       '旁白：那天晚上，沒有人再來看他。客廳傳來笑聲，他們在討論週末要去哪裡玩。',
       '旁白：他想了很久。大人說的乖，通常是指他們好欺負。所以他不打算再乖了。',
     ] },
-    { title: '水龍頭', scene: 'alley', lines: [
+    { title: '水龍頭', scene: 'yard', lines: [
       '旁白：杜今朝第一次看見他，他正跟兩個比自己高的男孩扭打在一起。',
       '旁白：杜今朝把三個人拉開，拎著他到水龍頭旁擦臉。',
       '游未遲：「你誰啊？」',
@@ -222,7 +241,7 @@ export const CHAPTERS = [
       '游未遲：「你要殺我喔？那你考慮快一點，我等一下要去睡覺。」',
       '旁白：這些人會罵他、嫌他，卻不會在他睡著以後把他拖起來。他們是他唯一可以放下心背對睡覺的人。',
     ] },
-    { title: '桌子底下', scene: 'room', lines: [
+    { title: '桌子底下', scene: 'living', lines: [
       '旁白：小湘剛來那陣子，游未遲跟三哥吵架，把杯子重重放在桌上。',
       '旁白：小湘從椅子上跳下來，躲進餐桌底下。',
       '游未遲：「欸？湘湘？」',
@@ -240,7 +259,7 @@ export const CHAPTERS = [
     ] },
   ] },
   { n: 5, title: '那就讓他生氣', who: 'lin', cost: 1200, house: 3, scene: 'room', acts: [
-    { title: '練字簿', scene: 'room', lines: [
+    { title: '練字簿', scene: 'home-lin', lines: [
       '旁白：林晏洄的爸爸常去演講，講傾聽、講尊重，講怎麼讓孩子在愛裡長大。',
       '旁白：客人走了以後，他可能因為一句話，把整桌碗盤掃到地上。',
       '旁白：林晏洄在練國字的簿子上畫符號。笑臉是爸爸心情好，雨傘是媽媽哭過，黑圈圈是有東西摔壞了。',
@@ -251,7 +270,7 @@ export const CHAPTERS = [
       '林晏洄：「可是爸爸有跟奶奶說妳的事情。」',
       '旁白：媽媽沒有回答。他把一瓣橘子放進嘴裡，慢慢嚼。',
     ] },
-    { title: '留下來的一碗飯', scene: 'table', lines: [
+    { title: '留下來的一碗飯', scene: 'canteen', then: { 8: 'dorm' }, lines: [
       '旁白：院長說林晏洄沒做完工作，取消了他的晚飯。杜今朝替他留了一碗。',
       '林晏洄：「哥哥，你想知道院長昨天晚上去了哪裡嗎？他去找一個女人。還有……」',
       '旁白：他說得很仔細，一件接一件。',
@@ -266,7 +285,7 @@ export const CHAPTERS = [
       '游未遲：「有啊，我現在就在用它想怎麼打你。」',
       '旁白：林晏洄笑得把臉埋進枕頭。窗戶關不緊，冬天的風從縫裡吹進來。',
     ] },
-    { title: '看臉色', scene: 'room', lines: [
+    { title: '看臉色', scene: 'living', lines: [
       '旁白：小湘剛來的時候，常常半夜醒來，抱著被子坐著等天亮。',
       '旁白：白天，她會看哥哥們回家的臉色，再決定今天能不能說想吃糖。',
       '林晏洄：「湘湘，妳覺得三哥現在開心嗎？」',
@@ -286,7 +305,7 @@ export const CHAPTERS = [
     ] },
   ] },
   { n: 6, title: '痛痛嗎', who: 'jian', cost: 1700, house: 3, scene: 'clinic', acts: [
-    { title: '消毒水', scene: 'clinic', lines: [
+    { title: '消毒水', scene: 'home-jian', lines: [
       '旁白：簡牧陽五歲以前最熟悉的味道，是消毒水。',
       '旁白：媽媽一直生病，手指冰冰的。精神好一點的時候，會幫他整理衣領，問他吃飽沒有。',
       '旁白：有一天夜裡，媽媽痛得一直發抖。他跑去叫醒爸爸。',
@@ -295,7 +314,7 @@ export const CHAPTERS = [
       '旁白：媽媽在那個冬天走了。葬禮上，大人們都安慰爸爸，說他照顧得很辛苦。沒有人問簡牧陽。',
       '旁白：後來，爸爸換了一輛新車。簡牧陽站在窗邊，看他高高興興地擦車。',
     ] },
-    { title: '醫藥費', scene: 'room', lines: [
+    { title: '醫藥費', scene: 'stairs', lines: [
       '旁白：到了育幼院，別的孩子摔倒，他會蹲在旁邊看。他想知道人為什麼會痛，會痛多久。',
       '旁白：游未遲打完架坐在樓梯上，嘴角破了，膝蓋擦傷一大片。',
       '簡牧陽：「你流血了。要擦藥。」',
@@ -312,7 +331,7 @@ export const CHAPTERS = [
       '杜今朝：「牧陽，想當醫生？」',
       '簡牧陽：「嗯。想讓他們不要那麼容易死。」',
     ] },
-    { title: '吹一吹', scene: 'room', lines: [
+    { title: '吹一吹', scene: 'dorm', lines: [
       '旁白：小湘剛來的時候，手腕和小腿上都是新新舊舊的傷。',
       '簡牧陽：「哥哥，她會痛。要擦藥。」',
       '旁白：吃完飯，他抱著自己的小藥箱坐到她面前。她一看見就往後縮。',
@@ -346,7 +365,7 @@ export const CHAPTERS = [
       '簡牧陽：「我想養。」',
       '旁白：林晏洄跟著點頭。徐汀云把帳本拿過去，開始算布丁整箱買能不能便宜一點。',
     ] },
-    { title: '那張椅子', scene: 'casino', lines: [
+    { title: '那張椅子', scene: 'ballroom', grown: true, lines: [
       '旁白：很多年以後，棲川市幾個大家族坐在一起吃飯，要決定南區以後歸誰管。',
       '旁白：主桌只有幾張椅子。坐得上去的人，說的話才算數。',
       '旁白：那天晚上，大哥搶到了其中一張。代價是臉上挨了一拳。',
@@ -363,7 +382,7 @@ export const CHAPTERS = [
       '程不言：「她昨天才花了兩千買古箏的指甲跟譜架，現在剩一千七百五十。」',
       '小湘：「二哥！你很討厭欸！」',
     ] },
-    { title: '七份', scene: 'casino', lines: [
+    { title: '七份', scene: 'ballroom', grown: true, all: 19, lines: [
       '程不言：「大哥，從今天起南區的生意都歸我們管了。招牌要掛什麼名字？」',
       '杜今朝：「姓杜？」',
       '旁白：大哥的爸爸當年花了很多錢，只為了讓這個兒子別再出現在杜家。南區要是掛上杜字，那家人大概會很高興。',
@@ -390,17 +409,17 @@ export const CHAPTERS = [
     ] },
   ] },
 ];
-for (const ch of CHAPTERS) ch.lines = ch.acts.flatMap((a) => a.lines);
+for (const ch of CHAPTERS) { ch.lines = ch.acts.flatMap((a) => a.lines); ch.npc = NPC_BY_CHAPTER[ch.n] || {}; }
 
-// 一起吃飯滿 n 次解鎖的個人故事（原作惡人線童年段落，暴力內容淡化，暫稿）
+// 一起吃飯滿 n 次解鎖的個人故事（取自惡人線童年段落）。劇場一句一頁；scene／then 跟章節的 acts 一樣
 export const STORY_MEALS = 5;
 export const STORIES = {
-  du: { title: '桂花樹', text: '他五歲以前住在有花園的房子，媽媽在桂花樹下替他剝橘子。媽媽走了以後，他被送進城郊的育幼院。十二歲那年，他開始替梁九爺跑腿，問的第一個問題是「打他一次要多少錢，我可以慢慢存」。' },
-  cheng: { title: '言而有信', text: '他家有整面牆的書，餐桌上永遠鋪著白桌巾。媽媽離開那年，他偷偷留下一本國文課本，裡面夾著一張便條，寫著媽媽原本要教學生的成語：言而有信。' },
-  xu: { title: '我值多少錢', text: '他最討厭聽見媽媽深夜數錢的聲音。六歲那年，爸爸把他留在一間陌生的辦公室，說出去買個東西。他等了一整天，問那個抽菸的男人：「他欠你多少錢？我想知道我值多少錢。」' },
-  you: { title: '裂開的鏡子', text: '他家浴室的鏡子裂了一道縫，照起來臉被分成兩半。他很早就學會看大人動手前的徵兆。後來在拳館被摔倒的那個下午，他第一次覺得疼痛可以是自己選的。' },
-  lin: { title: '練字簿', text: '他在練國字的簿子上畫小符號：笑臉是爸爸今天心情好，雨傘是媽媽哭過，黑圈圈是家裡有東西摔壞了。他一直在猜，猜錯了就擦掉重畫。' },
-  jian: { title: '消毒水的味道', text: '他五歲以前最熟悉的味道是消毒水。媽媽痛得睡不著的晚上，他去叫醒爸爸，只得到一句「又不會死」。那個冬天之後，他開始對傷口很有興趣，想知道人為什麼會痛、會痛多久。' },
+  du: { title: '桂花樹', scene: 'home-du', then: { 1: 'yard', 2: 'casino' }, text: '他五歲以前住在有花園的房子，媽媽在桂花樹下替他剝橘子。媽媽走了以後，他被送進城郊的育幼院。十二歲那年，他開始替梁九爺跑腿，問的第一個問題是「打他一次要多少錢，我可以慢慢存」。' },
+  cheng: { title: '言而有信', scene: 'home-cheng', text: '他家有整面牆的書，餐桌上永遠鋪著白桌巾。媽媽離開那年，他偷偷留下一本國文課本，裡面夾著一張便條，寫著媽媽原本要教學生的成語：言而有信。' },
+  xu: { title: '我值多少錢', scene: 'home-xu', then: { 1: 'loan' }, text: '他最討厭聽見媽媽深夜數錢的聲音。六歲那年，爸爸把他留在一間陌生的辦公室，說出去買個東西。他等了一整天，問那個抽菸的男人：「他欠你多少錢？我想知道我值多少錢。」' },
+  you: { title: '裂開的鏡子', scene: 'home-you', then: { 2: 'gym' }, text: '他家浴室的鏡子裂了一道縫，照起來臉被分成兩半。他很早就學會看大人動手前的徵兆。後來在拳館被摔倒的那個下午，他第一次覺得疼痛可以是自己選的。' },
+  lin: { title: '練字簿', scene: 'home-lin', text: '他在練國字的簿子上畫小符號：笑臉是爸爸今天心情好，雨傘是媽媽哭過，黑圈圈是家裡有東西摔壞了。他一直在猜，猜錯了就擦掉重畫。' },
+  jian: { title: '消毒水的味道', scene: 'home-jian', text: '他五歲以前最熟悉的味道是消毒水。媽媽痛得睡不著的晚上，他去叫醒爸爸，只得到一句「又不會死」。那個冬天之後，他開始對傷口很有興趣，想知道人為什麼會痛、會痛多久。' },
 };
 
 // 擺設：化石買，擺上去常駐加成（湘 12/19：要有加成）。fx 由 xia.js 解讀
@@ -536,8 +555,8 @@ export const DECOR_ORDER = ['table', 'note', 'name', 'shoes', 'quilt', 'scallion
 
 // 相簿：特定組合解鎖（文案待補）
 export const ALBUM = {
-  firstEgg: { title: '有點脆', hint: '小湘第一次煮晚餐給四哥吃', text: '第一次煎蛋，蛋殼掉進鍋裡。四哥把整盤吃得乾乾淨淨：「嗯，有點脆。」（暫稿）' },
-  pudding: { title: '布丁契約', hint: '小湘、二哥、四哥同一天一起吃飯', text: '半個布丁換四哥整理一個星期的玩具。四哥賴帳以後，二哥教她：「先收玩具，再給布丁。」（暫稿）' },
+  firstEgg: { title: '有點脆', hint: '小湘第一次煮晚餐給四哥吃', text: '第一次煎蛋，蛋殼掉進鍋裡。四哥把整盤吃得乾乾淨淨：「嗯，有點脆。」' },
+  pudding: { title: '布丁契約', hint: '小湘、二哥、四哥同一天一起吃飯', text: '半個布丁換四哥整理一個星期的玩具。四哥賴帳以後，二哥教她：「先收玩具，再給布丁。」' },
   fullTable: { title: '今晚沒有空著的椅子', hint: '全家一起吃一次晚餐', text: '小湘每天晚上都擺七副碗筷，誰沒回來，那副碗就倒扣著。今天她擺完最後一副，數了兩遍，一個都不用扣。四哥最後一個進門，看著桌子愣了一下：「全到了？」小湘：「全到了！快去洗手！」' },
   casinoDuo: { title: '大哥和四哥的夜班', hint: '大哥和四哥同一天都去過賭場或拳館', text: '賭場散場的時候已經過了午夜。大哥走到巷口，看見四哥蹲在拳館門外的路燈下，手上的繃帶還沒拆。游未遲：「等你啊，一個人回去很無聊。」兩個人在路邊攤吃了兩碗麵，大哥把自己碗裡的蛋夾給他。回到家，桌上壓著小湘的紙條：鍋子裡還有湯，熱一下再喝。' },
 };

@@ -1,14 +1,16 @@
 // 夏宅的劇場（湘 12/19：打工、章節、吃飯、擺設全部用劇場演）：把 xia-data.js 的文字轉成尾聲劇場（chapter-epilogue.js）的劇本。
-// 只演出，不讀寫存檔。立繪暫借棲川往昔 CH 童年版；前導的八席用 MO／創始的大人版。
+// 只演出，不讀寫存檔。主角立繪在 PEOPLE.art、配角在 NPC_ART／章節 npc、前導的八席用 ADULT_ART。
 import { registerStory } from './chapter-epilogue.js';
 import { characterSources, CHARACTERS } from './eggs.js';
-import { PEOPLE, SCENES, JOBS, CHAPTERS, PROLOGUE, CALL_LINES, DECOR, STORIES, XIA } from './xia-data.js';
+import { PEOPLE, SCENES, JOBS, CHAPTERS, PROLOGUE, CALL_LINES, DECOR, STORIES, XIA, NPC_ART, GROWN_ART } from './xia-data.js';
 
 const BG = Object.fromEntries(Object.entries(SCENES).map(([k, v]) => [`xia:${k}`, v]));
 const NAME_KEY = Object.fromEntries(Object.entries(PEOPLE).map(([id, p]) => [p.name, `xia_${id}`]));
-function actors() {
+const GROWN_KEY = Object.fromEntries(Object.entries(PEOPLE).map(([id, p]) => [p.name, `xiaG_${id}`])); // 第七章後兩幕：長大後的立繪
+function actors(npc = {}) {
   const out = {};
-  for (const [id, p] of Object.entries(PEOPLE)) out[`xia_${id}`] = { name: p.name, src: [p.art] };
+  for (const [id, p] of Object.entries(PEOPLE)) { out[`xia_${id}`] = { name: p.name, src: [p.art] }; out[`xiaG_${id}`] = { name: p.name, src: [GROWN_ART[id]] }; }
+  for (const [name, art] of Object.entries({ ...NPC_ART, ...npc })) out[`xia_npc_${name}`] = { name, src: [art.src || art], has: art.has || '' };
   return out;
 }
 const ADULT = { 杜今朝: 'MO-005', 程不言: 'MO-006', 徐汀云: 'MO-004', 游未遲: 'MO-003', 林晏洄: 'MO-007', 簡牧陽: 'MO-008', 夏湘: '001', 聞止水: 'MO-001' };
@@ -30,19 +32,22 @@ export function parse(line, vars = {}) {
   return { name: m[1], text: m[2].trim() };
 }
 
-// 兩個站位：最近講話的兩位一左一右（跟權衡之書一樣）
-function stage(lines, bgKey, act, acts) {
-  const slots = { L: null, R: null }; const last = {}; let n = 0;
+// 兩個站位：最近講話的兩位一左一右（跟權衡之書一樣）；整幕只有一張圖就站中間。first＝一開場就在台上的人（打工的那位）；keys＝名字對到哪一套立繪
+function stage(lines, bgKey, act, acts, first = null, keys = NAME_KEY) {
+  const slots = { L: first, R: null }; const last = {}; let n = 0;
+  const npcs = new Set(lines.map((p) => `xia_npc_${p.name}`).filter((k) => acts[k]?.has));
+  const keyOf = (name) => [...npcs].find((k) => acts[k].has === name) || keys[name] || `xia_npc_${name}`; // 圖裡已經有他：借那張圖講話
+  const solo = new Set([first, ...lines.filter((p) => p.name).map((p) => keyOf(p.name))].filter((k) => acts[k]?.src.length)).size === 1;
   return lines.map((p, i) => {
-    const who = p.name ? NAME_KEY[p.name] || `xia_npc_${p.name}` : null;
+    const who = p.name ? keyOf(p.name) : null;
     if (who && !acts[who]) acts[who] = { name: p.name, src: [] };
     if (who && acts[who].src.length && !Object.values(slots).includes(who)) {
       const side = !slots.L ? 'L' : !slots.R ? 'R' : (last[slots.L] || 0) <= (last[slots.R] || 0) ? 'L' : 'R';
       slots[side] = who;
     }
     if (who) last[who] = ++n;
-    const cast = Object.entries(slots).filter(([, k]) => k).map(([side, k]) => [k, side]);
-    return { ...(i === 0 ? { bg: bgKey, act, newAct: true, cam: [50, 50, 1], tone: '' } : {}), cast, ...(who ? { who } : {}), text: p.text };
+    const cast = Object.entries(slots).filter(([, k]) => k).map(([side, k]) => [k, solo ? 'C' : side]);
+    return { ...(i === 0 ? { bg: bgKey, act, newAct: true, cam: [50, 50, 1], tone: '' } : {}), cast, ...(who ? { who } : {}), ...(who && acts[who].name !== p.name ? { as: p.name } : {}), text: p.text };
   });
 }
 const base = { chapter: 'xia', skin: '', endSmall: `異世 ${XIA.code} · ${XIA.world}`, closeLabel: '回到夏宅' };
@@ -82,15 +87,18 @@ export function prologueStory() {
 }
 
 // 湘 12/22：每章三幕。幕一、幕二是哥哥們小時候（回憶，畫面壓暗），幕三回到小湘。
+const PHOTO = ['cheng', 'xu', 'you', 'lin', 'du', 'jian', 'xiang']; // 合照：後排四個、前排大哥和六哥、小湘最前面
 const ACT_NO = ['幕一', '幕二', '幕三', '幕四'];
 export function chapterStory(n) {
-  const ch = CHAPTERS[n - 1]; if (!ch) return null; const acts = actors();
+  const ch = CHAPTERS[n - 1]; if (!ch) return null; const acts = actors(ch.npc);
   const parts = ch.acts || [{ title: ch.title, scene: ch.scene, lines: ch.lines }];
   const beats = [{ card: `第 ${n} 章`, sub: ch.title }];
   parts.forEach((a, i) => {
     beats.push({ card: ACT_NO[i] || '', sub: a.title });
-    const st = stage(a.lines.map((l) => parse(l)), `xia:${a.scene}`, a.title, acts);
-    if (parts.length > 1 && i < parts.length - 1 && st[0]) st[0].tone = 'hush';
+    const st = stage(a.lines.map((l) => parse(l)), `xia:${a.scene}`, a.title, acts, null, a.grown ? GROWN_KEY : NAME_KEY);
+    for (const [k, scene] of Object.entries(a.then || {})) st[k].bg = `xia:${scene}`; // 演到一半換地方
+    if (a.all) st[a.all].cast = PHOTO.map((k, j) => [`${a.grown ? 'xiaG' : 'xia'}_${k}`, `f${j + 1}`]); // 七個人一起站出來
+    if (parts.length > 1 && i < parts.length - 1 && !a.grown) st[0].tone = 'hush';
     beats.push(...st);
   });
   return play('xia:chapter', { title: ch.title, subtitle: `童年篇・第 ${n} 章`, endTitle: `《${ch.title}》`, endNote: ch.who ? `${PEOPLE[ch.who].name}回家了。` : '童年篇・完', beats }, acts);
@@ -101,7 +109,7 @@ export function jobStory(r) {
   const lines = job.lines.map((l) => parse(l, { who }));
   if (r.accident) lines.push({ text: `回家的時候，${who}身上多了幾道傷。今天的錢只拿到一半。` });
   lines.push({ text: `帶回夏宅資金 ${r.fund}${r.gains.length ? `，還有${r.gains.join('、')}` : ''}。` });
-  return play('xia:job', { title: job.name, subtitle: `${who}・打工`, endTitle: `《${job.name}》`, endNote: `夏宅資金 +${r.fund}`, beats: stage(lines, `xia:${job.scene}`, job.name, acts) }, acts);
+  return play('xia:job', { title: job.name, subtitle: `${who}・打工`, endTitle: `《${job.name}》`, endNote: `夏宅資金 +${r.fund}`, beats: stage(lines, `xia:${job.scene}`, job.name, acts, `xia_${r.who}`) }, acts);
 }
 
 export function dinnerStory(res) {
@@ -126,7 +134,7 @@ export function decorStory(id, lv = 1) {
 }
 
 export function personalStory(who) {
-  const s = STORIES[who]; const acts = actors(); const key = `xia_${who}`;
-  const beats = [{ card: PEOPLE[who].name, sub: s.title }, { bg: 'xia:room', act: s.title, cam: [50, 50, 1], tone: 'hush', cast: [[key, 'C']], text: s.text }];
+  const s = STORIES[who]; const acts = actors(); const cast = [[`xia_${who}`, 'C']];
+  const beats = [{ card: PEOPLE[who].name, sub: s.title }, ...s.text.match(/[^。]+。」?/g).map((text, i) => ({ ...(i ? {} : { act: s.title, newAct: true, cam: [50, 50, 1], tone: 'hush', cast }), ...(i && !s.then?.[i] ? {} : { bg: `xia:${s.then?.[i] || s.scene}` }), text }))];
   return play('xia:story', { title: s.title, subtitle: `${PEOPLE[who].name}的過去`, endTitle: `《${s.title}》`, endNote: '一起吃了五次飯，他才說起這件事。', beats }, acts);
 }

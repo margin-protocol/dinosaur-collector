@@ -2,7 +2,8 @@
 // 晚餐（份數、廚房料理、喜歡的菜加倍、一天一次）、章節（資金、哥哥回家、家宅升級、第七章全員吃過）、擺設（化石、哥哥回家才買得到）
 import assert from 'node:assert/strict';
 import * as xia from '../js/xia.js';
-import { CHAPTERS, BROTHERS, DECOR, JOBS, KINDS, PEOPLE } from '../js/xia-data.js';
+import { existsSync } from 'node:fs';
+import { CHAPTERS, BROTHERS, DECOR, GROWN_ART, JOBS, KINDS, NPC_ART, PEOPLE, SCENES } from '../js/xia-data.js';
 
 const T = (h, d = 20) => new Date(2026, 11, d, h, 0, 0);
 const s = { fossils: 0, energy: 0, kitchen: { meals: { 'pudding+milk': 1 } } };
@@ -65,6 +66,12 @@ assert.match(xia.buyDecor(s2, 'chandelier', T(10)), /要搬到夏氏宅邸/, 'Lv
 // 湘 12/22：每章三幕、約 30 句；舊擺設搬家後每級一句新的
 for (const ch of CHAPTERS) { assert.equal(ch.acts.length, 3, `第 ${ch.n} 章三幕`); assert.ok(ch.lines.length >= 30, `第 ${ch.n} 章至少 30 句`); }
 for (const id of ['table', 'note', 'name', 'shoes', 'quilt', 'scallion', 'fan', 'osmanthus', 'textbook', 'musicbox', 'mirror', 'copybook', 'firstaid', 'puddings']) for (const lv of [2, 3, 4]) assert.ok(DECOR[id].lines?.[lv], `${id} Lv.${lv} 要有搬家台詞`);
+// 湘 12/22 畫的配角：劇場裡講話的人都有立繪、每一幕都有背景，檔案真的在
+const named = new Set(Object.values(PEOPLE).map((p) => p.name)); const has = (f) => existsSync(new URL(`../${f}`, import.meta.url));
+const speakers = (lines) => lines.map((l) => l.match(/^([^：]{1,8})：/)?.[1]).filter((n) => n && n !== '旁白' && n !== '{who}' && !named.has(n));
+for (const ch of CHAPTERS) { for (const n of speakers(ch.lines)) { const a = ch.npc[n] || NPC_ART[n]; assert.ok(a && has(a.src || a), `第 ${ch.n} 章的${n}要有立繪`); } for (const a of ch.acts) { for (const k of [a.scene, ...Object.values(a.then || {})]) assert.ok(SCENES[k] && has(SCENES[k]), `第 ${ch.n} 章〈${a.title}〉要有背景`); for (const i of Object.keys(a.then || {})) assert.ok(i > 0 && i < a.lines.length, `第 ${ch.n} 章〈${a.title}〉換背景的句數要在範圍內`); } }
+for (const f of Object.values(GROWN_ART)) assert.ok(has(f), `${f} 要在`);
+for (const j of Object.values(JOBS)) for (const n of speakers(j.lines)) assert.ok(has(NPC_ART[n] || ''), `${j.name}的${n}要有立繪`);
 // 壞存檔不會炸
 const s3 = { xia: { chapter: 'x', people: 5, jobs: [{ who: 'nobody' }], decor: [] } }; xia.ensureXia(s3); assert.equal(s3.xia.chapter, 0); assert.deepEqual(s3.xia.jobs, []);
 console.log('xia-rules ok');

@@ -117,6 +117,8 @@
 .xia-story:disabled { cursor: default; opacity: .7; }
 .xia-story img { width: 44px; height: 44px; }
 .xia-story span { display: grid; } .xia-story small { font-size: 12px; color: var(--x-muted); }
+.xia-peek { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; } .xia-peek b { flex: 0 0 100%; font: 600 12px var(--font-mono); color: var(--x-gold); }
+.xia-peek button { min-height: 40px; padding: 0 12px; border: 1px solid rgba(226,184,119,.45); border-radius: 999px; background: rgba(0,0,0,.16); color: inherit; font: 500 13px var(--font-display); cursor: pointer; }
 
 .xia-who { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .xia-pick { display: grid; justify-items: center; gap: 2px; background: rgba(0,0,0,.18); border: 1px solid transparent; border-radius: 12px; padding: 6px 2px; color: inherit; cursor: pointer; font: 600 13px var(--font-display); }
@@ -192,12 +194,19 @@
 .epi__stage[data-skin="xia-pro"][data-tone="warm"] .epi__box.is-narration .epi__text { color:#3a2410; }
 .epi__stage[data-skin="xia-pro"][data-tone="warm"].is-quote .epi__text { color:#3a2410; text-shadow:0 0 6px #fff8e8,0 0 14px #fff8e8,0 0 22px #fff3d8; font-size:20px; font-weight:600; }
 .epi__stage[data-skin="xia-pro"][data-tone="warm"].is-quote .epi__box { bottom:auto; top:20%; }
-/* 七個小孩排一排 */
-.epi__stage[data-skin="xia-pro"] .epi__actor:is(.is-k1,.is-k2,.is-k3,.is-k4,.is-k5,.is-k6,.is-k7) { width:31%; bottom:31%; }
-.epi__stage[data-skin="xia-pro"] .epi__actor.is-k1 { left:-4%; } .epi__stage[data-skin="xia-pro"] .epi__actor.is-k2 { left:10%; }
-.epi__stage[data-skin="xia-pro"] .epi__actor.is-k3 { left:24%; } .epi__stage[data-skin="xia-pro"] .epi__actor.is-k4 { left:38%; width:24%; z-index:1; }
-.epi__stage[data-skin="xia-pro"] .epi__actor.is-k5 { left:47%; } .epi__stage[data-skin="xia-pro"] .epi__actor.is-k6 { left:61%; }
-.epi__stage[data-skin="xia-pro"] .epi__actor.is-k7 { left:75%; }
+/* 七個人排一排（前導結尾、第七章〈七份〉） */
+.epi__stage[data-chapter="xia"] .epi__actor:is(.is-k1,.is-k2,.is-k3,.is-k4,.is-k5,.is-k6,.is-k7) { width:31%; bottom:31%; }
+.epi__stage[data-chapter="xia"] .epi__actor.is-k1 { left:-4%; } .epi__stage[data-chapter="xia"] .epi__actor.is-k2 { left:10%; }
+.epi__stage[data-chapter="xia"] .epi__actor.is-k3 { left:24%; } .epi__stage[data-chapter="xia"] .epi__actor.is-k4 { left:38%; width:24%; z-index:1; }
+.epi__stage[data-chapter="xia"] .epi__actor.is-k5 { left:47%; } .epi__stage[data-chapter="xia"] .epi__actor.is-k6 { left:61%; }
+.epi__stage[data-chapter="xia"] .epi__actor.is-k7 { left:75%; }
+/* 七個人合照（第七章〈七份〉）：後排四個、前排三個 */
+.epi__stage[data-chapter="xia"] .epi__actor:is(.is-f1,.is-f2,.is-f3,.is-f4) { width:43%; bottom:35%; }
+.epi__stage[data-chapter="xia"] .epi__actor:is(.is-f5,.is-f6,.is-f7) { width:48%; bottom:24%; z-index:1; }
+.epi__stage[data-chapter="xia"] .epi__actor.is-f1 { left:-9%; } .epi__stage[data-chapter="xia"] .epi__actor.is-f2 { left:15%; }
+.epi__stage[data-chapter="xia"] .epi__actor.is-f3 { left:41%; } .epi__stage[data-chapter="xia"] .epi__actor.is-f4 { left:65%; }
+.epi__stage[data-chapter="xia"] .epi__actor.is-f5 { left:-4%; } .epi__stage[data-chapter="xia"] .epi__actor.is-f6 { left:54%; }
+.epi__stage[data-chapter="xia"] .epi__actor.is-f7 { left:28%; width:44%; bottom:23%; z-index:2; }
 .epi__stage[data-skin="xia-pro"] .epi__end-card { background:#fff6e8; color:#3a2410; border-color:#d9b98a; }
 .epi__stage[data-skin="xia-pro"] .epi__end-card h2 { font-family:"Xia Brush","Noto Serif TC",serif; font-weight:400; font-size:24px; }
 .epi__stage[data-skin="xia-pro"] .epi__end-card :is(small,p) { color:#7a5a3a; }
