@@ -339,14 +339,19 @@ export function teamPower(state, nos, enemyId) {
   for (const no of nos) { const s = CHARACTERS[no]?.series; if (s) counts[s] = (counts[s] || 0) + 1; }
   const sameSeries = Object.values(counts).some((n) => n >= 2);
   // 敵人技能：支線、活動、第五章起的主線（family／flipflop… noWeak＝剋制不算、noFood＝料理不算、slow＝討伐時間加長）
-  const sideSkill = enemy?.skill && !enemy.wild ? skillEffect(enemy.skill, nos, { level: (no) => levelOf(state.affection?.[no]?.pts || 0), fed: (no) => Boolean(state.kitchen?.buffs?.[no]), power: (no) => siangPower(state, no)?.power || 0, met: (no) => metDays(state, no) }) : null;
+  const sideSkill = enemy?.skill && !enemy.wild ? skillEffect(enemy.skill, nos, { level: (no) => levelOf(state.affection?.[no]?.pts || 0), fed: (no) => Boolean(state.kitchen?.buffs?.[no]), power: (no) => siangPower(state, no)?.power || 0, met: (no) => metDays(state, no), ran: (no) => Boolean(state.side?.ran?.[enemy.side]?.includes(no)) }) : null;
   const weakHit = Boolean(enemy) && nos.some((no) => enemy.weak.includes(CHARACTERS[no]?.series)) && !sideSkill?.noWeak;
   const heroIds = Object.values(BADGE_HEROES);
   const heroParty = heroIds.every(Boolean) && heroIds.every((no) => nos.includes(no));
   // 系列支線：將軍技能（rumor＝最強、沒吃料理也不是 Lv.5 的那位不算戰力）與系列居民加成
   const sideBonus = enemy?.side ? lineSeriesBonus(enemy.side, nos) : { n: 0, power: 0 };
   const cut = sideSkill?.cut || (sideSkill?.out ? { [sideSkill.out]: 1 } : null);
-  const rumorOut = cut ? members.reduce((n, m) => n + m.power * (cut[m.no] || 0), 0) : 0;
+  // 平凡加成（日常支線）：N、R 居民每位戰力加成，扣戰力的技能照加成後的戰力扣
+  const plainPer = enemy?.side ? SIDE_LINES[enemy.side]?.plainBonus || 0 : 0;
+  const plainOf = (no) => (plainPer && ['N', 'R'].includes(CHARACTERS[no]?.rarity) ? plainPer : 0);
+  const plainNos = nos.filter((no) => plainOf(no));
+  const plainAdd = members.reduce((n, m) => n + m.power * plainOf(m.no), 0);
+  const rumorOut = (cut ? members.reduce((n, m) => n + m.power * (1 + plainOf(m.no)) * (cut[m.no] || 0), 0) : 0) - plainAdd;
   const bond = sideSkill?.noBond ? null : teamBond(state, nos);
   const food = sideSkill?.noBuffs || sideSkill?.noFood ? null : teamFood(state, nos); // 小湘廚房：一隊最多用一份料理加成
   const skills = sideSkill?.noBuffs ? { speed: 0, power: 0, list: [] } : teamSkills(nos, { level: (no) => levelOf(state.affection?.[no]?.pts || 0), world: worldNo }); // 居民專屬技能（2.0）
@@ -361,7 +366,7 @@ export function teamPower(state, nos, enemyId) {
   const total = Math.round((raw - rumorOut) * mult * 10) / 10;
   // 料理多加了幾點戰力（拿掉料理那一層算一次，差多少就是料理的功勞）
   const foodPower = food?.kind === 'power' ? Math.round((total - Math.round((raw - rumorOut) * mult / (1 + foodV) * 10) / 10) * 10) / 10 : 0;
-  return { members, raw: Math.round(raw * 10) / 10, total, sameSeries: sameSeries && !sideSkill?.noSeries, weakHit, heroParty: heroParty && !sideSkill?.noBond, bond, food, foodPower, skills, keepsakes, sideSkill, sideBonus, titlePower };
+  return { members, raw: Math.round(raw * 10) / 10, total, sameSeries: sameSeries && !sideSkill?.noSeries, weakHit, heroParty: heroParty && !sideSkill?.noBond, bond, food, foodPower, skills, keepsakes, sideSkill, sideBonus, plain: { n: plainNos.length, per: plainPer }, titlePower };
 }
 
 // 選隊排序（湘 11/28）：這位居民在「這一關」帶來的加成，只看跟關卡有關的（剋制、支線主場／破解技能、活動信物／代幣）
@@ -376,6 +381,10 @@ export function stageBoosts(state, no, enemyId) {
   if (e.side) {
     const line = SIDE_LINES[e.side]; const b = line?.countyBonus || line?.seriesBonus;
     if (b && c.series === line.series) add('home', '主場', `主場 +${Math.round(b.per * 100)}%（每位，最多 +${Math.round(b.cap * 100)}%）`, Math.round(b.per * 100));
+    if (line?.plainBonus && ['N', 'R'].includes(c.rarity)) add('home', '平凡', `平凡加成 +${Math.round(line.plainBonus * 100)}%（N、R 居民）`, Math.round(line.plainBonus * 100));
+    if (e.skill === 'shortcut' && state.side?.ran?.[e.side]?.includes(no)) add('counter', '破解', '在這條支線出戰過：同一條路再走一次', 0, 10);
+    if (e.skill === 'reject' && no === '009') add('counter', '破解', '膠卷小湘：「地板也不可以刪！」', 0, 10);
+    if (e.skill === 'noday' && c.rarity === 'N') add('counter', '破解', 'N 居民：普通的日子也算一天', 0, 10);
     const lv = levelOf(state.affection?.[no]?.pts || 0);
     if (e.skill === 'selective' && ANIMAL_REPTILES.includes(no)) add('counter', '破解', '能破解將軍技能', 0, 10);
     if (e.skill === 'rumor' && (lv >= 5 || state.kitchen?.buffs?.[no])) add('counter', '不怕謠言', '好感 Lv.5 或吃過料理，不會被謠言帶走', 0, 10);
@@ -527,6 +536,7 @@ export function startBattle(state, enemyId, nos, { now = new Date(), rand = Math
   if (f.bond) log.push(`♡ ${f.bond.name}｜${effectText(f.bond)}${discovered ? '｜三人合照閃卡已收藏！' : ''}`);
   if (f.sideSkill && enemy.skill) log.push(...skillLines(enemy.skill, f.sideSkill, nos));
   if (f.sideBonus?.n) log.push(`🏝️ 主場加成｜${SERIES[enemy.weak?.[0]]?.short || ''}居民 ${f.sideBonus.n} 位，戰力 +${Math.round(f.sideBonus.power * 100)}%`);
+  if (f.plain?.n) log.push(`🍚 平凡加成｜N、R 居民 ${f.plain.n} 位，每位戰力 +${Math.round(f.plain.per * 100)}%`);
   for (const s of f.skills?.list || []) log.push(`✧ ${CHARACTERS[s.no].name}｜${s.name}：${s.text}`);
   if (f.food) { log.push(`🍳 ${CHARACTERS[f.food.no].name}吃過的料理發揮作用｜${buffText(f.food)}`); useFood(state, f.food); }
   if (f.heroParty) log.push(...PARTY_LINES.map((l) => `${l.speaker}：「${l.text}」`), `✦ ${PARTY_REPORT}`);

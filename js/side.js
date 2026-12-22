@@ -4,7 +4,7 @@
 // 關卡 key＝`side:<線>:<關>`；進度存在 state.side.lines[線]
 // 開放時間（湘 11/28 定 12/5）：之前只有測試服（?test）看得到；時間用 app 設的可信時間（events.eventNow），不用重新推版。
 import { CHARACTERS, grantMemorialEgg } from './eggs.js';
-import { ISLAND_STORY, ISLAND_KEEPSAKE_TEXT, ANIMALS_STORY, ANIMALS_KEEPSAKE_TEXT, WEATHER_STORY, WEATHER_KEEPSAKE_TEXT, FRIENDS_STORY, FRIENDS_KEEPSAKE_TEXT } from './side-story.js';
+import { ISLAND_STORY, ISLAND_KEEPSAKE_TEXT, ANIMALS_STORY, ANIMALS_KEEPSAKE_TEXT, WEATHER_STORY, WEATHER_KEEPSAKE_TEXT, FRIENDS_STORY, FRIENDS_KEEPSAKE_TEXT, DAILY_STORY, DAILY_KEEPSAKE_TEXT } from './side-story.js';
 import { nextStarCost, MAX_CANDY_STARS } from './candy.js';
 
 export const SIDE_OPEN_AT = '2026-12-05T12:00:00+08:00';
@@ -74,6 +74,14 @@ Object.assign(SKILL_INFO, {
   ranking: { name: '至愛排序', text: '只有戰力最高的一位算「至愛」，其他人被排到「其他」，戰力 −20%', counter: '全隊好感都到 Lv.3：每一位都重要，只是不是同一種重要' },
   lastseat: { name: '請移至指定區域', text: '隊上戰力最低的一位被請到末席，不算戰力', counter: '隊上有相遇滿 30 天的居民：「因為認識太久了嘛。」' },
   trimming: { name: '裁除頁邊', text: '羈絆、居民技能、料理、信物加成都被裁掉', counter: '三位都是摯友小湘：這些名字是我自己寫的' },
+});
+// 今天沒什麼（日常支線）的敵人技能（德寶設計；數字用 tests/side-daily.mjs 的模擬對照前三條線）
+Object.assign(SKILL_INFO, {
+  cutaway: { name: '整段刪除', text: '沒有重點的片段被剪掉，全隊戰力 −10%', counter: '隊上 2 位以上日常小湘：把錄音一段一段接回去' },
+  shortcut: { name: '省下六分鐘', text: '繞路去找人被取消，隊伍羈絆加成不算', counter: '隊上有在這條支線出戰過的居民：同一條路再走一次' },
+  reject: { name: '退件', text: 'N、R 居民被蓋上「沒拍好」，戰力 −30%', counter: '隊上有膠卷小湘：「地板也不可以刪！」' },
+  noday: { name: '沒有這一天', text: '隊上戰力最低的一位整天被擦掉，不算戰力', counter: '隊上有 N 居民：普通的日子也算一天' },
+  oneline: { name: '一句話說完', text: '只留戰力最高的一位，其他人被摘要掉，戰力 −30%', counter: '三位都是日常小湘：剩下的紙，我們分兩次搬' },
 });
 export const TI_FRIENDS = ['037', '115', '116', '120', '130', '131', '132', '133']; // ㄊㄧ相關（十五年的朋友）
 export const LAW_WITNESS = ['115', '116', '120']; // 律師ㄊㄧ、檢察官ㄊㄧ、法官ㄊㄧ
@@ -231,6 +239,39 @@ export const SIDE_LINES = {
         keepsake: { id: 'blank-page', art: 'assets/keepsakes/side/friends/blank-page.webp', name: '尚未書寫的親緣之頁', text: '' } },
     ],
   },
+  // 日常支線《今天沒什麼》（湘 12/22 選定）：testOnly＝先只在測試服；圖還沒交（foeArt:false、沒 keyArt／scene）
+  daily: {
+    id: 'daily',
+    series: 'daily',
+    name: '今天沒什麼',
+    title: '每天都打來的人',
+    kicker: '本週支線 · 日常小湘',
+    tagline: '「今天沒什麼事。你要聽嗎？」',
+    testOnly: true,
+    foeArt: false,
+    intro: '摘要之城的居民每晚十點把今天交出去，隔天早上領回一張比較短的。城裡只留重點，沒有重點的日子會整頁變白。有位女兒每天打電話給爸爸，兩個人都說沒什麼事。這個月，她領回了三十張白紙。',
+    mechanic: { icon: '🍚', name: '平凡加成', text: 'N、R 居民在這條支線戰力 +60%。' },
+    plainBonus: 0.6, // N、R 居民每位戰力加成（battle.js teamPower）
+    seriesBonus: { per: 0.2, cap: 0.6 },
+    reward: { first: 10, firstBoss: 25, repeat: 2, repeatBoss: 4 },
+    stages: [
+      { id: 'day-1', code: 'EX-01', label: '★', name: '剪輯師・重點', emoji: '✂️', power: 60, minutes: 45, skill: 'cutaway',
+        intro: '「四十秒，零個重點，整段刪除。」', win: '「等等，這段空白……不能剪嗎？」', lose: '「已為您保留精華：『喂。』」',
+        keepsake: { id: 'call-log', name: '四十秒的通話紀錄', text: '' } },
+      { id: 'day-2', code: 'EX-02', label: '★★', name: '導航獸・捷徑', emoji: '🧭', power: 85, minutes: 60, skill: 'shortcut',
+        intro: '「已為您省下六分鐘。」', win: '「正在重新規劃……前方有蛋餅。」', lose: '「您已抵達目的地。沿途內容已略過。」',
+        keepsake: { id: 'extra-egg', name: '多送的荷包蛋', text: '' } },
+      { id: 'day-3', code: 'EX-03', label: '★★★', name: '選片人・精選', emoji: '🖼️', power: 115, minutes: 60, skill: 'reject',
+        intro: '「手指入鏡，退件。」', win: '「這張……要放什麼標題？」', lose: '「四十二張，入選零張。」',
+        keepsake: { id: 'thumb-photo', name: '拍到手指的照片', text: '' } },
+      { id: 'day-4', code: 'EX-04', label: '★★★★', name: '紀錄官・空白', emoji: '📄', power: 150, minutes: 75, skill: 'noday',
+        intro: '「本日視為沒有發生。」', win: '「葡萄……要畫幾顆？」', lose: '「今日內容：無。」',
+        keepsake: { id: 'pillow-diary', name: '畫了枕頭的日記', text: '' } },
+      { id: 'day-5', code: 'EX-05', label: '★★★★★', name: '摘要之主・總結', emoji: '🖋️', power: 190, minutes: 90, boss: true, skill: 'oneline',
+        intro: '「請用一句話說完您的一年。」', win: '「……這張我讀過。」', lose: '「您的這場戰鬥，摘要如下：輸了。」',
+        keepsake: { id: 'long-review', name: '超過頁數的年度回顧', text: '' } },
+    ],
+  },
 };
 
 // 本週支線的輪替順序（湘 12/10 定）：12/14 動物 → 12/21 天氣 → 12/28 摯友 → 1/4 日常，之後照這個順序重來
@@ -268,6 +309,14 @@ SIDE_LINES.friends.stages.forEach((st) => {
   if (st.keepsake && FRIENDS_KEEPSAKE_TEXT[st.keepsake.id]) st.keepsake.text = FRIENDS_KEEPSAKE_TEXT[st.keepsake.id];
 });
 SIDE_LINES.friends.finale = FRIENDS_STORY.finale;
+// 湘 12/22 定稿的《今天沒什麼》劇本
+SIDE_LINES.daily.stages.forEach((st) => {
+  const story = DAILY_STORY[st.id]; if (!story) return;
+  Object.assign(st, { title: story.title, story: { before: story.before, after: story.after } });
+  if (st.keepsake && DAILY_KEEPSAKE_TEXT[st.keepsake.id]) st.keepsake.text = DAILY_KEEPSAKE_TEXT[st.keepsake.id];
+});
+SIDE_LINES.daily.finale = DAILY_STORY.finale;
+SIDE_LINES.daily.finaleEnd = '今天沒什麼事。';
 SIDE_LINES.friends.finaleEnd = '「不用急著替我們取名字呀，我們還有好多故事可以一起寫。」';
 SIDE_LINES.weather.finaleEnd = '「可是下一次下雨的時候，我們還可以一起等。」';
 SIDE_LINES.island.finaleEnd = '本島正常營業，恕不接受強制裝訂。';
@@ -383,7 +432,7 @@ export function lineSeriesBonus(lineId, nos) {
 
 // 將軍技能：回傳這一隊會被怎麼影響（teamPower 用）
 // opts.level(no)、opts.fed(no)：好感等級、有沒有吃過料理（rumor 免疫判斷）
-export function skillEffect(skill, nos, { level = () => 1, fed = () => false, power = () => 0, met = () => 0 } = {}) {
+export function skillEffect(skill, nos, { level = () => 1, fed = () => false, power = () => 0, met = () => 0, ran = () => false } = {}) {
   const county = nos.filter((no) => CHARACTERS[no]?.series === 'county').length;
   const all = nos.length > 0 && county === nos.length && nos.length >= 3;
   const animals = nos.filter((no) => CHARACTERS[no]?.series === 'animals').length;
@@ -462,6 +511,19 @@ export function skillEffect(skill, nos, { level = () => 1, fed = () => false, po
     if (skill === 'lastseat') { if (nos.some((no) => met(no) >= 30)) return ok; const low = nos.reduce((a, b) => (power(b) < power(a) ? b : a)); return { cut: { [low]: 1 }, low, mult: 1 }; }
     return nos.length >= 3 && fr === nos.length ? ok : { noBuffs: true, noBond: true, mult: 1 };
   }
+  // 今天沒什麼
+  if (['cutaway', 'shortcut', 'reject', 'noday', 'oneline'].includes(skill)) {
+    if (!nos.length) return ok;
+    const day = nos.filter((no) => CHARACTERS[no]?.series === 'daily').length;
+    if (skill === 'cutaway') return day >= 2 ? ok : { mult: 0.9 };
+    if (skill === 'shortcut') return nos.some((no) => ran(no)) ? ok : { noBond: true, mult: 1 };
+    // 隊上沒有 N、R：沒人被退件，但不是膠卷小湘破解的（known＝戰報換一句）
+    if (skill === 'reject') { if (nos.includes('009')) return ok; const nr = nos.filter((no) => ['N', 'R'].includes(CHARACTERS[no]?.rarity)); return nr.length ? cutOf(nr, 0.3) : { ...ok, known: true }; }
+    if (skill === 'noday') { if (nos.some((no) => CHARACTERS[no]?.rarity === 'N')) return ok; const low = nos.reduce((a, b) => (power(b) < power(a) ? b : a)); return { cut: { [low]: 1 }, low, mult: 1 }; }
+    if (nos.length >= 3 && day === nos.length) return ok;
+    const top = nos.reduce((a, b) => (power(b) > power(a) ? b : a)); const rest = nos.filter((no) => no !== top);
+    return rest.length ? { cut: Object.fromEntries(rest.map((no) => [no, 0.3])), top, mult: 1 } : { ...ok, known: true };
+  }
   return { mult: 1 };
 }
 
@@ -501,6 +563,11 @@ export function skillLines(skill, eff, nos) {
     ranking: ['👑 至愛排序｜金色階梯一階一階升起……', `👑 ${name(eff.top)}被排成「至愛」，${cutNames}被排到「其他」（戰力 −20%）`, '✦ 大家都站在同一階：「今天又不是在辦比賽。」'],
     lastseat: ['💐 請移至指定區域｜名冊自己翻了起來……', `💐 ${name(eff.low)}被請到末席，這場不算戰力`, '✦ 認識很久的居民握住大家的手：「我們一起把花送進去。」'],
     trimming: ['✂️ 裁除頁邊｜裁紙刀落向書頁的邊緣……', '✂️ 羈絆、技能、料理、信物加成都被裁掉了', '✦ 三位摯友小湘抱緊自己的書：「這些名字是我自己寫的！」'],
+    cutaway: ['✂️ 整段刪除｜剪刀沿著沒有人說話的地方剪下去……', '✂️ 大家的動作被剪得一截一截（戰力 −10%）', '✦ 日常小湘們把錄音帶一段一段接了回去'],
+    shortcut: ['🧭 省下六分鐘｜斑馬線被捲起來收進嘴裡……', '🧭 繞路被取消，大家沒能會合，羈絆加成不算', '✦ 走過這條路的居民帶大家過了馬路，順便買了蛋餅'],
+    reject: ['🖼️ 退件｜紅色印章一張一張蓋下去……', `🖼️ ${cutNames}被蓋上「沒拍好」（戰力 −30%）`, eff.known ? '✦ 印章找不到可以退的照片，停在半空中' : '✦ 膠卷小湘把照片全部搶回來：「地板也不可以刪！」'],
+    noday: ['📄 沒有這一天｜橡皮擦在日曆上來回地擦……', `📄 ${name(eff.low)}的今天被擦掉了，這場不算戰力`, '✦ N 居民把日期寫了回去，旁邊畫了一個枕頭'],
+    oneline: ['🖋️ 一句話說完｜整座塔的紙往中間對折……', `🖋️ 只留下${name(eff.top)}，${cutNames}被摘要掉（戰力 −30%）`, eff.known ? '✦ 只來了一位，本來就只有一句話，沒有東西可以刪' : '✦ 三位日常小湘抱起一大疊紙：「很重，我們分兩次搬。」'],
     role: ['🧥 終身職｜「只要世界上仍有願望，您就有義務繼續回應。」', '🧥 羈絆、技能、料理、信物加成都被大衣壓住了', '✦ 游未遲把紅色大衣摺好：「退休的人就不要搶年輕人的工作了。」'],
   }[skill];
   if (nl) return eff.countered ? [nl[0], nl[2]] : [nl[1]];
@@ -609,6 +676,17 @@ export function recordSideRun(state, lineId, stageId, report, nos, { now = new D
     if (stageId === 'fri-3' && nos.some((no) => CHARACTERS[no]?.pair)) f.add('fri-snack');
     if (stageId === 'fri-5' && line.resident && nos.includes(line.resident)) f.add('fri-kin');
     if (f.size) sd.feats = [...f];
+  }
+  // 今天沒什麼：這條線記每一位出戰過的居民（EX-02「同一條路」破解用）＋隱藏成就
+  if (lineId === 'daily') {
+    const sd = ensureSide(state); (sd.ran ||= {}).daily = [...new Set([...(sd.ran.daily || []), ...nos])];
+    if (report.win) {
+      const f = new Set(sd.feats || []);
+      if (stageId === 'day-3' && nos.includes('009')) f.add('day-photo');
+      if (stageId === 'day-4' && nos.length === 1) f.add('day-lazy');
+      if (stageId === 'day-5' && nos.length >= 3 && nos.every((no) => ['N', 'R'].includes(CHARACTERS[no]?.rarity))) f.add('day-plain');
+      if (f.size) sd.feats = [...f];
+    }
   }
   const done = line.stages.every((x) => prog.stages[x.id]?.clears);
   let complete = false;

@@ -191,6 +191,18 @@ export const ACHIEVEMENTS = [
     { id: 'fri-kin', group: '隱藏', title: '我們還在想', hint: '？？？', reveal: '帶著無名親屬・小湘再打贏一次 EX-05', goal: 1, value: (s) => (hasFeat(s, 'fri-kin') ? 1 : 0), reward: 50, secret: true },
     { id: 'fri-all', group: '隱藏', title: '其他，請說明', hint: '？？？', reveal: '完成整條「無名親屬」', goal: 1, value: (s) => (lineCleared(s, 'friends') ? 1 : 0), reward: 100, secret: true },
   ] : []),
+  // 今天沒什麼（湘 12/22 定稿）：testOnly 時只有測試服有
+  ...(weeklyOn() && lineReady('daily') ? [
+    { id: 'day-1', group: '隱藏', title: '吃飽了，妳咧', hint: '？？？', reveal: '擊敗剪輯師・重點', goal: 1, value: (s) => (stageWon(s, 'daily', 'day-1') ? 1 : 0), reward: 30, secret: true },
+    { id: 'day-2', group: '隱藏', title: '不要辣，對不對', hint: '？？？', reveal: '擊敗導航獸・捷徑', goal: 1, value: (s) => (stageWon(s, 'daily', 'day-2') ? 1 : 0), reward: 30, secret: true },
+    { id: 'day-3', group: '隱藏', title: '這次是兩根手指', hint: '？？？', reveal: '擊敗選片人・精選', goal: 1, value: (s) => (stageWon(s, 'daily', 'day-3') ? 1 : 0), reward: 30, secret: true },
+    { id: 'day-photo', group: '隱藏', title: '地板也不可以刪', hint: '？？？', reveal: '帶著膠卷小湘擊敗選片人・精選', goal: 1, value: (s) => (hasFeat(s, 'day-photo') ? 1 : 0), reward: 50, secret: true },
+    { id: 'day-4', group: '隱藏', title: '我在躺', hint: '？？？', reveal: '擊敗紀錄官・空白', goal: 1, value: (s) => (stageWon(s, 'daily', 'day-4') ? 1 : 0), reward: 30, secret: true },
+    { id: 'day-lazy', group: '隱藏', title: '沒有，就躺', hint: '？？？', reveal: '只派一位居民擊敗紀錄官・空白', goal: 1, value: (s) => (hasFeat(s, 'day-lazy') ? 1 : 0), reward: 50, secret: true },
+    { id: 'day-5', group: '隱藏', title: '分兩次搬', hint: '？？？', reveal: '擊敗摘要之主・總結', goal: 1, value: (s) => (stageWon(s, 'daily', 'day-5') ? 1 : 0), reward: 50, secret: true },
+    { id: 'day-plain', group: '隱藏', title: '平凡的三個人', hint: '？？？', reveal: '三位都是 N 或 R 居民，擊敗摘要之主・總結', goal: 1, value: (s) => (hasFeat(s, 'day-plain') ? 1 : 0), reward: 50, secret: true },
+    { id: 'day-all', group: '隱藏', title: '那要買魚', hint: '？？？', reveal: '完成整條「今天沒什麼」', goal: 1, value: (s) => (lineCleared(s, 'daily') ? 1 : 0), reward: 100, secret: true },
+  ] : []),
   // 萬物不標價（皮寶 11/27 企劃）：本週支線 12/14 起
   ...(weeklyOn() ? [
     { id: 'ani-1', group: '隱藏', title: '本生命非賣品', hint: '？？？', reveal: '擊敗標價商人・金秤', goal: 1, value: (s) => (stageWon(s, 'animals', 'ani-1') ? 1 : 0), reward: 30, secret: true },

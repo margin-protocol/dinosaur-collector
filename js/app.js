@@ -4813,6 +4813,8 @@ function sidePvList() {
     { line: 'weather', src: 'assets/video/weather-pv.mp4', poster: 'assets/video/weather-pv-poster.jpg', card: 'assets/events/side/weather-key.webp', openMs: side.WEEKLY_ANCHOR + 7 * 24 * 3600e3, showMs: globalThis.__SIANG_TEST__ ? 0 : side.WEEKLY_ANCHOR, seal: '天', when: '12/21（一）00:00 開放', go: '五座收藏室等你解封' },
     // 摯友《無名親屬》（湘 12/21 劇本）：testOnly 時只有測試服掛；沒圖、沒預告片先用印章字
     { line: 'friends', card: 'assets/events/side/friends-cast.webp', openMs: side.WEEKLY_ANCHOR + 14 * 24 * 3600e3, showMs: globalThis.__SIANG_TEST__ ? 0 : side.WEEKLY_ANCHOR + 7 * 24 * 3600e3, seal: '親', when: '12/28（一）00:00 開放', go: '五場討伐，同一群居民' },
+    // 日常《今天沒什麼》（湘 12/22）：主視覺還沒交，先用印章字
+    { line: 'daily', openMs: side.WEEKLY_ANCHOR + 21 * 24 * 3600e3, showMs: globalThis.__SIANG_TEST__ ? 0 : side.WEEKLY_ANCHOR + 14 * 24 * 3600e3, seal: '日', when: '1/4（一）00:00 開放', go: '一通四十秒的電話' },
     { line: 'island', src: 'assets/video/island-pv.mp4', poster: 'assets/video/island-pv-poster.jpg', openMs: side.SIDE_OPEN_MS, showMs: 0, seal: '島', when: '12/5 中午 12:00 開放', go: '五位將軍等你挑戰 · 常駐', home: false }, // 湘 12/14：島嶼下了，首頁不再放入口（影片仍留在支線卡）
   ];
 }
@@ -5611,7 +5613,7 @@ function sideLineSection(line, now, { weekly = null, preview = false } = {}) {
   const h = el('h3', 'egg-choices__heading', line.permanent ? '五位將軍' : '本週關卡');
   const body = [];
   const intro = el('p', 'residents-intro side-line__intro', line.intro || line.tagline || ''); body.push(intro);
-  if (line.mechanic) body.push(el('p', 'side-line__mechanic', `⛓ ${line.mechanic.name}：${line.mechanic.text}`)); // 天氣支線（湘 12/10）
+  if (line.mechanic) body.push(el('p', 'side-line__mechanic', `${line.mechanic.icon || '⛓'} ${line.mechanic.name}：${line.mechanic.text}`)); // 天氣支線（湘 12/10）
   const sn = SERIES[line.series]?.short || '';
   const bonus = line.countyBonus || line.seriesBonus;
   const box = el('div', 'side-line__bonus'); box.append(el('span', null, `🏝️ ${sn}小湘出戰：每位戰力 +${Math.round(bonus.per * 100)}%（最多 +${Math.round(bonus.cap * 100)}%），其他居民也能上${side.homeFossilOn() ? `；打贏時每位${sn}小湘再 +${side.HOME_FOSSIL} 化石` : ''}`), sideFaces(line.series)); body.push(box);
@@ -6194,7 +6196,7 @@ function renderBattleStage() {
   $('battle-enemy-intro').textContent = e.intro;
   $('battle-gift-hint').hidden = Boolean(e.wild || e.event || (e.side && !e.skill && !e.sealed));
   if (e.side && e.sealed) $('battle-gift-hint').textContent = `⛓ 天候缺席：${CHARACTERS[e.sealed]?.name || ''}已被收藏家封存，這一章不能出戰。打贏就能把她救回來。`;
-  if ((e.side || e.event) && e.skill) { const k = side.SKILL_INFO[e.skill]; $('battle-gift-hint').textContent = `${e.side && e.sealed ? `⛓ 天候缺席：${CHARACTERS[e.sealed]?.name || ''}這一章不能出戰，打贏就能救回來。\n` : ''}⚔️ ${e.side === 'island' || (e.side && !e.sealed) ? '將軍' : '敵人'}技能「${k.name}」：${k.text}。破解：${k.counter}`; }
+  if ((e.side || e.event) && e.skill) { const k = side.SKILL_INFO[e.skill]; $('battle-gift-hint').textContent = `${e.side && e.sealed ? `⛓ 天候缺席：${CHARACTERS[e.sealed]?.name || ''}這一章不能出戰，打贏就能救回來。\n` : ''}⚔️ ${e.side === 'island' ? '將軍' : '敵人'}技能「${k.name}」：${k.text}。破解：${k.counter}`; }
   document.getElementById('gugu-tower')?.remove();
   if (e.floor) { // 咕咕（湘 11/28 A＋B）：書架層數＋禁書
     const ms = gugu.nextMilestone(state); const top = gugu.shelfCleared(state) >= gugu.SHELF.max;
@@ -6264,7 +6266,7 @@ function renderBattleStage() {
   const fc = battlePicked.length ? battle.forecast(state, battlePicked, id) : null;
   $('battle-forecast').innerHTML = '';
   if (fc) {
-    const bonus = [fc.weakHit && '剋制 +30%', fc.sameSeries && '同系列 +15%', !fc.bond && fc.heroParty && '勇者小隊 +50%', fc.bond && (fc.bond.id==='general'||state.teamBonds?.unlocked[fc.bond.id] ? effectText(fc.bond) : '未知的 LV5 默契'), fc.food && `🍳 ${CHARACTERS[fc.food.no].name}的料理：${kitchen.buffText(fc.food)}${fc.foodPower ? `（+${fc.foodPower}）` : ''}`, fc.keepsakes?.list.length && `信物 +${Math.round(fc.keepsakes.power * 100)}%（${fc.keepsakes.list.map(k => k.name).join('、')}）`, fc.sideBonus?.n && `🏝️ 主場 +${Math.round(fc.sideBonus.power * 100)}%`, fc.titlePower && `🎖️ 稱號 +${Math.round(fc.titlePower * 100)}%`, fc.sideSkill && e.skill && sideSkillShort(e.skill, fc.sideSkill)].filter(Boolean).join(' · ');
+    const bonus = [fc.weakHit && '剋制 +30%', fc.sameSeries && '同系列 +15%', !fc.bond && fc.heroParty && '勇者小隊 +50%', fc.bond && (fc.bond.id==='general'||state.teamBonds?.unlocked[fc.bond.id] ? effectText(fc.bond) : '未知的 LV5 默契'), fc.food && `🍳 ${CHARACTERS[fc.food.no].name}的料理：${kitchen.buffText(fc.food)}${fc.foodPower ? `（+${fc.foodPower}）` : ''}`, fc.keepsakes?.list.length && `信物 +${Math.round(fc.keepsakes.power * 100)}%（${fc.keepsakes.list.map(k => k.name).join('、')}）`, fc.sideBonus?.n && `🏝️ 主場 +${Math.round(fc.sideBonus.power * 100)}%`, fc.plain?.n && `🍚 平凡 ${fc.plain.n} 位 +${Math.round(fc.plain.per * 100)}%`, fc.titlePower && `🎖️ 稱號 +${Math.round(fc.titlePower * 100)}%`, fc.sideSkill && e.skill && sideSkillShort(e.skill, fc.sideSkill)].filter(Boolean).join(' · ');
     $('battle-forecast').innerHTML = `<b></b><span></span>`;
     $('battle-forecast').querySelector('b').textContent = `隊伍戰力 ${fc.total} vs ${e.power} · ${fc.label}`;
     $('battle-forecast').querySelector('span').textContent = bonus || '沒有加成（排在最前面、有小標的居民有加成）';
