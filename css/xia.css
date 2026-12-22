@@ -221,3 +221,4 @@
 .epi__stage[data-skin="xia-pro"] .epi__actor img { transition:filter .9s; }
 .xia-hero.is-night .xia-room.is-layered { background-size: 100% 100%, 100% 100%; background-position: center, center; }
 .xia-hero.is-night .xia-room.is-layered .xia-room__things { filter: brightness(.62) saturate(.8) hue-rotate(-8deg); }
+.xia-thing.is-flat { pointer-events: none; }

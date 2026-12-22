@@ -42,12 +42,13 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
       if (!arrange || needTable) return ''; // 桌上的小物等餐桌擺好才亮
       return lock ? `<span class="xia-thing is-lock" style="${pos}"><span>${esc(p.short)}<small>等${esc(PEOPLE[d.owner].short)}</small></span></span>`
         : `<button type="button" class="xia-thing is-empty" style="${pos}" data-decor="${id}"><span>${esc(p.short)}<small>${d.cost} 化石</small></span></button>`; }).join('');
+    const extra = room?.extra ? Object.entries(room.extra).filter(([, e]) => s.decor[e.with]).map(([k, e]) => `<span class="xia-thing is-layer is-flat" style="left:${e.at[0]}%;top:${e.at[1]}%;width:${e.at[2]}%;z-index:${e.at[4]}"><img src="${room.dir}decor-${k}.webp" alt=""></span>`).join('') : ''; // 地毯這種跟著別樣東西出現的
     const people = home.map((id, i) => { const [x, bt] = spots[i % spots.length]; const z = room ? Math.round(100 - bt) : 20 - Math.floor(bt);
       return `<span class="xia-dweller" style="left:${x}%;bottom:${bt}%;z-index:${z}"><img src="${PEOPLE[id].art}" alt="${esc(PEOPLE[id].name)}在家" loading="lazy"></span>`; }).join('');
     const xi = home.indexOf('xiang'); const [sx, sb] = spots[Math.max(0, xi)];
     return `<header class="xia-hero${night ? ' is-night' : ''}${arrange ? ' is-arrange' : ''}">
       <div class="xia-room${room ? ' is-layered' : ''}" style="--house:url('${new URL(h.bg, document.baseURI).href}')">
-        ${room ? `<div class="xia-room__things">${decor}${people}</div>` : `<div class="xia-room__things">${decor}</div><div class="xia-room__people">${people}</div>`}
+        ${room ? `<div class="xia-room__things">${extra}${decor}${people}</div>` : `<div class="xia-room__things">${decor}</div><div class="xia-room__people">${people}</div>`}
         ${!arrange && xi >= 0 ? `<p class="xia-bubble" style="${sb + 24 > 58 ? `left:${Math.min(52, sx + 9)}%;bottom:${sb + 12}%` : `left:${Math.min(62, Math.max(4, sx - 14))}%;bottom:${sb + 24}%`}">${esc(say)}</p>` : ''}
         <div class="xia-hero__top"><div><h1>${XIA.name}</h1><span class="xia-chip">${esc(h.name)}・Lv.${xia.houseLevel(s)}</span></div>
           <button type="button" class="xia-arrange" data-act="arrange" aria-pressed="${arrange}">${arrange ? '✓ 擺好了' : '🪑 擺設'}</button></div>
