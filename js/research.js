@@ -1,4 +1,4 @@
-import { CHARACTERS, SERIES, characterSources, loadWithFallback } from './eggs.js';
+import { CHARACTERS, SERIES, characterSources, thumbSources, loadWithFallback } from './eggs.js';
 import { RECIPES } from './recipes.js';
 import { labStatuses, labStatusFor, labSlots, freeSlot, fmtLeft, LAB_SLOT_COST, bondReady, recipeHidden, brewDays, labNos } from './lab.js';
 // 再調配（湘 12/7 選 A）：配方完成後同一組可以再放進研究室，孵出來算重複遇見（★+1）
@@ -33,9 +33,9 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
   const find = selector => root.querySelector(selector);
   const picker = find('.research-picker'), result = find('.research-result');
   let slots = [null, null], editing = 0, noteIndex = 0, studying = false;
-  function portrait(image, character) {
+  function portrait(image, character, small = false) {
     image.alt = character.name;
-    loadWithFallback(image, characterSources(character.image).map(asset));
+    loadWithFallback(image, (small ? thumbSources : characterSources)(character.image).map(asset));
   }
   // 研究出來的配方直接顯示是誰跟誰（湘 11/30）：找到過、調配中或完成的配方，筆記上換成兩位搭檔
   function pairState(state, recipe) {
@@ -48,7 +48,7 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
   const PAIR_LABEL = { found: '已找到配方', brewing: '調配中', done: '配方完成' };
   function face(character, cls = 'research-pair__face') {
     const box = document.createElement('span'); box.className = cls;
-    const img = new Image(); img.decoding = 'async'; portrait(img, character); box.append(img); return box;
+    const img = new Image(); img.decoding = 'async'; portrait(img, character, true); box.append(img); return box;
   }
   const short = c => c?.name || '小湘';
   function pairView(state, recipe, kind) {
@@ -69,7 +69,7 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
     const card = document.createElement('div'); card.className = 'research-lab'; card.dataset.lab = String(i);
     card.innerHTML = `<div class="research-lab__art"></div><div class="research-lab__body"><small></small><h2></h2><p class="research-lab__who"></p><div class="research-lab__bar"><span></span></div><p class="research-lab__left"></p><button type="button" class="research-lab__cancel" data-cancel-brew="${i}">中止調配</button></div>`;
     const art = card.querySelector('.research-lab__art');
-    for (const no of st.members) { const img = new Image(); portrait(img, CHARACTERS[no]); art.append(img); }
+    for (const no of st.members) { const img = new Image(); portrait(img, CHARACTERS[no], true); art.append(img); }
     card.querySelector('small').textContent = `LAB ${String(i + 1).padStart(2, '0')} · ${st.repeat ? '再調配中' : '調配中'}`;
     card.querySelector('h2').textContent = `《${st.recipe.note.title}》`;
     card.querySelector('.research-lab__who').textContent = st.members.map(no => CHARACTERS[no]?.name || '小湘').join(' × ');
@@ -259,7 +259,7 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
     const other = slots[1 - editing] === character.no, mine = slots[editing] === character.no;
     button.disabled = other;
     button.setAttribute('aria-pressed', String(mine));
-    const image = new Image(); image.loading = 'lazy'; image.decoding = 'async'; portrait(image, character);
+    const image = new Image(); image.loading = 'lazy'; image.decoding = 'async'; portrait(image, character, true);
     const rarity = el('i', 'research-partner__rarity', character.rarity); rarity.dataset.rarity = character.rarity;
     button.append(image, el('span', 'research-partner__name', character.name.replace(/小湘$/, '') || character.name), rarity);
     const note = other ? '另一側' : mine ? '✓ 已選' : tried ? '試過' : '';

@@ -2,7 +2,7 @@
 // 規則在 dice.js，文字在 dice-data.js，劇場在 dice-theater.js。存檔一律走 update(fn)（app.js 的 updateState）。
 // 擲骰結果先存檔再演出：重開遊戲會回到結果畫面，不能重擲。
 import { IS_TEST } from './test-server.js';
-import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
+import { CHARACTERS, thumbSources, loadWithFallback } from './eggs.js';
 import { BOOK, ABILITIES, CLASSES, COVER, ENCOUNTERS, LAYERS, HATCH, FINAL, PAGES, PAGE_ORDER, ITEMS, WITNESS_TITLE, MAP, BAG, BAG_SIZE, SKILLS, FOES, ROOMS, MYSTERY, SCENES, DAILY, DAILY_FOSSILS, SIDES } from './dice-data.js';
 import * as dice from './dice.js';
 import { openingStory, encounterStory, hatchStory, pageStory, libraryStory, noticeStory, interludeFor, interludeStory, sideStory } from './dice-theater.js';
@@ -31,7 +31,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
   const ownedNos = () => { const dex = st().dex || {}; return Object.keys(CHARACTERS).filter((no) => dex[no]); };
   const lacking = () => Math.max(0, dice.TEAM_SIZE - ownedNos().length); // 還差幾位才湊得到三位同行者
 
-  function portrait(img, no) { const ch = CHARACTERS[no]; if (!ch) return; img.alt = ch.name; loadWithFallback(img, characterSources(ch.image)); }
+  function portrait(img, no) { const ch = CHARACTERS[no]; if (!ch) return; img.alt = ch.name; loadWithFallback(img, thumbSources(ch.image)); }
   function fillPortraits() { for (const img of root.querySelectorAll('img[data-no]')) portrait(img, img.dataset.no); }
 
   async function save(fn) { if (busy) return null; busy = true; try { return await update(fn); } finally { busy = false; } }

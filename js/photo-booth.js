@@ -3,7 +3,7 @@
 // 照片只在手機上合成，不上傳；拍好後可以分享或存到手機。
 // 相機打不開（沒權限、沒有相機）時，可以改用拍照／相簿選一張照片當背景。
 // 臉部特效（美顏磨皮、小湘頭飾，face-fx.js）：預覽畫在影片上面的 .photo-face 畫布，拍照時用同一套畫進照片（11/21）。
-import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
+import { CHARACTERS, characterSources, thumbSources, loadWithFallback } from './eggs.js';
 import { PHOTO_FILTERS, filterById, cssFilter, overlayCss, applyPhotoFilter } from './photo-filters.js';
 import { HEADPIECES, normalizeFx, fxActive, coverMap, drawFaceFx, headpieceImage, faceFxSupport, rememberSlow, loadTracker } from './face-fx.js';
 
@@ -172,7 +172,7 @@ export function createPhotoBooth({ dialog, getState, onTaken = () => {} }) {
     const owned = Object.values(CHARACTERS).filter((c) => s.dex?.[c.no]);
     $('.photo-pick-list').replaceChildren(...owned.map((c) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'photo-pick-item'; b.dataset.pick = c.no;
-      const img = document.createElement('img'); img.alt = ''; loadWithFallback(img, characterSources(c.image));
+      const img = document.createElement('img'); img.alt = ''; loadWithFallback(img, thumbSources(c.image));
       const name = document.createElement('span'); name.textContent = c.name;
       b.append(img, name); return b;
     }));

@@ -133,6 +133,7 @@
 - 測試都活在同一天（run.mjs 的 `DAY`）的中午，瀏覽器只連得到本機（tests/_world.cjs），節日和活動換檔不會讓舊測試突然壞掉。要別的日子，在測試檔前五行寫 `// @day 2027-01-08`；跑得久的寫 `// @limit 400`；先不跑的寫進 tests/skip.json，一定要附原因。
 - **每次推送 GitHub 會自動跑全部**（.github/workflows/check.yml，約 6 分鐘）。推完看 `gh api repos/margin-protocol/dinosaur-collector/commits/<sha>/check-runs`，沒過的原因在那個 check run 的 `annotations`。現在全部都會過，紅了就是這次弄壞的，或規則改了測試沒跟著改：先修好再推別的。
 - 開機測試 boot-dates.cjs 每次都用真的今天、一個月前、明天、一週後、一個月後各開一次，快到的活動有問題會先紅。
+- 居民圖有兩種：一次排很多位的格子（圖鑑、選隊、選搭檔、餵食名單）用 `thumbSources` 的 300px 小圖，點開和大張的用 `characterSources` 原圖（圖鑑點開用 `loadFull`：先小圖再換原圖）。換立繪後跑 `python3 tools/resident-thumbs.py`，tests/resident-thumbs.mjs 會檢查（12/23 健檢 E17，收滿的圖鑑捲到底從 32 MB 降到 3 MB）。
 - 會自己跳出來的東西（全螢幕卡、節日紀念蛋）要在自動化測試時跳過（`navigator.webdriver`），自己的測試再打開 `window.__testXxx`（節日蛋是 `__testHoliday`）。
 - 檢查「每位居民都有○○」的測試，第一行 `import './_full-roster.mjs';` 拿完整名單（含還沒開放的），不然會隨日期一下過一下不過。
 - 推送前先 rebase origin/main；作者署名「德寶 (Claude)」；changelog 用寫給玩家看的口吻。

@@ -28,7 +28,8 @@ python3 tools/resident-art.py 原圖.png assets/characters/siang-118-xxx.webp --
 python3 tools/resident-art.py 原圖.jpg 輸出.webp --white   # 白底原圖
 ```
 
-規格：1024² 透明畫布、腳底 y=940、WebP 品質 88。工具會自動裁、縮、置中。
+規格：1024² 透明畫布、腳底 y=940、WebP 品質 88。工具會自動裁、縮、置中，也會順手做好圖鑑格子用的 300px 小圖（`assets/characters/thumb/`，跟原圖一起推）。
+不是用這支工具放的圖，或之後換了立繪，跑一次 `python3 tools/resident-thumbs.py` 補小圖；忘了的話 tests/resident-thumbs.mjs 會擋。
 去背邊緣（頭髮、頭紗、半透明）還是要人看，有疑慮就做 A／B 兩版比較圖讓湘挑（117 就是這樣決定保留背景的）。
 
 ## 3. 要填的格子（12 個檔）

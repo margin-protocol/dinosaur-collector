@@ -30,7 +30,7 @@ import * as shop from './shop.js';
 import { createTutorial, startTutorial } from './tutorial.js';
 import { createFirstRun, wanted as firstTime, clockText, LETTER_ENERGY } from './first-run.js';
 import { DEFAULT_NAME, playerName, setPlayerName, withName } from './player-name.js';
-import { EGGS, SHELF_MAX, CHARACTERS, SERIES, DUPLICATE_FOSSILS, rollFor, limitedTimes, isRandomEgg, isHigh, activePool, JOIN_WHEN_OWNED, NEW_FACE_TIMES, DUP_PITY, SR_PITY, COUNTY_CHARACTER, characterSources, loadWithFallback, eggLayerSources, WORLDS, REALMS, pronoun, worldOf, worldLabel, noLabel, timedHidden, dexGroups, dexKeyOf, openedSinceLoad, dexVisible } from './eggs.js';
+import { EGGS, SHELF_MAX, CHARACTERS, SERIES, DUPLICATE_FOSSILS, rollFor, limitedTimes, isRandomEgg, isHigh, activePool, JOIN_WHEN_OWNED, NEW_FACE_TIMES, DUP_PITY, SR_PITY, COUNTY_CHARACTER, characterSources, thumbSources, loadFull, loadWithFallback, eggLayerSources, WORLDS, REALMS, pronoun, worldOf, worldLabel, noLabel, timedHidden, dexGroups, dexKeyOf, openedSinceLoad, dexVisible } from './eggs.js';
 import { createIncubator, createEggView, stageOf, restart, reducedMotion } from './egg-view.js';
 import { loadState, updateState, resetState, newEgg, onSave, saveGuarded, unreadableSave, clearUnreadableSave, checkSaveText, noteBuild } from './state.js';
 import { RESET_KEY as MIRROR_RESET_KEY, RESCUED_KEY as MIRROR_RESCUED_KEY } from './save-mirror.js';
@@ -1052,7 +1052,7 @@ function presenterTile(character, selected, extraClass = '') {
   const on = selected === character.no;
   button.setAttribute('aria-pressed', String(on));
   button.setAttribute('aria-label', `${character.name}，${character.rarity}${on ? '，陪伴中' : ''}`);
-  const image = document.createElement('img'); image.alt = ''; image.loading = 'lazy'; image.decoding = 'async'; loadWithFallback(image, characterSources(character.image));
+  const image = document.createElement('img'); image.alt = ''; image.loading = 'lazy'; image.decoding = 'async'; loadWithFallback(image, thumbSources(character.image));
   const name = document.createElement('span'); name.className = 'presenter-tile__name'; name.textContent = character.name.replace(/小湘$/, '') || character.name;
   const rarity = document.createElement('i'); rarity.className = 'presenter-tile__rarity'; rarity.dataset.rarity = character.rarity; rarity.textContent = character.rarity;
   button.append(image, name, rarity);
@@ -1062,7 +1062,7 @@ function presenterTile(character, selected, extraClass = '') {
 function renderPresenterNow(selected, total) {
   const box = $('presenter-now'); const c = CHARACTERS[selected];
   box.hidden = !c; if (!c) return;
-  const img = document.createElement('img'); img.alt = ''; loadWithFallback(img, characterSources(c.image));
+  const img = document.createElement('img'); img.alt = ''; loadWithFallback(img, thumbSources(c.image));
   const text = document.createElement('div'); text.className = 'presenter-now__text';
   text.append(
     Object.assign(document.createElement('small'), { textContent: '現在陪著你' }),
@@ -1199,7 +1199,7 @@ function dexCard(c) {
   img.className = `dex__img${has ? '' : ' is-locked'}`;
   img.alt = has ? c.name : '尚未收集的小湘';
   img.loading = 'lazy'; img.decoding = 'async'; // 11/28：圖鑑一百多張圖不要一開遊戲就全部下載（GitHub Pages 會擋 Rate limit）
-  loadWithFallback(img, characterSources(c.image));
+  loadWithFallback(img, thumbSources(c.image));
   const series = SERIES[c.series];
   if (series && !has) { // 收集到的左上角放好感，系列點開或選「依系列」看；還沒收集的留著，才知道要孵哪種蛋
     const tag = document.createElement('span');
@@ -1298,7 +1298,7 @@ function renderResidents() {
     if (no) {
       slot.dataset.current = no; slot.setAttribute('aria-label', `${CHARACTERS[no].name}，點一下讓${pronoun(no)}休息`);
       slot.classList.toggle('is-shiny', bondInfo(state, no, today).max);
-      const img = document.createElement('img'); img.alt = ''; loadWithFallback(img, characterSources(CHARACTERS[no].image));
+      const img = document.createElement('img'); img.alt = ''; loadWithFallback(img, thumbSources(CHARACTERS[no].image));
       slot.append(img, Object.assign(document.createElement('span'), { textContent: CHARACTERS[no].name }), Object.assign(document.createElement('i'), { textContent: away.has(no) ? away.get(no) : '×', className: 'residents-slot__x' }));
     } else { slot.disabled = true; slot.append(Object.assign(document.createElement('span'), { textContent: '空位' })); }
     return slot;
@@ -1323,7 +1323,7 @@ function renderResidents() {
       daily.append(featureIcon('bond'), document.createTextNode(label));
       button.setAttribute('aria-label', `${character.name}${inRoom ? '，入住中' : ''}${why ? `，${why}` : ''}${bond.max ? '，好感度滿級' : ''}，今日首頁互動 ${earned} / ${DAILY_CAP} 點，${label}`);
       if (why && !inRoom) button.disabled = true;
-      const image = document.createElement('img'); image.alt = ''; loadWithFallback(image, characterSources(character.image));
+      const image = document.createElement('img'); image.alt = ''; loadWithFallback(image, thumbSources(character.image));
       const name = document.createElement('span'); name.className = 'resident-choice__name'; name.textContent = character.name.replace(/小湘$/, '') || character.name;
       button.append(image, name, daily);
       if (inRoom) button.append(Object.assign(document.createElement('i'), { className: 'resident-choice__check', textContent: '✓' }));
@@ -2738,7 +2738,7 @@ function openDexDetail(no) {
   const owned = Boolean(state.dex[no]);
   const img = $('dex-detail-img');
   img.className = `dex-detail__img${owned ? '' : ' is-locked'}${owned && c.cheshire ? ' is-cheshire' : ''}`; img.alt = owned ? c.name : '尚未收集的小湘'; // is-cheshire：柴郡貓小湘慢慢隱身只剩笑容（純視覺）
-  loadWithFallback(img, characterSources(c.image));
+  loadFull(img, c.image);
   $('dex-photo').hidden = !owned; $('dex-photo').dataset.no = no; $('dex-photo').textContent = `📷 跟${pronoun(no)}合照`; $('dex-story-anim').textContent = `▶ 看${pronoun(no)}的故事動畫`;
   $('dex-story-anim').hidden = !(owned && no === TAIWAN_NO); // 台灣小湘故事動畫（湘 11/28）
   // 一萬天小湘：好感 Lv.5 才出現劇場按鈕（湘 11/29）
@@ -3638,7 +3638,7 @@ function renderShop() {
     $('shop-bouquet-list').replaceChildren(...nos.map(no => {
       const c = CHARACTERS[no]; const info = bondInfo(state, no, today); const b = el('button', 'fossil-pick shop-bouquet-who'); b.type = 'button'; b.dataset.bouquet = no;
       b.disabled = !shop.canBouquet(state, no, today) || state.fossils < shop.BOUQUET.cost;
-      const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; loadWithFallback(img, characterSources(c.image));
+      const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; loadWithFallback(img, thumbSources(c.image));
       b.append(img, el('b', null, c.name), el('small', null, info.max ? '好感滿級' : shop.bouquetSent(state, no, today) ? '今天送過了' : `好感 Lv.${info.level}${home.includes(no) ? '・入住中' : ''}`));
       return b;
     }));
@@ -3715,7 +3715,7 @@ $('fossil-offers').addEventListener('click', event => {
     return [head, ...nos.map(no => {
       const c = CHARACTERS[no]; const b = document.createElement('button'); b.type = 'button'; b.className = 'fossil-pick'; b.dataset.pick = no;
       b.disabled = state.fossils < pickCost(CHARACTERS, no);
-      const img = document.createElement('img'); img.alt = ''; loadWithFallback(img, characterSources(c.image));
+      const img = document.createElement('img'); img.alt = ''; loadWithFallback(img, thumbSources(c.image));
       b.append(img, `${noLabel(c.no)} · ${pickCost(CHARACTERS, no)}`); return b;
     })];
   }));
@@ -4275,14 +4275,14 @@ var errandChoice = null; // { place } 或 { task }
 var errandPicked = [];
 var recallAsk = null; // 正在問「要叫回來嗎？」的那趟 id
 var announcedBack; // var：renderAll 在檔案尾端宣告之前就會跑
-function siangImg(no, cls = '') {
+function siangImg(no, cls = '', big = false) { // 格子裡用小圖；旅行照片、明信片這種大張的 big
   const img = document.createElement('img'); img.alt = CHARACTERS[no].name; img.draggable = false; if (cls) img.className = cls;
-  loadWithFallback(img, characterSources(CHARACTERS[no].image)); return img;
+  loadWithFallback(img, (big ? characterSources : thumbSources)(CHARACTERS[no].image)); return img;
 }
 function tripCard(entry) {
   const card = document.createElement('div'); card.className = 'trip-card'; card.dataset.place = entry.place || 'home';
   const bg = document.createElement('img'); bg.className = 'trip-card__img'; bg.alt = ''; bg.src = `assets/places/${entry.place || (entry.task ? `home-${entry.task}` : 'home')}.webp`; bg.onerror = () => bg.remove();
-  const who = document.createElement('div'); who.className = 'trip-card__who'; who.append(...entry.nos.map(no => siangImg(no)));
+  const who = document.createElement('div'); who.className = 'trip-card__who'; who.append(...entry.nos.map(no => siangImg(no, '', true)));
   const tag = document.createElement('span'); tag.className = 'trip-card__tag'; const spot = PLACES[entry.place] || HOME_TASKS[entry.task]; tag.textContent = `${spot?.emoji || ''} ${spot?.name || ''}`;
   card.append(bg, who, tag);
   if (entry.story) { const st = document.createElement('span'); st.className = 'trip-card__story'; st.textContent = '📖'; card.append(st); }
@@ -4481,7 +4481,7 @@ function postcardTrip(no, county) {
 function showPostcard(county) {
   const no = COUNTY_CHARACTER[county]; const c = CHARACTERS[no]; const at = state.errands.cards?.[county];
   const card = $('postcard-view-card'); const bg = mkEl('img', 'postcard-view__bg'); bg.alt = ''; bg.src = 'assets/places/faraway.webp'; bg.onerror = () => bg.remove();
-  card.replaceChildren(bg, siangImg(no, 'postcard-view__siang'), mkEl('span', 'postcard-view__stamp', county));
+  card.replaceChildren(bg, siangImg(no, 'postcard-view__siang', true), mkEl('span', 'postcard-view__stamp', county));
   $('postcard-view-date').textContent = at ? `${new Date(at).toLocaleDateString('zh-TW')} 收到` : '';
   $('postcard-view-title').textContent = `${county}的家鄉明信片`;
   const msg = $('postcard-view-msg'); msg.replaceChildren(document.createTextNode(c.line || ''), mkEl('span', 'postcard-view__sign', `— ${c.name}`));
@@ -5726,7 +5726,7 @@ function sideNews(now) {
 function sideFaces(series) {
   const nos = Object.keys(CHARACTERS).filter(no => CHARACTERS[no].series === series);
   const box = el('div', 'side-faces');
-  for (const no of nos) { const w = el('span', state.dex[no] ? '' : 'is-off'); const img = document.createElement('img'); img.src = `assets/characters/${CHARACTERS[no].image}.webp`; img.alt = state.dex[no] ? CHARACTERS[no].name : '還沒遇見'; img.loading = 'lazy'; w.append(img); box.append(w); }
+  for (const no of nos) { const w = el('span', state.dex[no] ? '' : 'is-off'); const img = document.createElement('img'); img.alt = state.dex[no] ? CHARACTERS[no].name : '還沒遇見'; img.loading = 'lazy'; loadWithFallback(img, thumbSources(CHARACTERS[no].image)); w.append(img); box.append(w); }
   return box;
 }
 function sideLineSection(line, now, { weekly = null, preview = false } = {}) {
@@ -5956,7 +5956,7 @@ function studioOpen() {
   return (sch.state === 'battle' || sch.state === 'shop') && studio.isOpen(events.eventNow(state));
 }
 const studioActive = () => events.eventDef(studio.EVENT_ID) && studioOpen();
-const studioPortrait = no => { const img = el('img', 'studio-bubble__face'); img.alt = ''; loadWithFallback(img, characterSources(CHARACTERS[no].image)); return img; };
+const studioPortrait = no => { const img = el('img', 'studio-bubble__face'); img.alt = ''; loadWithFallback(img, thumbSources(CHARACTERS[no].image)); return img; };
 // 底部的小對話泡泡：頭像（還沒遇見＝剪影）＋名字＋台詞，點一下或 7 秒後收起
 function studioBubble(no, text, { who = null, sub = '' } = {}) {
   document.querySelector('.studio-bubble')?.remove();
@@ -6930,7 +6930,7 @@ function renderArchive() {
     const shown = archiveSeries === 'all' ? bo.list : bo.list.filter(x => seriesOf(x) === archiveSeries);
     for (const x of shown.filter(x => x.story)) {
       const det = el('details', 'archive-card archive-story'); const sum = el('summary');
-      const img = document.createElement('img'); img.className = 'archive-face'; img.alt = ''; loadWithFallback(img, characterSources(x.image));
+      const img = document.createElement('img'); img.className = 'archive-face'; img.alt = ''; loadWithFallback(img, thumbSources(x.image));
       sum.append(img, el('b', '', `${x.name} · Lv.${x.level}`)); det.append(sum, storyBox(x.story));
       if (x.lines.length) { const ul = el('ul', 'archive-lines'); ul.append(...x.lines.map(l => el('li', '', `Lv.${l.level}「${l.text}」`))); det.append(ul); }
       body.append(det);

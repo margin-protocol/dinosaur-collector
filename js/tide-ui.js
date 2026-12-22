@@ -1,7 +1,7 @@
 // 骰命之書 II《潮汐之下》的畫面（12/9 試玩版：CH01～02，測試服）。
 // 封面（調查檔五格）→ 選職業 → 選三位同行居民 → 選存檔格 → 章節（場景正文、文件、擲骰、選項）→ 章末休息、存進調查檔。
 // 規則在 tide.js，劇本在 tide-chNN.js（tools/tide-script.mjs 轉的）。存檔一律走 update(fn)，擲骰先存再畫，重開不能重擲。
-import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
+import { CHARACTERS, thumbSources, loadWithFallback } from './eggs.js';
 import { classOf, coverOf } from './dice.js';
 import { BOOK, ART, PROFS, PROF_ORDER, NPCS, ITEMS, HATCH, CHAPTERS, SLOTS, COMP_PROF, COMP_SKILLS, QICHUAN_PROF, QICHUAN_ORDER, loadChapter, sceneArt, npcArt, npcGhost, musicFor, profArt } from './tide-data.js';
 import * as tide from './tide.js';
@@ -297,7 +297,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       root.innerHTML = `<div class="tide">${mode === 'prof' ? profHtml() : mode === 'team' ? teamHtml() : mode === 'slot' ? slotHtml() : coverHtml()}</div>`;
     }
     // 頭像：選同行、休息畫面的同行台詞都要載（湘 12/10 試玩：休息畫面小頭像是黑圈）
-    for (const img of root.querySelectorAll('img[data-no]')) { const ch = CHARACTERS[img.dataset.no]; if (ch) loadWithFallback(img, img.dataset.cover ? compArt(img.dataset.no, img.dataset.cover) : characterSources(ch.image)); }
+    for (const img of root.querySelectorAll('img[data-no]')) { const ch = CHARACTERS[img.dataset.no]; if (ch) loadWithFallback(img, img.dataset.cover ? compArt(img.dataset.no, img.dataset.cover) : thumbSources(ch.image)); }
   }
   const scrollTop = () => { const f = root.querySelector('.tide-feed'); (f || root).scrollIntoView({ block: 'start' }); window.scrollTo(0, 0); };
 

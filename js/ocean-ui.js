@@ -4,11 +4,11 @@
 import { LETTERS, OCEAN_TITLE, OCEAN_PROLOGUE, OCEAN_SECRETS, letterOf, partOf, LAST_STORY } from './ocean-letters.js';
 import { GLOSS } from './ocean-gloss.js';
 import { ensureOcean, nextBottle, openBottle, answer, reply, solved, storyDone } from './ocean.js';
-import { CHARACTERS } from './eggs.js';
+import { CHARACTERS, thumbSources } from './eggs.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nameOf = (no) => CHARACTERS[no]?.name || no || '';
-const artOf = (no) => (CHARACTERS[no] ? `assets/characters/${CHARACTERS[no].image}.webp` : '');
+const artOf = (no) => (CHARACTERS[no] ? thumbSources(CHARACTERS[no].image)[0] : '');
 const SENDERS = ['OC-007', 'OC-004', 'OC-008', 'OC-010', 'OC-006', 'OC-005', 'OC-003', 'OC-009', 'OC-011', 'OC-002', 'OC-001']; // 第 13 封信裡出現的順序
 
 // 英文句子：每個字包成可以點的 span；*斜體* 照原樣

@@ -10,6 +10,9 @@
 去背要好看還是得人看：頭髮、頭紗、半透明的地方，用 --preview 的圖確認一次。
 """
 import argparse
+import subprocess
+import sys
+from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
 CANVAS, FEET, TOP_MIN, SIDE_MIN = 1024, 940, 40, 24
@@ -103,3 +106,5 @@ if __name__ == '__main__':
         checker(out).convert('RGB').save(a.preview)
     bottom = out.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox()
     print(f'{a.out}: 1024×1024，畫面範圍 y={bottom[1]}～{bottom[3] - 1}（腳底要在 936～941）')
+    if Path(a.out).resolve().parent == Path(__file__).resolve().parent.parent / 'assets' / 'characters':  # 圖鑑格子用的小圖一起做好
+        subprocess.run([sys.executable, str(Path(__file__).with_name('resident-thumbs.py'))], check=True)

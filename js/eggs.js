@@ -927,6 +927,22 @@ export function characterSources(image) {
   ];
 }
 
+// 一次排很多位的格子（圖鑑、選隊、選夥伴…）放 300px 小圖，點開才載原圖。小圖用 tools/resident-thumbs.py 做，沒有就退回原圖（健檢 E17，湘 12/23）
+export function thumbSources(image) {
+  return [`assets/characters/thumb/${image}.webp`, ...characterSources(image)];
+}
+// 點開大圖：先放格子裡已經有的小圖，原圖下載好再換上去，中間不會空一塊
+export function loadFull(img, image) {
+  loadWithFallback(img, thumbSources(image));
+  img.dataset.full = image;
+  const full = new Image();
+  full.onload = async () => {
+    await full.decode?.().catch(() => {});
+    if (img.dataset.full === image && !/_placeholder/.test(full.src)) { img.onerror = null; img.src = full.src; }
+  };
+  loadWithFallback(full, characterSources(image));
+}
+
 // 讓 <img> 在載入失敗時自動換下一個候選路徑
 // 載入圖片，失敗就依序換下一個來源（最後通常是佔位圖）。
 // 網路不穩時（例如 LTE 斷一下）第一個來源會先重試一次；如果最後落到佔位圖，
