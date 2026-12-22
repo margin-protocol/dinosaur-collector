@@ -55,11 +55,11 @@ const said = (pairs) => pairs.map(([who, t]) => `${who}：「${t}」`);
 
 const base = { chapter: 'dice', skin: '', endSmall: `異世 ${BOOK.code} · 骰命之書`, closeLabel: '繼續' };
 
-export function openingStory(team) {
+export function openingStory(team, end = {}) { // end：從封面看開場時換結尾那兩行（endNote、closeLabel）
   const actors = actorsFor(team);
   const lines = linesOf(OPENING); const cut = lines.findIndex((l) => l.includes('圖書館消失'));
   const beats = [{ card: `骰命之書《${BOOK.title}》`, sub: BOOK.quote }, ...stageLines(lines.slice(0, cut), { bgKey: 'dice:home', act: '空白的書', actors }), ...stageLines(lines.slice(cut), { bgKey: 'dice:town', act: '艾瑟蘭', actors })];
-  registerStory('dice:opening', { ...base, title: BOOK.title, subtitle: '開場', endTitle: `《${BOOK.title}》・開場`, endNote: '選好三位同行者，就翻開第一頁吧。', closeLabel: '選同行者', beats }, { actors, bg: SCENE_SRC });
+  registerStory('dice:opening', { ...base, title: BOOK.title, subtitle: '開場', endTitle: `《${BOOK.title}》・開場`, endNote: '選好三位同行者，就翻開第一頁吧。', closeLabel: '選同行者', ...end, beats }, { actors, bg: SCENE_SRC });
   return 'dice:opening';
 }
 

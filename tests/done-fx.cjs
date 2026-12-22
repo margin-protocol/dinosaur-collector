@@ -50,5 +50,24 @@ assert.equal(await p.locator('dialog.dfx-card[open]').count(),0,'換存檔不跳
 // 成就入口的數字不是紅底
 const bg=await p.locator('#achievement-badge').evaluate(e=>getComputedStyle(e).backgroundColor);
 assert.notEqual(bg,'rgb(194, 31, 60)','成就角標不用紅色');
+// 骰命副本走到一半：成就先排隊，回封面才跳；排隊時陸續達成的合成一張；真的跳出來才算通知過（12/22 健檢 E2，湘選做）
+if(await p.evaluate(async()=>(await import('/js/dice.js')).storyOpen())){
+const noted=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('siang-collector:achievements-notified:v1')||'[]'));
+const theater=async()=>{await p.waitForTimeout(250);await p.evaluate(()=>{const d=document.getElementById('chapter-epilogue');if(d.open)d.close();});await p.waitForTimeout(200);};
+// 目前已經達成的先算領過，重開後只剩這一段要測的
+await p.evaluate(async()=>{const {updateState}=await import('/js/state.js'),{achievementStatus}=await import('/js/achievements.js'),{CHARACTERS}=await import('/js/eggs.js');await updateState(s=>{s.achievements.claimed=achievementStatus(s,CHARACTERS).filter(a=>a.done).map(a=>a.id);});});
+await p.reload();await p.waitForTimeout(1800);await clear();
+await p.evaluate(()=>document.getElementById('open-dice').click());await p.waitForTimeout(200);
+await p.evaluate(()=>document.querySelector('[data-act="start"]').click());await theater();
+for(const no of ['001','002','003'])await p.click(`#dice-root [data-pick="${no}"]`);
+await give("s.hatched=10;");await p.click('#dice-root [data-act="go"]');await theater();await p.waitForTimeout(1500); // 存檔後重畫：達成「熟練的飼養員」
+assert.equal(await p.locator('.dfx-stamp,dialog.dfx-card[open]').count(),0,'遭遇中不跳成就卡');assert.ok(!(await noted()).includes('hatch-10'),'還沒跳出來就不算通知過');
+await give("s.hatched=30;");await p.click('#dice-root [data-opt="0"]');await p.waitForTimeout(1500); // 又達成「孵化室常客」
+assert.equal(await p.locator('.dfx-stamp,dialog.dfx-card[open]').count(),0,'擲骰結果也不跳');
+await p.click('#dice-root [data-act="cover"]');
+const stamp=p.locator('.dfx-stamp.is-ach');await stamp.waitFor({timeout:6000});
+assert.match(await stamp.locator('.dfx-stamp__text b').textContent(),/達成 \d+ 個成就/);assert.match(await stamp.locator('.dfx-stamp__text span').textContent(),/「熟練的飼養員」「孵化室常客」/);
+const after=await noted();assert.ok(after.includes('hatch-10')&&after.includes('hatch-30'),'跳出來就記成通知過');
+await p.waitForTimeout(4300);assert.equal(await p.locator('.dfx-stamp').count(),0,'只跳一張');}
 assert.deepEqual(errs,[]);
 console.log('done-fx ok');await b.close();})().catch(e=>{console.error(e);process.exit(1);});

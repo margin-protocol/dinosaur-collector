@@ -17,6 +17,8 @@ const PREF = 'siang-collector:theme:v1';
   await p.reload();
   // 等開遊戲的第一次存檔（含住首頁的每日好感）寫完再記下原始存檔
   await p.waitForFunction(k => JSON.parse(localStorage.getItem(k)).affection?.['001']?.home, KEY, { timeout: 5000 });
+  // 數字等高等寬（湘 11/17）：不能被元件的 font: 簡寫蓋掉，不然 1 會長得像 I（12/22 健檢 E3）
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('body *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && /\d/.test(n.textContent)) && !/lining-nums tabular-nums/.test(getComputedStyle(e).fontVariantNumeric)).map(e => e.className || e.id)), [], '每個數字都是等高等寬');
   const originalSave = await p.evaluate(k => localStorage.getItem(k), KEY);
   const room = await p.evaluate(() => localStorage.getItem('siang-collector:residents:v1'));
   const palettes = process.env.LIGHT_THEMES ? ['cream', 'sakura', 'daylight'] : ['cream', 'sakura', 'daylight', 'lilac', 'mint', 'blue', 'rose'];

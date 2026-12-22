@@ -9,12 +9,12 @@
 // screen: 控制室大螢幕上的字 { lines, count（{n} 依序換數字）, stamp（紅章）, alert, fade }；prop 'notes'：飄音符。
 // card: 全黑轉場字卡（over: 疊在畫面上；boom: 白光大字；seat: 名片登場，pre 放名字上面那行）；plate／quote 見 render；flash: 'soft' | 'big' 打雷閃光。
 import { startTheaterMusic, stopTheaterMusic, musicOn, setMusicOn, nudgeTheaterMusic, pauseForHidden, playSfx } from './theater-music.js';
-import { characterSources, loadWithFallback, CHARACTERS } from './eggs.js';
+import { characterSources, loadWithFallback, CHARACTERS, characterDef } from './eggs.js';
 
 const STORY = 'assets/storybooks/chapter-one/', STORY2 = 'assets/storybooks/chapter-two/', STORY3 = 'assets/storybooks/chapter-three/', STORY4 = 'assets/storybooks/chapter-four/';
 const ACTORS = {
   siang: { name: '原味小湘', src: characterSources(CHARACTERS['001'].image) },
-  ws142: { name: '準時下班・小湘', src: characterSources(CHARACTERS['142'].image) }, // 第五章終章（湘 12/11 選全章由 142 演）
+  ws142: { name: '準時下班・小湘', src: characterSources(characterDef('142').image) }, // 第五章終章（湘 12/11 選全章由 142 演）。她是排定日期才出現的居民，手機日期早於那天時 CHARACTERS 查不到，用 characterDef 才不會讓整個遊戲打不開
   king: { name: '焦糖大王', src: ['assets/enemies/chapter-01/ch1-boss-caramel-king.webp'] },
   kingCry: { name: '焦糖大王', src: [`${STORY}king-shy.webp`] },
   mochi: { name: '偷吃鬼糰子', src: ['assets/enemies/chapter-01/ch1-01-mochi-thief.webp'] },

@@ -22,6 +22,7 @@
 .dice-panel h2 { font-size: 18px; display: flex; justify-content: space-between; align-items: baseline; }
 .dice-panel h2 span { font-family: var(--font-mono); font-size: 13px; color: var(--d-gold); }
 .dice-lead { font-size: 15px; }
+.dice-need { display: block; margin-bottom: 2px; font-size: 17px; color: var(--d-gold); }
 .dice-note { font-size: 13px; color: var(--d-muted); }
 .dice-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .dice-primary {

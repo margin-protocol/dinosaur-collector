@@ -17,13 +17,19 @@ const candles = (n) => `<span class="dice-candles" aria-label="燭火 ${n} 盞">
 const sceneBg = (k) => `background-image:linear-gradient(180deg, rgba(20,12,12,.4), rgba(20,12,12,.9)),url('assets/scene/dice/${k}.webp')`;
 const nameOf = (no) => CHARACTERS[no]?.name || no;
 const clsName = (no) => CLASSES[dice.classOf(no, CHARACTERS)].name;
+// 開場看過了沒（只記在這支手機）：居民不夠的人可以先看開場，湊齊三位翻開書時就不用再看一次
+const OPENING_KEY = 'siang-collector:dice-opening:v1';
+const openingSeen = () => { try { return localStorage.getItem(OPENING_KEY) === '1'; } catch { return false; } };
+const markOpening = () => { try { localStorage.setItem(OPENING_KEY, '1'); } catch {} };
 
-export function createDiceBook({ root, getState, update, playTheater, toast = () => {} }) {
+export function createDiceBook({ root, getState, update, playTheater, toast = () => {}, goIncubate = () => {} }) {
   let mode = null; let pick = []; let filter = 'all'; let busy = false; let lastResult = null; let finalNote = ''; let sel = null; let note = ''; let scoutFx = false;
 
   const st = () => getState();
   const d = () => st().dice || {};
   const run = () => d().run || null;
+  const ownedNos = () => { const dex = st().dex || {}; return Object.keys(CHARACTERS).filter((no) => dex[no]); };
+  const lacking = () => Math.max(0, dice.TEAM_SIZE - ownedNos().length); // 還差幾位才湊得到三位同行者
 
   function portrait(img, no) { const ch = CHARACTERS[no]; if (!ch) return; img.alt = ch.name; loadWithFallback(img, characterSources(ch.image)); }
   function fillPortraits() { for (const img of root.querySelectorAll('img[data-no]')) portrait(img, img.dataset.no); }
@@ -54,6 +60,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       return `<button type="button" class="dice-page${on ? ' is-seen' : ''}" data-replay="${on ? p : ''}" ${on ? '' : 'disabled'} aria-label="${on ? `重看命運書頁 ${pg.num}《${pg.title}》` : `命運書頁 ${pg.num}：還沒翻到`}"><b>${pg.num}</b><span>${on ? esc(pg.title) : '？？？'}</span><small>${on ? esc(pg.ach) : '尚未寫下'}</small></button>`;
     }).join('');
     const r = run(); const open = IS_TEST || dice.storyOpen();
+    const short = r || !open ? 0 : lacking(); // 不夠三位：封面先講條件，不要讀完整段開場才知道不能玩（12/22 健檢 E2，湘選做）
     return `<header class="dice-cover">
         <img class="dice-cover__egg" src="assets/eggs/dice/shell.webp" alt="">
         <small>異世 ${BOOK.code}・跑團副本</small><h1>${BOOK.name}《${BOOK.title}》</h1><p class="dice-cover__quote">${esc(BOOK.quote)}</p>
@@ -63,9 +70,10 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       <section class="dice-panel dice-panel--start">
         ${r ? `<p class="dice-lead">書還翻在<b>${r.at === 'E13' ? '最後一格' : esc(ENCOUNTERS[r.at].title)}</b>。同行：${r.team.map(nameOf).map(esc).join('、')}</p><button type="button" class="dice-primary" data-act="resume">繼續翻頁</button>`
         : !open ? `<p class="dice-lead">這個故事已經結束了。翻過的命運書頁、遇見的居民和稱號都會一直留著，可以隨時回來重看。</p>`
+        : short ? `<p class="dice-lead"><b class="dice-need">翻開這本書需要 ${dice.TEAM_SIZE} 位居民</b>${short < dice.TEAM_SIZE ? `你現在有 ${dice.TEAM_SIZE - short} 位，` : '你身邊還沒有居民，'}再孵出 ${short} 位就能出發。開場故事現在就能看。</p><button type="button" class="dice-primary" data-act="incubate">去培育</button>`
         : `<p class="dice-lead">選三位同行者，帶${'零一二三四五六七八九'[BOOK.candles]}盞燭火走進地城。每個遭遇選一種做法、擲一顆二十面骰，加上能力加值，大於等於「難度」就成功。失敗會熄掉一盞燭火，全部熄了，這本書就會先闔上。路上可以自己選岔路、進小房間找道具，每位職業還有一招，一趟能用一次。</p>${tixHtml()}<button type="button" class="dice-primary" data-act="start" ${Number.isFinite(dice.tixLeft(st())) && dice.tixLeft(st()) <= 0 ? 'disabled' : ''}>${d().runs ? '再翻一次' : '翻開書'}</button>`}
-        ${open ? dailyHtml() : ''}
-        <div class="dice-row"><button type="button" class="dice-text" data-act="opening">重看開場</button>${Number.isFinite(d().notice) ? '<button type="button" class="dice-text" data-act="notice">重看公會告示</button>' : ''}${all ? '<button type="button" class="dice-text" data-act="library">夜晚的圖書館</button>' : ''}</div>
+        ${open && !short ? dailyHtml() : ''}
+        <div class="dice-row"><button type="button" class="dice-text" data-act="opening">${short ? '先看開場' : '重看開場'}</button>${Number.isFinite(d().notice) ? '<button type="button" class="dice-text" data-act="notice">重看公會告示</button>' : ''}${all ? '<button type="button" class="dice-text" data-act="library">夜晚的圖書館</button>' : ''}</div>
       </section>
       ${sidesHtml()}
       <section class="dice-panel dice-panel--pages"><h2>命運書頁 <span>${seen.length}／${PAGE_ORDER.length}</span></h2>
@@ -94,7 +102,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
 
   // ── 選同行者 ──
   function teamHtml() {
-    const s = st(); const owned = Object.keys(CHARACTERS).filter((no) => s.dex?.[no]);
+    const owned = ownedNos();
     const coverNos = Object.values(COVER).flatMap((c) => c.nos);
     const ordered = [...owned.filter((no) => coverNos.includes(no)).sort((a, b) => coverNos.indexOf(a) - coverNos.indexOf(b)), ...owned.filter((no) => !coverNos.includes(no))];
     const list = ordered.filter((no) => filter === 'all' || dice.classOf(no, CHARACTERS) === filter);
@@ -494,9 +502,10 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     }
     if (act === 'start') {
       if (!IS_TEST && !dice.storyOpen()) return render();
+      if (lacking()) return render();
       if (dice.tixLeft(st()) <= 0) { toast('今天的冒險卷用完了，明天再來翻開書吧。'); return render(); }
       mode = 'team'; pick = (d().team || []).filter((no) => st().dex?.[no]);
-      if (!d().runs) { render(); await theater(openingStory(pick)); }
+      if (!d().runs && !openingSeen()) { render(); await theater(openingStory(pick)); markOpening(); }
       return render();
     }
     if (act === 'go') {
@@ -517,7 +526,8 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     }
     if (act === 'resume') { mode = 'run'; const r = run(); return r?.end ? finish() : r?.at === 'E13' && !d().hatched ? afterStep() : render(); }
     if (act === 'cover') { mode = 'cover'; lastResult = null; return render(); }
-    if (act === 'opening') { await theater(openingStory(d().team || [])); return; }
+    if (act === 'opening') { const n = lacking(); await theater(openingStory(d().team || [], { closeLabel: '回到封面', ...(n ? { endNote: `再孵出 ${n} 位居民，就能翻開第一頁。` } : {}) })); markOpening(); return; }
+    if (act === 'incubate') { goIncubate(); return; }
     if (act === 'pv') { openPv(); return; }
     if (act === 'library') { await theater(libraryStory()); return; }
     if (act === 'notice') { await theater(noticeStory(d().team || [])); return; }

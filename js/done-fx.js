@@ -3,6 +3,7 @@
 // 三種樣式給湘挑：A 解鎖小卡（要按）、B 書頁蓋章（自己收起、點了去看）、C 頂部書籤條（不擋畫面）。
 // showDone({ kind, eyebrow, title, sub, img, icon, stamp, goLabel, go }, style)
 //   kind：dex 圖鑑｜ach 成就｜title 稱號｜level 升級；img 有圖就放圖（居民立繪），沒有就放 icon（emoji）
+//   fill()：輪到這張跳出來時才呼叫，回傳 { title, sub }；回傳 null 就不跳（排隊時內容會變的用這個，例如成就）
 // 不用紅點：只有演出本身，不在入口留角標。
 
 const KIND = {
@@ -61,6 +62,7 @@ function next() {
   const o = queue[0];
   if (o.img && !o.ready) { o.ready = true; preload(o).finally(next); return; }
   queue.shift();
+  if (o.fill) { const late = o.fill(); if (!late) { next(); return; } Object.assign(o, late); }
   o.sealDate ??= today();
   const done = () => setTimeout(next, 260);
   if (o.style === 'b') stampCard(o, done);

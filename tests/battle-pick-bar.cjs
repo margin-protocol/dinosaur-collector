@@ -1,4 +1,5 @@
 // 選隊排序（玩家 11/29）：推薦（加成分區）／系列／戰力，記在裝置上；頭像下面寫短名字；一般關卡和墨痕活動關卡都有
+// 12/22 健檢 E3（湘選做）：「紅絲帶・小湘」寫紅絲帶；短名字一樣的下面多一行（系列或稱呼），全部 250 位擺在一起也分得出來
 // 預覽：SHOT=dir W=390 THEME=sakura
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
@@ -47,4 +48,14 @@ await p.evaluate(()=>document.querySelector('#battle-map .battle-stage-card:not(
 assert.ok(await p.locator('#battle-stage').isVisible(),'一般關卡打開了');assert.ok(!(await p.locator('#battle-enemy-stage').textContent()).includes('墨'));
 assert.equal(await p.locator('#battle-pick-bar [data-pick="series"]').getAttribute('aria-pressed'),'true');
 assert.deepEqual(JSON.parse(await p.evaluate(()=>localStorage.getItem('siang-collector:battle-pick:v1'))),{sort:'series'});
+// 只有一位聞止水、簡牧陽時不多寫；全部居民都在時，名字＋小字沒有兩格一樣
+assert.equal(await p.locator('#battle-siangs .errand-siang__who').count(),0,'沒有同名就不多一行');
+await p.evaluate(async()=>{const {CHARACTERS}=await import('/js/eggs.js');const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.dex=Object.fromEntries(Object.keys(CHARACTERS).map(n=>[n,{at:'x'}]));localStorage.setItem(k,JSON.stringify(s));});
+await p.reload();await p.waitForTimeout(500);await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.getElementById('open-battle').click();document.querySelector('[data-battle-tab="main"]')?.click();});await p.waitForTimeout(500);
+await p.evaluate(()=>document.querySelector('#battle-map .battle-stage-card:not([disabled])').click());await p.waitForTimeout(500);await p.evaluate(()=>{const d=document.getElementById('chapter-epilogue');if(d.open)d.close();});
+const cells=await p.$$eval('#battle-siangs .errand-siang',bs=>bs.map(b=>({no:b.dataset.siang,name:b.querySelector('.errand-siang__name').textContent,who:b.querySelector('.errand-siang__who')?.textContent||''})));
+const of=no=>{const c=cells.find(x=>x.no===no);return `${c.name}|${c.who}`;};
+assert.ok(cells.length>200);assert.equal(cells.filter(c=>c.name==='小湘').length,0,'沒有只寫「小湘」的');
+assert.equal(of('127'),'紅絲帶|');assert.equal(of('NL-006'),'程不言|冬日');assert.equal(of('SX-009'),'簡牧陽|靈猴');assert.equal(of('SX-011'),'簡牧陽|迎福');assert.equal(of('130'),'ㄊㄧ|奉公守法');
+assert.equal(new Set(cells.map(c=>`${c.name}|${c.who}`)).size,cells.length,'每一格都分得出來');
 assert.equal(errs.length,0,errs.join('\n'));console.log('battle-pick-bar: sort boost/series/power, names, saved, both stage kinds PASS');await b.close();})().catch(e=>{console.error(e);process.exit(1)});

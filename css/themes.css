@@ -260,7 +260,8 @@ html { background:var(--t-bg); }
   --font-latin: var(--font-serif-mix);
   --font-mono: var(--font-serif-mix);
 }
-body, button, input, select, textarea { font-variant-numeric: lining-nums tabular-nums; }
+/* 元件的 font: 簡寫會把數字樣式清回預設（1 看起來像字母 I），所以每個元素都要寫，不能只寫在 body */
+*, *::before, *::after { font-variant-numeric: lining-nums tabular-nums !important; }
 :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .letter-item .letter-star { color:#c0841a; }
 :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .letter-empty { color:var(--t-muted); }
 :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .letter-tabs small { background:#00000012; }
