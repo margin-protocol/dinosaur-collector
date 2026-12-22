@@ -29,7 +29,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     const home = xia.joined(s).filter((id) => !away.includes(id)).sort((a, b) => (a === 'xiang' ? -1 : b === 'xiang' ? 1 : 0));
     const fossils = getState().fossils || 0;
     // 有分層圖的階段（ROOM_LAYERS）：家具照原圖位置疊上去，人跟家具一起依腳的高低排前後；沒有的照舊用固定位置＋單張圖
-    const room = ROOM_LAYERS[xia.houseLevel(s)]; const spots = room ? ROOM_PEOPLE : PEOPLE_SPOT;
+    const room = ROOM_LAYERS[xia.houseLevel(s)]; const spots = room ? room.people || ROOM_PEOPLE : PEOPLE_SPOT;
     const tableZ = room ? Math.round(room.layers.table[1] + room.layers.table[3]) : 0;
     const decor = DECOR_ORDER.map((id) => { const d = DECOR[id]; const p = DECOR_SPOT[id]; const on = s.decor[id]; const lock = d.owner && !s.people[d.owner]?.joined;
       const L = room?.layers[id]; const needTable = room && ON_TABLE.includes(id) && !s.decor.table;
@@ -47,7 +47,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     return `<header class="xia-hero${night ? ' is-night' : ''}${arrange ? ' is-arrange' : ''}">
       <div class="xia-room${room ? ' is-layered' : ''}" style="--house:url('${new URL(h.bg, document.baseURI).href}')">
         ${room ? `<div class="xia-room__things">${decor}${people}</div>` : `<div class="xia-room__things">${decor}</div><div class="xia-room__people">${people}</div>`}
-        ${!arrange && xi >= 0 ? `<p class="xia-bubble" style="left:${Math.min(62, Math.max(4, sx - 14))}%;bottom:${sb + 24}%">${esc(say)}</p>` : ''}
+        ${!arrange && xi >= 0 ? `<p class="xia-bubble" style="${sb + 24 > 58 ? `left:${Math.min(52, sx + 9)}%;bottom:${sb + 12}%` : `left:${Math.min(62, Math.max(4, sx - 14))}%;bottom:${sb + 24}%`}">${esc(say)}</p>` : ''}
         <div class="xia-hero__top"><div><h1>${XIA.name}</h1><span class="xia-chip">${esc(h.name)}・Lv.${xia.houseLevel(s)}</span></div>
           <button type="button" class="xia-arrange" data-act="arrange" aria-pressed="${arrange}">${arrange ? '✓ 擺好了' : '🪑 擺設'}</button></div>
         ${!arrange && away.length ? `<div class="xia-away"><small>出門中</small><div>${away.map((id) => `<img src="${PEOPLE[id].face}" alt="${esc(PEOPLE[id].name)}出門中">`).join('')}</div></div>` : ''}

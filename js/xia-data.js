@@ -19,7 +19,7 @@ export const BROTHERS = ['du', 'cheng', 'xu', 'you', 'lin', 'jian'];
 // 家宅四階段：portions＝每天能準備幾份晚餐（給哥哥的，小湘自己另算）
 export const HOUSES = {
   1: { name: '漏風的公寓', portions: 2, bg: 'assets/xia/house-1.webp' },
-  2: { name: '第一個家', portions: 3, bg: 'assets/xia/house-2.webp' },
+  2: { name: '第一個家', portions: 3, bg: 'assets/xia/room2/house.webp' }, // 12/22 湘畫的空房間（house-2.webp 還留給前導結尾）
   3: { name: '夏氏宅邸', portions: 5, bg: 'assets/xia/house-3.webp' },
   4: { name: '全員團圓', portions: 8, bg: 'assets/xia/house-4.webp' },
 };
@@ -184,6 +184,25 @@ export const ROOM_LAYERS = {
     textbook: [41.16, 61.19, 12.8, 7.6],
     copybook: [51.75, 60.43, 13.9, 8.84],
     quilt: [64.27, 69.96, 35.73, 29.21],
+  } },
+  // 12/22 Lv.2 透天厝一樓（原圖 art-from-siang/room-lv2/：full、empty、table-only）；電風扇站在桂花前面
+  2: { dir: 'assets/xia/room2/', people: [[30, 45], [86, 34], [8, 20], [88, 10], [56, 63], [82, 60], [17, 40]],
+    slots: { name: [56, 13], mirror: [88, 22], scallion: [16, 27], quilt: [28, 37], fan: [50, 37], osmanthus: [66, 25], puddings: [76, 36], note: [89, 52],
+      shoes: [12, 52], table: [50, 88], musicbox: [36, 58], firstaid: [64, 58], textbook: [36, 70], copybook: [64, 70] }, layers: {
+    name: [60.68, 2.42, 20.26, 12.91],
+    mirror: [80.39, 4.49, 8.56, 10.7],
+    scallion: [18.23, 15.06, 6.17, 8.08],
+    fan: [52.12, 22.44, 14.0, 14.3, 38],
+    osmanthus: [53.13, 13.33, 20.53, 23.27],
+    puddings: [67.13, 15.61, 18.88, 22.86],
+    note: [77.16, 9.67, 22.84, 40.54],
+    shoes: [0.74, 32.46, 22.93, 24.72],
+    quilt: [18.23, 22.86, 25.78, 17.2],
+    table: [14.92, 47.03, 79.1, 51.93],
+    musicbox: [40.24, 55.94, 10.31, 10.43],
+    firstaid: [55.8, 58.84, 12.98, 9.39],
+    textbook: [33.15, 65.61, 13.35, 8.56],
+    copybook: [48.9, 67.27, 13.9, 9.05],
   } },
 };
 // 有分層圖的房間，人站在地板空著的地方（[中心左右 %, 腳離底部 %]），第一個是小湘
