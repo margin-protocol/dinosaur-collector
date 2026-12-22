@@ -1,6 +1,7 @@
 {
  "note": "同檔名換圖時把路徑加進來：換版時 sw.js 會把這些圖從快取刪掉、重抓新的（只留最近換的就好）",
  "files": [
+  "assets/badges/daily.webp",
   "assets/characters/siang-128-cinavu.webp",
   "assets/characters/siang-131-applicant.webp",
   "assets/characters/siang-088-idea-overload-siang.webp",
