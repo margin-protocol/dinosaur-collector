@@ -318,7 +318,7 @@ function chapter(ch) {
     const move = sc.options.filter((o) => /^[A-Z]$/.test(o.key));
     if (parent && move.length) { sc.options = sc.options.filter((o) => !move.includes(o)); parent.options.push(...move); }
   }
-  // CH10：八個結局 → 〈一個新的生命〉孵化 → 全章完結；BAD END 只在 HP 0 時播（引擎另外處理）
+  // CH10：八個結局 → 〈一個新的生命〉孵化 → 全章完結；BAD END 只在 HP 0 時播：另外輸出成 js/tide-bad.js，任何一章都能播（tide-ui.js badEnd）
   for (const sc of scenes) {
     if (/^結局後事件/.test(sc.id)) { sc.title = sc.id.split('：')[1] || ''; sc.id = 'HATCH'; sc.body = sc.body.filter((b) => !/^條件：/.test(b.p || '')); sc.tail.push({ fx: { go: 'FIN' } }); }
     else if (sc.id === '全章完結畫面') { sc.id = 'FIN'; sc.fin = true; }
@@ -350,7 +350,7 @@ const BG_FILL = {
   '09': { E00: 'BG-MW-059', R01: 'BG-MW-013', R02: 'BG-MW-006', R03: 'BG-MW-033', R04: 'BG-MW-010', E15: 'BG-MW-010' },
   '10': { E01: 'BG-MW-067', E02: 'BG-MW-068', E03: 'BG-MW-069', E04: 'BG-MW-069', E05: 'BG-MW-045', E07: 'BG-MW-070', E08: 'BG-MW-033', E09: 'BG-MW-071',
     'E10-A': 'BG-MW-067', 'E10-B': 'BG-MW-070', 'E10-C': 'BG-MW-045', 'E10-D': 'BG-MW-047', 'E10-E': 'BG-MW-063', 'E10-F': 'BG-MW-070', 'E10-G': 'BG-MW-065',
-    END01: 'CG-MW-END01', END02: 'CG-MW-END02', END03: 'CG-MW-END03', END04: 'CG-MW-END04', END05: 'CG-MW-END05', END06: 'CG-MW-END06', END07: 'CG-MW-END07', END08: 'CG-MW-END08', BAD: 'BG-MW-071', HATCH: 'BG-MW-033' },
+    END01: 'CG-MW-END01', END02: 'CG-MW-END02', END03: 'CG-MW-END03', END04: 'CG-MW-END04', END05: 'CG-MW-END05', END06: 'CG-MW-END06', END07: 'CG-MW-END07', END08: 'CG-MW-END08', BAD: 'BG-MW-006', HATCH: 'BG-MW-033' },
 };
 // 特效：劇本章首有列、場景沒標的，德寶照劇情放（第六座位在 CH04 E04；巨大輪廓在 CH10 牠們的到來、最後的選擇）
 const FX_FILL = { '04': { E04: ['FX-MW-002'], E05: ['FX-MW-002'] }, 10: { E07: ['FX-MW-014'], E09: ['FX-MW-014'] } };
@@ -391,6 +391,8 @@ for (const ch of CHS) {
   speakers(data, ch);
   const js = `// 自動產生，不要手改：node tools/tide-script.mjs（來源 dice-book-2/script/CH${ch}.md）\nexport default ${JSON.stringify(data)};\n`;
   fs.writeFileSync(path.join(OUT, `tide-ch${ch}.js`), js);
+  const bad = data.scenes.find((s) => s.id === 'BAD');
+  if (bad) fs.writeFileSync(path.join(OUT, 'tide-bad.js'), `// 自動產生，不要手改：node tools/tide-script.mjs（來源 dice-book-2/script/CH${ch}.md 的 BAD END）\nexport default ${JSON.stringify({ title: bad.title.replace(/^END\s*/, ''), en: `BAD END｜${bad.en || ''}`, bg: bad.bg, body: bad.body })};\n`);
   console.log(`CH${ch}：${data.scenes.length} 個場景、${data.scenes.reduce((n, s) => n + s.options.length + s.locs.reduce((a, l) => a + l.options.length, 0), 0)} 個選項 → js/tide-ch${ch}.js`);
 }
 if (warns.length) { console.log(`\n${warns.length} 個要看的地方：`); for (const w of warns) console.log(' - ' + w); }

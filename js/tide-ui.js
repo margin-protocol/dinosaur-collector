@@ -5,6 +5,7 @@ import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
 import { classOf, coverOf } from './dice.js';
 import { BOOK, ART, PROFS, PROF_ORDER, NPCS, ITEMS, HATCH, CHAPTERS, SLOTS, COMP_PROF, COMP_SKILLS, QICHUAN_PROF, QICHUAN_ORDER, loadChapter, sceneArt, npcArt, npcGhost, musicFor, profArt } from './tide-data.js';
 import * as tide from './tide.js';
+import BAD from './tide-bad.js';
 import { feedStory, recapStory, compStory, compSay, compArt, coverName } from './tide-theater.js';
 import { TI, tiDue, tiStory } from './tide-ti.js';
 import { startTheaterMusic, stopTheaterMusic, musicOn, setMusicOn, pauseForHidden, playSfx } from './theater-music.js';
@@ -33,6 +34,12 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     const sc = curScene(r);
     const id = feedStory(r.feed, { title: tide.cleanTitle(sc?.title), bg: locBg(r) || sc?.bg || null, // 地點（診所、港口…）用地點自己的圖（湘 12/10 試玩：劇場一直是教堂）
       res: r.res, san: r.san, id: sc?.id || '' });
+    if (!id) return done(false); playTheater(id, () => done(true));
+  });
+  // 生命歸零：先演完這一步，再演湘寫的 BAD END〈未完成的紀錄〉（12/22 湘「要讓人走得到BAD END」）；書頁上也印一份，關掉劇場照樣看得到
+  const stageBad = () => new Promise((done) => {
+    if (run()?.wait?.kind !== 'dead' || !playTheater || !theaterOn()) return done(false);
+    const id = feedStory(BAD.body, { title: BAD.title, bg: BAD.bg, id: 'BAD' });
     if (!id) return done(false); playTheater(id, () => done(true));
   });
   // 劇場演完直接捲到選項（湘 12/11）：剛剛演過的字不用再往下滑一次
@@ -237,7 +244,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       return `<div class="tide-choices">${os.map(btn).join('')}${r.loc ? `<button type="button" class="tide-opt is-leave" data-act="leaveloc">離開這裡</button>` : ''}</div>`;
     }
     if (w.kind === 'push') return `<div class="tide-choices"><p class="tide-note">沒成功。要硬來一次嗎？再擲一次，疲勞 +10；再失敗的後果會更重。</p><button type="button" class="tide-opt" data-push="1">孤注一擲：${esc(w.label)}</button><button type="button" class="tide-opt is-leave" data-push="0">算了</button></div>`;
-    if (w.kind === 'dead') return `<div class="tide-choices"><p class="tide-note-line is-broken">你的生命歸零了。這一章從頭開始，前面章節的調查都還在。</p><button type="button" class="tide-primary" data-act="restart">從這章開頭重新開始</button></div>`;
+    if (w.kind === 'dead') return `<section class="tide-bad">${feedHtml({ ...r, feed: [{ scene: BAD.title, en: BAD.en, bg: BAD.bg }, ...BAD.body] })}</section><div class="tide-choices"><p class="tide-note-line is-broken">生命歸零。這一章從頭來過，前面章節的調查、圖鑑和居民都還在。</p><button type="button" class="tide-primary" data-act="restart">再翻一次這一章</button></div>`;
     if (w.kind === 'end') return `<div class="tide-choices"><div class="tide-end">${(chap.end || []).filter((l) => !/^（/.test(l)).map((l) => `<p>${rich(l)}</p>`).join('')}</div><button type="button" class="tide-primary" data-act="rest">${chap.id === 'CH10' ? '闔上這本書' : tide.stayedAwake(r) ? '等到天亮' : '回灰鷗旅館休息'}</button></div>`;
     if (w.kind === 'rested') {
       const files = t().files || [];
@@ -272,9 +279,9 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       ${r.frags.length ? `<h3>未辨識的旋律（已收集 ${r.frags.length}／4 段）</h3>${[...r.frags].sort((a, b) => a - b).map((n) => `<p class="tide-p">第${'一二三四'[n - 1] || n}段　<em>${FRAG_TEXT[n] || ''}</em></p>`).join('')}` : ''}
       ${tiNotes()}
       <h3>四條數值怎麼看</h3><ul class="tide-legend">
-        <li><b>理智</b>心神檢定擲在理智以下就撐住。30 以下會開始不穩定感知：神秘學、聆聽變好，偵查、心理學變差。章末休息會回一些。</li>
-        <li><b>生命</b>受傷才會掉，歸零這章從頭來過。章末休息 +2。</li>
-        <li><b>共振</b>你和霧汐鎮靠得多近。越高，看得見、聽得見的東西越多，有些事件和碎片要夠高才會出現；80 以上進入深度共振：神秘學、聆聽多一顆好骰，理智損失減半。</li>
+        <li><b>理智</b>心神檢定擲在理智以下就撐住。30 以下會開始不穩定感知：神秘學、聆聽變好，偵查、心理學變差。章末休息會回一點點。</li>
+        <li><b>生命</b>受傷才會掉，有些地方看得出來很危險，走不走你決定。歸零這章從頭來過。章末休息 +2。</li>
+        <li><b>共振</b>你和霧汐鎮靠得多近。越高，看得見、聽得見的東西越多，但也越難再往上；有些事件和碎片要夠高才會出現；80 以上進入深度共振：神秘學、聆聽多一顆好骰，理智損失減半。</li>
         <li><b>疲勞</b>每次檢定 +5，體能、導航和孤注一擲 +10。80 以上每次擲骰都多一顆壞骰。章末休息 −50。</li></ul>
       <h3>技能</h3><div class="tide-skills">${tide.PROF_SKILLS(r.prof).map((x) => `<span${x.v > 20 ? ' class="is-on"' : ''}>${x.k} ${x.v}</span>`).join('')}</div></div></div>`;
   }
@@ -307,7 +314,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     held = !stillMotion() && run()?.feed?.some((e) => e.roll || e.sanity) ? prev : null;
     fresh = true; await render(); fresh = false; if (top) scrollTop();
     startTheaterMusic(track()); // 走進／走出海底房間就換曲
-    const played = await stageFeed(run()); await tiCheck('step');
+    const played = await stageFeed(run()); if (run()?.wait?.kind === 'dead') await stageBad(); else await tiCheck('step');
     spinRolls(); if (played) toChoices();
     // 章末黑幕改成按「回灰鷗旅館休息／闔上這本書」才出來：原本最後一段字還沒讀到就蓋上來（湘 12/11 從頭玩）
   }

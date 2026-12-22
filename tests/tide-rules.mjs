@@ -101,3 +101,27 @@ console.log('檢定疲勞只扣一次：通過');
   }
   console.log(`大失敗 ${blank.ok} 個檢定都有文字；童謠場景只從該進的選項進去：通過`);
 }
+// BAD END 走得到（湘 12/22「要讓人走得到BAD END」）：第八章防波堤一路往下走，六種職業都死得了；全程挑安全的選項不會死
+{
+  const died = {}; const c = CH['08'];
+  for (const prof of PROF_ORDER) for (let n = 0; n < 200; n++) {
+    const run = tide.newRun({ prof }); run.res = 50; tide.startChapter(run, c, rng);
+    run.frames = [{ id: 'E10', pc: c.scenes.find((s) => s.id === 'E10').body.length, phase: 'opts', ret: false }]; run.done = {}; run.loc = null; run.wait = { kind: 'opts', scene: 'E10' };
+    const cp = run.chStart;
+    for (const [scene, key] of [['E10', 'G'], ['E10-防波堤', 'B'], ['E10-水邊', 'B']]) { assert.equal(run.wait.scene, scene); tide.choose(run, c, key, rng); }
+    if (run.wait.kind !== 'dead') { assert.ok(run.hp > 0); assert.equal(run.wait.scene, 'E10', '撐過去就回到調查'); continue; }
+    died[prof] = (died[prof] || 0) + 1;
+    assert.equal(run.hp, 0); assert.equal(tide.finishChapter(run, rng), null, '死了不能直接過章'); assert.equal(run.hatch, undefined);
+    tide.restartChapter(run, c, rng); assert.equal(run.hp, cp.hp); assert.notEqual(run.wait.kind, 'dead'); assert.ok(!run.dead);
+  }
+  for (const prof of PROF_ORDER) assert.ok(died[prof] > 40, `${prof} 走得到 BAD END（${died[prof] || 0}/200）`);
+  const cost = (bs) => (bs || []).some((b) => (b.fx?.stat === 'hp' && (typeof b.fx.d === 'number' ? b.fx.d < 0 : b.fx.d.sign < 0)) || cost(b.then) || cost(b.else));
+  for (const [id, ch] of Object.entries(CH)) for (const s of ch.scenes) {
+    assert.ok(!cost(s.body) && !cost(s.tail) && !s.locs.some((l) => cost(l.body)), `CH${id} ${s.id} 正文會直接扣生命：低生命的存檔會卡死`);
+    const risky = (o) => Object.entries(o.out).some(([k, bs]) => k !== 'push' && cost(bs)); // 孤注可以按「算了」，不算
+    if (s.options.some(risky)) assert.ok(s.options.some((o) => !risky(o)), `CH${id} ${s.id} 每個選項都會扣生命`);
+  }
+  console.log('走下防波堤的死亡次數（每職業 200 趟）', died);
+}
+// 湘 12/22 選 B：共振 30 起減半、60 起三分之一，最少 1
+assert.deepEqual([[0, 5], [29, 5], [30, 5], [59, 1], [60, 5], [99, 1]].map(([r, d]) => tide.resGain(r, d)), [5, 5, 2, 1, 1, 1]);

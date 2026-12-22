@@ -135,9 +135,16 @@ const KEEP = ['v', 'prof', 'team', 'teamSkills', 'slot', 'name', 'start', 'ch', 
 export const snapshot = (run) => clone(Object.fromEntries(KEEP.map((k) => [k, run[k]])));
 
 // ── 數值 ──
+// 湘 12/22 選「B 適中」（10 萬輪模擬：原本 97% 的人共振滿 100、理智結束平均 97）
+// 共振：30 起增加減半、60 起三分之一（最少 1）；劇情給的理智回一半；過夜理智 +1d3；心神檢定撐住多扣 1、沒撐住多扣 3
+export const resGain = (res, d) => (res >= 60 ? Math.max(1, Math.floor(d / 3)) : res >= 30 ? Math.max(1, Math.floor(d / 2)) : d);
+export const SANITY_MORE = [1, 3];
+export const REST_SAN = { n: 1, d: 3, plus: 0, sign: 1 };
+const harsher = (a, k) => (typeof a === 'number' ? a - k : { ...a, plus: (a.plus || 0) + k });
 function stat(run, k, delta, feed = true) {
   if (!delta) return 0;
   if (k === 'res' && delta > 0 && run.prof === '神秘學者') delta = Math.floor(delta * 1.5);
+  if (k === 'res' && delta > 0) delta = resGain(run.res, delta);
   const b = run[k]; run[k] = Math.max(0, Math.min(MAX[k], b + delta));
   const got = run[k] - b;
   if (feed && got) run.feed.push({ stat: k, d: got });
@@ -148,16 +155,17 @@ function stat(run, k, delta, feed = true) {
 function sanity(run, fx, rng, tag) {
   if (run.san <= 0) { const g = rollAmount(fx.sanity[1], rng); stat(run, 'res', Math.abs(g)); return; } // 解體：動搖改成共振
   const r = d(100, rng); const pass = r <= run.san;
-  let loss = Math.abs(rollAmount(fx.sanity[pass ? 0 : 1], rng));
+  const cost = fx.sanity.map((a, i) => harsher(a, SANITY_MORE[i]));
+  let loss = Math.abs(rollAmount(cost[pass ? 0 : 1], rng));
   if (loss && run.res >= 80) loss = Math.max(1, Math.floor(loss / 2));
   if (loss && tag === '海域' && run.prof === '航海員') loss = Math.max(1, Math.floor(loss / 2));
-  run.feed.push({ sanity: { roll: r, san: run.san, pass, loss, say: fx.say, a: amountText(fx.sanity[0]), b: amountText(fx.sanity[1]) } });
+  run.feed.push({ sanity: { roll: r, san: run.san, pass, loss, say: fx.say, a: amountText(cost[0]), b: amountText(cost[1]) } });
   stat(run, 'san', -loss, false);
 }
 
 // 一個結果行
 function apply(run, fx, rng, ctx = {}) {
-  if (fx.stat) { const v = rollAmount(fx.d, rng); stat(run, fx.stat, ctx.tag === '海域' && run.prof === '航海員' && v < 0 && ['san', 'hp'].includes(fx.stat) ? Math.min(-1, Math.ceil(v / 2)) : v); return; }
+  if (fx.stat) { let v = rollAmount(fx.d, rng); if (fx.stat === 'san' && v > 0) v = Math.ceil(v / 2); stat(run, fx.stat, ctx.tag === '海域' && run.prof === '航海員' && v < 0 && ['san', 'hp'].includes(fx.stat) ? Math.min(-1, Math.ceil(v / 2)) : v); return; }
   if (fx.sanity) { sanity(run, fx, rng, ctx.tag); return; }
   if (fx.clue) {
     const had = run.clues[fx.clue];
@@ -442,7 +450,7 @@ export function pray(run, rng = Math.random) {
   return run;
 }
 
-// 一章打完：回旅館休息（SAN +1d6、醫師再 +2、HP +2、疲勞 −50），存快照
+// 一章打完：回旅館休息（SAN +1d3、醫師再 +2、HP +2、疲勞 −50），存快照
 // 這一章最後選了整夜不睡（目前只有第八章「保持清醒」接到章末）
 export const stayedAwake = (run) => run.ch === '08' && run.flags.includes('CH08睡法:清醒');
 // 結局裡留在霧汐鎮的（END06 最後的觀察者）；其他結局都離開
@@ -453,7 +461,7 @@ export function finishChapter(run, rng = Math.random) {
   if (run.wait?.kind !== 'end') return null;
   const rec = [];
   const before = { san: run.san, hp: run.hp, fat: run.fat };
-  if (run.san > 0) stat(run, 'san', rollAmount({ n: 1, d: 6, plus: run.prof === '醫師' ? 2 : 0, sign: 1 }, rng), false);
+  if (run.san > 0) stat(run, 'san', rollAmount({ ...REST_SAN, plus: run.prof === '醫師' ? 2 : 0 }, rng), false);
   // 第八章選「保持清醒」：整夜沒睡，疲勞不歸零，那 +15 帶進第九章（湘 12/11 記者線：原本照樣睡一晚、疲勞清空）
   stat(run, 'hp', 2, false); if (!stayedAwake(run)) stat(run, 'fat', -50, false);
   for (const k of ['san', 'hp', 'fat']) if (run[k] !== before[k]) rec.push({ stat: k, d: run[k] - before[k] });
