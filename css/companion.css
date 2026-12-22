@@ -40,6 +40,9 @@ body[data-view="home"] .app { height:auto; min-height:max(760px,100svh); overflo
 .resident-name { position:absolute; bottom:calc(var(--actor) * 0.035 - 6px); left:50%; transform:translateX(-50%); font:10px var(--font-display); white-space:nowrap; color:var(--pearl); text-shadow:0 1px 6px #14131d; }
 .resident-lanes[data-count="2"] .resident-slot,.resident-lanes[data-count="3"] .resident-slot { width:60%; --actor:clamp(185px,58vw,245px); }
 .resident-lanes[data-count="2"] .resident-slot--0,.resident-lanes[data-count="3"] .resident-slot--0 { left:36%; z-index:3; }
+/* 會動的居民連檯燈、沙發一起，往左站一點，檯燈才不會被右邊那排按鈕蓋住點不到 */
+.resident-slot.is-scene { left:5%; }
+.resident-lanes[data-count="2"] .resident-slot--0.is-scene,.resident-lanes[data-count="3"] .resident-slot--0.is-scene { left:25%; }
 .resident-lanes[data-count="2"] .resident-slot--1,.resident-lanes[data-count="3"] .resident-slot--1 { left:-5%; bottom:58px; z-index:2; }
 .resident-lanes[data-count="3"] .resident-slot--2 { left:24%; bottom:140px; z-index:1; --actor:clamp(160px,49vw,210px); }
 /* 名牌不被擋住（12/1，先用 B 版；A／B 截圖給湘挑）：左邊那位的名牌被小恐龍擋住、後排那位的被前排擋住，往旁邊挪一點，再加一層淡淡的底色 */
@@ -49,6 +52,10 @@ body[data-view="home"] .app { height:auto; min-height:max(760px,100svh); overflo
 .resident-static { position:absolute; bottom:calc(var(--actor) * -0.075); left:50%; transform:translateX(-50%); width:var(--actor); aspect-ratio:1; border:0; padding:0; background:none; pointer-events:auto; cursor:pointer; transition-property:left; transition-timing-function:linear; -webkit-user-select:none; user-select:none; }
 .resident-static img { width:100%; height:100%; object-fit:contain; }
 .resident-static .doll { position:absolute; inset:0; display:block; transform:scaleX(var(--face,1)); transition:transform .25s ease; }
+/* 會動的居民（js/home-rig.js）：畫布準備好才蓋掉原立繪 */
+.doll__live { position:absolute; inset:0; width:100%; height:100%; opacity:0; pointer-events:none; }
+.doll.is-live .doll__live { opacity:1; }
+.doll.is-live img { visibility:hidden; }
 .doll__shadow { position:absolute; left:30%; right:30%; bottom:6%; height:5%; border-radius:50%; background:radial-gradient(#0008,#0000 70%); }
 .resident-static.is-walking img { animation:doll-hop .46s ease-in-out infinite !important; transform-origin:50% 95%; }
 .resident-static.is-happy { animation:doll-happy .6s ease-out; }

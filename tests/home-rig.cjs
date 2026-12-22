@@ -1,0 +1,56 @@
+// 主頁會動的居民（湘 12/23 選 C，測試服）：點她笑瞇瞇、點貓甩尾、點燈開關；離開主頁就停；減少動態／不支援 WebGL／正式服都維持原立繪
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const open=async({width=390,test=true,ids=['136'],reduce=false,noGl=false}={})=>{
+  const c=await b.newContext({viewport:{width,height:844},deviceScaleFactor:2,timezoneId:'Asia/Taipei',reducedMotion:reduce?'reduce':'no-preference'});
+  const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>{if(/WebGL|GL_/.test(m.text())&&!/ReadPixels|fallback/i.test(m.text()))p.errs.push(m.text());});
+  await p.addInitScript(([ids,noGl])=>{
+    localStorage.setItem('siang-collector:residents:v1',JSON.stringify(ids));localStorage.setItem('siang-test:siang-collector:residents:v1',JSON.stringify(ids));
+    if(noGl){const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return /webgl/.test(k)?null:get.call(this,k,...a);};}
+  },[ids,noGl]);
+  await p.goto(`http://127.0.0.1:8000/${test?'?test':''}`);await p.waitForTimeout(1500);
+  if(!test){await p.click('#intro-ok').catch(()=>{});await p.evaluate(ids=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=3;for(const no of ids)s.dex[no]={at:'x'};localStorage.setItem(k,JSON.stringify(s));},ids);await p.reload();await p.waitForTimeout(1500);}
+  await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.getElementById('bc-pop')?.remove();
+    const s=document.createElement('style');s.textContent='[class*=dfx-],#toast,.toast{display:none!important}';document.head.append(s);}); // 測試服一進來會跳成就卡，先藏起來
+  return p;
+};
+const live='.resident-slot[data-character="136"] .doll.is-live .doll__live';
+const tap=async(p,x,y)=>{const r=await p.locator(live).boundingBox();await p.mouse.click(r.x+r.width*x/1024,r.y+r.height*y/1024);await p.waitForTimeout(250);};
+const act=p=>p.locator(live).evaluate(c=>[c.dataset.act,c.dataset.lamp]);
+for(const width of [360,390,430]){
+  const p=await open({width});await p.waitForSelector(live);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width,'no sideways scroll');
+  if(process.env.SHOT) await p.screenshot({path:`${process.env.SHOT}-${width}.png`});
+  // 檯燈和貓咪都點得到，沒被右邊那排按鈕蓋住
+  for(const [x,y] of [[765,230],[650,480],[430,300]]) assert(await p.locator(live).evaluate((c,[x,y])=>{const r=c.getBoundingClientRect();return Boolean(document.elementFromPoint(r.x+r.width*x/1024,r.y+r.height*y/1024)?.closest('.resident-static'));},[x,y]),`${width}: ${x},${y} reachable`);
+  if(width!==390){assert.deepEqual(p.errs,[]);await p.context().close();continue;}
+  // 真的有在動、而且不走路
+  const pic=()=>p.locator('.resident-slot[data-character="136"] .doll').screenshot();
+  const one=await pic();await p.waitForTimeout(700);assert(!one.equals(await pic()),'moves');
+  await p.waitForTimeout(5000);assert.equal(await p.locator('.resident-static').evaluate(e=>e.style.left),'50%');
+  // 點燈、點貓、點她
+  await tap(p,765,230);assert.deepEqual(await act(p),['','off']);
+  if(process.env.SHOT){await p.waitForTimeout(500);await p.screenshot({path:`${process.env.SHOT}-lamp.png`});}
+  await tap(p,765,230);assert.deepEqual(await act(p),['','on']);
+  await tap(p,650,480);assert.equal((await act(p))[0],'cat');
+  await p.waitForTimeout(3000);await tap(p,430,300);assert.equal((await act(p))[0],'joy');
+  if(process.env.SHOT) await p.screenshot({path:`${process.env.SHOT}-joy.png`});
+  assert(await p.locator('.resident-dex').count(),'tap still greets');
+  // 離開主頁就停
+  await p.evaluate(()=>document.querySelector('#enter-incubator').click());await p.waitForTimeout(400);
+  const calls=await p.evaluate(async()=>{let n=0;const f=WebGLRenderingContext.prototype.drawElements;WebGLRenderingContext.prototype.drawElements=function(...a){n++;return f.apply(this,a);};await new Promise(r=>setTimeout(r,600));return n;});
+  assert.equal(calls,0,'stops off the home page');
+  assert.deepEqual(p.errs,[]);await p.context().close();
+}
+// 三位同住
+{const p=await open({ids:['001','136','002']});await p.waitForSelector(live);assert.equal(await p.locator('.resident-static').count(),3);assert.equal(await p.locator('.doll.is-live').count(),1);
+ if(process.env.SHOT) await p.screenshot({path:`${process.env.SHOT}-three.png`});
+ // 顯示卡資源被收走：換回原立繪
+ await p.locator(live).evaluate(c=>c.getContext('webgl').getExtension('WEBGL_lose_context').loseContext());await p.waitForTimeout(300);
+ assert.equal(await p.locator('.doll.is-live').count(),0);assert(await p.locator('.resident-slot[data-character="136"] img').isVisible());assert.deepEqual(p.errs.filter(e=>!/CONTEXT_LOST/.test(e)),[]);await p.context().close();}
+// 這幾種都維持原立繪
+for(const o of [{reduce:true},{noGl:true},{test:false}]){const p=await open(o);await p.waitForTimeout(800);const name=JSON.stringify(o);
+ assert.equal(await p.locator('.doll__live').count(),0,name);assert(await p.locator('.resident-slot[data-character="136"] img').isVisible(),name);
+ await p.locator('.resident-slot[data-character="136"] .resident-static').click();await p.waitForTimeout(200);assert(await p.locator('.resident-dex').count(),name);
+ assert.deepEqual(p.errs,[],name);await p.context().close();}
+console.log('home-rig: moves, lamp/cat/smile taps, stops off home, falls back, live server untouched PASS');await b.close();})().catch(e=>{console.error(e);process.exit(1)});

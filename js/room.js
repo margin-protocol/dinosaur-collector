@@ -1,5 +1,6 @@
 // Home display preferences are separate from the unchanged game save.
 import { CHARACTERS, characterSources, loadWithFallback } from './eggs.js';
+import { createLiveDoll, rigFor } from './home-rig.js';
 
 export const ROOM_KEY = 'siang-collector:residents:v1';
 export const ROOM_LIMIT = 3;
@@ -34,12 +35,15 @@ export function welcomeResident(no, dex) {
 const reduceMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 // 靜態立繪的「紙偶」動畫：呼吸、一跳一跳地在地板上走、轉身翻面；不需要額外素材
-function createDoll(lane, portrait) {
+// 有拆圖的居民（home-rig-data.js）改用會動的畫布：連沙發一起的場景不走路；畫不出來就退回紙偶
+function createDoll(no, portrait) {
   const doll = portrait.querySelector('.doll');
+  const rig = rigFor(no);
+  let live = rig && createLiveDoll(no, rig, doll, () => { live = null; if (running) schedule(3000); });
   let x = 0.5; let timer = null; let running = false; let facing = 1;
   const place = (ms) => { portrait.style.transitionDuration = `${ms}ms`; portrait.style.left = `${x * 100}%`; };
   function step() {
-    if (!running) return;
+    if (!running || live) return;
     if (reduceMotion() || Math.random() < 0.45) { schedule(3500 + Math.random() * 4500); return; }
     const target = 0.3 + Math.random() * 0.4;
     const dist = Math.abs(target - x);
@@ -54,9 +58,11 @@ function createDoll(lane, portrait) {
   function schedule(ms) { clearTimeout(timer); timer = setTimeout(step, ms); }
   place(0);
   return {
-    start() { if (running) return; running = true; schedule(1500 + Math.random() * 2500); },
-    stop() { running = false; clearTimeout(timer); portrait.classList.remove('is-walking'); },
-    destroy() { this.stop(); },
+    start() { if (running) return; running = true; live?.start(); schedule(1500 + Math.random() * 2500); },
+    stop() { running = false; clearTimeout(timer); live?.stop(); portrait.classList.remove('is-walking'); },
+    destroy() { this.stop(); live?.destroy(); },
+    // 會動的居民自己有反應（笑瞇瞇、貓甩尾、開關燈），回傳 true 就不用再跳一下
+    react(event) { if (!live?.live()) return false; if (event) live.tap(event); else live.joy(); return true; },
   };
 }
 
@@ -152,8 +158,8 @@ export function createRoom(host, onGreet, onPet = () => {}) {
     l.portrait.classList.remove('is-squished', 'is-happy'); void l.portrait.offsetWidth; l.portrait.classList.add('is-squished');
     setTimeout(() => l.portrait.classList.remove('is-squished'), 700);
   }
-  function happy(no) {
-    const l = laneOf(no); if (!l) return;
+  function happy(no, event = null) {
+    const l = laneOf(no); if (!l || l.doll?.react(event)) return;
     if (l.doll) { l.portrait.classList.remove('is-happy'); void l.portrait.offsetWidth; l.portrait.classList.add('is-happy'); }
     else actors.forEach(a => a.cheer());
   }
@@ -172,6 +178,7 @@ export function createRoom(host, onGreet, onPet = () => {}) {
         const lane = document.createElement('div');
         lane.className = `resident-slot resident-slot--${index}`;
         lane.dataset.character = no;
+        if (rigFor(no)) lane.classList.add('is-scene');
         let portrait; let doll = null;
         {
           portrait = document.createElement('button');
@@ -186,14 +193,14 @@ export function createRoom(host, onGreet, onPet = () => {}) {
           const shadow = document.createElement('span'); shadow.className = 'doll__shadow';
           portrait.append(shadow, inner);
           lane.append(portrait);
-          doll = createDoll(lane, portrait);
+          doll = createDoll(no, portrait);
           actors.push(doll);
           portrait.addEventListener('animationend', (e) => { if (e.animationName === 'doll-happy') portrait.classList.remove('is-happy'); });
         }
         portrait.setAttribute('role', 'button');
         portrait.tabIndex = 0;
         portrait.setAttribute('aria-label', `與${character.name}打招呼（來回滑動可以摸摸頭）`);
-        portrait.addEventListener('click', () => { happy(no); hearts(no, 3); onGreet(character); });
+        portrait.addEventListener('click', (event) => { happy(no, event); hearts(no, 3); onGreet(character); });
         attachPetting(portrait, () => { happy(no); hearts(no, 7); onPet(character); });
         if (portrait.tagName !== 'BUTTON') portrait.addEventListener('keydown', event => {
           if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onGreet(character); }
