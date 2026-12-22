@@ -95,9 +95,13 @@ if (cleanReview) { git('checkout', '--', 'docs/review'); git('clean', '-fdq', 'd
 
 /* ---------- 結果 ---------- */
 const plain = t => t.replace(/\x1b?\[\d+m/g, '');
+const gist = (t, n) => { // 太長就留開頭和結尾：瀏覽器的錯誤，擋住按鈕的東西常常寫在最後面
+  const lines = plain(t).trim().split('\n'), half = n / 2;
+  return lines.length <= n ? lines.join('\n') : [...lines.slice(0, half), `…（中間 ${lines.length - n} 行沒印）`, ...lines.slice(-half)].join('\n');
+};
 const reason = r => plain(r.text).split('\n').map(l => l.trim()).find(l => /Error|超過|exceeded|not ok|✖/.test(l) && !/triggerUncaught/.test(l)) || plain(r.text).trim().split('\n')[0] || '沒有留下訊息';
 const passed = list.length - failed.length;
-for (const r of failed) console.log(`\n──── ${r.f}（測試裡的日期 ${r.day}）\n${plain(r.text).trim().split('\n').slice(0, 30).join('\n')}`);
+for (const r of failed) console.log(`\n──── ${r.f}（測試裡的日期 ${r.day}）\n${gist(r.text, 40)}`);
 console.log(`\n${failed.length ? '✗' : '✓'} 過 ${passed}／${list.length}${skipped.length ? `，跳過 ${skipped.length}` : ''}${shaky.length ? `，重跑才過 ${shaky.length}（${shaky.map(r => r.f).join('、')}）` : ''}`);
 if (failed.length) console.log(`沒過：${failed.map(r => r.f).join(' ')}`);
 if (process.env.GITHUB_STEP_SUMMARY) {
@@ -109,7 +113,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
     ...(skipped.length ? ['', '<details><summary>跳過的測試</summary>', '', ...skipped.map(f => `- \`${f}\`：${SKIP[f]}`), '', '</details>'] : []), '', ''].join('\n'));
 }
 if (process.env.GITHUB_ACTIONS) for (const r of failed.slice(0, 10)) { // 標在這次推送上，不用翻記錄就看得到哪裡沒過
-  const body = [`日期 ${r.day}`, ...plain(r.text).trim().split('\n').slice(0, 25)].join('\n').slice(0, 3000);
+  const body = `日期 ${r.day}\n${gist(r.text, 30)}`.slice(0, 3000);
   console.log(`::error file=tests/${r.f},title=${r.f} 沒過::${body.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A')}`);
 }
 process.exit(failed.length ? 1 : 0);

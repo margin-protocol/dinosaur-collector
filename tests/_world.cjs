@@ -4,6 +4,7 @@
 // 3. 打開或重新整理遊戲時，等首頁畫好才往下走（機器慢的時候，按鈕還沒接上就點會沒反應）。
 // 4. 沒過就收工：有些測試失敗後瀏覽器還開著，會一直等到時間上限才結束。
 // 5. 點開的大圖先放小圖、再換原圖（js/eggs.js loadFull）。測試等圖畫好（img.decode()）時，要等到原圖；換圖那一下瀏覽器會說解不開。
+// 6. 圖鑑登錄、成就這些「完成」小卡（js/done-fx.js）會自己跳出來蓋住整個畫面，早一點晚一點看機器快慢。一跳出來就收掉；檔案裡有寫到 dfx 的測試是要看它的，不收。
 const OFF = Number(process.env.TEST_DAY_OFF || 0);
 
 function shiftDate(off) {
@@ -30,6 +31,15 @@ function waitForFull() {
   };
 }
 
+const watchesDone = () => { try { return /dfx/.test(require('node:fs').readFileSync(process.argv[1], 'utf8')); } catch { return false; } };
+function putAwayDone() {
+  const put = (n) => {
+    if (n.classList?.contains('dfx-stamp')) n.click(); // 點到紙條外面：收起來，不去看
+    else if (n.classList?.contains('dfx-card')) n.querySelector('.dfx-card__later').click();
+  };
+  new MutationObserver((list) => { for (const m of list) m.addedNodes.forEach(put); }).observe(document, { childList: true, subtree: true });
+}
+
 const ready = (page) => { // 開到遊戲首頁才等；別的頁面、故意只等一半的（waitUntil）不管
   for (const name of ['goto', 'reload']) {
     const go = page[name].bind(page);
@@ -54,6 +64,7 @@ function fence(pw) {
         const ctx = await newContext(...a), newPage = ctx.newPage.bind(ctx);
         await ctx.addInitScript(shiftDate, OFF);
         await ctx.addInitScript(waitForFull);
+        if (!watchesDone()) await ctx.addInitScript(putAwayDone);
         await ctx.addCookies([{ name: 'test_day_off', value: String(OFF), url: 'http://127.0.0.1:8000' }]); // 網站回應的時間也用這一天
         ctx.newPage = async (...b) => ready(await newPage(...b));
         return ctx;
