@@ -143,6 +143,7 @@ export const TASTES = {
   '154': { like: '濃甜', dislike: '怪味', secret: ["caramel", "moon", "sakura"] }, // 日月共軌小湘：焦糖（太陽）＋月光露（月亮）＋櫻花蜜（金盞花和睡蓮插在同一個杯子）
   '156': { like: '濃甜', dislike: '清涼', secret: ["caramel", "cloud", "redbean"] }, // 寒流小湘：焦糖紅豆湯＋一塊雲朵棉花糖（寒流那晚的保溫瓶）
   '157': { like: '綿軟', dislike: '刺激', secret: ["cloud", "star", "tangyuan"] }, // 暴雪小湘：雲朵棉花糖＋星星糖＋白玉湯圓（全部白色，像窗外的雪）
+  '159': { like: '濃甜', dislike: '清涼', secret: ["redbean", "tangyuan"] }, // 窩沙發・小湘：蜜紅豆＋白玉湯圓（冬天端到沙發上吃的紅豆湯圓）
   '155': { like: '酥脆', dislike: '怪味', secret: ["gear", "milk", "sakura"] }, // 無名親屬・小湘（德寶暫稿 12/21）：愛吃餅乾、配茶；隱藏最愛＝旅人第一次來家裡做的櫻花蜜牛奶餅乾
   '158': { like: '滑順', dislike: '刺激', secret: ["milk", "mushroom", "pudding"] }, // 沒什麼事・小湘（德寶暫稿 12/22）：冰箱上放著布丁；隱藏最愛＝冰箱裡剩下的三樣
   '133': { like: '奶香', dislike: '刺激', secret: ["glitch", "milk", "moon"] }, // 奇怪的公文又增加了・ㄊㄧ：重開機熱飲＝故障晶片＋牛奶＋月光露
