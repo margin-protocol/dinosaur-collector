@@ -44,7 +44,7 @@ function buildLine(line) {
   const finaleId = `side:${line.id}:finale`;
   const last = line.stages[line.stages.length - 1];
   if (line.finale) {
-    const beats = beatsOf(line.finale.lines, { bgKey: `side:${last.id}`, act: line.finale.title });
+    const beats = beatsOf(line.finale.lines, { bgKey: `side:${line.finaleBg || last.id}`, act: line.finale.title });
     beats.unshift({ card: `終章・${line.finale.title}`, sub: line.name });
     registerStory(finaleId, {
       chapter: 'side', music: line.music, skin: '', title: line.finale.title, subtitle: `${line.name}・終章`,

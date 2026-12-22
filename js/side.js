@@ -239,7 +239,7 @@ export const SIDE_LINES = {
         keepsake: { id: 'blank-page', art: 'assets/keepsakes/side/friends/blank-page.webp', name: '尚未書寫的親緣之頁', text: '' } },
     ],
   },
-  // 日常支線《今天沒什麼》（湘 12/22 選定）：testOnly＝先只在測試服；主視覺和場景還沒交（沒 keyArt／scene）
+  // 日常支線《今天沒什麼》（湘 12/22 選定）：testOnly＝先只在測試服
   daily: {
     id: 'daily',
     series: 'daily',
@@ -248,27 +248,30 @@ export const SIDE_LINES = {
     kicker: '本週支線 · 日常小湘',
     tagline: '「今天沒什麼事。你要聽嗎？」',
     testOnly: true,
+    keyArt: 'assets/events/side/daily-key.webp', // 湘 12/22 主視覺（緞帶上的標題字德寶排的；原圖 /mnt/project-files/side-quest/daily/originals/key.png）
+    scene: 'assets/scene/side/daily-street.webp',
+    finaleBg: 'day-4', // 終章在女兒房間
     intro: '摘要之城的居民每晚十點把今天交出去，隔天早上領回一張比較短的。城裡只留重點，沒有重點的日子會整頁變白。有位女兒每天打電話給爸爸，兩個人都說沒什麼事。這個月，她領回了三十張白紙。',
     mechanic: { icon: '🍚', name: '平凡加成', text: 'N、R 居民在這條支線戰力 +60%。' },
     plainBonus: 0.6, // N、R 居民每位戰力加成（battle.js teamPower）
     seriesBonus: { per: 0.2, cap: 0.6 },
     reward: { first: 10, firstBoss: 25, repeat: 2, repeatBoss: 4 },
     stages: [
-      { id: 'day-1', code: 'EX-01', label: '★', name: '剪輯師・重點', emoji: '✂️', power: 60, minutes: 45, skill: 'cutaway',
+      { id: 'day-1', scene: 'assets/scene/side/daily-street.webp', code: 'EX-01', label: '★', name: '剪輯師・重點', emoji: '✂️', power: 60, minutes: 45, skill: 'cutaway',
         intro: '「四十秒，零個重點，整段刪除。」', win: '「等等，這段空白……不能剪嗎？」', lose: '「已為您保留精華：『喂。』」',
-        keepsake: { id: 'call-log', name: '四十秒的通話紀錄', text: '' } },
-      { id: 'day-2', code: 'EX-02', label: '★★', name: '導航獸・捷徑', emoji: '🧭', power: 85, minutes: 60, skill: 'shortcut',
+        keepsake: { id: 'call-log', art: 'assets/keepsakes/side/daily/call-log.webp', name: '四十秒的通話紀錄', text: '' } },
+      { id: 'day-2', scene: 'assets/scene/side/daily-street.webp', code: 'EX-02', label: '★★', name: '導航獸・捷徑', emoji: '🧭', power: 85, minutes: 60, skill: 'shortcut',
         intro: '「已為您省下六分鐘。」', win: '「正在重新規劃……前方有蛋餅。」', lose: '「您已抵達目的地。沿途內容已略過。」',
-        keepsake: { id: 'extra-egg', name: '多送的荷包蛋', text: '' } },
-      { id: 'day-3', code: 'EX-03', label: '★★★', name: '選片人・精選', emoji: '🖼️', power: 115, minutes: 60, skill: 'reject',
+        keepsake: { id: 'extra-egg', art: 'assets/keepsakes/side/daily/extra-egg.webp', name: '多送的荷包蛋', text: '' } },
+      { id: 'day-3', scene: 'assets/scene/side/daily-tower.webp', code: 'EX-03', label: '★★★', name: '選片人・精選', emoji: '🖼️', power: 115, minutes: 60, skill: 'reject',
         intro: '「手指入鏡，退件。」', win: '「這張……要放什麼標題？」', lose: '「四十二張，入選零張。」',
-        keepsake: { id: 'thumb-photo', name: '拍到手指的照片', text: '' } },
-      { id: 'day-4', code: 'EX-04', label: '★★★★', name: '紀錄官・空白', emoji: '📄', power: 150, minutes: 75, skill: 'noday',
+        keepsake: { id: 'thumb-photo', art: 'assets/keepsakes/side/daily/thumb-photo.webp', name: '拍到手指的照片', text: '' } },
+      { id: 'day-4', scene: 'assets/scene/side/daily-room.webp', code: 'EX-04', label: '★★★★', name: '紀錄官・空白', emoji: '📄', power: 150, minutes: 75, skill: 'noday',
         intro: '「本日視為沒有發生。」', win: '「葡萄……要畫幾顆？」', lose: '「今日內容：無。」',
-        keepsake: { id: 'pillow-diary', name: '畫了枕頭的日記', text: '' } },
-      { id: 'day-5', code: 'EX-05', label: '★★★★★', name: '摘要之主・總結', emoji: '🖋️', power: 190, minutes: 90, boss: true, skill: 'oneline',
+        keepsake: { id: 'pillow-diary', art: 'assets/keepsakes/side/daily/pillow-diary.webp', name: '畫了枕頭的日記', text: '' } },
+      { id: 'day-5', scene: 'assets/scene/side/daily-tower.webp', code: 'EX-05', label: '★★★★★', name: '摘要之主・總結', emoji: '🖋️', power: 190, minutes: 90, boss: true, skill: 'oneline',
         intro: '「請用一句話說完您的一年。」', win: '「……這張我讀過。」', lose: '「您的這場戰鬥，摘要如下：輸了。」',
-        keepsake: { id: 'long-review', name: '超過頁數的年度回顧', text: '' } },
+        keepsake: { id: 'long-review', art: 'assets/keepsakes/side/daily/long-review.webp', name: '超過頁數的年度回顧', text: '' } },
     ],
   },
 };
