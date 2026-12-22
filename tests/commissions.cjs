@@ -36,7 +36,12 @@ await g.reload();await g.waitForTimeout(1500);s=await save();assert.equal(s.memo
 await g.click('#open-center');await g.click('#open-memories');await g.locator('.memory').click();await g.locator('#memory-view[open]').waitFor();assert.match(await g.textContent('#memory-view-note'),/好好吃/);
 await g.waitForFunction(()=>document.querySelector('#memory-view-img').src.startsWith('blob:'));
 if(process.env.SHOT) await g.screenshot({path:process.env.SHOT});
-await g.click('#close-memory-view');await g.click('#close-memories');
+await g.click('#close-memory-view');
+// 小圖比原圖晚到（手機倉庫慢、換手機要從雲端重做）：原圖換上去以後，不會又被小圖蓋掉
+await g.evaluate(()=>{const P=IDBTransaction.prototype,d=Object.getOwnPropertyDescriptor(P,'oncomplete');window.__late=0;Object.defineProperty(P,'oncomplete',{...d,set(fn){d.set.call(this,e=>setTimeout(()=>{window.__late++;fn.call(this,e);},400));}});window.__idb=()=>Object.defineProperty(P,'oncomplete',d);});
+await g.locator('.memory').click();await g.waitForFunction(()=>document.querySelector('#memory-view-img').src.startsWith('blob:'));
+await g.waitForFunction(()=>window.__late>0);await g.waitForTimeout(80);assert.match(await g.getAttribute('#memory-view-img','src'),/^blob:/,'小圖晚到也不會蓋掉原圖');
+await g.evaluate(()=>window.__idb());await g.click('#close-memory-view');await g.click('#close-memories');
 // date QR via scanned URL
 await r.click('#tab-make');await r.fill('#date-title','高美濕地看夕陽');await r.fill('#date-note','謝謝你陪我');await r.click('#date-create');await r.locator('#date-qr svg').waitFor();
 const code=await r.textContent('#date-code');assert.match(code,/^[A-Z2-9]{6}$/);

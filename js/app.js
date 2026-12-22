@@ -3331,9 +3331,10 @@ function openMemories() {
   }));
   if (!$('memories-dialog').open) { $('memories-dialog').showModal(); syncRoomActivity(); }
 }
+// 每次打開、原圖到了，都換一個新的 <img>：比較晚到的小圖（或上一份的原圖）只會寫到已經拿掉的那個，清楚的照片不會又變糊
 async function openMemory(m) {
-  const img = $('memory-view-img');
-  img.removeAttribute('src'); void showMemoryThumb(img, m, true);
+  const img = $('memory-view-img').cloneNode(); img.removeAttribute('src'); $('memory-view-img').replaceWith(img);
+  void showMemoryThumb(img, m, true);
   $('memory-view-date').textContent = `${m.kind === 'postcard' && m.feedback === 'bug' ? '回報給湘的問題' : { date: '約會紀念', postcard: '寄給湘的照片' }[m.kind] || '委託'} · ${new Date(m.at).toLocaleDateString('zh-TW')}`;
   $('memory-view-title').textContent = m.kind === 'postcard' ? (m.text || '寄給湘的照片') : m.title;
   $('memory-view-note').textContent = m.note || '';
@@ -3342,7 +3343,11 @@ async function openMemory(m) {
   $('memory-view').showModal();
   const store = m.photo ? storeFor(m) : null;
   if (store) {
-    try { const bytes = await store.getBytes(m.photo); if (bytes) img.src = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' })); } catch {}
+    try {
+      const bytes = await store.getBytes(m.photo); if (!bytes) return;
+      const big = img.cloneNode(); big.src = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' })); await big.decode();
+      if (img.isConnected) img.replaceWith(big); // 已經改看別份就不換
+    } catch {} // 抓不到或打不開：留著小圖
   }
 }
 $('open-memories').addEventListener('click', () => { $('function-center').close(); openMemories(); void syncPostcardReplies().then(n => { if (n && $('memories-dialog').open) openMemories(); }).catch(() => {}); });
