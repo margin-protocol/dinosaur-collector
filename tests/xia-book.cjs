@@ -70,7 +70,7 @@ await p.evaluate(()=>document.querySelector('[data-view="home"]')&&window.dispat
 await p.reload();await p.waitForTimeout(1500);
 assert.equal(await p.locator('.home-event--xia').count(),1,'傍晚有哥哥沒回家 → 活動卡');
 assert.match(await p.textContent('.home-event--xia'),/今晚 1／2 人回家/);
-await p.locator('.home-event--xia').scrollIntoViewIfNeeded();await shot('evening-card',false);
+await p.evaluate(()=>{const m=document.getElementById('home-events-more');if(!m.hidden&&m.getAttribute('aria-expanded')!=='true')m.click();});await p.locator('.home-event--xia').scrollIntoViewIfNeeded();await shot('evening-card',false);
 await p.click('.home-event--xia');await p.waitForTimeout(300);
 assert.ok(await p.evaluate(()=>document.querySelector('.xia-hero').classList.contains('is-night')),'晚上的家宅');
 await p.click('[data-tab="table"]');await p.click('[data-call="du"]');await shot('table');

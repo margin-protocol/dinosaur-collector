@@ -69,7 +69,7 @@ import { EXTRA_LINES } from './extra-lines.js';
 import { fetchWeather, recordWeather, isNight, rainingToday, weatherBoosts, KIND_NAMES, RAIN_BOOST, NIGHT_BOOST } from './weather.js';
 import { loadCounties, countyAt, spotAt, offshoreAt, MAIN_ISLAND, currentPosition, geoPermission } from './geo.js';
 import { createRoom, residentsFor, saveResidents, welcomeResident, ROOM_KEY, ROOM_LIMIT, autoSwapOn, setAutoSwap } from './room.js';
-import { WISH_REWARD, PASS_RATIO, WISH_POOL, todayKey, analyzePhoto, photoStats, judge, actProgress, quizReply, isPhotoWish, inWindow, wishById } from './wishes.js';
+import { WISH_REWARD, PASS_RATIO, WISH_POOL, todayKey, analyzePhoto, photoStats, judge, actProgress, quizReply, isPhotoWish, inWindow, wishById, lookReply, TELL_REPLY, TELL_MAX } from './wishes.js';
 import { createMissions } from './missions.js';
 import { createResearch } from './research.js';
 import { createDiceBook } from './dice-ui.js';
@@ -198,7 +198,7 @@ eggButton.type = 'button';
 eggButton.className = 'egg-hit';
 incubator.el.append(eggButton);
 
-const wishBook = createMissions({ book: $('book'), steps: $('book-gems'), onShoot: (wish, file) => onPhoto(wish, file), onClaim: (wish, choice) => onClaimWish(wish, choice), onSelect: renderWishCompanion, onSwap: (wish, i) => void onSwapWish(wish, i) });
+const wishBook = createMissions({ book: $('book'), steps: $('book-gems'), onShoot: (wish, file) => onPhoto(wish, file), onClaim: (wish, choice) => onClaimWish(wish, choice), onLook: (wish, color) => void settleWish(wish, lookReply(wish, color)), onTell: (wish, text) => void settleWish(wish, TELL_REPLY, () => saveAlbumNote(wish, wish.date, text)), onSelect: renderWishCompanion, onSwap: (wish, i) => void onSwapWish(wish, i) });
 let viewedChapter = null;
 let wishTab = 'daily';
 let claimBusy = false;
@@ -4515,15 +4515,17 @@ setTimeout(() => void showWhatsNew(), 1500);
 // 稱號加成（湘 11/27）：舊存檔戴著活動稱號的人，開遊戲時補上加成
 if (titles.wornTitle(state) && !state.title?.buff) void updateState(cur => { titles.syncBuff(cur); }).then(t => { state = t.state; });
 
-// ── 不用拍照的願望（陪伴、小恐龍的問題）
+// ── 不用拍照的願望：陪伴、小恐龍的問題，還有「現在不方便拍」挑顏色、寫一句話（湘 12/23）
 let claimWishBusy = false;
-async function onClaimWish(wish, choice) {
-  if (claimWishBusy || wish.date !== todayKey()) return;
+const onClaimWish = (wish, choice) => settleWish(wish, wish.kind === 'quiz' ? quizReply(wish, choice) : '');
+async function settleWish(wish, reply, onAwarded = null) {
+  if (claimWishBusy) return;
   claimWishBusy = true;
   try {
+    if (wish.date !== todayKey()) { await updateState(() => {}); toast('新的一天開始了，請重新選擇願望。'); return; }
     const transaction = await updateState(current => completeDaily(current, wish.date, wish.id));
     if (!transaction.result.awarded) { state = transaction.state; renderAll(); if (wish.kind === 'act') toast('還沒完成喔，再加油一下！'); return; }
-    const reply = wish.kind === 'quiz' ? quizReply(wish, choice) : '';
+    onAwarded?.();
     if (reply) say(reply, 'happy', 5000);
     await celebrateWish(wish, transaction, reply ? `小恐龍：「${reply}」` : '');
   } finally { claimWishBusy = false; state = loadState(); renderAll(); }
@@ -4545,11 +4547,16 @@ async function saveAlbumPhoto(wish, date) {
     const img = c.toDataURL('image/jpeg', 0.72);
     const entry = { id: wish.id, date, title: wish.hint };
     if (!(await putThumb(albumThumbKey(entry), img))) entry.img = img;
-    const list = loadAlbum().filter(e => !(e.date === date && e.id === wish.id));
-    list.unshift(entry);
-    for (const old of list.slice(ALBUM_MAX)) if (!old.img) void dropThumb(albumThumbKey(old));
-    writeAlbum(list.slice(0, ALBUM_MAX));
+    addAlbumEntry(entry);
   } catch { /* 空間不夠就算了，不影響願望 */ }
+}
+// 不方便拍、寫一句話的那天：清單裡直接留那句話，相簿裡是一張小紙卡
+const saveAlbumNote = (wish, date, text) => addAlbumEntry({ id: wish.id, date, title: wish.hint, text: text.slice(0, TELL_MAX) });
+function addAlbumEntry(entry) {
+  const list = loadAlbum().filter(e => !(e.date === entry.date && e.id === entry.id));
+  list.unshift(entry);
+  for (const old of list.slice(ALBUM_MAX)) if (!old.img && !old.text) void dropThumb(albumThumbKey(old));
+  writeAlbum(list.slice(0, ALBUM_MAX));
 }
 // 舊相簿搬家：清單裡還帶著縮圖的，搬進縮圖倉庫後從清單拿掉（搬不動的留著）
 async function offloadAlbum() {
@@ -4564,12 +4571,16 @@ function openAlbum() {
   const list = loadAlbum();
   $('album-grid').replaceChildren(...(list.length ? list.map(e => {
     const fig = document.createElement('figure'); fig.className = 'album-item';
-    const img = document.createElement('img'); img.alt = e.title; img.decoding = 'async';
-    if (e.img) img.src = e.img; else void getThumb(albumThumbKey(e)).then(src => { if (src) img.src = src; else fig.classList.add('album-item--missing'); });
+    const img = document.createElement(e.text ? 'p' : 'img');
+    if (e.text) { img.className = `album-note${e.text.length > 12 ? ' is-long' : ''}`; img.textContent = e.text; }
+    else {
+      img.alt = e.title; img.decoding = 'async';
+      if (e.img) img.src = e.img; else void getThumb(albumThumbKey(e)).then(src => { if (src) img.src = src; else fig.classList.add('album-item--missing'); });
+    }
     const cap = document.createElement('figcaption'); cap.innerHTML = `<b></b><small></small>`;
     cap.querySelector('b').textContent = e.title.replace(/^拍/, ''); cap.querySelector('small').textContent = e.date.slice(5).replace('-', '/');
     fig.append(img, cap); return fig;
-  }) : [Object.assign(document.createElement('p'), { className: 'residents-intro', textContent: '完成每天的主題拍照，照片就會收進這裡。' })]));
+  }) : [Object.assign(document.createElement('p'), { className: 'residents-intro', textContent: '完成每天的主題願望，照片或那句話就會收進這裡。' })]));
   $('album-dialog').showModal();
 }
 $('open-album').addEventListener('click', openAlbum);
@@ -4732,7 +4743,7 @@ function openDiceShelf() {
 $('home-dice').addEventListener('click', openDiceShelf);
 $('home-ribbon').addEventListener('click', () => ribbonTable.open());
 // 首頁的活動鍵（湘 11/25）：活動開跑後（討伐中、墨玉閣還開著）直接點進討伐頁的活動區；名字用活動名
-// 位置：湘 11/25 選 C＝培育／今日願望上方的寬卡片
+// 首頁活動卡（湘 11/25 選 C 寬卡片；湘 12/23 選 A）：放在「培育／今日願望」下面，大卡只放一張，其他收成一行「還有 N 個活動」，點開是原本的卡片
 function openEventHub(id) {
   // 12/2：討伐分成主線／活動／支線分頁之後，要先切到「活動」分頁，不然會停在主線、看不到活動區
   try { localStorage.setItem(BATTLE_TAB_KEY, 'event'); } catch {}
@@ -4741,12 +4752,21 @@ function openEventHub(id) {
 }
 function renderHomeEvent() {
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }; // renderAll 很早就會跑，不能用檔尾的 el
-  document.querySelectorAll('.home-event,.home-bday').forEach(n => n.remove());
-  if (state.seenIntro) { homeXuBday(el); homeTiBday(el); homeTide(el); homeXia(el); }
+  const cards = []; homeEventCards(el, card => cards.push(card));
+  // 大卡放哪一張：壽星 → 正在進行的活動 → 本週支線 → 潮汐、夏宅 → 還沒開始的預告
+  const rank = c => c.classList.contains('home-bday') ? 0 : c.dataset.event && !c.classList.contains('is-soon') ? 1 : c.dataset.sidePv && c.classList.contains('is-open') ? 2 : c.dataset.event || c.dataset.sidePv ? 4 : 3;
+  const [top, ...rest] = cards.sort((a, b) => rank(a) - rank(b));
+  $('home-events').hidden = !top; $('home-events-top').replaceChildren(...(top ? [top] : [])); $('home-events-list').replaceChildren(...rest);
+  const more = $('home-events-more'); more.hidden = !rest.length; $('home-events-list').hidden = more.getAttribute('aria-expanded') !== 'true';
+  $('home-events-count').textContent = `還有 ${rest.length} 個活動`; $('home-events-names').textContent = rest.map(c => c.querySelector('b').textContent.replace(/\s+/g, '')).join('・');
+}
+$('home-events-more').addEventListener('click', () => { const more = $('home-events-more'); const open = more.getAttribute('aria-expanded') !== 'true'; more.setAttribute('aria-expanded', String(open)); $('home-events-list').hidden = !open; });
+function homeEventCards(el, add) {
+  if (state.seenIntro) { homeXuBday(el, add); homeTiBday(el, add); homeTide(el, add); homeXia(el, add); }
   try { renderHomeOcean(); } catch {} // renderAll 很早就跑，深海綺譚的 const 可能還沒初始化；之後 renderOceanEntry 會再畫
   if (!state.seenIntro || !guide.isUnlocked(state, 'battle')) return;
   const nowMs = events.eventNow(structuredClone({ clock: state.clock })); const list = events.activeEvents(state, nowMs);
-  homeSidePv(el, nowMs);
+  homeSidePv(el, add, nowMs);
   // 開跑前 7 天內：首頁放預告卡（湘 11/25），寫開始時間（台北時間）
   // 湘 12/10：討伐結束只剩商店的活動，讓位給下一檔的預告（商店入口在討伐頁活動區）；teaser＝只有首頁預告、還沒排正式開跑（14 天內）
   const live = list.find(x => x.sch.state === 'battle') || list.find(x => x.sch.state === 'upcoming' && x.sch.startMs - nowMs <= 7 * 24 * 3600e3)
@@ -4760,18 +4780,18 @@ function renderHomeEvent() {
   const withPv = soon && def.pv; // 湘 12/10：開跑前有宣傳片的活動，預告卡點了播影片（像島嶼預告卡）
   if (soon) { btn.classList.add('is-soon'); txt.append(el('small', 'home-event__when', `${new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(sch.startMs)} 開始`)); }
   if (withPv) { btn.classList.add('has-pv'); btn.setAttribute('aria-label', `${name}宣傳影片`); }
-  btn.append(seal, txt, el('span', 'home-event__go', withPv ? '▶ 看預告' : '⟶')); document.querySelector('.view--home .home-actions').before(btn);
+  btn.append(seal, txt, el('span', 'home-event__go', withPv ? '▶ 看預告' : '⟶')); add(btn);
   btn.addEventListener('click', () => withPv ? openPvDialog(`event-${def.id}`, { label: `${name}宣傳影片`, src: def.pv.src, poster: def.pv.poster, note: `${name}《${def.subtitle}》・${txt.lastChild.textContent}` })
     : sch.teaser ? toast(`${name}《${def.subtitle}》${txt.lastChild.textContent}，敬請期待！`) : openEventHub(def.id));
 }
 // 徐汀云生日橫幅（湘 12/3 改選 C 筆記本紙條，配主題 A）：12/3～12/7，點了播生日小劇場
-function homeXuBday(el) {
+function homeXuBday(el, add) {
   if (!xuBday.bdayOn()) return;
   const btn = el('button', 'home-bday'); btn.type = 'button'; btn.setAttribute('aria-label', '徐汀云生日：看生日小劇場《四個汀云的生日會》');
   const q = el('i', 'home-bday__q', '?'); q.setAttribute('aria-hidden', 'true');
   const txt = el('span', 'home-event__text'); txt.append(el('small', null, '第一百零二個問題'), el('b', null, '「今天，是誰的生日？」'), el('small', 'home-bday__tip', '聽說壽星喜歡焦糖布丁 🍮'));
   btn.append(q, txt, el('span', 'home-bday__go', '翻開看看'));
-  document.querySelector('.view--home .home-actions').before(btn);
+  add(btn);
   btn.addEventListener('click', () => epilogue.play(XU_BDAY_THEATER));
 }
 // 夏宅首頁入口（湘 12/19 選 B1）：平常右側「夏宅」小按鈕；傍晚 5 點後還有哥哥沒回家吃飯，才跳活動卡
@@ -4784,7 +4804,7 @@ function renderHomeXia() {
   const tops = [...b.parentElement.querySelectorAll('.room-letter:not([hidden])')].filter(n => n !== b).map(n => n.getBoundingClientRect().top - base.top);
   if (tops.length) b.style.top = `${Math.max(...tops) + 46}px`;
 }
-function homeXia(el) {
+function homeXia(el, add) {
   if (!xiaOn()) return;
   const x = xiaState(structuredClone({ xia: state.xia })); if (!x.chapter || !xiaNight()) return;
   const away = xiaNotHome(x); if (!away.length) return;
@@ -4793,11 +4813,11 @@ function homeXia(el) {
   const seal = el('i', 'home-event__seal', '夏'); seal.setAttribute('aria-hidden', 'true');
   const txt = el('span', 'home-event__text'); txt.append(el('small', null, '夏宅・傍晚'), el('b', null, '哥哥們又沒回家吃飯了'), el('small', 'home-event__when', `今晚 ${all - away.length}／${all} 人回家`));
   btn.append(seal, txt, el('span', 'home-event__go', '⟶'));
-  document.querySelector('.view--home .home-actions').before(btn);
+  add(btn);
   btn.addEventListener('click', () => showView('xia'));
 }
 // 骰命之書 II《潮汐之下》首頁入口卡（湘 12/10 第二輪試玩：首頁找不到，只能從研究者手記進）：開放後一直留著，寫今天開到第幾章
-function homeTide(el) {
+function homeTide(el, add) {
   if (!tideOn()) return;
   const open = TIDE_CHAPTERS.filter((c) => tideChapterOpen(c)); const next = TIDE_CHAPTERS.find((c) => !tideChapterOpen(c));
   const btn = el('button', 'home-event home-event--c home-event--tide has-art'); btn.type = 'button'; btn.style.setProperty('--key-art', `url("${new URL('assets/storybooks/tide/cover.webp', document.baseURI).href}")`); btn.setAttribute('aria-label', '前往骰命之書《潮汐之下》');
@@ -4805,17 +4825,17 @@ function homeTide(el) {
   const txt = el('span', 'home-event__text'); txt.append(el('small', null, '骰命之書・卷二'), el('b', null, '潮汐之下'));
   txt.append(el('small', 'home-event__when', next ? `已開放到第 ${Number(open[open.length - 1] || '01')} 章・${tideOpenLabel(next)}第 ${Number(next)} 章` : '十章全部開放'));
   btn.append(seal, txt, el('span', 'home-event__go', '⟶'));
-  document.querySelector('.view--home .home-actions').before(btn);
+  add(btn);
   btn.addEventListener('click', () => showView('tide'));
 }
 // ㄊㄧ生日特別篇《本日壽星，依法不得上班》（湘 12/7）：12/16～12/19，點了進幸福管理局審公文（js/ti-bureau.js）
-function homeTiBday(el) {
+function homeTiBday(el, add) {
   if (!tiBday.bdayOn()) return;
   const btn = el('button', 'home-bday home-bday--ti has-art'); btn.type = 'button'; btn.setAttribute('aria-label', 'ㄊㄧ生日特別篇：進入幸福管理局審公文');
   const q = el('i', 'home-bday__q', '准'); q.setAttribute('aria-hidden', 'true');
   const txt = el('span', 'home-event__text'); txt.append(el('small', null, '頁間居民幸福管理局・來文'), el('b', null, '本日壽星，\n依法不得上班'), el('small', 'home-bday__tip', '今天ㄊㄧ生日，公文卻卡住了'));
   btn.append(q, txt, el('span', 'home-bday__go', '審公文'));
-  document.querySelector('.view--home .home-actions').before(btn);
+  add(btn);
   btn.addEventListener('click', () => openBureau({ getState: () => state, update: async (fn) => { const t = await updateState(fn); state = t.state; return t; }, toast, characters: CHARACTERS, onChange: () => renderAll() }));
 }
 // 支線預告片（島嶼 湘 11/28；萬物不標價 湘 12/9）：開放前首頁放預告卡、開放後變入口再留一週；影片壓小放 assets/video
@@ -4845,8 +4865,8 @@ function homeSidePvConfs(nowMs) {
     return nowMs < p.openMs || cur === p.line;
   });
 }
-function homeSidePv(el, nowMs) { homeSidePvConfs(nowMs).forEach(c => homeSidePvCard(el, nowMs, c)); }
-function homeSidePvCard(el, nowMs, SIDE_PV) {
+function homeSidePv(el, add, nowMs) { homeSidePvConfs(nowMs).forEach(c => homeSidePvCard(el, add, nowMs, c)); }
+function homeSidePvCard(el, add, nowMs, SIDE_PV) {
   const open = nowMs >= SIDE_PV.openMs; const line = side.SIDE_LINES[SIDE_PV.line];
   const locked = open && !state.battle?.stages?.[side.SIDE_UNLOCK]?.clears; // 開放了但還沒打完第 2 章：先講條件，不寫「出發」（12/22 健檢 E2，湘選做）
   const noPv = !SIDE_PV.src; // 沒預告片的線：開放前顯示日期，點了一樣進支線頁
@@ -4860,7 +4880,7 @@ function homeSidePvCard(el, nowMs, SIDE_PV) {
   const txt = el('span', 'home-event__text'); txt.append(el('small', null, locked ? '系列支線' : open ? '系列支線 · 開放了' : noPv ? '系列支線 · 即將開放' : '系列支線 · 預告片'), el('b', null, line.name));
   txt.append(el('small', 'home-event__when', locked ? '打完第 2 章開放' : open ? SIDE_PV.go : SIDE_PV.when));
   btn.append(seal, txt, el('span', 'home-event__go', open && !locked ? '出發' : open || noPv ? '看看' : '看預告'));
-  document.querySelector('.view--home .home-actions').before(btn);
+  add(btn);
   btn.addEventListener('click', () => open || noPv ? openSideHub(SIDE_PV.line) : openSidePv(SIDE_PV.line, false));
 }
 // 首頁直接進支線：切到討伐頁「支線」分頁，捲到那條線

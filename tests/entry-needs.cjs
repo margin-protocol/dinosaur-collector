@@ -18,7 +18,8 @@ const wide=()=>p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
 const cur=()=>p.evaluate(async()=>{const side=await import('/js/side.js');return side.weeklyNow(side.sideNowMs())?.line?.id;});
 // ── 一位居民、沒打過第 2 章 ──
 await setup(1);
-const line=await cur();const card=p.locator(`.home-event--pv[data-side-pv="${line}"]`);await card.waitFor();
+const unfold=()=>p.evaluate(()=>{const m=document.getElementById('home-events-more');if(!m.hidden&&m.getAttribute('aria-expanded')!=='true')m.click();}); // 12/23 首頁只放一張大卡，其他收在「還有 N 個活動」
+const line=await cur();const card=p.locator(`.home-event--pv[data-side-pv="${line}"]`);await card.waitFor({state:'attached'});await unfold();await card.waitFor();
 assert.match(await card.innerText(),/打完第 2 章開放/);assert.match(await card.locator('.home-event__go').innerText(),/^看看$/);assert.doesNotMatch(await card.innerText(),/開放了|出發/,'條件沒到不寫出發');
 if(process.env.SHOT){await card.scrollIntoViewIfNeeded();await p.waitForTimeout(400);await card.screenshot({path:`${process.env.SHOT}-card.png`});}
 await p.evaluate(()=>document.getElementById('today-pill')?.click());await p.waitForTimeout(200);assert.doesNotMatch(await p.locator('#today-dialog').innerText().catch(()=>''),/骰命之書/,'還不能玩就不列進今天的事');await quiet();
@@ -40,6 +41,6 @@ if(storyOpen){ // 《以龍之名》開放到 12/31 23:59
   await p.evaluate(()=>localStorage.removeItem('siang-collector:dice-opening:v1'));await setup(3,true);await p.evaluate(()=>document.getElementById('open-dice').click());await p.click('[data-act="start"]');await p.waitForSelector('#chapter-epilogue[open]');await p.evaluate(()=>document.getElementById('chapter-epilogue').close());
 }
 // ── 打完第 2 章 ──
-await setup(3,true);const done=p.locator(`.home-event--pv[data-side-pv="${await cur()}"]`);await done.waitFor();
+await setup(3,true);const done=p.locator(`.home-event--pv[data-side-pv="${await cur()}"]`);await done.waitFor({state:'attached'});await unfold();await done.waitFor();
 assert.match(await done.innerText(),/開放了/);assert.match(await done.locator('.home-event__go').innerText(),/^出發$/);assert.equal(await wide(),false);
 assert.deepEqual(errs,[]);await b.close();console.log('entry-needs ok');})().catch(e=>{console.error(e);process.exit(1);});

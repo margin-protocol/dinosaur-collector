@@ -17,7 +17,7 @@
 
 | 系統 | 玩家在做什麼 | 主要檔案 | 存檔 `state.` |
 |---|---|---|---|
-| 每日願望 | 每天三個願望（照片、小測驗、行動） | wishes.js、wish-copy.js、wish-presenter.js、wish-voice-*.js | wishes |
+| 每日願望 | 每天三個願望（照片、小測驗、行動）；要拍照的願望都能按「現在不方便拍」（湘 12/23 選 A）：顏色類改成看看四周挑一個顏色，主題願望改成寫一句話（最多 30 字），能量、XP、一天三個、成長願望的計算都跟拍照一樣，走同一個 `completeDaily` | missions.js（畫面）、wishes.js（`LOOK_COLORS`／`lookAsk`／`lookReply`）、app.js `settleWish`、wish-copy.js、wish-presenter.js、wish-voice-*.js | wishes |
 | 願望印記 | 三個願望都完成拿一枚，集滿 3 枚換一顆願望蛋 | wish-egg.js | wishEgg |
 | 研究者等級／成長願望 | 等級、章節目標、領取已完成的願望 | progression.js | player |
 | 月簽到 | 7／14／21／28 天各有獎勵，28 天送星光蛋 | checkin.js | checkin |
@@ -34,6 +34,7 @@
 | 化石交換所 | 換能量、願望蛋／暗號蛋各 15（湘 12/13 統一，願望蛋原本 10）、指定居民、約會蛋（500，每週 2 顆，星期一換週）、開第二個研究欄位、買夜戰券（500，最多存 3 張） | fossils.js（`dateLeft`）、battle.js `buyNightTicket` | fossils、labSlots、dateBuy |
 | 化石小舖 | 交換所分頁「換蛋｜糖罐｜小舖」：主題配色 200（可試穿）、小花束 10 化石送一位 +5 好感（每位每天 1 束，不吃首頁上限）、今日食材 3 種×5 份×4 化石（只賣解鎖章節）；島嶼不歸檔主題跟 sideOn、以龍之名跟 diceOn 一起開；潮汐之下兩款主題「霧港燈火」mistharbor（深色，背景 BG-MW-071 雨夜港口＋首頁霧）、「海底之窗」seawindow（深色，背景 BG-MW-063＋首頁一句童謠），湘 12/11 選 A＋C，湘 12/11 說「上」→ `shop.js TIDE_THEMES_LIVE = true`，正式服跟 `TIDE_OPEN_AT`（1/1 00:00）一起出現、測試服一直看得到；12/5「🎲 骰命補給」（正式服 v2026.12.05c，`shop.js DICE_SHOP_OPEN`；《以龍之名》收起來後不賣）：冒險卷 60（週 5 張、不過期、免費的先用、那趟燒完不算補償）、幸運護符 40／命運羽毛 60（週各 3 個，放進下一趟背包、最多 3 個；羽毛在第八頁失敗會自動重擲） | shop.js、themes.js（shop: true）、affection.js（GAIN.gift）、dice.js（`DICE_SHOP`、`packSupply`） | shop.themes／day／bought、affection[no].gift、dice.extra／supply／shopBuy |
 | 圖鑑 | 收藏、介紹、未收集時的神秘線索；收集到的卡 ♥ 左上、★ 右上、不寫系列（湘 12/23 選 A），還沒收集的才寫；長名字只在「・」「，」後面換行（app.js `dexCard` 放 `<wbr>`） | eggs.js、intros.js、bond-art.js | dex |
+| 首頁活動卡（湘 12/23 選 A） | 首頁順序是房間 → 培育／今日願望 → 活動卡，手機第一屏要看得到「培育」。大卡只放一張（壽星 → 正在進行的活動 → 本週支線 → 潮汐、夏宅 → 還沒開始的預告），其他收成一行「還有 N 個活動」，點開是原本的卡片。新的首頁卡寫在 `homeEventCards`，做好按鈕交給 `add(btn)` 就會自己排進去 | app.js `renderHomeEvent`、index.html `#home-events`、tests/home-order.cjs | 不存 |
 | 入住與好感 | 摸頭、點她、餵布丁（每位每天上限 15 點；這次互動剛好點滿就自動換一位今天還能加的小湘上首頁（Lv.5 滿級也算），存進入住安排，沒人可換就不動，12/4 app.js `rotateFullResidents`；入住安排有「滿了自動換人」開關，預設開，存 localStorage `siang-collector:auto-swap:v1`）、升好感、羈絆故事 | room.js、home-life.js、affection.js、bond-copy.js、extra-lines.js、resident-lines.js | affection |
 | 三寶同住彩蛋 | 開發團隊三位都入住才會觸發 | devteam.js、devteam-lines.js | devteam |
 | 出門 | 跑腿、在家幫忙、遠行帶回縣市蛋（每天一顆，先抽沒遇過的縣市；收齊後從全部縣市隨機）、叫回 | errands.js、errand-copy.js | errands |
@@ -54,7 +55,7 @@
 | 本機存檔檔案（12/1） | 研究者手記 → 雲端與備份 →「本機存檔」：下載存檔、從檔案還原；手機裡有讀不懂而另存的舊存檔時，多出「下載舊存檔／試著救回／不要了」 | app.js（`backupData`、`applyBackup`、`giveFile`）、state.js（`unreadableSave`、`checkSaveText`） | 不進存檔；檔案格式跟雲端備份一樣 `{ app, v, at, keys }`，舊存檔在 localStorage `siang-collector:v1:unreadable` |
 | 相遇紀念日（12/1） | 居民遇見滿 30／100／200／365／520／730／1000／1095 天和每滿一年那天，小恐龍在首頁講一句（開遊戲 6 秒後或閒聊時），不發獎勵 | anniversary.js、app.js `sayAnniversary` | anniv `{ no: 已經講過的天數 }` |
 | 分享書頁（12/1） | 研究者手記 → 收藏 →「分享書頁」：入住的居民、圖鑑數、等級、稱號、相遇天數畫成 1080×1350 圖，分享或存圖；只在手機上畫 | share-card.js、app.js `openShare` | 無 |
-| 每日相簿 | 主題拍照的縮圖；12/1 起縮圖放 IndexedDB 縮圖倉庫（key `album/日期/願望.jpg`），localStorage 只留清單；舊相簿開遊戲時自動搬 | app.js `saveAlbumPhoto`、`offloadAlbum`、thumbs.js | 不進存檔（localStorage `siang-collector:daily-album:v1`） |
+| 每日相簿 | 主題拍照的縮圖，或不方便拍時寫的那句話（清單裡存 `text`，畫成小紙卡）；12/1 起縮圖放 IndexedDB 縮圖倉庫（key `album/日期/願望.jpg`），localStorage 只留清單；舊相簿開遊戲時自動搬 | app.js `saveAlbumPhoto`、`offloadAlbum`、thumbs.js | 不進存檔（localStorage `siang-collector:daily-album:v1`） |
 | 徐汀云生日（12/3～12/7） | 首頁生日紙條卡播《四個汀云的生日會》；生日信（附 100 化石）；四個汀云孵化 ×2；餵汀云焦糖＋布丁料理好感 +10（每位每天一次）；12/3 登入送稱號「第一百零一個問題」；化石小舖主題「汀云的筆記本」（tingyun，淺色）。先只開測試服：`XU_BDAY_LIVE`、shop.js `TINGYUN_OPEN` | xu-birthday.js、xu-birthday-theater.js、app.js `homeXuBday`／`checkXuBirthday` | xuBday `{ title }`、letters.mail `bday-xu-2026`、affection[no].bday |
 | ㄊㄧ生日特別篇《本日壽星，依法不得上班》（12/16～12/19） | 首頁公文卡進「頁間居民幸福管理局」審公文：16 件（湘 12/16 改成開跑就全開，原本每天 4 件），核准／退件／補件改四數值（效率／焦慮／幸福／默契），每件同時顯示正式回覆＋💭內心小劇場；焦慮 100 立刻 END04；BOSS 默契 ≥ 80 多「交給小湘」→ TRUE END（續約申請書＋永久核准＋片尾）；其他依退件／補件次數、幸福值判 END01～05；可重新收文再審。PD-001～010 隱藏收藏小卡。每個結局第一次達成送 50 化石（`ENDING_FOSSILS`，湘 12/7 選 A）。結局送生日限定居民（`REWARD_NOS`：任一結局 130、三種結局 131、TRUE END 132、PD 十張 133，不進蛋池）。12/16 登入送稱號「本日壽星」；活動期間打開遊戲收到小湘的紙條介紹活動（`LETTER`，附 100 化石）。化石小舖主題「幸福管理局」（bureau，湘選 C 墨綠深色＋首頁「核准」印章，200 化石，12/16 起上架、之後保留）。先只開測試服：`TI_BDAY_LIVE` | ti-birthday.js（規則＋文案）、ti-bureau.js（畫面）、css/ti-bureau.css、主視覺 assets/events/ti/keyart.webp（首頁卡整張＋開場）、app.js `homeTiBday`／`checkTiBirthday` | tiBday `{ run:{i,s,cnt,siang,end}, endings, pd, runs, gifted, title }` |
 | 新手引導 | 初次相遇五步帶路；功能逐步解鎖（出門／轉盤／討伐／檔案館，只算自己孵到的居民，dex 有 `from` 的活動送卡不算）；每個功能第一次打開的小恐龍解說（只一次）；手記「玩法指南」列出各功能怎麼玩。12/1 補上廚房、羈絆與插畫圖鑑（`follows: 'battle'` 跟討伐一起出現）、研究室、化石交換所、稱號櫃、骰命之書（`when: 'dice'` 開放才列）、問題反饋 | tutorial.js、guide.js（`FEATURES`，新系統上線要補一筆）、ui-icons.js | tutorial、guide |

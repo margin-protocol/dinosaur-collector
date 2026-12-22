@@ -193,6 +193,28 @@ export function wishesFor(dateKey) {
 
 export const isPhotoWish = (w) => !['act', 'quiz'].includes(w?.kind);
 
+// ── 不方便拍照的時候（12/22 健檢 E6，湘 12/23 選 A）：顏色類改成看看四周挑一個顏色，主題照改成寫一句話
+// 能量、XP、一天三個的上限都跟拍照一樣，結算走同一個 completeDaily
+const LOOKS = {
+  red: ['紅', '紅色！是不是可以吃的？'],
+  yellow: ['黃橘', '黃黃的，跟布丁一樣！'],
+  green: ['綠', '綠色！跟我一樣！'],
+  blue: ['藍', '藍色！它會不會濕濕的？'],
+  pink: ['粉紫', '好可愛的顏色，我可以聞聞看嗎？'],
+  white: ['白', '白白的！可以在上面畫我嗎？'],
+};
+export const LOOK_COLORS = WISH_POOL.map((w) => ({ id: w.id, swatch: w.swatch, label: LOOKS[w.id][0] }));
+export const TELL_MAX = 30; // 寫一句話的字數上限（相簿的小紙卡放得下）
+export const TELL_REPLY = '收好了！我幫你夾進相簿。';
+export function lookAsk(wish) {
+  if (wish.kind === 'theme') return '不用拍，寫一句話也可以。';
+  if (wish.kind === 'morning') return '今天早上的天空是什麼顏色？'; // 早晨、夜晚的願望什麼時候打開都答得了
+  if (wish.kind === 'night') return '昨晚身邊那盞燈是什麼顏色？';
+  return '看看四周，挑一個離你最近的顏色。';
+}
+// 小恐龍的回話：剛好是願望要的顏色先說找到了，其他顏色各有一句
+export const lookReply = (wish, color) => (wish.id === color || wish.colors?.includes(color) ? '找到了！就是這個顏色！' : LOOKS[color]?.[1] || '');
+
 // 一次算出照片的顏色分布與明暗
 export async function photoStats(file, previewCanvas) {
   const img = await loadImage(file);

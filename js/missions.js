@@ -1,9 +1,37 @@
 import { DAILY_XP } from './progression.js';
+import { LOOK_COLORS, TELL_MAX, isPhotoWish, lookAsk } from './wishes.js';
 const node = (tag, cls, text) => { const el = document.createElement(tag); el.className = cls; if (text) el.textContent = text; return el; };
-export function createMissions({ book, steps, onShoot, onClaim = () => {}, onSelect, onSwap = null }) {
+export function createMissions({ book, steps, onShoot, onClaim = () => {}, onSelect, onSwap = null, onLook = null, onTell = null }) {
   let wishes = [], index = 0, reward = 35, fx = {}, day = '', canSwap = false;
+  let noPhoto = '', draft = '', drawn = ''; // noPhoto：正在用「現在不方便拍」的願望；draft：寫到一半的那句話
+  // 不方便拍（湘 12/23 選 A）：拍照鈕下面展開一塊，挑一個顏色；主題願望改成寫一句話
+  function noPhotoPanel(wish) {
+    const box = node('div', 'nophoto'); box.id = 'nophoto-panel';
+    box.append(node('p', 'nophoto__ask', lookAsk(wish)));
+    if (wish.kind === 'theme') {
+      const form = node('form', 'nophoto__write');
+      const input = document.createElement('input'); input.type = 'text'; input.maxLength = TELL_MAX; input.autocomplete = 'off'; input.enterKeyHint = 'done';
+      input.placeholder = wish.owner ? '寫在這裡就好' : `寫下${wish.copy.name}`; input.setAttribute('aria-label', wish.copy.name); input.value = draft; // 委託的題目很長，提示字不重複題目
+      const send = node('button', 'btn', '寫好了'); send.type = 'submit'; send.disabled = !draft.trim();
+      input.addEventListener('input', () => { draft = input.value; send.disabled = !draft.trim(); });
+      form.addEventListener('submit', event => { event.preventDefault(); const text = input.value.trim(); if (text) onTell(wish, text); });
+      form.append(input, send); box.append(form);
+    } else {
+      const row = node('div', 'nophoto__row');
+      for (const c of LOOK_COLORS) {
+        const b = node('button', 'nophoto__color', c.label); b.type = 'button'; b.dataset.color = c.id; b.style.setProperty('--c', c.swatch);
+        b.addEventListener('click', () => onLook(wish, c.id)); row.append(b);
+      }
+      box.append(row);
+    }
+    return box;
+  }
   function render() {
     if (!wishes.length) return;
+    // 內容沒變就不重畫：那句話寫到一半時，輸入法和游標才不會斷掉
+    const next = JSON.stringify([wishes, index, reward, fx, canSwap, noPhoto]);
+    if (next === drawn) { onSelect(wishes[index]); return; }
+    drawn = next;
     steps.replaceChildren(...wishes.map((wish, i) => {
       const button = node('button', `wish-step${wish.done ? ' is-done' : ''}`);
       button.type = 'button'; button.disabled = Boolean(fx.scanning);
@@ -51,14 +79,28 @@ export function createMissions({ book, steps, onShoot, onClaim = () => {}, onSel
         input.setAttribute('aria-label', `${wish.copy.name}：${wish.copy.hint}`);
         input.addEventListener('change', () => { const file = input.files?.[0]; input.value = ''; if (file) { index = i; onShoot(wish, file); } });
         label.append(input); card.append(label);
+        if (noPhoto === wish.id && !fx.scanning) card.append(noPhotoPanel(wish));
+      }
+      const more = [];
+      if (!wish.done && onLook && isPhotoWish(wish)) {
+        const open = noPhoto === wish.id;
+        const b = node('button', 'mission-nophoto', open ? '收起來' : '現在不方便拍'); b.type = 'button'; b.disabled = Boolean(fx.scanning);
+        b.setAttribute('aria-expanded', String(open)); b.setAttribute('aria-controls', 'nophoto-panel');
+        b.addEventListener('click', () => {
+          index = i; noPhoto = open ? '' : wish.id; draft = ''; render();
+          book.querySelector('.mission:not([hidden]) .mission-nophoto')?.focus({ preventScroll: true });
+          if (!open) book.querySelector('.nophoto')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        });
+        more.push(b);
       }
       // 換一個願望：每天一次（例如早上起不來，早晨天空拍不到）
       if (!wish.done && onSwap) {
         const swap = node('button', 'mission-swap', canSwap ? '↻ 換一個願望（今天還能換 1 次）' : '今天已經換過願望了');
         swap.type = 'button'; swap.disabled = !canSwap || Boolean(fx.scanning);
         swap.addEventListener('click', () => { index = i; onSwap(wish, i); });
-        card.append(swap);
+        more.push(swap);
       }
+      if (more.length > 1) { const row = node('div', 'mission-more'); row.append(...more); card.append(row); } else card.append(...more);
       return card;
     }));
     onSelect(wishes[index]);
@@ -66,7 +108,7 @@ export function createMissions({ book, steps, onShoot, onClaim = () => {}, onSel
   return {
     update(nextWishes, rewardValue, effects = {}, context = {}) {
       wishes = nextWishes; reward = rewardValue; fx = effects; canSwap = Boolean(context.canSwap);
-      if (day !== context.date) { day = context.date; index = Math.max(0, wishes.findIndex(w => !w.done)); }
+      if (day !== context.date) { day = context.date; index = Math.max(0, wishes.findIndex(w => !w.done)); noPhoto = draft = ''; }
       if (effects.scanning) index = Math.max(0, wishes.findIndex(w => w.id === effects.scanning));
       if (index >= wishes.length) index = 0;
       render();

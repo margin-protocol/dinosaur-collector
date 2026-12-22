@@ -18,6 +18,7 @@ assert.equal(r.again.ok,false,'一天只能換一次');assert.equal(r.notDone,fa
 await p.click('#intro-ok');
 await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=1;s.dex={'001':{at:'x'}};localStorage.setItem(k,JSON.stringify(s));});
 await p.reload();await p.waitForTimeout(400);await p.evaluate(()=>location.hash='wish');await p.waitForTimeout(400);
+await p.waitForTimeout(1200);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())); // 節日那幾天會先跳「收到一顆紀念蛋」
 const before=await p.evaluate(()=>JSON.parse(localStorage.getItem('siang-collector:v1')).wishes.ids);
 const btn=p.locator('.mission:not([hidden]) .mission-swap');await btn.waitFor();assert.match(await btn.textContent(),/還能換 1 次/);
 await btn.click();await p.waitForTimeout(500);

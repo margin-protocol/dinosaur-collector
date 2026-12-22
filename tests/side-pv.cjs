@@ -13,12 +13,13 @@ assert.deepEqual(r,{before:true&&Date.now()>=Date.parse('2026-12-05T04:00:00Z'),
 const cur=await p.evaluate(async()=>{const side=await import('/js/side.js');const w=side.weeklyNow(side.sideNowMs());return{id:w.line.id,name:w.line.name};});
 const cards=p.locator('.home-event--pv');const card=p.locator(`.home-event--pv[data-side-pv="${cur.id}"]`);
 const quiet=async()=>{await p.waitForTimeout(1200);await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.querySelectorAll('.dfx-stamp').forEach(n=>n.remove());});}; // 公告彈窗（#bc-pop）、完成卡先關掉
-await card.waitFor();await quiet();
+const unfold=()=>p.evaluate(()=>{const m=document.getElementById('home-events-more');if(!m.hidden&&m.getAttribute('aria-expanded')!=='true')m.click();}); // 12/23 首頁只放一張大卡，其他收在「還有 N 個活動」
+await card.waitFor({state:'attached'});await unfold();await card.waitFor();await quiet();
 const ids=await cards.evaluateAll(n=>n.map(x=>x.dataset.sidePv));assert.ok(!ids.includes('island'));assert.equal(ids.filter(x=>x===cur.id).length,1);
 assert.ok((await card.textContent()).includes(cur.name));assert.match(await card.textContent(),/打完第 2 章開放.*看看/);assert.doesNotMatch(await card.textContent(),/開放了|出發/);
 const over=()=>card.evaluate(el=>el.scrollWidth>el.clientWidth+1||el.getBoundingClientRect().right>innerWidth);assert.equal(await over(),false);
 await p.evaluate(()=>{const k='siang-collector:v1';const s=JSON.parse(localStorage.getItem(k));s.battle={...(s.battle||{}),stages:{'thunder-king':{clears:1,stars:1,best:100}}};localStorage.setItem(k,JSON.stringify(s));});
-await p.reload();await card.waitFor();await quiet();
+await p.reload();await card.waitFor({state:'attached'});await unfold();await card.waitFor();await quiet();
 assert.match(await card.textContent(),/開放了.*出發/);assert.equal(await over(),false);
 if(process.env.SHOT){await card.scrollIntoViewIfNeeded();await p.waitForTimeout(400);await card.screenshot({path:process.env.SHOT+'-card.png'});}
 await card.click();await p.locator(`.side-line[data-side-line="${cur.id}"]`).waitFor();assert.equal(await p.getAttribute('[data-battle-tab="side"]','aria-selected'),'true');
