@@ -414,7 +414,8 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .bond-up.is-story .bond-up__text { position:relative; margin:10px 0 14px; padding:28px 18px 16px; border:1px solid color-mix(in srgb,var(--accent) 22%,transparent); border-radius:16px; background:color-mix(in srgb,var(--accent) 7%,transparent); text-align:justify; font-size:14.5px; line-height:1.95; letter-spacing:.04em; }
 .bond-up.is-story .bond-up__text .para + .para,.bond-unlocks__story .para + .para { margin-top:.75em; }
 .bond-up.is-story .bond-up__text::before { content:'❀'; position:absolute; top:7px; left:50%; transform:translateX(-50%); color:var(--accent); font-size:12px; line-height:14px; opacity:.7; }
-.dex__bond { position:absolute; left:6px; bottom:6px; padding:0 6px; border-radius:999px; background:#000a; color:#f0a8c0; font-size:10px; line-height:16px; }
+/* 圖鑑卡：♥ 左上、★ 右上，下面整塊留給編號和名字（湘 12/23 選 A） */
+.dex__bond { position:absolute; z-index:3; left:7px; top:7px; padding:0 6px; border-radius:999px; background:#000a; color:#f0a8c0; font-size:10px; line-height:16px; }
 .dex__card.is-shiny { box-shadow:0 0 0 2px #ffd9a8, 0 0 14px #ffd9a866; }
 
 /* 討伐 */
@@ -743,7 +744,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 @keyframes press-tip-in { from { opacity:0; translate:0 4px; } to { opacity:1; translate:0 0; } }
 
 /* ---------- 星級（重複孵到） ---------- */
-.dex__stars { position:absolute; right:6px; bottom:6px; padding:0 6px; border-radius:999px; background:#000a; color:#ffd27a; font-size:10px; line-height:16px; }
+.dex__stars { position:absolute; z-index:3; right:7px; top:7px; padding:0 6px; border-radius:999px; background:#000a; color:#ffd27a; font-size:10px; line-height:16px; }
 .dex__stars.is-full { background:linear-gradient(90deg,#c9902b,#ffd27a); color:#3a2410; font-weight:700; }
 .dex-detail__stars { display:grid; justify-items:center; gap:2px; margin:4px 0 12px; }
 .dex-detail__stars[hidden] { display:none; }
@@ -1113,8 +1114,6 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 #kitchen-siangs .errand-siang span { white-space:pre-line; text-align:center; }
 .siang-roster__series { margin:8px 2px 4px; font:11px/1.3 var(--font-body); color:var(--t-muted); letter-spacing:.04em; }
 .siang-roster__group + .siang-roster__series { margin-top:0; }
-/* 圖鑑依戰力：多一行戰力，下方留位置給 ♥／★ 小標，不會蓋到字 */
-.dex__grid.is-power .dex__card.is-owned { padding-bottom:28px; }
 /* 特訓格子（11/24 玩家：跟出勤狀態一樣的格子，依系列／稀有度分組） */
 .train-grid-wrap { display:block; }
 .train-groups { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 10px; margin:2px 0 4px; }

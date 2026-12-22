@@ -5,7 +5,7 @@ const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});c
 await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
 await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=9;s.dex={'001':{at:'x',dup:2},'002':{at:'x'},'003':{at:'x',dup:5}};localStorage.setItem(k,JSON.stringify(s));});
 await p.reload();await p.waitForTimeout(400);await p.evaluate(()=>location.hash='dex');await p.waitForTimeout(400);
-assert.equal(await p.locator('[data-dex-no="001"] .dex__stars').textContent(),'★2');
+assert.equal(await p.locator('[data-dex-no="001"] .dex__stars').textContent(),'★ 2');
 assert.equal(await p.locator('[data-dex-no="002"] .dex__stars').count(),0,'沒重複就不顯示');
 assert(await p.locator('[data-dex-no="003"] .dex__stars.is-full').count());
 if(process.env.SHOT)await p.locator('.dex').first().screenshot({path:process.env.SHOT.replace('.png','-grid.png')}).catch(()=>{});

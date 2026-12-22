@@ -1185,7 +1185,7 @@ function dexCard(c) {
   img.loading = 'lazy'; img.decoding = 'async'; // 11/28：圖鑑一百多張圖不要一開遊戲就全部下載（GitHub Pages 會擋 Rate limit）
   loadWithFallback(img, characterSources(c.image));
   const series = SERIES[c.series];
-  if (series) {
+  if (series && !has) { // 收集到的左上角放好感，系列點開或選「依系列」看；還沒收集的留著，才知道要孵哪種蛋
     const tag = document.createElement('span');
     tag.className = `dex__tag dex__tag--${c.series}`;
     tag.textContent = series.short;
@@ -1196,13 +1196,15 @@ function dexCard(c) {
   no.textContent = noLabel(c.no);
   const name = document.createElement('div');
   name.className = 'dex__name';
-  name.textContent = has ? c.name : '???';
+  // 名字太長時只在這些地方換行：「・」「，」後面，沒有「・」的在「（」或最後的「小湘」前面（樣式是 keep-all，別處不斷，人名不會切成兩截）
+  const parts = has ? c.name.replace(c.name.includes('・') ? /[・，]/g : /(?=（|小湘$)/g, '$&\n').split('\n').filter(Boolean) : ['???'];
+  name.append(...parts.flatMap((t, i) => (i ? [document.createElement('wbr'), t] : [t])));
   li.append(img, no, name);
   if (has) {
     const b = bondInfo(state, c.no, todayKey());
     if (b.level > 1) { const tag = document.createElement('span'); tag.className = 'dex__bond'; tag.textContent = `♥ ${b.level}`; li.append(tag); }
     const stars = state.dex[c.no]?.dup || 0;
-    if (stars) { const tag = document.createElement('span'); tag.className = `dex__stars${stars >= battle.MAX_STARS ? ' is-full' : ''}`; tag.textContent = `★${stars}`; tag.title = `星級 ${stars}`; li.append(tag); }
+    if (stars) { const tag = document.createElement('span'); tag.className = `dex__stars${stars >= battle.MAX_STARS ? ' is-full' : ''}`; tag.textContent = `★ ${stars}`; tag.title = `星級 ${stars}`; li.append(tag); }
     li.classList.toggle('is-shiny', b.max);
   }
   return li;

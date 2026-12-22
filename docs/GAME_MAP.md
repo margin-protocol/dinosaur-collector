@@ -33,7 +33,7 @@
 | 重複相遇 | 每次 +化石；星級 +1 到 ★5；★5 之後才給同稀有度的星光糖 | eggs.js（DUPLICATE_FOSSILS）、candy.js | dex[no].dup、fossils、candy、candyBuy |
 | 化石交換所 | 換能量、願望蛋／暗號蛋各 15（湘 12/13 統一，願望蛋原本 10）、指定居民、約會蛋（500，每週 2 顆，星期一換週）、開第二個研究欄位、買夜戰券（500，最多存 3 張） | fossils.js（`dateLeft`）、battle.js `buyNightTicket` | fossils、labSlots、dateBuy |
 | 化石小舖 | 交換所分頁「換蛋｜糖罐｜小舖」：主題配色 200（可試穿）、小花束 10 化石送一位 +5 好感（每位每天 1 束，不吃首頁上限）、今日食材 3 種×5 份×4 化石（只賣解鎖章節）；島嶼不歸檔主題跟 sideOn、以龍之名跟 diceOn 一起開；潮汐之下兩款主題「霧港燈火」mistharbor（深色，背景 BG-MW-071 雨夜港口＋首頁霧）、「海底之窗」seawindow（深色，背景 BG-MW-063＋首頁一句童謠），湘 12/11 選 A＋C，湘 12/11 說「上」→ `shop.js TIDE_THEMES_LIVE = true`，正式服跟 `TIDE_OPEN_AT`（1/1 00:00）一起出現、測試服一直看得到；12/5「🎲 骰命補給」（正式服 v2026.12.05c，`shop.js DICE_SHOP_OPEN`；《以龍之名》收起來後不賣）：冒險卷 60（週 5 張、不過期、免費的先用、那趟燒完不算補償）、幸運護符 40／命運羽毛 60（週各 3 個，放進下一趟背包、最多 3 個；羽毛在第八頁失敗會自動重擲） | shop.js、themes.js（shop: true）、affection.js（GAIN.gift）、dice.js（`DICE_SHOP`、`packSupply`） | shop.themes／day／bought、affection[no].gift、dice.extra／supply／shopBuy |
-| 圖鑑 | 收藏、介紹、未收集時的神秘線索 | eggs.js、intros.js、bond-art.js | dex |
+| 圖鑑 | 收藏、介紹、未收集時的神秘線索；收集到的卡 ♥ 左上、★ 右上、不寫系列（湘 12/23 選 A），還沒收集的才寫；長名字只在「・」「，」後面換行（app.js `dexCard` 放 `<wbr>`） | eggs.js、intros.js、bond-art.js | dex |
 | 入住與好感 | 摸頭、點她、餵布丁（每位每天上限 15 點；這次互動剛好點滿就自動換一位今天還能加的小湘上首頁（Lv.5 滿級也算），存進入住安排，沒人可換就不動，12/4 app.js `rotateFullResidents`；入住安排有「滿了自動換人」開關，預設開，存 localStorage `siang-collector:auto-swap:v1`）、升好感、羈絆故事 | room.js、home-life.js、affection.js、bond-copy.js、extra-lines.js、resident-lines.js | affection |
 | 三寶同住彩蛋 | 開發團隊三位都入住才會觸發 | devteam.js、devteam-lines.js | devteam |
 | 出門 | 跑腿、在家幫忙、遠行帶回縣市蛋（每天一顆，先抽沒遇過的縣市；收齊後從全部縣市隨機）、叫回 | errands.js、errand-copy.js | errands |
