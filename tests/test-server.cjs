@@ -29,7 +29,8 @@ const a=await p.evaluate(()=>JSON.parse(localStorage.getItem('siang-collector:v1
 const ms=Date.parse(a.until)-Date.parse(a.start);assert.ok(ms===15000,`討伐 ${ms}ms`);
 // 重新開始：清掉測試進度，拿回全滿存檔
 await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
-await p.click('.tst-pill');await p.click('.tst-reset');assert.match(await p.textContent('.tst-reset'),/確定/);await p.click('.tst-reset');await p.waitForTimeout(1000);
+await p.click('.tst-pill');await p.click('.tst-reset');assert.match(await p.textContent('.tst-reset'),/確定/);await p.click('.tst-reset');
+await p.waitForFunction(()=>globalThis.__siangBooted&&JSON.parse(localStorage.getItem('siang-collector:v1')||'null')?.battle.active.length===0); // 會重新整理一次，等新的存檔寫好（機器慢時一秒不夠）
 const s2=await p.evaluate(()=>JSON.parse(localStorage.getItem('siang-collector:v1')));assert.equal(s2.battle.active.length,0);assert.equal(s2.energy,9999);
 // 正式存檔一個字都沒變（用屬性讀，繞過測試服的 key 前綴）
 assert.equal(await p.evaluate(()=>localStorage['siang-collector:v1']),real,'正式存檔沒變');
