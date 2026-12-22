@@ -12,7 +12,10 @@ await r.locator('#rv-claim').click();await r.locator('#rv-backup:not([hidden])')
 await r.locator('#player-add').click();await r.locator('#rv-new-name').fill('男友');await r.locator('#rv-new button[type=submit]').click();
 await r.locator('#rv-invite:not([hidden])').waitFor();const invite=await r.locator('#rv-invite-text').inputValue();
 const status=p=>p.locator('#cloud-status').textContent();
-const connect=async(p)=>{await p.locator('#open-center').click();await p.locator('#open-cloud').click();await p.locator('#cloud-dialog[open]').waitFor();await p.locator('#cloud-invite').fill(invite);await p.locator('#cloud-save').click();await p.waitForFunction(()=>/歡迎，男友/.test(document.getElementById('cloud-status').textContent));await p.waitForTimeout(800);};
+const connect=async(p)=>{await p.locator('#open-center').click();await p.locator('#open-cloud').click();await p.locator('#cloud-dialog[open]').waitFor();await p.locator('#cloud-invite').fill(invite);
+  // 「歡迎」只亮一下：雲端進度比較多的時候，馬上會換成提醒。出現過的話都記下來再找，機器快慢都一樣
+  await p.evaluate(()=>{const s=document.getElementById('cloud-status');globalThis.__said=[];new MutationObserver(()=>globalThis.__said.push(s.textContent)).observe(s,{childList:true,characterData:true,subtree:true});});
+  await p.locator('#cloud-save').click();await p.waitForFunction(()=>globalThis.__said.some(t=>/歡迎，男友/.test(t)));await p.waitForTimeout(800);};
 // 舊手機：有 5 位小湘，備份
 const old=await (await mk()).newPage();old.on('pageerror',e=>errs.push(e.message));await old.goto('http://127.0.0.1:8000');await old.click('#intro-ok');await old.locator('#intro').waitFor({state:'hidden'});
 await old.evaluate(()=>{const k='siang-collector:v1';const s=JSON.parse(localStorage.getItem(k));s.tutorial=null;s.hatched=9;s.dex=Object.fromEntries(['001','002','003','004','005'].map(n=>[n,{at:'2026-11-18T00:00:00Z'}]));localStorage.setItem(k,JSON.stringify(s));});

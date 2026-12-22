@@ -2,6 +2,7 @@
 // 1. 「今天」固定在同一天的中午：node 和瀏覽器一起換。測試自己再換 Date 或用 p.clock，會疊在這層上面，照樣有效。
 // 2. 測試開的瀏覽器只連得到本機，碰不到正式站和後台（12/22 有測試誤開到正式站）。
 // 3. 打開或重新整理遊戲時，等首頁畫好才往下走（機器慢的時候，按鈕還沒接上就點會沒反應）。
+// 4. 沒過就收工：有些測試失敗後瀏覽器還開著，會一直等到時間上限才結束。
 const OFF = Number(process.env.TEST_DAY_OFF || 0);
 
 function shiftDate(off) {
@@ -47,5 +48,6 @@ function fence(pw) {
     };
   }
 }
+setInterval(() => { if (process.exitCode) setTimeout(() => process.exit(), 2000).unref(); }, 1000).unref();
 const Module = require('node:module'), load = Module._load;
 Module._load = function (id, ...rest) { const m = load.call(this, id, ...rest); if (id === 'playwright') fence(m); return m; };
