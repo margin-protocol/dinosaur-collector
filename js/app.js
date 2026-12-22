@@ -28,6 +28,8 @@ import { featureIcon } from './ui-icons.js';
 import { setupThemes, THEME_KEY, THEMES, applyTheme, saveTheme, readTheme } from './themes.js';
 import * as shop from './shop.js';
 import { createTutorial, startTutorial } from './tutorial.js';
+import { createFirstRun, wanted as firstTime, clockText, LETTER_ENERGY } from './first-run.js';
+import { DEFAULT_NAME, playerName, setPlayerName, withName } from './player-name.js';
 import { EGGS, SHELF_MAX, CHARACTERS, SERIES, DUPLICATE_FOSSILS, rollFor, limitedTimes, isRandomEgg, isHigh, activePool, JOIN_WHEN_OWNED, NEW_FACE_TIMES, DUP_PITY, SR_PITY, COUNTY_CHARACTER, characterSources, loadWithFallback, eggLayerSources, WORLDS, REALMS, pronoun, worldOf, worldLabel, noLabel, timedHidden, dexGroups, dexKeyOf, openedSinceLoad, dexVisible } from './eggs.js';
 import { createIncubator, createEggView, stageOf, restart, reducedMotion } from './egg-view.js';
 import { loadState, updateState, resetState, newEgg, onSave, saveGuarded, unreadableSave, clearUnreadableSave, checkSaveText, noteBuild } from './state.js';
@@ -198,7 +200,7 @@ eggButton.type = 'button';
 eggButton.className = 'egg-hit';
 incubator.el.append(eggButton);
 
-const wishBook = createMissions({ book: $('book'), steps: $('book-gems'), onShoot: (wish, file) => onPhoto(wish, file), onClaim: (wish, choice) => onClaimWish(wish, choice), onLook: (wish, color) => void settleWish(wish, lookReply(wish, color)), onTell: (wish, text) => void settleWish(wish, TELL_REPLY, () => saveAlbumNote(wish, wish.date, text)), onSelect: renderWishCompanion, onSwap: (wish, i) => void onSwapWish(wish, i) });
+const wishBook = createMissions({ book: $('book'), steps: $('book-gems'), onShoot: (wish, file) => onPhoto(wish, file), onClaim: (wish, choice) => onClaimWish(wish, choice), onLook: (wish, color) => void settleWish(wish, lookReply(wish, color)), onTell: (wish, text) => void settleWish(wish, TELL_REPLY, () => saveAlbumNote(wish, wish.date, text)), onSelect: renderWishCompanion, onBack: () => showView('incubate'), onSwap: (wish, i) => void onSwapWish(wish, i) });
 let viewedChapter = null;
 let wishTab = 'daily';
 let claimBusy = false;
@@ -325,6 +327,17 @@ const tutorial = createTutorial({
   onDialog: syncRoomActivity, notify: toast,
 });
 
+// 新玩家的第一次（12/22 健檢 E5＋E8＋E13，湘 12/23 選做）：收信 → 培育 → 願望 → 孵化問名字 → 派她出門 → 今天到這裡就好
+const firstRun = createFirstRun({
+  getState: () => state,
+  save: async mutator => { const t = await updateState(mutator); state = t.state; renderAll(); return t.result; },
+  needed: () => EGGS[state.egg.id].warmthNeeded,
+  showView, pour: showFirstPour, feed: onFeedAll, hatch: onEggTap, tripCard, install, openInstall, pickSave,
+  reveal: () => showReveal(CHARACTERS[Object.keys(state.dex)[0]], false),
+  openCloud: () => { renderCloud(); $('cloud-dialog').showModal(); },
+  collectTrip: collectErrand, busy: overlayOpen, onOpen: syncRoomActivity, onSkip: () => { showView('home', { replace: true }); toast('功能都打開了，蛋在培育室等你。'); void syncFromCloud(true); },
+});
+
 function syncRoomActivity() {
   room.setActive(document.body.dataset.view === 'home' && !document.hidden && !document.querySelector('dialog[open]'));
 }
@@ -419,10 +432,13 @@ function renderHome() {
   syncBondAll(ids);
   const owned = Object.keys(CHARACTERS).filter(no => state.dex[no]);
   $('resident-count').textContent = `${ids.length} / ${ROOM_LIMIT}`;
-  $('home-subtitle').textContent = !owned.length ? '一起等待，初次相遇。' : ids.length > 1 ? '今天也很熱鬧呢。' : '今日也請多多指教。';
+  const you = playerName();
+  $('home-subtitle').textContent = !owned.length ? '一起等待，初次相遇。' : `${you && `${you}，`}${ids.length > 1 ? '今天也很熱鬧呢。' : '今日也請多多指教。'}`;
+  const trips = ids.length ? [] : owned.map(no => state.errands.active.find(e => e.place && e.nos.includes(no) && !isBack(e))); // 大家都出門了（新玩家只有一位，派出去家裡就空了）
+  const out = trips.length > 0 && trips.every(Boolean) ? trips.reduce((a, b) => (a.until < b.until ? a : b)) : null;
   $('room-empty').hidden = ids.length > 0;
-  $('room-empty').firstChild.textContent = owned.length ? '今天想邀請誰，一起在這裡生活？' : '第一位小湘，正等著與你相遇。';
-  $('room-empty').lastElementChild.textContent = owned.length ? '從入住安排選擇已收集的小湘。' : '完成願望，前往培育迎接她。';
+  $('room-empty').firstChild.textContent = out ? (owned.length > 1 ? '大家都出門了。' : `${pronoun(owned[0])}去${PLACES[out.place].name}了。`) : owned.length ? '今天想邀請誰，一起在這裡生活？' : '第一位小湘，正等著與你相遇。';
+  $('room-empty').lastElementChild.textContent = out ? `${owned.length > 1 ? '最早' : ''}${clockText(out.until)} 左右回來。` : owned.length ? '從入住安排選擇已收集的小湘。' : '完成願望，前往培育迎接她。';
   syncRoomActivity();
 
   // 小恐龍：告訴玩家現在可以做什麼
@@ -597,7 +613,7 @@ function renderWishes(effects = {}) {
   $('book-day').textContent = `${pad(now.getMonth() + 1)}.${pad(now.getDate())}`;
   $('book-progress').textContent = `今日 ${done} / 3`;
   const feedback = photoBusy ? { scanning: activePhotoId, ...effects } : effects;
-  wishBook.update(wishes, wishEnergy(state), feedback, { date: state.wishes.date, canSwap: !state.wishes.swapped });
+  wishBook.update(wishes, wishEnergy(state), feedback, { date: state.wishes.date, canSwap: !state.wishes.swapped, back: firstRun.running() });
   $('book-log-text').textContent = done === 3 ? `今天的願望都實現了，謝謝你陪我。願望印記 ${state.wishEgg?.stamps || 0} / ${WISH_STAMPS_PER_EGG}${state.wishEgg?.stock ? ` · 持有願望蛋 ${state.wishEgg.stock} 顆` : ''}` : done ? `已實現 ${done} 個願望，今天獲得 ${done * wishEnergy(state)} 能量。` : '';
   renderPlayer();
   renderGrowth();
@@ -1368,10 +1384,12 @@ function renderAll() {
   research.update();
   if ($('residents').open) renderResidents();
   tutorial.render();
+  firstRun.render();
   renderMaxBondResidents();
 }
 
 function showView(name, options = {}) {
+  name = firstRun.viewFor(name);
   if (!VIEWS.includes(name) || (name === 'dice' && !diceOn(state)) || (name === 'qh' && !qhOn()) || (name === 'xia' && !xiaOn()) || (name === 'tide' && !tideOn())) name = 'home';
   if (name === 'dice' && diceBetaPending()) { location.hash = '#dice'; location.reload(); return; }
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
@@ -1508,7 +1526,25 @@ async function onFeedAll() {
     renderResources(); buzz([12, 30, 12]); restart($('chip-energy'), 'is-bump');
     incubator.press(); await flyOrb(); renderHome(); renderWishes(); incubator.feed(); showGain(`+${result.amount}`);
     if (result.after > result.before) celebrateStage(result.after);
-    if (result.ready) toast('蛋已經準備好了！按「迎接新夥伴」破殼吧');
+    if (result.ready && !firstRun.running()) toast('蛋已經準備好了！按「迎接新夥伴」破殼吧');
+  } finally { busy = false; state = loadState(); renderAll(); }
+}
+
+// 新玩家收下信：信裡的 35 和見面禮 30 已經存進蛋裡，畫面分兩次演給他看（中途關掉也不會少）
+async function showFirstPour(parts) {
+  const real = state; let left = parts.reduce((a, b) => a + b, 0); let warmth = real.egg.warmth - left;
+  const at = () => { state = { ...real, energy: left, egg: { ...real.egg, warmth } }; renderResources(); renderHome(); };
+  if (busy || warmth < 0) return;
+  busy = true;
+  try {
+    at(); await sleep(reducedMotion() ? 0 : 500);
+    for (const amount of parts) {
+      const before = stageOf(percent());
+      incubator.press(); await flyOrb();
+      warmth += amount; left -= amount; at(); incubator.feed(); showGain(`+${amount}`); buzz(12);
+      if (stageOf(percent()) > before) celebrateStage(stageOf(percent()));
+      await sleep(reducedMotion() ? 0 : 1100);
+    }
   } finally { busy = false; state = loadState(); renderAll(); }
 }
 
@@ -1559,7 +1595,9 @@ function storyText(c, entry, now = new Date()) {
 // 孵化（抽卡）演出：分析→出貨演出→相遇畫面，整段都算「忙」。好感度升級、收到新蛋、其他自動跳的視窗
 // 先排隊，等相遇畫面關掉才依序出來，不要蓋住出貨畫面（湘 11/29 回報）
 function setHatchShow(on) { if (on) document.documentElement.dataset.hatchShow = '1'; else delete document.documentElement.dataset.hatchShow; }
-function popupBusy() { return Boolean(document.querySelector('dialog[open]') || document.querySelector('.hfx, .mo-fx, .lfx, .twx') || document.documentElement.dataset.hatchShow); }
+// overlayOpen：畫面上真的有視窗或演出。popupBusy 多算一件事：新玩家的第一次還沒走完、或第一趟的伴手禮還沒交給他（js/first-run.js），別的視窗都先等
+function popupBusy() { return overlayOpen() || firstRun.holding(); }
+function overlayOpen() { return Boolean(document.querySelector('dialog[open]') || document.querySelector('.hfx, .mo-fx, .lfx, .twx') || document.documentElement.dataset.hatchShow); }
 
 async function hatch(expected) {
   setHatchShow(true);
@@ -1668,6 +1706,7 @@ function showReveal(c, duplicate, candy = 0) {
   const firstMeet = state.hatched <= 1;
   $('reveal-ok').textContent = duplicate ? '收下化石' : firstMeet ? '一起回家' : '太好了';
   $('reveal').dataset.next = firstMeet ? 'home' : (document.body.dataset.view || 'incubate');
+  firstRun.onReveal(); // 新玩家的第一位：下面換成「我要怎麼叫你？」
   $('reveal').showModal();
   syncRoomActivity();
   buzz([40, 60, 80]);
@@ -1774,7 +1813,7 @@ async function celebrateWish(wish, transaction, extra = '') {
   buzz([20, 40, 60]);
 
   await sleep(950);
-  const gem = $('book-gems').querySelector('[aria-pressed="true"] .progress-gem');
+  const gem = $(firstRun.running() ? 'book' : 'book-gems').querySelector(firstRun.running() ? '.mission:not([hidden]) .mission-complete' : '[aria-pressed="true"] .progress-gem');
   pageSparks(gem);
   toast(`${extra ? `${extra} · ` : ''}願望達成 · +${wishEnergy(state)} 能量 · +${DAILY_XP} XP`);
   announceLevel(transaction.result);
@@ -1970,7 +2009,7 @@ $('residents-list').addEventListener('click', event => {
 for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', syncRoomActivity);
 $('residents-auto').addEventListener('click', () => { const on = !autoSwapOn(); setAutoSwap(on); $('residents-auto').setAttribute('aria-checked', String(on)); });
 $('back-home').addEventListener('click', () => showView('home'));
-$('open-center').addEventListener('click', () => { $('function-center').showModal(); syncRoomActivity(); });
+$('open-center').addEventListener('click', () => { $('function-center').showModal(); syncRoomActivity(); if (state.firstRun) showTip('you', $('nav'), 'before'); });
 $('close-center').addEventListener('click', () => $('function-center').close());
 $('function-center').addEventListener('click', (event) => { if (event.target === $('function-center')) { const r = event.target.getBoundingClientRect(); if (event.clientY < r.top || event.clientX < r.left || event.clientX > r.right) event.target.close(); } });
 addEventListener('popstate', () => { const view = location.hash.slice(1); showView(VIEWS.includes(view) ? view : 'home', { replace: true }); });
@@ -1994,12 +2033,13 @@ document.addEventListener('visibilitychange', () => {
 // 回到畫面時重新收信、收委託（加到主畫面的 App 切回來不會重新整理）；兩分鐘內不重複
 let lastCloudSync = 0;
 function syncFromCloud(force = false) {
-  if (!force && Date.now() - lastCloudSync < 2 * 60 * 1000) return Promise.resolve();
+  if (firstRun.quiet() || (!force && Date.now() - lastCloudSync < 2 * 60 * 1000)) return Promise.resolve(); // 新玩家的第一次：給大家的信等第二次打開再跳
   lastCloudSync = Date.now();
   return fetchBroadcast().catch(() => 0).then(() => fetchMail()).then(() => syncMissions()).then(() => syncPostcardReplies()).catch(() => {});
 }
 $('fab-letter').addEventListener('click', openLetterBox);
 $('intro-ok').addEventListener('click', () => {
+  if (firstTime(state)) { void firstRun.accept(); return; }
   void updateState(current => { current.seenIntro = true; if (!current.tutorial) startTutorial(current); }).then(transaction => { state = transaction.state; $('intro').close(); renderAll(); });
 });
 $('photo-ok').addEventListener('click', () => $('photo').close());
@@ -2025,10 +2065,13 @@ $('reset-btn').addEventListener('click', () => {
   try { localStorage.removeItem(ROOM_KEY); localStorage.removeItem(PRESENTER_KEY); } catch {}
   eggView = null;
   sayOverride = null;
+  setPlayerName('');
   renderAll();
   showView('home');
-  $('intro').showModal();
+  openIntro();
 });
+// 開場的信：附的能量用禮物格子排（跟湘寄給大家的信同一種）
+function openIntro() { renderGiftChips($('intro-gift'), [{ type: 'energy', amount: LETTER_ENERGY }], false); firstRun.openLetter(); }
 
 /* ---------- 探索：定位所在縣市，讓那裡的小湘出現 ---------- */
 const firstHatchedNow = () => state.hatched > 0 || Boolean(state.dex['001']);
@@ -2461,7 +2504,7 @@ function renderAchievementBadge() {
   $('achievement-badge').hidden = !ready; $('achievement-badge').textContent = ready;
   const seen = achSeen();
   const fresh = list.filter(a => a.done && !a.claimed && !seen.includes(a.id) && !achTold.has(a.id));
-  if (fresh.length && state.seenIntro) {
+  if (fresh.length && state.seenIntro && !firstRun.quiet()) {
     if (!achWaiting.length) showDone({ kind: 'ach', fill: achCard, go: openAchievements }, 'b'); // 已經有一張在排隊就併進那張
     for (const a of fresh) { achTold.add(a.id); achWaiting.push(a.id); }
   }
@@ -2575,7 +2618,7 @@ function pendingKeepsakes(current) {
   return list;
 }
 function grantKeepsakes() {
-  if (keepsakeBusy || !state.seenIntro || !pendingKeepsakes(state).length) return;
+  if (keepsakeBusy || !state.seenIntro || firstRun.quiet() || firstRun.holding() || !pendingKeepsakes(state).length) return; // 新玩家的節日蛋等第二次打開、收完伴手禮再送
   keepsakeBusy = true;
   void updateState(current => {
     const list = pendingKeepsakes(current);
@@ -2760,7 +2803,7 @@ async function sayAnniversary() {
     const t = await updateState(current => { const list = dueAnniversaries(current, CHARACTERS, todayKey()); markAnniversaries(current, list); return list; });
     state = t.state;
     if (!t.result.length) return false;
-    lastChat = anniversaryLine(t.result);
+    lastChat = (playerName() ? `${playerName()}，` : '') + anniversaryLine(t.result);
     say(lastChat, 'happy', 7000, 'chat');
     return true;
   } finally { annivBusy = false; }
@@ -2861,7 +2904,7 @@ function renderLetterBadge() {
   let notified = [];
   try { notified = JSON.parse(localStorage.getItem(NOTIFIED_KEY) || '[]'); } catch {}
   const fresh = unlockedMilestones(state, CHARACTERS).filter(m => !notified.includes(m.id) && !state.letters.read.includes(m.id));
-  if (fresh.length) {
+  if (fresh.length && !firstRun.quiet() && !firstRun.holding()) {
     try { localStorage.setItem(NOTIFIED_KEY, JSON.stringify([...notified, ...fresh.map(m => m.id)])); } catch {}
     toast(`你收到一張新紙條：「${fresh[0].title}」，到首頁的紙條看看吧。`);
   }
@@ -2977,7 +3020,7 @@ function readLetter(letter) {
   readingLetter = letter;
   $('letter-read-title').textContent = letter.kind === 'intro' ? '' : letter.title || '湘寄來的紙條';
   $('letter-read-title').hidden = letter.kind === 'intro';
-  $('letter-read-body').textContent = letter.body;
+  $('letter-read-body').textContent = playerName() ? letter.body.replace(/^致飼養員：/, () => withName('致{你}：')) : letter.body;
   renderLetterGift(letter);
   renderLetterStar();
   $('letter-read').showModal();
@@ -3897,6 +3940,7 @@ function applyBackup(data) {
     for (const [k, v] of Object.entries(before)) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch {} }
     return `還原失敗：手機的儲存空間好像不夠（${err.name || err.message}）。清出一點空間再試一次，原本的進度沒有動到。`;
   }
+  if (typeof data.local?.name === 'string') setPlayerName(data.local.name); // 只有「下載存檔」的檔案有名字
   try { localStorage.setItem(RESTORED_KEY, JSON.stringify({ from: describeSave(data), expect: progressOf(data.keys['siang-collector:v1']) })); } catch {}
   try { localStorage.setItem(MIRROR_RESET_KEY, '1'); } catch {} // 玩家自己選的還原：手機裡的第二份別把它換回去（js/save-mirror.js）
   location.reload();
@@ -3921,32 +3965,45 @@ async function giveFile(name, text) {
   // iPhone 的主畫面 App 有時候不能直接下載：能分享檔案就用分享（存到「檔案」或傳給湘）
   try {
     const file = new File([blob], name, { type: 'application/json' });
-    if (navigator.canShare?.({ files: [file] }) && matchMedia('(display-mode: standalone)').matches) { await navigator.share({ files: [file], title: name }); return; }
-  } catch (err) { if (err?.name === 'AbortError') return; }
+    if (navigator.canShare?.({ files: [file] }) && matchMedia('(display-mode: standalone)').matches) { await navigator.share({ files: [file], title: name }); return true; }
+  } catch (err) { if (err?.name === 'AbortError') return false; } // 他自己關掉分享選單
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
+  return true;
 }
 function renderLocalSave() {
   const lost = unreadableSave();
   $('local-rescue').hidden = !lost;
   $('local-confirm').hidden = true;
 }
-$('local-export').addEventListener('click', async () => {
+// 下載存檔：設定、放到主畫面、認識十位的提醒都用這個。名字只跟著這個檔案走，不進雲端備份。
+// 回傳 null＝這支手機還沒有存檔、false＝他在分享選單按了取消
+async function downloadSave() {
   const data = backupData();
-  if (!data.keys['siang-collector:v1']) { $('cloud-status').textContent = '這支手機還沒有存檔。'; return; }
-  await giveFile(`between-pages-save-${todayKey()}.json`, JSON.stringify(data));
-  $('cloud-status').textContent = `已經做好存檔檔案（${describeSave(data)}）。換手機時在這裡按「從檔案還原」就好。`;
+  if (!data.keys['siang-collector:v1']) return null;
+  if (playerName()) data.local = { name: playerName() };
+  return await giveFile(`between-pages-save-${todayKey()}.json`, JSON.stringify(data)) && data;
+}
+$('local-export').addEventListener('click', async () => {
+  const data = await downloadSave();
+  if (data !== false) $('cloud-status').textContent = data ? `已經做好存檔檔案（${describeSave(data)}）。換手機時在這裡按「從檔案還原」就好。` : '這支手機還沒有存檔。';
 });
-$('local-import').addEventListener('click', () => $('local-import-file').click());
+// 開場信的「我有存檔」：這時候還沒開始玩，選好檔案就直接還原，不用再確認一次
+let pickTell = null;
+function pickSave(tell) { pickTell = tell; $('local-import-file').click(); }
+$('local-import').addEventListener('click', () => { pickTell = null; $('local-import-file').click(); });
 $('local-import-file').addEventListener('change', async (e) => {
   const file = e.target.files?.[0]; e.target.value = '';
+  const direct = pickTell; pickTell = null;
+  const tell = direct || (message => { $('cloud-status').textContent = message; });
   if (!file) return;
   let data = null;
   try { data = JSON.parse(await file.text()); } catch {}
   const save = data?.app === 'siang-collector' ? data.keys?.['siang-collector:v1'] : null;
-  if (!save) { $('cloud-status').textContent = '這不是頁間居民的存檔檔案。'; return; }
-  if (!checkSaveText(save).ok) { $('cloud-status').textContent = '這份存檔這一版的遊戲讀不懂，先不還原。請把檔案傳給湘。'; return; }
+  if (!save) { tell('這不是頁間居民的存檔檔案。'); return; }
+  if (!checkSaveText(save).ok) { tell('這份存檔這一版的遊戲讀不懂，先不還原。請把檔案傳給湘。'); return; }
+  if (direct) { const message = applyBackup(data); if (message) tell(message); return; }
   pendingRestore = data;
   const local = progressOf(localStorage.getItem('siang-collector:v1'));
   $('cloud-status').textContent = `檔案裡是 ${describeSave(data)}。${progressOf(save) < local ? '⚠️ 比這支手機現在的進度少，' : ''}確定要用它覆蓋這支手機的進度嗎？`;
@@ -4100,7 +4157,7 @@ setupDoneFx({ busy: () => popupBusy() || inRun() });
     const s = loadState();
     const newDex = [...now.dex].filter(no => !before.dex.has(no) && CHARACTERS[no]);
     const newTitles = titles.ownedTitles(s).filter(t => t.owned && now.titles.has(t.key) && !before.titles.has(t.key));
-    const tutoring = s.tutorial?.status === 'active' || !s.seenIntro;
+    const tutoring = s.tutorial?.status === 'active' || !s.seenIntro || firstRun.quiet();
     if (newDex.length && newDex.length <= 6 && !tutoring) {
       const c = CHARACTERS[newDex[0]]; const w = worldOf(c);
       const all = Object.values(CHARACTERS).filter(x => worldOf(x) === w && dexVisible(x, s.dex));
@@ -4125,7 +4182,7 @@ addEventListener('hashchange', event => { if (/date=/.test(event.newURL)) void h
 void tickPassive().then(added => { if (added) toast(`你不在的時候，培養架幫蛋保溫了 +${added}`); });
 setInterval(() => { if (!document.hidden) void tickPassive(); }, 60 * 1000);
 // 已經允許過定位的話，打開遊戲時自動感應；只有第一次來到的縣市才會跳出來
-void geoPermission().then(p => { if (p === 'granted') setTimeout(() => explore({ silent: true }), 1200); });
+void geoPermission().then(p => { if (p === 'granted') setTimeout(() => { if (!firstRun.quiet()) void explore({ silent: true }); }, 1200); });
 showView(VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home', { replace: true });
 if (initialSave.state?.player?.chapterNotes?.length) {
   const notes = initialSave.state.player.chapterNotes;
@@ -4135,13 +4192,14 @@ if (initialSave.growthEnergyAdded > 0) {
   $('growth-feedback').textContent = `先前已完成的成長願望，已補發 ${initialSave.growthEnergyAdded} 能量。`;
   toast(`成長願望獎勵更新，已補發 ${initialSave.growthEnergyAdded} 能量。`);
 }
-if (!state.seenIntro) { $('intro').showModal(); syncRoomActivity(); }
+if (!state.seenIntro) openIntro(); else firstRun.resume(); // 第一次走到一半關掉的，接回那個畫面
 
 setInterval(() => { if (!document.hidden && state.wishes.date !== todayKey()) void updateState(() => {}).then(transaction => { state = transaction.state; renderAll(); }); }, 30000);
 
 // ── 放到主畫面（Android 跳安裝卡；其他瀏覽器顯示手動步驟）
 const INSTALL_STEPS = {
-  ios: ['用 <b>Safari</b> 打開這個網頁', '點下方的<b>分享</b>按鈕（方框加箭頭）', '往下滑，選<b>加入主畫面</b>'],
+  // iPhone 主畫面的遊戲跟 Safari 是兩份存檔（12/23 查證），所以先下載、再到主畫面的遊戲裡選檔案
+  ios: ['先帶走進度：主畫面的遊戲讀不到這裡的存檔<button class="btn install-save" type="button" data-save-file>下載存檔</button>', '點瀏覽器的<b>分享</b>（方框加箭頭）。沒看到的話，先點網址列旁的 <b>⋯</b>', '往下找<b>加入主畫面</b>，按<b>加入</b>', '從主畫面打開遊戲，按信下面的<b>我有存檔</b>，選剛剛下載的檔案'],
   android: ['點右上角的 <b>⋮</b> 選單', '選<b>安裝應用程式</b>或<b>加到主畫面</b>', '按<b>安裝</b>，桌面就會出現頁間居民'],
   other: ['打開瀏覽器選單', '找<b>安裝</b>或<b>加到主畫面</b>', '照著提示完成就好'],
 };
@@ -4158,6 +4216,11 @@ $('open-install').addEventListener('click', () => {
   $('function-center').close();
   if (install.isInstalled()) { toast('頁間居民已經在主畫面上了！'); return; }
   openInstall();
+});
+$('install-steps').addEventListener('click', async event => {
+  const button = event.target.closest('[data-save-file]'); if (!button) return;
+  const data = await downloadSave();
+  if (data !== false) button.textContent = data ? '下載好了，再按一次可以重新下載' : '這支手機還沒有存檔';
 });
 $('install-go').addEventListener('click', async () => {
   if (!install.canPrompt()) { $('install-dialog').close(); return; }
@@ -4178,6 +4241,33 @@ install.onChange(type => {
   if (type === 'installed') { if ($('install-dialog').open) $('install-dialog').close(); toast('頁間居民放到主畫面囉！之後點圖示就能打開～'); }
 });
 if (install.isInstalled()) $('open-install').hidden = true;
+
+// ── 認識十位居民時提醒下載一次存檔（12/22 健檢 E13）：只出現一次，連了雲端的每天會自動備份，不用提醒
+const KEEP_NOTE = 'keep-save-10';
+const keepDue = () => Object.keys(state.dex).length >= 10 && !(state.notices || []).includes(KEEP_NOTE) && !cloudConfig();
+function maybeKeepSave() {
+  if (navigator.webdriver && !window.__testFirstRun) return; // 其他自動化測試不跳
+  if (!keepDue() || document.hidden || document.body.dataset.view !== 'home' || popupBusy()) return;
+  $('keep-title').textContent = `你認識 ${Object.keys(state.dex).length} 位居民了`;
+  $('keep-dialog').showModal(); syncRoomActivity();
+}
+$('keep-go').addEventListener('click', async () => { if (await downloadSave() === false) return; $('keep-dialog').close(); toast('存檔下載好了，找個不會忘記的地方放著。'); });
+$('keep-later').addEventListener('click', () => $('keep-dialog').close());
+$('keep-dialog').addEventListener('close', async () => { state = (await updateState(current => { current.notices = [...new Set([...(current.notices || []), KEEP_NOTE])]; })).state; syncRoomActivity(); });
+setInterval(maybeKeepSave, 8000);
+
+// ── 你的稱呼（12/22 健檢 E8）：第一位居民問過之後，隨時可以在研究者手記改
+const nameNote = () => { $('name-sub').textContent = playerName() ? `現在叫你${/^[A-Za-z0-9]/.test(playerName()) ? ' ' : ''}${playerName()}` : `現在叫你${DEFAULT_NAME}`; };
+nameNote();
+$('open-center').addEventListener('click', nameNote);
+$('open-name').addEventListener('click', () => { $('function-center').close(); $('name-input').value = playerName(); $('name-dialog').showModal(); syncRoomActivity(); });
+$('close-name').addEventListener('click', () => $('name-dialog').close());
+$('name-dialog').addEventListener('close', syncRoomActivity);
+$('name-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const name = setPlayerName($('name-input').value); nameNote(); renderAll();
+  $('name-dialog').close(); toast(name ? withName('好，以後就叫你{你}。') : '好，還是叫你飼養員。');
+});
 
 // ── 派小湘出門
 var errandChoice = null; // { place } 或 { task }
@@ -4208,6 +4298,7 @@ function renderErrandBadge() {
   for (const e of returned(state)) {
     announcedBack ||= new Set();
     if (announcedBack.has(e.id)) continue; announcedBack.add(e.id);
+    if (firstRun.isFirstTrip(e.id)) { setTimeout(firstRun.welcomeBack, 900); continue; } // 新玩家的第一趟：直接打開伴手禮卡
     const names = e.nos.map(no => CHARACTERS[no].name).join('和');
     toast(e.place ? `${names}從${PLACES[e.place].name}回來了！點「出門」收下她帶的東西。` : `${names}的「${HOME_TASKS[e.task].name}」做好了！`);
   }
@@ -4400,7 +4491,7 @@ $('close-postcard-view').addEventListener('click', () => $('postcard-view').clos
 function showErrandResult(r, replay = false) {
   // 出門和在家幫忙都用同一種照片卡（在家幫忙的背景是 assets/places/home-*.webp）
   $('errand-result-card').replaceChildren(tripCard(r));
-  $('errand-result-eyebrow').textContent = replay ? new Date(r.at).toLocaleDateString('zh-TW') : 'WELCOME BACK';
+  $('errand-result-eyebrow').textContent = replay ? new Date(r.at).toLocaleDateString('zh-TW') : playerName() ? withName('給{你}的伴手禮') : 'WELCOME BACK';
   $('errand-result-title').textContent = r.place ? `${r.names}從${PLACES[r.place].name}回來了` : `${r.names}的${HOME_TASKS[r.task].name}完成了`;
   $('errand-result-line').textContent = r.line ? `「${r.line}」${r.place && r.boost ? `${r.nos?.length > 1 ? '大家' : pronoun(r.nos?.[0])}好像特別喜歡那裡。` : ''}` : '';
   $('errand-result-story').hidden = !r.story;
@@ -4985,7 +5076,7 @@ function showNextBondUp(tries = 0) {
   // Lv.3 小故事用靠左的故事卡片呈現；台詞維持置中引號
   $('bond-up').classList.toggle('is-story', level === 3);
   const r = describeLevelReward(reward);
-  $('bond-up-reward').textContent = r ? `禮物：${r}` : '';
+  $('bond-up-reward').textContent = r ? `${playerName() ? withName('給{你}的') : ''}禮物：${r}` : '';
   $('bond-up').classList.toggle('is-shiny', level >= MAX_LEVEL);
   $('bond-up').showModal(); $('bond-up').scrollTop = 0; syncRoomActivity(); buzz([20, 40, 20]); // 長故事從頭讀，不要被按鈕的焦點捲到底
   renderResources();
@@ -6891,13 +6982,14 @@ $('archive').addEventListener('close', syncRoomActivity);
 
 // ── 玩家指引：第一次打開的小恐龍解說、功能逐步出現、今天可以做的事
 function automatedGuide() { return navigator.webdriver && !window.__testGuide; }
+function tipText(f) { return f.named && playerName() ? withName(f.named) : f.tip; }
 function showTip(id, host, where = 'prepend') {
-  if (!host || !guide.tipWanted(state, id) || host.querySelector?.(`.guide-tip[data-tip="${id}"]`) || document.querySelector(`.guide-tip[data-tip="${id}"]`)) return;
+  if (!host || firstRun.running() || !guide.tipWanted(state, id) || host.querySelector?.(`.guide-tip[data-tip="${id}"]`) || document.querySelector(`.guide-tip[data-tip="${id}"]`)) return;
   const f = guide.FEATURES[id];
   const card = document.createElement('div'); card.className = 'guide-tip'; card.dataset.tip = id;
   card.innerHTML = '<img class="guide-tip__dino" src="assets/mascot/dinosaur-idle.webp" alt=""><div><small></small><p></p></div><button type="button" class="guide-tip__ok">知道了</button>';
   card.querySelector('small').replaceChildren(featureIcon(f.icon), document.createTextNode(f.name));
-  card.querySelector('p').textContent = f.tip;
+  card.querySelector('p').textContent = tipText(f);
   card.querySelector('button').addEventListener('click', async () => { card.remove(); state = (await updateState(current => guide.markSeen(current, id))).state; });
   if (where === 'before') host.before(card); else if (where === 'after') host.after(card); else host.prepend(card);
 }
@@ -6910,7 +7002,7 @@ function applyGates() {
   }
   // 討伐分頁鎖著時，出門視窗的分頁列整個收起來
   $('errand-dialog').querySelector('.errand-tabs').hidden = !guide.isUnlocked(state, 'battle');
-  if (!automatedGuide() && guide.GATED.some(id => !state.guide?.unlocked?.includes(id) && guide.FEATURES[id].unlock(state))) void checkUnlocks();
+  if (!automatedGuide() && !firstRun.running() && guide.GATED.some(id => !state.guide?.unlocked?.includes(id) && guide.FEATURES[id].unlock(state))) void checkUnlocks();
 }
 var unlockBusy = false; var unlockQueue = [];
 async function checkUnlocks() {
@@ -6994,7 +7086,7 @@ function renderGuideFeatures() {
     const card = document.createElement('div'); card.className = `guide-feature${open ? '' : ' is-locked'}`;
     card.innerHTML = '<b></b><p></p>';
     card.querySelector('b').replaceChildren(featureIcon(f.icon), document.createTextNode(`${f.name}${open ? '' : '（還沒出現）'}`));
-    card.querySelector('p').textContent = open ? f.tip : `${guide.unlockTextOf(id)}後就會出現。`;
+    card.querySelector('p').textContent = open ? tipText(f) : `${guide.unlockTextOf(id)}後就會出現。`;
     return card;
   }));
 }

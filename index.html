@@ -65,6 +65,7 @@
 <link rel="stylesheet" href="css/wild-chest-fx.css">
 <link rel="stylesheet" href="css/themes.css">
 <link rel="stylesheet" href="css/light-theme.css">
+<link rel="stylesheet" href="css/first-run.css">
 <script src="js/analytics.js" defer></script>
 </head>
 <body>
@@ -187,6 +188,7 @@
         <span class="vitals__bpm"><span id="ecg-bpm">48</span> BPM</span>
       </div>
     </section>
+    <section class="fr-panel" id="fr-panel" hidden><p id="fr-copy" aria-live="polite"></p><button class="btn" type="button" id="fr-go"></button><button class="fr-skip" type="button" id="fr-skip">我會玩，全部打開</button></section>
     <div class="incubation-controls"><div class="incubation-budget"><span class="incubation-budget__balance" role="status" aria-live="polite" aria-atomic="true">剩餘能量 <strong id="incubation-energy">0</strong></span><span id="incubation-cost"></span></div><button class="btn" type="button" id="cultivate"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9Z"/></svg><span id="cultivate-label">注入能量</span></button><button type="button" id="feed-all" class="feed-all">一鍵餵養 <span id="feed-all-amount"></span></button><button type="button" id="incubate-wishes">尋找今日的能量 <span id="incubate-wish-progress">0 / 3</span><span aria-hidden="true">⟶</span></button></div>
     <section class="side-cradles" id="side-cradles" aria-label="副架" hidden></section>
   </main>
@@ -314,6 +316,9 @@
     <small class="nav__sub">輸入湘給的暗號</small></button></div></section>
 <section class="nav-group"><h3 class="nav-group__title">設定與說明</h3><div class="nav-group__grid"><button class="nav__item" type="button" id="open-tutorial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7l1 2 1-2h7v15h-7l-1 2-1-2H4zM12 6v15M7 8h2M15 8h2M7 12h2M15 12h2"/></svg><span>玩法指南</span><small class="nav__sub">各功能怎麼玩</small></button>
 <button class="nav__item" type="button" id="open-themes" aria-haspopup="dialog" aria-controls="theme-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 1.5 1.5 0 0 1 1-2.8h2a4 4 0 0 0 4-4C21 6 17 3 12 3Z"/><circle cx="7.5" cy="11" r=".8"/><circle cx="10" cy="7" r=".8"/><circle cx="15" cy="7.5" r=".8"/></svg><span>主題配色</span><small class="nav__sub">換一個配色</small></button>
+<button class="nav__item" type="button" id="open-name" aria-haspopup="dialog" aria-controls="name-dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4zM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg><span>你的稱呼</span>
+    <small class="nav__sub" id="name-sub">居民怎麼叫你</small></button>
 <button class="nav__item" type="button" id="open-cloud">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.5 4.3 4.3 0 0 0 7 18zM12 10v6M9.5 13.5 12 16l2.5-2.5"/></svg><span>雲端與備份</span>
     <small class="nav__sub">備份進度</small></button>
@@ -329,7 +334,7 @@
   </nav>
 <p class="fine">每一點陪伴，都讓我們更靠近。</p><p class="fine copyright">© 2026 頁邊協定 Margin Protocol・保留所有權利</p></dialog>
 <dialog id="theme-dialog" class="sheet residents-dialog theme-dialog" aria-labelledby="theme-title"><div class="drawer-heading"><div><small>A COLOR OF OUR OWN</small><h2 id="theme-title">今天，想住進哪種心情？</h2></div><button id="close-themes" class="close-button" type="button" aria-label="關閉主題配色">×</button></div><p class="theme-intro">選一個喜歡的顏色，讓我們的日常換個心情。</p><div id="theme-choices" class="theme-choices" role="group" aria-label="選擇遊戲主題配色"></div><p id="theme-status" class="theme-status" role="status" aria-live="polite"></p><button id="theme-done" class="btn" type="button">帶著這個顏色回家</button></dialog>
-<dialog id="tutorial-guide" class="sheet residents-dialog tutorial-guide" aria-labelledby="tutorial-guide-title"><div class="drawer-heading"><div><small>OUR FIRST CHAPTER</small><h2 id="tutorial-guide-title">初次相遇指南</h2></div><button class="close-button" id="close-tutorial" type="button" aria-label="關閉旅程指南">×</button></div><p class="tutorial-guide__intro">不用急著學會所有事。先陪一顆蛋長大，再慢慢把這個家變熱鬧。</p><section class="guide-features"><h3 class="nav-group__title">各功能怎麼玩</h3><div id="guide-features"></div></section><ol class="tutorial-route"><li><b>認識你的蛋</b><span>在培育室查看蛋與孵化進度。第一顆本源蛋需要 100 點溫暖。</span></li><li><b>收下每天的見面禮</b><span>每日一次 +30 能量，首頁的禮物也可以領。</span></li><li><b>替小湘找一點顏色</b><span>每天三個今日願望，拍照或選相簿，指定顏色占 18% 以上；不方便拍就挑一個身邊的顏色。每項 +35 能量、+10 XP；辨色照片不上傳。</span></li><li><b>把能量變成溫暖</b><span>點「注入能量」或蛋，每次最多 10 點。進度滿後，再點一下迎接她。暫時沒能量就再完成願望，或到「隨手收藏」拍照。</span></li><li><b>一起回家生活</b><span>新夥伴會自動入住有空位的首頁，最多三位。點她打招呼、來回滑動摸摸頭，或把布丁拖給她。</span></li></ol><div class="tutorial-next"><b>之後，還有好多相遇</b><p>成長願望每項可領 20 XP＋20 能量；探索附近收集縣市蛋。第一次孵化後，到培育室從三顆新蛋中挑一顆。</p><p>有了夥伴，「出門」那一排會慢慢長出出門、討伐、廚房和圖鑑四格：派她們跑腿、組隊打怪、把撿到的食材煮成料理，再把羈絆合照和特別插畫收進圖鑑。研究室可以邀兩位搭檔調配紀念蛋；化石交換所有換蛋、糖罐和小舖。</p><p>圖鑑、賓果、成就和稱號櫃都在研究者手記，想找更多玩法時再來看看；上面「各功能怎麼玩」會跟著你解鎖的功能變多。</p><p>雲端連線是選用功能；「湘的委託」與「問題反饋」會把照片寄給湘（沒有邀請碼也能寄），和今日願望的手機辨色不同。</p></div><p id="tutorial-guide-status" role="status"></p><button class="btn" id="tutorial-resume" type="button">讓小恐龍帶路</button></dialog>
+<dialog id="tutorial-guide" class="sheet residents-dialog tutorial-guide" aria-labelledby="tutorial-guide-title"><div class="drawer-heading"><div><small>OUR FIRST CHAPTER</small><h2 id="tutorial-guide-title">初次相遇指南</h2></div><button class="close-button" id="close-tutorial" type="button" aria-label="關閉旅程指南">×</button></div><p class="tutorial-guide__intro">不用急著學會所有事。先陪一顆蛋長大，再慢慢把這個家變熱鬧。</p><section class="guide-features"><h3 class="nav-group__title">各功能怎麼玩</h3><div id="guide-features"></div></section><ol class="tutorial-route"><li><b>認識你的蛋</b><span>在培育室查看蛋與孵化進度。第一顆本源蛋需要 100 點溫暖。</span></li><li><b>收下每天的見面禮</b><span>每日一次 +30 能量，首頁的禮物也可以領。</span></li><li><b>替小湘找一點顏色</b><span>每天三個今日願望，拍照或選相簿，指定顏色占 18% 以上；不方便拍就挑一個身邊的顏色。每項 +35 能量、+10 XP；辨色照片不上傳。</span></li><li><b>把能量變成溫暖</b><span>點「注入能量」或蛋，每次最多 10 點。進度滿後，再點一下迎接她。暫時沒能量就再完成願望，或到「隨手收藏」拍照。</span></li><li><b>一起回家生活</b><span>新夥伴會自動入住有空位的首頁，最多三位。點她打招呼、來回滑動摸摸頭，或把布丁拖給她。想換她叫你的名字，到研究者手記「你的稱呼」。</span></li></ol><div class="tutorial-next"><b>之後，還有好多相遇</b><p>成長願望每項可領 20 XP＋20 能量；探索附近收集縣市蛋。第一次孵化後，到培育室從三顆新蛋中挑一顆。</p><p>有了夥伴，「出門」那一排會慢慢長出出門、討伐、廚房和圖鑑四格：派她們跑腿、組隊打怪、把撿到的食材煮成料理，再把羈絆合照和特別插畫收進圖鑑。研究室可以邀兩位搭檔調配紀念蛋；化石交換所有換蛋、糖罐和小舖。</p><p>圖鑑、賓果、成就和稱號櫃都在研究者手記，想找更多玩法時再來看看；上面「各功能怎麼玩」會跟著你解鎖的功能變多。</p><p>雲端連線是選用功能；「湘的委託」與「問題反饋」會把照片寄給湘（沒有邀請碼也能寄），和今日願望的手機辨色不同。</p><p>進度存在這支手機裡。換手機，或把遊戲放到 iPhone 主畫面之前，先到「雲端與備份」下載存檔，新的那邊按「我有存檔」就接得回來。</p></div><p id="tutorial-guide-status" role="status"></p><button class="btn" id="tutorial-resume" type="button">讓小恐龍帶路</button></dialog>
 <dialog id="share-dialog" class="sheet residents-dialog share-dialog" aria-labelledby="share-title"><div class="drawer-heading"><div><small>SHARE MY PAGE</small><h2 id="share-title">分享我的書頁</h2></div><button class="close-button" id="close-share" type="button" aria-label="關閉分享書頁">×</button></div>
 <p class="residents-intro">把首頁入住的居民、圖鑑和稱號畫成一張圖。只在手機上畫，不會上傳。</p><div class="share-preview"><img id="share-img" alt="我的書頁分享圖"></div><button class="btn" type="button" id="share-send">分享或存圖</button><p class="cloud-status" id="share-status" role="status" aria-live="polite"></p></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -393,7 +398,7 @@
 <dialog class="residents-dialog sheet dex-detail" id="dex-detail" aria-labelledby="dex-detail-name"><button class="close-button dex-detail__close" type="button" id="close-dex-detail" aria-label="關閉">×</button><div class="dex-detail__art"><img class="dex-detail__img" id="dex-detail-img" alt=""><div class="shiny-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><small class="dex-detail__no" id="dex-detail-no"></small><h2 id="dex-detail-name"></h2><p class="dex-detail__stars" id="dex-detail-stars" hidden></p><div class="dex-candy" id="dex-detail-candy" hidden><span id="dex-candy-have"></span><button class="dex-candy__feed" type="button" id="dex-candy-feed"></button></div><div class="dex-candy dex-candy--series" id="dex-series-candy" hidden><span id="dex-series-candy-have"></span><button class="dex-candy__feed" type="button" id="dex-series-candy-feed"></button></div><p class="dex-detail__line" id="dex-detail-line"></p><section class="dex-origin" id="dex-detail-origin" hidden><small class="dex-origin__eyebrow" id="dex-origin-eyebrow"></small><dl class="dex-origin__list"><div><dt>原典世界</dt><dd id="dex-origin-world"></dd></div><div><dt>原典身分</dt><dd id="dex-origin-role"></dd></div><div><dt>所屬系列</dt><dd id="dex-origin-series"></dd></div><div><dt>異世身分</dt><dd id="dex-origin-now"></dd></div></dl><p class="dex-origin__quote" id="dex-origin-quote"></p></section><button class="btn btn--quiet dex-detail__photo" type="button" id="dex-photo" hidden>📷 跟她合照</button><button class="btn btn--quiet dex-detail__photo" type="button" id="dex-story-anim" hidden>▶ 看她的故事動畫</button><button class="btn dex-detail__photo dex-ribbon-btn" type="button" id="dex-ribbon" hidden></button><p class="dex-detail__intro" id="dex-detail-intro"></p><p class="dex-detail__story" id="dex-detail-story" hidden></p><section class="dex-bond" id="dex-detail-bond" hidden><div class="dex-bond__head"><span class="dex-bond__hearts" id="bond-hearts" aria-hidden="true"></span><b id="bond-level"></b></div><div class="dex-bond__bar" id="bond-bar"></div><p class="dex-bond__today" id="bond-today"></p><ul class="dex-bond__unlocks" id="bond-unlocks"></ul></section><section class="dex-taste" id="dex-detail-taste" hidden><h3 class="dex-taste__head">🍴 口味筆記<small id="taste-tries"></small></h3><div id="taste-rows"></div><p class="dex-taste__hint" id="taste-hint"></p></section><p class="dex-detail__how" id="dex-detail-how"></p><small class="dex-detail__at" id="dex-detail-at"></small></dialog>
 <dialog class="residents-dialog sheet achievement-dialog" id="achievement-dialog" aria-labelledby="achievement-title"><div class="drawer-heading"><div><small>ACHIEVEMENTS</small><h2 id="achievement-title">成就</h2></div><button class="close-button" type="button" id="close-achievements" aria-label="關閉成就">×</button></div><p class="residents-intro" id="achievement-summary"></p><div class="ach-info" id="achievement-info" hidden></div><div id="achievement-list"></div></dialog>
 <dialog class="residents-dialog sheet bingo-dialog" id="bingo-dialog" aria-labelledby="bingo-title"><div class="drawer-heading"><div><small>WEEKLY BINGO</small><h2 id="bingo-title">每週賓果</h2></div><button class="close-button" type="button" id="close-bingo" aria-label="關閉每週賓果">×</button></div><p class="residents-intro" id="bingo-week"></p><div class="bingo-grid" id="bingo-grid"></div><p class="residents-intro">連成一條線就能領獎：第一條線送一顆願望蛋，之後每條 +40 能量，九格全滿再 +150。每週一換新的一張。</p><button class="btn" type="button" id="bingo-claim" hidden>領取獎勵</button></dialog>
-<dialog class="residents-dialog sheet missions-dialog" id="missions-dialog" aria-labelledby="missions-title"><div class="drawer-heading"><div><small>COMMISSIONS</small><h2 id="missions-title">湘的委託</h2></div><button class="close-button" type="button" id="close-missions" aria-label="關閉湘的委託">×</button></div><p class="residents-intro" id="missions-intro">湘出的照片題目。拍好上傳，等首席研究員審核，通過就會收進記憶檔案。</p><p class="cloud-status" id="missions-status" role="status"></p><div id="missions-list" class="missions-list"></div><input type="file" accept="image/*" id="mission-input" hidden></dialog>
+<dialog class="residents-dialog sheet missions-dialog" id="missions-dialog" aria-labelledby="missions-title"><div class="drawer-heading"><div><small>COMMISSIONS</small><h2 id="missions-title">湘的委託</h2></div><button class="close-button" type="button" id="close-missions" aria-label="關閉湘的委託">×</button></div><p class="residents-intro" id="missions-intro">湘（寫這個故事的人）出的照片題目。拍好上傳，等首席研究員審核，通過就會收進記憶檔案。</p><p class="cloud-status" id="missions-status" role="status"></p><div id="missions-list" class="missions-list"></div><input type="file" accept="image/*" id="mission-input" hidden></dialog>
 <dialog class="residents-dialog sheet memories-dialog" id="memories-dialog" aria-labelledby="memories-title"><div class="drawer-heading"><div><small>MEMORY ARCHIVE</small><h2 id="memories-title">記憶檔案</h2></div><button class="close-button" type="button" id="close-memories" aria-label="關閉記憶檔案">×</button></div><p class="residents-intro" id="memories-intro"></p><div id="memories-grid" class="memories-grid"></div></dialog>
 <dialog class="residents-dialog sheet memory-view" id="memory-view" aria-labelledby="memory-view-title"><button class="close-button memory-view__close" type="button" id="close-memory-view" aria-label="關閉">×</button><img id="memory-view-img" alt=""><small id="memory-view-date"></small><h2 id="memory-view-title"></h2><p class="memory-view__note" id="memory-view-note"></p></dialog>
 <dialog class="residents-dialog sheet fossil-dialog" id="fossil-dialog" aria-labelledby="fossil-title"><div class="drawer-heading"><div><small>FOSSIL EXCHANGE</small><h2 id="fossil-title">化石交換所</h2></div><button class="close-button" type="button" id="close-fossil" aria-label="關閉化石交換所">×</button></div><p class="residents-intro" id="fossil-have"></p><div class="fossil-tabs" id="fossil-tabs" role="tablist" aria-label="化石交換所分頁" hidden><button type="button" role="tab" data-fossil-tab="eggs" aria-selected="true">換蛋</button><button type="button" role="tab" data-fossil-tab="candy" aria-selected="false">糖罐</button><button type="button" role="tab" data-fossil-tab="shop" aria-selected="false">小舖</button></div><div id="fossil-offers" class="fossil-offers" data-fossil-pane="eggs"></div><section class="candy-jar night-shop" id="night-shop" data-fossil-pane="eggs" aria-labelledby="night-shop-title"><h3 id="night-shop-title">🌙 連戰到天亮</h3><div class="candy-jar__rows"><div class="candy-jar__row"><div class="candy-jar__head"><b>🎫 夜戰券</b><small id="night-shop-have"></small></div><button class="night-shop__buy" id="night-shop-buy" type="button"></button></div></div><small class="candy-jar__left" id="night-shop-note"></small></section><section class="candy-jar" id="candy-jar" data-fossil-pane="candy" aria-labelledby="candy-jar-title"><h3 id="candy-jar-title">🫙 星光糖罐</h3><p class="candy-jar__note" id="candy-jar-note"></p><div class="candy-jar__rows" id="candy-jar-rows"></div><small class="candy-jar__left" id="candy-jar-left"></small></section><section class="fossil-shop" id="fossil-shop" data-fossil-pane="shop" hidden><h3>🎨 主題配色</h3><p class="fossil-shop__note">點一下先試穿，喜歡再買。買了永久可以換。</p><div id="shop-themes" class="shop-themes"></div><div id="shop-tryon" class="shop-tryon" hidden><p id="shop-tryon-text"></p><div class="shop-tryon__btns"><button type="button" id="shop-tryon-buy" class="shop-buy"></button><button type="button" id="shop-tryon-cancel">不要了</button></div></div><h3>🎁 每天可以買</h3><div class="shop-card"><span class="shop-card__ic" aria-hidden="true">💐</span><div><b>小花束</b><small id="shop-bouquet-note"></small></div><button type="button" id="shop-bouquet" class="shop-buy"></button></div><div id="shop-bouquet-pick" class="shop-bouquet-pick" hidden><p class="fossil-pick-tier">要送給誰？</p><div id="shop-bouquet-list" class="fossil-pick-list shop-bouquet-list"></div></div><div id="shop-ings" class="shop-ings"></div><small class="candy-jar__left" id="shop-ings-note"></small><div id="shop-dice" class="shop-dice" hidden><h3>🎲 骰命補給</h3><p class="fossil-shop__note" id="shop-dice-note"></p><div id="shop-dice-list" class="shop-ings"></div><small class="candy-jar__left" id="shop-dice-left"></small></div></section><div id="fossil-pick" data-fossil-pane="eggs" hidden><h3 class="egg-choices__heading">選一位想遇見的小湘</h3><div id="fossil-pick-list" class="fossil-pick-list"></div></div><p class="cloud-status" id="fossil-status" role="status"></p></dialog>
@@ -519,6 +524,9 @@
 <dialog class="residents-dialog sheet whats-new" id="whats-new" aria-labelledby="whats-new-title"><div class="drawer-heading whats-new__heading"><div><small class="county-call__eyebrow">WHAT'S NEW</small><h2 id="whats-new-title">更新了什麼</h2></div><button class="close-button" type="button" id="close-whats-new" aria-label="關閉更新紀錄">×</button></div><div id="whats-new-list"></div><button class="btn" type="button" id="whats-new-ok">知道了</button></dialog>
 <dialog class="residents-dialog sheet install-dialog" id="install-dialog" aria-labelledby="install-title"><img class="install-dialog__icon" src="assets/icons/siang-icon-v2-192.png" alt=""><small class="county-call__eyebrow">ADD TO HOME SCREEN</small><h2 id="install-title">把頁間居民放到主畫面</h2><p class="residents-intro" id="install-text">放到主畫面後，點圖示就能直接打開，全螢幕、沒有網址列，也比較不會被瀏覽器清掉進度。</p><ol class="install-steps" id="install-steps" hidden></ol><div class="county-call__actions"><button class="btn" type="button" id="install-go">放到主畫面</button><button class="btn btn--quiet" type="button" id="install-later">之後再說</button></div></dialog>
 <dialog class="sheet sheet--letter" id="intro" aria-label="小湘留下的紙條">
+  <!-- 第一次打開（js/first-run.js）：信裡附 35 能量；下面兩顆小字給已經會玩、已經有存檔的人 -->
+  <div id="intro-letter">
+  <div class="intro-browser" id="intro-browser" hidden><p id="intro-browser-text"></p><a class="btn" id="intro-browser-line" target="_blank" rel="noopener" hidden></a><button class="btn btn--quiet" type="button" id="intro-browser-copy">複製網址</button></div>
   <div class="sheet__seal" aria-hidden="true"><span class="gem"></span></div>
   <p class="sheet__note">致親愛的飼養員：
 
@@ -527,7 +535,41 @@
 就會孵出一個很可愛的東西。
 
 —— 小湘 ♡</p>
+  <div class="gift-chips intro-gift" id="intro-gift" hidden></div>
   <button class="btn" id="intro-ok" type="button">收下這顆蛋</button>
+  <p class="intro-moved" id="intro-moved" hidden>剛從 Safari 搬過來的話，按「我有存檔」，選剛剛下載的檔案。</p>
+  <div class="intro-alt" id="intro-alt" hidden><button type="button" id="intro-skip">我會玩，全部打開</button><button type="button" id="intro-have">我有存檔</button></div>
+  </div>
+  <section class="intro-restore" id="intro-restore" hidden>
+    <h2>把原本的進度接回來</h2>
+    <button class="btn" type="button" id="intro-file">選存檔檔案</button>
+    <p>之前按「下載存檔」留下的那個檔案。</p>
+    <button class="btn btn--quiet" type="button" id="intro-cloud">貼上湘給的邀請碼</button>
+    <p>有邀請碼的話，從雲端找回來。</p>
+    <p class="cloud-status" id="intro-restore-status" role="status"></p>
+    <button class="intro-restore__back" type="button" id="intro-back">回到信</button>
+  </section>
+</dialog>
+
+<dialog class="residents-dialog sheet name-dialog" id="name-dialog" aria-labelledby="name-title"><div class="drawer-heading"><div><small>YOUR NAME</small><h2 id="name-title">你的稱呼</h2></div><button class="close-button" type="button" id="close-name" aria-label="關閉你的稱呼">×</button></div>
+  <form class="reveal-name" id="name-form" autocomplete="off"><label for="name-input">居民要怎麼叫你？</label><input id="name-input" type="text" maxlength="10" autocomplete="off" enterkeyhint="done" placeholder="寫下名字"><button class="btn" type="submit">就叫這個</button><small>留空就照舊叫你飼養員。名字只存在這支手機，不會上傳。</small></form>
+</dialog>
+<!-- 認識十位居民時提醒一次（12/22 健檢 E13） -->
+<dialog class="residents-dialog sheet first-day" id="keep-dialog" aria-labelledby="keep-title">
+  <small class="county-call__eyebrow">KEEP THEM SAFE</small>
+  <h2 id="keep-title"></h2>
+  <p class="first-day__line">存檔只在這支手機裡。下載一份放著，換手機或不小心清掉，都接得回來。</p>
+  <button class="btn" type="button" id="keep-go">下載存檔</button>
+  <button class="first-day__later" type="button" id="keep-later">晚點再說</button>
+</dialog>
+<!-- 第一次的十分鐘：派她出門、今天到這裡就好（同一個視窗換內容） -->
+<dialog class="residents-dialog sheet first-day" id="first-day" aria-labelledby="first-day-title">
+  <div id="first-day-card"></div>
+  <small class="county-call__eyebrow" id="first-day-eyebrow"></small>
+  <h2 id="first-day-title"></h2>
+  <p class="first-day__line" id="first-day-line"></p>
+  <button class="btn" type="button" id="first-day-go"></button>
+  <button class="first-day__later" type="button" id="first-day-later" hidden></button>
 </dialog>
 
 <dialog class="sheet" id="photo" aria-label="照片分析結果">
@@ -548,12 +590,19 @@
 
 <dialog class="sheet sheet--reveal" id="reveal" aria-label="孵化結果">
   <div class="sheet__en" id="reveal-en">A NEW COMPANION</div>
-  <p class="reveal-greeting" id="reveal-greeting">初次見面，請多指教。</p>
+  <p class="reveal-greeting" id="reveal-greeting" tabindex="-1">初次見面，請多指教。</p>
   <img class="sheet__img" id="reveal-img" alt="">
   <div class="sheet__no" id="reveal-no"></div>
   <h2 class="sheet__name" id="reveal-name"></h2>
   <p class="sheet__line" id="reveal-line"></p>
   <p class="sheet__bonus" id="reveal-bonus" hidden></p>
+  <form class="reveal-name" id="reveal-name-form" autocomplete="off" hidden>
+    <label for="reveal-name-input">我要怎麼叫你？</label>
+    <input id="reveal-name-input" type="text" maxlength="10" autocomplete="off" enterkeyhint="done" placeholder="寫下名字">
+    <button class="btn" type="submit">告訴她</button>
+    <button class="reveal-name__skip" id="reveal-name-skip" type="button">先跳過</button>
+    <small>名字只存在這支手機，不會上傳。</small>
+  </form>
   <button class="btn" id="reveal-ok" type="button">一起回家</button>
   <button class="reveal-arrange" id="reveal-arrange" type="button">安排入住 <span aria-hidden="true">↗</span></button>
   <p class="reveal-saved">相遇已記錄，收藏與獎勵已儲存。</p>

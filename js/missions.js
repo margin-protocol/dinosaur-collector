@@ -1,8 +1,8 @@
 import { DAILY_XP } from './progression.js';
 import { LOOK_COLORS, TELL_MAX, isPhotoWish, lookAsk } from './wishes.js';
 const node = (tag, cls, text) => { const el = document.createElement(tag); el.className = cls; if (text) el.textContent = text; return el; };
-export function createMissions({ book, steps, onShoot, onClaim = () => {}, onSelect, onSwap = null, onLook = null, onTell = null }) {
-  let wishes = [], index = 0, reward = 35, fx = {}, day = '', canSwap = false;
+export function createMissions({ book, steps, onShoot, onClaim = () => {}, onSelect, onSwap = null, onLook = null, onTell = null, onBack = null }) {
+  let wishes = [], index = 0, reward = 35, fx = {}, day = '', canSwap = false, back = false;
   let noPhoto = '', draft = '', drawn = ''; // noPhoto：正在用「現在不方便拍」的願望；draft：寫到一半的那句話
   // 不方便拍（湘 12/23 選 A）：拍照鈕下面展開一塊，挑一個顏色；主題願望改成寫一句話
   function noPhotoPanel(wish) {
@@ -29,7 +29,7 @@ export function createMissions({ book, steps, onShoot, onClaim = () => {}, onSel
   function render() {
     if (!wishes.length) return;
     // 內容沒變就不重畫：那句話寫到一半時，輸入法和游標才不會斷掉
-    const next = JSON.stringify([wishes, index, reward, fx, canSwap, noPhoto]);
+    const next = JSON.stringify([wishes, index, reward, fx, canSwap, back, noPhoto]);
     if (next === drawn) { onSelect(wishes[index]); return; }
     drawn = next;
     steps.replaceChildren(...wishes.map((wish, i) => {
@@ -54,7 +54,10 @@ export function createMissions({ book, steps, onShoot, onClaim = () => {}, onSel
       if (wish.done) {
         card.append(node('div', 'mission-complete', '✓ 願望已實現'));
         const nextIndex = wishes.findIndex(w => !w.done);
-        if (nextIndex >= 0) {
+        if (back) { // 新玩家的第一個願望：先回去把能量給蛋
+          const home = node('button', 'btn', '回去看它 ⟶'); home.type = 'button'; home.disabled = Boolean(fx.scanning);
+          home.addEventListener('click', onBack); card.append(home);
+        } else if (nextIndex >= 0) {
           const next = node('button', 'btn', '下一個願望 ⟶'); next.type = 'button'; next.disabled = Boolean(fx.scanning);
           next.addEventListener('click', () => { index = nextIndex; render(); }); card.append(next);
         }
@@ -107,7 +110,7 @@ export function createMissions({ book, steps, onShoot, onClaim = () => {}, onSel
   }
   return {
     update(nextWishes, rewardValue, effects = {}, context = {}) {
-      wishes = nextWishes; reward = rewardValue; fx = effects; canSwap = Boolean(context.canSwap);
+      wishes = nextWishes; reward = rewardValue; fx = effects; canSwap = Boolean(context.canSwap); back = Boolean(context.back);
       if (day !== context.date) { day = context.date; index = Math.max(0, wishes.findIndex(w => !w.done)); noPhoto = draft = ''; }
       if (effects.scanning) index = Math.max(0, wishes.findIndex(w => w.id === effects.scanning));
       if (index >= wishes.length) index = 0;

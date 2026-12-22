@@ -1,0 +1,65 @@
+/* 新玩家的第一次（js/first-run.js，12/22 健檢 E5＋E8＋E13）。顏色都用主題變數 */
+
+/* ── 還沒孵出來：培育頁只留蛋、進度和一顆按鈕 */
+body[data-first-run] :is(.habitat-label, .stage .side, #open-eggs, #incubation-message, #egg-request, #incubation-omen, .incubation-controls, #side-cradles, .game-footer, #chip-fossil),
+body[data-first-run][data-view="incubate"] #back-home { display:none !important; }
+.fr-panel { margin:18px 0 calc(24px + var(--safe-bottom, 0px)); text-align:center; }
+.fr-panel.is-waiting { visibility:hidden; opacity:0; }
+.fr-panel { transition:opacity .5s ease; }
+@media (prefers-reduced-motion:reduce) { .fr-panel { transition:none; } }
+.fr-panel p { min-height:3.6em; margin:0 0 14px; font:15px/1.8 var(--font-display); color:var(--t-text); white-space:pre-line; display:grid; align-content:end; }
+.fr-panel .btn { width:100%; min-height:54px; font:17px var(--font-display); letter-spacing:.12em; }
+.fr-skip, .intro-alt button, .intro-restore__back, .reveal-name__skip, .first-day__later { min-height:44px; padding:8px 12px; border:0; background:none; color:var(--t-muted); font:13px/1.5 var(--font-display); cursor:pointer; }
+.fr-skip { margin-top:22px; }
+
+/* 願望頁只留今天的第一個願望 */
+body[data-first-run] .view--wish :is(.player-progress, .wish-tabs, .daily-status, #open-presenter, .mission-number, .mission-swap, .snap-card, .daily-log),
+body[data-first-run] .view--wish .mission-rewards span:nth-child(2) { display:none !important; }
+
+/* 首頁：這些等第二次打開才出現。新的首頁入口要不要給第一天的玩家看，在這裡決定 */
+body.is-first-day :is(#home-events, #home-wheel, #home-dice, #home-sudoku, #home-ocean, #home-ribbon, #home-xia, #today-pill) { display:none !important; }
+
+/* ── 信 */
+.intro-gift { max-width:132px; margin:-6px auto 18px; }
+.intro-alt { display:flex; justify-content:center; gap:4px; margin:10px 0 -8px; }
+.intro-moved { margin:12px 0 0; font:13px/1.8 var(--font-display); color:var(--t-text); text-align:center; }
+#intro.is-moved #intro-have { padding:8px 16px; border:1px solid var(--t-line); border-radius:12px; color:var(--t-text); font-size:15px; }
+.intro-browser { margin:0 0 18px; padding:12px 14px; border:1px solid var(--t-line); border-radius:12px; background:var(--t-raised); text-align:left; }
+.intro-browser p { margin:0 0 10px; font:13px/1.8 var(--font-display); color:var(--t-text); }
+.intro-browser .btn { text-decoration:none; display:inline-flex; align-items:center; justify-content:center; width:auto; min-height:40px; margin:0 8px 0 0; padding:6px 16px; font-size:14px; }
+#intro-cloud, .intro-browser .btn--quiet { border:1px solid var(--t-line); }
+#intro-cloud { width:100%; min-height:50px; }
+.intro-restore { display:grid; gap:4px; text-align:center; }
+.intro-restore h2 { margin:4px 0 14px; font:400 19px/1.6 var(--font-display); color:var(--t-text); }
+.intro-restore p { margin:2px 0 14px; font:12px/1.7 var(--font-display); color:var(--t-muted); }
+.intro-restore .cloud-status { margin:0; color:var(--t-text); }
+.intro-restore .cloud-status:empty { display:none; }
+
+/* ── 我要怎麼叫你？ */
+.reveal-greeting:focus { outline:none; }
+body[data-first-run="name"] #reveal-img { height:clamp(130px,27svh,260px); } /* 矮螢幕也看得到最下面那行 */
+.reveal-name { display:grid; gap:10px; margin:4px 0 0; text-align:center; }
+.reveal-name[hidden] { display:none; }
+.reveal-name label { font:17px/1.7 var(--font-display); color:var(--t-text); }
+.reveal-name input { width:100%; min-width:0; min-height:50px; padding:0 14px; border:1px solid var(--t-line); border-radius:12px; background:var(--t-bg); color:var(--t-text); font:18px var(--font-display); text-align:center; }
+.reveal-name input::placeholder { color:var(--t-muted); opacity:.7; }
+.reveal-name input:focus-visible { outline:2px solid var(--t-accent); outline-offset:2px; }
+.reveal-name .btn { width:100%; min-height:50px; font:16px var(--font-display); }
+.reveal-name__skip { justify-self:center; margin:-4px 0; }
+.reveal-name small { font:11px/1.6 var(--font-display); color:var(--t-muted); }
+
+/* ── 派她出門、今天到這裡就好、認識十位的提醒 */
+.first-day { text-align:center; }
+.first-day .trip-card { margin:0 auto 14px; }
+.first-day h2 { margin:6px 0 8px; font:400 21px/1.5 var(--font-display); color:var(--t-text); }
+.first-day__line { margin:0 0 20px; font:15px/1.9 var(--font-display); color:var(--t-text); white-space:pre-line; }
+.first-day .btn { width:100%; min-height:50px; font:16px var(--font-display); }
+.first-day__later { display:block; margin:6px auto -6px; }
+.first-day__later[hidden] { display:none; }
+
+/* 伴手禮卡的標題：360 寬的手機也放得下一行「原味小湘從便利商店回來了」 */
+#errand-result-title { font-size:clamp(18px, 5.5vw, 24px); }
+
+/* ── 放到主畫面：第一步先下載存檔 */
+.install-steps li + li { margin-top:10px; }
+.install-save { display:block; width:auto; min-height:42px; margin:8px 0 2px; padding:8px 18px; font-size:14px; }

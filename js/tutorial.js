@@ -54,7 +54,7 @@ export function createTutorial({ getState, save, context, navigate, collectGift,
     $('tutorial-coach').hidden = !step;
     if (highlighted && (!step || highlighted.dataset.tutorialStep !== step.id)) clearTarget();
     if (!step) return;
-    $('tutorial-step').textContent = `初次相遇 / 0${step.number} OF 05`;
+    $('tutorial-step').textContent = state.firstRun && step.id === 'home' ? '初次相遇 / 最後一步' : `初次相遇 / 0${step.number} OF 05`; // 新玩家的前四步在 js/first-run.js 走過了
     $('tutorial-title').textContent = step.title;
     $('tutorial-copy').textContent = step.copy;
     $('tutorial-action').textContent = step.action;
