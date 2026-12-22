@@ -239,7 +239,7 @@ export const SIDE_LINES = {
         keepsake: { id: 'blank-page', art: 'assets/keepsakes/side/friends/blank-page.webp', name: '尚未書寫的親緣之頁', text: '' } },
     ],
   },
-  // 日常支線《今天沒什麼》（湘 12/22 選定）：testOnly＝先只在測試服
+  // 日常支線《今天沒什麼》（湘 12/22 選定）：1/4 那週輪到。湘 12/22 說「上」，拿掉 testOnly，照輪替日期正式開
   daily: {
     id: 'daily',
     series: 'daily',
@@ -247,7 +247,6 @@ export const SIDE_LINES = {
     title: '每天都打來的人',
     kicker: '本週支線 · 日常小湘',
     tagline: '「今天沒什麼事。你要聽嗎？」',
-    testOnly: true,
     keyArt: 'assets/events/side/daily-key.webp', // 湘 12/22 主視覺（緞帶上的標題字德寶排的；原圖 /mnt/project-files/side-quest/daily/originals/key.png）
     scene: 'assets/scene/side/daily-street.webp',
     finaleBg: 'day-4', // 終章在女兒房間

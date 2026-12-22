@@ -1,11 +1,12 @@
 // 日常支線《今天沒什麼》（湘 12/22 定稿）：testOnly、平凡加成、五個技能破解、隱藏成就、劇本接上
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-{ // 正式服（另開一個程序，才不會先載入沒有測試服居民的 eggs.js）：湘說「上」之前，1/4 那週不會開，照舊重播前一條，158 也不出現
-  const code = `const s = await import('${new URL('../js/side.js', import.meta.url)}'); const e = await import('${new URL('../js/eggs.js', import.meta.url)}');
-    const w = s.weeklyNow(Date.parse('2027-01-05T12:00:00+08:00')); console.log(JSON.stringify([!!s.SIDE_LINES.daily.testOnly, w.line.id, !!w.repeat, !!e.CHARACTERS['158']]));`;
-  const [testOnly, id, repeat, has158] = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8' }));
-  if (testOnly) { assert.equal(id, 'friends'); assert.equal(repeat, true); assert.equal(has158, false); } else assert.equal(id, 'daily');
+{ // 正式服（湘 12/22 說「上」）：1/4 00:00 前還是摯友、158 不出現；時間到支線和 158 一起開。另開程序並調時鐘
+  const at = (iso) => { const code = `const T = ${Date.parse(iso)}; Date.now = () => T; const s = await import('${new URL('../js/side.js', import.meta.url)}'); const e = await import('${new URL('../js/eggs.js', import.meta.url)}');
+    const w = s.weeklyNow(T); console.log(JSON.stringify([w.line.id, !!w.repeat, !!e.CHARACTERS['158']]));`;
+    return JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8' })); };
+  assert.deepEqual(at('2027-01-03T23:59:00+08:00'), ['friends', false, false]);
+  assert.deepEqual(at('2027-01-04T00:01:00+08:00'), ['daily', false, true]);
 }
 globalThis.__SIANG_TEST__ = true;
 const side = await import('../js/side.js');

@@ -576,7 +576,7 @@ const CHARACTER_TABLE = {
   '154': { no: '154', name: '永恆・日月共軌小湘', rarity: 'UR', line: "「早上我叫你起床，晚上我等你回家。兩件事，我現在都做得到了。」", image: 'siang-154-sun-moon-orbit', series: 'recipe', special: true },
   '156': { no: '156', name: '寒流小湘', rarity: 'SSR', line: "「寒流來了！先把這杯喝掉，手套借你一隻。」", image: 'siang-156-cold-wave', series: 'weather' },
   '157': { no: '157', name: '暴雪小湘', rarity: 'SSR', line: "「別說話，熱氣會跑掉。靠過來一點，等雪小一點再走。」", image: 'siang-157-blizzard', series: 'weather' },
-  '158': { no: '158', name: '沒什麼事・小湘', rarity: 'SSR', line: '「今天沒什麼事。你要聽嗎？」', image: 'siang-158-nothing-much', series: 'daily', sidePreview: true }, // 日常支線《今天沒什麼》通關送（湘 12/22 立繪；不進任何蛋池；湘說「上」改成 '2027-01-04T00:00:00+08:00'）
+  '158': { no: '158', name: '沒什麼事・小湘', rarity: 'SSR', line: '「今天沒什麼事。你要聽嗎？」', image: 'siang-158-nothing-much', series: 'daily', sidePreview: '2027-01-04T00:00:00+08:00' }, // 日常支線《今天沒什麼》通關送（湘 12/22 立繪；不進任何蛋池；湘 12/22 說「上」，跟支線同時出現）
   // 窩沙發・小湘（湘 12/22 交立繪，說「丟日常、名字都給你處理」「旁邊的娃娃是聞止水娃娃」）：SR 日常系列，名字文案德寶寫，docs/SIANG_159_SOFA_DAY.md。普通 2／暗號 5＋星光蛋自動
   '159': { no: '159', name: '窩沙發・小湘', rarity: 'SR', line: "「我本來要出門的，可是 Koda 睡著了。……你也過來坐，右邊那個位子是水水的喔。」", image: 'siang-159-sofa-day', series: 'daily' },
   '155': { no: '155', name: '無名親屬・小湘', rarity: 'UR', line: '「不用急著替我們取名字呀，我們還有好多故事可以一起寫。」', image: 'siang-155-unregistered-kin', series: 'friends', sidePreview: '2026-12-28T00:00:00+08:00' }, // 摯友支線《無名親屬》通關送（湘 12/21 立繪；不進任何蛋池；湘 12/21 說「上」，跟支線同時出現）
