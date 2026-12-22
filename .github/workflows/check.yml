@@ -4,6 +4,8 @@
 name: 檢查
 on:
   push:
+    branches: [main] # 分支和 main 常常一起推，同一份跑兩次沒有意義；分支想先跑看 docs/GAME_MAP.md §7
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read

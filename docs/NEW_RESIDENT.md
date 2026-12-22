@@ -84,7 +84,7 @@ NO=118 W=360,430 SHOT=/mnt/project-files/previews/new-118/dex node tests/residen
 
 1. 截圖（360、430 各一張）貼給湘，附一句：稀有度／系列／蛋池／口頭禪剩幾處／隱藏最愛是什麼。
 2. 湘說 OK → `node tests/run.mjs --only=mjs` 加相關的瀏覽器測試（`node tests/run.mjs 名字`，跑完會自己還原 docs/review）→ changelog.json 最上面加一筆（玩家口吻）→ rebase origin/main → 作者「德寶 (Claude)」推 main。
-3. 推 main 後 GitHub Pages 和 betweenthepages.pages.dev 都會自動更新，GitHub 也會自動把全部測試跑一遍（約 6 分鐘，看法在 docs/GAME_MAP.md 第 7 節），紅了要先修好。
+3. 推 main 後 GitHub Pages 和 betweenthepages.pages.dev 都會自動更新，GitHub 也會自動把全部測試跑一遍（約 11 分鐘，看法在 docs/GAME_MAP.md 第 7 節），紅了要先修好。
 4. 專案記憶更新下一個空號。
 
 ## 最後：更新頁邊工作台（湘 12/7）

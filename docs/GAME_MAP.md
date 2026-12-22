@@ -131,7 +131,7 @@
 
 - **跑測試都用同一支**（12/23 健檢 E12）：`node tests/run.mjs` 跑全部（約 15 分鐘）、`node tests/run.mjs guide tide` 跑檔名有這些字的、`--only=mjs` 只跑規則（約 1 分鐘）。它會自己開網站、沒過的單獨再跑一次、跑完還原 docs/review。
 - 測試都活在同一天（run.mjs 的 `DAY`）的中午，瀏覽器只連得到本機（tests/_world.cjs），節日和活動換檔不會讓舊測試突然壞掉。要別的日子，在測試檔前五行寫 `// @day 2027-01-08`；跑得久的寫 `// @limit 400`；先不跑的寫進 tests/skip.json，一定要附原因。
-- **每次推送 GitHub 會自動跑全部**（.github/workflows/check.yml，約 6 分鐘）。推完看 `gh api repos/margin-protocol/dinosaur-collector/commits/<sha>/check-runs`，沒過的原因在那個 check run 的 `annotations`。現在全部都會過，紅了就是這次弄壞的，或規則改了測試沒跟著改：先修好再推別的。
+- **推到 main，GitHub 會自動跑全部**（.github/workflows/check.yml，約 11 分鐘；自己的分支想先跑一遍：`gh api -X POST repos/margin-protocol/dinosaur-collector/actions/workflows/check.yml/dispatches -f ref=<分支>`）。推完看 `gh api repos/margin-protocol/dinosaur-collector/commits/<sha>/check-runs`，沒過的原因在那個 check run 的 `annotations`。現在全部都會過，紅了就是這次弄壞的，或規則改了測試沒跟著改：先修好再推別的。重跑才過的（看運氣的測試）會標成黃色提醒，寫著第一次是怎麼沒過的。
 - 開機測試 boot-dates.cjs 每次都用真的今天、一個月前、明天、一週後、一個月後各開一次，快到的活動有問題會先紅。
 - 居民圖有兩種：一次排很多位的格子（圖鑑、選隊、選搭檔、餵食名單）用 `thumbSources` 的 300px 小圖，點開和大張的用 `characterSources` 原圖（圖鑑點開用 `loadFull`：先小圖再換原圖）。換立繪後跑 `python3 tools/resident-thumbs.py` 和 `python3 tools/home-rig/make.py 編號`（主頁會動用的眼睛小圖），tests/resident-thumbs.mjs、home-rig-files.mjs 會檢查（12/23 健檢 E17，收滿的圖鑑捲到底從 32 MB 降到 3 MB）。
 - 會自己跳出來的東西（全螢幕卡、節日紀念蛋）要在自動化測試時跳過（`navigator.webdriver`），自己的測試再打開 `window.__testXxx`（節日蛋是 `__testHoliday`）。
