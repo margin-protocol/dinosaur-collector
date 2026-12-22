@@ -339,7 +339,8 @@ function outcomeBlocks(o, kind) {
   const pick = (k) => o.out[k];
   let main;
   if (kind === 'crit') main = pick('crit') ? [...(pick('ok') || []).filter((b) => b.fx), ...pick('crit')] : pick('ok');
-  else if (kind === 'fumble') main = pick('fumble') || pick('fail');
+  // 大失敗：劇本寫「（沿用失敗）」轉出來是空的 → 播失敗那段；只有孤注失敗的選項（CH02 哼唱）播孤注失敗，不能掉到成功那段（12/22 總檢查）
+  else if (kind === 'fumble') main = pick('fumble')?.length ? pick('fumble') : pick('fail') || pick('push');
   else if (kind === 'push') main = pick('push') || pick('fail');
   else main = pick(kind);
   if (kind === 'crit' && pick('crit')) main = [...(pick('ok') || [])];

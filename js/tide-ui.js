@@ -78,16 +78,21 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
   // ── 封面 ──
   function coverHtml() {
     const r = run(); const files = t().files || [];
-    return `<header class="tide-cover"><img src="${ART}cover.webp" alt=""><div><small>異世 ${BOOK.code}・${esc(BOOK.en)}</small><h1>${BOOK.name}《${BOOK.title}》</h1><p>${esc(BOOK.year)}，${esc(BOOK.town)}。一封死者寄來的信，請你在大潮之前抵達。</p></div></header>
+    return `<header class="tide-cover"><img src="${ART}cover.webp" alt=""><div><small>異世 ${BOOK.code}・${esc(BOOK.en)}</small><h1><span>${BOOK.name}</span><span>《${BOOK.title}》</span></h1><p>${esc(BOOK.year)}，${esc(BOOK.town)}。一封死者寄來的信，請你在大潮之前抵達。</p></div></header>
       <section class="tide-panel">
-        ${r && (r.ch || r.pendingSnap) ? `<button type="button" class="tide-primary" data-act="resume">${r.pendingSnap ? `繼續調查｜CH${esc(r.chDone || r.wait?.done || '')} 結束，還沒存檔` : `繼續調查｜CH${esc(r.ch)}`}</button>` : ''}
+        ${r && (r.ch || r.pendingSnap) ? `<button type="button" class="tide-primary" data-act="resume">${r.pendingSnap ? `繼續調查｜CH${esc(r.chDone || r.wait?.done || '')} 結束，還沒存檔` : tide.chapterOpen(r.ch) ? `繼續調查｜CH${esc(r.ch)}` : `CH${esc(r.ch)} ${tide.openLabel(r.ch)}`}</button>` : ''}
         <button type="button" class="${r ? 'tide-text' : 'tide-primary'}" data-act="new">開始新的調查</button>
-        <p class="tide-note">十章都開了（測試服）。每章結束可以存進調查檔；同一格一路玩下去，才算同一次調查。</p>
+        <p class="tide-note">${openNote()}每章結束可以存進調查檔；同一格一路玩下去，才算同一次調查。</p>
       </section>
       <section class="tide-panel"><h2>調查檔</h2>
         <div class="tide-files">${Array.from({ length: SLOTS }, (_, i) => { const f = files[i]; const last = f ? Object.keys(f.snaps || {}).sort().pop() : null; const s = last ? f.snaps[last] : null;
           return f && s ? `<div class="tide-file"><img src="${profArt(f.prof)}" alt=""><div><b>${esc(f.name)}</b><small>CH${esc(last)} 結束・理智 ${s.san}・共振 ${s.res}・生命 ${s.hp}</small><small>${when(f.saved)}</small></div>${tide.chapterOpen(nextCh(last)) ? `<button type="button" class="tide-mini" data-file="${i}">接著玩 CH${nextCh(last)}</button>` : `<span class="tide-mini is-off">${last === CHAPTERS[CHAPTERS.length - 1] ? '調查結束' : CHAPTERS.includes(nextCh(last)) ? `CH${nextCh(last)} ${tide.openLabel(nextCh(last))}` : '下一章準備中'}</span>`}${replayHtml(f, i, last)}</div>`
             : `<div class="tide-file is-empty"><span>第 ${i + 1} 格・空</span></div>`; }).join('')}</div></section>`;
+  }
+  // 封面那行：還沒開完寫下一章哪天開，開完了寫十章都開了（12/22 總檢查：原本固定寫「十章都開了（測試服）」，正式服也會看到）
+  function openNote() {
+    const next = CHAPTERS.find((c) => !tide.chapterOpen(c)); if (!next) return '十章都開放了。';
+    return `現在讀得到第 ${CHAPTERS.indexOf(next)} 章，第 ${Number(next)} 章 ${tide.openLabel(next)}，之後每天多一章。`;
   }
   // 從舊章接續（12/10）：這格存過的每一章快照都能從下一章重新翻開；存檔時這章之後的快照會被蓋掉
   function replayHtml(f, i, last) {

@@ -250,3 +250,10 @@
 .tide > *, .tide-feed > *, .tide-panel > * { min-width: 0; }
 .tide-doc p, .tide-doc figcaption, .tide-feed p { overflow-wrap: anywhere; }
 .tide-saved { color: var(--t-ok); }
+
+/* 窄手機（12/22 總檢查）：書名不從《》中間斷開；調查檔的按鈕換到下一行，名字和數值才不會擠成一條 */
+.tide-cover h1 span { display: inline-block; }
+@media (max-width: 440px) {
+  .tide-file:not(.is-empty):not(.tide-slot) { grid-template-columns: 56px 1fr; }
+  .tide-file > .tide-mini { grid-column: 2; justify-self: start; }
+}

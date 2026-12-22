@@ -17,7 +17,8 @@ const CH = { '01': ch01, '02': ch02, '03': ch03, '04': ch04, '05': ch05, '06': c
 assert.equal(tide.grade(1, 20), 4); assert.equal(tide.grade(96, 40), -1); assert.equal(tide.grade(96, 60), 0); assert.equal(tide.grade(100, 60), -1);
 assert.equal(tide.grade(12, 60), 3); assert.equal(tide.grade(30, 60), 2); assert.equal(tide.grade(60, 60), 1); assert.equal(tide.grade(61, 60), 0);
 
-let seed = 7; const rng = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+// mulberry32（12/22：原本的線性同餘在 n%6 輪職業時會跟職業相關，碎片率看起來差三倍，其實是亂數不夠亂）
+let seed = 7; const rng = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const mains = {}; // 每章標「主線」的線索
 const walk = (x, out) => { if (Array.isArray(x)) return x.forEach((y) => walk(y, out)); if (x && typeof x === 'object') { if (x.fx?.main && x.fx.clue && !x.fx.partial) out.add(x.fx.clue); Object.values(x).forEach((v) => walk(v, out)); } };
 for (const [id, c] of Object.entries(CH)) { mains[id] = new Set(); walk(c, mains[id]); }
@@ -73,3 +74,30 @@ console.log('結局', stats.end);
   }
 }
 console.log('檢定疲勞只扣一次：通過');
+
+// 只能從某個選項進去的童謠場景（12/22 總檢查）：CH06 E09 只從 E08-C、CH08 E15 只從 E14-C；其他選項沒寫前往會照順序掉進去，變成人人都拿到
+{
+  const at = (id, scene, res) => { const run = tide.newRun({ prof: '偵探' }); run.res = res; tide.startChapter(run, CH[id], () => 0.5); run.frames = [{ id: scene, pc: CH[id].scenes.find((s) => s.id === scene).body.length, phase: 'opts', ret: false }]; run.wait = { kind: 'opts', scene }; run.loc = null; return run; };
+  for (const [id, scene, only, song, frag] of [['06', 'E08', 'C', /^E09/, 3], ['08', 'E14', 'C', /^E15/, 4]]) {
+    for (const key of ['A', 'B', 'C', 'D']) for (const dice of [0.05, 0.6, 0.99]) {
+      const run = at(id, scene, 90); tide.choose(run, CH[id], key, () => dice);
+      const inSong = run.frames.some((f) => song.test(f.id)) || run.frags.includes(frag);
+      assert.equal(inSong, key === only, `CH${id} ${scene} 選 ${key}（骰 ${dice}）${key === only ? '要' : '不能'}進童謠`);
+    }
+  }
+}
+// 大失敗：劇本寫「（沿用失敗）」要播失敗那段，不能空白；只有孤注失敗的（CH02 哼唱）大失敗不能照成功給碎片
+{
+  const blank = { ok: 0 };
+  for (const [id, c] of Object.entries(CH)) for (const sc of c.scenes) for (const [o, loc] of [...sc.options.map((x) => [x, null]), ...sc.locs.flatMap((l) => l.options.map((x) => [x, l.key]))]) {
+    if (!o.check || o.if) continue;
+    const run = tide.newRun({ prof: '醫師' }); run.res = 50; tide.startChapter(run, c, () => 0.5);
+    run.frames = [{ id: sc.id, pc: sc.body.length, phase: 'opts', ret: false }]; run.loc = loc; run.done = {}; run.wait = { kind: 'opts', scene: sc.id, loc };
+    tide.choose(run, c, o.key, () => 0); // 每顆骰都是 00＝100：一定大失敗
+    assert.equal(run.feed.find((e) => e.roll)?.roll.grade, -1, `CH${id} ${sc.id} ${o.key} 應該是大失敗`);
+    if (o.out.fail?.length || o.out.fumble?.length || o.out.push?.length) assert.ok(run.feed.some((e) => e.p != null), `CH${id} ${sc.id} ${o.key} 大失敗沒有文字`);
+    if (o.check.isPush) assert.equal(run.frags.length, 0, `CH${id} ${sc.id} ${o.key} 大失敗不能拿到碎片`);
+    blank.ok++;
+  }
+  console.log(`大失敗 ${blank.ok} 個檢定都有文字；童謠場景只從該進的選項進去：通過`);
+}
