@@ -21,7 +21,7 @@ export const HOUSES = {
   1: { name: '漏風的公寓', portions: 2, bg: 'assets/xia/house-1.webp' },
   2: { name: '第一個家', portions: 3, bg: 'assets/xia/room2/house.webp' }, // 12/22 湘畫的空房間（house-2.webp 還留給前導結尾）
   3: { name: '夏氏宅邸', portions: 5, bg: 'assets/xia/room3/house.webp' }, // 12/22 湘畫的洋房空房間
-  4: { name: '全員團圓', portions: 8, bg: 'assets/xia/house-4.webp' },
+  4: { name: '全員團圓', portions: 8, bg: 'assets/xia/room4/house.webp' }, // 12/22 湘畫的黑金餐廳空房間
 };
 
 export const SCENES = {
@@ -153,6 +153,10 @@ export const DECOR = {
   // 湘 12/22 選「舊的跟著搬＋每級加新的」：house＝第幾階段家宅才買得到（文案德寶暫稿）
   chandelier: { name: '水晶吊燈', cost: 300, house: 3, fx: { bondAll: 0.05 }, fxText: '全家羈絆 +5%', line: '徐汀云：「這盞燈的錢，夠我們以前吃一整年。」杜今朝：「那就天天開著。」' },
   sofa: { name: '皮沙發', cost: 250, house: 3, fx: { dinnerEvil: 1 }, fxText: '吃飯時惡值多降 1', line: '旁白：兩床棉被終於不用疊在地上。游未遲第一個躺上去，十分鐘後就睡著了。' },
+  painting: { name: '棲川港的油畫', cost: 350, house: 4, fx: { fundAll: 0.05 }, fxText: '全家打工資金 +5%', line: '林晏洄：「從三號碼頭看出去的角度。」旁白：七個人小時候在那裡搬過一整個夏天的貨。' },
+  horse: { name: '壁爐上的金馬', cost: 400, house: 4, fx: { firstFund: 0.1 }, fxText: '每天第一趟打工資金 +10%', line: '游未遲：「誰買的？」徐汀云：「別人送的。」游未遲：「那可以拿來壓紙嗎？」' },
+  lamp: { name: '檯燈', cost: 200, house: 4, fx: { safe: 0.1 }, fxText: '狠的打工出事機率 −10%', line: '旁白：簡牧陽晚上在這盞燈下寫病歷。小湘睡不著的時候，會搬椅子坐到他旁邊。' },
+  lily: { name: '一瓶百合', cost: 150, house: 4, fx: { calm: 5 }, fxText: '叫惡值高的哥哥回家，再少頂一點嘴', line: '旁白：程不言每週一換水，換完把花瓶轉一下，讓開得最好的那朵朝著門口。' },
   puddings: { name: '布丁杯收藏架', cost: 80, owner: 'xiang', fx: { candy: true }, fxText: '小湘打工多帶回 5 能量（之後換星光糖，每天 1 次）', line: '小湘：「老闆現在想吃布丁。」' },
 };
 // 家宅房間裡的位置（湘 12/20 選 A 整頁房間＋C 擺設模式）：x／y＝中心點佔房間寬高的 %，w＝寬度 %；家具圖 assets/xia/decor-<id>.webp 畫好再列進 DECOR_ART
@@ -160,7 +164,7 @@ export const DECOR_SPOT = {
   name: { x: 58, y: 29, w: 14, short: '小湘的畫' }, mirror: { x: 78, y: 27, w: 10, short: '鏡子' }, scallion: { x: 21, y: 43, w: 8, short: '窗台的蔥' },
   puddings: { x: 42, y: 47, w: 12, short: '布丁架' }, firstaid: { x: 8, y: 56, w: 12, short: '急救箱' }, note: { x: 87, y: 50, w: 21, short: '冰箱紙條' },
   osmanthus: { x: 31, y: 55, w: 12, short: '桂花盆栽' }, musicbox: { x: 70, y: 49, w: 10, short: '音樂盒' }, shoes: { x: 13, y: 69, w: 25, short: '鞋櫃' },
-  table: { x: 56, y: 62, w: 40, short: '六人份的餐桌' }, chandelier: { x: 40, y: 10, w: 18, short: '吊燈' }, sofa: { x: 24, y: 40, w: 24, short: '沙發' }, fan: { x: 90, y: 68, w: 12, short: '電風扇' },
+  table: { x: 56, y: 62, w: 40, short: '六人份的餐桌' }, chandelier: { x: 40, y: 10, w: 18, short: '吊燈' }, sofa: { x: 24, y: 40, w: 24, short: '沙發' }, painting: { x: 30, y: 20, w: 12, short: '油畫' }, horse: { x: 35, y: 25, w: 12, short: '金馬' }, lamp: { x: 6, y: 40, w: 10, short: '檯燈' }, lily: { x: 12, y: 40, w: 10, short: '百合' }, fan: { x: 90, y: 68, w: 12, short: '電風扇' },
   quilt: { x: 20, y: 86, w: 27, short: '兩床棉被' }, copybook: { x: 50, y: 90, w: 16, short: '練字簿' }, textbook: { x: 76, y: 88, w: 15, short: '國文課本' },
 };
 // 湘 12/21 交的家具圖（兩張拼圖切開去背，原圖 xia-mansion/art-from-siang/decor/）；沒有圖的會顯示名牌
@@ -228,12 +232,39 @@ export const ROOM_LAYERS = {
     copybook: [48.62, 66.71, 14.09, 8.84],
     table: [8.56, 44.06, 88.31, 55.94, 75],
   } },
+  // 12/22 Lv.4 夏氏本家大餐廳（room-lv4/）：沙發這一級畫成長凳；桌椅一樣用 rembg 從 C 摳
+  4: { dir: 'assets/xia/room4/', needs: { quilt: 'sofa' }, extra: { rug: { with: 'table', at: [0.0, 53.11, 100.0, 46.89, 30] } },
+    people: [[40, 48], [66, 50], [88, 38], [6, 25], [92, 12], [8, 6], [20, 47]],
+    slots: { chandelier: [52, 8], name: [76, 18], mirror: [91, 24], painting: [24, 25], horse: [44, 26], osmanthus: [65, 32], scallion: [12, 35], fan: [56, 40],
+      quilt: [34, 37], puddings: [79, 40], note: [90, 54], lily: [12, 46], sofa: [34, 48], lamp: [12, 57], shoes: [12, 68], table: [50, 92],
+      musicbox: [38, 62], firstaid: [62, 62], textbook: [38, 74], copybook: [62, 74] }, layers: {
+    chandelier: [34.99, 0.0, 31.68, 14.57],
+    painting: [30.2, 2.42, 9.85, 17.68],
+    horse: [27.81, 16.92, 14.83, 8.7, 27],
+    lamp: [0.0, 27.56, 6.91, 12.43, 63],
+    lily: [5.06, 30.04, 8.2, 9.32, 63],
+    name: [66.94, 4.63, 20.72, 13.54],
+    mirror: [88.49, 6.7, 8.01, 10.57],
+    scallion: [15.19, 27.07, 6.08, 8.08],
+    sofa: [15.1, 35.91, 25.69, 13.33],
+    quilt: [20.44, 33.49, 16.11, 7.6, 50],
+    osmanthus: [53.68, 15.47, 20.9, 26.24],
+    fan: [53.78, 28.59, 11.51, 12.22, 43],
+    puddings: [68.69, 17.27, 20.35, 27.56],
+    note: [84.99, 22.31, 15.01, 27.62],
+    shoes: [0.0, 37.02, 17.59, 24.93],
+    musicbox: [41.9, 58.22, 8.93, 9.19],
+    firstaid: [54.88, 60.91, 10.59, 6.77],
+    textbook: [37.11, 68.44, 12.25, 7.46],
+    copybook: [51.57, 69.27, 11.51, 7.67],
+    table: [0.0, 38.33, 98.71, 61.67, 75],
+  } },
 };
 // 有分層圖的房間，人站在地板空著的地方（[中心左右 %, 腳離底部 %]），第一個是小湘
 export const ROOM_PEOPLE = [[16, 24], [66, 2], [86, 31], [33, 53], [70, 42], [12, 6], [38, 1]];
 // 回家的人站的位置（x＝中心 %、b＝離底 %），照回家順序排；小湘固定第一位
 export const PEOPLE_SPOT = [[34, 4], [64, 3], [86, 8], [14, 9], [50, 14], [76, 17], [26, 19]];
-export const DECOR_ORDER = ['table', 'note', 'name', 'shoes', 'quilt', 'scallion', 'fan', 'osmanthus', 'textbook', 'musicbox', 'mirror', 'copybook', 'firstaid', 'puddings', 'chandelier', 'sofa'];
+export const DECOR_ORDER = ['table', 'note', 'name', 'shoes', 'quilt', 'scallion', 'fan', 'osmanthus', 'textbook', 'musicbox', 'mirror', 'copybook', 'firstaid', 'puddings', 'chandelier', 'sofa', 'painting', 'horse', 'lamp', 'lily'];
 
 // 相簿：特定組合解鎖（文案待補）
 export const ALBUM = {
