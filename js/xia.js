@@ -205,6 +205,7 @@ export function buyDecor(state, id, now = new Date()) {
   const x = ensureXia(state); const d = DECOR[id];
   if (!d) return '沒有這樣東西。';
   if (x.decor[id]) return '已經擺上去了。';
+  if ((d.house || 1) > houseLevel(x)) return `要搬到${HOUSES[d.house].name}才擺得下。`;
   if (d.owner && !x.people[d.owner]?.joined) return `等${PEOPLE[d.owner].name}回家再買。`;
   if ((state.fossils || 0) < d.cost) return `化石不夠（要 ${d.cost}）。`;
   state.fossils -= d.cost; x.decor[id] = now.toISOString();

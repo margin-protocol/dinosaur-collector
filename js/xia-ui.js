@@ -29,10 +29,11 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     const home = xia.joined(s).filter((id) => !away.includes(id)).sort((a, b) => (a === 'xiang' ? -1 : b === 'xiang' ? 1 : 0));
     const fossils = getState().fossils || 0;
     // 有分層圖的階段（ROOM_LAYERS）：家具照原圖位置疊上去，人跟家具一起依腳的高低排前後；沒有的照舊用固定位置＋單張圖
-    const room = ROOM_LAYERS[xia.houseLevel(s)]; const spots = room ? room.people || ROOM_PEOPLE : PEOPLE_SPOT;
+    const lv = xia.houseLevel(s); const room = ROOM_LAYERS[lv]; const shown = DECOR_ORDER.filter((id) => (DECOR[id].house || 1) <= lv); const spots = room ? room.people || ROOM_PEOPLE : PEOPLE_SPOT;
     const tableZ = room ? Math.round(room.layers.table[1] + room.layers.table[3]) : 0;
     const decor = DECOR_ORDER.map((id) => { const d = DECOR[id]; const p = DECOR_SPOT[id]; const on = s.decor[id]; const lock = d.owner && !s.people[d.owner]?.joined;
-      const L = room?.layers[id]; const needTable = room && ON_TABLE.includes(id) && !s.decor.table;
+      const L = room?.layers[id]; const base = ON_TABLE.includes(id) ? 'table' : room?.needs?.[id]; const needTable = room && base && !s.decor[base]; // 桌上小物要先有餐桌、棉被要先有沙發
+      if ((d.house || 1) > lv) return ''; // 還沒到那一階段的家宅
       if (L && on) { const z = ON_TABLE.includes(id) ? tableZ + 1 : L[4] ?? Math.round(L[1] + L[3]);
         return needTable ? '' : `<button type="button" class="xia-thing is-on is-layer" style="left:${L[0]}%;top:${L[1]}%;width:${L[2]}%;z-index:${z}" data-decor-see="${id}" aria-label="${esc(d.name)}：看那一段"><img src="${room.dir}decor-${id}.webp" alt=""></button>`; }
       const sp = room?.slots[id]; const pos = sp ? `left:${sp[0]}%;top:${sp[1]}%`
@@ -52,8 +53,8 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
           <button type="button" class="xia-arrange" data-act="arrange" aria-pressed="${arrange}">${arrange ? '✓ 擺好了' : '🪑 擺設'}</button></div>
         ${!arrange && away.length ? `<div class="xia-away"><small>出門中</small><div>${away.map((id) => `<img src="${PEOPLE[id].face}" alt="${esc(PEOPLE[id].name)}出門中">`).join('')}</div></div>` : ''}
       </div>
-      ${arrange ? '<p class="xia-note xia-arrange-hint">點亮著的空位，用化石買下來擺上去，每樣都有一段小劇場。虛線淡的要等那位哥哥回家；桌上的小東西要先擺好餐桌。</p>' : ''}
-      <dl class="xia-stats">${arrange ? `<div><dt>化石</dt><dd>${fossils}</dd></div><div><dt>已擺</dt><dd>${Object.keys(s.decor).length}／${DECOR_ORDER.length}</dd></div><div><dt>夏宅資金</dt><dd>${s.fund}</dd></div>`
+      ${arrange ? '<p class="xia-note xia-arrange-hint">點亮著的空位，用化石買下來擺上去，每樣都有一段小劇場。虛線淡的要等那位哥哥回家；桌上的小東西要先擺好餐桌，搬家以後還會多出新的東西。</p>' : ''}
+      <dl class="xia-stats">${arrange ? `<div><dt>化石</dt><dd>${fossils}</dd></div><div><dt>已擺</dt><dd>${shown.filter((id) => s.decor[id]).length}／${shown.length}</dd></div><div><dt>夏宅資金</dt><dd>${s.fund}</dd></div>`
         : `<div><dt>夏宅資金</dt><dd>${s.fund}</dd></div><div><dt>今晚</dt><dd>${ate ? '吃過了' : `${xia.portions(s)} 份`}</dd></div><div><dt>${night ? '🌙 晚上' : '☀ 白天'}</dt><dd>${night ? '叫回家' : '出門打工'}</dd></div>`}</dl>
     </header>`;
   }
@@ -77,7 +78,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     return `${back.length ? `<button type="button" class="xia-primary xia-back" data-act="collect">${back.map((j) => PEOPLE[j.who].name).join('、')}回來了，看看帶了什麼</button>` : ''}
       <section class="xia-panel"><h2>家人 <span>${xia.joined(s).length}／7</span></h2><div class="xia-people">${xia.joined(s).map((id) => personCard(s, id)).join('')}</div>
       ${BROTHERS.filter((b) => !s.people[b]?.joined).length ? `<p class="xia-note">還有 ${BROTHERS.filter((b) => !s.people[b]?.joined).length} 個哥哥沒回家。存夠夏宅資金，到「起源」翻下一章。</p>` : ''}</section>
-      <section class="xia-panel"><h2>家裡的擺設 <span>${owned}／${DECOR_ORDER.length}</span></h2><p class="xia-note">按房間右上的「🪑 擺設」，空位會在房間裡亮出來，點一下用化石買。擺上去就一直有效；點房間裡的擺設可以重看那一段。</p>
+      <section class="xia-panel"><h2>家裡的擺設 <span>${owned}／${DECOR_ORDER.filter((id) => (DECOR[id].house || 1) <= xia.houseLevel(s)).length}</span></h2><p class="xia-note">按房間右上的「🪑 擺設」，空位會在房間裡亮出來，點一下用化石買。擺上去就一直有效；點房間裡的擺設可以重看那一段。</p>
         ${owned ? `<ul class="xia-owned">${DECOR_ORDER.filter((id) => s.decor[id]).map((id) => `<li><b>${esc(DECOR[id].name)}</b><small>${esc(DECOR[id].fxText)}</small></li>`).join('')}</ul>` : ''}</section>`;
   }
 
