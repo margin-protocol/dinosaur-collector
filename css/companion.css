@@ -1843,11 +1843,15 @@ img.shop-card__ic { width:36px; height:36px; object-fit:contain; }
 .nl-snow.has-friend .nl-snow__me { left:-10px; }
 .nl-snow__friend { left:46px; width:64px !important; height:64px !important; transform:scaleX(-1); }
 .nl-snow.is-melted .nl-snow__me { transform:scale(1.15, .18); opacity:.55; filter:saturate(.3); }
+.nl-snow.is-hop:not(.is-melted) .nl-snow__me { animation:nl-snow-hop .6s ease; }
+@keyframes nl-snow-hop { 0%,100% { transform:none; } 30% { transform:translateY(-10px) rotate(-4deg); } 60% { transform:translateY(0) scale(1.06,.94); } }
+@media (prefers-reduced-motion:reduce) { .nl-snow.is-hop .nl-snow__me { animation:none !important; } }
 .nl-snow__info { min-width:0; }
 .nl-snow__info b { font-size:15px; }
 .nl-snow__say { margin:4px 0 8px; font-size:13px; line-height:1.5; min-height:2.9em; }
 .nl-snow__acts { display:flex; flex-wrap:wrap; gap:6px; }
-.nl-snow__btn { width:auto; min-height:34px; padding:4px 12px; font-size:13px; }
+.nl-snow__btn { width:auto; min-height:34px; padding:4px 10px; font-size:13px; }
+.nl-snow__btn:disabled { opacity:.5; box-shadow:none; cursor:default; }
 .nl-letters { margin:10px 0; padding:12px; border:1px solid color-mix(in srgb, #b3262d 30%, transparent); border-radius:14px; background:var(--t-raised, #fffaf2); color:var(--t-text, inherit); }
 .nl-letters__head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
 .nl-letters__head small { font-size:12px; opacity:.7; }

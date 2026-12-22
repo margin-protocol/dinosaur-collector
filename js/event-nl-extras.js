@@ -85,12 +85,13 @@ export function snowState(state, now = new Date()) {
   const s = progressOf(state, 'nl').snow || {}; const today = localDay(now);
   return { name: snowName(state), melted: s.meltDay === today, fridgeToday: s.fridgeDay === today, heard: Math.min(SNOW_FRIDGE.length, s.fridge | 0), friend: Boolean(s.friendAt), canFriend: Boolean(progressOf(state, 'nl').stages?.['nl-10']?.clears) && !s.friendAt };
 }
-// 放冰箱：每天第一次聽一句新的，之後點從聽過的裡面挑
-export function fridgeSnow(state, now = new Date(), rand = Math.random) {
+// 放冰箱：每天第一次聽一句新的，之後點從聽過的裡面挑（12/22：避開畫面上正在顯示的那句 shown，不然看起來像沒反應）
+export function fridgeSnow(state, now = new Date(), rand = Math.random, shown = '') {
   const p = progressOf(state, 'nl'); const s = (p.snow ||= {}); const today = localDay(now);
   if (s.meltDay === today) return { line: '（雪人還是一攤水。明天就會回來。）', melted: true };
   if (s.fridgeDay !== today && (s.fridge | 0) < SNOW_FRIDGE.length) { s.fridgeDay = today; s.fridge = (s.fridge | 0) + 1; return { line: SNOW_FRIDGE[s.fridge - 1], fresh: true }; }
-  s.fridgeDay = today; const n = Math.max(1, s.fridge | 0); return { line: SNOW_FRIDGE[Math.floor(rand() * n) % n] };
+  s.fridgeDay = today; const heard = SNOW_FRIDGE.slice(0, Math.max(1, s.fridge | 0)); const rest = heard.filter((l) => l !== shown); const pool = rest.length ? rest : heard;
+  return { line: pool[Math.floor(rand() * pool.length) % pool.length] };
 }
 // 融化：當天變成一攤水，隔天就回來（皮寶：不要把照顧雪人變成不能休息的責任）
 export function meltSnow(state, now = new Date()) {

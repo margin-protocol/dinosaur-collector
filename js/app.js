@@ -5939,26 +5939,31 @@ function eventHub(def, sch, now) {
   return sec;
 }
 // 冬日奇譚：無名雪人（湘 12/7「做」）——放冰箱聽一句、融化（隔天回來）、打完 NL-10 堆個朋友
-let nlSnowLine = '';
+let nlSnowLine = ''; let nlSnowHop = false;
 function nlSnowCard() {
   const s = nlx.snowState(state);
-  const card = el('section', `nl-snow${s.melted ? ' is-melted' : ''}${s.friend ? ' has-friend' : ''}`);
+  const card = el('section', `nl-snow${s.melted ? ' is-melted' : ''}${s.friend ? ' has-friend' : ''}${nlSnowHop ? ' is-hop' : ''}`); nlSnowHop = false;
   const stage = el('div', 'nl-snow__stage'); stage.setAttribute('aria-hidden', 'true');
   const img = el('img', 'nl-snow__me'); img.src = 'assets/events/nl/npc-snowman.webp'; img.alt = ''; img.loading = 'lazy'; stage.append(img);
   if (s.friend) { const f = el('img', 'nl-snow__friend'); f.src = 'assets/events/nl/npc-snowman.webp'; f.alt = ''; f.loading = 'lazy'; stage.append(f); }
   const info = el('div', 'nl-snow__info');
-  info.append(el('b', null, s.name), el('p', 'nl-snow__say', nlSnowLine || (s.melted ? '（一攤水。明天就會回來。）' : s.heard ? `冰箱語錄 ${s.heard} / ${nlx.SNOW_FRIDGE.length}` : '它好像想找個涼快的地方待著。')));
+  // 12/22 湘回報「點放冰箱沒反應」：第一天只有一句，再點還是同一句。放過之後按鈕要變、寫清楚明天才有新的
+  const total = nlx.SNOW_FRIDGE.length; const inFridge = s.fridgeToday && !s.melted;
+  const say = nlSnowLine || (s.melted ? '（一攤水。明天就會回來。）' : inFridge && s.heard ? `「${nlx.SNOW_FRIDGE[s.heard - 1]}」` : s.heard ? `冰箱語錄 ${s.heard} / ${total}` : '它好像想找個涼快的地方待著。');
+  info.append(el('b', null, s.name), el('p', 'nl-snow__say', say));
+  if (inFridge) info.append(el('small', 'nl-snow__back', `❄ 冰箱語錄 ${s.heard} / ${total}${s.heard < total ? '，明天說新的' : '，全聽完了'}`));
   if (s.melted) info.append(el('small', 'nl-snow__back', '融化只是暫時的，明天一早它就會回來。'));
   const acts = el('div', 'nl-snow__acts');
   const act = (label, fn, off) => { const b = el('button', 'btn nl-snow__btn', label); b.type = 'button'; b.disabled = Boolean(off); b.addEventListener('click', () => void nlSnowDo(fn)); acts.append(b); };
-  act(s.melted ? '等它回來' : '放進冰箱', nlx.fridgeSnow, s.melted);
+  const fridge = cur => nlx.fridgeSnow(cur, new Date(), Math.random, say.replace(/^「|」$/g, ''));
+  if (s.melted) act('等它回來', fridge, true); else if (!inFridge) act('放進冰箱', fridge); else if (s.heard > 1) act('再聽一句', fridge); else act('在冰箱裡', fridge, true);
   if (!s.melted) act('融化', nlx.meltSnow); // 融化中只留「等它回來」（湘 12/7 以為按了融化就不會回來）
   if (s.canFriend) act('堆個朋友', nlx.buildSnowFriend);
   info.append(acts); card.append(stage, info); return card;
 }
 async function nlSnowDo(fn) {
   const t = await updateState(cur => fn(cur)); state = t.state; const r = t.result;
-  if (r) { nlSnowLine = `「${r.line}」`; if (r.then) setTimeout(() => { nlSnowLine = `「${r.then}」`; renderBattle(); }, 2200); }
+  if (r) { nlSnowHop = true; nlSnowLine = `「${r.line}」`; if (r.then) setTimeout(() => { nlSnowLine = `「${r.then}」`; renderBattle(); }, 2200); }
   renderBattle();
 }
 // 冬夜回郵（湘 12/7「做」）：打完 NL-05 開，一天三封；回信沒有對錯，A／B 都一樣（+5 星火，第 30 封不給）
