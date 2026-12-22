@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.hatched=3;s.dex={'001':{at:'x'},'002':{at:'x'}};s.fossils=63;s.energy=0;localStorage.setItem(k,JSON.stringify(s));},key);await p.reload();await p.waitForTimeout(1200);await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close()});
 await p.click('#chip-fossil');await p.locator('#fossil-dialog[open]').waitFor();
 await p.click('[data-offer="energy"]');await p.waitForTimeout(300);let s=await save();assert.equal(s.fossils,60);assert.equal(s.energy,15);

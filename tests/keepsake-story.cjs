@@ -6,8 +6,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const W=+process.env.W||390;
 const ctx=await b.newContext({viewport:{width:W,height:800},isMobile:true,hasTouch:true,deviceScaleFactor:process.env.SHOT?2:1});const p=await ctx.newPage();await p.addInitScript(()=>{try{localStorage.setItem('siang-collector:battle-tab:v1','event')}catch{}}) /* 討伐分頁（湘 12/1）：活動在「活動」分頁 */;const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const shot=async(name)=>{if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}/${name}-${W}.png`});};
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
-const start=async()=>{await p.reload();await p.waitForTimeout(300);if(await p.locator('#intro-ok').isVisible().catch(()=>false))await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
+const start=async()=>{await p.reload();await p.waitForTimeout(300);if(await p.locator('#intro-ok').isVisible().catch(()=>false))await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
   await p.evaluate(async()=>{const E=await import('/js/events.js');E.EVENT_DEFS.mo.start=localStorage.getItem('siang-collector:event-start-test');E.EVENT_DEFS.mo.retired=false;});
   await p.evaluate(()=>document.getElementById('open-battle')?.click());await p.waitForTimeout(500);};
 await p.evaluate(({theme})=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=30;
@@ -17,7 +17,7 @@ await p.evaluate(({theme})=>{const k='siang-collector:v1',s=JSON.parse(localStor
   localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:event-start-test',new Date(now-80*3600e3).toISOString());
   if(theme)localStorage.setItem('siang-collector:theme:v1',theme);},{theme:process.env.THEME||''});
 await start();
-const box=p.locator('.event-keepsakes');
+const box=p.locator('.event-hub[data-event="mo"] .event-keepsakes'); // 別的活動也有信物櫃，只看墨痕
 assert.match(await box.locator('.event-keepsakes__prog').textContent(),/信物 2 \/ 5.*最多再贏 4 場/);
 assert.match(await box.locator('.event-keepsakes__reward').textContent(),/50 墨玉＋稱號「紅妝不嫁」/);
 assert.equal(await box.locator('[data-keepsake="ink-tassel"] .event-keepsake__new').count(),1,'新拿到的掛「新」');

@@ -4,15 +4,15 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
   const b = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}), args: ['--no-sandbox'] });
   const c = await b.newContext({ viewport: { width: 360, height: 760 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }); const p = await c.newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-  await p.goto('http://127.0.0.1:8000'); if (await p.locator('#intro-ok').isVisible()) await p.click('#intro-ok');
+  await p.goto('http://127.0.0.1:8000'); if (await p.locator('#intro-ok').isVisible()) await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
   await p.evaluate(() => { const k = 'siang-collector:v1', s = JSON.parse(localStorage.getItem(k)); s.dex = { '001': { at: '2026-11-10T00:00:00Z' }, '016': { at: '2026-11-10T00:00:00Z' } }; s.hatched = 2; s.tutorial = null; localStorage.setItem(k, JSON.stringify(s)); localStorage.setItem('siang-collector:dex-world:v1', 'origin'); });
-  await p.reload(); await p.waitForTimeout(400); if (await p.locator('#intro-ok').isVisible()) await p.click('#intro-ok');
+  await p.reload(); await p.waitForTimeout(400); if (await p.locator('#intro-ok').isVisible()) await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
   await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); location.hash = 'dex'; }); await p.waitForTimeout(200);
   await p.locator('[data-dex-no="016"]').click(); await p.locator('#dex-detail[open]').waitFor();
   assert.equal(await p.locator('#dex-story-anim').isVisible(), false, '其他小湘不該有故事動畫按鈕');
   await p.evaluate(() => document.getElementById('dex-detail').close());
   await p.evaluate(() => { const k = 'siang-collector:v1', s = JSON.parse(localStorage.getItem(k)); s.dex['061'] = { at: '2026-11-28T00:00:00Z' }; localStorage.setItem(k, JSON.stringify(s)); });
-  await p.reload(); await p.waitForTimeout(400); if (await p.locator('#intro-ok').isVisible()) await p.click('#intro-ok');
+  await p.reload(); await p.waitForTimeout(400); if (await p.locator('#intro-ok').isVisible()) await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
   await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); location.hash = 'dex'; }); await p.waitForTimeout(200);
   await p.locator('[data-dex-no="061"]').click(); await p.locator('#dex-detail[open]').waitFor();
   await p.click('#dex-story-anim'); await p.locator('.tws').waitFor();

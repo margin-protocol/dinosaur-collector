@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.hatched=1;s.dex={'001':{at:'x'}};s.egg={id:'ordinary',warmth:80,since:'2026-11-10T00:00:00Z'};s.wishEgg={stamps:0,stock:1,days:[]};s.energy=50;localStorage.setItem(k,JSON.stringify(s));},key);
 await p.reload();await p.evaluate(()=>location.hash='incubate');await p.waitForTimeout(400);
 // switch to wish egg while ordinary has 80 warmth

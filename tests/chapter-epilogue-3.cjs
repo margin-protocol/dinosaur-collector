@@ -4,7 +4,7 @@ const shots='docs/review/chapter-epilogue-3';
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'}),p=await c.newPage(),errors=[];p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));
 p.on('response',r=>{if(r.status()>=400&&r.url().includes('/assets/'))errors.push('404 '+r.url());});
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 const unit=await p.evaluate(async()=>{const E=await import('/js/chapter-epilogue.js');const beats=E.resolveBeats(E.EPILOGUES['director-giggle']);
  return {acts:[...new Set(beats.filter(x=>x.act).map(x=>x.act))],cards:beats.filter(x=>x.kind==='card').map(x=>x.card),last:beats.at(-1),screens:beats.filter(x=>x.screen).length,stamps:beats.filter(x=>x.screen?.stamp).length,notes:beats.filter(x=>x.prop==='notes').length,next:E.EPILOGUES['director-giggle'].next,ch:E.EPILOGUES['director-giggle'].chapter};});
 assert.deepEqual(unit.acts,['笑臉停下來了','那些被蓋成故障的心願','一首唱錯也沒關係的歌','這次，先聽你們說','那你自己快樂嗎？','不用交成績的派對','今天學會哭哭了']);
@@ -12,7 +12,7 @@ assert.deepEqual(unit.cards,['不必永遠開心，','片尾彩蛋']);assert.equ
 await p.evaluate(async()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=3;s.tutorial=null;s.dex={'001':{at:'x'}};const st={};for(const id of ['mochi','sock','bento','caramel-king','sneeze-cloud','lost-shadow','angry-mushroom','thunder-king','toy-bunny','glitch-gummy','melody-guard','director-giggle'])st[id]={clears:1,tries:1,stars:1,best:1,last:1};s.battle={stages:st,active:[],rest:{},story:{'caramel-king:after':'x','thunder-king:after':'x','director-giggle:before':'x','director-giggle:after':'x'}};localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:residents:v1','[]');});
 await p.reload();const save=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('siang-collector:v1')));const before=await save();
 await p.evaluate(()=>document.getElementById('archive').showModal());await p.evaluate(()=>document.querySelector('[data-archive-tab="battle"]')?.click());
-const btn=p.locator('#archive-body .epilogue-cta').nth(2);assert.equal(await p.locator('#archive-body .epilogue-cta').count(),3);
+const ends=p.locator('#archive-body .epilogue-cta',{hasText:'尾聲劇場'}),btn=ends.nth(2);assert.equal(await ends.count(),3); // 12/8 起每章還多一顆「用劇場看」（開打前）
 await btn.evaluate(n=>n.closest('details').open=true);await btn.click();await p.locator('#chapter-epilogue[open]').waitFor();
 fs.mkdirSync(shots,{recursive:true});const total=Number((await p.locator('.epi__count').textContent()).split('/')[1]);
 const keys={1:'count',5:'confused',10:'stamp',15:'bunny',18:'notes',32:'alert',34:'listening',42:'happy',49:'over',52:'tears',66:'dino',72:'laugh',76:'end'};

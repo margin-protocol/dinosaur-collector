@@ -3,10 +3,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.waitForTimeout(300);
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.waitForTimeout(300);
 await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.player.xp=200;s.player.claimed=['growth:1:1','growth:1:2','growth:1:3','growth:2:1','growth:2:2','growth:2:3'];s.player.energyClaimed=[...s.player.claimed];s.player.chapters=['1','2'];s.fossils=0;s.errands.total=1;s.bonus.total.explores=1;s.hatched=3;localStorage.setItem(k,JSON.stringify(s));},key);
 await p.goto('http://127.0.0.1:8000/#wish');await p.reload();await p.waitForTimeout(400);
-if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');
+if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.click('#tab-growth');await p.waitForTimeout(300);
 assert.match(await p.textContent('#chapter-title'),/走出門看看/);
 // 先手動領一項，剩下兩項用大按鈕一起領

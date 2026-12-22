@@ -33,10 +33,11 @@ test('8 hours, half loot, once a day, 2h rest', () => {
   assert.equal(B.nightStatus(s, 'mochi', new Date('2026-11-29T09:00:00+08:00')).ok, false, '隔天早上還沒補');
   assert.equal(B.nightStatus(s, 'mochi', new Date('2026-11-29T12:00:00+08:00')).ok, true, '中午 12 點補 1 張');
 });
-test('event stage tokens are summed then halved; daily win stays full', () => {
+test('event stage tokens are summed then halved; daily win stays full', (t) => {
   const def = EVENT_DEFS.mo; const stageId = Object.keys(def.stages)[0]; const key = `event:mo:${stageId}`;
   const s = base(); s.events = { mo: { stages: { [stageId]: { clears: 1, stars: 1, best: 1, tries: 1 } } } }; B.ensureBattle(s);
   const at = new Date(def.start ? Date.parse(def.start) + 3600e3 : now);
+  t.mock.timers.enable({ apis: ['Date'], now: at.getTime() }); // 活動 12/17 就結束了：出發時看的是手機時間，把時間撥回活動期間
   const st = B.nightStatus(s, key, at); assert.ok(st.ok, st.reason);
   const r = B.startBattle(s, key, ['001', '002', '003'], { now: at, night: true, rand: () => 0 });
   assert.equal(typeof r, 'object', String(r));

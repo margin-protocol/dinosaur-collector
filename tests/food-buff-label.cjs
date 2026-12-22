@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const width=Number(process.env.W||390);
 const c=await b.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',deviceScaleFactor:process.env.SHOT?2:1});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';
-await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.waitForTimeout(400);
+await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.waitForTimeout(400);
 // 純函式：foodPower＝有料理減掉沒料理；replacesBuff 三種情況
 const fn=await p.evaluate(async()=>{const k=await import('/js/kitchen.js'),bt=await import('/js/battle.js');
   const s={dex:{'005':{at:'x'},'087':{at:'x'}},affection:{},battle:{}};k.ensureKitchen(s);bt.ensureBattle(s);
@@ -26,7 +26,7 @@ await p.evaluate(async k=>{const {CHARACTERS}=await import('/js/eggs.js');const 
   const R02=kt.dishOf(kt.RECIPES.find(r=>r.id==='R02').ings).id,R03=kt.dishOf(kt.RECIPES.find(r=>r.id==='R03').ings).id;
   s.kitchen={ingredients:{},meals:{[R02]:2},known:{[R02]:1},tasted:{'005':{[R02]:3}},buffs:{'005':{kind:'power',value:0.05,dish:R02},'087':{kind:'speed',value:0.04,dish:R03},'001':{kind:'power',value:0.03,dish:R02}},daily:{},darkFed:0};
   localStorage.setItem(k,JSON.stringify(s));},key);
-await p.reload();await p.waitForTimeout(600);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.reload();await p.waitForTimeout(600);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
 await p.click('#home-errand');await p.click('#tab-battle');
 await p.locator('.battle-stage-card:not(:disabled)').first().click();await p.waitForTimeout(300);

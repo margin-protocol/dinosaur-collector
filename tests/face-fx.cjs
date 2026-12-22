@@ -12,7 +12,7 @@ async function setup(ctxOpts={},init){const ctx=await b.newContext({viewport:{wi
   await p.addInitScript(()=>{globalThis.SIANG_FACE_FX_SLOW_MS=globalThis.SIANG_FACE_FX_SLOW_MS||60000;});if(init)await p.addInitScript(init);
   await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'{}').seenIntro,key);
   await p.evaluate(([k,t])=>{const s=JSON.parse(localStorage.getItem(k));s.hatched=1;s.dex={'001':{at:'x'}};localStorage.setItem(k,JSON.stringify(s));if(t)localStorage.setItem('siang-collector:theme:v1',t);},[key,process.env.THEME||'']);
-  await p.reload();await p.waitForTimeout(400);if(await p.locator('#intro[open]').count())await p.click('#intro-ok');
+  await p.reload();await p.waitForTimeout(400);if(await p.locator('#intro[open]').count())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
   return {p,errs,ctx};}
 async function openCam(p){await p.locator('#open-center').click();await p.locator('#open-photo').click();await p.locator('.photo-pick-item').first().click();
   await p.waitForFunction(()=>document.querySelector('.photo-video').videoWidth>0,null,{timeout:10000});}

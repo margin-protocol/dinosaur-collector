@@ -12,7 +12,7 @@ const START = '2026-12-23T14:40:00+08:00', LATER = '2026-12-23T17:00:00+08:00';
   async function open({ at = START, store = null, ua = '', home = false, hash = '' } = {}) {
     const c = await b.newContext({ viewport: { width: W, height: H }, isMobile: true, hasTouch: true, reducedMotion: 'reduce', locale: 'zh-TW', timezoneId: 'Asia/Taipei', serviceWorkers: 'block', acceptDownloads: true, deviceScaleFactor: process.env.SHOT ? 2 : 1, ...(ua ? { userAgent: ua } : {}) });
     await c.addInitScript(({ store, home, theme }) => {
-      globalThis.__testFirstRun = true; globalThis.__testGuide = true;
+      globalThis.__testFirstRun = true; globalThis.__testGuide = true; globalThis.__testHoliday = true; // 節日蛋平常測試不送，這裡要看它有沒有等第二次打開
       if (home) Object.defineProperty(navigator, 'standalone', { value: true });
       if (sessionStorage.getItem('__seed')) return; sessionStorage.setItem('__seed', '1');
       for (const [k, v] of Object.entries(store || {})) localStorage.setItem(k, v);

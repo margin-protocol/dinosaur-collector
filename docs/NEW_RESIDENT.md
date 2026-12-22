@@ -65,15 +65,15 @@ NO=118 node tests/resident-check.cjs               # 立繪腳位＋圖鑑在手
 NO=118 W=360,430 SHOT=/mnt/project-files/previews/new-118/dex node tests/resident-check.cjs   # 出給湘看的截圖
 ```
 
-（.cjs 要先 `python3 -m http.server 8000`，並設 `CHROMIUM_PATH=/opt/pw-browsers/chromium`）
+（單獨跑 .cjs 要先 `python3 -m http.server 8000`，並設 `CHROMIUM_PATH=/opt/pw-browsers/chromium`；用 `node tests/run.mjs 名字` 跑就都不用管）
 
 舊角色有些格子放在別的檔案，列在 residents-all.mjs 的 LEGACY 裡；**新角色不要加進 LEGACY**，該填的就填。
 
 ## 6. 給湘看、上線
 
 1. 截圖（360、430 各一張）貼給湘，附一句：稀有度／系列／蛋池／口頭禪剩幾處／隱藏最愛是什麼。
-2. 湘說 OK → 跑相關測試 → `git checkout docs/review` → changelog.json 最上面加一筆（玩家口吻）→ rebase origin/main → 作者「德寶 (Claude)」推 main。
-3. 推 main 後 GitHub Pages 和 betweenthepages.pages.dev 都會自動更新。
+2. 湘說 OK → `node tests/run.mjs --only=mjs` 加相關的瀏覽器測試（`node tests/run.mjs 名字`，跑完會自己還原 docs/review）→ changelog.json 最上面加一筆（玩家口吻）→ rebase origin/main → 作者「德寶 (Claude)」推 main。
+3. 推 main 後 GitHub Pages 和 betweenthepages.pages.dev 都會自動更新，GitHub 也會自動把全部測試跑一遍（約 6 分鐘，看法在 docs/GAME_MAP.md 第 7 節），紅了要先修好。
 4. 專案記憶更新下一個空號。
 
 ## 最後：更新頁邊工作台（湘 12/7）

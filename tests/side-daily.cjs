@@ -4,7 +4,7 @@ const W=+(process.env.W||390),SHOT=process.env.SHOT;
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const c=await b.newContext({viewport:{width:W,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:SHOT?2:1,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.stack));
 await p.addInitScript(()=>{try{localStorage.setItem('siang-test:siang-collector:battle-tab:v1','side')}catch{}});
-await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(1500);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(1500);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
 if(SHOT){const card=p.locator('[data-side-pv="daily"]');if(await card.count()){await card.scrollIntoViewIfNeeded();await card.screenshot({path:SHOT+'-home.png'});}}
 await p.evaluate(()=>document.getElementById('open-battle')?.click());await p.waitForTimeout(600);const sec=p.locator('.side-line[data-side-line="daily"]');await sec.waitFor();

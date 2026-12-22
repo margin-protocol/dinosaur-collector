@@ -30,7 +30,7 @@ assert.equal(r.c0,null,'三個願望沒做完不算');assert.equal(r.c1,1);asser
 assert.deepEqual(r.c3,{eggs:['088'],day:3});assert.deepEqual(r.eggs,['086:keepsake','087:keepsake','088:keepsake']);
 assert.equal(r.evNo,false);assert.equal(r.ev,true);assert.equal(r.r1,true,'第一次一定出現');assert.equal(r.ev2,false,'同一天只擲一次');assert.equal(r.r2,false);assert.equal(r.r3,true);assert.equal(r.ur,'UR');
 // 實際畫面：三寶入住 → 茶水間彩蛋；圖鑑顯示進度；狂戳德寶小鴨掉下來
-await p.click('#intro-ok');
+await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 // 先離開遊戲頁再改存檔（11/21）：遊戲頁還開著的話，它下一次存檔會讀到改好的存檔，
 // 在 reload 前就先把「今天的茶水間彩蛋」擲掉了，重開後就等不到。改到同網域的空白頁改，遊戲程式不會跑。
 await p.waitForFunction(()=>JSON.parse(localStorage.getItem('siang-collector:v1'))?.seenIntro===true);

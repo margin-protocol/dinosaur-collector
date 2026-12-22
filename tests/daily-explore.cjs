@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.waitForTimeout(400);
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.waitForTimeout(400);
 // checkIn: first visit = county egg; same day again = nothing; next days = one egg per day (county/wish/weather)
 const r=await p.evaluate(async k=>{const {checkIn}=await import('/js/travel.js');const s=JSON.parse(localStorage.getItem(k));s.wishEgg.stock=0;s.weather.stock=0;
 const a=checkIn(s,'臺中市','2026-11-17',()=>0.9);const b2=checkIn(s,'臺中市','2026-11-17',()=>0);const c2=checkIn(s,'臺中市','2026-11-18',()=>0.1);const d=checkIn(s,'臺中市','2026-11-19',()=>0.7);const e=checkIn(s,'臺中市','2026-11-20',()=>0.95);

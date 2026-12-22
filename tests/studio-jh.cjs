@@ -1,9 +1,10 @@
+// @day 2026-12-05（墨痕江湖還開著、冬日奇譚還沒開）
 // 頁邊江湖三寶（湘 11/26）：討伐頁茶肆卡、墨點、修門、劇場自動播；SHOT=dir W=360 出截圖
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const W=+process.env.W||390,SHOT=process.env.SHOT;
 const ctx=await b.newContext({viewport:{width:W,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:SHOT?2:1});const p=await ctx.newPage();await p.addInitScript(()=>{try{localStorage.setItem('siang-collector:battle-tab:v1','event')}catch{}}) /* 討伐分頁（湘 12/1）：活動在「活動」分頁 */;const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 const KEY='siang-collector:v1';
 async function setup(fn,{open='open'}={}){
   await p.evaluate(({fn,open})=>{const s=JSON.parse(localStorage.getItem('siang-collector:v1'));s.hatched=30;
@@ -22,8 +23,8 @@ await setup('',{open:'closed'});
 assert.equal(await p.locator('.studio-card').count(),0);assert.equal(await p.locator('.studio-ink').count(),0);
 // 開放
 await setup('');
-assert.equal(await p.locator('.event-hub .studio-card').count(),1,'茶肆卡');
-assert.equal(await p.locator('.event-hub .studio-ink').count(),4,'活動頁四滴（墨玉閣另一滴）');
+assert.equal(await p.locator('.event-hub[data-event="mo"] .studio-card').count(),1,'茶肆卡');
+assert.equal(await p.locator('.event-hub[data-event="mo"] .studio-ink').count(),4,'活動頁四滴（墨玉閣另一滴）');
 assert.equal(await p.locator('[data-event-stage="mo-06"] .studio-ink').count(),1);
 await shot('card','.studio-card');
 // 點關卡卡片上的墨點不會進關卡
@@ -31,11 +32,11 @@ await p.locator('[data-event-stage="mo-06"] .studio-ink').click();await p.waitFo
 assert.match(await p.locator('.studio-bubble').textContent(),/桃源村的山魈/);assert.match(await p.locator('.studio-bubble small').textContent(),/？？？ · 江湖傳聞 1 \/ 5/);
 assert.equal(await p.locator('.studio-bubble.is-unknown').count(),1,'還沒遇見＝剪影');
 console.log('bubble',await p.locator('.studio-bubble').boundingBox(),await p.evaluate(()=>getComputedStyle(document.querySelector('.studio-bubble')).position));await shot('rumor','.studio-card');
-assert.equal(await p.locator('.event-hub').count(),1,'還在活動列表');
-for(const id of ['banner','keepsake','door']){await p.locator(`.studio-ink--${id}`).click();await p.waitForTimeout(500);}
-assert.equal(await p.locator('.studio-ink').count(),0);
+assert.equal(await p.locator('.event-hub[data-event="mo"]').count(),1,'還在活動列表');
+for(const id of ['banner','keepsake','door']){await p.locator(`.event-hub[data-event="mo"] .studio-ink--${id}`).click();await p.waitForTimeout(500);}
+assert.equal(await p.locator('.event-hub[data-event="mo"] .studio-ink').count(),0);
 assert.match(await p.locator('.studio-card__book').textContent(),/江湖傳聞 4 \/ 5/);
-await p.click('.event-banner__shop');await p.waitForTimeout(300);
+await p.click('.event-hub[data-event="mo"] .event-banner__shop');await p.waitForTimeout(300);
 await p.locator('.studio-ink--shop').click();await p.waitForTimeout(500);
 assert.match(await p.locator('.studio-bubble').textContent(),/潤飾了一下事實/);
 let s=await save();assert.ok(s.gifts.eggs.some(e=>e.character==='MO-009'&&e.from==='studio:MO-009'),'送皮寶蛋');

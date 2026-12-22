@@ -3,7 +3,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const run=async W=>{const c=await b.newContext({viewport:{width:W,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(async()=>{const {CHARACTERS}=await import('/js/eggs.js');const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=300;s.dex={};s.affection={};
  Object.keys(CHARACTERS).forEach((n,i)=>{s.dex[n]={at:'x',dup:1+i%5};s.affection[n]={pts:i%2?9999:60,day:'',today:0,home:''};});delete s.dex['011'];localStorage.setItem(k,JSON.stringify(s));});
 for(const [world,mode] of [['origin','all'],['origin','power'],['ch','all'],['all:event','all'],['all:dice','all'],['all:collect','all']]){

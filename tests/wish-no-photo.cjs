@@ -7,7 +7,7 @@ const key='siang-collector:v1',album='siang-collector:daily-album:v1';
 const W=Number(process.env.W||360);
 const c=await b.newContext({viewport:{width:W,height:800},isMobile:true,hasTouch:true,reducedMotion:'reduce',timezoneId:'Asia/Taipei',serviceWorkers:'block',deviceScaleFactor:process.env.SHOT?2:1});const p=await c.newPage();p.setDefaultTimeout(8000);const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.clock.install({time:new Date('2026-12-23T21:00:00+08:00')});
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
 const quiet=()=>p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.querySelectorAll('.dfx-stamp').forEach(n=>n.remove());});
 const setup=async ids=>{await p.evaluate(({key,ids,theme})=>{const s=JSON.parse(localStorage.getItem(key));s.seenIntro=true;s.tutorial={status:'done'};s.wishes={...s.wishes,date:'2026-12-23',ids,done:[],swapped:false,base:{}};localStorage.setItem(key,JSON.stringify(s));if(theme)localStorage.setItem('siang-collector:theme:v1',theme);location.hash='#wish';},{key,ids,theme:process.env.THEME||''});

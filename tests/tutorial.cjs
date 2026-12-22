@@ -21,7 +21,7 @@ const KEY = 'siang-collector:v1';
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name}: no horizontal overflow`);
       assert.doesNotMatch(await page.locator('#tutorial-coach').innerText(), /undefined|NaN/);
     };
-    await page.goto(BASE); await page.locator('#intro-ok').click();
+    await page.goto(BASE); await page.locator('#intro-ok').click();await page.locator('#intro').waitFor({state:'hidden'});
     await page.waitForFunction(() => document.querySelector('#tutorial-coach').dataset.step === 'egg');
     await shot('01-welcome');
     await page.locator('#tutorial-action').click();

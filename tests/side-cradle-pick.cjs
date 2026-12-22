@@ -4,7 +4,7 @@ const W=+(process.env.W||390),SHOT=process.env.SHOT;
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const c=await b.newContext({viewport:{width:W,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:SHOT?2:1,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.stack));
 const key='siang-collector:v1';const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(k=>{localStorage.setItem('siang-collector:theme:v1','sakura');const s=JSON.parse(localStorage.getItem(k));s.hatched=3;s.dex['001']=s.dex['001']||{count:1};s.cradle={slots:3};
 s.egg={id:'county',county:'新北市',warmth:0,since:new Date().toISOString()};
 s.shelf=[{id:'county',county:'臺中市',warmth:10,since:new Date(Date.now()-86400e3).toISOString()},{id:'ordinary',warmth:100,since:new Date(Date.now()-2*86400e3).toISOString()}];

@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',timezoneId:'Asia/Taipei'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
 await p.clock.install({time:new Date('2026-11-17T10:00:00+08:00')});
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.hatched=5;s.dex={'001':{at:'x'},'002':{at:'x'},'005':{at:'x'},'003':{at:'x'},'006':{at:'x'}};localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:residents:v1',JSON.stringify(['002','005','006']));},key);
 const day=async(d,rain)=>{await p.clock.setFixedTime(new Date(`${d}T10:00:00+08:00`));if(rain!==undefined)await p.evaluate(([k,d,rain])=>{const s=JSON.parse(localStorage.getItem(k));s.weather={date:d,kind:rain?'rain':'clear',stock:0,granted:null};localStorage.setItem(k,JSON.stringify(s));},[key,d,rain]);await p.reload();await p.waitForTimeout(700);};
 // 11/19 起配方改在研究室調配（tests/research-lab.cjs）：一起入住首頁不再累積天數、也不會送蛋

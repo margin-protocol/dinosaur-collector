@@ -8,13 +8,13 @@ await p.addInitScript(()=>{try{localStorage.setItem('siang-collector:battle-tab:
 const shot=async(name)=>{if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}/${name}-${W}.png`});};
 const noOver=async(tag)=>{const over=await p.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);assert.ok(over<=0,`${tag} horizontal overflow ${over}`);};
 const scrollTo=async(sel)=>{await p.evaluate((sel)=>{const e=document.querySelector(sel);let s=e.parentElement;while(s&&s.scrollHeight<=s.clientHeight+2)s=s.parentElement;if(s)s.scrollTop+=e.getBoundingClientRect().top-s.getBoundingClientRect().top-12;},sel);await p.waitForTimeout(300);};
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 const setup=async(daysAgo,{clearedUp,keepsakes})=>{await p.evaluate(({daysAgo,clearedUp,keepsakes})=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=30;
   const team=['001','002','003'];s.dex=Object.fromEntries(team.map(n=>[n,{at:'x',dup:5}]));s.battle={stages:{},train:Object.fromEntries(team.map(n=>[n,30]))};
   const now=Date.now();s.clock={offset:0,seen:now};
   s.events={mo:{stages:clearedUp?Object.fromEntries(['mo-01','mo-02','mo-03','mo-04','mo-05'].map(id=>[id,{clears:1,stars:3,best:1500}])):{},tokens:120,keepsakes:Object.fromEntries(keepsakes.map(id=>[id,new Date(now-5*86400e3).toISOString()])),keepsakeSeen:Object.fromEntries(keepsakes.map(id=>[id,'x'])),keepsakeMiss:2,story:{'mo-01:before':'x'}}};
   localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:event-start-test',new Date(now-daysAgo*86400e3).toISOString());},{daysAgo,clearedUp,keepsakes});
-  await p.reload();await p.waitForTimeout(300);if(await p.locator('#intro-ok').isVisible().catch(()=>false))await p.click('#intro-ok');
+  await p.reload();await p.waitForTimeout(300);if(await p.locator('#intro-ok').isVisible().catch(()=>false))await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
   await p.evaluate(async()=>{const E=await import('/js/events.js');E.EVENT_DEFS.mo.start=localStorage.getItem('siang-collector:event-start-test');E.EVENT_DEFS.mo.retired=false;});
   await p.evaluate(()=>document.getElementById('open-battle')?.click());await p.waitForTimeout(500);};
 const box=p.locator('.event-hub[data-event="mo"] .event-keepsakes');

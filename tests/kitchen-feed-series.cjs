@@ -4,14 +4,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const width=Number(process.env.W||360);
 const c=await b.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';
-await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.waitForTimeout(400);
+await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.waitForTimeout(400);
 const setup=await p.evaluate(async k=>{const {CHARACTERS}=await import('/js/eggs.js');const kt=await import('/js/kitchen.js');const s=JSON.parse(localStorage.getItem(k));
   const nos=Object.keys(CHARACTERS).filter((n,i)=>i%2===0||Number(n)>100);s.dex={};nos.forEach(n=>s.dex[n]={at:'2026-11-10T00:00:00Z'});s.hatched=nos.length;s.tutorial=null;
   s.guide={seen:['battle','errand'],unlocked:['errand','wheel','battle','archive']};
   const R02=kt.dishOf(kt.RECIPES.find(r=>r.id==='R02').ings).id;
   s.kitchen={ingredients:{},meals:{[R02]:2},known:{[R02]:1},tasted:{[nos[1]]:{[R02]:3}},buffs:{[nos[2]]:{kind:'power',value:0.05,dish:R02}},daily:{},darkFed:0};
   localStorage.setItem(k,JSON.stringify(s));localStorage.removeItem('siang-collector:feed-fold:v1');return {nos,tasted:nos[1],buff:nos[2]};},key);
-await p.reload();await p.waitForTimeout(600);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.reload();await p.waitForTimeout(600);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
 await p.click('#home-errand');await p.click('#tab-kitchen');await p.locator('.kitchen-meal').first().click();await p.waitForTimeout(200);
 // 每位擁有的小湘剛好出現一次，都在自己系列的標題底下，系列照 SERIES 順序
@@ -33,7 +33,7 @@ const head=p.locator('#kitchen-siangs .kitchen-feed__series').nth(1);const hidde
 await head.click();await p.waitForTimeout(150);
 assert.equal(await p.locator(`#kitchen-siangs [data-siang="${hidden}"]`).count(),0,'folded');
 assert.equal(await p.locator('#kitchen-siangs .kitchen-feed__series').nth(1).getAttribute('aria-expanded'),'false');
-await p.reload();await p.waitForTimeout(600);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.reload();await p.waitForTimeout(600);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
 await p.click('#home-errand');await p.click('#tab-kitchen');await p.locator('.kitchen-meal').first().click();await p.waitForTimeout(200);
 assert.equal(await p.locator(`#kitchen-siangs [data-siang="${hidden}"]`).count(),0,'fold remembered');

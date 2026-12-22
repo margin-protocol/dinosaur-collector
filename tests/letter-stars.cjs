@@ -2,13 +2,13 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const p=await b.newPage({viewport:{width:360,height:780},deviceScaleFactor:2});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 const key='siang-collector:v1';const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
 await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.hatched=3;s.dex={'001':{at:'x'}};s.letters={read:[],seen:{},mail:[
   {id:'20261119-abcd',title:'今天好想你',body:'湘的紙條',at:'2026-11-19T10:00:00Z'},
   {id:'siang-e1',title:'夜貓小湘的紙條',body:'明天也要好好吃飯。',at:'2026-11-20T10:00:00Z'},
   {id:'siang-e2',title:'甜點小湘的紙條',body:'布丁是我的。',at:'2026-11-20T12:00:00Z'}]};localStorage.setItem(k,JSON.stringify(s));},key);
-await p.reload();await p.waitForTimeout(400);if(await p.locator('#intro[open]').count())await p.click('#intro-ok');
+await p.reload();await p.waitForTimeout(400);if(await p.locator('#intro[open]').count())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.locator('#home-letter').click();await p.locator('#letter-box[open]').waitFor();
 const subs=await p.locator('.letter-item small').allTextContents();
 assert(subs.some(t=>/^小湘寫的/.test(t)),'委託紙條顯示小湘寫的');assert.equal(subs.filter(t=>/^湘寄來的/.test(t)).length,1);

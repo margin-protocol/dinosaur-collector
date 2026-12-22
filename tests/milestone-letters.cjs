@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const p=await (await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.waitForTimeout(400);
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.waitForTimeout(400);
 const r=await p.evaluate(async()=>{const L=await import('/js/letters.js');const E=await import('/js/eggs.js');const C=E.CHARACTERS;
   const ids=L.MILESTONE_LETTERS.map(m=>m.id);
   const base={dex:{'001':{}},player:{stats:{days:[],fed:0}},battle:{stages:{}},affection:{},hatched:1,letters:{read:[],mail:[]}};

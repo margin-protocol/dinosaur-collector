@@ -7,7 +7,7 @@ for(const width of [360,390,430]){
  const page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:8000');
- await page.locator('#intro-ok').click();
+ await page.locator('#intro-ok').click();await page.locator('#intro').waitFor({state:'hidden'});
  await page.locator('#open-center').click();
  await page.locator('[data-view="research"].nav__item').click();
  assert(await page.locator('.research-locked').isVisible());
@@ -39,9 +39,7 @@ for(const width of [360,390,430]){
  assert.equal(after.research.trials.length,1);
  assert.equal(after.research.trials[0].key,'002:005');
  for(const key of ['energy','fossils','hatched','egg','dex'])assert.deepEqual(after[key],before[key],key+' unchanged');
- await page.locator('[data-preview]').click();await page.locator('.research-result[open]').waitFor();
- await page.locator('[data-close-result]').click();await page.waitForFunction(()=>!document.querySelector('.research-result').open);
- after=await read();assert.equal(after.research.trials.length,1,'repeat never duplicates');
+ assert.equal(await page.locator('[data-preview]').getAttribute('data-go'),'strawberry-cake','找到配方後，主按鈕直接變成「開始調配」');
  await page.reload();await page.locator('.research-history-list').waitFor();
  assert.match(await page.locator('.research-history').textContent(),/草莓小湘/);
  await page.locator('[data-note="1"]').click();

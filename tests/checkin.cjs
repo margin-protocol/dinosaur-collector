@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const key='siang-collector:v1';const errs=[];
 const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',timezoneId:'Asia/Taipei'});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
-await p.clock.install({time:new Date('2026-12-05T10:00:00+08:00')});await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.clock.install({time:new Date('2026-12-05T10:00:00+08:00')});await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 const u=await p.evaluate(async()=>{const C=await import('/js/checkin.js'),E=await import('/js/eggs.js');
   const s={energy:0,fossils:0,gifts:{eggs:[]}};const d=(n)=>new Date(2026,11,n,9);
   const first=C.checkIn(s,d(1));const again=C.checkIn(s,d(1));

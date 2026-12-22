@@ -13,8 +13,8 @@ const fs = require('node:fs');
     const errors = [], images = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('request', req => { if (req.url().includes('/assets/bonds/')) images.push(req.url()); });
-    await page.goto(process.env.TEST_URL || 'http://127.0.0.1:3001');
-    if (await page.locator('#intro-ok').isVisible()) await page.click('#intro-ok');
+    await page.goto(process.env.TEST_URL || 'http://127.0.0.1:8000');
+    if (await page.locator('#intro-ok').isVisible()) await page.click('#intro-ok');await page.locator('#intro').waitFor({state:'hidden'});
     const locked = await page.evaluate(async () => {
       const { TEAM_BONDS } = await import('./js/team-bonds.js');
       const { BOND_ART, bondArtSrc } = await import('./js/bond-art.js');

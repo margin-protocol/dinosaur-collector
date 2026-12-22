@@ -3,7 +3,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
 (async()=>{
 const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const p=await (await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.locator('#intro-ok').click();
+await p.goto('http://127.0.0.1:8000');await p.locator('#intro-ok').click();await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.tutorial=null;
  s.dex=Object.fromEntries(['001','002','005','003','006'].map(id=>[id,{at:'2026-11-01'}]));s.hatched=5;
  s.research={trials:[{key:'002:005',members:['002','005'],recipe:'strawberry-cake',kind:'recipe',at:'2026-11-18T10:00:00Z'},{key:'001:003',members:['001','003'],kind:'none',at:'2026-11-19T10:00:00Z'}]};

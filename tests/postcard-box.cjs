@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const key='siang-collector:v1';const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 const u=await p.evaluate(async()=>{const E=await import('/js/errands.js');const s={errands:{cards:{'臺中市':'x'},cardDupes:{'臺中市':0,'bad':'x'}},fossils:0};E.ensureErrands(s);const clean=JSON.stringify(s.errands.cardDupes);
   s.errands.cardDupes={'臺中市':3};const one=E.tossCard(s,'臺中市',1);const many=E.tossCard(s,'臺中市',9);const none=E.tossCard(s,'臺中市',1);
   return {clean,one,many,none,left:s.errands.cardDupes,fossils:s.fossils};});

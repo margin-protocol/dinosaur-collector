@@ -4,7 +4,7 @@ const {chromium,devices}=require('playwright'),assert=require('node:assert/stric
 const c=await b.newContext({...devices['Pixel 7'],reducedMotion:'reduce'});await c.addInitScript(()=>{window.__testGuide=true;});
 const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.waitForTimeout(600);
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.waitForTimeout(600);
 // 世界愛滋日期間（12/1～12/7）一進遊戲會送紅絲帶・小湘：送的卡不算孵到的，出門還是不解鎖、教學還是從認識蛋開始
 if(await p.locator('#reveal[open]').waitFor({timeout:6000}).then(()=>true,()=>false)){await p.click('#reveal-ok');await p.waitForTimeout(400);assert.equal(await p.getAttribute('#tutorial-coach','data-step'),'egg');}
 // brand-new player: no 出門 / 轉盤 / 討伐 yet
@@ -43,7 +43,7 @@ const est=await p.evaluate(async()=>{const g=await import('/js/guide.js');const 
 await p.click('#open-center');await p.click('#open-tutorial');await p.locator('#tutorial-guide[open]').waitFor();assert.match(await p.textContent('#guide-features'),/故事檔案館（還沒出現）/);
 // 12/1 新系統：指南列出廚房、羈絆與插畫圖鑑、研究室、化石交換所、稱號櫃、骰命之書、問題反饋；廚房第一次打開有解說
 const gf=await p.textContent('#guide-features');for(const n of ['廚房','羈絆與插畫圖鑑','研究室','化石交換所','稱號櫃','骰命之書','問題反饋'])assert(gf.includes(n),n);
-assert.match(gf,/主線」和「活動」/);
+assert.match(gf,/「主線」「活動」「支線」/);
 if(process.env.SHOT3){await p.locator('#guide-features').scrollIntoViewIfNeeded();await p.screenshot({path:process.env.SHOT3});}
 await p.click('#close-tutorial');await p.click('#home-errand');await p.locator('#errand-dialog[open]').waitFor();await p.click('#tab-kitchen');
 await p.locator('.guide-tip[data-tip="kitchen"]').waitFor();if(process.env.SHOT4) await p.screenshot({path:process.env.SHOT4});

@@ -1,0 +1,42 @@
+# 每次推送自動檢查（健檢 E12，湘 12/23）：規則測試一份、瀏覽器測試分四份同時跑。
+# 跑法和自己電腦一樣，都是 node tests/run.mjs；沒過的測試會標在那次推送上。
+# 日期固定、瀏覽器只連得到本機（tests/_world.cjs），碰不到正式站和後台，也不需要任何金鑰。
+name: 檢查
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: # 自己的分支連推好幾次只留最新的；main 每一次都跑完
+  group: check-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: true
+jobs:
+  rules:
+    name: 規則
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node tests/run.mjs --only=mjs
+  browser:
+    name: 瀏覽器 ${{ matrix.part }}／4
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: 裝瀏覽器
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps --no-shell chromium
+          echo "CHROMIUM_PATH=$(node -p "require('playwright').chromium.executablePath()")" >> "$GITHUB_ENV"
+      - run: node tests/run.mjs --only=cjs --shard=${{ matrix.part }}/4 --jobs=3

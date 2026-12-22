@@ -129,10 +129,12 @@
 
 ## 7. 測試與推送
 
-- 檢查「每位居民都有○○」的測試，第一行 `import './_full-roster.mjs';` 拿完整名單（含還沒開放的），不然會隨日期一下過一下不過。活動期間會自動跳出來的卡（例如紅絲帶小湘）要在自動化測試時跳過（`navigator.webdriver`，自己的測試再打開 `window.__testXxx`）。
-- 測試共用同一個本機後台（8787）：會寄全服信的測試（broadcast-giftcode）跟別的測試同時跑，別的測試會被全服信小卡擋住，要分開跑。
-- 測試在 tests/：`.cjs` 用 Chromium（`CHROMIUM_PATH=/opt/pw-browsers/chromium`），`.mjs` 直接用 node 跑。跑完要 `git checkout docs/review`。
-- main 上已知本來就會失敗或偶爾不穩的測試，以專案記憶裡的清單為準，不要因為它們擋住推送。
+- **跑測試都用同一支**（12/23 健檢 E12）：`node tests/run.mjs` 跑全部（約 15 分鐘）、`node tests/run.mjs guide tide` 跑檔名有這些字的、`--only=mjs` 只跑規則（約 1 分鐘）。它會自己開網站、沒過的單獨再跑一次、跑完還原 docs/review。
+- 測試都活在同一天（run.mjs 的 `DAY`）的中午，瀏覽器只連得到本機（tests/_world.cjs），節日和活動換檔不會讓舊測試突然壞掉。要別的日子，在測試檔前五行寫 `// @day 2027-01-08`；跑得久的寫 `// @limit 400`；先不跑的寫進 tests/skip.json，一定要附原因。
+- **每次推送 GitHub 會自動跑全部**（.github/workflows/check.yml，約 6 分鐘）。推完看 `gh api repos/margin-protocol/dinosaur-collector/commits/<sha>/check-runs`，沒過的原因在那個 check run 的 `annotations`。現在全部都會過，紅了就是這次弄壞的，或規則改了測試沒跟著改：先修好再推別的。
+- 開機測試 boot-dates.cjs 每次都用真的今天、一個月前、明天、一週後、一個月後各開一次，快到的活動有問題會先紅。
+- 會自己跳出來的東西（全螢幕卡、節日紀念蛋）要在自動化測試時跳過（`navigator.webdriver`），自己的測試再打開 `window.__testXxx`（節日蛋是 `__testHoliday`）。
+- 檢查「每位居民都有○○」的測試，第一行 `import './_full-roster.mjs';` 拿完整名單（含還沒開放的），不然會隨日期一下過一下不過。
 - 推送前先 rebase origin/main；作者署名「德寶 (Claude)」；changelog 用寫給玩家看的口吻。
 - 營運看板「這版要驗」放這次的關鍵流程，等玩家版真的換成新版再複驗。主分支修好了，不代表玩家版已經驗完。
 

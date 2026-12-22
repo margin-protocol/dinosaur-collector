@@ -28,7 +28,7 @@ assert(r.weakHit,'月見町小湘剋制亂奏太鼓');assert.equal(r.st,'ok');
 assert.equal(r.ch4ing.length,4);assert(r.drops.length&&r.drops.every(id=>r.ch4ing.includes(id)),`第四章掉第四章食材：${r.drops}`);
 assert.deepEqual(r.clues,['4-1','4-2','4-3','4-4']);assert.equal(r.paper,3,'4-2～4-4 各一張願望紙條');assert(r.after);assert.equal(r.total,680);
 // 地圖：第四章區塊出現、Boss 未解鎖不劇透
-await p.click('#intro-ok');
+await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=30;s.dex={'001':{at:'x'},'002':{at:'x'},'003':{at:'x'}};s.battle={stages:{'director-giggle':{clears:1,stars:1}}};localStorage.setItem(k,JSON.stringify(s));});
 await p.reload();await p.waitForTimeout(400);
 await p.evaluate(()=>document.getElementById('open-battle')?.click());await p.waitForTimeout(500);

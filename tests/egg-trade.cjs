@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const c=await b.newContext({viewport:{width:360,height:780},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.hatched=5;s.dex={'001':{at:'x'}};s.wishEgg.stock=1;s.weather.stock=0;
  for(const e of ['dice','dice','dice','dice','dice','dice'])s.gifts.eggs.push({egg:e,from:'x',at:'2026-12-01T00:00:00Z'});
  s.gifts.eggs.push({egg:'cipher',character:'043',from:'fossil',at:'x'});s.gifts.eggs.push({egg:'keepsake',character:'015',from:'x',at:'x'});

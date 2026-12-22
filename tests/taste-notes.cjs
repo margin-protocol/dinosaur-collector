@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const key='siang-collector:v1';const W=Number(process.env.W||390);
 const c=await b.newContext({viewport:{width:W,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',deviceScaleFactor:process.env.SHOT?2:1});
 const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.locator('#intro-ok').click();
+await p.goto('http://127.0.0.1:8000');await p.locator('#intro-ok').click();await p.locator('#intro').waitFor({state:'hidden'});
 const u=await p.evaluate(async()=>{
   const k=await import('/js/kitchen.js'),{TASTES}=await import('/js/taste-profiles.js');
   // 每位小湘照固定順序餵所有兩種食材的組合：推理結果永遠包含正確答案，最後一定能確定

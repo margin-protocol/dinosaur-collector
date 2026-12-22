@@ -2611,8 +2611,9 @@ $('achievement-dialog').addEventListener('close', syncRoomActivity);
 let keepsakeBusy = false;
 function pendingKeepsakes(current) {
   const got = current.gifts?.keepsakes || [];
-  const list = activeHolidays().filter(h => !got.includes(h.key)).map(h => ({ key: h.key, no: h.no, message: h.id === 'birthday' ? '今天是小湘的生日！收到一顆紀念蛋，只有今天才有喔。' : `${h.name}快樂！收到一顆${h.name}的紀念蛋。` }));
-  for (const e of activeEvents()) if (!got.includes(e.key)) list.push({ key: e.key, no: e.no, message: `${e.name}！收到一顆紀念蛋，裡面是${CHARACTERS[e.no].name}。` });
+  const quiet = navigator.webdriver && !window.__testHoliday; // 自動化測試不送節日蛋（日期一到，別的測試的蛋會多一顆）；要測節日的自己打開
+  const list = (quiet ? [] : activeHolidays()).filter(h => !got.includes(h.key)).map(h => ({ key: h.key, no: h.no, message: h.id === 'birthday' ? '今天是小湘的生日！收到一顆紀念蛋，只有今天才有喔。' : `${h.name}快樂！收到一顆${h.name}的紀念蛋。` }));
+  if (!quiet) for (const e of activeEvents()) if (!got.includes(e.key)) list.push({ key: e.key, no: e.no, message: `${e.name}！收到一顆紀念蛋，裡面是${CHARACTERS[e.no].name}。` });
   const counties = Object.values(CHARACTERS).filter(c => c.county && MAIN_ISLAND.has(c.county));
   if (!got.includes('taiwan') && !current.dex[TAIWAN_NO] && counties.every(c => current.dex[c.no])) list.push({ key: 'taiwan', no: TAIWAN_NO, message: '你走遍了整個臺灣！收到一顆紀念蛋，裡面是台灣小湘。' });
   return list;

@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const ctx=await b.newContext({viewport:{width:360,height:780},isMobile:true,hasTouch:true});const p=await ctx.newPage();await p.addInitScript(()=>{try{localStorage.setItem('siang-collector:battle-tab:v1','event')}catch{}}) /* 討伐分頁（湘 12/1）：活動在「活動」分頁 */;const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const worker=[];p.on('request',r=>{if(/workers\.dev|api\.github\.com/.test(r.url()))worker.push(r.url());});
-await p.goto('http://127.0.0.1:8000');
+await p.goto('http://127.0.0.1:8000/tests/__blank__'); // 同網域但沒有遊戲在跑，寫進去的存檔才不會被首頁自己的存檔蓋掉
 const real=JSON.stringify({seenIntro:true,energy:7,dex:{'001':{at:'2026-11-01T00:00:00.000Z'}}});
 await p.evaluate(r=>{localStorage.clear();localStorage.setItem('siang-collector:v1',r);localStorage.setItem('siang-collector:theme:v1','mint');},real);
 await p.goto('http://127.0.0.1:8000/?test');worker.length=0;await p.waitForTimeout(800);
@@ -12,16 +12,16 @@ assert.equal(await p.textContent('#energy-value'),'9999');
 const s=await p.evaluate(()=>JSON.parse(localStorage.getItem('siang-collector:v1')));
 const raw=await p.evaluate(()=>Object.keys(localStorage));assert.ok(raw.includes('siang-test:siang-collector:v1'),'存在 siang-test: 底下');
 for(const no of ['001','117','MO-001','MO-003','MO-008'])assert.ok(s.dex[no]?.dup===5,`圖鑑有 ${no}`);
-assert.equal(s.affection['MO-001'].pts,150);assert.equal(s.battle.train['MO-001'],5);
+assert.equal(s.affection['MO-001'].pts,150);assert.equal(s.battle.train['MO-001'],10); // 特訓最高 10 級（12/7）
 assert.notEqual(await p.evaluate(()=>document.documentElement.dataset.theme),'mint','主題設定也分開');
 // 後台擋掉
 assert.match(await p.evaluate(()=>fetch('https://siang-collector-api.a2007014.workers.dev/admin/status').then(()=>'ok',e=>e.message)),/測試服不連後台/);
 // 活動：上卷第一關可打、下卷要先打完上卷（不是日期）
 await p.evaluate(()=>document.getElementById('open-battle').click());await p.waitForTimeout(500);
 await p.locator('[data-battle-tab="event"]').click();await p.waitForTimeout(300); // 討伐分成主線／活動／支線分頁之後，活動區在「活動」分頁
-assert.equal(await p.locator('.event-hub [data-event-stage="mo-01"]').isDisabled(),false);
-assert.doesNotMatch(await p.locator('.event-hub').textContent(),/後開放/,'下卷不看日期');
-await p.evaluate(()=>document.querySelector('.event-hub [data-event-stage="mo-01"]').click());await p.waitForTimeout(300);
+const stage=p.locator('.event-hub [data-event-stage]').first(),stageId=await stage.getAttribute('data-event-stage');assert.equal(await stage.isDisabled(),false); // 現在開著的活動，換檔不用改
+assert.doesNotMatch(await p.locator('.event-hub').first().textContent(),/後開放/,'下卷不看日期');
+await p.evaluate(id=>document.querySelector(`.event-hub [data-event-stage="${id}"]`).click(),stageId);await p.waitForTimeout(300);
 await p.evaluate(()=>[...document.querySelectorAll('#battle-siangs [data-siang]:not([disabled])')].slice(0,3).forEach(x=>x.click()));
 assert.match(await p.textContent('#battle-go'),/測試服 15 秒/);
 await p.evaluate(()=>document.getElementById('battle-go').click());await p.waitForTimeout(300);

@@ -3,7 +3,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const p=await (await b.newContext({viewport:{width:393,height:852},isMobile:true,hasTouch:true,reducedMotion:'reduce'})).newPage();
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.waitForTimeout(300);
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.waitForTimeout(300);
 const bad=await p.evaluate(()=>[...document.querySelectorAll('dialog')].map(d=>{try{d.showModal()}catch{};const pos=getComputedStyle(d).position;d.close();return [d.id||d.className,pos];}).filter(x=>x[1]!=='fixed'));
 assert.deepEqual(bad,[]);
 await p.evaluate(()=>location.hash='incubate');await p.waitForTimeout(400);

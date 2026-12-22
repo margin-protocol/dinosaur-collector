@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
     const context = await browser.newContext({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
     const page = await context.newPage(); const errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.goto('http://127.0.0.1:8000'); await page.locator('#intro-ok').click();
+    await page.goto('http://127.0.0.1:8000'); await page.locator('#intro-ok').click();await page.locator('#intro').waitFor({state:'hidden'});
     assert.equal(await page.locator('main[data-view="home"] .incubator').count(), 0);
     assert.equal(await page.locator('.resident-slot').count(), 0);
     assert(await page.locator('#room-empty').isVisible());

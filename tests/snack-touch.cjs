@@ -3,8 +3,9 @@ const {chromium,devices}=require('playwright'),assert=require('node:assert/stric
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const key='siang-collector:v1';const errs=[];
 const c=await b.newContext({...devices['Galaxy S24'],timezoneId:'Asia/Taipei',reducedMotion:'reduce'});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok').catch(()=>{});
-await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.hatched=3;s.dex={'001':{at:'x'},'MO-008':{at:'x'}};localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:theme:v1','yanyu');localStorage.setItem('siang-collector:residents:v1',JSON.stringify(['MO-008']));},key);
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok').catch(()=>{});await p.locator('#intro').waitFor({state:'hidden'});
+await p.evaluate(async k=>{const {ACHIEVEMENTS}=await import('/js/achievements.js');localStorage.setItem('siang-collector:achievements-notified:v1',JSON.stringify(ACHIEVEMENTS.map(a=>a.id))); // 成就小卡先不要跳出來擋住
+ const s=JSON.parse(localStorage.getItem(k));s.hatched=3;s.dex={'001':{at:'x'},'MO-008':{at:'x'}};localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:theme:v1','yanyu');localStorage.setItem('siang-collector:residents:v1',JSON.stringify(['MO-008']));},key);
 await p.reload();await p.waitForTimeout(1200);
 await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.getElementById('bc-pop')?.remove();});
 const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);

@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 const nums=(l)=>l.filter(n=>/^\d+$/.test(n)).map(Number);const worldLast=(l)=>{const i=l.findIndex(n=>!/^\d+$/.test(n));return i<0||l.slice(i).every(n=>!/^\d+$/.test(n));};const sorted=(l)=>l.every((n,i)=>!i||l[i-1]<n);
 const keys=await p.evaluate(async()=>{const m=await import('./js/eggs.js');return [Object.keys(m.CHARACTERS),Object.values(m.CHARACTERS).map(c=>c.no)];});
 assert(sorted(nums(keys[0]))&&sorted(nums(keys[1])),'CHARACTERS 依編號列舉');assert(worldLast(keys[0]),'異世編號（MO-001…）排在數字編號後面');

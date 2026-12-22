@@ -1,10 +1,11 @@
+// @day 2026-12-05（墨痕江湖還開著、冬日奇譚還沒開）
 // 異世活動（墨痕江湖）討伐頁入口：沒排日期不顯示；開跑後上卷可打、下卷倒數；打完上卷＋72h 開下卷；墨玉閣兌換聞止水專屬蛋
 // 預覽：LOOK=a|b|c THEME=sakura W=360 SHOT=dir 會輸出 hub / down / shop 三張
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const W=+process.env.W||390;
 const ctx=await b.newContext({viewport:{width:W,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:process.env.SHOT?2:1});const p=await ctx.newPage();await p.addInitScript(()=>{try{localStorage.setItem('siang-collector:battle-tab:v1','event')}catch{}}) /* 討伐分頁（湘 12/1）：活動在「活動」分頁 */;const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 const H=3600e3;
 async function setup({hoursIn,cleared=[],tokens=0}){
   await p.evaluate(({hoursIn,cleared,tokens,look,theme})=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=30;
@@ -21,11 +22,11 @@ const shot=async(name,sel)=>{if(!process.env.SHOT)return;const l=p.locator(sel).
 // 沒排日期：不顯示
 await p.evaluate(async()=>{const E=await import('/js/events.js');E.EVENT_DEFS.mo.start=null;});
 await p.evaluate(()=>document.getElementById('open-battle')?.click());await p.waitForTimeout(400);
-assert.equal(await p.locator('.event-hub').count(),0,'start:null 不顯示');
+assert.equal(await p.locator('.event-hub[data-event="mo"]').count(),0,'start:null 不顯示');
 await p.keyboard.press('Escape');
 // 開跑 1 小時
 await setup({hoursIn:1});
-const hub=p.locator('.event-hub');assert.equal(await hub.count(),1);
+const hub=p.locator('.event-hub[data-event="mo"]');assert.equal(await hub.count(),1);
 const txt=await hub.textContent();assert.match(txt,/十萬兩紅妝/);assert.match(txt,/墨玉 0/);assert.match(txt,/下卷・江湖不嫁 · .*後開放/);
 assert.equal(await hub.locator('[data-event-stage="mo-01"]').isDisabled(),false);
 assert.equal(await hub.locator('[data-event-stage="mo-02"]').isDisabled(),true);
@@ -54,11 +55,11 @@ assert.equal(await p.locator('#chapter-epilogue[open] .epi__stage[data-skin="b"]
 await p.evaluate(()=>document.getElementById('chapter-epilogue').close());
 // 上卷打完、過 72 小時：下卷開
 await setup({hoursIn:73,cleared:['mo-01','mo-02','mo-03','mo-04','mo-05'],tokens:520});
-assert.equal(await p.locator('.event-hub [data-event-stage="mo-06"]').isDisabled(),false);
-assert.equal(await p.locator('.event-hub [data-event-stage="mo-07"]').isDisabled(),true);
+assert.equal(await hub.locator('[data-event-stage="mo-06"]').isDisabled(),false);
+assert.equal(await hub.locator('[data-event-stage="mo-07"]').isDisabled(),true);
 await shot('down','.event-hub .event-phase:nth-of-type(2)');
 // 墨玉閣
-await p.click('.event-banner__shop');await p.waitForTimeout(200);
+await hub.locator('.event-banner__shop').click();await p.waitForTimeout(200);
 assert.equal(await p.locator('.event-shop').count(),1);
 await shot('shop','.event-shop');
 const wen=p.locator('.event-shop__item',{hasText:'聞止水'});await wen.locator('button').click();await p.waitForTimeout(400);

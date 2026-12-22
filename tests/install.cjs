@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.waitForTimeout(300);
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.waitForTimeout(300);
 const fire=()=>p.evaluate(()=>{window.prompted=0;const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=async()=>{window.prompted++;};e.userChoice=Promise.resolve({outcome:'accepted'});dispatchEvent(e);});
 await fire();await p.locator('#install-dialog[open]').waitFor({timeout:4000});
 if(process.env.SHOT) await p.screenshot({path:process.env.SHOT});

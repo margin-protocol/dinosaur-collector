@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 for(const width of [360,430]){
 const c=await b.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 const setup=(all)=>p.evaluate(async([k,all])=>{const {EGGS,CHARACTERS}=await import('/js/eggs.js');const {pickable}=await import('/js/fossils.js');const s=JSON.parse(localStorage.getItem(k));s.hatched=40;s.dex={};
 for(const no of pickable(s,EGGS,CHARACTERS)) if(all||CHARACTERS[no].rarity==='N') s.dex[no]={at:'x'};s.fossils=34;localStorage.setItem(k,JSON.stringify(s));},[key,all]);
 await setup(false);await p.reload();await p.waitForTimeout(1200);await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close()});

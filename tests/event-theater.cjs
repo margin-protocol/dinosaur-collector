@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const p=await (await b.newContext({viewport:{width:360,height:740},isMobile:true})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 const r=await p.evaluate(async()=>{const T=await import('/js/event-theater.js');const E=await import('/js/chapter-epilogue.js');const ids=T.buildStories('b');
   const bad=[];const imgs=new Set();for(const id of ids){const ep=E.epilogueFor(id);for(const x of E.resolveBeats(ep)){if(x.kind==='card')continue;if(!x.text)bad.push([id,'empty']);for(const [k] of x.cast)imgs.add(k);}}
   const foes=[];for(let i=1;i<=10;i++){const sid='mo-'+String(i).padStart(2,'0');const bs=E.resolveBeats(E.epilogueFor('mo:'+sid+':before'));const at=bs.findIndex(x=>x.cast.some(([k])=>/^mo_foe_|^mo_(刀客|斷刃使|牙商)$/.test(k)));foes.push(at>0&&bs.at(-1).cast.some(([k,side])=>side==='R'&&/foe|刀客|斷刃使|牙商/.test(k))?'ok':sid);}

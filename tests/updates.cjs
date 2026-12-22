@@ -2,13 +2,13 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-let bump=false;await c.addInitScript(()=>{window.__testWhatsNew=true;});
+let bump=false;await c.addInitScript(()=>{window.__testWhatsNew=true;Object.defineProperty(navigator,'onLine',{get:()=>true}); /* 沒有外網的機器也要當成有網路 */ });
 await p.route('**/changelog.json*',async route=>{if(route.request().method()!=='HEAD'||!bump) return route.continue();await route.fulfill({status:200,headers:{'last-modified':'Tue, 17 Nov 2026 00:00:00 GMT'},body:''});});
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.waitForTimeout(2500);
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.waitForTimeout(2500);
 assert(!(await p.locator('#whats-new').evaluate(d=>d.open)),'new player: no changelog');
 const seen=await p.evaluate(()=>localStorage.getItem('siang-collector:seen-version'));const latest=require('../changelog.json')[0].version;assert.equal(seen,latest);
-await p.evaluate(()=>window.__checkUpdates());await p.waitForTimeout(300);assert(await p.locator('#update-pill').isHidden(),'no update, no pill');
-bump=true;await p.evaluate(()=>window.__checkUpdates());await p.locator('#update-pill:not([hidden])').waitFor();
+await p.evaluate(()=>window.__checkUpdates(true));await p.waitForTimeout(300);assert(await p.locator('#update-pill').isHidden(),'no update, no pill');
+bump=true;await p.evaluate(()=>window.__checkUpdates(true));await p.locator('#update-pill:not([hidden])').waitFor();
 await p.waitForTimeout(700);if(process.env.SHOT) await p.screenshot({path:process.env.SHOT});
 await p.evaluate(()=>localStorage.setItem('siang-collector:seen-version','2026.11.01'));
 await Promise.all([p.waitForNavigation(),p.click('#update-pill')]);

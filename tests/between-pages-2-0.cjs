@@ -3,20 +3,20 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 for(const width of [360,430]){
 const p=await b.newPage({viewport:{width,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 assert.equal(await p.title(),'頁間居民｜Between the Pages');
 // 2.0 以前的舊存檔：同一個 key，進度原封不動
 await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=30;s.dex={'001':{at:'2026-11-01T00:00:00Z',dup:2},'002':{at:'2026-11-02T00:00:00Z'},'117':{at:'2026-11-25T00:00:00Z'},'MO-001':{at:'2026-11-25T01:00:00Z'}};s.affection={'MO-001':{pts:150,day:'',today:0,home:''}};s.tutorial=null;localStorage.setItem(k,JSON.stringify(s));localStorage.removeItem('siang-collector:dex-world:v1');});
-await p.reload();await p.waitForTimeout(400);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.reload();await p.waitForTimeout(400);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 const kept=await p.evaluate(()=>JSON.parse(localStorage.getItem('siang-collector:v1')).dex);
 assert.deepEqual(Object.keys(kept).sort(),['001','002','117','MO-001'],'舊存檔的圖鑑沒被清掉');assert.equal(kept['001'].dup,2);
 assert.match(await p.textContent('.topbar__brand'),/頁間居民/);
 const m=await p.evaluate(async()=>{const e=await import('/js/eggs.js'),r=await import('/js/resident-lines.js');const keys=Object.keys(e.CHARACTERS);
   return {label117:e.noLabel('117'),label001:e.noLabel('001'),labelMo:e.noLabel('MO-001'),w117:e.worldOf(e.CHARACTERS['117']),wMo:e.worldOf(e.CHARACTERS['MO-001']),w001:e.worldOf(e.CHARACTERS['001']),
-  moLast:keys.at(-1).startsWith('MO-')&&keys.indexOf('MO-001')>keys.indexOf('116'),same:e.sameOrigin('wen-zhishui').map(c=>c.no),pool:Object.values(e.EGGS).some(g=>g.id!=='mohen'&&g.pool?.['MO-001']),
+  moLast:keys.findLastIndex(k=>/^\d/.test(k))<keys.findIndex(k=>!/^\d/.test(k)),same:e.sameOrigin('wen-zhishui').map(c=>c.no),pool:Object.values(e.EGGS).some(g=>g.id!=='mohen'&&g.pool?.['MO-001']),
   lineBride:r.residentLine('MO-001',{residents:['117']},()=>0.1),lineLong:r.residentLine('MO-001',{idleMs:r.LONG_IDLE_MS},()=>0.9),lineMax:r.residentLine('MO-001',{level:5},()=>0.999),none:r.residentLine('001')};});
 assert.deepEqual([m.label117,m.label001,m.labelMo],['MO-002','No.001','MO-001']);assert.deepEqual([m.w117,m.wMo,m.w001],['mo','mo','origin']);
-assert(m.moLast,'異世排在最後');assert.deepEqual(m.same.filter(n=>!n.startsWith('MW-')),['CH-001','DI-002','MO-001']); // 11/28 棲川往昔 CH-001 是聞止水小時候（同源）；12/1 骰命之書開放，DI-002 遊俠・聞止水也同源；2027/1/1 起 MW-020 霧海攝影師・聞止水（潮汐之下）也同源，日期型開放所以先濾掉
+assert(m.moLast,'異世排在最後');for(const no of ['CH-001','DI-002','MO-001'])assert(m.same.includes(no),`${no} 和聞止水同源`); // 11/28 棲川往昔 CH-001 是聞止水小時候（同源）；12/1 骰命之書開放，DI-002 遊俠・聞止水也同源；2027/1/1 起 MW-020 霧海攝影師・聞止水（潮汐之下）也同源，日期型開放所以先濾掉
 assert(!m.pool,'聞止水只在墨痕蛋（活動卡池）');
 assert.match(m.lineBride,/嫁衣|海棠|夫人/);assert.match(m.lineLong,/睡著|守著/);assert.equal(m.lineMax,'「今日不做護衛。做你的妻子。」');assert.equal(m.none,null);
 // 圖鑑：預設創始，只列創始居民
@@ -28,7 +28,7 @@ assert.equal(await p.locator('#dex-worlds').isVisible(),false);assert.equal(awai
 await p.locator('.dex-realm',{hasText:'異世'}).click();await p.waitForTimeout(200);
 assert.equal(await p.locator('.dex-group[aria-selected="true"]').getAttribute('data-dex-group'),'event'); // 12/8 湘選 A：異世分大類，墨痕江湖在「特殊活動」
 assert(await p.evaluate(()=>document.getElementById('dex-worlds').scrollWidth<=document.getElementById('dex-worlds').clientWidth),'大類一排放得下不用滑');
-{const mo=await p.locator('.dex__card .dex__no').allTextContents();assert.deepEqual(mo.slice(0,8),['MO-001','MO-002','MO-003','MO-004','MO-005','MO-006','MO-007','MO-008']);assert.deepEqual(mo,[...mo].sort((a,b)=>Number(a.slice(3))-Number(b.slice(3))),'墨痕江湖照顯示編號排（之後還有 MO-009 以後的新居民）');}
+{const mo=(await p.locator('.dex__card .dex__no').allTextContents()).filter(x=>x.startsWith('MO-')); /* 「特殊活動」裡還有別的活動的居民 */assert.deepEqual(mo.slice(0,8),['MO-001','MO-002','MO-003','MO-004','MO-005','MO-006','MO-007','MO-008']);assert.deepEqual(mo,[...mo].sort((a,b)=>Number(a.slice(3))-Number(b.slice(3))),'墨痕江湖照顯示編號排（之後還有 MO-009 以後的新居民）');}
 {const moCount=await p.locator('.dex__card').count();assert(moCount>=8);for(const mode of ['series','rarity','power']){await p.click(`[data-dex-mode="${mode}"]`);await p.waitForTimeout(100);assert.equal(await p.locator('.dex__card').count(),moCount,`換排序（${mode}）不會多出或少掉居民`);}}
 await p.click('[data-dex-mode="all"]');
 assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'沒有橫向捲動');

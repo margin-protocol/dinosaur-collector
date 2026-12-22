@@ -13,7 +13,7 @@ const scrollShot=async(n,sel)=>{if(!process.env.SHOT)return;await p.evaluate(s=>
 await p.goto('http://127.0.0.1:8000/');await p.waitForTimeout(800);
 assert.equal(await p.evaluate(()=>document.getElementById('open-ocean').hidden),false,'正式服有入口（湘 12/15 上）');
 await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(900);
-if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');
+if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 assert.equal(await p.evaluate(()=>document.getElementById('open-ocean').hidden),false,'測試服有入口');
 assert.equal(await p.isVisible('#home-ocean.is-ready'),true,'首頁左側瓶子在發光');
 assert.equal(await p.isVisible('#ocean-new'),true,'新瓶子：瓶子掛小數字（12/17）');

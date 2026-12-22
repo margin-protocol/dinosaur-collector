@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 for(const width of [360,430]){
 const c=await b.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const open=async()=>{await p.goto('http://127.0.0.1:8000/#research');await p.reload();await p.locator('#research-root').waitFor();await p.waitForTimeout(500);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));};
-await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 const nos=await p.evaluate(async()=>{const {CHARACTERS}=await import('/js/eggs.js');const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));
   const nos=Object.keys(CHARACTERS).filter(n=>n!=='100');s.dex={};nos.forEach(n=>s.dex[n]={at:'2026-11-01'});s.hatched=nos.length;s.tutorial=null;
   s.research={trials:[{members:['001','003'],at:'2026-11-20'}]};localStorage.setItem(k,JSON.stringify(s));localStorage.removeItem('siang-collector:research-fold:v1');return nos;});

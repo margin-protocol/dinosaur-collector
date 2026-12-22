@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');const assert=require('node:assert/strict');const fs=require('node:fs');
 // Read actual rendered foreground/background colours, including gradient endpoints and inherited opacity.
 async function contrastFailures(page,scope){return page.locator(scope).evaluate(root=>{
- const rgba=s=>{const n=s.match(/[\d.]+/g)?.map(Number);return n&&n.length>=3?[n[0],n[1],n[2],n[3]??1]:[0,0,0,0]};
+ const rgba=s=>{const n=s.match(/[\d.]+/g)?.map(Number),k=s.startsWith('color(')?255:1;return n&&n.length>=3?[n[0]*k,n[1]*k,n[2]*k,n[3]??1]:[0,0,0,0]}; // color-mix 算出來是 color(srgb 0～1)
  const over=(a,b)=>a.slice(0,3).map((v,i)=>v*a[3]+b[i]*(1-a[3])).concat(1);
  const lum=a=>a.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
  const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
@@ -25,7 +25,7 @@ async function contrastFailures(page,scope){return page.locator(scope).evaluate(
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox']});fs.mkdirSync('docs/review/light-contrast',{recursive:true});
  const allFailures=[];
  for(const width of [360,390,430]){const c=await b.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto('http://127.0.0.1:8000');await p.locator('#intro-ok').click();await p.locator('#intro').waitFor({state:'hidden'});
- await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.dex=Object.fromEntries(['001','005','016','037','050','056'].map(no=>[no,{at:'2026-11-17'}]));s.battle.stages.mochi={stars:2,best:1300,last:1200,clears:1,tries:1,firstAt:'2026-11-17T08:00:00Z',review:{text:'這次有認真看對手，好吧，算你有進步。'}};s.egg={id:'cipher',warmth:80,since:'2026-11-17'};s.shelf=[{id:'cipher',warmth:80,since:'2026-11-16'}];s.hatched=6;s.events={mo:{themes:['yanyu']}};s.energy=100;s.fossils=100;s.tutorial=null;s.affection={'037':{pts:30,day:'2026-11-17',today:0,home:'2026-11-17'}};localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:residents:v1','[]')});await p.reload();assert(await p.locator('#archive').isHidden(),'closed archive stays hidden');
+ await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.dex=Object.fromEntries(['001','005','016','037','050','056'].map(no=>[no,{at:'2026-11-17'}]));s.battle.story={'main:mochi:before':'x'};s.battle.stages.mochi={stars:2,best:1300,last:1200,clears:1,tries:1,firstAt:'2026-11-17T08:00:00Z',review:{text:'這次有認真看對手，好吧，算你有進步。'}};s.egg={id:'cipher',warmth:80,since:'2026-11-17'};s.shelf=[{id:'cipher',warmth:80,since:'2026-11-16'}];s.hatched=6;s.events={mo:{themes:['yanyu']}};s.energy=100;s.fossils=100;s.tutorial=null;s.affection={'037':{pts:30,day:'2026-11-17',today:0,home:'2026-11-17'}};localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:residents:v1','[]')});await p.reload();assert(await p.locator('#archive').isHidden(),'closed archive stays hidden');
  const stable=await p.evaluate(()=>localStorage.getItem('siang-collector:v1'));
  const close=async()=>p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
  const nav=async view=>{await close();await p.locator('#open-center').click();await p.locator(`.nav__item[data-view="${view}"]`).click()};

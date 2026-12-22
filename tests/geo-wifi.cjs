@@ -8,9 +8,9 @@ if(process.env.THEME)await c.addInitScript(t=>{try{localStorage.setItem('siang-c
 await c.addInitScript(()=>{window.__geoCalls=[];const geo={getCurrentPosition(ok,fail,opt){window.__geoCalls.push(opt);const mode=localStorage.getItem('geo-mode');setTimeout(()=>{if(mode==='all-bad'||!opt.enableHighAccuracy)fail({code:mode==='all-bad'?3:2,message:'x'});else ok({coords:{latitude:24.1372,longitude:120.6869}});},20);}};Object.defineProperty(navigator,'geolocation',{value:geo,configurable:true});});
 const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.route(/open-meteo\.com/,r=>r.abort());
-await p.goto('http://127.0.0.1:8000');await p.locator('#intro-ok').click();
+await p.goto('http://127.0.0.1:8000');await p.locator('#intro-ok').click();await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(k=>{localStorage.setItem('siang-collector:explore-intro:v1','1');localStorage.setItem('geo-mode','wifi-bad');const s=JSON.parse(localStorage.getItem(k));s.hatched=1;s.dex={'001':{at:'x'}};s.egg={id:'ordinary',warmth:0,since:'2026-11-16'};localStorage.setItem(k,JSON.stringify(s));},key);
-await p.reload();if(await p.locator('#intro-ok').isVisible())await p.locator('#intro-ok').click();
+await p.reload();if(await p.locator('#intro-ok').isVisible())await p.locator('#intro-ok').click();await p.locator('#intro').waitFor({state:'hidden'});
 await p.locator('#explore').click();await p.locator('#county-call[open]').waitFor({timeout:8000});
 assert.match(await p.locator('#county-title').textContent(),/臺中市小湘想出現/);
 const calls=await p.evaluate(()=>window.__geoCalls);assert.equal(calls.length,2);assert.equal(calls[0].enableHighAccuracy,false);assert.equal(calls[1].enableHighAccuracy,true);

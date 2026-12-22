@@ -1,3 +1,4 @@
+// @limit 420
 // 骰命之書 II《潮汐之下》試玩版（12/9，測試服）：入口只在測試服 → 選職業 → 選三位同行 → 選存檔格 → CH01 一路選到章末 → 存檔 → CH02
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const ROOT=path.join(__dirname,'..');
@@ -29,7 +30,7 @@ assert.ok(n<200,label+' 走得完');return n;}
 await p.goto('http://127.0.0.1:8000/');await p.waitForTimeout(800);
 assert.equal(await p.evaluate(()=>document.getElementById('open-tide').hidden),true,'正式服沒有入口');
 await p.goto('http://127.0.0.1:8000/?test');await p.evaluate(()=>localStorage.setItem('tide-ti-force','sailor,ghost'));await p.waitForTimeout(900);
-if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');
+if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 assert.equal(await p.evaluate(()=>document.getElementById('open-tide').hidden),false,'測試服有入口');
 await p.evaluate(()=>document.getElementById('open-tide').click());await p.waitForTimeout(400);
 assert.match(await p.textContent('#tide-root'),/潮汐之下/);await shot('cover',true);

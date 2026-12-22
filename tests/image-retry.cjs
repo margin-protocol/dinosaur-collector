@@ -2,7 +2,7 @@
 const {chromium,devices}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const c=await b.newContext({...devices['Pixel 7'],serviceWorkers:'block'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.waitForTimeout(400);
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.waitForTimeout(400);
 await p.evaluate(()=>{const k='siang-collector:v1';const s=JSON.parse(localStorage.getItem(k));s.dex={'001':{at:'x'}};s.hatched=1;s.tutorial=null;s.egg={id:'cipher',warmth:100,since:new Date().toISOString()};s.eggOffer=null;localStorage.setItem(k,JSON.stringify(s));});
 const shell=()=>p.evaluate(()=>{const i=document.querySelector('.egg__layer--shell');return [i.getAttribute('src'),i.naturalWidth];});
 // 1) a single blip on the shell: retried and loads the real art

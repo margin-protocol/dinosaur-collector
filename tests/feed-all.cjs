@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const p=await (await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.waitForTimeout(400);
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.waitForTimeout(400);
 const setup=async(energy,warmth)=>{await p.evaluate(([k,energy,warmth])=>{const s=JSON.parse(localStorage.getItem(k));s.dex={'001':{at:'2026-11-10T00:00:00Z'}};s.hatched=1;s.tutorial=null;s.eggOffer=null;s.energy=energy;s.egg.warmth=warmth;s.passive={at:new Date().toISOString()};localStorage.setItem(k,JSON.stringify(s));},[key,energy,warmth]);
   await p.reload();await p.waitForTimeout(500);await p.evaluate(()=>location.hash='incubate');await p.waitForTimeout(400);};
 const need=await p.evaluate(async k=>{const e=await import('/js/eggs.js');const s=JSON.parse(localStorage.getItem(k));return e.EGGS[s.egg.id].warmthNeeded;},key);

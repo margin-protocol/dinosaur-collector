@@ -23,7 +23,7 @@ assert.ok(r.pity,'保底一定是新面孔');assert.ok(r.srPity,'第 10 顆必 S
 assert.ok(r.got<r.base001*0.7,`遇過的原味機率下降 ${r.got} vs ${r.base001}`);
 assert.deepEqual(r.fixed,['015','023']);assert.ok(['014','042','083','084','107','100','129','134','135'].includes(r.full));assert.deepEqual(r.flags,[true,false,false,false]);
 // 孵化記連續重複
-const key='siang-collector:v1';await p.click('#intro-ok');
+const key='siang-collector:v1';await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));const m=['001','005','007','008'];s.dex=Object.fromEntries(Object.keys({'001':1,'002':1,'003':1,'004':1,'005':1,'006':1,'007':1,'008':1,'009':1,'010':1,'011':1,'012':1,'013':1}).map(n=>[n,{at:'x'}]));s.hatched=5;s.dupStreak=0;s.egg={id:'ordinary',warmth:999,since:new Date().toISOString()};localStorage.setItem(k,JSON.stringify(s));},key);
 await p.reload();await p.evaluate(()=>{location.hash='incubate';document.querySelectorAll('dialog[open]').forEach(d=>d.close());});await p.waitForTimeout(500);
 await p.click('#cultivate');await p.locator('#reveal').waitFor();await p.waitForTimeout(300);

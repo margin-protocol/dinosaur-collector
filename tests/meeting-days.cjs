@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const W=+(process.env.W||390);
 const p=await b.newPage({viewport:{width:W,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));const d=(n,h=12)=>{const t=new Date();t.setDate(t.getDate()-n);t.setHours(h,0,0,0);return t.toISOString();};
   s.hatched=3;s.dex={
     '001':{at:d(7,13),story:{egg:'origin',since:d(7,9),nth:1,wishes:3}},

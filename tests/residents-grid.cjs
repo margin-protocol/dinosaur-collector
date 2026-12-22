@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=8;s.dex={};for(const n of ['001','002','003','004','005','006','007','008','009','010'])s.dex[n]={at:'x'};
  const until=new Date(Date.now()+3600e3).toISOString();s.errands={active:[{id:'e1',place:'park',nos:['004'],at:new Date().toISOString(),until,loot:{energy:1}}],departed:1};
  s.battle={stages:{},active:[{id:'b1',enemy:'mochi',nos:['005'],at:new Date().toISOString(),until,report:{win:true}}]};
@@ -16,10 +16,10 @@ await p.locator('[data-no="003"]').click();assert.equal(await p.locator('.reside
 if(process.env.SHOT)await p.screenshot({path:process.env.SHOT});
 await p.locator('.residents-slot[data-current="003"]').click();assert.equal(await p.locator('.residents-slot.is-empty').count(),2,'點上面的位置讓她休息');
 await p.locator('#residents-done').click();
-// 長按討伐選人
-await p.evaluate(()=>document.getElementById('open-battle')?.click());await p.waitForTimeout(400);
-await p.locator('.battle-stage-card').first().click();await p.locator('#battle-siangs .errand-siang').first().waitFor();await p.waitForTimeout(700); // 12/2：選關卡後畫面會平滑捲到選人區，捲動中長按會被取消（刻意的），等捲完再按
-const btn=p.locator('#battle-siangs .errand-siang:not([disabled])').first();const no=await btn.getAttribute('data-siang');const bb=await btn.boundingBox();
+// 長按選人（討伐那邊長按是特訓小卡，看 battle-press-train.cjs；這裡看出門）
+await p.click('#home-errand');await p.waitForTimeout(400);
+await p.click('.errand-place:has-text("便利商店")');await p.locator('#errand-siangs .errand-siang').first().waitFor();await p.waitForTimeout(700); // 選地點後畫面會平滑捲到選人區，捲動中長按會被取消（刻意的），等捲完再按
+const btn=p.locator('#errand-siangs .errand-siang:not([disabled])').first();const no=await btn.getAttribute('data-siang');const bb=await btn.boundingBox();
 await p.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2);await p.mouse.down();await p.waitForTimeout(650);
 assert.equal(await p.locator('.press-tip').count(),1,'長按出現名字');
 const name=await p.evaluate(async n=>(await import('/js/eggs.js')).CHARACTERS[n].name,no);assert.match(await p.locator('.press-tip').textContent(),new RegExp(name));

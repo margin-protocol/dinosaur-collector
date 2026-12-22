@@ -11,7 +11,7 @@ await r.waitForFunction(()=>document.querySelectorAll('#letter-list li').length=
 const gc=await b.newContext(opts);await gc.route('https://api.github.com/**',fake.handler);
 await gc.route('**/js/reviewer-key.js',route=>route.fulfill({contentType:'text/javascript',body:`export const REVIEWER_PUBLIC_JWK = ${JSON.stringify(pub)};`}));
 const g=await gc.newPage();g.on('pageerror',e=>errs.push('game: '+e.message));
-await g.goto('http://127.0.0.1:8000');await g.click('#intro-ok');
+await g.goto('http://127.0.0.1:8000');await g.click('#intro-ok');await g.locator('#intro').waitFor({state:'hidden'});
 const forged=await g.evaluate(async()=>{const {generateKeys,signPayload}=await import('/js/sign.js');const k=await generateKeys();return signPayload(k.privateKey,{v:1,type:'letter',id:'zzz-fake',title:'假的',body:'假的紙條',createdAt:new Date().toISOString()});});
 fake.write('letters/zzz-fake.json',JSON.stringify(forged));
 const key='siang-collector:v1';const save=()=>g.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);

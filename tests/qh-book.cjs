@@ -11,7 +11,7 @@ const shot=async(n,full=true)=>{if(process.env.SHOT)await p.screenshot({path:`${
 await p.goto('http://127.0.0.1:8000/');await p.waitForTimeout(800);
 assert.equal(await p.evaluate(()=>document.getElementById('open-qh').hidden),true,'正式服沒有入口');
 await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(900);
-if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');
+if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 assert.equal(await p.evaluate(()=>document.getElementById('open-qh').hidden),false,'測試服有入口');
 await p.evaluate(()=>document.getElementById('open-qh').click());await p.waitForTimeout(300);
 assert.match(await p.textContent('#qh-root'),/權衡之書《千金之重》/);await shot('cover');

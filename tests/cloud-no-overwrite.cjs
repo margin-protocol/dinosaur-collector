@@ -14,12 +14,12 @@ await r.locator('#rv-invite:not([hidden])').waitFor();const invite=await r.locat
 const status=p=>p.locator('#cloud-status').textContent();
 const connect=async(p)=>{await p.locator('#open-center').click();await p.locator('#open-cloud').click();await p.locator('#cloud-dialog[open]').waitFor();await p.locator('#cloud-invite').fill(invite);await p.locator('#cloud-save').click();await p.waitForFunction(()=>/歡迎，男友/.test(document.getElementById('cloud-status').textContent));await p.waitForTimeout(800);};
 // 舊手機：有 5 位小湘，備份
-const old=await (await mk()).newPage();old.on('pageerror',e=>errs.push(e.message));await old.goto('http://127.0.0.1:8000');await old.click('#intro-ok');
+const old=await (await mk()).newPage();old.on('pageerror',e=>errs.push(e.message));await old.goto('http://127.0.0.1:8000');await old.click('#intro-ok');await old.locator('#intro').waitFor({state:'hidden'});
 await old.evaluate(()=>{const k='siang-collector:v1';const s=JSON.parse(localStorage.getItem(k));s.tutorial=null;s.hatched=9;s.dex=Object.fromEntries(['001','002','003','004','005'].map(n=>[n,{at:'2026-11-18T00:00:00Z'}]));localStorage.setItem(k,JSON.stringify(s));});
 await old.reload();await connect(old);
 const latest=async()=>r.evaluate(async a=>{const s=JSON.parse(localStorage.getItem('siang-review:cloud:v1')||'null');return null;},API);
 // 新手機：進度空的，連上同一個邀請碼
-const fresh=await (await mk()).newPage();fresh.on('pageerror',e=>errs.push(e.message));await fresh.goto('http://127.0.0.1:8000');await fresh.click('#intro-ok');await fresh.waitForTimeout(300);
+const fresh=await (await mk()).newPage();fresh.on('pageerror',e=>errs.push(e.message));await fresh.goto('http://127.0.0.1:8000');await fresh.click('#intro-ok');await fresh.locator('#intro').waitFor({state:'hidden'});await fresh.waitForTimeout(300);
 await connect(fresh);await fresh.waitForTimeout(800);
 assert.match(await status(fresh),/雲端上有進度比這支手機多的備份/,'auto backup refuses to overwrite');
 await fresh.locator('#cloud-backup-now').click();await fresh.waitForTimeout(800);

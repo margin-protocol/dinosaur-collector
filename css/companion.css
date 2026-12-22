@@ -441,7 +441,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .enemy-art.is-big { width:120px; } .enemy-art.is-big .enemy-art__emoji { font-size:64px; }
 .battle-stages { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:6px; }
 .battle-stages > .battle-stage-card.is-boss:last-child:nth-child(odd) { grid-column:1 / -1; } /* 第四章 5 關：落單的 Boss 卡占滿一整列 */
-.battle-keepsakes { margin:2px 2px 8px; font-size:.85rem; color:var(--muted, #8a7a6a); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.battle-keepsakes { margin:2px 2px 8px; font-size:.85rem; color:var(--t-muted); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .battle-keepsakes__icons { display:inline-flex; gap:4px; }
 .battle-keepsakes__icons img { width:30px; height:30px; object-fit:contain; }
 .battle-keepsakes__icons img.is-locked { filter:grayscale(1) brightness(.35) opacity(.35); }
@@ -1976,7 +1976,7 @@ button.series-badge[aria-pressed="true"] span::after { content:'戴著'; display
 .ach-info__row { display:grid; grid-template-columns:5.2em 1fr; gap:6px; align-items:baseline; font-size:12.5px; line-height:1.55; }
 .ach-info__row > i { font-style:normal; font-size:11px; letter-spacing:.06em; opacity:.6; }
 .ach-info__row.is-buff > span { color:#ffd9a8; }
-.ach-tile__hint { font-size:10.5px; line-height:1.35; opacity:.72; padding:0 2px; overflow-wrap:anywhere; }
+.ach-tile__hint { font-size:10.5px; line-height:1.35; opacity:.8; padding:0 2px; overflow-wrap:anywhere; }
 .title-sheet__list:has(.title-row) { flex-direction:column; flex-wrap:nowrap; }
 .title-row { display:grid; grid-template-columns:1fr auto; gap:2px 10px; align-items:baseline; width:100%; padding:8px 12px; border-radius:12px; border:1px solid #ffffff2a; background:#ffffff0a; color:inherit; text-align:left; }
 .title-row b { font:400 14px var(--font-display); }

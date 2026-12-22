@@ -6,7 +6,7 @@ await c.addInitScript(()=>{globalThis.__SIANG_MIRROR_TEST__=true;});
 const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const K='siang-collector:v1';
 const dex=()=>p.evaluate(k=>Object.keys(JSON.parse(localStorage.getItem(k)||'{}').dex||{}).length,K);
-await p.goto('http://127.0.0.1:8000/');await p.waitForTimeout(800);await p.click('#intro-ok').catch(()=>{});
+await p.goto('http://127.0.0.1:8000/');await p.waitForTimeout(800);await p.click('#intro-ok').catch(()=>{});await p.locator('#intro').waitFor({state:'hidden'});
 // 存一份圖鑑 5 位的存檔（走遊戲自己的 saveState，會順便寫第二份）
 await p.evaluate(async()=>{const S=await import('/js/state.js');const s=S.loadState();s.seenIntro=true;s.hatched=5;s.dex=Object.fromEntries(['001','002','003','004','005'].map(n=>[n,{at:new Date().toISOString()}]));S.saveState(s);});
 await p.waitForTimeout(1500);

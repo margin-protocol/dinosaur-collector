@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 const K='siang-collector:v1';
 const read=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),K);
 async function setSave(at,tokens){await p.evaluate(({k,at,tokens})=>{const s=JSON.parse(localStorage.getItem(k));s.energy=100;s.clock={offset:at-Date.now(),seen:at};s.events={...(s.events||{}),mo:{...(s.events?.mo||{}),tokens,leftoverAt:null}};localStorage.setItem(k,JSON.stringify(s));},{k:K,at,tokens});await p.reload();await p.waitForTimeout(800);}

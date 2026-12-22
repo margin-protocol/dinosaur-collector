@@ -3,17 +3,17 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const W=+(process.env.W||390),SHOT=process.env.SHOT;
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const c=await b.newContext({viewport:{width:W,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:SHOT?2:1,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.stack));
-// 正式服：輪替 12/21 那週還是萬物重播、稱號櫃沒有天氣稱號
+// 正式服：12/21 那週輪到天氣
 await p.goto('http://127.0.0.1:8000');
 const live=await p.evaluate(async()=>{const side=await import('/js/side.js');const t=await import('/js/titles.js');const w=side.weeklyNow(Date.parse('2026-12-22T12:00:00+08:00'));
 return {line:w.line.id,planned:w.planned,repeat:w.repeat,preview:side.previewLines(Date.now()).length,shown:side.shownLines().map(l=>l.id),badges:t.BADGE_SERIES}});
-assert.deepEqual(live,{line:'animals',planned:'weather',repeat:true,preview:0,shown:['island','animals'],badges:['county','animals','weather','friends','daily']});
+assert.deepEqual(live,{line:'weather',planned:'weather',repeat:false,preview:0,shown:['island','animals','weather','friends','daily'],badges:['county','animals','weather','friends','daily']});
 // 測試服
 await p.addInitScript(()=>{try{localStorage.setItem('siang-test:siang-collector:battle-tab:v1','side')}catch{}});
-await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(1500);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(1500);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
 await p.evaluate(()=>document.getElementById('open-battle')?.click());await p.waitForTimeout(600);const sec=p.locator('.side-line[data-side-line="weather"]');await sec.waitFor();
-assert.match(await sec.textContent(),/偷走天空的人.*測試服預覽/s);assert.match(await sec.textContent(),/天候缺席/);
+assert.match(await sec.textContent(),/偷走天空的人/);assert.match(await sec.textContent(),/天候缺席/);
 const head=sec.locator('.fold-head__btn');if((await head.getAttribute('aria-expanded'))==='false')await head.click();
 await sec.scrollIntoViewIfNeeded();if(SHOT)await sec.screenshot({path:SHOT+'-line.png'});
 await sec.locator('[data-side-stage="wea-1"]').click();await p.waitForTimeout(600);

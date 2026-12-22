@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
 for(const [theme,w] of (process.env.SHOT?[['sakura',360],['sakura',430],['',360]]:[['',360]])){
 const c=await b.newContext({viewport:{width:w,height:820},deviceScaleFactor:process.env.SHOT?2:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto(`http://127.0.0.1:8000/`);await p.click('#intro-ok').catch(()=>{});
+await p.goto(`http://127.0.0.1:8000/`);await p.click('#intro-ok').catch(()=>{});await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(async(theme)=>{const B=await import('/js/battle.js');const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=40;s.tutorial=null;
  const team=['001','002','003','004','005','006','007','008','009','010','011'];s.dex=Object.fromEntries(team.map(n=>[n,{at:'x'}]));s.battle={stages:{mochi:{stars:1,best:900,last:900,clears:1,tries:1}},train:{},story:{'main:mochi:before':'x'}};
  B.ensureBattle(s);localStorage.setItem(k,JSON.stringify(s));if(theme)localStorage.setItem('siang-collector:theme:v1',theme);},theme);

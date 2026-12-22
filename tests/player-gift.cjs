@@ -49,7 +49,7 @@ if(process.env.SHOT)await r.screenshot({path:`${process.env.SHOT}-review-sent.pn
 // 遊戲：朋朋用邀請碼
 const gc=await b.newContext(opts);await gc.addInitScript(([a,tok])=>{globalThis.SIANG_API_OVERRIDE=a;if(!localStorage.getItem('siang-collector:cloud:v1'))localStorage.setItem('siang-collector:cloud:v1',JSON.stringify({kind:'siang',token:tok}));},[API,invite]);
 await gc.route('**/js/reviewer-key.js',route=>route.fulfill({contentType:'text/javascript',body:`export const REVIEWER_PUBLIC_JWK = ${JSON.stringify(pub)};`}));
-const g=await gc.newPage();g.on('pageerror',e=>errs.push('game:'+e.message));await g.goto('http://127.0.0.1:8000');await g.click('#intro-ok');
+const g=await gc.newPage();g.on('pageerror',e=>errs.push('game:'+e.message));await g.goto('http://127.0.0.1:8000');await g.click('#intro-ok');await g.locator('#intro').waitFor({state:'hidden'});
 const save=()=>g.evaluate(()=>JSON.parse(localStorage.getItem('siang-collector:v1')));
 await g.waitForFunction(()=>JSON.parse(localStorage.getItem('siang-collector:v1')).letters.mail.length>0,null,{timeout:15000});
 let s=await save();const before={energy:s.energy,fossils:s.fossils||0,badges:s.battle?.badges||0};

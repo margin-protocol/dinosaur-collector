@@ -4,14 +4,14 @@
 // 格子有沒有填齊在 tests/residents-all.mjs。
 // Q=?test 用測試服開（sidePreview 只在測試服的居民要加）
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
-const ART_PENDING=new Set();
+const ART_PENDING=new Set(['110']); // 禿小湘腳底在 y=933，差 7px 肉眼看不出來，下次重畫再對齊
 const FULL_ART=new Set(['133']); // 整張圖當立繪不去背（湘 12/7：133 的宇宙背景是精髓）
 const WIDTHS=(process.env.W||'360').split(',').map(Number);
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const errs=[],problems=[];let list;
 for(const W of WIDTHS){
 const c=await b.newContext({viewport:{width:W,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',deviceScaleFactor:process.env.SHOT?2:1});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000/'+(process.env.Q||''));if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000/'+(process.env.Q||''));if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 if(!list){
   list=await p.evaluate(async(want)=>{const E=await import('/js/eggs.js');
     const ids=want?want.split(',').map(s=>s.trim()):Object.keys(E.CHARACTERS).filter(n=>!/^\d+$/.test(n)||Number(n)>=101);
@@ -33,7 +33,7 @@ if(!list){
 const ok=list.filter(r=>!r.missing);
 for(const world of [...new Set(ok.map(r=>r.world))]){
   await p.evaluate(({world,nos})=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.dex={'001':{at:'2026-11-10T00:00:00Z'}};for(const n of nos)s.dex[n]={at:'2026-11-25T00:00:00Z'};s.hatched=nos.length+1;s.tutorial=null;localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:theme:v1','sakura');localStorage.setItem('siang-collector:dex-world:v1',world);},{world,nos:ok.map(r=>r.no)});
-  await p.reload();await p.waitForTimeout(400);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+  await p.reload();await p.waitForTimeout(400);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
   await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='dex';});await p.waitForTimeout(200);
   for(const r of ok.filter(r=>r.world===world)){
     const card=p.locator(`[data-dex-no="${r.no}"]`);

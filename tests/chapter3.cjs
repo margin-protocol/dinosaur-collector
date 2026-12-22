@@ -26,7 +26,7 @@ assert.equal(r.st,'ok');assert.equal(r.win,true);assert.equal(r.wish,1,'首次�
 assert.deepEqual(r.arch,{name:'故障的玩具星球',boss:true,clues:3});
 assert(!r.wild.some(id=>['toy-bunny','glitch-gummy','melody-guard','director-giggle'].includes(id)),'新手野外不會遇到第三章');
 // 地圖：第三章區塊出現
-await p.click('#intro-ok');
+await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=5;s.dex={'001':{at:'x'},'002':{at:'x'},'003':{at:'x'}};s.battle={stages:{'thunder-king':{clears:1,stars:1}}};localStorage.setItem(k,JSON.stringify(s));});
 await p.reload();await p.waitForTimeout(400);
 await p.evaluate(()=>document.getElementById('open-battle')?.click());await p.waitForTimeout(500);

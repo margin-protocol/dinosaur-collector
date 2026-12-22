@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
 const shift=(h)=>p.evaluate(([k,h])=>{const s=JSON.parse(localStorage.getItem(k));for(const e of s.errands.active){e.until=new Date(Date.parse(e.until)-h*3600e3).toISOString();}localStorage.setItem(k,JSON.stringify(s));},[key,h]);
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));const at='2026-11-10T00:00:00Z';s.dex={'001':{at},'005':{at},'043':{at},'016':{at},'017':{at}};s.energy=0;s.fossils=0;localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:residents:v1',JSON.stringify(['001','005']));},key);
 await p.reload();await p.waitForTimeout(400);
 const info=await p.evaluate(async()=>{const {CHARACTERS}=await import('/js/eggs.js');return Object.fromEntries(['001','005','043','016','017'].map(n=>[n,[CHARACTERS[n].series,CHARACTERS[n].county||null]]));});

@@ -4,14 +4,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const width=Number(process.env.W||360);
 const c=await b.newContext({viewport:{width,height:780},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';
-await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.waitForTimeout(400);
+await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.waitForTimeout(400);
 await p.evaluate(async k=>{const {CHARACTERS}=await import('/js/eggs.js');const kt=await import('/js/kitchen.js');const s=JSON.parse(localStorage.getItem(k));
   const nos=Object.keys(CHARACTERS).filter((n,i)=>i%2===0||Number(n)>100);s.dex={};nos.forEach(n=>s.dex[n]={at:'2026-11-10T00:00:00Z'});s.hatched=nos.length;s.tutorial=null;
   s.guide={seen:['battle','errand'],unlocked:['errand','wheel','battle','archive']};
   const R02=kt.dishOf(kt.RECIPES.find(r=>r.id==='R02').ings).id,R01=kt.dishOf(['milk','strawberry']).id,R07=kt.dishOf(['mushroom','strawberry']).id,H=kt.dishOf(['cloud','moon']).id;
   s.kitchen={ingredients:{},meals:{[R02]:3,[R01]:1},known:{[R02]:'2026-11-20T00:00:00Z',[R01]:'2026-11-21T00:00:00Z',[R07]:'2026-11-22T00:00:00Z',[H]:'2026-11-23T00:00:00Z'},tasted:{},buffs:{},daily:{},darkFed:0};
   localStorage.setItem(k,JSON.stringify(s));localStorage.removeItem('siang-collector:feed-fold:v1');localStorage.removeItem('siang-collector:cookbook:v1');},key);
-await p.reload();await p.waitForTimeout(600);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.reload();await p.waitForTimeout(600);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
 await p.evaluate(()=>document.getElementById('open-errands').click());await p.locator('#errand-dialog[open]').waitFor();await p.click('#tab-kitchen');await p.waitForTimeout(200);
 // 餵名單中間的一位 → 結果出現在那一排正下方、看得到

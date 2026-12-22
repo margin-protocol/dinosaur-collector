@@ -4,9 +4,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 for(const width of [360,430]){
 const c=await b.newContext({viewport:{width,height:800},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';
-await p.goto('http://127.0.0.1:8000');await p.waitForTimeout(1200);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.waitForTimeout(1200);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.dex={'001':{at:'2026-11-10T00:00:00Z'}};s.hatched=40;s.tutorial=null;s.guide={seen:['battle','errand'],unlocked:['errand','wheel','battle','archive']};s.achievements={...(s.achievements||{}),claimed:['hatch-1','hatch-10']};s.title={worn:'ach:hatch-10',got:[]};localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:achievements-notified:v1',JSON.stringify(['hatch-1','hatch-10','hatch-30','dex-1']));},key);
-await p.reload();await p.waitForTimeout(1500);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.reload();await p.waitForTimeout(1500);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
 await p.evaluate(()=>document.getElementById('open-achievements').click());await p.waitForTimeout(400);
 const ready=p.locator('#achievement-list .ach-tile.is-ready[data-ach="hatch-30"]');

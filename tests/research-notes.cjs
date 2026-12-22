@@ -1,7 +1,7 @@
 // 研究筆記核心規則：角色門檻、排序去重、隱藏配方、資源不變
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{
- const b=await chromium.launch({args:['--no-sandbox']});
+ const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
  const p=await b.newPage();await p.goto('http://127.0.0.1:8000');
  const r=await p.evaluate(async()=>{
  const {studyPair}=await import('/js/research-notes.js');

@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const errs=[];
 for(const W of (process.env.W?[Number(process.env.W)]:[360,390,430])){
 const c=await b.newContext({viewport:{width:W,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:process.env.SHOT?2:1});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 if(W===(process.env.W?Number(process.env.W):360)){
   const u=await p.evaluate(async()=>{const E=await import('/js/eggs.js'),I=await import('/js/intros.js'),B=await import('/js/bond-copy.js'),X=await import('/js/extra-lines.js'),V=await import('/js/wish-voice-late.js'),T=await import('/js/taste-profiles.js'),K=await import('/js/kitchen-lines.js'),R=await import('/js/errand-copy.js');
     const json=await fetch('/data/SIANG_KITCHEN_TASTE_PROFILES.json').then(r=>r.json());
@@ -23,7 +23,7 @@ if(W===(process.env.W?Number(process.env.W):360)){
   assert.deepEqual(u.art.slice(0,2),[1024,1024]);assert.ok(u.art[3]>=936&&u.art[3]<=941,`feet at ${u.art[3]}`);assert.ok(u.art[2]>=30,`head at ${u.art[2]}`);
 }
 await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.dex={'001':{at:'2026-11-10T00:00:00Z'},'108':{at:'2026-11-21T00:00:00Z'}};s.hatched=2;s.tutorial=null;localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:theme:v1','sakura');localStorage.setItem('siang-collector:wish-character:v1','108');});
-await p.reload();await p.waitForTimeout(400);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.reload();await p.waitForTimeout(400);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 // 許願畫面：陪伴的柴郡貓會隱身
 await p.click('#home-wishes');await p.locator('#wish-portrait[data-presenter="108"]').waitFor({state:'attached'});
 assert.ok(await p.locator('#wish-portrait').evaluate(e=>e.classList.contains('is-cheshire')&&getComputedStyle(e).animationName==='cheshire-vanish'));
@@ -39,13 +39,13 @@ assert.ok(await p.locator('#dex-detail-img').evaluate(e=>e.classList.contains('i
 assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no horizontal scroll');
 if(process.env.SHOT){await p.screenshot({path:`${process.env.SHOT}-${W}-dex.png`});await freeze('#dex-detail-img',7.5);await p.waitForTimeout(300);await p.screenshot({path:`${process.env.SHOT}-${W}-dex-vanish.png`});}
 // 沒拿到時是剪影、不隱身
-await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));delete s.dex['108'];localStorage.setItem(k,JSON.stringify(s));});await p.reload();await p.waitForTimeout(300);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));delete s.dex['108'];localStorage.setItem(k,JSON.stringify(s));});await p.reload();await p.waitForTimeout(300);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='dex';});
 const locked=p.locator('[data-dex-no="108"]');if(await locked.count()){await locked.click();await p.locator('#dex-detail[open]').waitFor();assert.ok(!(await p.locator('#dex-detail-img').evaluate(e=>e.classList.contains('is-cheshire'))));assert.match(await p.textContent('#dex-detail-intro'),/紫色的尾巴/);}
 await c.close();}
 // 減少動態效果：不播
-{const c=await b.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});const p=await c.newPage();await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+{const c=await b.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});const p=await c.newPage();await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
  await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.dex={'001':{at:'x'},'108':{at:'x'}};s.tutorial=null;localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:wish-character:v1','108');});
- await p.reload();await p.waitForTimeout(300);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.click('#home-wishes');await p.locator('#wish-portrait[data-presenter="108"]').waitFor({state:'attached'});
+ await p.reload();await p.waitForTimeout(300);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.click('#home-wishes');await p.locator('#wish-portrait[data-presenter="108"]').waitFor({state:'attached'});
  assert.equal(await p.locator('#wish-portrait').evaluate(e=>getComputedStyle(e).animationName),'none');await c.close();}
 assert.deepEqual(errs,[]);console.log('No.108 柴郡貓小湘: copy wired (呵呵 ≤2), pools, art spec, dex + wish vanish effect, reduced-motion off PASS');await b.close();})().catch(e=>{console.error(e);process.exit(1)});

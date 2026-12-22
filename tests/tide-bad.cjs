@@ -5,7 +5,7 @@ const T={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.
 (async()=>{const W=+process.argv[2]||375;const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});const ctx=await b.newContext({viewport:{width:W,height:780},deviceScaleFactor:2,isMobile:true,hasTouch:true,serviceWorkers:'block'});
 await ctx.route('http://127.0.0.1:8000/**',r=>{let f=decodeURIComponent(new URL(r.request().url()).pathname);if(f.endsWith('/'))f+='index.html';const file=path.join(ROOT,f);fs.existsSync(file)?r.fulfill({body:fs.readFileSync(file),contentType:T[path.extname(file)]||'application/octet-stream'}):r.fulfill({status:404,body:''})});
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(1200);if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(1200);if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 const open=()=>p.evaluate(()=>document.getElementById('open-tide').click());await open();await p.waitForTimeout(400);
 await p.click('[data-act="new"]');await p.click('[data-prof="醫師"]');await p.click('[data-act="team"]');await p.waitForTimeout(200);for(const x of (await p.locator('#tide-root [data-pick]').all()).slice(0,3))await x.click();
 await p.click('[data-act="slot"]');await p.click('#tide-root [data-slot="0"]');await p.click('[data-act="start"]');await p.waitForTimeout(800);

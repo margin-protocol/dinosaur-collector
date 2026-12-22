@@ -15,7 +15,7 @@ const r=await p.evaluate(async()=>{const P=await import('/js/progression.js'),W=
 assert.equal(r.first.ok,true);assert.equal(r.first.from,'morning');assert.notEqual(r.ids[0],'morning');
 assert.equal(r.again.ok,false,'一天只能換一次');assert.equal(r.notDone,false,'完成的不能換');assert(r.themes);assert(r.noMorning&&r.photo);
 // 畫面：按鈕 → 換好 → 按鈕變成已換過
-await p.click('#intro-ok');
+await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=1;s.dex={'001':{at:'x'}};localStorage.setItem(k,JSON.stringify(s));});
 await p.reload();await p.waitForTimeout(400);await p.evaluate(()=>location.hash='wish');await p.waitForTimeout(400);
 await p.waitForTimeout(1200);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())); // 節日那幾天會先跳「收到一顆紀念蛋」

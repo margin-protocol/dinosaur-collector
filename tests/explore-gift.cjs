@@ -8,7 +8,7 @@ await c.addInitScript(()=>{try{localStorage.setItem('siang-collector:explore-int
 const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.route(/open-meteo\.com/,r=>r.abort());
 const key='siang-collector:v1';const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
-await p.goto('http://127.0.0.1:8000');await p.locator('#intro-ok').click();
+await p.goto('http://127.0.0.1:8000');await p.locator('#intro-ok').click();await p.locator('#intro').waitFor({state:'hidden'});
 // checkIn 記下今天的禮物
 const unit=await p.evaluate(async()=>{const {checkIn,ensureTravel}=await import('/js/travel.js');const s={wishEgg:{stock:0},weather:{stock:0}};
 checkIn(s,'臺中市','2026-11-20',()=>0.9);const first=s.travel.gift;checkIn(s,'臺中市','2026-11-21',()=>0.7);const wish=s.travel.gift;checkIn(s,'臺中市','2026-11-21',()=>0);const same=s.travel.gift;

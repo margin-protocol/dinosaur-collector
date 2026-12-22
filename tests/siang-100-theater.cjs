@@ -7,11 +7,11 @@ const shots = process.env.SHOTS || '';
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   const setup = async (pts) => {
     await p.evaluate((pts) => { const k = 'siang-collector:v1', s = JSON.parse(localStorage.getItem(k)); s.dex = { '001': { at: '2026-11-10T00:00:00Z' }, '100': { at: '2026-11-29T00:00:00Z' } }; s.hatched = 2; s.tutorial = null; s.affection = { ...(s.affection || {}), '100': { pts } }; localStorage.setItem(k, JSON.stringify(s)); }, pts);
-    await p.reload(); await p.waitForTimeout(400); if (await p.locator('#intro-ok').isVisible()) await p.click('#intro-ok');
+    await p.reload(); await p.waitForTimeout(400); if (await p.locator('#intro-ok').isVisible()) await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
     await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); location.hash = 'dex'; }); await p.waitForTimeout(200);
     await p.locator('[data-dex-no="100"]').click(); await p.locator('#dex-detail[open]').waitFor();
   };
-  await p.goto('http://127.0.0.1:8000'); if (await p.locator('#intro-ok').isVisible()) await p.click('#intro-ok');
+  await p.goto('http://127.0.0.1:8000'); if (await p.locator('#intro-ok').isVisible()) await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
   await setup(0);
   assert.equal(await p.locator('#dex-story-anim').isVisible(), false, '好感沒到 Lv.5 不該有劇場按鈕');
   await setup(99999);

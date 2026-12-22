@@ -12,7 +12,7 @@ const KEY='siang-collector:test:v1';if(process.env.THEME)await ctx.addInitScript
 await p.goto('http://127.0.0.1:8000/');await p.waitForTimeout(800);
 assert.equal(await p.evaluate(()=>document.getElementById('open-sudoku').hidden),false,'正式服有入口');
 await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(900);
-if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');
+if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 assert.equal(await p.evaluate(()=>document.getElementById('open-sudoku').hidden),false,'測試服有入口');
 await p.evaluate(()=>document.getElementById('open-sudoku').click());await p.locator('#sudoku-dialog[open]').waitFor();
 assert.equal(await p.locator('#sudoku-grid .sdk-cell').count(),81);
@@ -43,7 +43,7 @@ await p.click('#sudoku-quick');await key(I.sol[empties[2]]).click();assert(await
 await cell(empties[2]).click();await p.waitForTimeout(150);assert.equal((await cell(empties[2]).textContent()).trim(),String(I.sol[empties[2]]),'快填填進去');
 await shot('quick');await p.click('#sudoku-quick');
 // 重開還在
-await p.reload();await p.waitForTimeout(900);if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');
+await p.reload();await p.waitForTimeout(900);if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(()=>document.getElementById('open-sudoku').click());await p.locator('#sudoku-dialog[open]').waitFor();
 assert.equal((await cell(i0).textContent()).trim(),String(I.sol[i0]),'重開還在');
 // 填完剩下的

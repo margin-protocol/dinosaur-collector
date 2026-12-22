@@ -34,7 +34,7 @@ await r.evaluate(async([a,t])=>{const {sha256Hex,normalizeCode}=await import('/j
 const STYLE=process.env.MAIL_STYLE||'';const THEME=process.env.THEME||'';
 const game=async()=>{const gc=await b.newContext(opts);await gc.addInitScript(([a,st,th])=>{globalThis.SIANG_API_OVERRIDE=a;if(st)globalThis.__MAIL_STYLE=st;if(th)try{localStorage.setItem('siang-collector:theme:v1',th);}catch{}},[API,STYLE,THEME]);
   await gc.route('**/js/reviewer-key.js',route=>route.fulfill({contentType:'text/javascript',body:`export const REVIEWER_PUBLIC_JWK = ${JSON.stringify(pub)};`}));
-  const g=await gc.newPage();g.on('pageerror',e=>errs.push('game:'+e.message));await g.goto('http://127.0.0.1:8000');await g.click('#intro-ok');return g;};
+  const g=await gc.newPage();g.on('pageerror',e=>errs.push('game:'+e.message));await g.goto('http://127.0.0.1:8000');await g.click('#intro-ok');await g.locator('#intro').waitFor({state:'hidden'});return g;};
 const save=(g)=>g.evaluate(()=>JSON.parse(localStorage.getItem('siang-collector:v1')));
 const g=await game();
 await g.waitForFunction(()=>JSON.parse(localStorage.getItem('siang-collector:v1')).letters.mail.some(m=>m.id.startsWith('all-')),null,{timeout:15000});

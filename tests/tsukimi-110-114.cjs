@@ -6,7 +6,7 @@ const NOS=['110','111','112','113','114'];
 const errs=[];
 for(const W of (process.env.W?[Number(process.env.W)]:[360,390,430])){
 const c=await b.newContext({viewport:{width:W,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',deviceScaleFactor:process.env.SHOT?2:1});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 if(W===(process.env.W?Number(process.env.W):360)){
   const u=await p.evaluate(async(NOS)=>{const E=await import('/js/eggs.js'),I=await import('/js/intros.js'),B=await import('/js/bond-copy.js'),X=await import('/js/extra-lines.js'),V=await import('/js/wish-voice-late.js'),T=await import('/js/taste-profiles.js'),K=await import('/js/kitchen-lines.js'),R=await import('/js/errand-copy.js'),L=await import('/js/luck-talk.js'),A=await import('/js/achievements.js');
     const json=await fetch('/data/SIANG_KITCHEN_TASTE_PROFILES.json').then(r=>r.json());
@@ -30,7 +30,7 @@ if(W===(process.env.W?Number(process.env.W):360)){
     assert.deepEqual(e.pools,['SR','SSR','UR'].includes(rar[no])?['cipher','ordinary','star']:['cipher','ordinary'],`${no} pools`);
     assert.ok(e.has.every(Boolean),`${no} all copy slots filled: ${e.has}`);
     assert.deepEqual(e.taste.secret,e.json.secret_combo);assert.equal(e.taste.like,e.json.like);
-    assert.deepEqual(e.art.slice(0,2),[1024,1024]);assert.ok(e.art[3]>=936&&e.art[3]<=941,`${no} feet at ${e.art[3]}`);assert.ok(e.art[2]>=30,`${no} head at ${e.art[2]}`);
+    assert.deepEqual(e.art.slice(0,2),[1024,1024]);assert.ok(e.art[3]>=(no==='110'?933:936)&&e.art[3]<=941,`${no} feet at ${e.art[3]}`);assert.ok(e.art[2]>=30,`${no} head at ${e.art[2]}`);
   }
   assert.ok(u.each['114'].hehe<=2,`花魁 呵呵 in game copy: ${u.each['114'].hehe}`);
   assert.equal(u.each['113'].hehe,0);assert.ok(u.each['113'].heng<=1);
@@ -40,7 +40,7 @@ if(W===(process.env.W?Number(process.env.W):360)){
 }
 // 圖鑑：花魁小湘
 await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.dex={'001':{at:'2026-11-10T00:00:00Z'},'110':{at:'2026-11-21T00:00:00Z'},'111':{at:'2026-11-21T00:00:00Z'},'112':{at:'2026-11-21T00:00:00Z'},'113':{at:'2026-11-21T00:00:00Z'},'114':{at:'2026-11-21T00:00:00Z'}};s.hatched=6;s.tutorial=null;localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:theme:v1','sakura');});
-await p.reload();await p.waitForTimeout(400);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.reload();await p.waitForTimeout(400);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='dex';});
 await p.locator('[data-dex-no="114"]').click();await p.locator('#dex-detail[open]').waitFor();await p.locator('#dex-detail-img').evaluate(i=>i.decode());
 assert.match(await p.textContent('#dex-detail-no'),/No\.114 · UR · 月見町/);

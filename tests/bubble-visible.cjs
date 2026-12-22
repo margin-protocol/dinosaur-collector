@@ -3,8 +3,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 for(const [w,h] of [[393,852],[360,740],[430,932]]){
 const p=await (await b.newContext({viewport:{width:w,height:h},isMobile:true,hasTouch:true,reducedMotion:'reduce'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.waitForTimeout(300);
-await p.evaluate(()=>{const k='siang-collector:v1';const s=JSON.parse(localStorage.getItem(k));s.tutorial=null;s.hatched=3;s.dex={'001':{at:'2026-11-10T00:00:00Z'},'009':{at:'2026-11-10T00:00:00Z'},'051':{at:'2026-11-10T00:00:00Z'}};localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:residents:v1',JSON.stringify(['001','009']));localStorage.setItem('siang-collector:theme:v1','sakura');});
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.waitForTimeout(300);
+await p.evaluate(async()=>{const {ACHIEVEMENTS}=await import('/js/achievements.js');localStorage.setItem('siang-collector:achievements-notified:v1',JSON.stringify(ACHIEVEMENTS.map(a=>a.id))); // 成就小卡先不要跳出來擋住小湘
+ const k='siang-collector:v1';const s=JSON.parse(localStorage.getItem(k));s.tutorial=null;s.hatched=3;s.dex={'001':{at:'2026-11-10T00:00:00Z'},'009':{at:'2026-11-10T00:00:00Z'},'051':{at:'2026-11-10T00:00:00Z'}};localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:residents:v1',JSON.stringify(['001','009']));localStorage.setItem('siang-collector:theme:v1','sakura');});
 await p.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent=':root{--safe-top:59px !important;--safe-bottom:34px !important}';document.head.append(st);}));
 await p.reload();await p.waitForTimeout(900);
 let seen=0;

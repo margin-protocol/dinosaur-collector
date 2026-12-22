@@ -48,7 +48,7 @@ const after=await p.evaluate(K=>JSON.parse(localStorage.getItem(K)),K);delete af
 assert.deepEqual(after.battle.story,save.battle.story,'重看不動存檔');}
 assert.deepEqual(errs,[]);await c.close();}
 // 正式服（沒有 ?test）也看得到（湘 12/8 直接上）
-{const c=await b.newContext({viewport:{width:360,height:720}});const p=await c.newPage();await p.goto('http://127.0.0.1:8000/');await p.click('#intro-ok').catch(()=>{});
+{const c=await b.newContext({viewport:{width:360,height:720}});const p=await c.newPage();await p.goto('http://127.0.0.1:8000/');await p.click('#intro-ok').catch(()=>{});await p.locator('#intro').waitFor({state:'hidden'});
  await p.evaluate(async()=>{const B=await import('/js/battle.js');const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=40;s.tutorial=null;s.dex={'001':{at:'x'}};s.battle={stages:{mochi:{clears:1,tries:1,stars:1,best:1,last:1}},story:{}};B.ensureBattle(s);localStorage.setItem(k,JSON.stringify(s));});
  await p.reload();await p.waitForTimeout(700);await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.getElementById('open-battle')?.click();});await p.waitForSelector('.battle-stage-card');
  await p.evaluate(()=>[...document.querySelectorAll('.battle-stage-card')].find(x=>x.textContent.trim().startsWith('1-1'))?.click());await p.waitForTimeout(400);

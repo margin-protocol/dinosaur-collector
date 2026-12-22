@@ -3,7 +3,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
 (async()=>{
 const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const p=await (await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.locator('#intro-ok').click();
+await p.goto('http://127.0.0.1:8000');await p.locator('#intro-ok').click();await p.locator('#intro').waitFor({state:'hidden'});
 // 純邏輯
 const u=await p.evaluate(async()=>{const L=await import('/js/lab.js'),E=await import('/js/errands.js');
   const s={dex:{'002':{},'005':{},'006':{},'003':{}},recipes:{},gifts:{eggs:[]},errands:{active:[]}};const t0=Date.parse('2026-11-20T10:00:00Z');

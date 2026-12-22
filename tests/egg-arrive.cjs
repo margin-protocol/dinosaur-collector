@@ -7,7 +7,7 @@ const c=await b.newContext({viewport:{width:W,height:800},isMobile:true,hasTouch
 const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.route(/open-meteo\.com/,r=>r.abort());
 const key='siang-collector:v1';
-await p.goto('http://127.0.0.1:8000');await p.locator('#intro-ok').click();
+await p.goto('http://127.0.0.1:8000');await p.locator('#intro-ok').click();await p.locator('#intro').waitFor({state:'hidden'});
 // 純函式：換位置不算、孵掉不算、收到才算
 const unit=await p.evaluate(async()=>{const {holdings,arrivals}=await import('/js/egg-arrive.js');
 const s={wishEgg:{stock:1},weather:{stock:0},travel:{eggs:[]},gifts:{eggs:[]},egg:{id:'ordinary'},shelf:[]};const h0=holdings(s);

@@ -4,14 +4,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const width=Number(process.env.W||360);
 const c=await b.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';
-await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.waitForTimeout(400);
+await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.waitForTimeout(400);
 await p.evaluate(async k=>{const {CHARACTERS}=await import('/js/eggs.js');const s=JSON.parse(localStorage.getItem(k));
 const nos=Object.keys(CHARACTERS).filter((n,i)=>i%3!==2);s.dex={};s.affection={};nos.forEach(n=>{s.dex[n]={at:'2026-11-10T00:00:00Z',dup:0};s.affection[n]={pts:0};});
 ['001','002','005','003','071','074'].forEach(n=>{s.dex[n]={at:'2026-11-10T00:00:00Z',dup:0};s.affection[n]={pts:160};});s.affection['074']={pts:60};
 s.hatched=nos.length;s.tutorial=null;s.battle=s.battle||{};s.battle.badges=4;s.battle.train={'010':10};s.battle.rest={'003':new Date(Date.now()+30*60e3).toISOString()};
 s.teamBonds={unlocked:{dessert:'2026-11-20T00:00:00Z'},presets:[{name:'布丁三人組',nos:['001','002','005']},null,{name:'雨天隊',nos:['003','071','074']},null,null]};
 localStorage.setItem(k,JSON.stringify(s));localStorage.removeItem('siang-collector:train-group:v1');},key);
-await p.reload();await p.waitForTimeout(600);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.reload();await p.waitForTimeout(600);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.click('#home-errand');await p.click('#tab-battle');
 // 常用隊伍在隱藏羈絆圖鑑上面，預設展開
 const g=await p.evaluate(()=>{const host=document.querySelector('#team-presets-glance');return{before:host.nextElementSibling.id,open:host.querySelector('details').open,sum:host.querySelector('summary').textContent,rows:[...host.querySelectorAll('.team-glance__row')].map(r=>({name:r.querySelector('b').textContent,faces:r.querySelectorAll('.team-glance__face').length,away:r.querySelectorAll('.team-glance__face.is-away').length,max:r.querySelectorAll('.team-glance__face.is-max').length,bond:r.querySelector('.team-glance__bond').className+'|'+r.querySelector('.team-glance__bond').textContent}))};});

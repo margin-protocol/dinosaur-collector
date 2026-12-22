@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const key='siang-collector:v1';const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 const u=await p.evaluate(async()=>{const E=await import('/js/eggs.js'),U=await import('/js/unlucky.js'),I=await import('/js/intros.js'),B=await import('/js/bond-copy.js'),X=(await import('/js/extra-lines.js')).EXTRA_LINES,K=(await import('/js/kitchen-lines.js')).KITCHEN_LINES;
   const s={dex:{'001':{at:'x',dup:4},'005':{at:'x',dup:3},'007':{at:'x'}}};U.ensureDupCount(s);const seeded=s.dupTotal;
   s.dupTotal=10;const g1=U.grantUnlucky(s);const g2=U.grantUnlucky(s);s.dupTotal=120;const g3=[U.grantUnlucky(s),U.grantUnlucky(s),U.grantUnlucky(s)];

@@ -4,12 +4,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,serviceWorkers:'block'});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const close=()=>p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close()});
 // 正式服（11/29 晚上開）：有分頁；島嶼不歸檔 12/5、以龍之名跟骰命之書 12/1 一起開
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok').catch(()=>{});await p.waitForTimeout(400);await close();
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok').catch(()=>{});await p.locator('#intro').waitFor({state:'hidden'});await p.waitForTimeout(400);await close();
 await p.click('#chip-fossil');assert(await p.locator('#fossil-tabs').isVisible(),'正式服也有分頁');await p.click('[data-fossil-tab="shop"]');
 const prodThemes=await p.locator('[data-shop-theme]').evaluateAll(l=>l.map(b=>b.dataset.shopTheme));for(const id of ['amber','seasalt','yozakura','island','dragon','tingyun'])assert(prodThemes.includes(id),id+' 正式服已開');for(const id of ['mistharbor','seawindow'])assert(!prodThemes.includes(id),id+' 潮汐之下主題等湘說上');
 await p.evaluate(()=>document.getElementById('open-themes').click());await p.waitForTimeout(200);assert(await p.locator('#theme-choices [data-palette="seawindow"]').isHidden(),'主題配色也先藏起來');assert(await p.locator('#theme-choices [data-palette="amber"]').isVisible());await close();
 // 測試服
-await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(1500);await p.click('#intro-ok').catch(()=>{});
+await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(1500);await p.click('#intro-ok').catch(()=>{});await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(()=>{const k='siang-test:siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.affection['001'].pts=20;s.fossils=1000;delete s.shop;localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-test:siang-collector:theme:v1','lilac');});
 await p.reload();await p.waitForTimeout(1500);await close();
 await p.click('#chip-fossil');assert(await p.locator('#fossil-tabs').isVisible());

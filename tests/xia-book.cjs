@@ -16,7 +16,7 @@ await p.goto('http://127.0.0.1:8000/');await p.waitForTimeout(800);
 assert.equal(await p.evaluate(()=>document.getElementById('open-xia').hidden),true,'正式服沒有手記入口');
 assert.equal(await p.evaluate(()=>document.getElementById('home-xia').hidden),true,'正式服沒有首頁按鈕');
 await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(1200);
-if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');
+if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 assert.equal(await p.evaluate(()=>document.getElementById('open-xia').hidden),false,'測試服有手記入口');
 assert.equal(await p.locator('.home-event--xia').count(),0,'還沒開始不跳活動卡');
 await p.evaluate(()=>document.getElementById('home-xia').click());await p.waitForTimeout(300);

@@ -20,7 +20,7 @@ assert.equal(await r.locator('#player-select option').count(),2);
 // 已設定過：不能再搶審核員
 const again=await r.evaluate(async a=>(await fetch(a+'/admin/claim',{method:'POST',body:JSON.stringify({hash:'0'.repeat(64)})})).status,API);assert.equal(again,409);
 // 遊戲：貼邀請碼
-const g=await ctx.newPage();g.on('pageerror',e=>errs.push('game:'+e.message));await g.goto('http://127.0.0.1:8000');await g.click('#intro-ok');
+const g=await ctx.newPage();g.on('pageerror',e=>errs.push('game:'+e.message));await g.goto('http://127.0.0.1:8000');await g.click('#intro-ok');await g.locator('#intro').waitFor({state:'hidden'});
 await g.locator('#open-center').click();await g.locator('#open-cloud').click();await g.locator('#cloud-dialog[open]').waitFor();
 await g.locator('#cloud-invite').fill('nope');await g.locator('#cloud-save').click();assert.match(await g.locator('#cloud-status').textContent(),/SIANG-/);
 await g.locator('#cloud-invite').fill(invite);await g.locator('#cloud-save').click();

@@ -5,7 +5,7 @@ const shots='docs/review/chapter-epilogue-4';
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'}),p=await c.newPage(),errors=[];p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));
 p.on('response',r=>{if(r.status()>=400&&r.url().includes('/assets/'))errors.push('404 '+r.url());});
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 const unit=await p.evaluate(async()=>{const E=await import('/js/chapter-epilogue.js');const A=E.EPILOGUES['nameless-book'],B=E.EPILOGUES[A.sequel];const a=E.resolveBeats(A),b=E.resolveBeats(B);
  const acts=(x)=>[...new Set(x.filter(y=>y.act).map(y=>y.act))];
  return {sequel:A.sequel,ch:[A.chapter,B.chapter],next:[A.next,B.next],actsA:acts(a),actsB:acts(b),lastA:a.at(-1).stamp,lastB:b.at(-1).stamp,cardsA:a.filter(x=>x.kind==='card').map(x=>x.card),cardsB:b.filter(x=>x.kind==='card').map(x=>x.card),
@@ -19,7 +19,8 @@ const st={};for(const id of ['mochi','sock','bento','caramel-king','sneeze-cloud
 await p.evaluate((st)=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=3;s.tutorial=null;s.dex={'001':{at:'x'}};s.battle={stages:st,active:[],rest:{},story:{'caramel-king:after':'x','thunder-king:after':'x','director-giggle:after':'x','nameless-book:before':'x','nameless-book:after':'x'}};localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:residents:v1','[]');},st);
 await p.reload();const save=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('siang-collector:v1')));const before=await save();
 await p.evaluate(()=>document.getElementById('archive').showModal());await p.evaluate(()=>document.querySelector('[data-archive-tab="battle"]')?.click());
-const ctas=p.locator('#archive-body .epilogue-cta');assert.equal(await ctas.count(),5);assert.match(await ctas.nth(4).textContent(),/後日談/);
+const ctas=p.locator('#archive-body .epilogue-cta',{hasText:/尾聲劇場|後日談/}); // 12/8 起每章還多一顆「用劇場看」（開打前）
+assert.equal(await ctas.count(),5);assert.match(await ctas.nth(4).textContent(),/後日談/);
 const btn=ctas.nth(3);await btn.evaluate(n=>n.closest('details').open=true);await btn.click();await p.locator('#chapter-epilogue[open]').waitFor();
 const doShots=process.env.SHOTS==='1';if(doShots)fs.mkdirSync(shots,{recursive:true});
 async function walk(tag,keys){const total=Number((await p.locator('.epi__count').textContent()).split('/')[1]);

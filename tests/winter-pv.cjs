@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const W=+process.env.W||390;
 const ctx=await b.newContext({viewport:{width:W,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:process.env.SHOT?2:1});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=30;
   s.dex=Object.fromEntries(['001','002','003','004','005'].map(n=>[n,{at:'x'}]));s.guide={...(s.guide||{}),unlocked:['errand','wheel','battle','archive']};
   localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:test-event-start:mo',new Date(Date.now()-15*24*3600e3).toISOString());});

@@ -8,7 +8,7 @@ const assert=require('node:assert/strict');
  for(const width of [360,390,430]) {
  const context=await browser.newContext({viewport:{width,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'}); await context.addInitScript(()=>{globalThis.SIANG_CLASSIC_WISHES=true;});
  const page=await context.newPage(); const errors=[]; page.on('pageerror',e=>errors.push(e.message));
- await page.goto('http://127.0.0.1:8000'); await page.locator('#intro-ok').click();
+ await page.goto('http://127.0.0.1:8000'); await page.locator('#intro-ok').click();await page.locator('#intro').waitFor({state:'hidden'});
  await page.waitForFunction(()=>Array.from(document.images).every(i=>i.complete||i.loading==='lazy'));
  await page.screenshot({path:`docs/review/${engine}-home-${width}.png`,fullPage:true});
  async function overflow(){assert(await page.evaluate(expected=>document.documentElement.scrollWidth<=expected && innerWidth<=expected,width),`${engine} ${width} overflow`)}

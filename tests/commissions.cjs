@@ -10,7 +10,7 @@ await r.fill('#mission-title','今天晚餐吃什麼');await r.fill('#mission-bo
 const gc=await b.newContext(opts);await gc.route('https://api.github.com/**',fake.handler);
 await gc.route('**/js/reviewer-key.js',route=>route.fulfill({contentType:'text/javascript',body:`export const REVIEWER_PUBLIC_JWK = ${JSON.stringify(pub)};`}));
 const g=await gc.newPage();g.on('pageerror',e=>errs.push('game: '+e.message));const key='siang-collector:v1';const save=()=>g.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
-await g.goto('http://127.0.0.1:8000');await g.click('#intro-ok');
+await g.goto('http://127.0.0.1:8000');await g.click('#intro-ok');await g.locator('#intro').waitFor({state:'hidden'});
 await g.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.hatched=1;s.dex={'001':{at:'x'}};s.energy=0;localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:cloud:v1',JSON.stringify({repo:'tester/private-data',token:'good-token'}));},key);
 await g.reload();await g.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).missions.list.length===1,key,{timeout:10000});
 assert.equal(await g.textContent('#missions-badge'),'1');

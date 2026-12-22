@@ -28,7 +28,7 @@ if(process.env.SHOT) await r.screenshot({path:process.env.SHOT,fullPage:true});
 const gc=await b.newContext(ctxOpts);await gc.route('https://api.github.com/**',fake.handler);
 await gc.route('**/js/reviewer-key.js',route=>route.fulfill({contentType:'text/javascript',body:`export const REVIEWER_PUBLIC_JWK = ${JSON.stringify(pub)};`}));
 const g=await gc.newPage();g.on('pageerror',e=>errs.push('game: '+e.message));
-await g.goto('http://127.0.0.1:8000');await g.click('#intro-ok');
+await g.goto('http://127.0.0.1:8000');await g.click('#intro-ok');await g.locator('#intro').waitFor({state:'hidden'});
 const key='siang-collector:v1';const save=()=>g.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
 await g.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.hatched=1;s.dex={'001':{at:'x'}};s.egg={id:'ordinary',warmth:0,since:'2026-11-16'};s.energy=7;localStorage.setItem(k,JSON.stringify(s));},key);await g.reload();
 const openCenter=async(id)=>{await g.waitForTimeout(600);if(await g.locator('#egg-offer[open]').count())await g.locator('#egg-offer [data-offer]').first().click(); /* 孵完會送三選一的新蛋，一定要先挑一顆 */await g.click('#open-center');await g.click(id);};

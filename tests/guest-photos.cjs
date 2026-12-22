@@ -18,7 +18,7 @@ await r.waitForFunction(()=>/出給所有人/.test(document.getElementById('miss
 const gc=await b.newContext(opts);await gc.addInitScript(a=>{globalThis.SIANG_API_OVERRIDE=a;},API);
 await gc.route('**/js/reviewer-key.js',route=>route.fulfill({contentType:'text/javascript',body:`export const REVIEWER_PUBLIC_JWK = ${JSON.stringify(pub)};`}));
 const g=await gc.newPage();g.on('pageerror',e=>errs.push('game: '+e.message));
-await g.goto('http://127.0.0.1:8000');await g.click('#intro-ok');
+await g.goto('http://127.0.0.1:8000');await g.click('#intro-ok');await g.locator('#intro').waitFor({state:'hidden'});
 process.env.DBG&&console.error('rules');const rules=await g.evaluate(async a=>{
   const pub=await (await fetch(a+'/missions')).json();
   const mk=async()=>{const r=await fetch(a+'/guest',{method:'POST'});return {status:r.status,...(await r.json())};};
@@ -61,7 +61,7 @@ await r.waitForFunction(()=>/出給所有人/.test(document.getElementById('miss
 const gc=await b.newContext(opts);await gc.addInitScript(a=>{globalThis.SIANG_API_OVERRIDE=a;},API);
 await gc.route('**/js/reviewer-key.js',route=>route.fulfill({contentType:'text/javascript',body:`export const REVIEWER_PUBLIC_JWK = ${JSON.stringify(pub)};`}));
 const g=await gc.newPage();g.on('pageerror',e=>errs.push('game: '+e.message));const key='siang-collector:v1';const save=()=>g.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
-await g.goto('http://127.0.0.1:8000');await g.click('#intro-ok');
+await g.goto('http://127.0.0.1:8000');await g.click('#intro-ok');await g.locator('#intro').waitFor({state:'hidden'});
 assert.equal(await g.evaluate(()=>localStorage.getItem('siang-collector:cloud:v1')),null,'沒有邀請碼');
 const png=Buffer.from(await g.evaluate(()=>{const cv=document.createElement('canvas');cv.width=cv.height=60;const x=cv.getContext('2d');x.fillStyle='#f9a';x.fillRect(0,0,60,60);return cv.toDataURL('image/png').split(',')[1];}),'base64');
 process.env.DBG&&console.error('game');// 委託：沒連雲端也看得到、能上傳

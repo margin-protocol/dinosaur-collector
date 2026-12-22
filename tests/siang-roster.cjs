@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const width=Number(process.env.W||390);
 const c=await b.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',deviceScaleFactor:process.env.SHOT?2:1});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';
-await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.waitForTimeout(400);
+await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.waitForTimeout(400);
 if(process.env.THEME)await p.evaluate(t=>localStorage.setItem('siang-collector:theme:v1',t),process.env.THEME);
 await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));const now=Date.now();const iso=ms=>new Date(now+ms).toISOString();
 const nos=['001','002','003','004','005','006','007','008','009','010','011','012'];s.dex={};for(const n of nos)s.dex[n]={at:'2026-11-10T00:00:00Z'};s.hatched=nos.length;s.tutorial=null;
@@ -12,7 +12,7 @@ s.battle=s.battle||{};s.battle.rest={'004':iso(35*60e3),'005':iso(5*60e3)};
 s.battle.active=[{id:'t1',enemy:'mochi',nos:['006','007'],start:iso(-60e3),until:iso(80*60e3),report:{win:true,score:1,stars:1,log:[]}},{id:'t2',enemy:'sock',nos:['008'],start:iso(-90e3),until:iso(-1000),report:{win:true,score:1,stars:1,log:[]}}];
 s.errands=s.errands||{};s.errands.active=[{id:'e1',place:'conv',nos:['009'],start:iso(-60e3),until:iso(2*3600e3),loot:{}}];
 localStorage.setItem(k,JSON.stringify(s));},key);
-await p.reload();await p.waitForTimeout(600);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.reload();await p.waitForTimeout(600);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 // unit
 const u=await p.evaluate(async k=>{const m=await import('/js/siang-status.js');const s=JSON.parse(localStorage.getItem(k));const l=m.siangStatuses(s);return {c:m.statusCounts(l),kinds:l.map(x=>x.kind),first:l.find(x=>x.kind==='busy').label,rest:l.filter(x=>x.kind==='rest').map(x=>x.no)};},key);
 assert.deepEqual(u.c,{ready:6,rest:2,busy:4});assert.equal(u.first,'戰報待收','uncollected report first');assert.deepEqual(u.rest,['005','004'],'soonest rest first');
@@ -31,7 +31,7 @@ assert.match(await p.textContent('.siang-roster__tile[data-siang="008"]'),/戰�
 const overflow=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);assert(!overflow,'no horizontal scroll');
 if(process.env.SHOT){await p.locator('#siang-roster').scrollIntoViewIfNeeded();await p.evaluate(()=>document.querySelector('#siang-roster').scrollIntoView({block:'start'}));await p.waitForTimeout(300);await p.screenshot({path:`${process.env.SHOT}-open.png`});}
 // remembered after reload
-await p.reload();await p.waitForTimeout(500);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.click('#home-errand');await p.click('#tab-battle');
+await p.reload();await p.waitForTimeout(500);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.click('#home-errand');await p.click('#tab-battle');
 assert.equal(await p.locator('.siang-roster__tile').count(),12,'stays open');
 // in a stage, free siangs come first
 await p.locator('.battle-chapter:not(.battle-wild) .battle-stage-card').first().click();

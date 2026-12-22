@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.waitForTimeout(400);
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.waitForTimeout(400);
 // 一張真的小 JPEG 當縮圖，假裝 200 份舊記憶都帶著 ~12KB 的 base64 縮圖
 const jpg=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=220;const x=c.getContext('2d');for(let i=0;i<400;i++){x.fillStyle=`hsl(${i*37%360} 70% ${30+i%50}%)`;x.fillRect(Math.random()*220,Math.random()*220,22,22);}return c.toDataURL('image/jpeg',.9);});
 assert.ok(jpg.length>8000,'縮圖夠大 '+jpg.length);

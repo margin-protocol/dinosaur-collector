@@ -7,7 +7,7 @@ const c=await b.newContext({viewport:{width:W,height:780},isMobile:true,hasTouch
 const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.route(/open-meteo\.com/,r=>r.abort());
 const key='siang-collector:v1';
-await p.goto('http://127.0.0.1:8000');await p.locator('#intro-ok').click();
+await p.goto('http://127.0.0.1:8000');await p.locator('#intro-ok').click();await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.hatched=1;s.dex={'001':{at:'x'}};s.seenIntro=true;s.tutorial={status:'done'};s.player={...(s.player||{}),xp:0};localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:egg-style:v1','c');},key);
 await p.reload();await p.waitForTimeout(1200);
 const clear=()=>p.evaluate(()=>{document.querySelectorAll('dialog[open]:not(.dfx-card)').forEach(d=>d.close());document.querySelectorAll('.dfx-stamp').forEach(e=>e.remove());});

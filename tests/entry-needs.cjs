@@ -7,7 +7,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const W=Number(process.env.W||360);
 const c=await b.newContext({viewport:{width:W,height:800},isMobile:true,hasTouch:true,reducedMotion:'reduce',deviceScaleFactor:process.env.SHOT?2:1,serviceWorkers:'block'});const p=await c.newPage();p.setDefaultTimeout(8000);const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 const setup=async(n,ch2=false)=>{await p.evaluate(({key,n,ch2,theme})=>{const s=JSON.parse(localStorage.getItem(key));s.seenIntro=true;s.tutorial={status:'done'};s.hatched=n;
   s.dex=Object.fromEntries(['001','002','003'].slice(0,n).map(no=>[no,{at:'2026-12-20T00:00:00Z'}]));s.battle={...(s.battle||{}),stages:ch2?{'thunder-king':{clears:1,stars:1,best:100}}:{}};delete s.dice;
   localStorage.setItem(key,JSON.stringify(s));if(theme)localStorage.setItem('siang-collector:theme:v1',theme);location.hash='#home';},{key,n,ch2,theme:process.env.THEME||''});

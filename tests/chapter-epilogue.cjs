@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 const shots='docs/review/chapter-epilogue';
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'}),p=await c.newPage(),errors=[];p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 const unit=await p.evaluate(async()=>{const E=await import('/js/chapter-epilogue.js');const ep=E.EPILOGUES['caramel-king'];const beats=E.resolveBeats(ep);
  return {n:beats.length,acts:[...new Set(beats.filter(x=>x.act).map(x=>x.act))],cards:beats.filter(x=>x.kind==='card').length,last:beats.at(-1).kind,bgs:[...new Set(beats.filter(x=>x.bg).map(x=>x.bg))],pulled:beats.filter(x=>x.pulled).length,whoOk:beats.every(x=>!x.who||x.cast.some(([k])=>k===x.who)||x.voice||x.bg!=='hall'),none:E.epilogueFor('mochi')};});
 assert.equal(unit.acts.length,7);assert.equal(unit.cards,2);assert.equal(unit.last,'stamp');assert.deepEqual(unit.bgs,['hall','banquet','afterparty']);assert.equal(unit.pulled,2);assert(unit.whoOk);assert.equal(unit.none,null);
@@ -29,7 +29,7 @@ await p.reload();
 const beforeArchive=await save();
 await p.evaluate(()=>{document.getElementById('archive').showModal();});
 await p.evaluate(()=>document.querySelector('[data-archive-tab="battle"]')?.click());
-const btn=p.locator('#archive-body .epilogue-cta').first();await btn.evaluate(n=>n.closest('details').open=true);await btn.click();await p.locator('#chapter-epilogue[open]').waitFor();
+const btn=p.locator('#archive-body .epilogue-cta',{hasText:'尾聲劇場'}).first();await btn.evaluate(n=>n.closest('details').open=true);await btn.click();await p.locator('#chapter-epilogue[open]').waitFor();
 let i=0;const total=Number((await p.locator('.epi__count').textContent()).split('/')[1]);
 for(;i<total;i++){
  assert.equal(await p.locator('.epi__stage').getAttribute('data-step'),String(i));

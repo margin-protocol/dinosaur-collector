@@ -4,14 +4,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const width=Number(process.env.W||390);
 const c=await b.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',deviceScaleFactor:process.env.SHOT?2:1});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';
-await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.waitForTimeout(400);
+await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.waitForTimeout(400);
 if(process.env.THEME)await p.evaluate(t=>localStorage.setItem('siang-collector:theme:v1',t),process.env.THEME);
 await p.evaluate(async k=>{const {CHARACTERS}=await import('/js/eggs.js');const s=JSON.parse(localStorage.getItem(k));const now=Date.now();const iso=ms=>new Date(now+ms).toISOString();
 const nos=Object.keys(CHARACTERS).filter((n,i)=>i%3!==2||Number(n)>100);s.dex={};nos.forEach((n,i)=>s.dex[n]={at:'2026-11-10T00:00:00Z',dup:i%4});s.hatched=nos.length;s.tutorial=null;
 s.battle=s.battle||{};s.battle.rest={'004':iso(35*60e3)};
 s.battle.active=[{id:'t1',enemy:'mochi',nos:['006','007'],start:iso(-60e3),until:iso(80*60e3),report:{win:true,score:1,stars:1,log:[]}}];
 localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:battle-roster:v1','open');},key);
-await p.reload();await p.waitForTimeout(600);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.reload();await p.waitForTimeout(600);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.click('#home-errand');await p.click('#tab-battle');
 // 每個狀態底下的格子都在系列標題下面，系列照 SERIES 的順序、不重複
 const groups=await p.$$eval('#siang-roster .siang-roster__body > *',ns=>{const out=[];let cur;for(const n of ns){if(n.matches('.siang-roster__group'))out.push(cur={status:n.textContent,series:[]});else if(n.matches('.siang-roster__series'))cur.series.push(n.textContent.split(' · ')[0]);}return out;});
@@ -25,7 +25,7 @@ assert(!(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth)),
 if(process.env.SHOT){await p.evaluate(()=>document.querySelector('#siang-roster').scrollIntoView({block:'start'}));await p.waitForTimeout(300);await p.screenshot({path:`${process.env.SHOT}-roster.png`});}
 // 圖鑑依戰力
 await p.evaluate(()=>localStorage.setItem('siang-collector:dex-mode:v1','power'));
-await p.reload();await p.waitForTimeout(600);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.reload();await p.waitForTimeout(600);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(()=>location.hash='dex');await p.waitForTimeout(300);await p.click('[data-dex-mode="power"]');
 await p.waitForTimeout(300);
 assert.equal(await p.getAttribute('[data-dex-mode="power"]','aria-pressed'),'true');

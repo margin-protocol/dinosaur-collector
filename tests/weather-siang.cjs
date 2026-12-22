@@ -22,7 +22,7 @@ assert.equal(r.bow.rainbow,true);assert.equal(r.weather.rained,'2026-11-20');
 assert.deepEqual(r.boosts,['068','074','075']);assert.deepEqual(r.obs,['065']);
 assert.deepEqual(r.missing,[]);assert(r.lines,'皮寶的台詞都接上了');assert(r.boosted>r.plain*2.5,JSON.stringify(r));assert(r.imgs.every(Boolean));
 // 圖鑑：天氣系列看得到新成員的剪影與線索
-await p.locator('#intro-ok').click();
+await p.locator('#intro-ok').click();await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=3;s.dex={'001':{at:'x'},'071':{at:'x'},'074':{at:'x'}};s.weather={date:null,kind:null,stock:1,granted:null,rained:null,seen:[]};localStorage.setItem(k,JSON.stringify(s));});
 await p.reload();await p.evaluate(()=>location.hash='dex');await p.waitForTimeout(500);
 const body=await p.locator('body').textContent();assert.match(body,/下雨小湘|彩虹小湘/);

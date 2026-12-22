@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const key='siang-collector:v1';
 const c=await b.newContext({viewport:{width:360,height:780},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
 const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');await p.locator('#intro-ok').click();
+await p.goto('http://127.0.0.1:8000');await p.locator('#intro-ok').click();await p.locator('#intro').waitFor({state:'hidden'});
 const r=await p.evaluate(async()=>{
   const k=await import('/js/kitchen.js');
   const s={dex:{},affection:{}};k.ensureKitchen(s);s.kitchen.ingredients={strawberry:7,milk:3,caramel:1};

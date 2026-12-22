@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const W=+process.env.W||390;
 const ctx=await b.newContext({viewport:{width:W,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',deviceScaleFactor:process.env.SHOT?2:1});const p=await ctx.newPage();await p.addInitScript(()=>{try{localStorage.setItem('siang-collector:battle-tab:v1','event')}catch{}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto(`http://127.0.0.1:8000/`);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.goto(`http://127.0.0.1:8000/`);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 const team=['001','002','006','012','036','037','044','049','051','117','MO-001','MO-003','MO-009','003','010','016','061','108'];
 await p.evaluate(({team,theme})=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=40;s.tutorial=null;
   s.dex=Object.fromEntries(team.map(n=>[n,{at:'x',dup:2}]));s.battle={stages:{mochi:{clears:1,stars:3,best:1500}},train:{'001':2},badges:20,rest:{'002':new Date(Date.now()+3600e3).toISOString()}};
@@ -12,7 +12,7 @@ await p.evaluate(({team,theme})=>{const k='siang-collector:v1',s=JSON.parse(loca
   s.events={mo:{stages:{'mo-01':{clears:1,stars:3,best:1500}},tokens:0,keepsakes:{'ink-tassel':'x'},story:{'mo-02:before':'x'}}};
   localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:event-start-test',new Date(now-2*3600e3).toISOString());
   if(theme)localStorage.setItem('siang-collector:theme:v1',theme);},{team,theme:process.env.THEME||''});
-await p.reload();await p.waitForTimeout(300);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.reload();await p.waitForTimeout(300);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(async()=>{const E=await import('/js/events.js');E.EVENT_DEFS.mo.start=localStorage.getItem('siang-collector:event-start-test');E.EVENT_DEFS.mo.retired=false;});
 await p.evaluate(()=>document.getElementById('open-battle')?.click());await p.waitForTimeout(500);
 await p.locator('.event-hub [data-event-stage="mo-02"]').click();await p.waitForTimeout(400);

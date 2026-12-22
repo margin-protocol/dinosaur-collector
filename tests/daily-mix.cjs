@@ -5,7 +5,7 @@ const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTou
 const key='siang-collector:v1';const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
 const seed=(ids,extra={})=>p.evaluate(([k,ids,extra])=>{const s=JSON.parse(localStorage.getItem(k));const d=new Date();const pad=n=>String(n).padStart(2,'0');const today=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;s.wishes={date:today,done:[],stage:'young',ids,base:{pets:s.bonus.total.pets||0,greets:0,explores:0,departed:0}};Object.assign(s,extra);localStorage.setItem(k,JSON.stringify(s));},[key,ids,extra]);
 const img=(colors)=>p.evaluate(cols=>{const cv=document.createElement('canvas');cv.width=cv.height=60;const g=cv.getContext('2d');cols.forEach((col,i)=>{g.fillStyle=col;g.fillRect(0,i*60/cols.length,60,60/cols.length);});return cv.toDataURL('image/png').split(',')[1];},colors).then(x=>Buffer.from(x,'base64'));
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.waitForTimeout(400);
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.waitForTimeout(400);
 // a fresh day uses the new mix: one colour-type, one no-photo, one theme
 let s=await save();const mix=await p.evaluate(async()=>{const m=await import('/js/wishes.js');return m.wishesFor(m.todayKey()).map(w=>w.kind);});
 assert(['color','duo','rainbow','bright','dark','morning','night'].includes(mix[0]));assert(['act','quiz'].includes(mix[1]));assert.equal(mix[2],'theme');

@@ -10,7 +10,7 @@ await c.addInitScript(()=>{const fake={endpoint:'https://fcm.googleapis.com/fcm/
 Object.defineProperty(Notification,'permission',{get:()=>'granted'});Notification.requestPermission=async()=>'granted';window.__subbed=false;PushManager.prototype.getSubscription=async function(){return window.__subbed?fake:null;};PushManager.prototype.subscribe=async function(){window.__subbed=true;return fake;};});
 const sent=[];await c.route(/(workers\.dev|127\.0\.0\.1:8787)\/timers/,async r=>{sent.push({url:r.request().url(),body:JSON.parse(r.request().postData()||'{}')});await r.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:'{"ok":true}'});});
 const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.waitForTimeout(500);
+await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.waitForTimeout(500);
 await p.click('#open-center');await p.click('#open-notify');await p.waitForSelector('#notify-dialog[open]');await p.waitForTimeout(300);
 const checked=k=>p.getAttribute(`[data-notify="${k}"]`,'aria-checked');const dis=k=>p.$eval(`[data-notify="${k}"]`,e=>e.disabled);
 assert.equal(await checked('main'),'false');assert.equal(await dis('home'),true,'總開關關著時子開關不能按');
@@ -42,7 +42,7 @@ await p.click('[data-notify="main"]');await p.waitForTimeout(800);assert.equal(a
 await p.click('[data-notify="main"]');await p.waitForTimeout(800);assert.equal(await checked('main'),'false');assert.equal(await p.evaluate(()=>window.__subbed),false);
 assert.deepEqual(errs,[]);
 // 測試服：開關能按，但完全不連後台
-const before=sent.length;const t=await c.newPage();await t.goto('http://127.0.0.1:8000/?test');await t.waitForTimeout(800);if(await t.locator('#intro-ok').isVisible())await t.click('#intro-ok');
+const before=sent.length;const t=await c.newPage();await t.goto('http://127.0.0.1:8000/?test');await t.waitForTimeout(800);if(await t.locator('#intro-ok').isVisible())await t.click('#intro-ok');await t.locator('#intro').waitFor({state:'hidden'});
 await t.evaluate(()=>{document.getElementById('open-notify').click();});await t.waitForTimeout(300);
 assert.match(await t.textContent('#notify-hint'),/測試服/);await t.click('[data-notify="main"]');await t.waitForTimeout(2500);
 assert.equal(await t.getAttribute('[data-notify="main"]','aria-checked'),'true');assert.equal(sent.length,before,'測試服不送');

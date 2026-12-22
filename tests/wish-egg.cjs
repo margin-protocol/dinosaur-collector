@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'}); await c.addInitScript(()=>{globalThis.SIANG_CLASSIC_WISHES=true;});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';
-await p.goto('http://127.0.0.1:8000');await p.locator('#intro-ok').click();
+await p.goto('http://127.0.0.1:8000');await p.locator('#intro-ok').click();await p.locator('#intro').waitFor({state:'hidden'});
 // module-level test of stamp logic via import in page
 const r=await p.evaluate(async()=>{const {completeDaily}=await import('/js/progression.js');const {loadState}=await import('/js/state.js');const {wishesFor,todayKey}=await import('/js/wishes.js');
  const s=loadState();s.wishEgg={stamps:2,stock:0,days:[]};const d=todayKey();const out=wishesFor(d).map(w=>completeDaily(s,d,w.id).stamp);

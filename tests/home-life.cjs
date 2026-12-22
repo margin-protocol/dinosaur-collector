@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const errs=[];const key='siang-collector:v1';
 const c=await b.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Taipei'});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
 await p.clock.install({time:new Date('2026-12-24T22:00:00+08:00')});
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
 await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.hatched=3;s.dex={'001':{at:'x'},'044':{at:'x'},'048':{at:'x'}};s.energy=0;s.bonus.gift='2026-12-24';s.bonus.explored='2026-12-24';s.weather={date:'2026-12-24',kind:'rain',stock:0,granted:null};s.gifts.keepsakes=['christmas-2026'];localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:residents:v1',JSON.stringify(['044','048']));},key);
 await p.reload();await p.waitForTimeout(800);

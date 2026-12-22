@@ -4,9 +4,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 for(const W of (process.env.W?[Number(process.env.W)]:[360,390,430])){
 const c=await b.newContext({viewport:{width:W,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',deviceScaleFactor:process.env.SHOT?2:1});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const key='siang-collector:v1';const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
-await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');
+await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 const owned=await p.evaluate(async([k,theme])=>{const {CHARACTERS}=await import('/js/eggs.js');const s=JSON.parse(localStorage.getItem(k));const at='2026-11-10T00:00:00Z';s.dex={};for(const no of Object.keys(CHARACTERS))if(no!=='100')s.dex[no]={at};localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:wish-character:v1','002');localStorage.removeItem('siang-collector:wish-character-recent:v1');if(theme)localStorage.setItem('siang-collector:theme:v1',theme);return Object.keys(s.dex).length;},[key,process.env.THEME||'']);
-await p.reload();await p.waitForTimeout(400);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');
+await p.reload();await p.waitForTimeout(400);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.click('#home-wishes');await p.locator('#wish-portrait[data-presenter]').waitFor({state:'attached'});
 const before=await save();
 const shot=async n=>{if(!process.env.SHOT)return;await p.evaluate(()=>document.activeElement?.blur());await p.waitForTimeout(250);await p.screenshot({path:`${process.env.SHOT}-${W}-${n}.png`});};

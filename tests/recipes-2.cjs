@@ -27,7 +27,7 @@ for(const [key,id,target] of [['moon','moonlit-garden','080'],['rain','rain-gard
  assert.equal(result.eggs.length,1,'reward only once');assert.equal(result.eggs[0].character,target);assert.equal(result.eggs[0].egg,'keepsake');assert.deepEqual(result.history,['old-save-day'],'preserve old history without granting early');
 }
 // 研究室：每組配方一則筆記，切到第 3 則顯示新筆記
-await p.locator('#intro-ok').click();
+await p.locator('#intro-ok').click();await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=4;s.dex={'001':{at:'x'},'007':{at:'x'},'010':{at:'x'}};localStorage.setItem(k,JSON.stringify(s));});
 await p.reload();await p.evaluate(()=>location.hash='research');await p.waitForTimeout(500);
 assert.equal(await p.locator('[data-note]').count(),await p.evaluate(async()=>(await import('/js/recipes.js')).RECIPES.length),'每組配方一張研究筆記');
