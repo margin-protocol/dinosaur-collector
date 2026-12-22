@@ -1,9 +1,10 @@
-// 主頁會動的居民（湘 12/23 選 C，測試服）：點她笑瞇瞇、點貓甩尾、點燈開關；離開主頁就停；減少動態／不支援 WebGL／正式服都維持原立繪
+// 主頁會動的居民（湘 12/23 選 C、「可以大家都有嗎」，測試服）：大家都會呼吸眨眼飄頭髮、點了笑瞇瞇；136 還能點貓甩尾、點燈開關
+// 離開主頁就停；減少動態／不支援 WebGL／沒有動態檔／正式服都維持原立繪
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const open=async({width=390,test=true,ids=['136'],reduce=false,noGl=false}={})=>{
-  const c=await b.newContext({viewport:{width,height:844},deviceScaleFactor:2,timezoneId:'Asia/Taipei',reducedMotion:reduce?'reduce':'no-preference'});
-  const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>{if(/WebGL|GL_/.test(m.text())&&!/ReadPixels|fallback/i.test(m.text()))p.errs.push(m.text());});
+const open=async({width=390,test=true,ids=['136'],reduce=false,noGl=false,without=null}={})=>{
+  const c=await b.newContext({viewport:{width,height:844},deviceScaleFactor:2,timezoneId:'Asia/Taipei',reducedMotion:reduce?'reduce':'no-preference',serviceWorkers:without?'block':'allow'}); // 離線快取抓檔案不經過下面的假回應，要關掉
+  const p=await c.newPage();p.errs=[];if(without) await p.route(`**/assets/rigs/${without}/rig.json`,r=>r.fulfill({status:404,body:'沒有'}));p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>{if(/WebGL|GL_/.test(m.text())&&!/ReadPixels|fallback/i.test(m.text()))p.errs.push(m.text());});
   await p.addInitScript(([ids,noGl])=>{
     localStorage.setItem('siang-collector:residents:v1',JSON.stringify(ids));localStorage.setItem('siang-test:siang-collector:residents:v1',JSON.stringify(ids));
     if(noGl){const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return /webgl/.test(k)?null:get.call(this,k,...a);};}
@@ -42,15 +43,29 @@ for(const width of [360,390,430]){
   assert.equal(calls,0,'stops off the home page');
   assert.deepEqual(p.errs,[]);await p.context().close();
 }
-// 三位同住
-{const p=await open({ids:['001','136','002']});await p.waitForSelector(live);assert.equal(await p.locator('.resident-static').count(),3);assert.equal(await p.locator('.doll.is-live').count(),1);
+const slot=no=>`.resident-slot[data-character="${no}"]`,lives=(p,n)=>p.waitForFunction(n=>document.querySelectorAll('.doll.is-live').length===n,n,{timeout:20000});
+// 三位同住：拆圖層的 136 和大家共用的做法可以一起動
+{const p=await open({ids:['001','136','002']});await lives(p,3);assert.equal(await p.locator('.resident-static').count(),3);
  if(process.env.SHOT) await p.screenshot({path:`${process.env.SHOT}-three.png`});
- // 顯示卡資源被收走：換回原立繪
- await p.locator(live).evaluate(c=>c.getContext('webgl').getExtension('WEBGL_lose_context').loseContext());await p.waitForTimeout(300);
- assert.equal(await p.locator('.doll.is-live').count(),0);assert(await p.locator('.resident-slot[data-character="136"] img').isVisible());assert.deepEqual(p.errs.filter(e=>!/CONTEXT_LOST/.test(e)),[]);await p.context().close();}
+ // 顯示卡資源被收走：只有那位換回原立繪，其他人照樣動
+ await p.locator(live).evaluate(c=>c.getContext('webgl').getExtension('WEBGL_lose_context').loseContext());await lives(p,2);
+ assert.equal(await p.locator(`${slot('136')} .doll.is-live`).count(),0);assert(await p.locator(`${slot('136')} img`).isVisible());assert.deepEqual(p.errs.filter(e=>!/CONTEXT_LOST/.test(e)),[]);await p.context().close();}
+// 大家共用的做法：001 站著的會走、135 帶沙發的留在原地、072 本來就閉著眼
+{const p=await open({ids:['001','135','072']});await lives(p,3);
+ const pic=()=>p.locator(`${slot('135')} .doll`).screenshot(),one=await pic();await p.waitForTimeout(700);assert(!one.equals(await pic()),'135 moves');
+ await p.evaluate(()=>{Math.random=()=>.9;}); // 不要剛好抽到「先休息一下」
+ await p.waitForSelector(`${slot('001')} .resident-static.is-walking`,{timeout:12000});assert.equal(await p.locator(`${slot('001')} .doll__live`).evaluate(c=>getComputedStyle(c).animationName),'doll-hop','walks with the moving picture');
+ await p.waitForTimeout(4500);assert.equal(await p.locator(`${slot('135')} .resident-static`).evaluate(e=>e.style.left),'50%','the sofa stays put');assert.notEqual(await p.locator(`${slot('001')} .resident-static`).evaluate(e=>e.style.left),'50%');
+ for(const [no,hop] of [['001',true],['135',false],['072',true]]){ // 笑瞇瞇；站著的、換不了表情的再跳一下
+  await p.locator(`${slot(no)} .resident-static`).evaluate(e=>e.click());await p.waitForTimeout(150);
+  assert.deepEqual(await p.locator(`${slot(no)} .resident-static`).evaluate(e=>[e.querySelector('.doll__live').dataset.act,e.classList.contains('is-happy')]),['joy',hop],no);}
+ if(process.env.SHOT){await p.waitForTimeout(400);await p.screenshot({path:`${process.env.SHOT}-everyone.png`});}
+ assert.deepEqual(p.errs,[]);await p.context().close();}
+// 還沒做動態檔的居民：維持原立繪，不影響別人
+{const p=await open({ids:['001','002'],without:'001'});await lives(p,1);await p.waitForTimeout(400);assert.equal(await p.locator(`${slot('001')} .doll__live`).count(),0);assert(await p.locator(`${slot('001')} img`).isVisible());assert.deepEqual(p.errs,[]);await p.context().close();}
 // 這幾種都維持原立繪
-for(const o of [{reduce:true},{noGl:true},{test:false}]){const p=await open(o);await p.waitForTimeout(800);const name=JSON.stringify(o);
- assert.equal(await p.locator('.doll__live').count(),0,name);assert(await p.locator('.resident-slot[data-character="136"] img').isVisible(),name);
- await p.locator('.resident-slot[data-character="136"] .resident-static').click();await p.waitForTimeout(200);assert(await p.locator('.resident-dex').count(),name);
+for(const o of [{reduce:true},{noGl:true},{test:false}]){const p=await open({...o,ids:['136','001']});await p.waitForTimeout(800);const name=JSON.stringify(o);
+ assert.equal(await p.locator('.doll__live').count(),0,name);for(const no of ['136','001']) assert(await p.locator(`${slot(no)} img`).isVisible(),`${name} ${no}`);
+ await p.locator(`${slot('136')} .resident-static`).click();await p.waitForTimeout(200);assert(await p.locator('.resident-dex').count(),name);
  assert.deepEqual(p.errs,[],name);await p.context().close();}
-console.log('home-rig: moves, lamp/cat/smile taps, stops off home, falls back, live server untouched PASS');await b.close();})().catch(e=>{console.error(e);process.exit(1)});
+console.log('home-rig: everyone moves, lamp/cat/smile taps, scenes stay put, stops off home, falls back, live server untouched PASS');await b.close();})().catch(e=>{console.error(e);process.exit(1)});

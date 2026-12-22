@@ -35,7 +35,7 @@ export function welcomeResident(no, dex) {
 const reduceMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 // 靜態立繪的「紙偶」動畫：呼吸、一跳一跳地在地板上走、轉身翻面；不需要額外素材
-// 有拆圖的居民（home-rig-data.js）改用會動的畫布：連沙發一起的場景不走路；畫不出來就退回紙偶
+// 畫得出來就換成會動的畫布（home-rig.js）：帶場景的（沙發、車子、舞台）留在原地動，其他人照樣走來走去；畫不出來就退回紙偶
 function createDoll(no, portrait) {
   const doll = portrait.querySelector('.doll');
   const rig = rigFor(no);
@@ -43,7 +43,7 @@ function createDoll(no, portrait) {
   let x = 0.5; let timer = null; let running = false; let facing = 1;
   const place = (ms) => { portrait.style.transitionDuration = `${ms}ms`; portrait.style.left = `${x * 100}%`; };
   function step() {
-    if (!running || live) return;
+    if (!running || live?.still()) return;
     if (reduceMotion() || Math.random() < 0.45) { schedule(3500 + Math.random() * 4500); return; }
     const target = 0.3 + Math.random() * 0.4;
     const dist = Math.abs(target - x);
@@ -61,8 +61,8 @@ function createDoll(no, portrait) {
     start() { if (running) return; running = true; live?.start(); schedule(1500 + Math.random() * 2500); },
     stop() { running = false; clearTimeout(timer); live?.stop(); portrait.classList.remove('is-walking'); },
     destroy() { this.stop(); live?.destroy(); },
-    // 會動的居民自己有反應（笑瞇瞇、貓甩尾、開關燈），回傳 true 就不用再跳一下
-    react(event) { if (!live?.live()) return false; if (event) live.tap(event); else live.joy(); return true; },
+    // 會動的居民自己有反應（笑瞇瞇、貓甩尾、開關燈）；帶場景又有笑臉的回傳 true，不用再整張跳一下
+    react(event) { if (!live?.live()) return false; if (event) live.tap(event); else live.joy(); return live.still() && live.smiles(); },
   };
 }
 
@@ -178,7 +178,7 @@ export function createRoom(host, onGreet, onPet = () => {}) {
         const lane = document.createElement('div');
         lane.className = `resident-slot resident-slot--${index}`;
         lane.dataset.character = no;
-        if (rigFor(no)) lane.classList.add('is-scene');
+        if (rigFor(no)?.hits) lane.classList.add('is-scene'); // 有東西可以點的往左站一點
         let portrait; let doll = null;
         {
           portrait = document.createElement('button');

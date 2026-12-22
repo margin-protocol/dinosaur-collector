@@ -32,6 +32,16 @@ python3 tools/resident-art.py 原圖.jpg 輸出.webp --white   # 白底原圖
 不是用這支工具放的圖，或之後換了立繪，跑一次 `python3 tools/resident-thumbs.py` 補小圖；忘了的話 tests/resident-thumbs.mjs 會擋。
 去背邊緣（頭髮、頭紗、半透明）還是要人看，有疑慮就做 A／B 兩版比較圖讓湘挑（117 就是這樣決定保留背景的）。
 
+**讓新居民在主頁也會動**（湘 12/23「可以大家都有嗎」；eggs.js 加好居民之後做，兩分鐘）：
+
+```
+python3 tools/home-rig/make.py look 160      # 放大臉、附座標格線，讀兩隻眼睛的眼頭和眼尾
+python3 tools/home-rig/make.py add 160 --eyes 左眼頭x,y,左眼尾x,y,右眼頭x,y,右眼尾x,y   # 左右是畫面上的左右；圖裡有沙發、車子、背景的加 --scene
+```
+
+做完打開 `/tmp/home-rig/check-0.png` 看眨眼和笑臉乾不乾淨，跟 `assets/rigs/160/`、`tools/home-rig/people.json` 一起推。閉著眼的、動物、只露一隻眼的怎麼寫，看 make.py 開頭。
+沒做不會壞，主頁會用原本的立繪。同一位換了立繪，跑 `make.py 160` 重做；臉的位置變了就重新 look、add。忘了的話 tests/home-rig-files.mjs 會擋。
+
 ## 3. 要填的格子（12 個檔）
 
 | 檔案 | 填什麼 |

@@ -57,7 +57,7 @@ body[data-view="home"] .app { height:auto; min-height:max(760px,100svh); overflo
 .doll.is-live .doll__live { opacity:1; }
 .doll.is-live img { visibility:hidden; }
 .doll__shadow { position:absolute; left:30%; right:30%; bottom:6%; height:5%; border-radius:50%; background:radial-gradient(#0008,#0000 70%); }
-.resident-static.is-walking img { animation:doll-hop .46s ease-in-out infinite !important; transform-origin:50% 95%; }
+.resident-static.is-walking img,.resident-static.is-walking .doll__live { animation:doll-hop .46s ease-in-out infinite !important; transform-origin:50% 95%; }
 .resident-static.is-happy { animation:doll-happy .6s ease-out; }
 .resident-static.is-squished { animation:doll-squish .65s ease-out; transform-origin:50% 100%; }
 @keyframes doll-squish { 0%,100% { transform:translateX(-50%); } 25% { transform:translateX(-50%) scale(1.12,.78); } 55% { transform:translateX(-50%) scale(.95,1.06); } 80% { transform:translateX(-50%) scale(1.02,.98); } }
