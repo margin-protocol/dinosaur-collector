@@ -64,7 +64,7 @@ function pow2(img) {
 
 async function createRig(canvas, def, base = '') {
   const imgs = await Promise.all(def.layers.map(l => l.img || new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = base + l.src; })));
-  const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true });
+  const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); // 邊緣本來就是透明的，不用再抗鋸齒，省手機記憶體
   if (!gl) return null; // 不支援就繼續用原本的立繪
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); return s; };
   const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(prog, 0, 'uv'); gl.linkProgram(prog); gl.useProgram(prog);
@@ -121,7 +121,7 @@ function blinker(min, max, len) {
   };
 }
 
-// 在 .doll 裡的原立繪上面疊一張會動的畫布。準備好（畫出第一格）才換上去；失敗就呼叫 onFail，畫面維持原立繪。
+// 在 .doll 裡的原立繪上面疊一張會動的畫布。準備好（畫出第一格）才換上去；失敗就呼叫 onFail（畫過才被手機收走的傳 true），畫面維持原立繪。
 export function createLiveDoll(no, def, holder, onFail = () => {}) {
   const canvas = document.createElement('canvas'); canvas.className = 'doll__live'; canvas.setAttribute('aria-hidden', 'true');
   holder.append(canvas);
@@ -154,7 +154,7 @@ export function createLiveDoll(no, def, holder, onFail = () => {}) {
     paint(dt);
   }
   function play() { cancelAnimationFrame(raf); if (!running || !rig) return; last = performance.now(); raf = requestAnimationFrame(frame); }
-  function fail() { if (dead) return; api.destroy(); onFail(); }
+  function fail() { if (dead) return; const taken = Boolean(rig); api.destroy(); onFail(taken); }
   const resize = new ResizeObserver(() => { if (!rig) return; fit(); paint(0); });
   const api = {
     still: () => def !== AUTO && def.still !== false, // 帶場景的不走路

@@ -39,8 +39,20 @@ const reduceMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: red
 function createDoll(no, portrait) {
   const doll = portrait.querySelector('.doll');
   const rig = rigFor(no);
-  let live = rig && createLiveDoll(no, rig, doll, () => { live = null; if (running) schedule(3000); });
+  let live = null; let redraw = Boolean(rig); let lost = 0;
   let x = 0.5; let timer = null; let running = false; let facing = 1;
+  // 切到別的 App 太久或記憶體不夠，手機會把畫布收走：先退回紙偶，兩秒後（或下次回到主頁）重畫，被收走三次就不再試
+  function draw() {
+    if (!redraw) return;
+    redraw = false;
+    live = createLiveDoll(no, rig, doll, (taken) => {
+      live = null; redraw = taken && ++lost < 3;
+      if (!running) return;
+      schedule(3000);
+      if (redraw) setTimeout(() => { if (running) { draw(); live?.start(); } }, 2000);
+    });
+  }
+  draw();
   const place = (ms) => { portrait.style.transitionDuration = `${ms}ms`; portrait.style.left = `${x * 100}%`; };
   function step() {
     if (!running || live?.still()) return;
@@ -58,9 +70,9 @@ function createDoll(no, portrait) {
   function schedule(ms) { clearTimeout(timer); timer = setTimeout(step, ms); }
   place(0);
   return {
-    start() { if (running) return; running = true; live?.start(); schedule(1500 + Math.random() * 2500); },
+    start() { if (running) return; running = true; draw(); live?.start(); schedule(1500 + Math.random() * 2500); },
     stop() { running = false; clearTimeout(timer); live?.stop(); portrait.classList.remove('is-walking'); },
-    destroy() { this.stop(); live?.destroy(); },
+    destroy() { this.stop(); redraw = false; live?.destroy(); },
     // 會動的居民自己有反應（笑瞇瞇、貓甩尾、開關燈）；帶場景又有笑臉的回傳 true，不用再整張跳一下
     react(event) { if (!live?.live()) return false; if (event) live.tap(event); else live.joy(); return live.still() && live.smiles(); },
   };

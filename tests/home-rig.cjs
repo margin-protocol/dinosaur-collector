@@ -47,9 +47,12 @@ const slot=no=>`.resident-slot[data-character="${no}"]`,lives=(p,n)=>p.waitForFu
 // 三位同住：拆圖層的 136 和大家共用的做法可以一起動
 {const p=await open({ids:['001','136','002']});await lives(p,3);assert.equal(await p.locator('.resident-static').count(),3);
  if(process.env.SHOT) await p.screenshot({path:`${process.env.SHOT}-three.png`});
- // 顯示卡資源被收走：只有那位換回原立繪，其他人照樣動
+ // 畫布被手機收走：那位先換回原立繪，其他人照樣動；兩秒後重畫
  await p.locator(live).evaluate(c=>c.getContext('webgl').getExtension('WEBGL_lose_context').loseContext());await lives(p,2);
- assert.equal(await p.locator(`${slot('136')} .doll.is-live`).count(),0);assert(await p.locator(`${slot('136')} img`).isVisible());assert.deepEqual(p.errs.filter(e=>!/CONTEXT_LOST/.test(e)),[]);await p.context().close();}
+ assert.equal(await p.locator(`${slot('136')} .doll.is-live`).count(),0);assert(await p.locator(`${slot('136')} img`).isVisible());await lives(p,3);
+ // 離開主頁時被收走：回到主頁再畫
+ await p.evaluate(()=>document.querySelector('#enter-incubator').click());await p.waitForTimeout(300);await p.locator(live).evaluate(c=>c.getContext('webgl').getExtension('WEBGL_lose_context').loseContext());await lives(p,2);await p.waitForTimeout(2300);assert.equal(await p.locator('.doll.is-live').count(),2,'waits until home again');
+ await p.goBack();await lives(p,3);assert.deepEqual(p.errs.filter(e=>!/CONTEXT_LOST/.test(e)),[]);await p.context().close();}
 // 大家共用的做法：001 站著的會走、135 帶沙發的留在原地、072 本來就閉著眼
 {const p=await open({ids:['001','135','072']});await lives(p,3);
  const pic=()=>p.locator(`${slot('135')} .doll`).screenshot(),one=await pic();await p.waitForTimeout(700);assert(!one.equals(await pic()),'135 moves');
