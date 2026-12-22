@@ -139,7 +139,7 @@ export const STORIES = {
 export const DECOR = {
   table: { name: '六人份的餐桌', cost: 300, fx: { bondMul: 0.1 }, fxText: '一起吃飯的羈絆 +10%', line: '旁白：大哥用第一筆像樣的收入買了這張桌子。三哥站在旁邊，一直在算它多少錢。' },
   note: { name: '冰箱上的紙條', cost: 80, fx: { calm: 10 }, fxText: '惡值高的哥哥被叫回家，比較不會頂嘴', line: '小湘：「夏湘和六個哥哥的家。」旁白：字有點歪，貼在冰箱正中間。' },
-  name: { name: '命名紀錄', cost: 120, fx: { bondAll: 0.05 }, fxText: '全家羈絆 +5%', line: '旁白：六個人開了一晚上的會，最後在紙上寫下兩個字。' },
+  name: { name: '小湘的畫', cost: 120, fx: { bondAll: 0.05 }, fxText: '全家羈絆 +5%', line: '旁白：小湘用蠟筆畫了七個人，大哥拿四個圖釘把它釘在牆上最顯眼的地方。' },
   shoes: { name: '門口鞋櫃', cost: 100, fx: { time: 0.1 }, fxText: '打工回家時間 −10%', line: '旁白：鞋子第一次整整齊齊放在同一扇門後面。' },
   quilt: { name: '疊在一起的兩床棉被', cost: 60, fx: { dinnerEvil: 1 }, fxText: '吃飯時惡值多降 1', line: '小湘：「大哥睡覺會打呼。」杜今朝：「我沒有。」' },
   scallion: { name: '窗台種的蔥', cost: 40, fx: { xiangFund: 0.1 }, fxText: '小湘打工資金 +10%', line: '旁白：巷子裡別人家的窗台種蔥，小湘也想要一盆。' },
@@ -154,7 +154,7 @@ export const DECOR = {
 };
 // 家宅房間裡的位置（湘 12/20 選 A 整頁房間＋C 擺設模式）：x／y＝中心點佔房間寬高的 %，w＝寬度 %；家具圖 assets/xia/decor-<id>.webp 畫好再列進 DECOR_ART
 export const DECOR_SPOT = {
-  name: { x: 58, y: 29, w: 14, short: '命名紀錄' }, mirror: { x: 78, y: 27, w: 10, short: '鏡子' }, scallion: { x: 21, y: 43, w: 8, short: '窗台的蔥' },
+  name: { x: 58, y: 29, w: 14, short: '小湘的畫' }, mirror: { x: 78, y: 27, w: 10, short: '鏡子' }, scallion: { x: 21, y: 43, w: 8, short: '窗台的蔥' },
   puddings: { x: 42, y: 47, w: 12, short: '布丁架' }, firstaid: { x: 8, y: 56, w: 12, short: '急救箱' }, note: { x: 87, y: 50, w: 21, short: '冰箱紙條' },
   osmanthus: { x: 31, y: 55, w: 12, short: '桂花盆栽' }, musicbox: { x: 70, y: 49, w: 10, short: '音樂盒' }, shoes: { x: 13, y: 69, w: 25, short: '鞋櫃' },
   table: { x: 56, y: 62, w: 40, short: '六人份的餐桌' }, fan: { x: 90, y: 68, w: 12, short: '電風扇' },
