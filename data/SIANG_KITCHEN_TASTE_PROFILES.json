@@ -3198,6 +3198,17 @@
         "milk",
         "sakura"
       ]
+    },
+    {
+      "no": "158",
+      "name": "沒什麼事・小湘",
+      "like": "滑順",
+      "dislike": "刺激",
+      "secret_combo": [
+        "milk",
+        "mushroom",
+        "pudding"
+      ]
     }
   ]
 }

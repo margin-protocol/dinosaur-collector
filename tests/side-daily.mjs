@@ -1,9 +1,11 @@
 // 日常支線《今天沒什麼》（湘 12/22 定稿）：testOnly、平凡加成、五個技能破解、隱藏成就、劇本接上
 import assert from 'node:assert/strict';
-{ // 正式服：湘說「上」之前，1/4 那週不會開，照舊重播前一條
-  const side = await import('../js/side.js?live');
-  const w = side.weeklyNow(Date.parse('2027-01-05T12:00:00+08:00'));
-  if (side.SIDE_LINES.daily.testOnly) { assert.equal(w.line.id, 'friends'); assert.equal(w.repeat, true); } else assert.equal(w.line.id, 'daily');
+import { execFileSync } from 'node:child_process';
+{ // 正式服（另開一個程序，才不會先載入沒有測試服居民的 eggs.js）：湘說「上」之前，1/4 那週不會開，照舊重播前一條，158 也不出現
+  const code = `const s = await import('${new URL('../js/side.js', import.meta.url)}'); const e = await import('${new URL('../js/eggs.js', import.meta.url)}');
+    const w = s.weeklyNow(Date.parse('2027-01-05T12:00:00+08:00')); console.log(JSON.stringify([!!s.SIDE_LINES.daily.testOnly, w.line.id, !!w.repeat, !!e.CHARACTERS['158']]));`;
+  const [testOnly, id, repeat, has158] = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8' }));
+  if (testOnly) { assert.equal(id, 'friends'); assert.equal(repeat, true); assert.equal(has158, false); } else assert.equal(id, 'daily');
 }
 globalThis.__SIANG_TEST__ = true;
 const side = await import('../js/side.js');
@@ -47,4 +49,8 @@ const r = side.recordSideRun(st, 'daily', 'day-5', win, ['001', '002', '005']);
 for (const f of ['day-photo', 'day-lazy', 'day-plain']) assert.ok(side.hasFeat(st, f), f);
 assert.ok(r.complete && side.lineCleared(st, 'daily')); assert.equal(r.title, '每天都打來的人'); assert.equal(side.keepsakeCount(st, 'daily'), 5);
 for (const id of ['day-1', 'day-2', 'day-3', 'day-photo', 'day-4', 'day-lazy', 'day-5', 'day-plain', 'day-all']) { const a = ACHIEVEMENTS.filter((x) => x.id === id); assert.equal(a.length, 1, id); assert.equal(a[0].value(st), 1, id); }
+// 通關送 158、再帶著打一次 EX-05
+assert.equal(line.resident, '158'); assert.equal(CHARACTERS['158'].series, 'daily'); assert.ok(!side.hasFeat(st, 'day-kin'));
+side.recordSideRun(st, 'daily', 'day-5', win, ['158', '001', '002']); assert.ok(side.hasFeat(st, 'day-kin'));
+assert.equal(ACHIEVEMENTS.find((x) => x.id === 'day-kin').value(st), 1);
 console.log('side-daily PASS');

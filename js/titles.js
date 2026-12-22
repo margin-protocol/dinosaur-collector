@@ -150,7 +150,7 @@ export function wearTitle(state, key) {
 // 湘 11/27 畫了五枚（assets/badges/<系列>.webp）；還沒有支線的系列也先擺出來，標「之後開放」
 // 湘 12/10：節日系列居民太少，徽章那格換成「日常」（順序照支線輪替）。日常徽章圖還沒畫，先用圖示代替
 export const BADGE_SERIES = ['county', 'animals', 'weather', 'friends', 'daily'];
-const BADGE_ART = new Set(['county', 'animals', 'weather', 'friends']); // 有 assets/badges/<系列>.webp 的
+const BADGE_ART = new Set(['county', 'animals', 'weather', 'friends', 'daily']); // 有 assets/badges/<系列>.webp 的
 export const badgeArt = (series) => (BADGE_ART.has(series) ? `assets/badges/${series}.webp` : null);
 export function seriesBadges(state) {
   const seen = new Set(); const out = [];

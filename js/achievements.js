@@ -201,6 +201,7 @@ export const ACHIEVEMENTS = [
     { id: 'day-lazy', group: '隱藏', title: '沒有，就躺', hint: '？？？', reveal: '只派一位居民擊敗紀錄官・空白', goal: 1, value: (s) => (hasFeat(s, 'day-lazy') ? 1 : 0), reward: 50, secret: true },
     { id: 'day-5', group: '隱藏', title: '分兩次搬', hint: '？？？', reveal: '擊敗摘要之主・總結', goal: 1, value: (s) => (stageWon(s, 'daily', 'day-5') ? 1 : 0), reward: 50, secret: true },
     { id: 'day-plain', group: '隱藏', title: '平凡的三個人', hint: '？？？', reveal: '三位都是 N 或 R 居民，擊敗摘要之主・總結', goal: 1, value: (s) => (hasFeat(s, 'day-plain') ? 1 : 0), reward: 50, secret: true },
+    { id: 'day-kin', group: '隱藏', title: '你咧？', hint: '？？？', reveal: '帶著沒什麼事・小湘再打贏一次 EX-05', goal: 1, value: (s) => (hasFeat(s, 'day-kin') ? 1 : 0), reward: 50, secret: true },
     { id: 'day-all', group: '隱藏', title: '那要買魚', hint: '？？？', reveal: '完成整條「今天沒什麼」', goal: 1, value: (s) => (lineCleared(s, 'daily') ? 1 : 0), reward: 100, secret: true },
   ] : []),
   // 萬物不標價（皮寶 11/27 企劃）：本週支線 12/14 起

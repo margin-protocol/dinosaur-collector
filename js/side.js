@@ -251,6 +251,7 @@ export const SIDE_LINES = {
     keyArt: 'assets/events/side/daily-key.webp', // 湘 12/22 主視覺（緞帶上的標題字德寶排的；原圖 /mnt/project-files/side-quest/daily/originals/key.png）
     scene: 'assets/scene/side/daily-street.webp',
     finaleBg: 'day-4', // 終章在女兒房間
+    resident: '158', // 湘 12/22 畫的 SSR 沒什麼事・小湘：五關全通＋信物齊送（eggs.js sidePreview）
     intro: '摘要之城的居民每晚十點把今天交出去，隔天早上領回一張比較短的。城裡只留重點，沒有重點的日子會整頁變白。有位女兒每天打電話給爸爸，兩個人都說沒什麼事。這個月，她領回了三十張白紙。',
     mechanic: { icon: '🍚', name: '平凡加成', text: 'N、R 居民在這條支線戰力 +60%。' },
     plainBonus: 0.6, // N、R 居民每位戰力加成（battle.js teamPower）
@@ -685,6 +686,7 @@ export function recordSideRun(state, lineId, stageId, report, nos, { now = new D
     if (report.win) {
       const f = new Set(sd.feats || []);
       if (stageId === 'day-3' && nos.includes('009')) f.add('day-photo');
+      if (stageId === 'day-5' && line.resident && nos.includes(line.resident)) f.add('day-kin');
       if (stageId === 'day-4' && nos.length === 1) f.add('day-lazy');
       if (stageId === 'day-5' && nos.length >= 3 && nos.every((no) => ['N', 'R'].includes(CHARACTERS[no]?.rarity))) f.add('day-plain');
       if (f.size) sd.feats = [...f];
