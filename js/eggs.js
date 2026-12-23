@@ -726,7 +726,7 @@ export function grantMemorialEgg(state, no, from, now = new Date()) {
   return true;
 }
 export const openedSinceLoad = (now = Date.now()) => Object.values(TIMED_HIDDEN).some((t) => now >= t);
-const byNo = (a, b) => (typeof a === 'string' && typeof b === 'string' ? Number(a) - Number(b) || a.localeCompare(b) : 0);
+const byNo = (a, b) => (typeof a === 'string' && typeof b === 'string' ? Number(a) - Number(b) || (a < b ? -1 : Number(a > b)) : 0); // 編號只有大寫英數和 -，直接比就好；localeCompare 第一次用要先載入整套中文排序，開機會慢
 let tableOrder = null; // 居民表在上面就定案了（還沒開放的已經刪掉），排一次就好；光是畫圖鑑就會列出全部居民好幾十遍
 export const CHARACTERS = new Proxy(CHARACTER_TABLE, {
   ownKeys: (t) => (tableOrder ||= Reflect.ownKeys(t).sort(byNo)),

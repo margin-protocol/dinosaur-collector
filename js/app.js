@@ -14,6 +14,7 @@ import * as tiBday from './ti-birthday.js'; // ㄊㄧ生日特別篇（湘 12/7�
 import * as ribbon from './ribbon-day.js'; // 世界愛滋日紀念《與你同席》（湘 12/1）
 import { SIANG_100_THEATER } from './siang-100-theater.js'; // No.100 一萬天小湘好感 Lv.5 劇場（湘 11/29）
 const EVENT_THEATER_SKIN = 'b'; // 活動劇情劇場外觀（湘選；a 劇場／b 水墨卷軸／c 說書頭像）
+await breathe(); // 開機要做的事分成幾小段，中間讓載入畫面和點擊有空回應（12/23）
 buildStories(EVENT_THEATER_SKIN);
 buildNlStories(''); // 冬日奇譚用一般劇場外觀（不是水墨卷軸）
 import { buildSideStories } from './side-theater.js';
@@ -40,7 +41,7 @@ import { unlockedMilestones, allLetters, unreadCount, lockedMilestones, stampLet
 import { chatterLine, canOffer, makeTask, taskProgress, completeTask, TASK_REWARD } from './dino.js';
 import { activeHolidays, HOLIDAYS, TAIWAN_NO, EVENTS, activeEvents, VOTE_DAYS } from './holidays.js';
 import { later, laterPart } from './later.js';
-import { afterBoot } from './after-boot.js';
+import { afterBoot, breathe } from './after-boot.js';
 import { HERO_SHOP } from './badge-heroes.js';
 import { createAmbience, startChats, attachSnackDrag } from './home-life.js';
 import { photoHash, similarPhoto } from './photo-hash.js';
@@ -155,6 +156,7 @@ let saveWarned = false;
 // 12/1：這三件事任何一件出錯，整個遊戲都會停在空白首頁，所以各自包起來，出錯就這次先跳過
 const bootStep = (fn, fallback) => { try { return fn(); } catch (e) { console.error('[siang] 開遊戲結算出錯', e); return fallback; } };
 const initialSave = await updateState(current => ({ homeBond: bootStep(() => homeTick(current, residentsFor(current.dex), todayKey()), null), leftover: bootStep(() => events.settleLeftovers(current, events.eventNow(structuredClone({ clock: current.clock }))), []), diceSupply: bootStep(() => settleSupply(current, events.eventNow(structuredClone({ clock: current.clock }))), null), dragonFix: bootStep(() => (CHARACTERS['DI-001'] ? repairHatchGift(current) : false), false), memorialFix: bootStep(() => [...side.repairLineResidents(current), ...(battle.grantWorkdayResident(current) ? [battle.WORKDAY_RESIDENT] : [])], []) })); // memorialFix：通關紀念蛋漏發的補一顆（湘 12/13）
+await breathe();
 let state = initialSave.state;
 side.setSideClock(() => events.eventNow(structuredClone({ clock: state.clock }))); // 支線開放時間用伺服器校正過的時間
 // 舊存檔搬家（11/25）：存檔裡的照片縮圖搬到手機縮圖倉庫，存檔變小，才不會存不進去、備份也不會超過上限
@@ -1392,7 +1394,9 @@ function renderMaxBondResidents() {
 }
 let dexStale = true; // 圖鑑畫面跟存檔對不上，下次走進圖鑑要重畫
 const shownView = () => document.body.dataset.view;
-function renderAll() {
+// 畫面分兩段畫：先入口和小紅點，再頁面內容。平常一次畫完；開機時兩段中間讓瀏覽器喘口氣（12/23）
+function renderAll() { renderBadges(); renderPages(); }
+function renderBadges() {
   if ($('open-dice')) $('open-dice').hidden = !diceOn(state);
   if ($('home-dice')) $('home-dice').hidden = !diceOn(state) && !tideOn();
   if (typeof renderHomeSudoku === 'function') try { renderHomeSudoku(); } catch {}
@@ -1410,6 +1414,8 @@ function renderAll() {
   if (document.getElementById('letter-badge')) renderLetterBadge();
   if (document.getElementById('errand-badge')) renderErrandBadge();
   if (document.getElementById('wheel-badge')) renderWheelBadge();
+}
+function renderPages() {
   applyGates(); renderHomeXia(); renderToday();
   if (document.getElementById('snap-count')) renderSnap();
   if (document.getElementById('explore')) $('explore').hidden = !(state.hatched > 0 || Boolean(state.dex['001']));
@@ -4342,7 +4348,11 @@ attachSnackDrag($('snack'), {
 setupThemes({ onOpen: syncRoomActivity, owned: () => new Set([...events.ownedThemes(state), ...(state.shop?.themes || [])]), visible: t => !t.shop || shop.themeOpen(state, t.id) || (state.shop?.themes || []).includes(t.id) });
 const notifyUI = setupNotify({ getState: loadState, onOpen: syncRoomActivity });
 for (const id of ['home-errand', 'open-errands']) $(id).querySelector('svg')?.replaceWith(featureIcon('errand'));
-renderAll();
+await breathe();
+renderBadges();
+await breathe();
+renderPages();
+await breathe();
 renderExplore();
 globalThis.__siangBootDone ? globalThis.__siangBootDone() : (globalThis.__siangBooted = true); // index.html 的開機守門員看這個：首頁畫好了（12/1）
 void afterBoot({ later: [introText, ...lateParts] }).catch(() => {}); // 下一步用得到的圖和文字先準備好（12/23）

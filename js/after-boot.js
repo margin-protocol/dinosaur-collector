@@ -4,6 +4,9 @@
 import { bondCopy } from './affection.js';
 import { watchFonts } from './font-fallback.js';
 
+// 開機分段做：做完一段先讓瀏覽器更新畫面、收點擊，再接下一段。用訊息排隊，分頁在背景時不會像 setTimeout 被拖成一秒一次
+export const breathe = () => new Promise((next) => { const { port1, port2 } = new MessageChannel(); port1.onmessage = () => { port1.close(); next(); }; port2.postMessage(0); });
+
 const quiet = () => new Promise((ok) => (globalThis.requestIdleCallback ? requestIdleCallback(ok, { timeout: 5000 }) : setTimeout(ok, 1500)));
 const saving = () => Boolean(navigator.connection?.saveData); // 玩家開了「節省數據」就不先載
 const firstVisit = () => 'serviceWorker' in navigator && !performance.getEntriesByType('navigation')[0]?.workerStart; // 這次開頁面沒有經過 Service Worker＝第一次來
