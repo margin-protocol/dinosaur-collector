@@ -27,6 +27,9 @@ SOURCES = {
     'JetBrains Mono': ('ofl/jetbrainsmono/JetBrainsMono[wght].ttf', 'calt ccmp frac locl mark'),
 }
 
+# 中文標點整套放在同一個檔（第一個用到標點的檔）：相鄰的標點（像是」。）瀏覽器會縮緊，可是只認得同一個檔裡的字
+MARKS = '、。，．：；！？「」『』（）《》〈〉【】・'
+
 
 def download(url, name=None):
     """下載一次就留在暫存資料夾，重跑不用再抓。"""
@@ -230,6 +233,8 @@ def main():
                 if g.get('files'):
                     want += [chr(c) for _, part in sorted(before.get((name, ws[0]), {}).items()) for c in sorted(part) if c >= 0x2e80 or chr(c) in count]
                 want += [c for c, _ in sorted(count.items(), key=lambda x: (-x[1], x[0]))]
+                if set(want) & set(MARKS) - seen:
+                    want = list(MARKS) + want
                 chars = [c for c in dict.fromkeys(want) if ord(c) in allowed and c not in seen]
                 seen |= set(chars)
                 size = g.get('size') or len(chars) or 1
