@@ -1,6 +1,7 @@
 import { hydrateProgression, reconcileGrowthEnergy } from './progression.js';
 import { IS_TEST, testSeed, testTopUp } from './test-server.js';
 import { restoreFromMirror, mirrorSave, dexCount } from './save-mirror.js';
+import { parseSave } from './save-clean.js';
 // 遊戲進度存在手機本機（Phase 2 會加上備份到私人 repo）
 const KEY = 'siang-collector:v1';
 let volatileState = null;
@@ -29,7 +30,7 @@ export function loadState() {
   let parsed = null;
   try {
     raw = localStorage.getItem(KEY);
-    if (raw) parsed = JSON.parse(raw);
+    if (raw) parsed = parseSave(raw);
     else if (IS_TEST) { // 測試服（?test）第一次打開：送一份全滿存檔（存在 siang-test: 底下，跟正式存檔分開）
       const seeded = hydrateProgression(testSeed(fresh())); saveState(seeded); return seeded;
     }
@@ -72,7 +73,7 @@ export function clearUnreadableSave() {
 }
 // 這份存檔文字讀得懂、補得齊嗎？（還原前先檢查，免得還原了一份打不開的存檔）
 export function checkSaveText(text) {
-  try { const s = hydrateProgression({ ...fresh(), ...JSON.parse(text) }); return { ok: true, state: s }; } catch (e) { return { ok: false, error: e }; }
+  try { const s = hydrateProgression({ ...fresh(), ...parseSave(text) }); return { ok: true, state: s }; } catch (e) { return { ok: false, error: e }; }
 }
 
 const notify = (type) => { try { globalThis.dispatchEvent?.(new Event(type)); } catch {} };

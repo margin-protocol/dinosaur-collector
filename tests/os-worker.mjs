@@ -77,10 +77,11 @@ const reviewer = 'REVIEW-os-test';
 await call('POST', '/admin/claim', null, { hash: crypto.createHash('sha256').update(reviewer).digest('hex'), setup: 'x' });
 assert.equal((await call('GET', '/admin/os')).status, 401);
 assert.equal((await call('GET', '/admin/os', reviewer)).status, 503, '沒設 GH_OS_TOKEN');
-const sub = { endpoint: 'https://fcm.googleapis.com/fcm/send/abc', keys: { p256dh: 'B'.repeat(87), auth: 'a'.repeat(22) } };
+const sub = { endpoint: `https://fcm.googleapis.com/fcm/send/${'a'.repeat(30)}`, keys: { p256dh: 'B'.repeat(87), auth: 'a'.repeat(22) } };
 assert.equal((await call('POST', '/admin/os/push', reviewer, sub)).status, 200);
 assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM push_subs WHERE player = '__os__'").get().n, 1);
 assert.equal((await call('POST', '/admin/os/push', reviewer, { endpoint: 'nope' })).status, 400);
+assert.equal((await call('POST', '/admin/os/push', reviewer, { ...sub, endpoint: 'https://example.com/hook/xxxxxxxxxxxxxxxxxxxxxxxx' })).status, 400, '不是推播服務的網址不收');
 console.log('os-worker ok');
 // 茶水間（12/10）：留言標題拆發言人
 {

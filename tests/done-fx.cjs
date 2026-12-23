@@ -14,7 +14,7 @@ const clear=()=>p.evaluate(()=>{document.querySelectorAll('dialog[open]:not(.dfx
 await clear();
 const skip=p.getByText('先自己逛逛');if(await skip.count()&&await skip.first().isVisible())await skip.first().click();
 await clear();await p.waitForTimeout(2500);await clear();
-const give=fn=>p.evaluate(async f=>{const {updateState}=await import('/js/state.js');await updateState(new Function('s',f));},fn);
+const give=fn=>p.evaluate(`(async()=>{const {updateState}=await import('/js/state.js');await updateState(s=>{${fn}});})()`);
 // 新入圖鑑 → A 小卡
 await give("s.dex['061']={at:'x'};");
 await p.locator('dialog.dfx-card.is-dex[open]').waitFor({timeout:5000});

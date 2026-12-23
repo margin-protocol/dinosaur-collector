@@ -21,7 +21,7 @@ await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.hatched=1;s.d
 await p.reload();await p.waitForTimeout(800);
 await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
 const skip=p.getByText('先自己逛逛');if(await skip.count()&&await skip.first().isVisible())await skip.first().click();
-const give=fn=>p.evaluate(async f=>{const {updateState}=await import('/js/state.js');await updateState(new Function('s',f));},fn);
+const give=fn=>p.evaluate(`(async()=>{const {updateState}=await import('/js/state.js');await updateState(s=>{${fn}});})()`);
 // 收到一顆願望蛋 → 跳小卡
 await give('s.wishEgg.stock+=1;');
 await p.locator('#egg-arrive[open]').waitFor({timeout:4000});

@@ -2,6 +2,8 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<!-- 資安（12/23）：只跑本站的程式檔，玩家寄來的內容夾帶程式也跑不起來。要連新的外部網站，加進 connect-src；檢查用 node tests/run.mjs csp -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://siang-collector-api.a2007014.workers.dev https://api.github.com https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>首席研究員審核室｜BETWEEN THE PAGES</title>

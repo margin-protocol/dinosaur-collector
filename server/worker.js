@@ -201,7 +201,8 @@ export async function sendPush(db, env, player, note) {
    key 是遊戲在這支手機產生的亂數，只存雜湊；同一個 endpoint 之後要帶同一把 key 才能改。 */
 export const TIMER_MAX = 8;
 export const TIMER_AHEAD_MS = 30 * 3600e3; // 最遠排到 30 小時後（出門最長 8 小時、晚上安靜會延到早上）
-// 只收各家推播服務真正會給的網址（主機＋路徑都要對），不收帳密、不收自訂連接埠
+// 只收各家推播服務真正會給的網址（主機＋路徑都要對），不收帳密、不收自訂連接埠。
+// 玩家通知、工作台通知、提醒三個入口都用這一條（12/23）：不然有人可以登記別的網址，讓後台替他一直去敲那個網站
 const TIMER_SERVICES = [
   [/^fcm\.googleapis\.com$/, /^\/(fcm\/send|wp)\/[\w:.~%-]{20,}$/], // Chrome／Android
   [/^android\.googleapis\.com$/, /^\/gcm\/send\/[\w:.~%-]{20,}$/], // 舊版 Chrome
@@ -289,7 +290,6 @@ export async function cleanTimerSubs(env, now = Date.now()) {
 }
 // 昨天以前的次數不用留
 const cleanQuota = (db, now = Date.now()) => db.prepare('DELETE FROM guest_quota WHERE k < ?').bind(taiwanDay(now)).run();
-const validEndpoint = (u) => { try { const x = new URL(u); return x.protocol === 'https:' || (x.hostname === '127.0.0.1' && x.protocol === 'http:'); } catch { return false; } };
 
 /* ---------- 新玩家計數（湘 11/26） ---------- */
 // 遊戲第一次在一支手機打開（全新存檔）時打一次 POST /hello。後台只記「哪一天（台灣時間）、哪個網址、+1」，
@@ -342,6 +342,7 @@ async function addClaim(db, k, limit = 0) {
   return claimCount(db, k);
 }
 export const GIFT_IP_LIMIT = 3;
+export const MAIL_IP_LIMIT = 30; // 手機網路很多人共用一個 IP，抓寬一點
 async function giftClaim(request, db, hash, signed) {
   const k = `gc:${hash}`;
   const limit = Math.max(0, Math.floor(Number(signed?.payload?.limit) || 0));
@@ -371,7 +372,10 @@ async function broadcastRoute(route, request, db) {
   if (m && request.method === 'POST') {
     const row = await db.prepare('SELECT key FROM files WHERE key = ?').bind(`shared/broadcast/${m[1]}.json`).first();
     if (!row) return fail(404, '這封信已經收回了');
-    return json({ ok: true, n: await addClaim(db, `bc:${m[1]}`) });
+    // 人數只是給湘看的，禮物照樣給（發不發由遊戲存檔決定）；同一個網路一天超過次數就不再 +1，免得被一支程式灌水、把資料庫的寫入額度用完
+    const day = taiwanDay(); const k = `bc:${m[1]}`;
+    if (!(await bump(db, `${day}|bc|${m[1]}|${await netKey(request, day)}`, MAIL_IP_LIMIT))) return json({ ok: true, n: await claimCount(db, k) });
+    return json({ ok: true, n: await addClaim(db, k) });
   }
   m = route.match(/^\/giftcode\/([0-9a-f]{64})(\/claim)?$/);
   if (!m) return null;
@@ -777,7 +781,7 @@ async function osRoute(route, request, env, db) {
   if (route === '/admin/os/push' && request.method === 'POST') {
     const body = await request.json().catch(() => ({}));
     const p256dh = body.keys?.p256dh; const auth = body.keys?.auth;
-    if (!validEndpoint(body.endpoint) || String(body.endpoint).length > 1000 || !/^[\w-]{80,100}$/.test(p256dh || '') || !/^[\w-]{16,32}$/.test(auth || '')) return fail(400, '通知設定格式不對');
+    if (!timerEndpointOk(body.endpoint, env) || String(body.endpoint).length > 1000 || !/^[\w-]{80,100}$/.test(p256dh || '') || !/^[\w-]{16,32}$/.test(auth || '')) return fail(400, '通知設定格式不對');
     await db.prepare('INSERT INTO push_subs (endpoint, player, p256dh, auth, created) VALUES (?, ?, ?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET player = excluded.player, p256dh = excluded.p256dh, auth = excluded.auth').bind(body.endpoint, '__os__', p256dh, auth, new Date().toISOString()).run();
     await db.prepare("DELETE FROM push_subs WHERE player = '__os__' AND endpoint NOT IN (SELECT endpoint FROM push_subs WHERE player = '__os__' ORDER BY created DESC LIMIT 5)").run();
     return json({ ok: true });
@@ -817,7 +821,7 @@ export async function runOsDigest(env, now = Date.now()) {
 async function handle(request, env, ctx) {
   const db = env.DB;
   const url = new URL(request.url);
-  const route = decodeURIComponent(url.pathname);
+  let route; try { route = decodeURIComponent(url.pathname); } catch { return fail(400, '網址不對'); }
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (route === '/' || route === '/health') return json({ ok: true, app: 'siang-collector' });
   if (!schemaReady) { await ensureSchema(db); schemaReady = true; }
@@ -849,7 +853,7 @@ async function handle(request, env, ctx) {
     if (who.role !== 'player') return fail(403, '只有玩家的手機可以開通知');
     const body = await request.json().catch(() => ({}));
     const p256dh = body.keys?.p256dh; const auth = body.keys?.auth;
-    if (!validEndpoint(body.endpoint) || String(body.endpoint).length > 1000 || !/^[\w-]{80,100}$/.test(p256dh || '') || !/^[\w-]{16,32}$/.test(auth || '')) return fail(400, '通知設定格式不對');
+    if (!timerEndpointOk(body.endpoint, env) || String(body.endpoint).length > 1000 || !/^[\w-]{80,100}$/.test(p256dh || '') || !/^[\w-]{16,32}$/.test(auth || '')) return fail(400, '通知設定格式不對');
     const { results } = await db.prepare('SELECT COUNT(*) AS n FROM push_subs WHERE player = ?').bind(who.player).all();
     if ((results[0]?.n || 0) >= 10) await db.prepare('DELETE FROM push_subs WHERE endpoint IN (SELECT endpoint FROM push_subs WHERE player = ? ORDER BY created LIMIT 1)').bind(who.player).run();
     await db.prepare('INSERT INTO push_subs (endpoint, player, p256dh, auth, created) VALUES (?, ?, ?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET player = excluded.player, p256dh = excluded.p256dh, auth = excluded.auth').bind(body.endpoint, who.player, p256dh, auth, new Date().toISOString()).run();
