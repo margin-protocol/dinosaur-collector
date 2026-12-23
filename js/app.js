@@ -52,7 +52,7 @@ import { putThumb, getThumb, dropThumb, showThumb, thumbKeyFor, offloadThumbs, s
 import { sendMail, mailBase, mailName, mailNote, mailboxFull, takeBack, takeBackBox, keepThumb, pastKeep, sentAt, whyNot } from './take-back.js'; // 寄給湘的照片：寄出去、收回來（湘 12/23）
 import * as eggTrade from './egg-trade.js'; // 蛋拿去換（湘 12/10）
 import { offersFor, pickable, exchange, pickCost, cheapestPick, PICK_COSTS, PICK_TIERS, FOSSIL_ENERGY, dateLeft } from './fossils.js';
-import { CANDY_TIERS, CANDY_PRICES, CANDY_WEEKLY, MERGE_CANDY, candyCount, grantDupCandy, nextStarCost, feedCandy, mergeCandy, buyCandy, buyLeft } from './candy.js';
+import { CANDY_TIERS, CANDY_PRICES, CANDY_WEEKLY, MERGE_CANDY, UR_CANDY_FOSSILS, candyCount, candyNeed, spareCandy, grantDupCandy, nextStarCost, feedCandy, mergeCandy, canSwapCandy, swapCandy, buyCandy, buyLeft } from './candy.js';
 import { FLAVORS, makeOffer, eggLabel, naughtyRequest, NAUGHTY_BONUS } from './egg-traits.js';
 import { ACHIEVEMENTS, ACHIEVEMENT_GROUPS, achievementStatus, claimAchievement } from './achievements.js';
 import { RECIPES } from './recipes.js';
@@ -3728,28 +3728,43 @@ $('night-shop-buy').addEventListener('click', async () => {
   if (t.result) restart($('chip-fossil'), 'is-bump');
   openFossils();
 });
-// 星光糖罐（湘 11/26）：每種糖持有幾顆、3 顆合成高一階、用化石買（每種每週 3 顆）
+// 星光糖罐（湘 11/26）：每種糖持有幾顆、3 顆合成高一階、用化石買（每種每週 3 顆）。
+// 12/23：糖堆多了點不完 → 可以選一次合幾份；最高階的 UR 糖，認識的 UR 都 ★5 之後可以換化石
+let candyBatch = 1; // 1、5 份，或 'spare'＝多的全部（留下讓認識的居民都 ★5 要用的）
+const candyTimes = (r, per) => Math.min(candyBatch === 'spare' ? Infinity : candyBatch, Math.floor((candyBatch === 'spare' ? spareCandy(state, CHARACTERS, r) : candyCount(state, r)) / per));
 function renderCandyJar() {
-  $('candy-jar-note').textContent = `已經 ★5 的居民再遇見，會變成 2 顆同稀有度的糖，可以在圖鑑餵給同稀有度的居民升星。${MERGE_CANDY} 顆可以合成 1 顆高一階。`;
+  $('candy-jar-note').textContent = `已經 ★5 的居民再遇見，會變成 2 顆同稀有度的糖，可以在圖鑑餵給同稀有度的居民升星。${MERGE_CANDY} 顆可以合成 1 顆高一階；認識的 UR 都 ★5 之後，UR 糖可以換化石。`;
+  for (const b of $('candy-jar-batch').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.batch === String(candyBatch)));
+  $('candy-jar-spare').hidden = candyBatch !== 'spare';
   // 湘 11/26：原本一列塞三樣太擠 → A 一種一列：上面糖名＋持有，下面合成／買兩顆一樣大的按鈕
   $('candy-jar-rows').replaceChildren(...CANDY_TIERS.map((r, i) => {
-    const have = candyCount(state, r); const top = i === CANDY_TIERS.length - 1; const left = buyLeft(state, r); const price = CANDY_PRICES[r];
+    const have = candyCount(state, r); const top = i === CANDY_TIERS.length - 1; const left = buyLeft(state, r); const price = CANDY_PRICES[r]; const need = candyNeed(state, CHARACTERS, r);
     const row = el('div', 'candy-jar__row');
-    const head = el('div', 'candy-jar__head'); head.append(el('b', null, `🍬 ${r} 糖`), el('small', null, `持有 ${have} 顆`));
-    const merge = Object.assign(el('button', 'candy-jar__merge', top ? '最高階' : `合成 ${MERGE_CANDY} → 1 ${CANDY_TIERS[i + 1]}`), { type: 'button', disabled: top || have < MERGE_CANDY }); merge.dataset.merge = r;
+    const head = el('div', 'candy-jar__head'); head.append(el('b', null, `🍬 ${r} 糖`), el('small', null, `持有 ${have} 顆${need === null ? '' : need ? `・全部升滿要 ${need} 顆` : '・都 ★5 了'}`));
+    const swap = top && canSwapCandy(state, CHARACTERS); const n = top ? (swap ? candyTimes(r, 1) : 0) : candyTimes(r, MERGE_CANDY); const show = Math.max(1, n);
+    const none = !n && candyBatch === 'spare' && have >= (top ? 1 : MERGE_CANDY) && need !== 0;
+    const label = top ? (swap ? `${show} 顆換 ${show * UR_CANDY_FOSSILS} 化石` : '滿星後換化石') : none ? '沒有多的' : `合成 ${show * MERGE_CANDY} → ${show} ${CANDY_TIERS[i + 1]}`;
+    const merge = Object.assign(el('button', 'candy-jar__merge', label), { type: 'button', disabled: !n }); merge.dataset[top ? 'swap' : 'merge'] = r;
     const buy = Object.assign(el('button', 'candy-jar__buy', left ? `${price} 化石買 1 顆` : '本週買完了'), { type: 'button', disabled: !left || state.fossils < price }); buy.dataset.buy = r;
     const btns = el('div', 'candy-jar__btns'); btns.append(merge, buy);
     row.append(head, btns); return row;
   }));
   $('candy-jar-left').textContent = `化石購買：每種每週 ${CANDY_WEEKLY} 顆，本週還能買 ${CANDY_TIERS.map(r => `${r} ${buyLeft(state, r)}`).join('・')}`;
 }
+$('candy-jar-batch').addEventListener('click', event => {
+  const b = event.target.closest('[data-batch]'); if (!b) return;
+  candyBatch = b.dataset.batch === 'spare' ? 'spare' : Number(b.dataset.batch); renderCandyJar();
+});
 $('candy-jar-rows').addEventListener('click', async event => {
-  const btn = event.target.closest('[data-merge],[data-buy]'); if (!btn || btn.disabled) return;
-  const merging = Boolean(btn.dataset.merge); const r = btn.dataset.merge || btn.dataset.buy;
-  const t = await updateState(current => merging ? mergeCandy(current, r) : buyCandy(current, r));
-  state = t.state; renderAll();
-  $('fossil-status').textContent = !t.result ? (merging ? '糖不夠喔。' : '化石不夠，或這週已經買完了。') : merging ? `合成了 1 顆 ${t.result.to} 星光糖！（現在 ${candyCount(state, t.result.to)} 顆）` : `買到 1 顆 ${r} 星光糖！（現在 ${candyCount(state, r)} 顆，本週還能買 ${t.result.left} 顆）`;
-  if (t.result && !merging) restart($('chip-fossil'), 'is-bump');
+  const btn = event.target.closest('[data-merge],[data-swap],[data-buy]'); if (!btn || btn.disabled) return;
+  const { merge, swap, buy } = btn.dataset; const r = merge || swap || buy; const times = merge ? candyTimes(r, MERGE_CANDY) : swap ? candyTimes(r, 1) : 1;
+  const t = await updateState(current => merge ? mergeCandy(current, r, times) : swap ? swapCandy(current, CHARACTERS, times) : buyCandy(current, r));
+  state = t.state; renderAll(); const got = t.result;
+  $('fossil-status').textContent = !got ? (buy ? '化石不夠，或這週已經買完了。' : '糖不夠喔。')
+    : merge ? `合成了 ${got.times} 顆 ${got.to} 星光糖！（現在 ${candyCount(state, got.to)} 顆）`
+      : swap ? `${got.times} 顆 UR 星光糖換成 ${got.fossils} 化石！（還有 ${candyCount(state, 'UR')} 顆）`
+        : `買到 1 顆 ${r} 星光糖！（現在 ${candyCount(state, r)} 顆，本週還能買 ${got.left} 顆）`;
+  if (got && !merge) restart($('chip-fossil'), 'is-bump');
   openFossils();
 });
 $('chip-fossil').addEventListener('click', () => { if (guide.isUnlocked(state, 'fossils')) openFossils(); else toast(`再認識 ${guide.moreFor(state, 'fossils')} 位，就會打開「化石交換所」。`); });

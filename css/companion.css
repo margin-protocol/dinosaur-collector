@@ -783,6 +783,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .dex-candy__feed:disabled { background:transparent; border:1px dashed var(--t-line,#6d6079); color:var(--t-muted,#d6cadc); cursor:default; }
 .candy-jar { margin:12px 0 0; padding:12px; border:1px solid var(--t-line,#6d6079); border-radius:14px; background:var(--t-raised,#302b3c); color:var(--t-text,#f8f0f6); display:grid; gap:8px; }
 .candy-jar h3 { margin:0; font:400 15px var(--font-display); }
+.candy-jar__note { margin:0; font-size:13px; line-height:1.7; }
 .candy-jar__rows { display:grid; gap:8px; }
 .candy-jar__row { display:grid; gap:8px; padding:10px; border:1px solid var(--t-line,#6d6079); border-radius:12px; }
 .candy-jar__head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
@@ -793,6 +794,13 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .candy-jar__btns button { min-height:36px; border:1px solid var(--t-line,#6d6079); border-radius:10px; padding:6px 8px; background:transparent; color:var(--t-text,#f8f0f6); font:12px var(--font-display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
 .candy-jar__btns .candy-jar__buy { border:0; background:linear-gradient(135deg,#f7b6d2,#c9a7f0); color:#3a2140; }
 .candy-jar__btns button:disabled { opacity:.45; cursor:default; }
+/* 一次合成幾份：糖堆多了不用一次一次點（12/23） */
+.candy-jar__batch { display:flex; align-items:center; gap:6px; }
+.candy-jar__batch span { flex:none; margin-right:2px; font:12px var(--font-display); color:var(--t-muted,#d6cadc); }
+.candy-jar__batch button { flex:1; min-width:0; min-height:36px; border:1px solid var(--t-line,#6d6079); border-radius:999px; padding:4px 8px; background:transparent; color:var(--t-text,#f8f0f6); font:12px var(--font-display); white-space:nowrap; cursor:pointer; }
+.candy-jar__batch button[aria-pressed="true"] { border-color:var(--t-accent,#dac1ed); background:var(--t-selected,#44374f); }
+.candy-jar__spare { font-size:11px; line-height:1.6; color:var(--t-muted,#d6cadc); }
+.candy-jar__spare[hidden] { display:none; }
 .night-shop__buy { min-height:36px; border:0; border-radius:10px; padding:6px 8px; background:linear-gradient(135deg,#a9b8f5,#c9a7f0); color:#262046; font:12px var(--font-display); cursor:pointer; }
 .night-shop__buy:disabled { opacity:.45; cursor:default; }
 
