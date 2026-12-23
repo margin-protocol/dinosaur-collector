@@ -2119,7 +2119,8 @@ $('residents-list').addEventListener('click', event => {
   renderHome(); renderResidents(); tutorial.render();
   $('residents-list').querySelector(`[data-no="${no}"]`)?.focus({ preventScroll: true });
 });
-for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', syncRoomActivity);
+// 視窗打開、關掉都在這裡抓（12/23）：稱號小卡、巡邏寶箱這些臨時做的視窗，關掉就整張拿走，不會來說一聲，首頁會一直停著
+new MutationObserver(syncRoomActivity).observe(document.body, { subtree: true, attributeFilter: ['open'] });
 $('residents-auto').addEventListener('click', () => { const on = !autoSwapOn(); setAutoSwap(on); $('residents-auto').setAttribute('aria-checked', String(on)); });
 $('back-home').addEventListener('click', () => showView('home'));
 $('open-center').addEventListener('click', () => {

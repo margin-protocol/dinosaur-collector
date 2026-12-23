@@ -22,6 +22,9 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     await p.evaluate((x) => document.getElementById(x).click(), id); await until('#companion-room', false, `${id} 打開時，後面還在動`);
     await close(); await until('#companion-room', true, '視窗關掉要接著動');
   }
+  // 臨時做的視窗（稱號小卡、巡邏寶箱）：打開也要停，關掉就整張拿走，首頁還是要接著動
+  await p.evaluate(() => { const d = document.createElement('dialog'); d.id = 'made-now'; document.body.append(d); d.showModal(); }); await until('#companion-room', false, '臨時做的視窗打開時，後面還在動');
+  await p.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); const d = document.getElementById('made-now'); d.close(); d.remove(); }); await until('#companion-room', true, '臨時做的視窗拿走以後，首頁要接著動');
 
   // 圖鑑：看得到的卡才反光，打開居民檔案時先停住；離開圖鑑就不再盯著
   await p.evaluate(() => document.querySelector('button[data-view="dex"]').click()); await close();
