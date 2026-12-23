@@ -71,6 +71,7 @@ body[data-view="incubate"] { background-image:linear-gradient(180deg,#151722c9,#
 .egg-back { align-self:flex-start; min-height:40px; padding:0 4px; border:0; background:none; color:var(--pearl); font:14px var(--font-display); }
 
 .egg-offer { text-align:center; }
+.egg-offer .residents-intro, .offer-egg small { text-wrap:balance; }
 .egg-offer h2 { margin:4px 0; font:400 21px var(--font-display); }
 .egg-offer__list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:8px; }
 .offer-egg { display:flex; flex-direction:column; align-items:center; gap:3px; padding:8px 4px 10px; border:1px solid #8e7d984d; border-radius:12px; background:#25232f; color:var(--ivory); }

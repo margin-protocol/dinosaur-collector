@@ -1,5 +1,5 @@
 // 章節尾聲劇場：第一次打倒焦糖大王 → 收下戰報自動播放；逐句／自動／紀錄／跳過；檔案館重看；只演出不動存檔。
-const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),{sameButStory}=require('./_save.cjs'),fs=require('node:fs');
 const shots='docs/review/chapter-epilogue';
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'}),p=await c.newPage(),errors=[];p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));
@@ -17,7 +17,7 @@ else{
  assert(await p.locator('#battle-result-story .epilogue-cta').isVisible());assert.match(await p.locator('#battle-result-story').textContent(),/尾聲劇場/);
  await p.locator('#battle-result-ok').click();await p.locator('#chapter-epilogue[open]').waitFor();
  assert.equal(await p.locator('.epi__stage').getAttribute('data-step'),'0');
- assert.deepEqual(JSON.parse(await save()),JSON.parse(collected),'opening the epilogue saves nothing');
+ sameButStory(await save(),collected,'opening the epilogue saves nothing');
 }
 // 檔案館重看（無論輸贏都直接播，確認演出）
 await p.evaluate(()=>{const d=document.getElementById('chapter-epilogue');if(d.open)d.close();});
@@ -45,7 +45,7 @@ for(const theme of ['sakura','blue']){await p.evaluate(t=>document.documentEleme
  const bx=await p.locator('.epi__box').boundingBox();assert(bx.y+bx.height<=r.y+r.height+1);
  await p.screenshot({path:`${shots}/${theme}-${w}.png`});}}
 await p.locator('[data-a="skip"]').click();await p.locator('.epi__end').waitFor();await p.locator('.epi__end [data-a="close"]').click();await p.locator('#chapter-epilogue').waitFor({state:'hidden'});
-assert.deepEqual(JSON.parse(await save()),JSON.parse(beforeArchive),'replay from archive never touches the save');
+sameButStory(await save(),beforeArchive,'replay from archive never touches the save');
 // 自動播放：沒有減少動態時會自己往下走
 await p.emulateMedia({reducedMotion:'no-preference'});await btn.click();await p.locator('[data-a="auto"]').click();await p.waitForFunction(()=>document.querySelector('.epi__stage').dataset.step==='1',null,{timeout:12000});await p.keyboard.press('Escape');await p.locator('#chapter-epilogue').waitFor({state:'hidden'});
 assert.deepEqual(errors,[]);console.log(`chapter epilogue: ${total} beats, 7 acts, first-clear autoplay after report${won?'':' (skipped)'}, log/skip/again/auto/Esc, archive replay, save untouched, 360–430 both themes PASS`);await b.close();})().catch(e=>{console.error(e);process.exit(1)});

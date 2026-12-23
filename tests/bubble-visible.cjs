@@ -15,7 +15,7 @@ for(const [no,name] of [['001','原味小湘'],['009','膠卷小湘'],['051','�
   const bx=await el.boundingBox();const cx=bx.x+bx.width/2,cy=bx.y+bx.height*0.35;
   await p.mouse.move(cx,cy);await p.mouse.down();for(let i=0;i<14;i++){await p.mouse.move(cx+(i%2?40:-40),cy,{steps:4});}await p.mouse.up();await p.waitForTimeout(200);
   const r=await p.evaluate(()=>{const b=document.querySelector('.resident-bubble');if(!b)return null;const x=b.getBoundingClientRect();
-    const hit=['today-pill','explore'].map(id=>document.getElementById(id)).filter(e=>e&&!e.hidden).map(e=>e.getBoundingClientRect()).filter(o=>o.width&&o.right>x.left&&o.left<x.right&&o.bottom>x.top&&o.top<x.bottom).length;
+    const hit=['today-strip','explore'].map(id=>document.getElementById(id)).filter(e=>e&&!e.hidden).map(e=>e.getBoundingClientRect()).filter(o=>o.width&&o.right>x.left&&o.left<x.right&&o.bottom>x.top&&o.top<x.bottom).length;
     return {top:x.top,left:x.left,right:x.right,hit,pill:0,vw:document.documentElement.clientWidth};});
   if(!r) continue; seen++;
   assert.equal(r.hit,0,`${w}px ${no}: bubble covered by a button (top ${r.top})`);assert(r.left>=0&&r.right<=r.vw,`${w}px ${no}: off screen`);

@@ -18,6 +18,7 @@
 .tutorial-route li::before { content:'0' counter(journey); position:absolute; left:0; top:0; font:13px/1.8 var(--font-mono); color:#d7bde8; }
 .tutorial-route b,.tutorial-next b { display:block; font:400 15px/1.8 var(--font-display); }
 .tutorial-route span,.tutorial-next p,#tutorial-guide-status { display:block; font:12px/1.9 var(--font-display); color:#ddd4e1; margin:4px 0 0; }
+.tutorial-route span { text-wrap:balance; } .tutorial-next p { text-wrap:pretty; } /* 最後一行不要只剩一兩個字 */
 .tutorial-next { margin:22px 0 16px; padding-top:18px; border-top:1px solid #83718e55; }
 #tutorial-guide-status { margin:14px 0; color:#d2bedf; }
 #tutorial-resume { width:100%; min-height:48px; }

@@ -1,5 +1,5 @@
 // 新玩家的第一次（12/22 健檢 E5＋E8＋E13，湘 12/23 選做）：
-// 收信（附 35 能量）→ 培育 65 / 100 → 一個願望 → 孵化、問「我要怎麼叫你？」→ 派她去便利商店 → 今天到這裡就好、放到主畫面。
+// 收信（附 35 能量）→ 培育 65 / 100 → 一個願望 → 孵化、問「我要怎麼叫你？」→ 派她去便利商店 → 她出門了，先去挑下一顆蛋（或放到主畫面）。
 // - 走到哪一步由存檔推算（stepOf），中途關掉再打開會接在對的畫面
 // - 一次只給一顆按鈕；節日蛋、活動卡、轉盤、數獨這些等第二次打開遊戲才出現（quiet）
 // - 已經在玩的人不會進來。自動化測試預設關閉，tests/first-run.cjs 用 __testFirstRun 打開
@@ -7,7 +7,9 @@ import { WISH_POOL, todayKey, wishById } from './wishes.js';
 import { claimGift } from './energy.js';
 import { ensureDaily } from './progression.js';
 import { depart, isBack } from './errands.js';
-import { GATED, ensureGuide, unlockNew } from './guide.js';
+import { unlockAll, unlockNew } from './guide.js';
+import { checkIn } from './checkin.js';
+import { restartToday } from './today.js';
 import { playerName, setPlayerName, withName, DEFAULT_NAME } from './player-name.js';
 
 export const LETTER_ENERGY = 35; // 信裡附的能量：35 ＋ 見面禮 30 ＋ 一個願望 35 ＝ 第一顆蛋需要的 100
@@ -19,7 +21,7 @@ const met = (s) => s.hatched > 0 || Object.keys(s.dex || {}).length > 0;
 export const wanted = (s) => !automated() && !s.seenIntro && !s.firstRun && !met(s);
 export const running = (s) => Boolean(s.firstRun && !s.firstRun.done);
 
-// meet 可以破殼／feed 手上有能量／wish 去完成願望 → name 問名字 → trip 派她出門 → rest 今天到這裡就好
+// meet 可以破殼／feed 手上有能量／wish 去完成願望 → name 問名字 → trip 派她出門 → rest 她出門了、去挑蛋
 export function stepOf(s, needed) {
   if (!running(s)) return null;
   if (!met(s)) return s.egg.warmth >= needed ? 'meet' : s.energy > 0 ? 'feed' : 'wish';
@@ -34,7 +36,7 @@ export function begin(s, needed, today = todayKey()) {
   s.firstRun = { v: 1, at: new Date().toISOString() };
   s.tutorial = { version: 1, status: 'paused', visitedEgg: true }; // 這條路走完就不用再帶一次；旅程指南還是可以重看
   s.energy += LETTER_ENERGY;
-  const gift = claimGift(s, today);
+  const gift = claimGift(s, today); checkIn(s); // 見面禮和簽到一起（跟平常一樣）
   const poured = Math.max(0, Math.min(s.energy, needed - s.egg.warmth));
   s.energy -= poured; s.egg.warmth += poured; s.player.stats.fed += poured;
   easyWish(s, today);
@@ -57,7 +59,7 @@ export function skipAll(s) {
   s.seenIntro = true;
   s.firstRun = { ...(s.firstRun || { v: 1, at: now }), done: now, skip: true };
   s.tutorial = { version: 1, status: 'paused', visitedEgg: true };
-  const g = ensureGuide(s); g.unlocked = [...new Set([...g.unlocked, ...GATED])];
+  unlockAll(s);
 }
 
 // 第一趟出門：固定去便利商店一小時。回來那句接著「我去買布丁」說
@@ -72,7 +74,7 @@ export function sendOut(s, now = new Date()) {
   return errand;
 }
 // 家裡有她在了，再請小恐龍講「點她、摸摸頭、餵布丁」（舊教學的最後一步）
-const finish = (s) => { if (running(s)) s.firstRun.done = new Date().toISOString(); };
+const finish = (s) => { if (running(s)) { s.firstRun.done = new Date().toISOString(); restartToday(s); } };
 const teachHome = (s) => { if (s.tutorial?.status === 'paused' && !s.firstRun?.skip) s.tutorial.status = 'active'; };
 export const firstTrip = (s) => (s.errands?.active || []).find((e) => e.id === s.firstRun?.trip) || null;
 // 她已經回來、東西還沒交到他手上：別的視窗都排在這張後面
@@ -210,7 +212,7 @@ export function createFirstRun({ getState, save, needed, showView, pour, feed, h
   $('reveal-name-skip').addEventListener('click', () => void named(''));
   $('reveal').addEventListener('close', () => { if (step() === 'name' && !working) void named(''); }); // 返回鍵關掉＝先跳過
 
-  // 5 派她出門、6 今天到這裡就好：同一個視窗換內容
+  // 5 派她出門、6 她出門了，先去挑下一顆蛋（12/23 模擬試玩：這裡寫「今天到這裡就好」太早，五位有四位以為玩完了）：同一個視窗換內容
   function fill({ card, eyebrow, title, line, go, later: alt }) {
     $('first-day-card').replaceChildren(card);
     $('first-day-eyebrow').textContent = eyebrow; $('first-day-title').textContent = title;
@@ -231,10 +233,10 @@ export function createFirstRun({ getState, save, needed, showView, pour, feed, h
     const s = getState(); const trip = firstTrip(s);
     if (!s.firstRun.done) { settled = true; void write(finish); } // 看到這張就算走完，不會再跳第二次
     const back = trip && !isBack(trip) ? `她${clockText(trip.until)} 左右回來，會帶東西給你。` : '她很快就回來，會帶東西給你。';
-    const can = !install.isInstalled() && !inApp();
-    $('first-day').dataset.step = 'rest';
-    fill({ card: tripCard(trip || { place: 'conv', nos: [Object.keys(s.dex)[0]] }), eyebrow: 'SEE YOU LATER', title: '今天到這裡就好',
-      line: can ? `${back}\n想長期照顧她，先把遊戲放到主畫面。` : back, go: can ? '放到主畫面' : '晚點見', later: can ? '先逛逛' : '' });
+    const can = !install.isInstalled() && !inApp(); const pick = Boolean(s.eggOffer);
+    $('first-day').dataset.step = 'rest'; $('first-day').dataset.pick = pick ? '1' : '';
+    fill({ card: tripCard(trip || { place: 'conv', nos: [Object.keys(s.dex)[0]] }), eyebrow: 'SEE YOU LATER', title: '她出門了',
+      line: pick ? `${back}\n等她的時候，先挑下一顆蛋吧。` : back, go: pick ? '去挑蛋' : '晚點見', later: can ? '先把遊戲放到主畫面' : '' });
   }
   async function leaveTrip(sent) {
     if (working) return;
@@ -246,10 +248,9 @@ export function createFirstRun({ getState, save, needed, showView, pour, feed, h
   $('first-day-go').addEventListener('click', () => {
     if ($('first-day').dataset.step === 'trip') { void leaveTrip(true); return; }
     $('first-day').close();
-    if ($('first-day-later').hidden) return;
-    openInstall();
+    if ($('first-day').dataset.pick) showView('incubate');
   });
-  $('first-day-later').addEventListener('click', () => { install.snooze(); $('first-day').close(); });
+  $('first-day-later').addEventListener('click', () => { $('first-day').close(); openInstall(); });
   $('first-day').addEventListener('close', () => { if ($('first-day').dataset.step === 'trip' && step() === 'trip') void leaveTrip(false); else if ($('first-day').dataset.step === 'rest') install.snooze(); });
 
   // 第二次打開：她買完布丁回來了，直接把東西拿給你看（之後的出門照舊，自己去「出門」收）

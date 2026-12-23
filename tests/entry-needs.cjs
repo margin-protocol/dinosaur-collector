@@ -22,7 +22,7 @@ const unfold=()=>p.evaluate(()=>{const m=document.getElementById('home-events-mo
 const line=await cur();const card=p.locator(`.home-event--pv[data-side-pv="${line}"]`);await card.waitFor({state:'attached'});await unfold();await card.waitFor();
 assert.match(await card.innerText(),/打完第 2 章開放/);assert.match(await card.locator('.home-event__go').innerText(),/^看看$/);assert.doesNotMatch(await card.innerText(),/開放了|出發/,'條件沒到不寫出發');
 if(process.env.SHOT){await card.scrollIntoViewIfNeeded();await p.waitForTimeout(400);await card.screenshot({path:`${process.env.SHOT}-card.png`});}
-await p.evaluate(()=>document.getElementById('today-pill')?.click());await p.waitForTimeout(200);assert.doesNotMatch(await p.locator('#today-dialog').innerText().catch(()=>''),/骰命之書/,'還不能玩就不列進今天的事');await quiet();
+await p.locator('#today-strip .today-all').click();await p.waitForTimeout(200);{const t=await p.locator('#today-dialog').innerText();assert.doesNotMatch(t,/翻開《以龍之名》/,'還不能玩就不叫他去玩');if(await p.evaluate(async()=>(await import('/js/dice.js')).storyOpen()))assert.match(t,/看《以龍之名》的開場\s*認識 3 位就能出發/);}await quiet();
 await p.evaluate(()=>document.getElementById('open-dice').click());
 const storyOpen=await p.evaluate(async()=>(await import('/js/dice.js')).storyOpen());
 if(storyOpen){ // 《以龍之名》開放到 12/31 23:59

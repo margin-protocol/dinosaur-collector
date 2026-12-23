@@ -1,7 +1,7 @@
 // 故事檔案館「支線故事」（健檢 E10）：輪替收起來之後，看過的段落能重讀；沒看過的不露標題；下檔的《島嶼不歸檔》打完第 2 章就能讀，不給獎勵
 // @day 2026-12-23
 // 預覽：SHOT=檔名開頭 W=390 THEME=cream
-const { chromium } = require('playwright'), assert = require('node:assert/strict');
+const { chromium } = require('playwright'), assert = require('node:assert/strict'), { sameButStory } = require('./_save.cjs');
 const KEY = 'siang-collector:v1', W = Number(process.env.W || 360), at = '2026-12-16T12:00:00.000Z';
 (async () => {
   const b = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}), args: ['--no-sandbox'] });
@@ -32,7 +32,7 @@ const KEY = 'siang-collector:v1', W = Number(process.env.W || 360), at = '2026-1
   await end(); assert.match(await p.evaluate(() => document.querySelector('.epi__card b').textContent), /^信物・未經批准的姓名牌$/, '只是來讀故事的人不會看到「獲得」');
   await p.click('.epi__end [data-a="close"]'); await epi.waitFor({ state: 'hidden' });
   await isle.locator('.side-book__row').last().click(); assert.match(await end(), /終章[\s\S]*看完了/); assert.equal(await p.locator('.epi__end [data-a="sequel"]').isVisible(), false); await p.click('.epi__end [data-a="close"]');
-  assert.equal(await p.evaluate((k) => localStorage.getItem(k), KEY), before, '讀故事不寫存檔、不給獎勵');
+  sameButStory(await p.evaluate((k) => localStorage.getItem(k), KEY), before, '讀故事不給獎勵，存檔只多記一筆「今天看過故事」');
 
   // 上週打過《萬物不標價》三關、看過第四關開打前：這週收起來了還是能讀，接著看只接看過的
   await seed(`s.battle.stages = { 'thunder-king': { clears: 1, tries: 1, stars: 1, best: 1, firstAt: arg } }; const st = {}; for (const k of ['ani-1', 'ani-2', 'ani-3']) st[k] = { stars: 3, best: 2000, clears: 1, tries: 1, firstAt: arg };

@@ -149,7 +149,7 @@ export function createRoom(host, onGreet, onPet = () => {}) {
     if (r.left < from) b.style.left = `${parseFloat(b.style.left) + (from - r.left)}px`;
     else if (r.right > to) b.style.left = `${parseFloat(b.style.left) - (r.right - to)}px`;
     r = b.getBoundingClientRect();
-    const blockers = ['today-pill', 'explore', 'home-subtitle', 'wall-photo'].map((id) => document.getElementById(id)).filter((el) => el && !el.hidden)
+    const blockers = ['today-strip', 'explore', 'home-subtitle', 'wall-photo'].map((id) => document.getElementById(id)).filter((el) => el && !el.hidden)
       .map((el) => el.getBoundingClientRect()).filter((o) => o.width && o.right > r.left && o.left < r.right && o.top < r.bottom);
     const safeTop = Math.max(8, ...blockers.map((o) => o.bottom + 6));
     if (r.top < safeTop) b.style.bottom = `${parseFloat(b.style.bottom) - (safeTop - r.top)}px`;
