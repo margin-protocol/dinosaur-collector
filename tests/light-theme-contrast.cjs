@@ -57,7 +57,7 @@ async function contrastFailures(page,scope){return page.locator(scope).evaluate(
  // The light stylesheet must not restyle the original dark palettes.
  await open('#open-themes');await p.locator('[data-palette="blue"]').click();await close();await nav('dex');
  const styles=()=>p.evaluate(()=>['.dex__card','.dex__name','.battle-stage-card','.wheel-stake','.dex-bond__unlocks li','.whats-new__entry h3'].map(q=>{const e=document.querySelector(q);if(!e)return null;const s=getComputedStyle(e);return [s.color,s.backgroundColor,s.opacity]}));
- const dark=await styles();await p.evaluate(()=>document.querySelector('link[href="css/light-theme.css"]').sheet.disabled=true);assert.deepEqual(await styles(),dark,'dark palette styles preserved');await p.evaluate(()=>document.querySelector('link[href="css/light-theme.css"]').sheet.disabled=false);
+ const dark=await styles();await p.evaluate(()=>document.querySelector('link[rel="stylesheet"][href="css/light-theme.css"]').sheet.disabled=true);assert.deepEqual(await styles(),dark,'dark palette styles preserved');await p.evaluate(()=>document.querySelector('link[rel="stylesheet"][href="css/light-theme.css"]').sheet.disabled=false);
  assert.equal(await p.evaluate(()=>localStorage.getItem('siang-collector:v1')),stable,'readability review changes no game progress');assert.deepEqual(errors,[]);
  console.log(`${width}px: all four light palettes audited`);await c.close();}
  await b.close();if(allFailures.length){console.log(JSON.stringify(allFailures,null,2));throw new Error(`${allFailures.length} low-contrast text samples`)}console.log('Light themes: rendered text contrast, key screens and statuses, no overflow, unchanged progress PASS');
