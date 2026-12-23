@@ -701,8 +701,8 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .mission-swap:disabled { opacity:.6; border-style:solid; }
 
 /* ---------- 好感 Lv5 閃光卡 ---------- */
-/* 1. 圖鑑卡片：一道金光每隔幾秒斜斜掃過 */
-.dex__card.is-shiny::before { content:""; position:absolute; inset:-40% -60%; z-index:2; pointer-events:none; background:linear-gradient(115deg, transparent 40%, #fff6dc00 42%, #fff6dcaa 48%, #ffffffdd 50%, #fff6dcaa 52%, transparent 58%); transform:translateX(-70%); animation:shiny-sweep 3.8s ease-in-out infinite; mix-blend-mode:screen; }
+/* 1. 圖鑑卡片：一道金光每隔幾秒斜斜掃過（看得到的卡才有，app.js dexShine） */
+.dex__card.is-shiny.is-near::before { content:""; position:absolute; inset:-40% -60%; z-index:2; pointer-events:none; background:linear-gradient(115deg, transparent 40%, #fff6dc00 42%, #fff6dcaa 48%, #ffffffdd 50%, #fff6dcaa 52%, transparent 58%); transform:translateX(-70%); animation:shiny-sweep 3.8s ease-in-out infinite; animation-delay:var(--beat, 0s); mix-blend-mode:screen; }
 @keyframes shiny-sweep { 0%,55% { transform:translateX(-70%); } 85%,100% { transform:translateX(70%); } }
 /* 2. 圖鑑詳細頁：立繪旁邊飄著閃爍的小星星 */
 .dex-detail__art { position:relative; }
@@ -728,7 +728,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .maxbond-sparks i:nth-child(5) { left:92%; animation-delay:3.3s; width:8px; height:8px; }
 @keyframes maxbond-rise { 0% { opacity:0; transform:translateY(0) scale(.5); } 15% { opacity:1; transform:translateY(-12px) scale(1); } 45% { opacity:0; transform:translateY(-46px) scale(.6) rotate(60deg); } 100% { opacity:0; } }
 @media (prefers-reduced-motion:reduce) {
-  .dex__card.is-shiny::before { animation:none; opacity:0; }
+  .dex__card.is-shiny.is-near::before { animation:none; opacity:0; }
   .shiny-stars i { animation:none; opacity:.8; }
   .maxbond-sparks { display:none; }
 }

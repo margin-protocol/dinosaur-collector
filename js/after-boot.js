@@ -7,7 +7,7 @@ import { watchFonts } from './font-fallback.js';
 // 開機分段做：做完一段先讓瀏覽器更新畫面、收點擊，再接下一段。用訊息排隊，分頁在背景時不會像 setTimeout 被拖成一秒一次
 export const breathe = () => new Promise((next) => { const { port1, port2 } = new MessageChannel(); port1.onmessage = () => { port1.close(); next(); }; port2.postMessage(0); });
 
-const quiet = (wait = 1500) => new Promise((ok) => (globalThis.requestIdleCallback ? requestIdleCallback(ok, { timeout: 5000 }) : setTimeout(ok, wait))); // Safari 沒有 requestIdleCallback，用等的
+export const quiet = (wait = 1500) => new Promise((ok) => (globalThis.requestIdleCallback ? requestIdleCallback(ok, { timeout: 5000 }) : setTimeout(ok, wait))); // Safari 沒有 requestIdleCallback，用等的
 const frame = () => new Promise((ok) => requestAnimationFrame(() => ok()));
 const saving = () => Boolean(navigator.connection?.saveData); // 玩家開了「節省數據」就不先載
 const firstVisit = () => 'serviceWorker' in navigator && !performance.getEntriesByType('navigation')[0]?.workerStart; // 這次開頁面沒有經過 Service Worker＝第一次來
@@ -30,12 +30,16 @@ export async function drawRest(cells, batch = 40) {
     for (const c of cells.slice(i, i + batch)) c.style.contentVisibility = 'visible';
   }
 }
-// 圖鑑的卡片很花（反光、動畫），全部留著反而慢：趁空檔畫過一次就收回去，瀏覽器會記得排好的樣子，捲到時直接拿出來
+// 圖鑑的卡片比較花，全部留著反而慢：趁空檔畫過一次就收回去，瀏覽器會記得排好的樣子，捲到時直接拿出來
+let warming = 0;
 export async function warmCards(cards, batch = 6) {
-  for (let i = 0; i < cards.length; i += batch) {
-    await quiet(100); if (!cards[i].isConnected) return;
-    if (!i && getComputedStyle(cards[0]).contentVisibility !== 'auto') return; // 電腦的圖鑑本來就整份畫好
-    const part = cards.slice(i, i + batch);
+  const run = ++warming; await quiet(100);
+  if (!cards[0]?.checkVisibility || getComputedStyle(cards[0]).contentVisibility !== 'auto') return; // 電腦的圖鑑本來就整份畫好；太舊的瀏覽器就算了
+  const rest = cards.filter((c) => !c.firstElementChild.checkVisibility({ contentVisibilityAuto: true })); // 看得到的和附近的，瀏覽器已經畫好
+  for (let i = 0; i < rest.length; i += batch) {
+    if (i) await quiet(100);
+    if (run !== warming || !rest[i].checkVisibility()) return; // 名單換了一份，或離開圖鑑了
+    const part = rest.slice(i, i + batch);
     for (const c of part) c.style.contentVisibility = 'visible';
     await frame(); await frame();
     for (const c of part) c.style.contentVisibility = '';

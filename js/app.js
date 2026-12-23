@@ -41,7 +41,7 @@ import { unlockedMilestones, allLetters, unreadCount, lockedMilestones, stampLet
 import { chatterLine, canOffer, makeTask, taskProgress, completeTask, TASK_REWARD } from './dino.js';
 import { activeHolidays, HOLIDAYS, TAIWAN_NO, EVENTS, activeEvents, VOTE_DAYS } from './holidays.js';
 import { later, laterPart } from './later.js';
-import { afterBoot, breathe, drawRest, warmCards } from './after-boot.js';
+import { afterBoot, breathe, drawRest, quiet, warmCards } from './after-boot.js';
 import { HERO_SHOP } from './badge-heroes.js';
 import { createAmbience, startChats, attachSnackDrag } from './home-life.js';
 import { photoHash, similarPhoto } from './photo-hash.js';
@@ -1268,7 +1268,24 @@ function dexList(characters) {
   return ul;
 }
 
-function showDex(...parts) { $('dex-grid').replaceChildren(...parts); void warmCards([...$('dex-grid').querySelectorAll('.dex__card')]); }
+// 卡片的反光每一格都要重畫卡片（12/23 效能）：只給看得到的卡，捲動的時候先停住，手指停下來再接著動。
+// 節拍用同一個時鐘算（扣掉停住的時間），後來才捲到的卡跟旁邊的同時亮
+let shineRest = 0, shineStopped = 0, shineTimer = 0;
+const dexShine = new IntersectionObserver((seen) => {
+  const beat = `-${Math.round((shineStopped || performance.now()) - shineRest)}ms`;
+  for (const { target, isIntersecting } of seen) { if (isIntersecting) target.style.setProperty('--beat', beat); target.classList.toggle('is-near', isIntersecting); }
+}, { rootMargin: '60px 0px' });
+addEventListener('scroll', () => {
+  if (document.body.dataset.view !== 'dex') return;
+  if (!shineStopped) { shineStopped = performance.now(); $('dex-grid').classList.add('is-scrolling'); }
+  clearTimeout(shineTimer); shineTimer = setTimeout(() => { shineRest += performance.now() - shineStopped; shineStopped = 0; $('dex-grid').classList.remove('is-scrolling'); }, 160);
+}, { passive: true });
+const dexOwned = () => [...$('dex-grid').querySelectorAll('.dex__card.is-owned')];
+function showDex(...parts) {
+  dexShine.disconnect(); $('dex-grid').replaceChildren(...parts);
+  for (const card of dexOwned()) dexShine.observe(card);
+  if (shownView() === 'dex') void warmCards(dexOwned()); // 還沒走進圖鑑就先排好的，等 showView 再做
+}
 function renderDex() {
   dexStale = false;
   const world = dexWorld();
@@ -1452,6 +1469,7 @@ function showView(name, options = {}) {
   $('header').hidden = !TITLES[name];
   $('page-title').textContent = TITLES[name] || '';
   document.body.dataset.view = name;
+  if (name === 'dex') void warmCards(dexOwned());
   if (name === 'research') void research.update(() => setTimeout(() => showTip('research', $('research-root')), 50));
   if (name === 'dice') void diceBook?.update();
   // 骰命之書整頁會重畫，解說放在頁面外面；離開就收起來
@@ -2067,7 +2085,10 @@ $('residents-list').addEventListener('click', event => {
 for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', syncRoomActivity);
 $('residents-auto').addEventListener('click', () => { const on = !autoSwapOn(); setAutoSwap(on); $('residents-auto').setAttribute('aria-checked', String(on)); });
 $('back-home').addEventListener('click', () => showView('home'));
-$('open-center').addEventListener('click', () => { $('function-center').showModal(); syncRoomActivity(); if (state.firstRun) showTip('you', $('nav'), 'before'); });
+$('open-center').addEventListener('click', () => {
+  $('function-center').showModal(); syncRoomActivity(); if (state.firstRun) showTip('you', $('nav'), 'before');
+  void quiet(300).then(() => { if (dexStale && $('function-center').open) renderDex(); }); // 下一步常常是翻圖鑑：還在看選單的時候先排好，點了就開
+});
 $('close-center').addEventListener('click', () => $('function-center').close());
 $('function-center').addEventListener('click', (event) => { if (event.target === $('function-center')) { const r = event.target.getBoundingClientRect(); if (event.clientY < r.top || event.clientX < r.left || event.clientX > r.right) event.target.close(); } });
 addEventListener('popstate', () => { const view = location.hash.slice(1); showView(VIEWS.includes(view) ? view : 'home', { replace: true }); });
