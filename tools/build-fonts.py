@@ -3,6 +3,7 @@
 
   pip install fonttools brotli
   python3 tools/build-fonts.py            重做字型檔、@font-face 和各頁的 preload（設定在同一個資料夾的 fonts.json）
+  python3 tools/build-fonts.py fonts-about   介紹頁 about/ 的（設定在 fonts-about.json），下面兩個選項一樣可以加
   python3 tools/build-fonts.py --check    只檢查有沒有字沒收進來（有的話列出來，結束碼 1）
   python3 tools/build-fonts.py --regroup  重新照出現次數分檔（平常不用：新的字會接在最後面，其他檔案不動）
 
@@ -14,7 +15,7 @@ import collections, glob, hashlib, html.parser, io, json, os, re, sys, tempfile,
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-CONF = os.path.join(HERE, 'fonts.json')
+CONF = os.path.join(HERE, next((a for a in sys.argv[1:] if not a.startswith('-')), 'fonts') + '.json')
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36'
 # 原始檔（google/fonts）和要保留的 OpenType 功能：照 Google Fonts 實際送出來的，一個不多一個不少
 SOURCES = {
