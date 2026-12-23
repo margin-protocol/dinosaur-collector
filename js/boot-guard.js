@@ -1,12 +1,15 @@
 // 開機守門員（12/1，湘的 iPhone 卡在「數字都是 0」的首頁）：
 // 那個畫面其實是 index.html 原本寫死的樣子，代表遊戲程式（js/app.js）沒有跑完：
 // 可能是手機快取裡新舊程式檔混在一起、某個檔案沒抓到，或程式出錯。
-// 這裡只做兩件事，完全不碰存檔（localStorage）：
+// 這裡只做三件事，完全不碰存檔（localStorage）：
 // 1. 程式出錯：自動清掉「程式檔」的快取（圖片和存檔都不動）再重開一次，同一次開啟只自動試一次。
 // 2. 還是不行，或等太久：在畫面下方跳一條提示，寫出錯誤訊息，給一顆「重新載入」按鈕。
+// 3. 讓載入畫面在 Safari 早點出現（12/23）：Safari 要畫面上的東西夠多才肯畫第一次，載入畫面只有幾個字，會白到樣式檔差不多到齊。
+//    所以載入畫面裡藏了一張空白小圖（.bl-now），它一到就排版一次，Safari 就會馬上畫；慢速網路早 1 秒多。
 // 必須是普通 script（不是 module），而且放在 app.js 之前。
 (function () {
   if (globalThis.__siangGuard) return; globalThis.__siangGuard = true;
+  document.addEventListener('load', function now(e) { if (e.target.className !== 'bl-now') return; document.removeEventListener('load', now, true); void e.target.offsetWidth; }, true);
   var CACHE = 'siang-collector-v3', META = '__siang-version__', TRIED = 'siang-collector:boot-retry';
   var WAIT_MS = 15000;
   var lastErr = '';
