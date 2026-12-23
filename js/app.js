@@ -41,7 +41,7 @@ import { unlockedMilestones, allLetters, unreadCount, lockedMilestones, stampLet
 import { chatterLine, canOffer, makeTask, taskProgress, completeTask, TASK_REWARD } from './dino.js';
 import { activeHolidays, HOLIDAYS, TAIWAN_NO, EVENTS, activeEvents, VOTE_DAYS } from './holidays.js';
 import { later, laterPart } from './later.js';
-import { afterBoot, breathe, drawRest, quiet, warmCards } from './after-boot.js';
+import { afterBoot, breathe, drawRest, loadAhead, quiet, warmCards } from './after-boot.js';
 import { HERO_SHOP } from './badge-heroes.js';
 import { createAmbience, startChats, attachSnackDrag } from './home-life.js';
 import { photoHash, similarPhoto } from './photo-hash.js';
@@ -1226,7 +1226,7 @@ const dexCards = new Map();
 const dexLook = (c) => { if (!state.dex[c.no]) return ''; const { level, max } = bondInfo(state, c.no, todayKey()); return `♥${level}${max ? '滿' : ''}★${state.dex[c.no].dup || 0}`; };
 function dexCard(c) {
   const look = dexLook(c), kept = dexCards.get(c.no);
-  if (kept?.look === look) { kept.card.querySelector('.dex__power')?.remove(); return kept.card; }
+  if (kept?.look === look && !/_placeholder/.test(kept.card.querySelector('img').src)) { kept.card.querySelector('.dex__power')?.remove(); return kept.card; } // 網路斷過、只剩佔位圖的那張重做，圖才會再載一次
   const has = Boolean(state.dex[c.no]);
   const li = document.createElement('div'); // 整張卡就是一顆按鈕，不用 li（li 不能當按鈕，報讀軟體會念亂）
   li.className = `dex__card card${has ? ' is-owned' : ''}`;
@@ -1266,7 +1266,7 @@ function dexCard(c) {
     li.classList.toggle('is-shiny', b.max);
     li.setAttribute('aria-label', `${li.getAttribute('aria-label')}，好感 Lv.${b.level}${stars ? `，星級 ${stars}` : ''}`);
   }
-  if (kept?.card.isConnected) { kept.card.replaceWith(li); dexShine.unobserve(kept.card); if (has) dexShine.observe(li); } // 圖鑑裡已經有這張：就地換掉，捲到哪裡不會跑掉
+  if (kept?.card.isConnected) { kept.card.replaceWith(li); dexShine.unobserve(kept.card); dexAhead.unobserve(kept.card); if (has) watchCard(li); } // 圖鑑裡已經有這張：就地換掉，捲到哪裡不會跑掉
   dexCards.set(c.no, { look, card: li });
   return li;
 }
@@ -1290,10 +1290,11 @@ addEventListener('scroll', () => {
   if (!shineStopped) { shineStopped = performance.now(); $('dex-grid').classList.add('is-scrolling'); }
   clearTimeout(shineTimer); shineTimer = setTimeout(() => { shineRest += performance.now() - shineStopped; shineStopped = 0; $('dex-grid').classList.remove('is-scrolling'); }, 160);
 }, { passive: true });
+const dexAhead = loadAhead(), watchCard = (card) => { dexShine.observe(card); dexAhead.observe(card); };
 const dexOwned = () => [...$('dex-grid').querySelectorAll('.dex__card.is-owned')];
 function showDex(...parts) {
-  dexShine.disconnect(); $('dex-grid').replaceChildren(...parts);
-  for (const card of dexOwned()) dexShine.observe(card);
+  dexShine.disconnect(); dexAhead.disconnect(); $('dex-grid').replaceChildren(...parts);
+  dexOwned().forEach(watchCard);
   if (shownView() === 'dex') void warmCards(dexOwned()); // 還沒走進圖鑑就先排好的，等 showView 再做
 }
 let dexLaid = '';
@@ -1355,6 +1356,7 @@ function awayReasons() {
   for (const no of lab.labNos(state)) map.set(no, '調配中');
   return map;
 }
+const residentsAhead = loadAhead($('residents-list'));
 function renderResidents() {
   const selected = residentsFor(state.dex);
   const owned = Object.values(CHARACTERS).filter(character => state.dex[character.no]);
@@ -1407,6 +1409,7 @@ function renderResidents() {
     }));
     return [head, grid];
   }));
+  residentsAhead.disconnect(); for (const grid of $('residents-list').querySelectorAll('.residents-grid')) residentsAhead.observe(grid);
   if (!owned.length) {
     const text = document.createElement('p');
     text.textContent = '第一位小湘還在等待孵化，先去培育室迎接她吧。';

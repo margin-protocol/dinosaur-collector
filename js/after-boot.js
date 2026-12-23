@@ -30,6 +30,11 @@ export async function drawRest(cells, batch = 40) {
     for (const c of cells.slice(i, i + batch)) c.style.contentVisibility = 'visible';
   }
 }
+// 先不畫的格子，裡面的圖也要等畫到才開始載，捲到時會慢半拍（Safari 看得出來）：離畫面一頁以內就先叫它載。root：捲動的框，整頁捲就不用給
+export const loadAhead = (root = null) => {
+  const near = new IntersectionObserver((seen) => { for (const { target, isIntersecting } of seen) if (isIntersecting) { wake(target); near.unobserve(target); } }, { root, rootMargin: '100% 0px' });
+  return near;
+};
 // 圖鑑的卡片比較花，全部留著反而慢：趁空檔畫過一次就收回去，瀏覽器會記得排好的樣子，捲到時直接拿出來
 let warming = 0;
 export async function warmCards(cards, batch = 6) {
