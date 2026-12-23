@@ -33,7 +33,7 @@ const img=await p.evaluate(async(id)=>{const {WISH_POOL}=await import('/js/wishe
 await p.setInputFiles('#egg-request-input',{name:'c.png',mimeType:'image/png',buffer:Buffer.from(img,'base64')});await p.waitForTimeout(600);
 s=await save();assert.deepEqual(s.egg.asks,[1,2]);
 // shiny boosts rarity
-const r=await p.evaluate(async()=>{const {rollFor,CHARACTERS}=await import('/js/eggs.js');let a=0,b2=0;for(let i=0;i<20000;i++){if(['SR','SSR'].includes(CHARACTERS[rollFor({id:'ordinary'})].rarity))a++;if(['SR','SSR'].includes(CHARACTERS[rollFor({id:'ordinary',shiny:true})].rarity))b2++;}return [a,b2];});assert(r[1]>r[0]*1.6,JSON.stringify(r));
+const r=await p.evaluate(async()=>{const {rollFor,CHARACTERS}=await import('/js/eggs.js');let a=0,b2=0;for(let i=0;i<20000;i++){if(['SR','SSR'].includes(CHARACTERS[rollFor({id:'ordinary'})].rarity))a++;if(['SR','SSR'].includes(CHARACTERS[rollFor({id:'ordinary',shiny:true})].rarity))b2++;}return [a,b2];});{const odds=x=>x/(20000-x),times=odds(r[1])/odds(r[0]);assert(times>1.8,`閃亮的蛋：SR 以上的勝算要加倍，現在 ${times.toFixed(2)} 倍（${r}）`);} // 比勝算（中：沒中）。直接比次數的話，蛋池多放幾位 SR 倍數就變小，會看運氣沒過
 // cradle slot: buy with fossils, shelved egg warms passively
 await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.fossils=20;s.shelf=[{id:'wish',warmth:10,since:'2026-11-10T00:00:00Z'}];s.bonus.passiveAt=new Date(Date.now()-3*3600e3-60e3).toISOString();localStorage.setItem(k,JSON.stringify(s));},key);
 await p.reload();await p.waitForTimeout(500);s=await save();assert.equal(s.shelf[0].warmth,10,'no side slot yet');
