@@ -64,7 +64,9 @@ console.log('選隊點一下（慢 4 倍）',ms.map(x=>Math.round(x)).join('、'
 
 // 04 冒險卷：開著遊戲跨到 1/1，切回來就退化石；重開不會再退
 {const {p,read,done}=await game({at:Date.parse('2026-12-31T22:00:00+08:00'),edit:s=>{s.hatched=3;s.fossils=5;s.dex={'001':{at:'x'}};s.dice={pages:{},runs:1,team:[],extra:2,supply:['charm']};}});
-assert.equal((await read()).fossils,5,'12/31 還能用');await p.evaluate(()=>__jump(Date.parse('2027-01-01T00:05:00+08:00')));await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await p.waitForTimeout(700);
+assert.equal((await read()).fossils,5,'12/31 還能用');await p.evaluate(()=>__jump(Date.parse('2027-01-01T00:05:00+08:00')));await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+// 跨到 1/1 有新東西開放，頁面會自己重新整理，慢的機器要等它重開才退得到
+await p.waitForFunction(k=>globalThis.__siangBooted&&JSON.parse(localStorage.getItem(k)).fossils!==5,KEY,{timeout:20000});
 let s=await read();assert.equal(s.fossils,165);assert.ok(!s.dice.extra&&!s.dice.supply);await p.reload();await p.waitForTimeout(500);s=await read();assert.equal(s.fossils,165,'只退一次');await done();}
 
 // 06 夏宅：360 寬、每個家宅階段，每個空位點正中都點得到
