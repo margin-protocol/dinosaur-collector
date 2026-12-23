@@ -56,7 +56,7 @@ const KEY = 'siang-collector:v1';
   const png = Buffer.from(await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 640; c.height = 480; const x = c.getContext('2d'); for (let i = 0; i < 60; i++) { x.fillStyle = `hsl(${i * 53 % 360} 70% 55%)`; x.fillRect(i * 41 % 600, i * 29 % 440, 90, 70); } return c.toDataURL('image/png').split(',')[1]; }), 'base64');
   await p.setInputFiles('#snap-input', { name: 'a.png', mimeType: 'image/png', buffer: png }); await p.waitForFunction(() => JSON.parse(localStorage.getItem('siang-collector:snap-album:v1') || '[]').length === 1); await shut();
   await p.evaluate(() => document.getElementById('open-album').click()); assert.equal(await p.locator('.album-item').count(), 0); await p.click('[data-album="snaps"]');
-  await p.waitForFunction(() => document.querySelector('.album-item img')?.naturalWidth === 220); assert.equal((await p.textContent('.album-item')).trim(), '12/23'); assert.ok(JSON.stringify(await save()).indexOf('data:image') < 0, '照片不進存檔');
+  await p.waitForFunction(() => document.querySelector('.album-item img')?.naturalWidth === 320); assert.equal((await p.textContent('.album-item')).trim(), '12/23'); assert.ok(JSON.stringify(await save()).indexOf('data:image') < 0, '照片不進存檔');
   await p.click('[data-album="daily"]'); assert.equal(await p.locator('.album-item').count(), 0); await shut();
 
   // ── 《以龍之名》走完：回家的路上三位各說一句、好感 +6

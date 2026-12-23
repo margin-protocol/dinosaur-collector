@@ -137,7 +137,7 @@ export function createRoom(host, onGreet, onPet = () => {}) {
     b.style.animation = 'none'; // 彈出來的動畫一開始是縮小的，先量好位置再播
     l.lane.append(b);
     // 後排小湘站得比較高，對話框會往上頂到標題區、被「今天的事」按鈕蓋住：往下挪到看得到的地方，左右也不超出螢幕
-    // 左右先收進螢幕內，再看上方有沒有被「今天的事」「探索附近」按鈕蓋住
+    // 左右先收進螢幕內，再看上方有沒有被「今天的事」「探索附近」按鈕和牆上的照片蓋住
     const vw = document.documentElement.clientWidth;
     let from = 8, to = vw - 8;
     if (cls === 'is-recall') { // 字多的那種：放在左邊點心和右邊選單中間，不蓋到按鈕
@@ -149,7 +149,7 @@ export function createRoom(host, onGreet, onPet = () => {}) {
     if (r.left < from) b.style.left = `${parseFloat(b.style.left) + (from - r.left)}px`;
     else if (r.right > to) b.style.left = `${parseFloat(b.style.left) - (r.right - to)}px`;
     r = b.getBoundingClientRect();
-    const blockers = ['today-pill', 'explore', 'home-subtitle'].map((id) => document.getElementById(id)).filter((el) => el && !el.hidden)
+    const blockers = ['today-pill', 'explore', 'home-subtitle', 'wall-photo'].map((id) => document.getElementById(id)).filter((el) => el && !el.hidden)
       .map((el) => el.getBoundingClientRect()).filter((o) => o.width && o.right > r.left && o.left < r.right && o.top < r.bottom);
     const safeTop = Math.max(8, ...blockers.map((o) => o.bottom + 6));
     if (r.top < safeTop) b.style.bottom = `${parseFloat(b.style.bottom) - (safeTop - r.top)}px`;

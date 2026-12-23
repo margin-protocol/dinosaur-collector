@@ -46,8 +46,9 @@ import { createAmbience, startChats, attachSnackDrag } from './home-life.js';
 import { photoHash, similarPhoto } from './photo-hash.js';
 import { compressPhoto, thumbnail, DATE_CODE } from './commissions.js';
 import { dueAnniversaries, markAnniversaries, anniversaryLine, daysSince as daysSinceMet } from './anniversary.js';
+import { createDailyAlbum, savePhoto as saveAlbumPhoto, saveNote as saveAlbumNote, saveSnap } from './daily-album.js';
 import { drawShareCard, cardBlob } from './share-card.js';
-import { putThumb, getThumb, dropThumb, showThumb, thumbKeyFor, offloadThumbs, stripThumbs } from './thumbs.js';
+import { putThumb, showThumb, thumbKeyFor, offloadThumbs, stripThumbs } from './thumbs.js';
 import * as eggTrade from './egg-trade.js'; // 蛋拿去換（湘 12/10）
 import { offersFor, pickable, exchange, pickCost, cheapestPick, PICK_COSTS, PICK_TIERS, FOSSIL_ENERGY, dateLeft } from './fossils.js';
 import { CANDY_TIERS, CANDY_PRICES, CANDY_WEEKLY, MERGE_CANDY, candyCount, grantDupCandy, nextStarCost, feedCandy, mergeCandy, buyCandy, buyLeft } from './candy.js';
@@ -73,7 +74,7 @@ import { EXTRA_LINES } from './extra-lines.js';
 import { fetchWeather, recordWeather, isNight, rainingToday, weatherBoosts, KIND_NAMES, RAIN_BOOST, NIGHT_BOOST } from './weather.js';
 import { loadCounties, countyAt, spotAt, offshoreAt, MAIN_ISLAND, currentPosition, geoPermission } from './geo.js';
 import { createRoom, residentsFor, saveResidents, welcomeResident, ROOM_KEY, ROOM_LIMIT, autoSwapOn, setAutoSwap } from './room.js';
-import { WISH_REWARD, PASS_RATIO, WISH_POOL, todayKey, analyzePhoto, photoStats, judge, actProgress, quizReply, isPhotoWish, inWindow, wishById, lookReply, TELL_REPLY, TELL_MAX } from './wishes.js';
+import { WISH_REWARD, PASS_RATIO, WISH_POOL, todayKey, analyzePhoto, photoStats, judge, actProgress, quizReply, isPhotoWish, inWindow, wishById, lookReply, TELL_REPLY } from './wishes.js';
 import { createMissions } from './missions.js';
 import { createResearch } from './research.js';
 import { createDiceBook } from './dice-ui.js';
@@ -203,12 +204,15 @@ eggButton.type = 'button';
 eggButton.className = 'egg-hit';
 incubator.el.append(eggButton);
 
-const wishBook = createMissions({ book: $('book'), steps: $('book-gems'), onShoot: (wish, file) => onPhoto(wish, file), onClaim: (wish, choice) => onClaimWish(wish, choice), onLook: (wish, color) => void settleWish(wish, lookReply(wish, color)), onTell: (wish, text) => void settleWish(wish, TELL_REPLY, () => saveAlbumNote(wish, wish.date, text)), onSelect: renderWishCompanion, onBack: () => showView('incubate'), onSwap: (wish, i) => void onSwapWish(wish, i) });
+const wishBook = createMissions({ book: $('book'), steps: $('book-gems'), onShoot: (wish, file) => onPhoto(wish, file), onClaim: (wish, choice) => onClaimWish(wish, choice), onLook: (wish, color) => void settleWish(wish, lookReply(wish, color)), onTell: (wish, text) => void onTellWish(wish, text), onSelect: renderWishCompanion, onBack: () => showView('incubate'), onSwap: (wish, i) => void onSwapWish(wish, i) });
 let viewedChapter = null;
 let wishTab = 'daily';
 let claimBusy = false;
 let photoBusy = false;
 let activePhotoId = null;
+
+// 每日相簿，和從裡面挑一張掛在首頁牆上的照片
+const album = createDailyAlbum({ toast, goHome: () => showView('home') });
 
 // 小湘：孵出來以後才出現，在地板上自己走動
 const ambience = createAmbience($('companion-room'));
@@ -1297,6 +1301,7 @@ function renderResidents() {
   const interacted = owned.filter(c => bondInfo(state, c.no, today).left < DAILY_CAP).length;
   $('residents-bond-summary').textContent = `今日已互動 ${interacted} / ${owned.length} 位 · 點她、摸頭、餵布丁每天共 ${DAILY_CAP} 點`;
   $('residents-auto').setAttribute('aria-checked', String(autoSwapOn()));
+  album.renderRow();
   $('residents-summary').textContent = `已收集 ${owned.length} 位 · 已入住 ${selected.length} / ${ROOM_LIMIT}`;
   // 上方三個入住位置：點一下讓她休息
   $('residents-current').hidden = !owned.length;
@@ -1808,8 +1813,10 @@ async function processPhoto(wish, file, photoDate) {
   const photo = await freshPhoto(file);
   if (photo.duplicate) { renderWishes(); toast('這張照片今天已經用過了喔，換一張新的吧～'); return; }
   const transaction = await updateState(current => { const r = completeDaily(current, photoDate, wish.id); if (r.awarded && photo.hash) rememberPhoto(current, photo.hash, todayKey()); return r; });
-  if (transaction.result.awarded && wish.kind === 'theme') saveAlbumPhoto(wish, photoDate);
+  const kept = transaction.result.awarded && wish.kind === 'theme';
+  if (kept) saveAlbumPhoto(wish, photoDate, $('photo-thumb'));
   await celebrateWish(wish, transaction);
+  if (kept) setTimeout(album.hint, 2800); // 等上面的提示說完
 }
 
 // 願望達成的演出（拍照、陪伴、小恐龍的問題共用）
@@ -3812,7 +3819,7 @@ $('snap-input').addEventListener('change', async () => {
   if (photo.duplicate) { toast(DUPLICATE_PHOTO); return; }
   const t = await updateState(current => { const r = takeSnap(current, todayKey()); if (r) rememberPhoto(current, photo.hash, todayKey()); return r; });
   state = t.state; renderAll();
-  if (t.result) { void saveSnapPhoto(file); restart($('chip-energy'), 'is-bump'); toast(`${SNAP_CHEERS[Math.min(SNAP_CHEERS.length, state.bonus.snaps.count) - 1]} +${t.result} 能量`); }
+  if (t.result) { void saveSnap(file); restart($('chip-energy'), 'is-bump'); toast(`${SNAP_CHEERS[Math.min(SNAP_CHEERS.length, state.bonus.snaps.count) - 1]} +${t.result} 能量`); }
   else toast('今天的隨手收藏已經滿了，明天再拍吧。');
 });
 
@@ -4673,6 +4680,11 @@ const onClaimWish = (wish, choice) => {
   const heard = selectedPresenter(state); // 小恐龍問的，陪你許願的那位在旁邊聽到
   return settleWish(wish, quizReply(wish, choice), null, current => { if (heard) noteTogether(current, [heard], { k: 'quiz', d: `${wish.id.split(':')[1]}:${choice === 1 ? 1 : 0}` }, wish.date); });
 };
+async function onTellWish(wish, text) {
+  let kept = false;
+  await settleWish(wish, TELL_REPLY, () => { kept = true; saveAlbumNote(wish, wish.date, text); });
+  if (kept) setTimeout(album.hint, 2800); // 等上面的提示說完
+}
 async function settleWish(wish, reply, onAwarded = null, remember = null) {
   if (claimWishBusy) return;
   claimWishBusy = true;
@@ -4685,78 +4697,6 @@ async function settleWish(wish, reply, onAwarded = null, remember = null) {
     await celebrateWish(wish, transaction, reply ? `小恐龍：「${reply}」` : '');
   } finally { claimWishBusy = false; state = loadState(); renderAll(); }
 }
-
-// ── 每日相簿：主題照片的小縮圖，只存在這支手機
-// 12/1：縮圖改放手機的 IndexedDB 縮圖倉庫，localStorage 只留清單（日期、題目）。
-// 以前 60 張縮圖都塞在 localStorage，跟存檔搶同一塊空間（約 5MB），玩久了存檔會存不進去。
-// IndexedDB 不能用的手機（某些私密瀏覽）才退回舊做法，縮圖照樣放在清單裡。
-const ALBUM_KEY = 'siang-collector:daily-album:v1';
-const ALBUM_MAX = 60;
-const albumThumbKey = (e) => `album/${e.date}/${e.id}.jpg`;
-function loadAlbum() { try { const list = JSON.parse(localStorage.getItem(ALBUM_KEY) || '[]'); return Array.isArray(list) ? list : []; } catch { return []; } }
-function writeAlbum(list) { try { localStorage.setItem(ALBUM_KEY, JSON.stringify(list)); return true; } catch { return false; } }
-async function saveAlbumPhoto(wish, date) {
-  try {
-    const src = $('photo-thumb'); const c = document.createElement('canvas'); c.width = c.height = 200;
-    c.getContext('2d').drawImage(src, 0, 0, 200, 200);
-    const img = c.toDataURL('image/jpeg', 0.72);
-    const entry = { id: wish.id, date, title: wish.hint };
-    if (!(await putThumb(albumThumbKey(entry), img))) entry.img = img;
-    addAlbumEntry(entry);
-  } catch { /* 空間不夠就算了，不影響願望 */ }
-}
-// 不方便拍、寫一句話的那天：清單裡直接留那句話，相簿裡是一張小紙卡
-const saveAlbumNote = (wish, date, text) => addAlbumEntry({ id: wish.id, date, title: wish.hint, text: text.slice(0, TELL_MAX) });
-function addAlbumEntry(entry) {
-  const list = loadAlbum().filter(e => !(e.date === entry.date && e.id === entry.id));
-  list.unshift(entry);
-  for (const old of list.slice(ALBUM_MAX)) if (!old.img && !old.text) void dropThumb(albumThumbKey(old));
-  writeAlbum(list.slice(0, ALBUM_MAX));
-}
-// 隨手收藏（健檢 E9，湘 12/23）：以前領完能量照片就不見了，現在也留一張小圖。另外記一份，不會把每日主題的照片擠掉
-const SNAPS_KEY = 'siang-collector:snap-album:v1';
-const snapThumbKey = (e) => `snaps/${e.id}.jpg`;
-function loadSnaps() { try { const list = JSON.parse(localStorage.getItem(SNAPS_KEY) || '[]'); return Array.isArray(list) ? list : []; } catch { return []; } }
-async function saveSnapPhoto(file) {
-  try {
-    const entry = { id: Date.now().toString(36), date: todayKey() };
-    if (!(await putThumb(snapThumbKey(entry), await thumbnail(file)))) return; // 縮圖倉庫不能用就不留，不佔存檔的空間
-    const list = [entry, ...loadSnaps()];
-    for (const old of list.slice(ALBUM_MAX)) void dropThumb(snapThumbKey(old));
-    localStorage.setItem(SNAPS_KEY, JSON.stringify(list.slice(0, ALBUM_MAX)));
-  } catch { /* 空間不夠就算了，能量照給 */ }
-}
-// 舊相簿搬家：清單裡還帶著縮圖的，搬進縮圖倉庫後從清單拿掉（搬不動的留著）
-async function offloadAlbum() {
-  const list = loadAlbum();
-  if (!list.some(e => e.img)) return;
-  let moved = false;
-  for (const e of list) if (e.img && await putThumb(albumThumbKey(e), e.img)) { delete e.img; moved = true; }
-  if (moved) writeAlbum(list);
-}
-void offloadAlbum().catch(() => {});
-let albumTab = 'daily';
-const ALBUM_EMPTY = { daily: '完成每天的主題願望，照片或那句話就會收進這裡。', snaps: '用「隨手收藏」拍一張，小圖就會留在這裡。' };
-function openAlbum() { albumTab = 'daily'; renderAlbum(); $('album-dialog').showModal(); }
-function renderAlbum() {
-  const snaps = albumTab === 'snaps'; const list = snaps ? loadSnaps() : loadAlbum();
-  for (const b of $('album-tabs').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.album === albumTab));
-  $('album-grid').replaceChildren(...(list.length ? list.map(e => {
-    const fig = document.createElement('figure'); fig.className = 'album-item';
-    const img = document.createElement(e.text ? 'p' : 'img');
-    if (e.text) { img.className = `album-note${e.text.length > 12 ? ' is-long' : ''}`; img.textContent = e.text; }
-    else {
-      img.alt = snaps ? '隨手收藏' : e.title; img.decoding = 'async';
-      if (e.img) img.src = e.img; else void getThumb(snaps ? snapThumbKey(e) : albumThumbKey(e)).then(src => { if (src) img.src = src; else fig.classList.add('album-item--missing'); });
-    }
-    const cap = document.createElement('figcaption'); cap.innerHTML = `<b></b><small></small>`;
-    if (snaps) cap.querySelector('b').remove(); else cap.querySelector('b').textContent = e.title.replace(/^拍/, '');
-    cap.querySelector('small').textContent = e.date.slice(5).replace('-', '/');
-    fig.append(img, cap); return fig;
-  }) : [Object.assign(document.createElement('p'), { className: 'residents-intro album-empty', textContent: ALBUM_EMPTY[albumTab] })]));
-}
-$('open-album').addEventListener('click', openAlbum);
-$('album-tabs').addEventListener('click', event => { const b = event.target.closest('[data-album]'); if (!b) return; albumTab = b.dataset.album; renderAlbum(); });
 
 /* ---------- 分享我的書頁（12/1） ---------- */
 let shareFile = null;
@@ -4793,7 +4733,6 @@ $('share-send').addEventListener('click', async () => {
   const a = document.createElement('a'); a.href = $('share-img').src; a.download = shareFile.name; document.body.append(a); a.click(); a.remove();
   $('share-status').textContent = '已經存下來了。iPhone 也可以長按上面的圖「加到照片」。';
 });
-$('close-album').addEventListener('click', () => $('album-dialog').close());
 
 // ── 小恐龍轉盤
 let wheelStake = STAKES[0];
