@@ -495,7 +495,8 @@ export function hatchEgg(state, kind, now = Date.now()) {
   if (t.hatchDay === today) return null;
   t.hatchDay = today; giftEgg(state, h.no, `tide-hatch-${kind}`, now); return h.no;
 }
-// 遇到ㄊㄧ：送那一位（水手 MW-024／幽靈 MW-025）的專屬潮汐蛋；一份調查一位最多一次（遇到本來就一份調查一次）
+// 遇到ㄊㄧ就送那一位（水手 MW-024／幽靈 MW-025）的專屬潮汐蛋（湘 12/10「遇到ㄊㄧ就可以獲得ㄊㄧ」）。
+// 從舊章重新翻開又遇到，也照樣再送一顆：這是故意的（湘 12/23），別當成重複領獎修掉
 export const TI_NO = { sailor: 'MW-024', ghost: 'MW-025' };
 export function tiEgg(state, kind, now = Date.now()) {
   const no = TI_NO[kind]; if (!no) return null;

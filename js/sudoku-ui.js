@@ -1,5 +1,5 @@
 // 數獨小遊戲的畫面（規則在 sudoku.js）
-import { LEVELS, REWARD, HINTS, DAILY_Q, keyOf, isHell, hintsOf, hellStars, HELL_FREE, HELL_REWARD, playOf, puzzleOf, isGiven, dailyPaid, enter, toggleNote, undo, hint, newPractice, restart, fmtSec, BOOK_PAGES, BOOK_NAME, BOOK_DAILY, BOOK_GIFTS, bookStars, pageOpen, pageSaved, openPage, pageStars, canFace, castOf, setFace, reshuffleCast } from './sudoku.js';
+import { LEVELS, REWARD, HINTS, DAILY_Q, keyOf, isHell, hintsOf, hellStars, HELL_FREE, HELL_REWARD, playOf, puzzleOf, isGiven, dailyPaid, holdDay, enter, toggleNote, undo, hint, newPractice, restart, fmtSec, BOOK_PAGES, BOOK_NAME, BOOK_DAILY, BOOK_GIFTS, bookStars, pageOpen, pageSaved, openPage, pageStars, canFace, castOf, setFace, reshuffleCast } from './sudoku.js';
 import { CHARACTERS } from './eggs.js';
 
 const faceSrc = (no) => `assets/characters/${CHARACTERS[no].image}.webp`;
@@ -34,7 +34,8 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
   let tab = 'daily'; let bookLine = ''; // tab：daily 每日一題｜book 謎題本目錄｜page 謎題本的某一頁
   const cur = () => (tab === 'page' ? 'book' : keyOf(level, q));
 
-  const date = () => todayKey();
+  let day = null; // 打開時是哪一天；關掉再開才換新的一天
+  const date = () => day || todayKey();
   const play = () => playOf(getState(), cur(), date());
 
   async function act(fn) {
@@ -331,9 +332,10 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
   });
   $('sudoku-recast').addEventListener('click', async () => { await act((s) => reshuffleCast(s)); line = '換一組居民來排隊。'; render(); });
   $('close-sudoku').addEventListener('click', () => dlg.close());
-  dlg.addEventListener('close', () => { $('sudoku-done')?.remove(); stopClock(); saveTime(); onOpenChange?.(); });
+  dlg.addEventListener('close', () => { $('sudoku-done')?.remove(); stopClock(); void saveTime().finally(() => { if (!dlg.open) { day = null; holdDay(null); } }); onOpenChange?.(); });
 
   return async function openSudoku() {
+    day = todayKey(); holdDay(day);
     level = getState().sudoku?.level || level; q = firstOpen();
     if (tab === 'page') tab = 'book';
     if (tab === 'daily') await act((s) => { playOf(s, cur(), date()); });

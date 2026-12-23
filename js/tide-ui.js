@@ -48,7 +48,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
   const toChoices = () => { const el = root?.querySelector('.tide-choices, [data-act="rest"]'); if (!el) return; const tall = el.getBoundingClientRect().height > innerHeight * 0.7; el.scrollIntoView({ block: tall ? 'start' : 'center', behavior: stillMotion() ? 'auto' : 'smooth' }); };
   document.addEventListener('visibilitychange', () => { if (mode === 'play' && !root?.hidden) pauseForHidden(document.hidden); });
   document.addEventListener('theater-music', (e) => { for (const b of root?.querySelectorAll('[data-act="music"]') || []) { b.classList.toggle('is-off', !e.detail.on); b.setAttribute('aria-pressed', String(e.detail.on)); } });
-  let mode = 'cover'; let prof = null; let pick = []; let teamCls = 'all'; let slot = null; let busy = false; let notes = false; let chap = null; let chapId = null; let lastSnap = null; let savedTo = null; let fresh = false; // fresh：這次 render 是剛擲完骰，骰子要先轉再停（湘 12/10 要動畫）
+  let mode = 'cover'; let prof = null; let pick = []; let teamCls = 'all'; let slot = null; let busy = false; let notes = false; let chap = null; let chapId = null; let lastSnap = null; let savedTo = null; let ask = null; let fresh = false; // fresh：這次 render 是剛擲完骰，骰子要先轉再停（湘 12/10 要動畫）
   const t = () => getState().tide || {};
   const run = () => t().run || null;
 
@@ -83,6 +83,16 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     urls.forEach((u, i) => setTimeout(() => { preloaded.add(u); const im = new Image(); im.decoding = 'async'; im.src = u; }, i * 120));
   }
   const mutate = (fn) => save((s) => { const r = tide.ensureTide(s).run; if (r) return fn(r, s); });
+
+  // 還有沒存檔的調查時，開新的／讀調查檔之前先問一次（12/23：原本直接蓋掉，這一章的進度就沒了）
+  const unsaved = () => { const r = run(); return Boolean(r && (r.pendingSnap || (r.ch && r.wait?.kind !== 'rested'))); };
+  function askHtml() {
+    const r = run();
+    return `<section class="tide-panel" role="alertdialog" aria-labelledby="tide-ask"><h2 id="tide-ask">還有一份調查沒有存檔</h2>
+      <p class="tide-note">${r.pendingSnap ? `CH${esc(r.chDone || r.wait?.done || '')} 讀完了，還沒存進調查檔。` : `CH${esc(r.ch)} 讀到一半。`}${ask.act === 'new' ? '開始新的調查' : '翻開調查檔'}以後，這段沒存的進度就找不回來了。</p>
+      <button type="button" class="tide-primary" data-act="resume">${r.pendingSnap ? '先回去存檔' : `繼續原本的 CH${esc(r.ch)}`}</button>
+      <button type="button" class="tide-text" data-act="ask-go">不要了，${ask.act === 'new' ? '開始新的調查' : '翻開調查檔'}</button></section>`;
+  }
 
   // ── 封面 ──
   function coverHtml() {
@@ -296,7 +306,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       root.innerHTML = notes ? `<div class="tide">${barHtml(r)}${notesHtml(r)}</div>` : `<div class="tide">${barHtml(r)}<article class="tide-feed">${feedHtml(r)}</article>${choicesHtml(r)}</div>`;
     } else {
       if (mode === 'play') mode = 'cover';
-      root.innerHTML = `<div class="tide">${mode === 'prof' ? profHtml() : mode === 'team' ? teamHtml() : mode === 'slot' ? slotHtml() : coverHtml()}</div>`;
+      root.innerHTML = `<div class="tide">${mode === 'prof' ? profHtml() : mode === 'team' ? teamHtml() : mode === 'slot' ? slotHtml() : mode === 'ask' && ask && run() ? askHtml() : coverHtml()}</div>`;
     }
     // 頭像：選同行、休息畫面的同行台詞都要載（湘 12/10 試玩：休息畫面小頭像是黑圈）
     for (const img of root.querySelectorAll('img[data-no]')) { const ch = CHARACTERS[img.dataset.no]; if (ch) loadWithFallback(img, img.dataset.cover ? compArt(img.dataset.no, img.dataset.cover) : thumbSources(ch.image)); }
@@ -377,7 +387,10 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     const b = ev.target.closest('button'); if (!b || b.disabled || busy) return;
     // 配樂（12/10 湘挑 Crime Piano）：在書裡點任何按鈕就接著播（手機要在點擊裡才能出聲）；回封面就停
     if (b.dataset.act === 'cover') stopTheaterMusic(); else if (mode === 'play' || ['start', 'next', 'resume'].includes(b.dataset.act) || b.dataset.file != null) startTheaterMusic(track());
-    const d = b.dataset;
+    let d = b.dataset;
+    if (d.act === 'ask-go') { if (!ask) return; d = ask; ask = null; mode = 'cover'; } // 玩家說不要了：照原本按的那個做
+    else if ((d.act === 'new' || d.file != null) && unsaved()) { ask = { ...d }; mode = 'ask'; await render(); return window.scrollTo(0, 0); }
+    else ask = null;
     // 換頁從最上面開始（湘 12/11 第二輪：選存檔格一打開就在最底下；12/11 實機：從章節離開、開始新的調查也一樣）
     if (d.act === 'new') { mode = 'prof'; prof = null; pick = []; slot = null; await render(); return window.scrollTo(0, 0); }
     if (d.act === 'cover') { mode = 'cover'; notes = false; await render(); return window.scrollTo(0, 0); }

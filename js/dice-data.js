@@ -775,9 +775,9 @@ export const BAG_LOOT = ['feather', 'charm', 'lantern', 'potion', 'rope']; // �
 // 八職業招式：隊上有這個職業，這趟就能用一次（同職業兩位也只有一次）。when：在哪個畫面能按
 export const SKILLS = {
   ranger: { name: '鷹眼偵查', when: 'fork', desc: '岔路上看見每扇門後面是哪一格，這趟都看得到。' },
-  wizard: { name: '法術解析', when: 'enc', desc: '看穿這一格的機關：每個做法的難度 −3。' },
+  wizard: { name: '法術解析', when: 'enc', desc: '看穿這一格的機關：每個做法的難度 −3，打怪會維持到打完。' },
   necromancer: { name: '亡者替身', when: 'fail', desc: '擲骰失敗時使用：這次不熄燭火。' },
-  paladin: { name: '挺身而出', when: 'enc', desc: '這一格由聖騎士出手，不管哪種能力都算主能力（＋4）。' },
+  paladin: { name: '挺身而出', when: 'enc', desc: '這一格由聖騎士出手，不管哪種能力都算主能力（＋4），打怪會維持到打完。' },
   warlock: { name: '代價契約', when: 'enc', desc: '付一盞燭火，選的做法直接成功。燭火要剩兩盞以上。' },
   druid: { name: '自然回復', when: 'any', desc: '點亮一盞燭火。' },
   artificer: { name: '臨時發明', when: 'any', desc: '馬上做出一個道具放進背包。' },

@@ -1,5 +1,5 @@
 // 咕咕的故事檔案館：只「讀」現有存檔整理出要顯示的內容，自己不存任何東西。
-// 討伐故事 ← state.battle（stages / story / pages）；支線故事 ← state.side；小湘故事 ← state.affection；旅行故事 ← state.errands。
+// 討伐 ← state.battle（stages / story / pages）；活動 ← state.events；支線 ← state.side；小湘 ← state.affection；旅行 ← state.errands。
 // 沒解鎖的內容只回傳 locked，不帶標題和內文，避免劇透。
 import { CHARACTERS } from './eggs.js';
 import { ENEMIES, CHAPTERS, EXTRA_STAGES, SPECIAL_PAGES, unlocked } from './battle.js';
@@ -8,6 +8,8 @@ import { levelOf, bondText } from './affection.js';
 import { STORIES, PLACES } from './errands.js';
 import { REVIEW_LABEL } from './gugu-reviews.js';
 import { SIDE_LINES, SIDE_UNLOCK, WEEKLY_ORDER, WEEKLY_ANCHOR, lineReady, weeklyNow, nextTurnMs } from './side.js';
+import { EVENT_DEFS, schedule } from './events.js';
+import { EVENT_ID as STUDIO_EVENT, STUDIO_STORY } from './studio-jh.js';
 
 const PRE_UPDATE = '改版前通關';
 
@@ -105,4 +107,29 @@ export function sideArchive(state, nowMs) {
   const past = Object.values(SIDE_LINES).filter((l) => l.retired).map(file);
   const all = [...lines, ...past];
   return { grown, lines, past, read: all.reduce((n, l) => n + l.read, 0), total: all.reduce((n, l) => n + l.total, 0) };
+}
+
+// 活動故事（玩家 12/23：重看墨痕江湖找很久，想跟支線一樣）：異世活動一檔一本，活動結束、撤下之後，看過的段落和拿到的信物都還在。
+// 只收自己看過的（湘 12/23）：沒參加過的不列；沒看過的關卡不帶標題；隱藏劇情看過才出現。只能讀，不給獎勵。has：這段有沒有劇場（app.js 傳 epilogueFor）
+export function eventArchive(state, nowMs, has = () => true) {
+  const file = (def) => {
+    const prog = state.events?.[def.id] || {}; const sch = schedule(def, nowMs);
+    const over = Boolean(def.retired) || sch.state === 'archived';
+    const phases = def.phases.map((ph) => ({ name: ph.name, chapters: ph.stages.map((sid) => {
+      const s = def.stages[sid]; const st = prog.stages?.[sid]; const id = `${def.id}:${sid}`;
+      const after = Boolean(st?.clears); const before = after || Boolean(prog.story?.[`${sid}:before`] || st?.tries);
+      return { code: s.label, title: before ? s.title : null, before, after, parts: [{ id: `${id}:before`, open: before }, { id: `${id}:after`, open: after }].filter((x) => has(x.id)) };
+    }) }));
+    const theater = (key) => { const id = `${def.id}:keepsake:${key}`; return has(id) ? id : null; };
+    const all = def.keepsakes?.list || []; const kept = all.filter((k) => prog.keepsakes?.[k.id]); const full = all.length > 0 && kept.length === all.length;
+    const keepsakes = { list: kept.map((k) => ({ ...k, at: prog.keepsakes[k.id], play: theater(k.id) })), total: all.length, complete: full ? theater('complete') : null };
+    const hidden = def.id !== STUDIO_EVENT ? [] : Object.entries(STUDIO_STORY).filter(([k]) => state.studioJh?.seen?.[k] && has(`studio:${k}`)).map(([k, s]) => ({ label: '茶肆', title: s.title, play: `studio:${k}` }));
+    const parts = phases.flatMap((ph) => ph.chapters.flatMap((c) => c.parts)); const keep = all.length ? [...all.map((k) => k.id), 'complete'].filter(theater).length : 0;
+    const read = parts.filter((x) => x.open).length + keepsakes.list.filter((k) => k.play).length + (keepsakes.complete ? 1 : 0) + hidden.length;
+    return { id: def.id, name: def.name.replace(/^異世・/, ''), title: def.subtitle, tagline: def.tagline, art: def.keyArt || '', over, state: sch.state, startMs: sch.startMs || 0, endMs: sch.battleEndMs || 0,
+      phases, keepsakes, hidden, parts, read, total: parts.length + keep + hidden.length };
+  };
+  const list = Object.values(EVENT_DEFS).map(file).filter((e) => e.read || (!e.over && (e.state === 'battle' || e.state === 'shop')));
+  const books = list.filter((e) => e.read).sort((a, b) => Number(b.over) - Number(a.over) || b.startMs - a.startMs); // 已經結束的放前面：開著的在討伐頁就看得到
+  return { books, waiting: list.filter((e) => !e.read), over: books.filter((e) => e.over).map((e) => e.name), read: list.reduce((n, e) => n + e.read, 0), total: list.reduce((n, e) => n + e.total, 0) };
 }

@@ -1,5 +1,5 @@
 import { TEAM_BONDS, teamBond, discoverBond, effectText, countBondRuns } from './team-bonds.js';
-import { teamSkills } from './skills.js';
+import { teamSkills, SKILLS } from './skills.js';
 import { EVENT_DEFS, ensureEvents, parseStageKey, eventEnemy, stageLock, eventNow, progressOf, recordEventRun, keepsakePower } from './events.js';
 import { SIDE_BADGES, SKILL_INFO, sideOn, ensureSide, parseSideKey, sideEnemy, stageLock as sideStageLock, lineSeriesBonus, skillEffect, skillLines, recordSideRun, SIDE_LINES, ANIMAL_REPTILES, LAW_WITNESS } from './side.js';
 import { teamFood, useFood, dropsFor, addIngredients, ingredientText, buffText, INGREDIENTS, isEventRecipe, chapterPool } from './kitchen.js';
@@ -335,21 +335,28 @@ export function siangPower(state, no) {
 
 // 跟這位居民相遇第幾天（圖鑑 dex[no].at 起算，第五章「時間紀錄」破解用）
 export const metDays = (state, no, now = Date.now()) => { const at = Date.parse(state.dex?.[no]?.at || ''); return Number.isFinite(at) ? Math.floor((now - at) / 864e5) + 1 : 0; };
-export function teamPower(state, nos, enemyId) {
-  const enemy = enemyFor(state, enemyId);
-  const members = nos.map((no) => siangPower(state, no)).filter(Boolean);
+// ctx（選填）：一次要比很多隊時用（compareTeams），每位的戰力、好感、敵人資料只算一次；結果跟沒帶一樣
+const teamCtx = (state, enemyId) => {
+  const memo = (fn) => { const m = new Map(); return (no) => { if (!m.has(no)) m.set(no, fn(no)); return m.get(no); }; };
+  return { enemy: enemyFor(state, enemyId), member: memo((no) => siangPower(state, no)), level: memo((no) => levelOf(state.affection?.[no]?.pts || 0)), met: memo((no) => metDays(state, no)) };
+};
+// 敵人技能對這一隊的影響：支線、活動、第五章起的主線（family／flipflop… noWeak＝剋制不算、noFood＝料理不算、slow＝討伐時間加長）
+const ruleFor = (state, nos, { enemy, member, level, met }, heroParty = false) => (enemy?.skill && !enemy.wild ? skillEffect(enemy.skill, nos, { level, fed: (no) => Boolean(state.kitchen?.buffs?.[no]), power: (no) => member(no)?.power || 0, met, ran: (no) => Boolean(state.side?.ran?.[enemy.side]?.includes(no)), bonded: () => heroParty || Boolean(teamBond(state, nos)) }) : null);
+const cutBy = (rule) => rule?.cut || (rule?.out ? { [rule.out]: 1 } : null); // {居民: 扣掉幾成戰力}
+export function teamPower(state, nos, enemyId, ctx = teamCtx(state, enemyId)) {
+  const { enemy, member, level } = ctx;
+  const members = nos.map(member).filter(Boolean);
   const raw = members.reduce((n, m) => n + m.power, 0);
   const counts = {};
   for (const no of nos) { const s = CHARACTERS[no]?.series; if (s) counts[s] = (counts[s] || 0) + 1; }
   const sameSeries = Object.values(counts).some((n) => n >= 2);
   const heroIds = Object.values(BADGE_HEROES);
   const heroParty = heroIds.every(Boolean) && heroIds.every((no) => nos.includes(no));
-  // 敵人技能：支線、活動、第五章起的主線（family／flipflop… noWeak＝剋制不算、noFood＝料理不算、slow＝討伐時間加長）
-  const sideSkill = enemy?.skill && !enemy.wild ? skillEffect(enemy.skill, nos, { level: (no) => levelOf(state.affection?.[no]?.pts || 0), fed: (no) => Boolean(state.kitchen?.buffs?.[no]), power: (no) => siangPower(state, no)?.power || 0, met: (no) => metDays(state, no), ran: (no) => Boolean(state.side?.ran?.[enemy.side]?.includes(no)), bonded: () => heroParty || Boolean(teamBond(state, nos)) }) : null;
+  const sideSkill = ruleFor(state, nos, ctx, heroParty);
   const weakHit = Boolean(enemy) && nos.some((no) => enemy.weak.includes(CHARACTERS[no]?.series)) && !sideSkill?.noWeak;
   // 系列支線：將軍技能（rumor＝最強、沒吃料理也不是 Lv.5 的那位不算戰力）與系列居民加成
   const sideBonus = enemy?.side ? lineSeriesBonus(enemy.side, nos) : { n: 0, power: 0 };
-  const cut = sideSkill?.cut || (sideSkill?.out ? { [sideSkill.out]: 1 } : null);
+  const cut = cutBy(sideSkill);
   // 平凡加成（日常支線）：N、R 居民每位戰力加成，扣戰力的技能照加成後的戰力扣
   const plainPer = enemy?.side ? SIDE_LINES[enemy.side]?.plainBonus || 0 : 0;
   const plainOf = (no) => (plainPer && ['N', 'R'].includes(CHARACTERS[no]?.rarity) ? plainPer : 0);
@@ -358,7 +365,7 @@ export function teamPower(state, nos, enemyId) {
   const rumorOut = (cut ? members.reduce((n, m) => n + m.power * (1 + plainOf(m.no)) * (cut[m.no] || 0), 0) : 0) - plainAdd;
   const bond = sideSkill?.noBond ? null : teamBond(state, nos);
   const food = sideSkill?.noBuffs || sideSkill?.noFood ? null : teamFood(state, nos); // 小湘廚房：一隊最多用一份料理加成
-  const skills = sideSkill?.noBuffs ? { speed: 0, power: 0, list: [] } : teamSkills(nos, { level: (no) => levelOf(state.affection?.[no]?.pts || 0), world: worldNo }); // 居民專屬技能（2.0）
+  const skills = sideSkill?.noBuffs ? { speed: 0, power: 0, list: [] } : teamSkills(nos, { level, world: worldNo }); // 居民專屬技能（2.0）
   // 異世活動信物：只在該活動關卡有效
   const evDef = enemy?.event ? EVENT_DEFS[enemy.event] : null;
   const keepsakes = evDef && !sideSkill?.noBuffs ? keepsakePower(evDef, state.events?.[evDef.id]?.keepsakes, nos, { worldOf: worldNo, eventFood: Boolean(food && isEventRecipe(food.dish)) }) : { power: 0, list: [] };
@@ -413,13 +420,15 @@ export function stageBoosts(state, no, enemyId) {
   return out;
 }
 
+// 討伐時間（分鐘）：剋制少四分之一，減時加起來最多 SPEED_CAP
+const minutesOf = (enemy, weakHit, slow, speed) => Math.max(1, Math.round(enemy.minutes * (weakHit ? .75 : 1) * (1 + slow) * (1 - Math.min(SPEED_CAP, speed))));
 // 預估：勝率與評語
-export function forecast(state, nos, enemyId) {
-  const team = teamPower(state, nos, enemyId);
-  const ratio = team.total / enemyFor(state, enemyId).power;
+export function forecast(state, nos, enemyId, ctx = teamCtx(state, enemyId)) {
+  const enemy = ctx.enemy; const team = teamPower(state, nos, enemyId, ctx);
+  const ratio = team.total / enemy.power;
   const chance = ratio >= 1 ? 1 : ratio < 0.7 ? 0 : (ratio - 0.7) / 0.3;
   const label = ratio >= 1.6 ? '輕鬆勝利' : ratio >= 1.2 ? '穩穩的' : ratio >= 1 ? '勢均力敵' : ratio >= 0.7 ? '有點危險' : '還打不贏';
-  return { ...team, ratio, chance, label, minutes: Math.max(1, Math.round(enemyFor(state, enemyId).minutes * (team.weakHit ? .75 : 1) * (1 + (team.sideSkill?.slow || 0)) * (1 - Math.min(SPEED_CAP, (team.bond?.speed || 0) + (team.food?.kind === 'speed' ? team.food.value : 0) + (team.skills?.speed || 0))))), stars: starsOf(ratio, chance === 1, threeStarOf(enemyFor(state, enemyId))) };
+  return { ...team, ratio, chance, label, minutes: minutesOf(enemy, team.weakHit, team.sideSkill?.slow || 0, (team.bond?.speed || 0) + (team.food?.kind === 'speed' ? team.food.value : 0) + (team.skills?.speed || 0)), stars: starsOf(ratio, chance === 1, threeStarOf(enemy)) };
 }
 
 export const scoreOf = (ratio, weakHit, win) => (win ? Math.round(ratio * 1000) + (weakHit ? 150 : 0) : Math.round(ratio * 400));
@@ -447,25 +456,75 @@ export function available(state, now = Date.now(), busy = new Set()) {
   return Object.keys(state.dex || {}).filter((no) => CHARACTERS[no] && !busy.has(no) && !(Date.parse(rest[no] || 0) > now));
 }
 
-// 最強隊伍（從可派的小湘裡挑）
+// 最強隊伍（從可派的小湘裡挑）。選隊畫面每點一次就會問一次，所以：
+// 1. 跟上次一樣的關卡、名單、養成狀態就直接用上次的結果；2. 先估這一隊「最多能到多少」，比不過目前最好的就不細算（結果跟全部算一次相同，tests/compare-teams.mjs 會比對）
+let lastCompare = null;
+const compareKey = (state, enemyId, pool) => JSON.stringify([enemyId, enemyFor(state, enemyId), pool, pool.map((no) => [siangPower(state, no), metDays(state, no), state.kitchen?.buffs?.[no] || 0]), state.teamBonds?.unlocked, state.teamBonds?.runs, state.title?.buff, Object.values(state.events || {}).map((e) => e?.keepsakes), state.side?.ran]);
 export function compareTeams(state, enemyId, pool) {
-  const buckets=new Map();
-  for(const no of [...new Set(pool)].filter(n=>state.dex?.[n]&&CHARACTERS[n]).sort((a,b)=>siangPower(state,b).power-siangPower(state,a).power)) {
-    const key=CHARACTERS[no].series+':'+(siangPower(state,no).bond===5);const list=buckets.get(key)||[];
-    if(list.length<3)list.push(no);buckets.set(key,list);
+  const key = compareKey(state, enemyId, pool);
+  if (lastCompare?.key !== key) lastCompare = { key, result: findTeams(state, enemyId, pool) };
+  return lastCompare.result;
+}
+const SKILL_MULT_MAX = 1.1; // 敵人規則被破解時最多的倍率（side.js skillEffect 的 smileFix）；以後有更高的要一起改
+const up2 = (v) => Math.ceil(v * 100 - 1e-6) / 100;
+// 一隊在這一關「最多」能到多少，給 findTeams 估上限用（只會高估，不會低估）。rule＝敵人規則對這一隊的影響，沒帶就先當作破解了
+function teamCeiling(state, ctx, candidates) {
+  const { enemy, member, level } = ctx; const tb = state.title?.buff; const side = enemy?.side;
+  const evDef = enemy?.event ? EVENT_DEFS[enemy.event] : null;
+  const keepsakes = evDef ? keepsakePower(evDef, state.events?.[evDef.id]?.keepsakes, candidates, { worldOf: () => 'origin', eventFood: true }).power : 0;
+  const fixed = (1 + Math.max(0, (Number(tb?.power) || 0) + (tb?.event && enemy?.event === tb.event ? Number(tb.eventPower) || 0 : 0))) * (1 + keepsakes);
+  const isHome = (no) => (side ? lineSeriesBonus(side, [no]).n : 0); const homeNos = candidates.filter(isHome);
+  const home = [0, 1, 2, 3].map((n) => 1 + (side ? lineSeriesBonus(side, homeNos.slice(0, n)).power : 0)); // 系列居民 0～3 位的主場加成
+  const plain = side ? SIDE_LINES[side]?.plainBonus || 0 : 0;
+  const info = candidates.map((no) => {
+    const c = CHARACTERS[no]; const buff = state.kitchen?.buffs?.[no]; const s = SKILLS[no] || {}; const l5 = s.lv5 && level(no) >= 5 ? s.lv5 : {};
+    return { no, power: member(no).power * (1 + (['N', 'R'].includes(c.rarity) ? plain : 0)), series: c.series, weak: enemy.weak.includes(c.series), home: isHome(no), maxed: level(no) >= 5,
+      food: buff?.kind === 'power' ? Math.max(0, buff.value + (Number(tb?.food) || 0)) : 0, foodSpeed: buff?.kind === 'speed' ? buff.value : 0, skill: (s.power || 0) + (l5.power || 0), speed: (s.speed || 0) + (l5.speed || 0) };
+  });
+  return (a, b, c, rule) => {
+    const x = info[a], y = info[b], z = info[c]; const cut = cutBy(rule); const p = (m) => (cut ? m.power * (1 - (cut[m.no] || 0)) : m.power);
+    const same = x.series === y.series || y.series === z.series || x.series === z.series; const weak = x.weak || y.weak || z.weak; const bond = x.maxed && y.maxed && z.maxed ? .10 : 0;
+    const total = (p(x) + p(y) + p(z)) * (rule ? rule.mult ?? 1 : enemy.skill ? SKILL_MULT_MAX : 1) * fixed * home[x.home + y.home + z.home] * (same ? 1 + SERIES_BONUS : 1) * (weak ? 1 + WEAK_BONUS : 1) * (1 + bond) * (1 + Math.max(x.food, y.food, z.food)) * (1 + up2(x.skill + y.skill + z.skill));
+    return { total: Math.round(total * 10 + 1e-6) / 10, minutes: minutesOf(enemy, weak, 0, Math.max(x.foodSpeed, y.foodSpeed, z.foodSpeed) + up2(x.speed + y.speed + z.speed)) };
+  };
+}
+function findTeams(state, enemyId, pool) {
+  const ctx = teamCtx(state, enemyId); const { enemy, member } = ctx; const inPool = new Set(pool);
+  const owned = [...inPool].filter((n) => state.dex?.[n] && CHARACTERS[n]).sort((a, b) => member(b).power - member(a).power);
+  const buckets = new Map();
+  for (const no of owned) {
+    const key = CHARACTERS[no].series + ':' + (member(no).bond === 5); const list = buckets.get(key) || [];
+    if (list.length < 3) list.push(no); buckets.set(key, list);
   }
-  const candidates=[...buckets.values()].flat(), teams=[];
-  const enemy=enemyFor(state,enemyId);
-  if(enemy?.first){const who=[...new Set(pool)].filter(n=>state.dex?.[n]&&CHARACTERS[n]&&breaksFirst(state,n,enemy.skill)).sort((a,b)=>siangPower(state,b).power-siangPower(state,a).power)[0];if(who&&!candidates.includes(who))candidates.push(who);} // 能破解的那位戰力不高也要列進來比
-  const add=nos=>{if(nos.length&&nos.every(n=>pool.includes(n))){const f=forecast(state,nos,enemyId);if(f.bond&&f.bond.id!=='general'&&f.bond.id!=='heroes'&&!state.teamBonds?.unlocked?.[f.bond.id])return;teams.push({nos:[...nos],...f});}};
-  if(candidates.length<3)add(candidates);
-  for(let a=0;a<candidates.length;a++)for(let b=a+1;b<candidates.length;b++)for(let c=b+1;c<candidates.length;c++)add([candidates[a],candidates[b],candidates[c]]);
-  for(const bond of TEAM_BONDS)add(bond.nos);
-  const strength=teams.reduce((best,t)=>!best||t.total>best.total?t:best,null);
-  const safe=teams.filter(t=>t.chance===1);
-  const fastest=(safe.length?safe:teams).reduce((best,t)=>!best||t.minutes<best.minutes||(t.minutes===best.minutes&&t.total>best.total)?t:best,null);
-  const heroes=teams.find(t=>t.heroParty)||null;
-  return {strength,fastest,heroes};
+  const candidates = [...buckets.values()].flat();
+  if (enemy?.first) { const who = owned.find((n) => breaksFirst(state, n, enemy.skill)); if (who && !candidates.includes(who)) candidates.push(who); } // 能破解的那位戰力不高也要列進來比
+  let strength = null, fastest = null, heroes = null;
+  const faster = (t, best) => !best || t.minutes < best.minutes || (t.minutes === best.minutes && t.total > best.total);
+  const add = (nos) => {
+    if (!nos.length || !nos.every((n) => inPool.has(n))) return;
+    const f = forecast(state, nos, enemyId, ctx);
+    if (f.bond && f.bond.id !== 'general' && f.bond.id !== 'heroes' && !state.teamBonds?.unlocked?.[f.bond.id]) return;
+    const t = { nos: [...nos], ...f };
+    if (!strength || t.total > strength.total) strength = t;
+    // 最快的一隊：有穩贏的隊伍就只在穩贏的裡面比
+    const safe = t.chance === 1, had = fastest?.chance === 1;
+    if (safe === had ? faster(t, fastest) : safe || !fastest) fastest = t;
+    if (!heroes && t.heroParty) heroes = t;
+  };
+  if (candidates.length < 3) add(candidates);
+  else {
+    // 有專屬羈絆的組合（三人的、兩人的、勇者小隊）加成特別高，一律細算
+    const bonds = new Map(); for (const { nos: [first, ...rest] } of TEAM_BONDS) bonds.set(first, [...(bonds.get(first) || []), rest]);
+    const special = (trio) => trio.some((no) => bonds.get(no)?.some((rest) => rest.every((n) => trio.includes(n))));
+    const ceiling = teamCeiling(state, ctx, candidates);
+    const beats = (max) => max.total > strength.total || (fastest.chance === 1 ? max.total >= enemy.power && faster(max, fastest) : max.total >= enemy.power || faster(max, fastest));
+    for (let a = 0; a < candidates.length; a++) for (let b = a + 1; b < candidates.length; b++) for (let c = b + 1; c < candidates.length; c++) {
+      const hope = !strength || !fastest || beats(ceiling(a, b, c)); const trio = [candidates[a], candidates[b], candidates[c]];
+      if (special(trio) || (hope && (!strength || !fastest || !enemy.skill || beats(ceiling(a, b, c, ruleFor(state, trio, ctx)))))) add(trio);
+    }
+  }
+  for (const bond of TEAM_BONDS) add(bond.nos);
+  return { strength, fastest, heroes };
 }
 export function bestTeam(state,enemyId,pool) { return compareTeams(state,enemyId,pool).strength; }
 

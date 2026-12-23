@@ -3,8 +3,9 @@ import { levelOf, MAX_LEVEL } from './affection.js';
 import { inkCount, INKS } from './studio-jh.js';
 import { siangMailCount } from './letters.js';
 import { MAIN_ISLAND } from './geo.js';
+import { metRain } from './weather.js';
 import { guguOn, pagesOwned, shelfCleared, SHELF, GUGU_PAGES } from './gugu.js';
-import { sideOn, weeklyOn, stageWon, lineCleared, MAIN_COUNTY, hasFeat, lineRan, lineReady } from './side.js';
+import { SIDE_LINES, sideOn, weeklyOn, stageWon, lineCleared, MAIN_COUNTY, hasFeat, lineRan, lineReady } from './side.js';
 import { CHARACTERS as SIDE_CHARS } from './eggs.js';
 import { diceOn, pagesSeen } from './dice.js';
 import { SIDES as DICE_SIDES } from './dice-data.js';
@@ -16,7 +17,9 @@ import { STORIES } from './errands.js';
 const darkDish = (id) => dishById(id)?.dark;
 // 成就：由進度直接推算是否達成；領取獎勵的紀錄存在 state.achievements.claimed
 const dexCount = (s) => Object.keys(s.dex || {}).length;
-const originNos = (chars) => Object.values(chars).filter((c) => worldOf(c) === 'origin').map((c) => c.no);
+// 全圖鑑只算現在還遇得到的：贊助限定、只用暗號發過的 089／090（和兩位調配出來的 091）、辦完的ㄊㄧ生日 130～133、收起來的支線（島嶼 118）不算
+const GONE_NOS = new Set(['089', '090', '091', '130', '131', '132', '133', ...Object.values(SIDE_LINES).filter((l) => l.retired && l.resident).map((l) => l.resident)]);
+const originNos = (chars) => Object.values(chars).filter((c) => worldOf(c) === 'origin' && !c.sponsor && !GONE_NOS.has(c.no)).map((c) => c.no);
 const rarityOwned = (s, chars, r) => Object.keys(s.dex || {}).some((no) => chars[no]?.rarity === r);
 const seriesDone = (s, chars) => {
   const by = {};
@@ -44,7 +47,7 @@ export const ACHIEVEMENTS = [
   { id: 'dex-10', group: '收藏', title: '小小收藏家', hint: '收集 10 位小湘', goal: 10, value: dexCount, reward: 30 },
   { id: 'dex-30', group: '收藏', title: '收藏家', hint: '收集 30 位小湘', goal: 30, value: dexCount, reward: 60 },
   // 湘 11/25：全圖鑑只算創始系列（異世限定居民活動結束後拿不到，不算進來；異世另外有自己的收藏成就）
-  { id: 'dex-all', group: '收藏', title: '全圖鑑', hint: '收集所有創始系列的小湘', goal: (s, chars) => originNos(chars).length, value: (s, chars) => originNos(chars).filter((no) => s.dex?.[no]).length, reward: 200 },
+  { id: 'dex-all', group: '收藏', title: '全圖鑑', hint: '收集現在遇得到的所有創始系列小湘', goal: (s, chars) => originNos(chars).length, value: (s, chars) => originNos(chars).filter((no) => s.dex?.[no]).length, reward: 200 },
   { id: 'series-1', group: '收藏', title: '整套收藏', hint: '集滿任何一個系列', goal: 1, value: seriesDone, reward: 50 },
   { id: 'ssr', group: '收藏', title: '閃閃發光', hint: '遇見一位 SSR 小湘', goal: 1, value: (s, c) => (rarityOwned(s, c, 'SSR') ? 1 : 0), reward: 50 },
   { id: 'ur', group: '收藏', title: '奇蹟', hint: '遇見一位 UR 小湘', goal: 1, value: (s, c) => (rarityOwned(s, c, 'UR') ? 1 : 0), reward: 100 },
@@ -75,7 +78,7 @@ export const ACHIEVEMENTS = [
   { id: 'travel-1', group: '旅行', title: '出發！', hint: '第一次探索', goal: 1, value: (s) => Object.keys(s.travel?.visits || {}).length, reward: 20 },
   { id: 'travel-5', group: '旅行', title: '小旅行', hint: '探索 5 個地方', goal: 5, value: (s) => Object.keys(s.travel?.visits || {}).length, reward: 50 },
   { id: 'travel-19', group: '旅行', title: '環島', hint: '探索本島 19 個縣市', goal: 19, value: (s) => Object.keys(s.travel?.visits || {}).filter((k) => MAIN_ISLAND.has(k)).length, reward: 150 },
-  { id: 'rain', group: '旅行', title: '雨中漫步', hint: '在下雨天撿到天氣蛋', goal: 1, value: (s) => (s.weather?.rained && s.weather.granted === s.weather.rained ? 1 : 0), reward: 30 },
+  { id: 'rain', group: '旅行', title: '雨中漫步', hint: '在下雨天感應天氣', goal: 1, value: (s) => (metRain(s) ? 1 : 0), reward: 30 },
   { id: 'island', group: '旅行', title: '出海', hint: '去一趟綠島', goal: 1, value: (s) => (s.travel?.visits?.['綠島'] ? 1 : 0), reward: 50 },
   { id: 'island-hop', group: '旅行', title: '跳島', hint: '澎湖、金門、馬祖都去過', goal: 3, value: (s) => ['澎湖縣', '金門縣', '連江縣'].filter((k) => s.travel?.visits?.[k]).length, reward: 100 },
   { id: 'errand-100', group: '旅行', title: '跑腿達人', hint: '派小湘出門 100 次', goal: 100, value: (s) => s.errands?.total || 0, reward: 60 },

@@ -57,6 +57,7 @@ export const EGGS = {
 
 
       '146': 5, '147': 5, // R 蜥蜴小湘・松鼠小湘（湘 12/14，動物）
+      '160': 5, // R 缺黃守宮小湘（湘 12/23，動物）
     },
     // 正式三層素材：assets/eggs/ordinary/{shell,glow,cracks}.webp
   },
@@ -90,6 +91,7 @@ export const EGGS = {
 
 
       '146': 6, '147': 6, // R 蜥蜴小湘・松鼠小湘（湘 12/14，動物）
+      '160': 6, // R 缺黃守宮小湘（湘 12/23，動物）
     },
     // 正式三層素材：assets/eggs/wish/{shell,glow,cracks}.webp
   },
@@ -157,6 +159,7 @@ export const EGGS = {
 
 
       '146': 8, '147': 8, // R 蜥蜴小湘・松鼠小湘（湘 12/14，動物）
+      '160': 8, // R 缺黃守宮小湘（湘 12/23，動物）
     },
     // 正式三層素材：assets/eggs/cipher/{shell,glow,cracks}.webp
   },
@@ -579,6 +582,8 @@ const CHARACTER_TABLE = {
   '158': { no: '158', name: '沒什麼事・小湘', rarity: 'SSR', line: '「今天沒什麼事。你要聽嗎？」', image: 'siang-158-nothing-much', series: 'daily', sidePreview: '2027-01-04T00:00:00+08:00' }, // 日常支線《今天沒什麼》通關送（湘 12/22 立繪；不進任何蛋池；湘 12/22 說「上」，跟支線同時出現）
   // 窩沙發・小湘（湘 12/22 交立繪，說「丟日常、名字都給你處理」「旁邊的娃娃是聞止水娃娃」）：SR 日常系列，名字文案德寶寫，docs/SIANG_159_SOFA_DAY.md。普通 2／暗號 5＋星光蛋自動
   '159': { no: '159', name: '窩沙發・小湘', rarity: 'SR', line: "「我本來要出門的，可是 Koda 睡著了。……你也過來坐，右邊那個位子是水水的喔。」", image: 'siang-159-sofa-day', series: 'daily' },
+  // 湘 12/23 立繪：缺黃睫角守宮（湘說是新的小湘）；名字、稀有度（比照 146 R 動物）、全部文案德寶寫，docs/SIANG_160_AXANTHIC_GECKO.md。湘 12/23 選現在就開
+  '160': { no: '160', name: '缺黃守宮小湘', rarity: 'R', line: "「我沒有眼皮，所以不會眨眼。眼睛乾了我就自己舔一下，你不要學。」", image: 'siang-160-axanthic-gecko', series: 'animals' },
   '155': { no: '155', name: '無名親屬・小湘', rarity: 'UR', line: '「不用急著替我們取名字呀，我們還有好多故事可以一起寫。」', image: 'siang-155-unregistered-kin', series: 'friends', sidePreview: '2026-12-28T00:00:00+08:00' }, // 摯友支線《無名親屬》通關送（湘 12/21 立繪；不進任何蛋池；湘 12/21 說「上」，跟支線同時出現）
   // 幕後金主・ㄊㄧ（湘 12/10 交立繪＋代表台詞＋介紹＋稱號，其他台詞德寶寫，docs/SIANG_140_SPONSOR_TI.md）：UR 開發團隊系列。
   // 只給贊助（課金）玩家，不進任何蛋池。贊助系統上線前由湘從營運後台「指定居民」寄（gifts.js 會換成贊助紀念蛋）。

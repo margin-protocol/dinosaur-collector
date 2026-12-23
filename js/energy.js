@@ -83,6 +83,8 @@ function bump(state, field, today, limit, reward) {
 }
 export const petsToday = (state, today) => countFor(state, 'pets', today);
 export const snacksLeft = (state, today) => SNACK.perDay - countFor(state, 'snacks', today);
+// 夜市帶回來的布丁：今天多一次（今天還沒餵過就先記成 −1，等於多一份）
+export function addSnack(state, today) { ensureBonus(state); state.bonus.snacks = { date: today, count: countFor(state, 'snacks', today) - 1 }; }
 export const pet = (state, today) => bump(state, 'pets', today, PET.perDay, PET.reward);
 export const feedSnack = (state, today) => bump(state, 'snacks', today, SNACK.perDay, SNACK.reward);
 

@@ -202,8 +202,9 @@ test('settleLeftovers: only after shop closes, once, nothing for empty or untouc
   assert.equal(s.events.mo.tokens, 73);
   assert.deepEqual(settleLeftovers(s, h(21 * 24) + 1), [{ eventId: 'mo', tokens: 73, energy: 73 }]);
   assert.equal(s.energy, 78); assert.equal(s.events.mo.tokens, 0); assert.ok(s.events.mo.leftoverAt);
-  s.events.mo.tokens = 10; // 就算之後又有墨玉也不會再換第二次
-  assert.deepEqual(settleLeftovers(s, h(30 * 24)), []); assert.equal(s.energy, 78);
+  assert.deepEqual(settleLeftovers(s, h(30 * 24)), []); assert.equal(s.energy, 78, '換完就沒有了，不會重複換');
+  s.events.mo.tokens = 10; // 封存後才收到的墨玉（紙條、暗號）下次一樣換掉，不會卡著（12/23）
+  assert.deepEqual(settleLeftovers(s, h(30 * 24)), [{ eventId: 'mo', tokens: 10, energy: 10 }]); assert.equal(s.energy, 88); assert.equal(s.events.mo.tokens, 0);
   const z = { energy: 0 }; ensureEvents(z);
   assert.deepEqual(settleLeftovers(z, h(22 * 24)), []); assert.equal(z.energy, 0);
   const none = { energy: 0 }; assert.deepEqual(settleLeftovers(none, h(22 * 24)), []); assert.equal('events' in none, false, '沒有活動進度不新增');
@@ -214,4 +215,12 @@ test('湘 12/18：墨痕江湖撤下（retired）——不再列在活動清單�
   assert.equal(activeEvents({}, Date.parse('2026-12-18T12:00:00+08:00')).some((x) => x.def.id === 'mo'), false);
   const s = { energy: 0 }; ensureEvents(s); s.events.mo = { ...s.events.mo, tokens: 7 };
   assert.equal(settleLeftovers(s, Date.parse('2026-12-18T12:00:00+08:00')).length, 1); assert.equal(s.energy, 7);
+});
+
+test('湘 12/23：冬日系列糖整個活動最多 30 顆，換滿 15 顆的人還能再換', () => {
+  const nl = EVENT_DEFS.nl; const now = Date.parse('2026-12-24T12:00:00+08:00');
+  const s = { energy: 0 }; ensureEvents(s); Object.assign(s.events.nl, { tokens: 40 * 20, shop: { candy: 15 } }); s.side = { candy: { noel: 15 } };
+  for (let i = 0; i < 15; i++) assert.equal(typeof buy(s, nl, 'candy', now), 'object', `第 ${16 + i} 顆換得到`);
+  assert.equal(s.side.candy.noel, 30); assert.equal(s.events.nl.tokens, 40 * 5);
+  assert.equal(buy(s, nl, 'candy', now), '已經換完了。'); assert.equal(s.side.candy.noel, 30);
 });

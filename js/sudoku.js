@@ -130,7 +130,11 @@ const fresh = (seed, level, practice = false, page = 0) => {
   return { seed, practice, ...(page ? { page } : {}), g: puzzle.join(''), n: {}, mis: 0, hint: 0, sec: 0, done: 0, h: [] };
 };
 
+// 開著數獨時跨過午夜：到關掉以前都當作打開那天，正在解的題目才不會被換掉（12/23）
+let openDay = null;
+export const holdDay = (date) => { openDay = date; };
 export function ensureSudoku(state, date) {
+  date = openDay || date;
   const old = state.sudoku && typeof state.sudoku === 'object' ? state.sudoku : {};
   const total = old.total && typeof old.total === 'object' ? old.total : {};
   const s = {

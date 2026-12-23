@@ -1,7 +1,7 @@
 import './hello.js'; // 新玩家計數：一定要第一個載入（見 hello.js）
 import { renderBattleLog } from './battle-log.js';
 import { createBattleTheater } from './battle-theater.js';
-import { createEpilogueTheater } from './chapter-epilogue.js';
+import { createEpilogueTheater, epilogueFor } from './chapter-epilogue.js';
 import { buildStories } from './event-theater.js';
 import { buildNlStories, prepNlLetters, resetNlLetters } from './event-nl-theater.js';
 import * as nlx from './event-nl-extras.js';
@@ -79,7 +79,7 @@ import { WISH_REWARD, PASS_RATIO, WISH_POOL, todayKey, analyzePhoto, photoStats,
 import { createMissions } from './missions.js';
 import { createResearch } from './research.js';
 import { createDiceBook } from './dice-ui.js';
-import { diceOn, repairHatchGift, tixLeft as diceTixLeft, storyOpen as diceStoryOpen, DICE_SHOP, TEAM_SIZE as DICE_TEAM } from './dice.js';
+import { diceOn, repairHatchGift, tixLeft as diceTixLeft, storyOpen as diceStoryOpen, settleSupply, DICE_SHOP, TEAM_SIZE as DICE_TEAM } from './dice.js';
 import { BAG as DICE_BAG, BAG_SIZE as DICE_BAG_SIZE } from './dice-data.js';
 import { createQhBook } from './qh-ui.js';
 import { qhOn, urLine as qhUrLine } from './qh.js';
@@ -118,7 +118,7 @@ import { residentLine } from './resident-lines.js';
 import { isMoVoice, MO_PET_LINES, MO_POKE_LINES, MO_SNACK_LINES } from './world-voice.js';
 import { SCENES as UNLUCKY_SCENES, unluckyDue, grantUnlucky } from './unlucky.js';
 import { CHECKIN_REWARDS, ensureCheckin, checkIn as monthlyCheckIn, checkedToday, daysInMonth } from './checkin.js';
-import { battleArchive, sideArchive, bondArchive, travelArchive } from './archive.js';
+import { battleArchive, sideArchive, eventArchive, bondArchive, travelArchive } from './archive.js';
 import { REVIEW_LABEL } from './gugu-reviews.js';
 import * as gugu from './gugu.js';
 import { threeOf, doneToday, markToday } from './today.js';
@@ -160,7 +160,7 @@ let saveWarned = false;
 // 活動封存後剩下的代幣（墨玉）也在這裡 1:1 換成能量，只換一次
 // 12/1：這三件事任何一件出錯，整個遊戲都會停在空白首頁，所以各自包起來，出錯就這次先跳過
 const bootStep = (fn, fallback) => { try { return fn(); } catch (e) { console.error('[siang] 開遊戲結算出錯', e); return fallback; } };
-const initialSave = await updateState(current => ({ homeBond: bootStep(() => homeTick(current, residentsFor(current.dex), todayKey()), null), leftover: bootStep(() => events.settleLeftovers(current, events.eventNow(structuredClone({ clock: current.clock }))), []), dragonFix: bootStep(() => (CHARACTERS['DI-001'] ? repairHatchGift(current) : false), false), memorialFix: bootStep(() => [...side.repairLineResidents(current), ...(battle.grantWorkdayResident(current) ? [battle.WORKDAY_RESIDENT] : [])], []) })); // memorialFix：通關紀念蛋漏發的補一顆（湘 12/13）
+const initialSave = await updateState(current => ({ homeBond: bootStep(() => homeTick(current, residentsFor(current.dex), todayKey()), null), leftover: bootStep(() => events.settleLeftovers(current, events.eventNow(structuredClone({ clock: current.clock }))), []), diceSupply: bootStep(() => settleSupply(current, events.eventNow(structuredClone({ clock: current.clock }))), null), dragonFix: bootStep(() => (CHARACTERS['DI-001'] ? repairHatchGift(current) : false), false), memorialFix: bootStep(() => [...side.repairLineResidents(current), ...(battle.grantWorkdayResident(current) ? [battle.WORKDAY_RESIDENT] : [])], []) })); // memorialFix：通關紀念蛋漏發的補一顆（湘 12/13）
 let state = initialSave.state;
 side.setSideClock(() => events.eventNow(structuredClone({ clock: state.clock }))); // 支線開放時間用伺服器校正過的時間
 // 舊存檔搬家（11/25）：存檔裡的照片縮圖搬到手機縮圖倉庫，存檔變小，才不會存不進去、備份也不會超過上限
@@ -1946,7 +1946,8 @@ $('presenter-list').addEventListener('click', event => {
 
 /* ---------- 事件 ---------- */
 
-eggButton.addEventListener('click', onEggTap);
+// 調皮的蛋想被摸摸：點蛋只算摸摸，不花能量（12/23）；「注入能量」按鈕照舊
+eggButton.addEventListener('click', () => { if (!state.eggOffer && currentRequest()?.type === 'pet') petNaughtyEgg(); else void onEggTap(); });
 $('open-eggs').addEventListener('click', () => {
   state = loadState(); sideTarget = null; eggCategory = null; renderEggChoices(); $('egg-picker-feedback').textContent = ''; $('egg-picker').showModal(); syncRoomActivity();
   clearNewEggs();
@@ -3668,12 +3669,11 @@ async function grantRequest(step) {
   state = t.state; eggPets = 0; renderAll();
   if (t.result >= 0) { showGain(`+${t.result}`); toast(`調皮的蛋很滿意！溫度 +${t.result}`); }
 }
-incubator.el.addEventListener('click', () => {
-  const req = currentRequest();
-  if (req?.type !== 'pet') return;
+function petNaughtyEgg() {
+  if (eggPets >= 5) return; // 第五下已經在記了
   eggPets += 1; incubator.press(); renderEggRequest();
-  if (eggPets >= 5) void grantRequest(req.step);
-});
+  if (eggPets >= 5) void grantRequest(currentRequest().step);
+}
 $('egg-request-input').addEventListener('change', async () => {
   const file = $('egg-request-input').files?.[0]; $('egg-request-input').value = '';
   const req = currentRequest(); if (!file || req?.type !== 'color') return;
@@ -3820,7 +3820,7 @@ function renderDiceShop() {
     const buy = el('button', 'shop-buy', !left ? '這週買完了' : full ? '背包滿了' : `${it.price} 化石`); buy.type = 'button'; buy.dataset.shopDice = id; buy.disabled = !left || full || state.fossils < it.price;
     row.append(ic, txt, buy); return row;
   }));
-  $('shop-dice-left').textContent = '每週一補貨。故事收起來（12/31）後就不賣了。';
+  $('shop-dice-left').textContent = '每週一補貨。用到 12/31，故事收起來時沒用完的會照原價退成化石。';
 }
 $('shop-dice-list').addEventListener('click', async event => {
   const b = event.target.closest('[data-shop-dice]'); if (!b || b.disabled) return; const id = b.dataset.shopDice; const it = DICE_SHOP[id];
@@ -5316,6 +5316,13 @@ function leftoverToast(list) {
   toast(list.map(x => { const d = events.EVENT_DEFS[x.eventId]; return `${d?.name ? `「${d.name}」` : '活動'}結束：剩下的 ${x.tokens} ${d?.token?.name || '代幣'}換成 +${x.energy} 能量`; }).join('　'));
 }
 if (initialSave.result?.leftover?.length) setTimeout(() => leftoverToast(initialSave.result.leftover), 1500);
+// 《以龍之名》收起來後，沒用完的冒險卷和補給退成化石（湘 12/23）
+function supplyToast(r) {
+  if (!r) return;
+  renderResources(); restart($('chip-fossil'), 'is-bump');
+  toast(`《以龍之名》收起來了：沒用完的${[r.tix && `冒險卷 ${r.tix} 張`, r.items && `補給 ${r.items} 個`].filter(Boolean).join('、')}換成 +${r.fossils} 化石`);
+}
+if (initialSave.result?.diceSupply) setTimeout(() => supplyToast(initialSave.result.diceSupply), initialSave.result.leftover?.length ? 5000 : 1500);
 if (initialSave.result?.dragonFix) setTimeout(() => toast('🐉 小龍蛋補發了！上次被當成一般蛋孵掉，這次送回蛋架，到培育收下牠吧。'), 2000);
 // 開著遊戲跨過新居民／副本開放時間：自動重整一次，蛋池和圖鑑才會跟上（孵蛋演出中先不重整）
 function tickOpened() { if (openedSinceLoad() && !document.documentElement.dataset.hatchShow) location.reload(); }
@@ -5325,7 +5332,12 @@ function tickLeftover() {
   if (!events.settleLeftovers(probe, events.eventNow(probe)).length) return;
   void updateState(current => events.settleLeftovers(current, events.eventNow(structuredClone({ clock: current.clock })))).then(t => { state = t.state; leftoverToast(t.result); });
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { tickOpened(); tickHomeBond(); tickLeftover(); } });
+function tickSupply() {
+  const now = events.eventNow(structuredClone({ clock: state.clock }));
+  if (!settleSupply({ dice: structuredClone(state.dice) }, now)) return;
+  void updateState(current => settleSupply(current, now)).then(t => { state = t.state; supplyToast(t.result); });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tickOpened(); tickHomeBond(); tickLeftover(); tickSupply(); } });
 // 冬日奇譚・逃跑的聖誕老人（湘 12/7）：活動期間偶爾從畫面跑過去，點到三次就寄一顆 NL-010 的蛋（js/nl-runaway.js）
 const RUNAWAY_OPENED = Date.now(); let runawayEl = null;
 function tickRunaway() {
@@ -5716,7 +5728,7 @@ function renderBattle() {
     // 分頁（湘 12/1）：📖 主線＝野外巡邏＋章節＋EX；🏮 活動＝異世活動；🗺️ 支線＝系列支線（12/5 島嶼開放後才出現）
     const tab = battleTab();
     $('battle-tabbar').replaceChildren(battleTabs(tab)); // 分頁放在最上面（湘 12/1：不要被擠到下面）
-    $('open-archive-battle').querySelector('small').textContent = tab === 'side' ? '看過的支線，收攤之後也能重讀' : '重讀解鎖過的故事、看討伐紀錄';
+    $('open-archive-battle').querySelector('small').textContent = tab === 'side' ? '看過的支線，收攤之後也能重讀' : tab === 'event' ? eventEntryText() : '重讀解鎖過的故事、看討伐紀錄';
     if (tab === 'event') {
       const hubs = evList.map(x => eventHub(x.def, x.sch, evNow));
       if (!hubs.length) { const empty = el('p', 'residents-intro battle-tab-empty', '現在沒有進行中的活動。下一個活動開跑時，會出現在這裡。'); hubs.push(empty); }
@@ -6038,7 +6050,7 @@ function keepsakeShelf(def, prog) {
     if (k.perk) scroll.append(el('p', 'ks-scroll__perk', `✦ 加成：${keepsakePerkText(k.perk)}（只在活動關卡）`));
     if (k.story) { const st = el('div', 'ks-scroll__story'); st.append(keepsakeLines(k.story)); scroll.append(st); }
     const foot = el('div', 'ks-scroll__foot'); const d = new Date(owned[k.id]); foot.append(el('span', null, Number.isNaN(d.getTime()) ? '' : `${d.getMonth() + 1}/${d.getDate()} 拾得`));
-    if (epilogue.has(`mo:keepsake:${k.id}`)) foot.append(epilogueButton(`mo:keepsake:${k.id}`, '▶ 用劇場看'));
+    if (epilogue.has(ksStory(def, k.id))) foot.append(epilogueButton(ksStory(def, k.id), '▶ 用劇場看'));
     scroll.append(foot);
     if (!seen[k.id]) { seen[k.id] = 'now'; btn.querySelector('.event-keepsake__new')?.remove(); void updateState(cur => events.markKeepsakeSeen(cur, def.id, k.id)).then(t => { state = t.state; }); }
   };
@@ -6052,9 +6064,11 @@ function keepsakeShelf(def, prog) {
     row.append(b);
   }
   box.append(row, prog_); if (reward) box.append(reward); box.append(note, scroll);
-  if (gotAll && epilogue.has('mo:keepsake:complete')) { const r = el('div', 'event-keepsakes__all'); r.append(epilogueButton('mo:keepsake:complete', '▶ 重看收齊劇情')); box.append(r); }
+  if (gotAll && epilogue.has(ksStory(def, 'complete'))) { const r = el('div', 'event-keepsakes__all'); r.append(epilogueButton(ksStory(def, 'complete'), '▶ 重看收齊劇情')); box.append(r); }
   const ink = studioInk('keepsake'); if (ink) box.append(ink); return box;
 }
+// 信物劇場的編號：每個活動各有自己的（mo:keepsake:…、nl:keepsake:…）
+const ksStory = (def, id) => `${def.id}:keepsake:${id}`;
 // 拾得信物演出（湘 11/27 ①）：收下戰報後全螢幕跳出，再接信物劇場
 function showKeepsakeReveal(def, id, complete) {
   const ks = def.keepsakes; const k = ks.list.find(x => x.id === id); if (!k) return;
@@ -6068,7 +6082,15 @@ function showKeepsakeReveal(def, id, complete) {
   inner.append(el('p', 'ks-reveal__kicker', complete ? '五 件 收 齊' : '拾 得 信 物'), art, el('h3', null, k.name), el('p', 'ks-reveal__perk', k.perk ? `✦ ${keepsakePerkText(k.perk)}` : ''), dots,
     el('p', 'ks-reveal__sum', complete ? `收齊獎勵：${def.token.name} +${ks.completeBonus}・稱號「${def.titles?.[ks.completeTitle] || ''}」` : `已收 ${count} / ${ks.list.length}・收齊得 ${ks.completeBonus} ${def.token.name}＋稱號「${def.titles?.[ks.completeTitle] || ''}」`), go, later);
   dlg.replaceChildren(rays, inner);
-  go.addEventListener('click', () => { dlg.close(); void updateState(cur => events.markKeepsakeSeen(cur, def.id, id)).then(t => { state = t.state; renderBattle(); }); epilogue.play(complete && epilogue.has(`mo:keepsake:${id}:last`) ? `mo:keepsake:${id}:last` : `mo:keepsake:${id}`); });
+  // 這個活動沒有信物劇場（冬日奇譚）：故事直接在這張卡上翻開
+  const last = ksStory(def, `${id}:last`); const story = complete && epilogue.has(last) ? last : ksStory(def, id);
+  go.addEventListener('click', () => {
+    if (!epilogue.has(story) && go.dataset.open !== '1') {
+      const read = el('div', 'ks-reveal__story'); read.append(el('p', null, k.text)); if (k.story) read.append(keepsakeLines(k.story));
+      dots.replaceWith(read); later.hidden = true; go.textContent = '收好'; go.dataset.open = '1'; return;
+    }
+    dlg.close(); void updateState(cur => events.markKeepsakeSeen(cur, def.id, id)).then(t => { state = t.state; renderBattle(); }); if (epilogue.has(story)) epilogue.play(story);
+  });
   later.addEventListener('click', () => dlg.close());
   dlg.showModal(); go.focus({ preventScroll: true });
 }
@@ -6961,73 +6983,55 @@ function dialogueParas(text, maxLen) {
 function setParas(node, text, maxLen = 70, dialogue = false) { node.replaceChildren(...(dialogue ? dialogueParas(text, maxLen) : storyParas(text, maxLen)).map(t => el('span', 'para', t))); }
 const storyBox = (text) => { const box = el('div', 'archive-text'); box.append(...storyParas(text).map(t => el('p', '', t))); return box; };
 let archiveSeries = 'all';
-// 撤下的異世活動（湘 12/18 墨痕江湖）：討伐頁活動區收掉後，看過的劇情、拿到的信物故事搬到這裡重看（只讀存檔）
-function retiredEventArchive() {
-  const out = [];
-  for (const def of Object.values(events.EVENT_DEFS)) {
-    if (!def.retired) continue;
-    const prog = state.events?.[def.id]; if (!prog) continue;
-    const rows = []; const stageRows = [];
-    for (const sid of events.stageOrder(def)) {
-      const st = def.stages[sid]; const pst = prog.stages?.[sid] || {}; const base = `${def.id}:${sid}`;
-      const btns = [];
-      if ((prog.story?.[`${sid}:before`] || pst.tries || pst.clears) && epilogue.has(`${base}:before`)) btns.push(epilogueButton(`${base}:before`, '▶ 開打前'));
-      if (pst.clears && epilogue.has(`${base}:after`)) btns.push(epilogueButton(`${base}:after`, '▶ 打完後'));
-      if (!btns.length) continue;
-      const row = el('div', 'archive-event-row'); row.append(el('b', '', `${st.label}　${st.title}`));
-      const go = el('div', 'battle-story__play'); go.append(...btns); row.append(go); stageRows.push(row);
+// 一本故事（支線、活動共用）：大封面（健檢 E10，湘 12/23 選 A），翻開是目錄，點一章就從開打前接著往下看，只接看過的段落
+const bookOpen = {}; // 每個分頁翻開哪一本（只記在這次打開；'' ＝自己闔上了）
+function storyBook(b, tab, first) {
+  const parts = b.groups.some(g => g.name); const book = el('details', `archive-card side-book${parts ? ' has-parts' : ''}`); book.dataset.line = b.id; book.open = tab in bookOpen ? bookOpen[tab] === b.id : first;
+  book.addEventListener('toggle', () => { if (book.open) bookOpen[tab] = b.id; else if (bookOpen[tab] === b.id) bookOpen[tab] = ''; });
+  const cover = el('summary'); const art = el('span', 'side-book__cover'); if (b.art) art.style.setProperty('--art', `url("${new URL(b.art, document.baseURI).href}")`);
+  if (b.title) art.append(el('span', 'side-book__title', b.title));
+  const head = el('span', 'side-book__head'); head.append(el('b', '', b.name), el('small', '', b.count)); cover.append(art, head);
+  book.append(cover, el('p', 'side-book__tag', b.tagline));
+  const play = (node, id, list) => { node.type = 'button'; node.disabled = !id; if (id) { node.dataset.play = id; node.addEventListener('click', () => epilogue.play(id, { list, guest: b.guest })); } return node; };
+  const row = ({ label, title, id, list }) => { const n = el('button', 'side-book__row'); n.append(el('small', '', label), el('span', '', title), el('i', '', id ? '▶' : '🔒')); return play(n, id, list); };
+  for (const g of b.groups) { const toc = el('div', 'side-book__toc'); if (g.name) toc.append(el('b', 'side-book__part', g.name)); toc.append(...g.rows.map(row)); book.append(toc); }
+  if (b.keepsakes?.list.length) {
+    const box = el('div', 'side-book__ks'); box.append(el('b', parts ? 'side-book__part' : '', `信物 ${b.keepsakes.list.length} / ${b.keepsakes.total}`));
+    for (const k of b.keepsakes.list) {
+      const n = el(k.play ? 'button' : 'div', 'side-book__k'); const img = el('img'); img.src = k.art; img.alt = ''; img.loading = 'lazy';
+      const tx = el('span'); tx.append(el('b', '', k.name), el('span', '', k.text)); n.append(img, tx); if (k.play) { n.append(el('i', '', '▶')); play(n, k.play, b.keepsakes.plays); } box.append(n);
     }
-    if (stageRows.length) { const det = el('details', 'archive-card archive-story'); const sum = el('summary'); sum.append(el('b', '', `📖 關卡劇情 · ${stageRows.length} 關`)); det.append(sum, ...stageRows); rows.push(det); }
-    const ks = def.keepsakes?.list || []; const owned = ks.filter(k => prog.keepsakes?.[k.id]);
-    if (owned.length) {
-      const row = el('div', 'archive-card archive-event-row'); row.append(el('b', '', `信物 ${owned.length} / ${ks.length}`));
-      const go = el('div', 'battle-story__play');
-      go.append(...owned.filter(k => epilogue.has(`${def.id}:keepsake:${k.id}`)).map(k => epilogueButton(`${def.id}:keepsake:${k.id}`, `▶ ${k.name}`)));
-      if (owned.length === ks.length && epilogue.has(`${def.id}:keepsake:complete`)) go.append(epilogueButton(`${def.id}:keepsake:complete`, '▶ 五件信物・收齊'));
-      row.append(go); rows.push(row);
-    }
-    if (def.id === studio.EVENT_ID) {
-      const seen = state.studioJh?.seen || {}; const btns = [['opening', '▶ 江湖開業第一日'], ['merge', '▶ 不祥的金光']].filter(([k]) => seen[k] && epilogue.has(`studio:${k}`)).map(([k, t]) => epilogueButton(`studio:${k}`, t));
-      if (btns.length) { const row = el('div', 'archive-card archive-event-row'); row.append(el('b', '', '頁邊茶肆')); const go = el('div', 'battle-story__play'); go.append(...btns); row.append(go); rows.push(row); }
-    }
-    if (!rows.length) continue;
-    const sec = el('section', 'archive-section');
-    sec.append(el('h3', 'archive-section__title', `${def.name.replace(/^異世・/, '')}《${def.subtitle}》`), el('p', 'archive-note', '活動已結束，你看過的劇情收在這裡。'), ...rows);
-    out.push(sec);
-  }
-  return out;
-}
-// 支線故事（健檢 E10）：每條線一本，點一章就從開打前接著往下看，只接看過的段落
-let sideBookOpen = null; // 翻開哪一本（只記在這次打開）；null＝第一本
-function sideBook(line, i) {
-  const book = el('details', 'archive-card side-book'); book.dataset.line = line.id; book.open = sideBookOpen ? sideBookOpen === line.id : i === 0;
-  book.addEventListener('toggle', () => { if (book.open) sideBookOpen = line.id; });
-  const cover = el('summary'); const art = el('span', 'side-book__cover'); if (line.art) art.style.setProperty('--art', `url("${new URL(line.art, document.baseURI).href}")`);
-  const head = el('span', 'side-book__head'); head.append(el('b', '', line.name), el('small', '', line.past ? `${line.total} 段` : `看過 ${line.read} / ${line.total} 段`)); cover.append(art, head);
-  const list = line.parts.filter(x => x.open).map(x => x.id); const guest = line.past && !line.chapters.some(c => c.keepsake);
-  const toc = el('div', 'side-book__toc');
-  const row = (label, title, id) => {
-    const b = el('button', 'side-book__row'); b.type = 'button'; b.disabled = !id; if (id) b.dataset.play = id;
-    b.append(el('small', '', label), el('span', '', title), el('i', '', id ? '▶' : '🔒')); if (id) b.addEventListener('click', () => epilogue.play(id, { list, guest })); return b;
-  };
-  for (const c of line.chapters) toc.append(row(c.code, c.title || '還沒看過', c.before ? line.parts[(c.no - 1) * 2].id : null));
-  if (line.finale) toc.append(row('終章', line.finale.title || '還沒看過', line.finale.open ? `side:${line.id}:finale` : null));
-  book.append(cover, el('p', 'side-book__tag', line.tagline), toc);
-  const kept = line.chapters.filter(c => c.keepsake).map(c => c.keepsake);
-  if (kept.length) {
-    const box = el('div', 'side-book__ks'); box.append(el('b', '', `信物 ${kept.length} / ${line.chapters.length}`));
-    for (const k of kept) { const r = el('div', 'side-book__k'); const img = el('img'); img.src = k.art; img.alt = ''; img.loading = 'lazy'; const tx = el('div'); tx.append(el('b', '', k.name), el('p', '', k.text)); r.append(img, tx); box.append(r); }
+    if (b.keepsakes.last) box.append(row(b.keepsakes.last));
     book.append(box);
   }
-  const when = line.past ? '挑戰已經收攤，故事留著。' : line.now ? '這週正開著，到討伐頁的「支線」就能打。' : line.nextMs ? `下次輪到 ${tpeDay(line.nextMs)}（週一）。` : '';
-  if (when) book.append(el('p', 'side-book__when', when));
+  for (const g of b.after || []) { const toc = el('div', 'side-book__toc'); toc.append(el('b', 'side-book__part', g.name), ...g.rows.map(row)); book.append(toc); }
+  if (b.when) book.append(el('p', 'side-book__when', b.when));
   return book;
+}
+function sideBook(line, first) {
+  const list = line.parts.filter(x => x.open).map(x => x.id); const kept = line.chapters.filter(c => c.keepsake).map(c => c.keepsake);
+  const rows = line.chapters.map(c => ({ label: c.code, title: c.title || '還沒看過', id: c.before ? line.parts[(c.no - 1) * 2].id : null, list }));
+  if (line.finale) rows.push({ label: '終章', title: line.finale.title || '還沒看過', id: line.finale.open ? `side:${line.id}:finale` : null, list });
+  return storyBook({ id: line.id, name: line.name, tagline: line.tagline, art: line.art, count: line.past ? `${line.total} 段` : `看過 ${line.read} / ${line.total} 段`, guest: line.past && !kept.length,
+    groups: [{ rows }], keepsakes: { list: kept, total: line.chapters.length },
+    when: line.past ? '挑戰已經收攤，故事留著。' : line.now ? '這週正開著，到討伐頁的「支線」就能打。' : line.nextMs ? `下次輪到 ${tpeDay(line.nextMs)}（週一）。` : '' }, 'side', first);
+}
+// 異世活動：一檔一本。主視覺上沒有字，封面自己寫標題
+function eventBook(ev, first) {
+  const list = ev.parts.filter(x => x.open).map(x => x.id); const lost = ev.over ? '活動結束前沒打到' : '還沒看過'; const ks = ev.keepsakes;
+  const plays = [...ks.list.map(k => k.play), ks.complete].filter(Boolean); const hid = ev.hidden.map(h => h.play);
+  const groups = ev.phases.map(ph => ({ name: ph.name, rows: ph.chapters.map(c => ({ label: c.code, title: c.title || lost, id: c.parts.find(x => x.open)?.id || null, list })) }));
+  const last = ks.complete ? { label: '收齊', title: `${'一二三四五六七八九十'[ks.total - 1] || ks.total}件信物`, id: ks.complete, list: plays } : null;
+  const after = hid.length ? [{ name: '隱藏劇情', rows: ev.hidden.map(h => ({ label: h.label, title: h.title, id: h.play, list: hid })) }] : [];
+  return storyBook({ id: ev.id, name: ev.name, tagline: ev.tagline, art: ev.art, title: ev.title, count: `看過 ${ev.read} / ${ev.total} 段`, groups, keepsakes: { ...ks, plays, last }, after,
+    when: !ev.over ? ev.state === 'battle' ? '現在正開著，到討伐頁的「活動」就能打。' : '討伐已經結束了，故事留著。' : `${new Date(ev.startMs + 288e5).getUTCFullYear()}/${tpeDay(ev.startMs)}～${tpeDay(ev.endMs)} 的活動，故事留著。` }, 'event', first);
 }
 const tpeDay = ms => new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric' }).format(ms);
 function lockedCard(text) { const c = el('div', 'archive-card is-locked'); c.append(el('b', '', '🔒 ？？？'), el('small', '', text)); return c; }
 function renderArchive() {
-  const ba = battleArchive(state); const bo = bondArchive(state); const tr = travelArchive(state); const sa = sideArchive(state, side.sideNowMs());
+  const ba = battleArchive(state); const bo = bondArchive(state); const tr = travelArchive(state); const sa = sideArchive(state, side.sideNowMs()); const ev = pastEvents();
   $('archive-count-battle').textContent = `${ba.collected}/${ba.total}`;
+  $('archive-count-event').textContent = `${ev.read}/${ev.total}`;
   $('archive-count-side').textContent = `${sa.read}/${sa.total}`;
   $('archive-count-bond').textContent = `${bo.unlocked}/${bo.total}`;
   $('archive-count-travel').textContent = `${tr.unlocked}/${tr.total}`;
@@ -7063,7 +7067,6 @@ function renderArchive() {
       if (x.file.locked) continue;
       const sec = el('section', 'archive-section'); sec.append(el('h3', 'archive-section__title', x.title), stageCard(x.file)); body.append(sec);
     }
-    for (const sec of retiredEventArchive()) body.append(sec);
     const pages = el('section', 'archive-section');
     if (!ba.pages.slots.length) pages.append(el('h3', 'archive-section__title', `特殊書頁 ${ba.pages.owned.length}`), lockedCard('這一頁還是空白的……咕咕說，有些故事要等時候到了才會出現。'));
     else { // 咕咕的禁書（湘 11/28 方案 A）：拿到的照順序顯示，沒拿到的是空白頁
@@ -7078,11 +7081,14 @@ function renderArchive() {
       }
     }
     body.append(pages);
+  } else if (archiveTab === 'event') {
+    // 兩本以上先都闔著：封面一次看得到，不會被第一本的目錄推到下面
+    body.append(el('p', 'archive-note', '參加過的活動，結束之後故事留在這裡。'), ...ev.books.map(b => eventBook(b, ev.books.length === 1)), ...ev.waiting.map(b => lockedCard(`《${b.title}》現在正開著，到討伐頁的「活動」打過就會收進來。`)));
   } else if (archiveTab === 'side') {
     body.append(el('p', 'archive-note', '每週的支線收攤之後，看過的故事留在這裡。'));
     if (!sa.grown) body.append(lockedCard('打完第 2 章之後，支線才會開。'));
-    else for (const [i, l] of [...sa.lines].sort((a, b) => Number(b.read > 0) - Number(a.read > 0)).entries()) body.append(l.read ? sideBook(l, i) : lockedCard(`《${l.name}》${l.now ? '這週正開著，到討伐頁的「支線」打過就會收進來。' : `下次輪到 ${tpeDay(l.nextMs)}（週一）。打過就會收進來。`}`));
-    if (sa.grown && sa.past.length) body.append(el('h3', 'archive-section__title', '過去的故事'), ...sa.past.map((l, i) => sideBook(l, sa.lines.some(x => x.read) ? 1 : i)));
+    else for (const [i, l] of [...sa.lines].sort((a, b) => Number(b.read > 0) - Number(a.read > 0)).entries()) body.append(l.read ? sideBook(l, i === 0) : lockedCard(`《${l.name}》${l.now ? '這週正開著，到討伐頁的「支線」打過就會收進來。' : `下次輪到 ${tpeDay(l.nextMs)}（週一）。打過就會收進來。`}`));
+    if (sa.grown && sa.past.length) body.append(el('h3', 'archive-section__title', '過去的故事'), ...sa.past.map((l, i) => sideBook(l, i === 0 && !sa.lines.some(x => x.read))));
   } else if (archiveTab === 'bond') {
     // 小湘越來越多（湘 11/20）：依系列篩選；解鎖的故事收合成一行，沒解鎖的縮成小格子
     body.append(el('p', 'archive-note', `已相遇 ${bo.met} 位 · 解鎖 ${bo.unlocked} 篇 · 好感度 Lv.3 解鎖每位小湘的小故事。`));
@@ -7123,6 +7129,8 @@ function renderArchive() {
     }
   }
 }
+function eventEntryText() { const n = pastEvents().over; return n.length ? `${n.slice(0, 2).join('、')}${n.length > 2 ? `等 ${n.length} 檔活動` : ''}可以在這裡重看` : '看過的活動，結束之後也能重讀'; } // 討伐頁「活動」分頁的入口：寫出名字，才知道去哪裡找
+function pastEvents() { return eventArchive(state, events.eventNow(structuredClone({ clock: state.clock })), id => Boolean(epilogueFor(id))); } // 開遊戲第一次畫面就會用到，不能等 epilogue 建好
 function stageCard(f) {
   if (f.locked) return lockedCard(`${f.stage}${f.boss ? ' · BOSS' : ''} · 打贏前一關解鎖`);
   const c = el('div', `archive-card archive-file${f.cleared ? '' : ' is-uncleared'}`);
@@ -7139,7 +7147,7 @@ function stageCard(f) {
   return c;
 }
 function openArchive(tab = archiveTab) {
-  archiveTab = tab;
+  archiveTab = tab; resetNlLetters(); // 冬日第七章的信：重讀時七封都播
   guguAvatar(document.querySelector('#archive .gugu-avatar'));
   $('archive-greet').textContent = GUGU_GREETS[Math.floor(Math.random() * GUGU_GREETS.length)];
   renderArchive();
@@ -7148,7 +7156,7 @@ function openArchive(tab = archiveTab) {
 }
 document.querySelectorAll('[data-archive-tab]').forEach(t => t.addEventListener('click', () => { archiveTab = t.dataset.archiveTab; renderArchive(); }));
 $('open-archive').addEventListener('click', () => { $('function-center').close(); openArchive('battle'); });
-$('open-archive-battle').addEventListener('click', () => openArchive(battleTab() === 'side' ? 'side' : 'battle')); // 在支線分頁點就直接翻到支線故事
+$('open-archive-battle').addEventListener('click', () => openArchive({ side: 'side', event: 'event' }[battleTab()] || 'battle')); // 在活動、支線分頁點就直接翻到那一頁
 $('close-archive').addEventListener('click', () => $('archive').close());
 $('archive').addEventListener('close', syncRoomActivity);
 
@@ -7257,9 +7265,10 @@ function todayItems() {
   return items;
 }
 function todayName(no) { const full = CHARACTERS[no].name; const short = pickName(no); return full.length <= 6 ? full : short.length <= 6 ? short : '首頁的居民'; }
-// 檔案館翻開哪一頁：看過支線先翻支線，再來是討伐、小湘、旅行；都沒有就不提
+// 檔案館翻開哪一頁：看過支線先翻支線，再來是活動、討伐、小湘、旅行；都沒有就不提
 function archiveTabToRead() {
   if (Object.keys(state.side?.seen || {}).length) return 'side';
+  if (Object.values(state.events || {}).some(e => Object.keys(e?.story || {}).length)) return 'event';
   if (Object.keys(state.battle?.story || {}).length) return 'battle';
   if (Object.values(state.affection || {}).some(x => levelOf(x?.pts || 0) >= 3)) return 'bond';
   return Object.keys(state.errands?.stories || {}).length ? 'travel' : '';

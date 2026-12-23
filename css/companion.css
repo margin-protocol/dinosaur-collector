@@ -530,8 +530,8 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .archive[open] { display:flex; }
 .archive__head { position:relative; display:grid; grid-template-columns:56px 1fr auto; gap:12px; align-items:center; padding:18px 18px 12px; border-bottom:1px solid #e3b6a026; }
 .archive__head small { font:10px/1.4 var(--font-latin); letter-spacing:.18em; color:var(--rose-gold); opacity:.85; }
-.archive__head h2 { margin:2px 0; font-size:19px; letter-spacing:.06em; color:#f6e6dc; }
-.archive__greet { margin:0; font-size:12px; color:#f6e6dcb3; }
+.archive__head h2 { margin:2px 0; font-size:clamp(16px,4.6vw,19px); letter-spacing:.04em; color:#f6e6dc; }
+.archive__greet { margin:0; font-size:12px; color:#f6e6dcb3; text-wrap:balance; }
 .gugu-avatar, .gugu-review__avatar { display:grid; place-items:center; width:56px; height:56px; border-radius:50%; overflow:hidden; background:radial-gradient(circle at 50% 35%, #e3b6a03d, #2a1119 70%); box-shadow:0 0 0 1.5px #e3b6a099, 0 4px 14px #0008; font-size:28px; }
 .gugu-avatar img, .gugu-review__avatar img { width:100%; height:100%; object-fit:cover; transform:scale(1.75); transform-origin:46% 42%; } /* 放大到咕咕的臉（眼睛約在 46%, 44%） */
 .archive__tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:10px 14px; }
@@ -1308,6 +1308,8 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .ks-scroll__foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; white-space: nowrap; margin-top: 10px; font-size: 11.5px; color: #8a6f66; }
 .ks-scroll__foot .epilogue-cta { flex: none; width: auto; margin: 0; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #a4423c66; background: transparent; color: #a4423c; font-family: var(--font-display); font-size: 13px; letter-spacing: .06em; }
 /* 拾得信物演出 */
+.ks-reveal__story { max-width: 320px; max-height: 38vh; overflow-y: auto; font-size: 14px; line-height: 1.75; text-align: left; color: #f6ead9; }
+.ks-reveal__story p { margin: 0 0 8px; color: inherit; }
 .ks-reveal { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: #f6ead9; background: radial-gradient(circle at 50% 38%, #3a1a1a 0%, #0d0809 72%); }
 .ks-reveal::backdrop { background: #000c; }
 .ks-reveal__rays { position: absolute; left: 50%; top: 30%; width: 460px; height: 460px; margin: -230px 0 0 -230px; border-radius: 50%; background: repeating-conic-gradient(from 0deg, #e0a06a24 0 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(circle, #000 18%, transparent 68%); mask: radial-gradient(circle, #000 18%, transparent 68%); animation: ks-spin 40s linear infinite; }

@@ -390,7 +390,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     <div class="epi__stamp"></div>
     <div class="epi__paper" aria-live="polite"><div class="epi__paper-card"><small class="epi__paper-title"></small><div class="epi__paper-body"></div><b class="epi__paper-by"></b></div><span class="epi__hint epi__paper-hint">點一下 ▼</span></div>
     <div class="epi__log" hidden><button type="button" class="epi__btn epi__close" data-a="log-close">關閉</button><h3 id="epilogue-log-title">對話紀錄</h3><div class="epi__log-list"></div></div>
-    <div class="epi__end" hidden><div class="epi__end-card"><small></small><h2 id="epilogue-title"></h2><p>這段故事收進「咕咕的故事檔案館」的討伐故事，隨時可以重看。</p><div class="epi__unlock"></div><div class="epi__end-row"><button type="button" class="btn epi__sequel" data-a="sequel" hidden></button><button type="button" class="btn btn--quiet" data-a="again">再看一次</button><button type="button" class="btn" data-a="close">收下</button></div></div></div>
+    <div class="epi__end" hidden><div class="epi__end-card"><small></small><h2 id="epilogue-title"></h2><p>這段故事收進「咕咕的故事檔案館」，隨時可以重看。</p><div class="epi__unlock"></div><div class="epi__end-row"><button type="button" class="btn epi__sequel" data-a="sequel" hidden></button><button type="button" class="btn btn--quiet" data-a="again">再看一次</button><button type="button" class="btn" data-a="close">收下</button></div></div></div>
   </div>`;
   dialog.setAttribute('aria-labelledby', 'epilogue-title');
   const q = (s) => dialog.querySelector(s);
@@ -500,12 +500,12 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     dialog.dispatchEvent(new CustomEvent('epilogue-end', { detail: { chapter: ep.chapter } })); // 看到結尾卡（例如世界愛滋日劇場看完收插畫）
     q('.epi__end small').textContent = ep.endSmall || `CHAPTER ${ep.chapter} CLEAR`;
     q('.epi__end-row [data-a="close"]').textContent = ep.closeLabel || '收下';
-    q('.epi__end-card p').textContent = ep.endNote || '這段故事收進「咕咕的故事檔案館」的討伐故事，隨時可以重看。';
+    q('.epi__end-card p').textContent = ep.endNote || '這段故事收進「咕咕的故事檔案館」，隨時可以重看。';
     q('#epilogue-title').textContent = ep.endTitle || `第${'一二三四五六七八九十'[ep.chapter - 1] || ep.chapter}章《${ep.title}》・完`;
     const nextId = sequelId();
     if (reading) { q('.epi__end small').textContent = ep.subtitle; q('.epi__end-card p').textContent = '收在咕咕的故事檔案館，隨時可以再翻。'; q('.epi__end-row [data-a="close"]').textContent = nextId ? '先看到這裡' : '看完了'; }
     const seq = nextId && EPILOGUES[nextId], seqBtn = q('[data-a="sequel"]');
-    seqBtn.hidden = !seq; seqBtn.textContent = !seq ? '' : reading ? `▶ 接著看 ${seq.subtitle}` : seq.cta || `▶ 接著看${seq.subtitle.split('・')[0]}《${seq.title}》`;
+    seqBtn.hidden = !seq; seqBtn.textContent = !seq ? '' : reading ? `▶ 接著看${seq.subtitle === ep.subtitle ? `《${seq.title}》` : ` ${seq.subtitle}`}` : seq.cta || `▶ 接著看${seq.subtitle.split('・')[0]}《${seq.title}》`;
     q('.epi__end-row').classList.toggle('has-sequel', Boolean(seq));
     q('.epi__unlock').textContent = ep.next ? `下一章：${ep.next}` : ''; q('.epi__unlock').hidden = !ep.next;
     q(seq ? '.epi__end [data-a="sequel"]' : '.epi__end [data-a="close"]').focus({ preventScroll: true });
@@ -515,7 +515,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     q('.epi__log-list').replaceChildren(...beats.slice(0, index + 1).filter((b) => b.text).map((b) => { const p = el('p'); if (b.who) p.append(el('b', '', b.as || ACTORS[b.who].name)); p.append(b.text); return p; }));
     q('.epi__log').hidden = false; q('.epi__log [data-a="log-close"]').focus({ preventScroll: true });
   }
-  // read：故事檔案館重讀支線（健檢 E10）用。{ list: 照順序的段落, guest: 沒打過這條線、只是來讀故事 }
+  // read：故事檔案館重讀支線、活動用。{ list: 照順序的段落, guest: 沒打過、只是來讀故事 }
   function play(enemyId, read = null) {
     ep = epilogueFor(enemyId); if (!ep) return false;
     reading = read; playing = enemyId;

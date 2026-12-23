@@ -142,7 +142,7 @@ export const EVENT_DEFS = {
     shop: [
       { id: 'theme', name: '限定主題「雪夜小鎮」', cost: 200, limit: 1, reward: { type: 'theme', id: 'noel' } },
       { id: 'nl-egg', name: '冬日蛋', cost: 80, limit: 0, reward: { type: 'egg', egg: 'nl' } }, // 冬日蛋＝活動卡池（湘 12/7 選照墨痕）
-      { id: 'candy', name: '冬日系列糖 ×1', cost: 40, limit: 15, reward: { type: 'series-candy', series: 'noel', amount: 1 } },
+      { id: 'candy', name: '冬日系列糖 ×1', cost: 40, limit: 30, reward: { type: 'series-candy', series: 'noel', amount: 1 } }, // 湘 12/23：上限 15 → 30（冬日糖只有這裡拿得到，跟支線兩週掉的量差不多）
       { id: 'energy', name: '能量 ×20', cost: 20, limit: 0, reward: { type: 'energy', amount: 20 } },
     ],
     leftover: { type: 'energy', rate: 1 },
@@ -406,16 +406,16 @@ export function applyShopReward(state, reward, { def, now = new Date() } = {}) {
   if (reward.type === 'egg') { gifts.eggs.push({ egg: reward.egg, from: `event:${def.id}`, at: now.toISOString() }); return { egg: reward.egg }; }
   return '這個商品還沒準備好。';
 }
-// 商店關閉後：剩下的墨玉換成能量（只換一次）
+// 商店關閉後：剩下的墨玉換成能量（leftoverAt＝最近一次換的時間）
 export function settleLeftover(state, def, nowMs) {
   const prog = progressOf(state, def.id);
-  if (prog.leftoverAt || schedule(def, nowMs).state !== 'archived' || !prog.tokens) return null;
+  if (schedule(def, nowMs).state !== 'archived' || !prog.tokens) return null; // 換完代幣歸 0，不會重複換；封存後才收到的（紙條、暗號）下次結算再換
   const amount = Math.floor(prog.tokens * (def.leftover?.rate ?? 1));
   if (def.leftover?.type === 'energy') state.energy = (state.energy || 0) + amount;
   const spent = prog.tokens; prog.tokens = 0; prog.leftoverAt = iso(nowMs);
   return { tokens: spent, energy: amount };
 }
-// 開遊戲／切回遊戲時呼叫：每個已封存的活動各換一次（leftoverAt 記著，不會重複發）
+// 開遊戲／切回遊戲時呼叫：把已封存活動手上的代幣換掉（換完歸 0，不會重複發）
 export function settleLeftovers(state, nowMs) {
   const out = [];
   for (const def of Object.values(EVENT_DEFS)) {

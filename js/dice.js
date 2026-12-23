@@ -41,7 +41,7 @@ export function ensureDice(state) {
     ...(d.beta ? { beta: true } : {}),
     ...(typeof d.eggDay === 'string' ? { eggDay: d.eggDay } : {}), // 每天第一趟必給蛋：哪一天給過了（12/4）
     ...(d.tix && typeof d.tix.day === 'string' ? { tix: { day: d.tix.day, used: Number.isSafeInteger(d.tix.used) ? d.tix.used : 0, fails: Number.isSafeInteger(d.tix.fails) ? d.tix.fails : 0, ...(d.tix.bonus ? { bonus: true } : {}) } } : {}), // 今天的冒險卷（12/1）
-    ...(Number.isSafeInteger(d.extra) && d.extra > 0 ? { extra: d.extra } : {}), // 化石小舖買的冒險卷（不會過期，12/5）
+    ...(Number.isSafeInteger(d.extra) && d.extra > 0 ? { extra: d.extra } : {}), // 化石小舖買的冒險卷（故事收起來時沒用完的退化石，settleSupply）
     ...(Array.isArray(d.supply) && d.supply.length ? { supply: d.supply.filter((k) => SUPPLY_ITEMS.includes(k)).slice(0, BAG_SIZE) } : {}), // 化石小舖買的補給：下一趟出發時放進背包
     ...(d.shopBuy && typeof d.shopBuy.week === 'string' ? { shopBuy: { week: d.shopBuy.week, ...Object.fromEntries(Object.keys(DICE_SHOP).map((k) => [k, Number.isSafeInteger(d.shopBuy[k]) ? d.shopBuy[k] : 0])) } } : {}), // 這週在小舖買了幾個
     ...(Number.isFinite(d.unlucky) ? { unlucky: d.unlucky } : {}),
@@ -187,6 +187,7 @@ export function choose(run, idx, chars, rng = Math.random) {
   else { const r = rollDie(run, rng); const total = r.die + mod + r.bonus; p = { ...r, total, ok: total >= dc }; }
   run.pending = { enc: run.at, opt: idx, by: no, mod, dc, ...p, crit: p.die === 20, fumble: p.die === 1, log: [], next: null };
   if (p.pact) { const log = []; candle(run, -1, log); run.pending.pactLog = log; }
+  if (a.wizard || a.paladin) run.pending.keep = { ...(a.wizard ? { wizard: true } : {}), ...(a.paladin ? { paladin: true } : {}) }; // 法術解析、挺身而出管整格：打怪要打好幾下時留到打完
   if (hitCheck(run)) return run.pending;
   if (!p.ok && wounded(run)) return settle(run, true); // 打中過：牠帶傷逃走，不熄燭火
   if (!p.ok && failSaves(run, opt, chars).length) { run.pending.wait = true; return run.pending; }
@@ -200,6 +201,7 @@ function hitCheck(run) {
   const p = run.pending; if (!p.ok || p.crit || p.pact || !ENCOUNTERS[p.enc]?.options[p.opt]?.hit) return false; // 只有攻擊選項（hit: true）要打好幾下
   const need = foeHits(p.enc); const n = (run.hit?.enc === p.enc ? run.hit.n : 0) + 1;
   if (n >= need) return false;
+  if (p.keep) run.armed = { ...run.armed, ...p.keep };
   p.hpFrom = foeHp(run, p.enc); run.hit = { enc: p.enc, n }; p.hp = foeHp(run, p.enc); p.partial = true; p.wait = false; p.log = [...(p.pactLog || [])]; delete p.pactLog;
   return true;
 }
@@ -481,11 +483,19 @@ export function useTix(state, now = Date.now()) {
 
 // 化石小舖・骰命補給（湘 12/5 選 C：冒險卷＋出發補給）：每週一換週，故事收起來（STORY_END_AT）後就不賣
 export const DICE_SHOP = {
-  tix: { price: 60, week: 5, name: '冒險卷', desc: '免費的用完後可以多翻一次書，不會過期。' },
+  tix: { price: 60, week: 5, name: '冒險卷', desc: '免費的用完後可以多翻一次書。' },
   charm: { price: 40, week: 3, name: '幸運護符', desc: '放進下一趟背包，帶上後下一次擲骰＋2，第八頁也能用。' },
   feather: { price: 60, week: 3, name: '命運羽毛', desc: '放進下一趟背包，擲骰失敗重擲一次，第八頁失敗會自動用。' },
 };
 export const SUPPLY_ITEMS = ['charm', 'feather'];
+// 故事收起來以後，還沒用掉的冒險卷和補給照原價退成化石（湘 12/23）。退完就清掉，所以只會退一次
+export function settleSupply(state, now = Date.now()) {
+  const d = state.dice; if (storyOpen(now) || !d || (!d.extra && !d.supply?.length)) return null;
+  const tix = d.extra || 0; const items = (d.supply || []).filter((k) => DICE_SHOP[k]);
+  const fossils = tix * DICE_SHOP.tix.price + items.reduce((n, k) => n + DICE_SHOP[k].price, 0);
+  delete d.extra; delete d.supply; state.fossils = (state.fossils || 0) + fossils;
+  return { tix, items: items.length, fossils };
+}
 // 出發時把補給放進背包（背包 3 格，補給最多也 3 個）
 export function packSupply(d, run) {
   const s = (d.supply || []).slice(0, BAG_SIZE); if (!s.length) return [];

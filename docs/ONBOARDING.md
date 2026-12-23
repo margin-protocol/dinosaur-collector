@@ -53,3 +53,10 @@
 - 首頁的件數換成「今天的三件事」（js/today.js、js/today-ui.js、app.js `todayItems`）。新玩法要讓它出現，在 `todayItems()` 加一筆。
 - 第一天最後一張卡從「今天到這裡就好」改成「她出門了」，按鈕是「去挑蛋」：模擬試玩五位有四位看到原本那句，以為玩完了。
 - 測試：tests/unlock-table.mjs、tests/today.mjs、tests/today.cjs、tests/guide.cjs、tests/first-run.cjs。
+
+## 2026-12-23 故事檔案館多了「活動」
+
+- 玩家說想重看墨痕江湖找很久：撤下的活動原本放在「討伐故事」最下面，要往下滑 13 個畫面。現在活動自己一頁，跟支線一樣是大封面，點 ▶ 從開打前一路看下去。
+- 五個分頁都改成兩個字：討伐、活動、支線、小湘、旅行。手記的「各功能怎麼玩」（js/guide.js `archive`）跟著改了。
+- 只收自己看過的（湘選的），新玩家沒參加過就只看到現在正開著的那一檔。
+- 測試：tests/event-archive.mjs、tests/event-archive.cjs。
