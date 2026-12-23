@@ -164,6 +164,8 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 @keyframes amb-rise { 0% { opacity:0; } 20% { opacity:.8; } to { transform:translateY(-420px); opacity:0; } }
 @keyframes amb-flutter { 0%,100% { transform:translate(0,0); } 25% { transform:translate(30px,-10px); } 50% { transform:translate(60px,8px); } 75% { transform:translate(20px,14px); } }
 @keyframes amb-twinkle { 0%,100% { opacity:.15; } 50% { opacity:.9; } }
+/* 有視窗蓋在首頁上面時，會一直動的裝飾先停住（12/23 效能）：它們每一格都要重畫，視窗裡捲清單會跟著卡。首頁加了新的一直動的裝飾，記得加進來 */
+.companion-room[data-active="false"] :is(.amb, .maxbond-sparks i, .room-gift, .room-errand, .explore-pill, .room-ocean, .guide__alert) { animation-play-state:paused; }
 .resident-lanes { z-index:2; }
 .resident-static:active { transform:translateX(-50%) scale(.97); }
 

@@ -360,8 +360,12 @@ const firstRun = createFirstRun({
   collectTrip: collectErrand, busy: overlayOpen, onOpen: syncRoomActivity, onSkip: () => { showView('home', { replace: true }); toast('功能都打開了，蛋在培育室等你。'); void syncFromCloud(true); },
 });
 
+const covered = () => Boolean(document.querySelector('dialog[open]'));
+// 有視窗蓋在上面：居民停下來，首頁的雪和發光（companion.css）、圖鑑的反光也一起停，視窗裡捲動才順
 function syncRoomActivity() {
-  room.setActive(document.body.dataset.view === 'home' && !document.hidden && !document.querySelector('dialog[open]'));
+  const under = covered(), active = document.body.dataset.view === 'home' && !document.hidden && !under;
+  room.setActive(active); $('companion-room').dataset.active = active;
+  holdShine(under);
 }
 
 /* ---------- 願望 ---------- */
@@ -1266,7 +1270,7 @@ function dexCard(c) {
     li.classList.toggle('is-shiny', b.max);
     li.setAttribute('aria-label', `${li.getAttribute('aria-label')}，好感 Lv.${b.level}${stars ? `，星級 ${stars}` : ''}`);
   }
-  if (kept?.card.isConnected) { kept.card.replaceWith(li); dexShine.unobserve(kept.card); dexAhead.unobserve(kept.card); if (has) watchCard(li); } // 圖鑑裡已經有這張：就地換掉，捲到哪裡不會跑掉
+  if (kept?.card.isConnected) { kept.card.replaceWith(li); dexShine.unobserve(kept.card); dexAhead.unobserve(kept.card); if (has && shownView() === 'dex') watchCard(li); } // 圖鑑裡已經有這張：就地換掉，捲到哪裡不會跑掉
   dexCards.set(c.no, { look, card: li });
   return li;
 }
@@ -1278,24 +1282,34 @@ function dexList(characters) {
   return ul;
 }
 
-// 卡片的反光每一格都要重畫卡片（12/23 效能）：只給看得到的卡，捲動的時候先停住，手指停下來再接著動。
+// 卡片的反光每一格都要重畫卡片（12/23 效能）：只給看得到的卡；捲動的時候、有視窗蓋在上面的時候先停住，之後再接著動。
 // 節拍用同一個時鐘算（扣掉停住的時間），後來才捲到的卡跟旁邊的同時亮
 let shineRest = 0, shineStopped = 0, shineTimer = 0;
 const dexShine = new IntersectionObserver((seen) => {
   const beat = `-${Math.round((shineStopped || performance.now()) - shineRest)}ms`;
   for (const { target, isIntersecting } of seen) { if (isIntersecting) target.style.setProperty('--beat', beat); target.classList.toggle('is-near', isIntersecting); }
 }, { rootMargin: '60px 0px' });
+function holdShine(still) {
+  if (still === Boolean(shineStopped)) return;
+  if (still) shineStopped = performance.now(); else { shineRest += performance.now() - shineStopped; shineStopped = 0; }
+  $('dex-grid').classList.toggle('is-still', still);
+}
 addEventListener('scroll', () => {
-  if (document.body.dataset.view !== 'dex') return;
-  if (!shineStopped) { shineStopped = performance.now(); $('dex-grid').classList.add('is-scrolling'); }
-  clearTimeout(shineTimer); shineTimer = setTimeout(() => { shineRest += performance.now() - shineStopped; shineStopped = 0; $('dex-grid').classList.remove('is-scrolling'); }, 160);
+  if (shownView() !== 'dex') return;
+  holdShine(true);
+  clearTimeout(shineTimer); shineTimer = setTimeout(() => holdShine(covered()), 160);
 }, { passive: true });
 const dexAhead = loadAhead(), watchCard = (card) => { dexShine.observe(card); dexAhead.observe(card); };
 const dexOwned = () => [...$('dex-grid').querySelectorAll('.dex__card.is-owned')];
+// 開著圖鑑的時候才盯著卡片：盯幾百張，瀏覽器每一格都要全部算一次，圖鑑關了還盯著，選隊、戰鬥、首頁都會跟著變慢
+function watchDex() {
+  dexShine.disconnect(); dexAhead.disconnect();
+  if (shownView() !== 'dex') { $('dex-grid').querySelectorAll('.is-near').forEach((card) => card.classList.remove('is-near')); return; }
+  const cards = dexOwned(); cards.forEach(watchCard); void warmCards(cards);
+}
 function showDex(...parts) {
-  dexShine.disconnect(); dexAhead.disconnect(); $('dex-grid').replaceChildren(...parts);
-  dexOwned().forEach(watchCard);
-  if (shownView() === 'dex') void warmCards(dexOwned()); // 還沒走進圖鑑就先排好的，等 showView 再做
+  $('dex-grid').replaceChildren(...parts);
+  if (shownView() === 'dex') watchDex(); // 還沒走進圖鑑就先排好的，等 showView 再做
 }
 let dexLaid = '';
 function renderDex() {
@@ -1492,7 +1506,7 @@ function showView(name, options = {}) {
   $('header').hidden = !TITLES[name];
   $('page-title').textContent = TITLES[name] || '';
   document.body.dataset.view = name;
-  if (name === 'dex') void warmCards(dexOwned());
+  watchDex();
   if (name === 'research') void research.update(() => setTimeout(() => showTip('research', $('research-root')), 50));
   if (name === 'dice') void diceBook?.update();
   // 骰命之書整頁會重畫，解說放在頁面外面；離開就收起來
@@ -2900,7 +2914,7 @@ function openDexDetail(no) {
   renderTaste(no, owned);
   if (owned) showTip('bond', $('dex-detail-bond'));
   $('dex-detail').classList.toggle('is-shiny', owned && bondInfo(state, no, todayKey()).max);
-  if (!$('dex-detail').open) $('dex-detail').showModal();
+  if (!$('dex-detail').open) { $('dex-detail').showModal(); syncRoomActivity(); }
 }
 // 我們一起做過的事（健檢 E9，湘 12/23）：每種第一次的日期，加上最近答過的兩題
 function renderTogether(no, owned) {
