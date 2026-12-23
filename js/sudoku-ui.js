@@ -106,7 +106,9 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
       if (!shownBoxes.has(`${cur()}|${k}`)) { d.classList.add('is-new'); shownBoxes.add(`${cur()}|${k}`); }
       boxes.push(d);
     }
+    const at = $('sudoku-grid').contains(document.activeElement) ? document.activeElement.dataset.i : null;
     $('sudoku-grid').replaceChildren(...cells, ...boxes);
+    if (at) cells[at].focus({ preventScroll: true }); // 盤面整個重畫，鍵盤焦點要留在同一格
     $('sudoku-grid').classList.toggle('is-done', Boolean(p.done));
   }
   function renderKeys() {
@@ -269,6 +271,14 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
       line = '先在下面點一個數字。'; renderFoot();
     }
     renderGrid();
+  });
+  // 方向鍵走格子（數字鍵、Backspace 在視窗那層已經有了）
+  $('sudoku-grid').addEventListener('keydown', (e) => {
+    const b = e.target.closest('.sdk-cell'); const move = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key]; if (!b || !move) return;
+    e.preventDefault();
+    const i = Number(b.dataset.i); const r = Math.floor(i / 9) + move[0], c = (i % 9) + move[1]; if (r < 0 || r > 8 || c < 0 || c > 8) return;
+    $('sudoku-grid').querySelector(`[data-i="${r * 9 + c}"]`).focus({ preventScroll: true });
+    if (!quick && !play().done) { sel = r * 9 + c; renderGrid(); }
   });
   $('sudoku-keys').addEventListener('click', (e) => {
     const b = e.target.closest('.sdk-key'); if (!b || b.disabled) return;
