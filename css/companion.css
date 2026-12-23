@@ -744,6 +744,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .residents-series { margin:10px 0 6px; font:12px var(--font-display); color:var(--pearl); letter-spacing:.04em; }
 .residents-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
 .residents-grid { content-visibility:auto; contain-intrinsic-height:auto calc(var(--rows,1) * 115px - 10px); } /* 捲到附近的系列才畫；--rows 由 renderResidents 寫 */
+.residents-grid .resident-choice:focus-visible { outline-offset:-3px; } /* 鍵盤外框畫在內側，才不會被上面那行裁掉 */
 .residents-grid .resident-choice { position:relative; display:grid; grid-template-columns:none; justify-items:center; gap:2px; padding:6px 2px; min-height:0; border-radius:12px; font:11px/1.35 var(--font-display); text-align:center; }
 .residents-grid .resident-choice img { width:52px; height:52px; }
 .resident-choice__name { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
