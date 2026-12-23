@@ -1,5 +1,6 @@
 import { ensureTeamBonds } from './team-bonds.js';
 import { ensureKitchen, BASE_RECIPES as DISH_RECIPES } from './kitchen.js';
+import { ensureOrders } from './kitchen-orders.js';
 import { ensureCheckin } from './checkin.js';
 import { ensureToday } from './today.js';
 import { ensureDupCount } from './unlucky.js';
@@ -108,6 +109,7 @@ export function hydrateProgression(state) {
   step('ensureDevteam', () => ensureDevteam(state));
   step('ensureGuide', () => ensureGuide(state));
   step('ensureKitchen', () => ensureKitchen(state));
+  step('ensureOrders', () => ensureOrders(state, todayKey()));
   step('ensureCheckin', () => ensureCheckin(state));
   step('ensureDupCount', () => ensureDupCount(state));
   step('ensureToday', () => ensureToday(state, todayKey())); // 要排在最後：照上面整理好的累計數字記今天的起點

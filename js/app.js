@@ -113,6 +113,8 @@ const GAIN_ERRAND = BOND_GAIN.errand;
 import * as battle from './battle.js';
 import { siangStatuses, statusCounts } from './siang-status.js';
 import * as kitchen from './kitchen.js';
+import { ordersToday, orderStatus, serveOrder } from './kitchen-orders.js';
+import { renderOrders } from './kitchen-orders-ui.js';
 import { talkFor } from './luck-talk.js';
 import { residentLine } from './resident-lines.js';
 import { isMoVoice, MO_PET_LINES, MO_POKE_LINES, MO_SNACK_LINES } from './world-voice.js';
@@ -5448,8 +5450,21 @@ function renderKitchenQty(dish) {
   const num = mk('b', 'kitchen-qty__num', String(kitchenTimes)); num.setAttribute('aria-live', 'polite');
   box.replaceChildren(mk('small', 'kitchen-qty__label', '煮幾份'), minus, num, plus, all);
 }
+// 居民點菜（12/23）：規則在 kitchen-orders.js
+const drawOrders = () => renderOrders($('kitchen-orders'), { state, today: todayKey(), name: no => CHARACTERS[no].name, portrait: no => siangImg(no, 'order__face'), busy: kitchenBusy, onServe: sendOrder });
+async function sendOrder(i) {
+  if (kitchenBusy) return; kitchenBusy = true;
+  try {
+    const t = await updateState(current => serveOrder(current, i, todayKey())); state = t.state; const r = t.result;
+    if (typeof r === 'string') { $('kitchen-status').textContent = r; return; }
+    $('kitchen-status').textContent = ''; buzz([12, 30, 12]);
+    toast([r.added ? `${CHARACTERS[r.no].name} 好感 +${r.added}` : `${CHARACTERS[r.no].name}回送了 ${r.energy} 能量`, r.buff && `下一次討伐${kitchen.buffText(r.buff)}`, (r.learned.like || r.learned.dislike) && '口味筆記有新發現'].filter(Boolean).join('，'));
+    if (r.up.length) queueBondUps([{ no: r.no, up: r.up }]);
+    renderAll();
+  } finally { kitchenBusy = false; renderKitchen(); }
+}
 function renderKitchen() {
-  const k = state.kitchen;
+  const k = state.kitchen; drawOrders();
   $('kitchen-ings').replaceChildren(...kitchen.INGREDIENTS.filter(i => !i.event || k.ingredients[i.id] || kitchenPicked.includes(i.id)).map(i => { // 活動食材有拿到才顯示
     const n = k.ingredients[i.id] || 0;
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'kitchen-ing'; btn.dataset.ing = i.id;
@@ -7265,6 +7280,8 @@ function todayItems() {
   const done = state.wishes?.date === today ? state.wishes.done.length : 0;
   if (done < 3) add('care', 'wish', '完成一個今日願望', `今天 ${done} / 3，一個 +${wishEnergy(state)} 能量`, () => showView('wish'));
   if (!state.eggOffer && !ready && state.energy >= 10) add('care', 'feed', '幫蛋保溫', `手上有 ${state.energy} 能量`, () => showView('incubate'));
+  const order = on('kitchen') && ordersToday(state, today).find(o => !o.done && orderStatus(state, o).ok);
+  if (order) add('care', 'order', '煮一道有人點的菜', `${CHARACTERS[order.no].name}想吃${kitchen.dishById(order.dish).name}`, () => { openErrands(); showErrandTab('kitchen'); });
   const pettable = room.residents().filter(no => { const i = bondInfo(state, no, today); return i.left > 0 && !i.max; });
   if (pettable.length) { const no = pettable[0]; add('care', 'bond', `摸摸${todayName(no)}`, '今天還能加好感', () => { showView('home'); room.tell(no, `（${pronoun(no)}湊過來，等你摸摸頭。）`, 5000); }); }
   // 冒險

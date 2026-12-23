@@ -127,7 +127,9 @@ export function ensureKitchen(state) {
     buffs: {},
     darkFed: Number.isFinite(old?.darkFed) ? Math.max(0, Math.floor(old.darkFed)) : 0,
     cooked: Number.isFinite(old?.cooked) ? Math.max(0, Math.floor(old.cooked)) : 0,
+    served: Number.isFinite(old?.served) ? Math.max(0, Math.floor(old.served)) : 0, // 送到的點菜（kitchen-orders.js）
   };
+  if (typeof old?.orders?.day === 'string' && Array.isArray(old.orders.list)) k.orders = { day: old.orders.day, list: old.orders.list.filter((o) => o && CHARACTERS[o.no] && dishById(o.dish) && o.n >= 1).map((o) => ({ no: o.no, dish: dishById(o.dish).id, n: Math.floor(o.n), done: o.done === true })) };
   for (const id of Object.keys(k.known)) { const n = old?.made?.[id]; k.made[id] = Number.isFinite(n) && n >= 1 ? Math.floor(n) : 1; }
   for (const [no, list] of Object.entries(old?.tasted || {})) {
     if (!CHARACTERS[no] || !list || typeof list !== 'object') continue;
@@ -164,32 +166,38 @@ export function cook(state, ids, now = new Date(), times = 1) {
   return { dish, first, times: n };
 }
 
+// 吃下一份：記進口味筆記、留下討伐加成（餵食和點菜共用）。keepBuff＝身上已經有加成就不換掉
+export function eat(state, no, dish, { keepBuff = false } = {}) {
+  const k = state.kitchen;
+  const r = rate(no, dish);
+  const before = tasteNotes(state, no);
+  const tasted = (k.tasted[no] ||= {});
+  const firstTaste = !(dish.id in tasted);
+  const secretFound = r === 3 && tasted[dish.id] !== 3;
+  tasted[dish.id] = r;
+  if (dish.dark) k.darkFed += 1;
+  let buff = null, replaced = null;
+  const eff = dish.effect;
+  if (eff && !(keepBuff && k.buffs[no])) {
+    const value = eff.kind === 'gather' ? (r >= 2 ? 1 : 0) : Math.round(eff.value * RATINGS[r].effect * 1000) / 1000;
+    if (value > 0) { replaced = k.buffs[no] || null; buff = { kind: eff.kind, value, dish: dish.id }; k.buffs[no] = buff; }
+  }
+  const after = tasteNotes(state, no);
+  const learned = { like: !before.like && after.like ? after.like : null, dislike: !before.dislike && after.dislike ? after.dislike : null };
+  return { rating: r, firstTaste, secretFound, buff, replaced, learned };
+}
+
 // 餵食：扣一份料理、加好感、留下加成。回傳錯誤字串或結果
 export function feed(state, no, dishId, today) {
   const k = state.kitchen || ensureKitchen(state);
   const dish = dishById(dishId);
   if (!dish || !(k.meals[dish.id] > 0)) return '這道料理已經吃完了。';
   if (!CHARACTERS[no] || !state.dex?.[no]) return '還沒遇見這位小湘。';
-  const r = rate(no, dish);
-  const rating = RATINGS[r];
-  const before = tasteNotes(state, no);
   k.meals[dish.id] -= 1; if (!k.meals[dish.id]) delete k.meals[dish.id];
-  const tasted = (k.tasted[no] ||= {});
-  const firstTaste = !(dish.id in tasted);
-  const secretFound = r === 3 && tasted[dish.id] !== 3;
-  tasted[dish.id] = r;
-  if (dish.dark) k.darkFed += 1;
-  const g = gain(state, no, 'cook', today, rating.points);
+  const ate = eat(state, no, dish); const { points } = RATINGS[ate.rating];
+  const g = gain(state, no, 'cook', today, points);
   const bday = puddingBonusDue(no, dish) ? gain(state, no, 'bday', today).added : 0; // 徐汀云生日：焦糖布丁另外 +10
-  let buff = null, replaced = null;
-  const eff = dish.effect;
-  if (eff) {
-    const value = eff.kind === 'gather' ? (r >= 2 ? 1 : 0) : Math.round(eff.value * rating.effect * 1000) / 1000;
-    if (value > 0) { replaced = k.buffs[no] || null; buff = { kind: eff.kind, value, dish: dish.id }; k.buffs[no] = buff; }
-  }
-  const after = tasteNotes(state, no);
-  const learned = { like: !before.like && after.like ? after.like : null, dislike: !before.dislike && after.dislike ? after.dislike : null };
-  return { no, dish, learned, rating: r, points: rating.points, added: g.added, up: g.up, capped: g.added < rating.points, buff, replaced, secretFound, firstTaste, bday, line: reaction(no, dish, r) };
+  return { no, dish, ...ate, points, added: g.added, up: g.up, capped: g.added < points, bday, line: reaction(no, dish, ate.rating) };
 }
 
 // 小格子用的短字：🍳戰力+5%／🍳減時5%／🍳採集+1

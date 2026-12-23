@@ -12,7 +12,7 @@ const size = (o) => Object.keys(o || {}).length;
 export function tally(s) {
   const t = s.bonus?.total || {};
   return {
-    care: n(s.player?.stats?.fed) + n(s.player?.stats?.wishes) + n(s.hatched) + n(t.pets) + n(t.snacks) + n(t.taps) + n(s.kitchen?.cooked),
+    care: n(s.player?.stats?.fed) + n(s.player?.stats?.wishes) + n(s.hatched) + n(t.pets) + n(t.snacks) + n(t.taps) + n(s.kitchen?.cooked) + n(s.kitchen?.served),
     adventure: n(s.errands?.departed) + n(s.battle?.total) + size(s.battle?.active) + n(t.explores) + n(s.dice?.runs), // 討伐：出發就算，回來收戰報不重複算
     story: size(s.letters?.read) + size(s.ocean?.read),
   };

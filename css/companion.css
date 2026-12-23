@@ -2034,3 +2034,27 @@ button.series-badge[aria-pressed="true"] span::after { content:'戴著'; display
 .press-train__foot { text-align:center; color:var(--t-muted, #e6d3dc); font-size:11px; }
 .press-train__foot:empty { display:none; }
 .press-train__x { position:absolute; top:4px; right:6px; width:30px; height:30px; border:0; background:none; color:inherit; font-size:18px; line-height:1; opacity:.7; }
+
+/* 居民點菜（12/23） */
+.orders { margin:0 0 14px; }
+.orders[hidden] { display:none; }
+.orders__head { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+.orders__head .egg-choices__heading { margin-bottom:6px; }
+.orders__head small { font:11px var(--font-body); color:var(--t-muted,#d6cadc); }
+.orders__list { margin:0; padding:0; list-style:none; }
+.order { display:grid; grid-template-columns:62px minmax(0,1fr) auto; gap:10px; align-items:center; padding:9px 0; border-top:1px solid var(--t-line,#6d607955); }
+.order__face { width:62px; height:66px; object-fit:contain; }
+.order__text { display:grid; gap:1px; min-width:0; }
+.order__side { display:grid; justify-items:center; gap:3px; }
+.order__who, .order__reward { font:11px/1.4 var(--font-body); color:var(--t-muted,#d6cadc); }
+.order__dish { font:400 16px/1.35 var(--font-display); word-break:keep-all; overflow-wrap:anywhere; }
+.order__need { display:flex; flex-wrap:wrap; align-items:center; gap:2px 5px; margin-top:2px; font-size:13px; line-height:1.5; }
+.order__need em { font:12px var(--font-body); color:var(--t-accent,#dac1ed); }
+.order__need i { font-style:normal; white-space:nowrap; }
+.order__need .is-lack { font-size:12px; text-decoration:underline dashed; text-underline-offset:3px; }
+.order__go { min-height:40px; border:1px solid var(--t-accent,#dac1ed); border-radius:999px; padding:6px 10px; background:transparent; color:inherit; font:13px var(--font-display); white-space:nowrap; cursor:pointer; }
+.order__go:disabled { border-color:var(--t-line,#6d6079); opacity:.55; cursor:default; }
+.order__line { margin:2px 0 0; font-size:12.5px; line-height:1.55; }
+.order__end { color:var(--t-accent,#dac1ed); white-space:nowrap; }
+.order.is-done { grid-template-columns:62px minmax(0,1fr); }
+.order.is-done .order__face { opacity:.75; }
