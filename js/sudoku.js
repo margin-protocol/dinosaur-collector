@@ -1,6 +1,7 @@
 // 數獨小遊戲：題目產生（固定種子＝同一天大家同一題）與檢查。純函式，不碰畫面。
 import { CHARACTERS } from './eggs.js';
 import { gain as gainBond } from './affection.js';
+export const sudokuOn = () => true; // 湘 12/8：直接上正式服
 export const LEVELS = {
   easy: { label: '簡單', clues: 40 },
   normal: { label: '普通', clues: 32 },

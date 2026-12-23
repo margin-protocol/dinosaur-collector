@@ -11,7 +11,6 @@ import { XU_BDAY_THEATER } from './xu-birthday-theater.js';
 import { XU_CARD_THEATER } from './xu-card-theater.js'; // CH-019 徐汀云生日卡好感 Lv.5 劇場（湘 12/3）
 import * as xuBday from './xu-birthday.js'; // 徐汀云生日（湘 12/3）
 import * as tiBday from './ti-birthday.js'; // ㄊㄧ生日特別篇（湘 12/7）
-import { openBureau } from './ti-bureau.js';
 import * as ribbon from './ribbon-day.js'; // 世界愛滋日紀念《與你同席》（湘 12/1）
 import { SIANG_100_THEATER } from './siang-100-theater.js'; // No.100 一萬天小湘好感 Lv.5 劇場（湘 11/29）
 const EVENT_THEATER_SKIN = 'b'; // 活動劇情劇場外觀（湘選；a 劇場／b 水墨卷軸／c 說書頭像）
@@ -40,7 +39,7 @@ import { WISH_STAMPS_PER_EGG } from './wish-egg.js';
 import { unlockedMilestones, allLetters, unreadCount, lockedMilestones, stampLetters, starredLetters, isStarred, toggleStar } from './letters.js';
 import { chatterLine, canOffer, makeTask, taskProgress, completeTask, TASK_REWARD } from './dino.js';
 import { activeHolidays, HOLIDAYS, TAIWAN_NO, EVENTS, activeEvents, VOTE_DAYS } from './holidays.js';
-import { later } from './later.js';
+import { later, laterPart } from './later.js';
 import { afterBoot } from './after-boot.js';
 import { HERO_SHOP } from './badge-heroes.js';
 import { createAmbience, startChats, attachSnackDrag } from './home-life.js';
@@ -69,7 +68,6 @@ import { WEATHER_LINES } from './weather-lines.js';
 import { RECIPE_LINES } from './recipe-lines.js';
 import { FRIEND_LINES } from './friend-lines.js';
 import { NAP_LINES } from './nap-lines.js';
-import { createPhotoBooth } from './photo-booth.js';
 import { DEVTEAM_LINES, DUCK_DROP_LINE, DEVTEAM_EVENT } from './devteam-lines.js';
 import * as devteam from './devteam.js';
 import { EXTRA_LINES } from './extra-lines.js';
@@ -78,15 +76,10 @@ import { loadCounties, countyAt, spotAt, offshoreAt, MAIN_ISLAND, currentPositio
 import { createRoom, residentsFor, saveResidents, welcomeResident, ROOM_KEY, ROOM_LIMIT, autoSwapOn, setAutoSwap } from './room.js';
 import { WISH_REWARD, PASS_RATIO, WISH_POOL, todayKey, analyzePhoto, photoStats, judge, actProgress, quizReply, isPhotoWish, inWindow, wishById, lookReply, TELL_REPLY } from './wishes.js';
 import { createMissions } from './missions.js';
-import { createResearch } from './research.js';
-import { createDiceBook } from './dice-ui.js';
 import { diceOn, repairHatchGift, tixLeft as diceTixLeft, storyOpen as diceStoryOpen, settleSupply, DICE_SHOP, TEAM_SIZE as DICE_TEAM } from './dice.js';
 import { BAG as DICE_BAG, BAG_SIZE as DICE_BAG_SIZE } from './dice-data.js';
-import { createQhBook } from './qh-ui.js';
 import { qhOn, urLine as qhUrLine } from './qh.js';
-import { createXiaBook } from './xia-ui.js';
 import { xiaOn, ensureXia as xiaState, isNight as xiaNight, notHome as xiaNotHome, brothersIn as xiaBrothers } from './xia.js';
-import { createTideBook } from './tide-ui.js';
 import { tideOn, chapterOpen as tideChapterOpen, openLabel as tideOpenLabel } from './tide.js';
 import { CHAPTERS as TIDE_CHAPTERS } from './tide-data.js';
 import { studyPair } from './research-notes.js';
@@ -105,9 +98,8 @@ import { IS_TEST, TEST_EVENT_HOURS_IN } from './test-server.js';
 if (IS_TEST) for (const def of Object.values(events.EVENT_DEFS)) if (def.start || def.testStart) def.start = new Date(Date.now() - (def.testHoursIn ?? TEST_EVENT_HOURS_IN) * 3600e3).toISOString(); // testStart：還沒排正式時間的活動，測試服照樣開
 try { if (navigator.webdriver) for (const id of Object.keys(events.EVENT_DEFS)) { const v = localStorage.getItem(`siang-collector:test-event-start:${id}`); if (v) { events.EVENT_DEFS[id].start = v === 'null' ? null : v; events.EVENT_DEFS[id].retired = false; } } } catch {}
 import { SEGMENTS, STAKES, WHEEL_SPINS, spin as spinWheel, spinsLeft } from './wheel.js';
-import { setupSudoku, sudokuOn } from './sudoku-ui.js';
-import { setupOcean, oceanSub } from './ocean-ui.js';
-import { nextBottle } from './ocean.js';
+import { sudokuOn } from './sudoku.js';
+import { nextBottle, oceanSub } from './ocean.js';
 import { levelOf, gain as gainBond, homeTick, bondInfo, bondText, bondCopy, LEVELS, MAX_LEVEL, UNLOCK_LABEL, DAILY_CAP, GAIN as BOND_GAIN, describeLevelReward, cookLeft, COOK_CAP, capLeft, capLeftAll } from './affection.js';
 import { noteTogether, tripEntry, pickRecall, markRecalled, relayLine, togetherRows } from './together.js';
 const GAIN_ERRAND = BOND_GAIN.errand;
@@ -117,7 +109,6 @@ import * as kitchen from './kitchen.js';
 import { ordersToday, ordersStale, orderStatus, serveOrder, ORDERS_CHANGED } from './kitchen-orders.js';
 import { renderOrders } from './kitchen-orders-ui.js';
 import { talkFor } from './luck-talk.js';
-import { residentLine } from './resident-lines.js';
 import { isMoVoice, MO_PET_LINES, MO_POKE_LINES, MO_SNACK_LINES } from './world-voice.js';
 import { SCENES as UNLUCKY_SCENES, unluckyDue, grantUnlucky } from './unlucky.js';
 import { CHECKIN_REWARDS, ensureCheckin, checkIn as monthlyCheckIn, checkedToday, daysInMonth } from './checkin.js';
@@ -199,6 +190,22 @@ let tideBook = null; // 骰命之書 II《潮汐之下》（12/9 試玩版，測
 let xiaBook = null; // 夏宅（棲川夏氏 XS，湘 12/19，測試服）
 let qhBook = null; // 權衡之書《千金之重》（湘 12/1，測試服）
 let diceBook = null; // 骰命之書（湘 11/29，測試服），劇場建好之後才掛上
+// 一整塊玩法：第一次打開才載入程式（12/23 效能，開機少抓 130 KB）。首頁好了 after-boot.js 會先抓起來放，平常點了就開。
+// 新的整頁玩法照這樣掛：有自己那一頁（data-view）的用 latePage，開視窗的用 latePart＋usePart
+const lateParts = [];
+function latePart(file, make) { const part = laterPart(file, make); lateParts.push(part); return part; }
+async function usePart(part, use) {
+  if (part.now) return use(part.now);
+  const slow = setTimeout(() => toast('正在翻開這一頁…'), 400); let it;
+  try { it = await part.open(); } catch (e) { console.error(e); toast('這一頁沒有載好。看看網路再點一次，還是不行就重新整理。'); return; } finally { clearTimeout(slow); }
+  return use(it);
+}
+const bureau = latePart('./ti-bureau.js', (m) => m.openBureau);
+const residentTalk = later('./resident-lines.js'); lateParts.push(residentTalk); // 點首頁居民說的話；還沒載好就先說她自己那句
+function latePage(view, file, make) {
+  const part = latePart(file, make);
+  return { update: (then) => usePart(part, (book) => { if (document.body.dataset.view !== view) return; book.update(); then?.(); }), stop: () => part.now?.stop?.() }; // 還沒載好就換到別頁：不用畫
+}
 const STAGE_NAMES = ['', '蛋有動靜了', '蛋殼裂開了', '就快出來了', '可以破殼了'];
 
 const incubator = createIncubator();
@@ -270,7 +277,7 @@ const room = createRoom($('resident-lanes'), character => {
   }
   const talk = talkFor(character.no, room.residents());
   if (talk && Date.now() - (luckTalkAt.get(talk.pair.join()) || 0) > 10 * 60 * 1000) playLuckTalk(talk); // 歐非彩蛋：同一對 10 分鐘演一次
-  else say(residentLine(character.no, { level: bondInfo(state, character.no, todayKey()).level, residents: room.residents(), idleMs: Date.now() - lastTapAt }) || character.line, 'happy', 4000);
+  else say(residentTalk.now?.residentLine(character.no, { level: bondInfo(state, character.no, todayKey()).level, residents: room.residents(), idleMs: Date.now() - lastTapAt }) || character.line, 'happy', 4000);
   lastTapAt = Date.now();
   room.peek(character.no, no => openDexDetail(no));
   // 點一下 = 打招呼，也算摸摸頭一次（很多人是用點的，不是用滑的）
@@ -301,7 +308,7 @@ const room = createRoom($('resident-lanes'), character => {
     if (bond.up.length) queueBondUps([{ no: character.no, up: bond.up }]);
   });
 });
-const research = createResearch({
+const research = latePage('research', './research.js', (m) => m.createResearch({
   root: $('research-root'), getState: loadState,
   getAway: current => ({ errand: new Set((current.errands?.active || []).flatMap(e => e.nos)), battle: battle.battleNos(current) }),
   onCollect: () => showView('incubate'),
@@ -329,7 +336,7 @@ const research = createResearch({
     toast('🧪 第二個研究欄位開好了！現在可以同時調配兩組配方。');
     return null;
   },
-});
+}));
 
 const tutorial = createTutorial({
   getState: () => state,
@@ -1411,7 +1418,7 @@ function renderAll() {
   renderWishes();
   // 圖鑑和研究室內容多，沒在看就先不畫，走進去的時候 showView 會畫（每次領獎勵、出發都會跑到這裡）
   if (shownView() === 'dex') renderDex(); else dexStale = true;
-  if (shownView() === 'research') research.update();
+  if (shownView() === 'research') void research.update();
   if ($('residents').open) renderResidents();
   tutorial.render();
   firstRun.render();
@@ -1438,13 +1445,13 @@ function showView(name, options = {}) {
   $('header').hidden = !TITLES[name];
   $('page-title').textContent = TITLES[name] || '';
   document.body.dataset.view = name;
-  if (name === 'research') { research.update(); setTimeout(() => showTip('research', $('research-root')), 50); }
-  if (name === 'dice') diceBook?.update();
+  if (name === 'research') void research.update(() => setTimeout(() => showTip('research', $('research-root')), 50));
+  if (name === 'dice') void diceBook?.update();
   // 骰命之書整頁會重畫，解說放在頁面外面；離開就收起來
   if (name === 'dice') setTimeout(() => showTip('dice', $('dice-root'), 'before'), 50); else document.querySelector('.guide-tip[data-tip="dice"]')?.remove();
-  if (name === 'qh') qhBook?.update();
-  if (name === 'xia') xiaBook?.update(); else xiaBook?.stop?.();
-  if (name === 'tide') tideBook?.update();
+  if (name === 'qh') void qhBook?.update();
+  if (name === 'xia') void xiaBook?.update(); else xiaBook?.stop();
+  if (name === 'tide') void tideBook?.update();
   if (name === 'incubate') setTimeout(showEggOffer, 60);
   if (name === 'home' && globalThis.__siangBooted) queueRecall(); // 居民記得你：回到首頁再看一次有沒有要說的
   window.scrollTo(0, 0);
@@ -2298,15 +2305,15 @@ document.addEventListener('click', e => { const el = e.target.closest('.cookbook
 document.addEventListener('click', e => { const el = e.target.closest('.train-tile[data-siang]'); if (!el || pressShown || e.target.closest('button')) return; showPressTip(el); setTimeout(hidePressTip, 2200); });
 
 /* ---------- 外出合照 ---------- */
-const photoBooth = createPhotoBooth({ dialog: $('photo-dialog'), getState: () => state, onTaken: no => {
+const photoBooth = latePart('./photo-booth.js', (m) => m.createPhotoBooth({ dialog: $('photo-dialog'), getState: () => state, onTaken: no => {
   void updateState(current => { current.player.stats.photos = (current.player.stats.photos || 0) + 1; noteTogether(current, [no], { k: 'photo' }, todayKey()); return gainBond(current, no, 'photo', todayKey()); }).then(t => {
     state = t.state; const bond = t.result;
     if (bond.added) toast(`和${CHARACTERS[no].name}拍了合照！♡+${bond.added}`);
     if (bond.up.length) queueBondUps([{ no, up: bond.up }]);
   });
-} });
-$('open-photo').addEventListener('click', () => { $('function-center').close(); photoBooth.open(); });
-$('dex-photo').addEventListener('click', () => { const no = $('dex-photo').dataset.no; $('dex-detail').close(); photoBooth.open(no); });
+} }));
+$('open-photo').addEventListener('click', () => { $('function-center').close(); void usePart(photoBooth, (booth) => booth.open()); });
+$('dex-photo').addEventListener('click', () => { const no = $('dex-photo').dataset.no; $('dex-detail').close(); void usePart(photoBooth, (booth) => booth.open(no)); });
 $('dex-ribbon').addEventListener('click', async () => {
   if (!state.dex[ribbon.RIBBON_NO]) {
     const t = await updateState(current => ribbon.grantCard(current)); state = t.state;
@@ -2444,7 +2451,7 @@ function checkRecipes() {
   if (recipeBusy || !state.seenIntro || !lab.anyReady(state)) return;
   recipeBusy = true;
   void updateState(current => lab.finishBrews(current)).then(t => {
-    state = t.state; recipeBusy = false; renderAll(); research.update();
+    state = t.state; recipeBusy = false; renderAll();
     const done = t.result || [];
     if (done.length) void showLabDone(done);
   }).catch(() => { recipeBusy = false; });
@@ -4338,7 +4345,7 @@ for (const id of ['home-errand', 'open-errands']) $(id).querySelector('svg')?.re
 renderAll();
 renderExplore();
 globalThis.__siangBootDone ? globalThis.__siangBootDone() : (globalThis.__siangBooted = true); // index.html 的開機守門員看這個：首頁畫好了（12/1）
-void afterBoot({ texts: [introText] }).catch(() => {}); // 下一步用得到的圖和文字先準備好（12/23）
+void afterBoot({ later: [introText, ...lateParts] }).catch(() => {}); // 下一步用得到的圖和文字先準備好（12/23）
 // 開遊戲後不久，如果今天有相遇紀念日、首頁也沒有別的視窗，就先講紀念日（12/1）
 setTimeout(async () => {
   const free = !document.hidden && document.body.dataset.view === 'home' && !document.querySelector('dialog[open]') && !$('bubble').classList.contains('is-open');
@@ -4953,19 +4960,21 @@ $('wheel-spin').addEventListener('click', async () => {
 });
 $('open-wheel').addEventListener('click', () => { $('function-center').close(); openWheel(); });
 // 每日數獨（湘 12/7，12/8 直接上正式服）
-const openSudoku = setupSudoku({
+const sudoku = latePart('./sudoku-ui.js', (m) => m.setupSudoku({
   $, getState: () => state, todayKey, showTip, onOpenChange: syncRoomActivity,
   commit: async (fn) => { const t = await updateState(fn); state = t.state; return t; },
   onReward: () => { renderResources(); restart($('chip-energy'), 'is-bump'); },
-});
+}));
+const openSudoku = () => void usePart(sudoku, (open) => open());
 // 深海綺譚｜瓶中信（湘 12/15）：先只開測試服（oceanOn），湘說「上」再開正式服
 const OCEAN_LIVE = true; // 湘 12/15 21:30 說「上」
 const oceanOn = () => IS_TEST || OCEAN_LIVE;
-const openOcean = setupOcean({
+const oceanBook = latePart('./ocean-ui.js', (m) => m.setupOcean({
   $, getState: () => state, todayKey, test: IS_TEST, toast, onOpenChange: () => { syncRoomActivity(); renderOceanEntry(); },
   commit: async (fn) => { const t = await updateState(fn); state = t.state; return t; },
   onReward: () => { renderResources(); },
-});
+}));
+const openOcean = (n) => void usePart(oceanBook, (open) => open(n));
 function renderOceanEntry() { $('open-ocean').hidden = !oceanOn(); if (oceanOn()) $('ocean-sub').textContent = oceanSub(state, todayKey(), IS_TEST); renderHomeOcean(); }
 // 首頁瓶中信入口（湘 12/15 系統名「頁外來信」，深海綺譚是第一個故事；瓶子圖湘畫的 assets/ocean/bottle.webp；底下卡片太多 → 放房間左側布丁、愛心那排，用瓶子 emoji；有新瓶子時發藍光，不用紅點）
 function renderHomeOcean() {
@@ -5102,7 +5111,7 @@ function homeTiBday(el, add) {
   const txt = el('span', 'home-event__text'); txt.append(el('small', null, '頁間居民幸福管理局・來文'), el('b', null, '本日壽星，\n依法不得上班'), el('small', 'home-bday__tip', '今天ㄊㄧ生日，公文卻卡住了'));
   btn.append(q, txt, el('span', 'home-bday__go', '審公文'));
   add(btn);
-  btn.addEventListener('click', () => openBureau({ getState: () => state, update: async (fn) => { const t = await updateState(fn); state = t.state; return t; }, toast, characters: CHARACTERS, onChange: () => renderAll() }));
+  btn.addEventListener('click', () => void usePart(bureau, (open) => open({ getState: () => state, update: async (fn) => { const t = await updateState(fn); state = t.state; return t; }, toast, characters: CHARACTERS, onChange: () => renderAll() })));
 }
 // 支線預告片（島嶼 湘 11/28；萬物不標價 湘 12/9）：開放前首頁放預告卡、開放後變入口再留一週；影片壓小放 assets/video
 // 函式（renderAll 很早就跑，const 還沒初始化）
@@ -6714,31 +6723,31 @@ const battleTheater = createBattleTheater({root:$('battle-theater'),details:$('b
 const epilogue = createEpilogueTheater({dialog:$('chapter-epilogue'),onActivity:syncRoomActivity});
 { const play = epilogue.play; epilogue.play = (...args) => { const ok = play(...args); if (ok) void markStory(); return ok; }; } // 看劇場算今天的「故事」
 // 骰命之書（湘 11/29）：劇場借尾聲劇場的舞台播，關掉劇場就回副本畫面
-diceBook = createDiceBook({
+diceBook = latePage('dice', './dice-ui.js', (m) => m.createDiceBook({
   root: $('dice-root'), getState: () => state, toast, goIncubate: () => showView('incubate'), onBond: queueBondUps,
   update: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
   playTheater: (id, done) => { if (!epilogue.play(id)) return done(); $('chapter-epilogue').addEventListener('close', () => done(), { once: true }); },
-});
-if (document.body.dataset.view === 'dice') diceBook.update();
-qhBook = createQhBook({
+}));
+if (document.body.dataset.view === 'dice') void diceBook.update();
+qhBook = latePage('qh', './qh-ui.js', (m) => m.createQhBook({
   root: $('qh-root'), getState: () => state, toast, onBond: queueBondUps,
   update: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
   playTheater: (id, done) => { if (!epilogue.play(id)) return done(); $('chapter-epilogue').addEventListener('close', () => done(), { once: true }); },
-});
-if (document.body.dataset.view === 'qh') qhBook.update();
-xiaBook = createXiaBook({
+}));
+if (document.body.dataset.view === 'qh') void qhBook.update();
+xiaBook = latePage('xia', './xia-ui.js', (m) => m.createXiaBook({
   root: $('xia-root'), getState: () => state, toast, speed: globalThis.__SIANG_TEST__ ? 60 : 1, // 測試服：打工時間 60 倍速，好試玩
   update: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
   playTheater: (id, done) => { if (!epilogue.play(id)) return done(); $('chapter-epilogue').addEventListener('close', () => done(), { once: true }); },
-});
-if (document.body.dataset.view === 'xia') xiaBook.update();
+}));
+if (document.body.dataset.view === 'xia') void xiaBook.update();
 if (globalThis.__SIANG_TEST__) globalThis.__epilogue = epilogue; // 測試服：給劇場樣式截圖用
-tideBook = createTideBook({
+tideBook = latePage('tide', './tide-ui.js', (m) => m.createTideBook({
   root: $('tide-root'), getState: () => state, toast, onBond: queueBondUps,
   playTheater: (id, done) => { if (!epilogue.play(id)) return done(); $('chapter-epilogue').addEventListener('close', () => done(), { once: true }); },
   update: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
-});
-if (document.body.dataset.view === 'tide') tideBook.update();
+}));
+if (document.body.dataset.view === 'tide') void tideBook.update();
 let pendingEpilogue = null; let pendingKeepsake = null; let pendingWildChest = null; // 今日巡邏寶箱：收下戰報後播開箱演出（湘 12/20 選 A）
 $('battle-result').addEventListener('close', () => { const id = pendingEpilogue; pendingEpilogue = null; const ks = pendingKeepsake; pendingKeepsake = null; const wc = pendingWildChest; pendingWildChest = null; if (wc) { playWildChest({ chest: wc, ING: kitchen.ING, count: battle.WILD_PER_DAY }); return; } if (id) epilogue.play(id); else if (ks && events.EVENT_DEFS[ks.event]) showKeepsakeReveal(events.EVENT_DEFS[ks.event], ks.id, ks.complete); });
 // 尾聲後面接著的那幾齣（EPILOGUES 的 sequel 一路接下去）

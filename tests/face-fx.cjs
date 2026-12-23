@@ -22,6 +22,7 @@ const fxState=p=>p.locator('#photo-dialog').getAttribute('data-fx');
 // 1) 畫圖函式：同一組點位，口紅塗在嘴唇、頭飾在頭頂上方、磨皮讓臉上的雜點變少、沒選特效什麼都不畫
 {const {p,errs,ctx}=await setup();
 const r=await p.evaluate(async fx=>{const m=await import('./js/face-fx.js');
+  await m.headpieceImage('tiara').decode(); // 合照改成打開才載入（12/23）：頭飾的圖要先到，下面只畫一次
   const W=600,H=800;const src=document.createElement('canvas');src.width=W;src.height=H;const sg=src.getContext('2d');
   // 有雜點的灰底（模擬皮膚紋理）
   const id=sg.createImageData(W,H);let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;

@@ -18,12 +18,12 @@ async function keepLoaded() {
   sw?.postMessage({ type: 'keep-loaded', urls: performance.getEntriesByType('resource').map((e) => e.name).filter((u) => u.startsWith(location.origin)) });
 }
 
-export async function afterBoot({ texts = [] } = {}) {
+export async function afterBoot({ later = [] } = {}) {
   if (document.readyState !== 'complete') await new Promise((ok) => addEventListener('load', ok, { once: true }));
   await quiet();
   void keepLoaded().catch(() => {});
   watchFonts();
   if (saving()) return;
   wake(document.querySelector('main[data-view="incubate"]')); // 新玩家看完開場就是去培育頁
-  for (const t of [bondCopy, ...texts]) { await quiet(); await t.load().catch(() => {}); }
+  for (const t of [bondCopy, ...later]) { await quiet(); await t.load().catch(() => {}); }
 }
