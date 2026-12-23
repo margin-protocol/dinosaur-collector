@@ -943,6 +943,8 @@ export function characterSources(image) {
 export function thumbSources(image) {
   return [`assets/characters/thumb/${image}.webp`, ...characterSources(image)];
 }
+// 敵人、首頁活動卡、章節橫幅的小圖（同一支工具做的）：assets/enemies/… → assets/enemies/thumb/…
+export const smallArt = (path) => path.replace(/^assets\/(enemies|events|scene)\/(?!thumb\/)/, '$&thumb/');
 // 點開大圖：先放格子裡已經有的小圖，原圖下載好再換上去，中間不會空一塊
 export function loadFull(img, image) {
   loadWithFallback(img, thumbSources(image));

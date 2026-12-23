@@ -93,7 +93,7 @@ async function dropRefreshed(cache, scope) {
     const res = await fetch(new URL('art-refresh.json', scope).href, { cache: 'no-store' });
     if (!res.ok) return;
     const { files = [] } = await res.json();
-    const thumbs = files.map((f) => f.replace(/^assets\/characters\/(?!thumb\/)/, 'assets/characters/thumb/')); // 立繪換了，圖鑑用的小圖也一起換
+    const thumbs = files.map((f) => f.replace(/^assets\/(characters|enemies|events|scene)\/(?!thumb\/)/, '$&thumb/')); // 原圖換了，格子、地圖用的小圖也一起換
     await Promise.all([...new Set([...files, ...thumbs])].map((f) => cache.delete(new URL(f, scope).href, { ignoreSearch: true })));
   } catch { /* 沒有這個檔就算了 */ }
 }

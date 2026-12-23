@@ -160,7 +160,7 @@ No.001 已更新為 `siang-001-hd/` 的 1254px 獨立透明影格，含待機、
 
 ## 討伐敵人（2026-11-17）
 
-照皮寶 11/17 的命名放到 `assets/enemies/chapter-0N/<檔名>.webp`，就會自動取代 emoji 佔位，不用改程式。
+照皮寶 11/17 的命名放到 `assets/enemies/chapter-0N/<檔名>.webp`，就會自動取代 emoji 佔位，不用改程式。放好後跑一次 `python3 tools/resident-thumbs.py`，做討伐地圖用的小圖。
 
 - 正方形透明背景，建議 1024×1024；全身入鏡、腳踩在畫面下方約 92% 的位置（跟小湘立繪一樣）
 - Q 版可愛，Boss 可以更華麗但不嚇人；每張 ≤ 250KB（WebP）

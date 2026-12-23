@@ -32,7 +32,7 @@ import * as shop from './shop.js';
 import { createTutorial, startTutorial } from './tutorial.js';
 import { createFirstRun, wanted as firstTime, clockText, LETTER_ENERGY } from './first-run.js';
 import { DEFAULT_NAME, playerName, setPlayerName, withName } from './player-name.js';
-import { EGGS, eggDef, SHELF_MAX, CHARACTERS, SERIES, DUPLICATE_FOSSILS, rollFor, limitedTimes, isRandomEgg, isHigh, activePool, JOIN_WHEN_OWNED, NEW_FACE_TIMES, DUP_PITY, SR_PITY, COUNTY_CHARACTER, characterSources, thumbSources, loadFull, loadWithFallback, eggLayerSources, WORLDS, REALMS, pronoun, worldOf, worldLabel, noLabel, timedHidden, dexGroups, dexKeyOf, openedSinceLoad, dexVisible } from './eggs.js';
+import { EGGS, eggDef, SHELF_MAX, CHARACTERS, SERIES, DUPLICATE_FOSSILS, rollFor, limitedTimes, isRandomEgg, isHigh, activePool, JOIN_WHEN_OWNED, NEW_FACE_TIMES, DUP_PITY, SR_PITY, COUNTY_CHARACTER, characterSources, thumbSources, smallArt, loadFull, loadWithFallback, eggLayerSources, WORLDS, REALMS, pronoun, worldOf, worldLabel, noLabel, timedHidden, dexGroups, dexKeyOf, openedSinceLoad, dexVisible } from './eggs.js';
 import { createIncubator, createEggView, stageOf, restart, reducedMotion } from './egg-view.js';
 import { loadState, updateState, resetState, newEgg, onSave, saveGuarded, unreadableSave, clearUnreadableSave, checkSaveText, noteBuild } from './state.js';
 import { RESET_KEY as MIRROR_RESET_KEY, RESCUED_KEY as MIRROR_RESCUED_KEY } from './save-mirror.js';
@@ -5039,7 +5039,7 @@ function homeEventCards(el, add) {
     || events.teaserEvents(nowMs).find(x => x.sch.startMs - nowMs <= 14 * 24 * 3600e3) || list.find(x => x.sch.state === 'shop');
   if (!live) return;
   const { def, sch } = live; const name = def.name.replace(/^異世・/, ''); const soon = sch.state === 'upcoming';
-  const btn = el('button', `home-event home-event--c home-event--${def.id}`); btn.type = 'button'; btn.dataset.event = def.id; if (def.keyArt) { btn.classList.add('has-art'); btn.style.setProperty('--key-art', `url("${new URL(def.keyArt, document.baseURI).href}")`); } btn.setAttribute('aria-label', `前往活動：${name}`);
+  const btn = el('button', `home-event home-event--c home-event--${def.id}`); btn.type = 'button'; btn.dataset.event = def.id; if (def.keyArt) { btn.classList.add('has-art'); btn.style.setProperty('--key-art', `url("${new URL(smallArt(def.keyArt), document.baseURI).href}")`); } btn.setAttribute('aria-label', `前往活動：${name}`);
   const seal = el('i', `home-event__seal${def.postmark ? ' is-postmark' : ''}`, def.postmark ? '✉' : '墨'); seal.setAttribute('aria-hidden', 'true');
   const sub = soon ? '活動預告' : sch.state === 'shop' ? `${def.shopName || '墨玉閣'}開放中` : '活動進行中';
   const txt = el('span', 'home-event__text'); txt.append(el('small', null, `${name} · ${sub}`), el('b', null, def.subtitle));
@@ -5138,7 +5138,7 @@ function homeSidePvCard(el, add, nowMs, SIDE_PV) {
   const noPv = !SIDE_PV.src; // 沒預告片的線：開放前顯示日期，點了一樣進支線頁
   const art = SIDE_PV.card || SIDE_PV.poster; // 主視覺還沒交的線（無名親屬）就不放底圖
   const btn = el('button', `home-event home-event--c home-event--pv${art ? ' has-art' : ''}`); btn.type = 'button'; btn.dataset.sidePv = SIDE_PV.line;
-  if (art) btn.style.setProperty('--key-art', `url("${new URL(art, document.baseURI).href}")`);
+  if (art) btn.style.setProperty('--key-art', `url("${new URL(smallArt(art), document.baseURI).href}")`);
   // 湘 12/5：開放後這張卡改成遊戲入口（點了直接進討伐頁的支線），宣傳影片移到支線卡上
   if (open) btn.classList.add('is-open');
   btn.setAttribute('aria-label', locked ? `系列支線：${line.name}，打完第 2 章開放` : open ? `前往系列支線：${line.name}` : `${line.name}宣傳影片`);
@@ -5429,8 +5429,11 @@ const enemyArt = (id, cls = '') => {
   const e = battle.enemyFor(state, id) || battle.ENEMIES[id];
   const box = document.createElement('div'); box.className = `enemy-art ${cls}${e?.trait?.shiny ? ' is-shiny' : ''}`;
   if (e?.trait) { box.style.setProperty('--hue', `${e.trait.hue}deg`); box.style.setProperty('--scale', e.trait.scale); }
-  const img = document.createElement('img'); img.alt = e.name; img.src = battle.enemyArtPath(id, state);
-  img.onerror = () => { img.remove(); const em = document.createElement('span'); em.className = 'enemy-art__emoji'; em.textContent = e.emoji; box.prepend(em); };
+  const img = document.createElement('img'); img.alt = e.name; const full = battle.enemyArtPath(id, state);
+  const toEmoji = () => { img.remove(); const em = document.createElement('span'); em.className = 'enemy-art__emoji'; em.textContent = e.emoji; box.prepend(em); };
+  const useFull = () => { img.onerror = toEmoji; img.src = full; };
+  img.onerror = useFull; img.src = smallArt(full); // 地圖、檔案館的小圖示用小圖；沒有小圖就用原圖，再沒有就顯示 emoji
+  if (cls === 'is-big') { const hd = new Image(); hd.onload = () => (hd.decode?.() ?? Promise.resolve()).catch(() => {}).then(useFull); hd.src = full; } // 關卡頁的大圖：原圖下載好才換上去，中間不會空一塊
   box.append(img);
   if (e?.trait) box.append(Object.assign(document.createElement('i'), { className: 'enemy-art__trait', textContent: e.trait.icon }));
   return box;
@@ -5771,7 +5774,7 @@ function renderBattle() {
     const chapterSecs = battle.CHAPTERS.map(ch => {
       const sec = document.createElement('section'); sec.className = 'battle-chapter';
       const h = document.createElement('h3'); h.className = 'egg-choices__heading'; h.textContent = `第 ${ch.id} 章 · ${ch.name}`;
-      const chScene = sceneOf(ch); if (chScene) { sec.classList.add('has-scene'); sec.style.setProperty('--scene', `url("${chScene}")`); }
+      const chScene = sceneOf(ch, smallArt); if (chScene) { sec.classList.add('has-scene'); sec.style.setProperty('--scene', `url("${chScene}")`); }
       const grid = document.createElement('div'); grid.className = 'battle-stages';
       grid.append(...ch.stages.map(id => {
         const e = battle.ENEMIES[id]; const st = b.stages[id]; const open = battle.unlocked(state, id);
@@ -5945,7 +5948,7 @@ function sideFaces(series) {
 }
 function sideLineSection(line, now, { weekly = null, preview = false } = {}) {
   const sec = el('section', 'battle-chapter side-line'); sec.dataset.group = 'side'; sec.dataset.sideLine = line.id;
-  const hero = el('div', `side-line__hero${line.keyArt ? ' has-key' : ''}`); const heroArt = line.keyArt || line.scene; if (heroArt) hero.style.setProperty('--scene', `url("${new URL(heroArt, document.baseURI).href}")`);
+  const hero = el('div', `side-line__hero${line.keyArt ? ' has-key' : ''}`); const heroArt = line.keyArt ? smallArt(line.keyArt) : line.scene; if (heroArt) hero.style.setProperty('--scene', `url("${new URL(heroArt, document.baseURI).href}")`);
   const time = weekly ? `剩 ${leftText(weekly.endsMs - now)} · 每週一換系列` : preview ? '測試服預覽 · 正式服照輪替日期開' : '常駐 · 隨時都能打';
   hero.append(el('small', null, line.kicker), el('b', null, line.name), el('span', null, time));
   if (line.disclaimer) hero.append(el('em', 'side-line__note', line.disclaimer));
@@ -6443,7 +6446,7 @@ function rosterGrid(items) {
 // 注意：CSS 變數裡的 url() 會以 css/ 資料夾為起點解析，所以要給完整網址
 function placeUrl(key) { return new URL(`assets/places/${key}.webp`, document.baseURI).href; } // function：renderAll 可能在這行之前就跑
 // 章節自己有 scene 圖就用它（第 3 章玩具星球），不然借用同名的出門地點圖（第 1 章便利商店、第 2 章山上）
-function sceneOf(ch) { return ch?.scene ? new URL(ch.scene, document.baseURI).href : ch && PLACES[ch.bg] ? placeUrl(ch.bg) : null; }
+function sceneOf(ch, size = (path) => path) { return ch?.scene ? new URL(size(ch.scene), document.baseURI).href : ch && PLACES[ch.bg] ? placeUrl(ch.bg) : null; } // 章節橫幅傳 smallArt，關卡和劇場用原圖
 function mainTheaterOn() { return IS_TEST || MAIN_THEATER_LIVE; } // 主線小劇場（MAIN_THEATER_LIVE 關掉就只剩測試服）
 function chapterScene(id) { return sceneOf(battle.CHAPTERS.find(c => c.stages.includes(id))); }
 const BOOST_STYLE = 'c'; // 選隊加成樣式（湘 11/28）：a 角落金牌、b 下方小標、c 分區＋金牌
