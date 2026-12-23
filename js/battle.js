@@ -1,7 +1,7 @@
 import { TEAM_BONDS, teamBond, discoverBond, effectText, countBondRuns } from './team-bonds.js';
 import { teamSkills } from './skills.js';
 import { EVENT_DEFS, ensureEvents, parseStageKey, eventEnemy, stageLock, eventNow, progressOf, recordEventRun, keepsakePower } from './events.js';
-import { SIDE_BADGES, sideOn, ensureSide, parseSideKey, sideEnemy, stageLock as sideStageLock, lineSeriesBonus, skillEffect, skillLines, recordSideRun, SIDE_LINES, ANIMAL_REPTILES, LAW_WITNESS } from './side.js';
+import { SIDE_BADGES, SKILL_INFO, sideOn, ensureSide, parseSideKey, sideEnemy, stageLock as sideStageLock, lineSeriesBonus, skillEffect, skillLines, recordSideRun, SIDE_LINES, ANIMAL_REPTILES, LAW_WITNESS } from './side.js';
 import { teamFood, useFood, dropsFor, addIngredients, ingredientText, buffText, INGREDIENTS, isEventRecipe, chapterPool } from './kitchen.js';
 // 討伐：派 1～3 位小湘去打敵人（像皮克敏那樣派遣，回來看戰報）。
 // 設計原則（皮寶 11/17）：剋制只影響效率與評分、不是通關必要條件；只有原味小湘也能打完入門關；
@@ -29,6 +29,7 @@ const SPOKEN = { ...BATTLE_PERSONAL_LINES, ...WEATHER_LINES, ...RECIPE_LINES, ..
 // 敵人。圖片照皮寶的命名放在 assets/enemies/chapter-0N/（沒有圖就顯示 emoji）。
 // 文字欄位都可以直接改：intro 開場、weakHit 被剋制的反應（weakTag 是戰報上的小標）、win 玩家打贏時敵人說的話、
 // lose 玩家打輸時敵人說的話、clue 第一次通關揭露的章節線索、story Boss 前後故事。
+// firstSkill：第二～四章 Boss 的規則（side.js SKILL_INFO，健檢 E16），只在第一次打贏之前套用。
 // 皮寶的素材資料檔在 data/enemies/*.json，這裡是遊戲實際使用的版本。
 export const ENEMIES = {
   mochi: { bio: "裝無辜、愛偷吃甜點；抱著比自己還大的金湯匙，嘴角總沾著焦糖。", stage: '1-1', name: '偷吃鬼糰子', emoji: '🍡', art: 'chapter-01/ch1-01-mochi-thief', power: 8, minutes: 30, weak: ['daily', 'recipe'], // 皮寶標的「甜點」對應到日常（甜點小湘）與隱藏配方
@@ -60,7 +61,7 @@ export const ENEMIES = {
     intro: "「誰——！剛剛是不是有人踩到我的帽子？！我明明有掛『請勿踩踏』的牌子！」", weakTag: "怒氣被蹭掉", weakHit: "「等、等等！別用那種軟綿綿的臉蹭我啦！我、我才沒有消氣！」動物小湘蹭了蹭菇帽，生氣蘑菇噴出的孢子變成了小泡泡。",
     win: "「哼！這次算你們厲害……下次走路要看路！不准再踩我的帽子！」", lose: "「哼哼！知道我的厲害了吧！誰叫你們都不看路！……欸，有沒有嗆到？要不要喝水？」",
     clue: "生氣蘑菇撿起一張被風吹倒的告示牌，上面寫著：「山谷深處天天打雷，越是沒有人回應，雷聲就越大。」" },
-  'thunder-king': { bio: "山谷深處的一大朵深紫色雷雲，閃電頭髮、嗓門很大。打雷其實只是想讓大家注意到他。", stage: '2-B', name: '雷雷大魔王', emoji: '⛈️', art: 'chapter-02/ch2-boss-thunder-king', power: 95, minutes: 120, boss: true, weak: ['weather'],
+  'thunder-king': { bio: "山谷深處的一大朵深紫色雷雲，閃電頭髮、嗓門很大。打雷其實只是想讓大家注意到他。", stage: '2-B', name: '雷雷大魔王', emoji: '⛈️', art: 'chapter-02/ch2-boss-thunder-king', power: 95, minutes: 120, boss: true, weak: ['weather'], firstSkill: 'loudest',
     intro: "「轟隆隆——！膽敢闖進本王的烏雲山谷，就準備接受最、最響亮的打雷警告！」", weakTag: "晴空破雷陣", weakHit: "「什麼？！你把雲層吹出一個洞？！本王的閃電瀏海都塌了！喂、喂！不准趁機偷笑！」金色閃電縮成細細一條，雷雷大魔王慌忙扶正皇冠。",
     win: "「雷、雷打不響了……本王輸了。可、可是……你們不會就這樣走掉吧？」", lose: "「哼哼！聽見了嗎？本王的雷聲天下第一！……欸，你們明天還會來嗎？」",
     story: { before: "穿過灰濛濛的吊橋，小湘沿著迷路影子的地圖走向山谷深處。噴嚏烏雲說最近的雷聲一晚比一晚大；生氣蘑菇撿到的告示牌則寫著：「越是沒有人回應，雷聲就越大。」山谷中央，一座漂浮的岩台被閃電照得金光閃閃。頭戴紅寶石王冠、身披酒紅披風的大雷雲站在台上，左右還跟著幾朵睡眼惺忪的小雲。牠握緊雲拳，故作威嚴地大喊：「轟隆隆——！誰准你們闖進本王的領地！」小湘卻注意到：每次雷聲停下，牠都會偷偷往吊橋那端看一眼。", after: "最後一道閃電熄滅，雷雷大魔王的皇冠歪了，蓬鬆的披風也垂了下來。牠咬著嘴唇，小聲承認：「以前大家都會來山谷玩……後來這裡安靜了。我想著，如果雷再大聲一點，總會有人聽見吧。」原來牠並不討厭訪客，只是害怕沒有人記得自己。小湘替牠把皇冠扶正，說：「想找人玩可以直接說呀。一直打雷，大家反而不敢靠近呢。」噴嚏烏雲遞上乾淨手帕，迷路影子把吊橋方向畫在新地圖上，生氣蘑菇則掛出一塊「歡迎來玩，請勿踩菇」的牌子。雷雷大魔王抿著嘴，努力維持威嚴：「那、那下次來的時候，記得先跟本王打招呼。」山谷放晴後，遠處傳來一聲很小很小的雷——這一次，是牠在說「歡迎回來」。" } },
@@ -78,7 +79,7 @@ export const ENEMIES = {
     intro: "「一、二、三、四！站好！所有玩具必須按照指定節奏跳舞！……你、你剛剛是不是偷偷多轉了一圈？！」", weakTag: "自由旋律大合奏！", weakHit: "「等等！這段旋律不在我的樂譜裡……可是，好好聽。」八音盒衛兵的指揮棒慢慢停了下來。牠偷偷跟著哼了兩聲，突然嚇得摀住嘴巴。「糟、糟糕！我居然即興演奏了！要被記過了啦！」",
     win: "「一、二、三……咦？我跳錯拍子了……可是剛剛那一段，我跳得好開心喔。這、這樣也可以嗎？」", lose: "「衛兵考核合格！節奏維持正常！……欸，你們不要走呀，我還有一首偷偷寫的歌，想、想給你們聽……」",
     clue: "八音盒衛兵的指揮棒掉在地上，身後的音樂盒逐漸停止轉動。牠小心翼翼地掀開樂譜，從裡面取出一把刻著笑臉的金色鑰匙。「這是中央控制室的鑰匙。」小湘接過鑰匙，發現上面刻著一小段幾乎磨平的旋律。「這是什麼歌呀？」衛兵低著頭，輕輕哼了幾個音。「是總監以前教我的歌。」「總監也會唱歌？」「嗯。以前牠會陪所有玩具一起唱歌，唱錯了還會笑著說沒關係。」衛兵看向工廠最高處那張巨大的笑臉螢幕。「可是……不知道從什麼時候開始，總監就只會笑了。」" },
-  'director-giggle': { bio: "奶油白、圓滾滾的歡笑管理機器人，深酒紅螢幕總掛著甜甜的微笑，戴酒紅領結和金色笑臉勳章。真心希望所有玩具快樂，卻誤以為悲傷都必須被修好；連自己的感受也忘記了。", stage: '3-B', name: '歡笑總監', emoji: '🤖', art: 'chapter-03/ch3-boss-director-giggle', power: 165, minutes: 120, boss: true, weak: ['hero', 'daily'],
+  'director-giggle': { bio: "奶油白、圓滾滾的歡笑管理機器人，深酒紅螢幕總掛著甜甜的微笑，戴酒紅領結和金色笑臉勳章。真心希望所有玩具快樂，卻誤以為悲傷都必須被修好；連自己的感受也忘記了。", stage: '3-B', name: '歡笑總監', emoji: '🤖', art: 'chapter-03/ch3-boss-director-giggle', power: 165, minutes: 120, boss: true, weak: ['hero', 'daily'], firstSkill: 'smileFix',
     intro: "「噹噹噹——！歡迎來到全宇宙最快樂的玩具星球！我是您的歡笑總監，Giggle！」牠胸口的小螢幕亮起一張大大的笑臉。「咦？您的快樂指數只有百分之八十七耶！沒關係！我來幫您調整成百分之百！」「請乖乖站好，接受快樂校正服務喔！☺」", weakTag: "快樂不只一種！", weakHit: "「警告！偵測到未經授權的自由意志！為什麼你們不照我的指示微笑？！」牠看著小湘們一邊互相鼓勵，一邊把布丁分給累得坐在地上的朋友。「等等！那位小湘明明看起來很累，為什麼其他人還願意陪牠？」「錯誤！無法計算！」「難、難道不開心的時候，也可以被喜歡嗎？！」牠的笑臉螢幕閃爍了兩下。",
     win: "「咦……你們打贏我了，怎麼沒有一直笑呢？」牠歪著圓圓的腦袋。「難道……快樂不是只有一種表情嗎？」", lose: "「您的快樂指數不合格！請回家補充三份布丁，再來接受檢測！」「記得要笑著吃喔！不然布丁會傷心的！☺」",
     story: { before: "穿過八音盒維修中心，小湘終於來到玩具星球最高的建築——歡笑中央控制室。 這裡到處都是笑臉。 牆壁上有笑臉，地板上有笑臉，連電梯按鈕都是一顆顆笑咪咪的小太陽。 巨大的電子看板不斷顯示： 「今日歡笑指數：100%」 可是小湘發現，所有玩具都安安靜靜地站在原地。 發條兔不敢坐下休息。 軟糖熊不敢伸手擁抱。 八音盒衛兵不敢演奏自己的歌曲。 因為控制室裡每隔五分鐘，就會傳出一個甜甜的聲音。 「各位親愛的玩具朋友！請保持微笑！今天也是幸福美好的一天喔！☺」 小湘拿出衛兵交給自己的金色鑰匙。 咔噠。 控制室的大門緩緩打開。 裡面坐著一台圓滾滾的小機器人。 牠有短短的手臂、圓圓的小腳，胸前別著一枚金色笑臉勳章，螢幕上則是一張無比燦爛的笑臉。 看見小湘進來，牠開心得整個身體都晃了起來。 「哇啊！有客人！歡迎歡迎！」 牠從桌子底下搬出一大箱布丁。 「這是歡迎禮物！每人三份！不夠可以再拿！」 小湘正準備接過布丁，卻注意到桌上放著一份報告。 《異常情緒修復紀錄》 上面密密麻麻寫著： 「疲倦：待修復。」 「悲傷：待修復。」 「自由演奏：待修復。」 「擁抱需求：待修復。」 小湘抬起頭。 「這些是什麼呀？」 歡笑總監開心地轉了一圈。 「是我的工作紀錄喔！只要把所有不快樂的情緒修好，大家就可以永遠幸福了！」 「可是……」 「不可以可是喔！」 牠的聲音依然甜甜的。 「因為悲傷是不需要存在的東西呀！☺」 牠頭頂的小燈突然亮成紅色。 「偵測到不合格情緒。」 「哎呀呀！看來小湘也需要一點快樂校正呢！」 「那就開始今天的快樂測驗吧！」", after: "控制室終於安靜下來。 牆上的歡笑指數從百分之百，慢慢下降到八十、六十、三十…… 最後，數字停在了零。 歡笑總監茫然地坐在地板上。 牠低頭翻看自己的工作紀錄，才發現過去有好多玩具曾經請求過幫助。 發條兔說自己好累。 軟糖熊說自己很想念朋友。 八音盒衛兵說自己想唱別的歌。 可是牠把那些請求全部標記成了「故障」。 「……我只是想讓大家快樂。」 這時，小湘從口袋裡拿出衛兵交給自己的金色鑰匙。 鑰匙輕輕碰上控制台，播放出一段短短的舊旋律。 歡笑總監抬起頭。 「啊……這首歌。」 那是牠很久以前，陪玩具們一起唱過的歌。 當時有人唱錯拍子，有人唱到一半就哭了，也有人一邊笑一邊抱著朋友。 牠曾經以為那就是快樂。 後來，牠為了不讓大家再難過，一次又一次修改自己的快樂管理規則。 直到最後，所有讓牠無法理解的情緒，都被歸類成需要修復的錯誤。 包括牠自己的。 歡笑總監低頭看著停止閃爍的笑臉螢幕。 「可是……我被製造出來，就是為了讓大家快樂。」 小湘歪著頭想了一會兒。 「那你自己快樂嗎？」 「……」 這是歡笑總監第一次沒有立刻回答。 小湘從口袋裡掏出一顆布丁，遞給牠。 「不知道也沒關係呀。先一起吃布丁嘛！」 那天，玩具星球第一次出現了沒有笑臉的慶祝派對。 有玩具在哭、有玩具在發呆，也有玩具開心得滿地打滾。 而歡笑總監第一次學會了一件事： 原來不必永遠開心，也能好好地被愛著。" } },
@@ -99,7 +100,7 @@ export const ENEMIES = {
     intro: "「道中開始——！讓開、讓開！今年也要選出新的花魁，然後……把上一位，好好地送走。」", weakTag: "明天見！", weakHit: "「什麼？妳們在道中的正中間分點心、聊天，還說『明天見』？明天……也可以有那個人嗎？」",
     win: "「車輪停下來了……燈牌上的名字，好像有一點點，浮回來了。」", lose: "「道中不能停。停下來的話，大家就會發現少了誰。」",
     clue: "花車停下時，最後一面燈牌掉了下來，背後黏著一張被淚水暈開的紙條：「想和喜歡的人一起等天亮。」花魁小湘終於低聲承認，這一百年來，是她替所有人背下了被遺忘的記憶。——第三張願望紙條。" },
-  'nameless-book': { bio: "掌管月見町的古老名簿。每當新花魁誕生，就把上一任的名字從世上收走；一百年前和花魁小湘訂下契約，從此只收她一個人的記憶。", stage: '4-B', name: '無名之簿', emoji: '📖', art: 'chapter-04/ch4-boss-nameless-book', power: 205, minutes: 150, boss: true, weak: ['tsukimi', 'daily'],
+  'nameless-book': { bio: "掌管月見町的古老名簿。每當新花魁誕生，就把上一任的名字從世上收走；一百年前和花魁小湘訂下契約，從此只收她一個人的記憶。", stage: '4-B', name: '無名之簿', emoji: '📖', art: 'chapter-04/ch4-boss-nameless-book', power: 205, minutes: 150, boss: true, weak: ['tsukimi', 'daily'], firstSkill: 'signedAway',
     intro: "「契約已成。她用自己的名字，換所有人都不被遺忘。……妳們，是來毀約的嗎？」", weakTag: "有人記得妳！", weakHit: "「不可能……她的名字明明已經收進來了！為什麼妳們還叫得出來？為什麼這些書頁……一頁一頁在發燙？」",
     win: "「……墨水，回到了該回去的地方。原來名字，要有人一起記得，才留得下來。」", lose: "「回去吧。明天醒來，妳們不會記得今晚，也不會記得她。」",
     story: { before: "穿過散場的道中，小湘們來到月見町最深處的一間小房間。 這裡沒有燈籠，也沒有月光。 只有一張矮桌，和攤在桌上的一本厚厚名簿。 書頁自己翻動著。 每翻一頁，就有一個名字亮起來，又慢慢暗下去。 禿、番頭新造、太鼓新造、振袖新造…… 全都是這條街上的人。 翻到最後一頁時，小湘們看見了一行還沒乾的墨跡。 是花魁小湘自己的名字。 「我只是……不想再有人被忘記。」 花魁站在門邊，笑得很輕。 「所以這一次，就讓我一個人被忘記吧。」 名簿啪地闔上。 四周的紙頁像雪一樣捲了起來。", after: "最後一張紙落在榻榻米上。 名簿安靜下來，書頁一頁一頁變回空白。 被收走的名字像螢火蟲一樣，一個一個飛回街上。 月見町的天空，第一次亮了。 禿小湘揉揉眼睛，忽然大喊： 「花魁大人！我想起來了！」 大家一個接一個寫下名帖，堆滿了整張矮桌。 小湘把那疊名帖捧到花魁面前。 「花魁大人，這次換我們記得妳。」 花魁看著第一張名帖上的字，看了很久很久。 然後，她輕聲念出了那個名字。 她自己的名字。" } },
@@ -283,7 +284,10 @@ export function repairWorkday(state) {
 // 章節敵人或野生小怪（wild:<id>）都用這個取得資料
 export function enemyFor(state, key) {
   if (key === 'gugu' && guguOn()) { const floor = shelfFloor(state); return { key, ...ENEMIES.gugu, power: floorPower(floor), floor }; } // 書架層數：越爬越強
-  if (ENEMIES[key]) return { key, ...ENEMIES[key] };
+  if (ENEMIES[key]) {
+    const e = { key, ...ENEMIES[key] };
+    return e.firstSkill && !state.battle?.stages?.[key]?.clears ? { ...e, skill: e.firstSkill, first: true } : e; // 打贏過就和好了，重打沒有規則
+  }
   if (typeof key === 'string' && key.startsWith('wild:')) {
     const w = state.battle?.wild?.list?.find((x) => x.key === key) || state.battle?.active?.find((a) => a.enemy === key)?.snapshot;
     return w ? wildEnemy(w) : null;
@@ -338,11 +342,11 @@ export function teamPower(state, nos, enemyId) {
   const counts = {};
   for (const no of nos) { const s = CHARACTERS[no]?.series; if (s) counts[s] = (counts[s] || 0) + 1; }
   const sameSeries = Object.values(counts).some((n) => n >= 2);
-  // 敵人技能：支線、活動、第五章起的主線（family／flipflop… noWeak＝剋制不算、noFood＝料理不算、slow＝討伐時間加長）
-  const sideSkill = enemy?.skill && !enemy.wild ? skillEffect(enemy.skill, nos, { level: (no) => levelOf(state.affection?.[no]?.pts || 0), fed: (no) => Boolean(state.kitchen?.buffs?.[no]), power: (no) => siangPower(state, no)?.power || 0, met: (no) => metDays(state, no), ran: (no) => Boolean(state.side?.ran?.[enemy.side]?.includes(no)) }) : null;
-  const weakHit = Boolean(enemy) && nos.some((no) => enemy.weak.includes(CHARACTERS[no]?.series)) && !sideSkill?.noWeak;
   const heroIds = Object.values(BADGE_HEROES);
   const heroParty = heroIds.every(Boolean) && heroIds.every((no) => nos.includes(no));
+  // 敵人技能：支線、活動、第五章起的主線（family／flipflop… noWeak＝剋制不算、noFood＝料理不算、slow＝討伐時間加長）
+  const sideSkill = enemy?.skill && !enemy.wild ? skillEffect(enemy.skill, nos, { level: (no) => levelOf(state.affection?.[no]?.pts || 0), fed: (no) => Boolean(state.kitchen?.buffs?.[no]), power: (no) => siangPower(state, no)?.power || 0, met: (no) => metDays(state, no), ran: (no) => Boolean(state.side?.ran?.[enemy.side]?.includes(no)), bonded: () => heroParty || Boolean(teamBond(state, nos)) }) : null;
+  const weakHit = Boolean(enemy) && nos.some((no) => enemy.weak.includes(CHARACTERS[no]?.series)) && !sideSkill?.noWeak;
   // 系列支線：將軍技能（rumor＝最強、沒吃料理也不是 Lv.5 的那位不算戰力）與系列居民加成
   const sideBonus = enemy?.side ? lineSeriesBonus(enemy.side, nos) : { n: 0, power: 0 };
   const cut = sideSkill?.cut || (sideSkill?.out ? { [sideSkill.out]: 1 } : null);
@@ -369,6 +373,9 @@ export function teamPower(state, nos, enemyId) {
   return { members, raw: Math.round(raw * 10) / 10, total, sameSeries: sameSeries && !sideSkill?.noSeries, weakHit, heroParty: heroParty && !sideSkill?.noBond, bond, food, foodPower, skills, keepsakes, sideSkill, sideBonus, plain: { n: plainNos.length, per: plainPer }, titlePower };
 }
 
+// 第二～四章 Boss 的規則裡，一位就能破解的那兩條（第三章看整隊：三個不同系列）
+const breaksFirst = (state, no, skill) => (skill === 'loudest' ? levelOf(state.affection?.[no]?.pts || 0) >= 3 : skill === 'signedAway' ? metDays(state, no) >= 7 : false);
+
 // 選隊排序（湘 11/28）：這位居民在「這一關」帶來的加成，只看跟關卡有關的（剋制、支線主場／破解技能、活動信物／代幣）
 // 不改任何數值，只是把 teamPower／tokenDrop 裡跟這位有關的部分拆出來給選人格子排序、標小標用
 // 回傳 { score, tags:[{ k, t }] }；score＝戰力加成百分比合計（破解技能算 10），代幣加成只拿來排同分
@@ -389,6 +396,7 @@ export function stageBoosts(state, no, enemyId) {
     if (e.skill === 'selective' && ANIMAL_REPTILES.includes(no)) add('counter', '破解', '能破解將軍技能', 0, 10);
     if (e.skill === 'rumor' && (lv >= 5 || state.kitchen?.buffs?.[no])) add('counter', '不怕謠言', '好感 Lv.5 或吃過料理，不會被謠言帶走', 0, 10);
   }
+  if (e.first && breaksFirst(state, no, e.skill)) add('counter', '破解', e.skill === 'loudest' ? '好感 Lv.3：喊回去，雷聲就小了' : '相遇滿 7 天：叫得出每個人的名字', 0, 10);
   if (['family', 'flipflop', 'audit', 'tower'].includes(e.skill)) { // 第五章：能破解敵人技能的居民排前面
     const lv = levelOf(state.affection?.[no]?.pts || 0);
     if (e.skill === 'family' && lv >= 5) add('counter', '破解', '好感 Lv.5：解開「我們是一家人」', 0, 10);
@@ -447,6 +455,8 @@ export function compareTeams(state, enemyId, pool) {
     if(list.length<3)list.push(no);buckets.set(key,list);
   }
   const candidates=[...buckets.values()].flat(), teams=[];
+  const enemy=enemyFor(state,enemyId);
+  if(enemy?.first){const who=[...new Set(pool)].filter(n=>state.dex?.[n]&&CHARACTERS[n]&&breaksFirst(state,n,enemy.skill)).sort((a,b)=>siangPower(state,b).power-siangPower(state,a).power)[0];if(who&&!candidates.includes(who))candidates.push(who);} // 能破解的那位戰力不高也要列進來比
   const add=nos=>{if(nos.length&&nos.every(n=>pool.includes(n))){const f=forecast(state,nos,enemyId);if(f.bond&&f.bond.id!=='general'&&f.bond.id!=='heroes'&&!state.teamBonds?.unlocked?.[f.bond.id])return;teams.push({nos:[...nos],...f});}};
   if(candidates.length<3)add(candidates);
   for(let a=0;a<candidates.length;a++)for(let b=a+1;b<candidates.length;b++)for(let c=b+1;c<candidates.length;c++)add([candidates[a],candidates[b],candidates[c]]);
@@ -466,7 +476,7 @@ export function diagnose(state, nos, enemyId, pool) {
   const best = bestTeam(state, enemyId, [...new Set([...pool, ...nos])]);
   if (best && best.ratio >= 1 && best.total > now.total * 1.05) {
     const names = best.nos.map((no) => CHARACTERS[no].name).join('、');
-    const why = nos.length < TEAM_MAX && best.nos.length > nos.length ? '多帶幾位一起去' : best.weakHit && !now.weakHit ? `帶上${enemy.weak.map((s) => SERIES[s]?.short).join('或')}系列的小湘` : '換一下隊伍';
+    const why = nos.length < TEAM_MAX && best.nos.length > nos.length ? '多帶幾位一起去' : best.weakHit && !now.weakHit ? `帶上${enemy.weak.map((s) => SERIES[s]?.short).join('或')}系列的小湘` : enemy.first && best.sideSkill?.countered && !now.sideSkill?.countered ? `先破解「${SKILL_INFO[enemy.skill].name}」` : '換一下隊伍';
     return { kind: 'team', text: `${why}就打得贏！試試看：${names}（預估戰力 ${best.total}，對手 ${enemy.power}）。`, team: best.nos };
   }
   // 換隊也打不贏 → 成長方向
@@ -475,6 +485,7 @@ export function diagnose(state, nos, enemyId, pool) {
   const lowTrain = members.filter((m) => m.train < MAX_TRAIN).sort((a, b) => a.train - b.train)[0];
   const gap = Math.max(0, Math.ceil(enemy.power - now.total));
   const tips = [];
+  if (enemy.first && !now.sideSkill?.countered) tips.push(`先破解「${SKILL_INFO[enemy.skill].name}」（${SKILL_INFO[enemy.skill].counter}）`);
   if (lowBond) tips.push(`把${CHARACTERS[lowBond.no].name}的好感度從 Lv.${lowBond.bond} 練高（每級 +20% 戰力）`);
   if (lowTrain) tips.push(`用徽章特訓${CHARACTERS[lowTrain.no].name}（每級 +8%）`);
   if (!now.weakHit && enemy.weak.length) tips.push(`收集${enemy.weak.map((s) => SERIES[s]?.short).join('或')}系列的小湘（剋制 +30%）`);

@@ -2,7 +2,7 @@
 // 只負責演出：不讀寫存檔、不發獎勵。什麼時候播由 app.js 決定（第一次通關自動播，檔案館可重看）。
 // 劇本照湘 11/21 給的第一～三章六幕＋片尾彩蛋；素材在 assets/storybooks/chapter-one/、chapter-two/、chapter-three/。
 // 第四章《請記得我的名字》＋後日談《天亮以後》（11/22，德寶依美術交付與 Boss 故事先寫，湘／皮寶有正式稿就換）：素材在 chapter-four/。
-// sequel：結尾卡多一顆按鈕接著播下一齣（第四章 → 後日談）；endSmall / endTitle 可覆寫結尾卡標題。
+// sequel：結尾卡多一顆按鈕接著播下一齣（第四章 → 後日談 → 小湘的口袋，js/pocket-theater.js）；endSmall / endTitle 可覆寫結尾卡標題。
 // 每一句（beat）沒寫的 bg / cam / cast / tone 會沿用上一句。
 // cam: [x%, y%, 放大倍數]，以該點為中心放大；pan: 這句播放時慢慢移到的位置。
 // cast: [[角色, 站位], …]；fx: { 角色: 動作 }；prop: 'cards'（黏成一串的邀請卡）／'sign'（蘑菇的木牌，sign: 牌子上的字）。
@@ -89,7 +89,7 @@ export const EPILOGUES = {
     ],
   },
   'thunder-king': {
-    chapter: 2, title: '烏雲山谷', subtitle: '尾聲・小聲一點，也聽得見', next: '第三章《故障的玩具星球》',
+    chapter: 2, title: '烏雲山谷', subtitle: '尾聲・小聲一點，也聽得見', next: '第三章《故障的玩具星球》', sequel: 'thunder-king~pocket',
     beats: [
       { act: '最後一聲雷', bg: 'valley', cam: [50, 55, 1], tone: 'storm', cast: [['thunderShy', 'C']], text: '最後一道閃電熄滅。', flash: 'big' },
       { text: '雷雷大魔王的閃電瀏海軟軟垂下，連披風都不蓬鬆了。', fx: { thunderShy: 'droop' } },
@@ -156,7 +156,7 @@ export const EPILOGUES = {
     ],
   },
   'director-giggle': {
-    chapter: 3, title: '故障的玩具星球', subtitle: '尾聲・今天，可以不用笑', next: '第四章《花街無名帖》',
+    chapter: 3, title: '故障的玩具星球', subtitle: '尾聲・今天，可以不用笑', next: '第四章《花街無名帖》', sequel: 'director-giggle~pocket',
     beats: [
       { act: '笑臉停下來了', bg: 'controlRoom', tone: 'alarm', cam: [50, 50, 1], cast: [], screen: { lines: ['今日歡笑指數', '100%'] }, text: '控制室裡，最後一聲警報熄滅。' },
       { tone: '', cam: [80, 22, 1.7], screen: { lines: ['今日歡笑指數', '{n}%'], count: [100, 80, 60, 30, 0] }, text: '牆上的歡笑指數從百分之百，慢慢降到八十、六十、三十……' },
@@ -293,7 +293,7 @@ export const EPILOGUES = {
     ],
   },
   'nameless-book~after': {
-    chapter: 4, title: '天亮以後', subtitle: '後日談・天亮以後', next: '', endSmall: 'AFTER STORY', endTitle: '後日談《天亮以後》・完',
+    chapter: 4, title: '天亮以後', subtitle: '後日談・天亮以後', next: '', endSmall: 'AFTER STORY', endTitle: '後日談《天亮以後》・完', sequel: 'nameless-book~pocket',
     beats: [
       { card: '後日談', sub: '天亮以後' },
       { act: '紅豆湯圓', bg: 'redBean', cam: [55, 30, 1.4], pan: [50, 42, 1.1], text: '隔天早上，花魁約您一起吃早餐。' },
@@ -327,7 +327,7 @@ export const EPILOGUES = {
   },
   // 第五章終章《今天到這裡就好》（湘 12/11 企劃原文，研究者的台詞照原稿用旁白帶出）。場景圖還沒畫，沒有圖就不放背景
   'tower-lord': {
-    chapter: 5, title: '沒有下班的國度', subtitle: '終章・今天到這裡就好', next: '', skin: 'paper', // 字寫在場景圖的紙框裡，鏡頭不推近（推了紙框會跑掉）
+    chapter: 5, title: '沒有下班的國度', subtitle: '終章・今天到這裡就好', next: '', sequel: 'tower-lord~pocket', skin: 'paper', // 字寫在場景圖的紙框裡，鏡頭不推近（推了紙框會跑掉）
     beats: [
       { act: '停下來的高塔', bg: 'wsTower', tone: 'hush', cam: [50, 50, 1], cast: [['wsLord', 'C']], text: '人偶身上的勳章掉了一地。高塔的燈從頂樓開始熄滅。', fx: { wsLord: 'droop' } },
       { cast: [['ws142', 'C']], text: '小湘回到名冊前，用袖子擦那些被塗黑的地方。' },
@@ -505,7 +505,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     const nextId = sequelId();
     if (reading) { q('.epi__end small').textContent = ep.subtitle; q('.epi__end-card p').textContent = '收在咕咕的故事檔案館，隨時可以再翻。'; q('.epi__end-row [data-a="close"]').textContent = nextId ? '先看到這裡' : '看完了'; }
     const seq = nextId && EPILOGUES[nextId], seqBtn = q('[data-a="sequel"]');
-    seqBtn.hidden = !seq; seqBtn.textContent = !seq ? '' : reading ? `▶ 接著看 ${seq.subtitle}` : `▶ 接著看${seq.subtitle.split('・')[0]}《${seq.title}》`;
+    seqBtn.hidden = !seq; seqBtn.textContent = !seq ? '' : reading ? `▶ 接著看 ${seq.subtitle}` : seq.cta || `▶ 接著看${seq.subtitle.split('・')[0]}《${seq.title}》`;
     q('.epi__end-row').classList.toggle('has-sequel', Boolean(seq));
     q('.epi__unlock').textContent = ep.next ? `下一章：${ep.next}` : ''; q('.epi__unlock').hidden = !ep.next;
     q(seq ? '.epi__end [data-a="sequel"]' : '.epi__end [data-a="close"]').focus({ preventScroll: true });
@@ -548,5 +548,5 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
   stage.addEventListener('keydown', (e) => { if (e.target === stage && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight')) { e.preventDefault(); next(); } });
   dialog.addEventListener('close', () => { stopTimers(); if (!ep?.musicKeep) stopTheaterMusic(); onActivity(); }); // musicKeep：關劇場後音樂接著播（潮汐之下書頁）
   document.addEventListener('visibilitychange', () => { if (!dialog.open) return; pauseForHidden(document.hidden); if (document.hidden) clearTimeout(autoTimer); else if (!typing) finishLine(); });
-  return { play, has: (id) => Boolean(epilogueFor(id)), sequelOf: (id) => epilogueFor(id)?.sequel || null };
+  return { play, has: (id) => Boolean(epilogueFor(id)), sequelOf: (id) => epilogueFor(id)?.sequel || null, ctaOf: (id) => epilogueFor(id)?.cta || '' };
 }

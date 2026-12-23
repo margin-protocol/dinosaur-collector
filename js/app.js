@@ -21,6 +21,8 @@ import { buildSideStories } from './side-theater.js';
 buildSideStories();
 import { buildMainStories, MAIN_THEATER_LIVE } from './main-story-theater.js';
 buildMainStories();
+import { buildPocketStories } from './pocket-theater.js';
+buildPocketStories();
 import { renderAtlas, renderTeamTools, presetActions } from './team-ui.js';
 import { openBondStory } from './bond-art.js';
 import { TEAM_BONDS, savePreset, ensureTeamBonds, effectText, teamBond } from './team-bonds.js';
@@ -5771,13 +5773,14 @@ function openTitleSheet() {
 // 預估列上的將軍技能狀態
 function sideSkillShort(skill, eff) {
   const k = side.SKILL_INFO[skill]; if (!k) return '';
-  if (eff.countered) return `✦ ${k.name}已破解`;
+  if (eff.countered) return `✦ ${k.name}已破解${eff.mult > 1 ? ` +${Math.round((eff.mult - 1) * 100)}%` : ''}`;
   if (skill === 'rumor' && eff.out) return `📢 ${CHARACTERS[eff.out].name}會被謠言帶走`;
   if (skill === 'evaluate' && eff.low) return `📗 ${CHARACTERS[eff.low].name}會被評為沒價值`;
   const cutN = Object.keys(eff.cut || {}).length;
   if (skill === 'unanswered' && eff.out) return `✉️ ${CHARACTERS[eff.out].name}會被信堆埋住`;
   if (skill === 'fade' && eff.low) return `🖋️ ${CHARACTERS[eff.low].name}會慢慢變淡`;
-  const short = { rename: ' −10%', noBond: '：羈絆不算', sanction: '：掉落減半', silence: '：技能料理信物不算', price: `：${cutN} 位 −30%`, selective: `：${cutN} 位 −20%`, fad: `：${cutN} 位不算戰力`, clearcut: '：同系列、羈絆不算',
+  if (skill === 'smileFix' && eff.low) return `☺ ${CHARACTERS[eff.low].name}會被帶去校正`;
+  const short = { loudest: ' −15%', signedAway: '：羈絆技能料理稱號不算', rename: ' −10%', noBond: '：羈絆不算', sanction: '：掉落減半', silence: '：技能料理信物不算', price: `：${cutN} 位 −30%`, selective: `：${cutN} 位 −20%`, fad: `：${cutN} 位不算戰力`, clearcut: '：同系列、羈絆不算',
     retain: `：${cutN} 位戰力減半`, clause: '：羈絆不算', stamp: `：${cutN} 位 −30%`, mass: '：同系列不算、−10%', noanswer: '：技能料理信物不算', nav: ' −15%', dark: ' −20%', role: '：羈絆技能料理信物不算' };
   return `⚔️ ${k.name}${short[skill] || ''}`;
 }
@@ -6406,7 +6409,7 @@ function renderBattleStage() {
     row.append(epilogueButton(`${mainBase}:before`, '▶ 看開打前劇情'));
     if (st?.clears && epilogue.has(`${mainBase}:after`)) row.append(epilogueButton(`${mainBase}:after`, '▶ 重看打完後'));
     if (st?.clears && e.boss && epilogue.has(id)) row.append(epilogueButton(id, '▶ 重看尾聲劇場')); // Boss：打完後＝章節尾聲（湘 12/9：第四章找不到後日談）
-    if (st?.clears && e.boss && epilogue.sequelOf(id)) row.append(epilogueButton(epilogue.sequelOf(id), '▶ 重看後日談'));
+    if (st?.clears && e.boss) row.append(...afterStoryButtons(id)); // 後日談、小湘的口袋
     $('battle-story').replaceChildren(row); $('battle-story').hidden = false; // Boss 開場長文改用劇場看
     if (!state.battle.story?.[`${mainBase}:before`] && !document.querySelector('dialog.epilogue[open]')) { // 第一次點進這關自動播，看過記在 battle.story['main:<關>:before']
       epilogue.play(`${mainBase}:before`);
@@ -6434,7 +6437,7 @@ function renderBattleStage() {
     $('battle-gift-hint').textContent = (st?.stars || 0) >= 3 ? `⭐ 已經三星了！之後每次再打到三星 +${battle.STAR_BONUS.fossils} 化石` : `🎁 第一次打到三星，收下戰報時自動送：${battle.starGiftText({ ...battle.STAR_GIFT, ingredients: [] })}、本章食材 1 份`;
     // 第五章：敵人技能＋信物（湘 12/11）
     const k = e.skill && side.SKILL_INFO[e.skill]; const ks = e.keepsake && battle.WORKDAY_KEEPSAKES.find(x => x.id === e.keepsake);
-    if (k) $('battle-gift-hint').textContent += `\n⚔️ 敵人技能「${k.name}」：${k.text}。破解：${k.counter}`;
+    if (k) $('battle-gift-hint').textContent += `\n⚔️ 敵人技能「${k.name}」：${k.text}。破解：${k.counter}${e.first ? '。第一次打贏以後就沒有了' : ''}`;
     if (ks) { const got = state.battle?.keepsakes?.[ks.id]; const n = battle.workdayKeepsakes(state).length; $('battle-gift-hint').textContent += `\n${ks.emoji} 信物「${ks.name}」${got ? `已收下：${ks.tag}｜${ks.text}` : '：第一次打贏就拿到'}（${n} / ${battle.WORKDAY_KEEPSAKES.length}，收齊送${CHARACTERS[battle.WORKDAY_RESIDENT]?.name || '主線限定居民'}）`; }
   }
   const busy = allBusy(); const now = Date.now();
@@ -6477,7 +6480,7 @@ function renderBattleStage() {
     const bo = boosts[no] || battle.stageBoosts(state, no, id);
     if (bo.tags.length) { // 這一關的加成：角落小牌（總加成）＋格子下面一排小標
       btn.classList.add('has-boost'); btn.title = bo.tags.map(t => t.t).join('\n');
-      btn.append(el('b', 'errand-siang__boost', bo.pct ? `+${bo.pct}%` : bo.tags[0].s));
+      btn.append(el('b', 'errand-siang__boost', bo.pct ? `+${bo.pct}%${e.first && bo.tags.some(t => t.k === 'counter') ? ' 破解' : ''}` : bo.tags[0].s)); // 主線 Boss 第一次的規則：能破解的那位直接寫出來
       btn.append(el('small', 'errand-siang__tags', bo.tags.map(t => t.s).join('・')));
     }
     const meal = state.kitchen?.buffs?.[no]; // 吃過料理、下一場有加成
@@ -6586,6 +6589,12 @@ tideBook = createTideBook({
 if (document.body.dataset.view === 'tide') tideBook.update();
 let pendingEpilogue = null; let pendingKeepsake = null; let pendingWildChest = null; // 今日巡邏寶箱：收下戰報後播開箱演出（湘 12/20 選 A）
 $('battle-result').addEventListener('close', () => { const id = pendingEpilogue; pendingEpilogue = null; const ks = pendingKeepsake; pendingKeepsake = null; const wc = pendingWildChest; pendingWildChest = null; if (wc) { playWildChest({ chest: wc, ING: kitchen.ING, count: battle.WILD_PER_DAY }); return; } if (id) epilogue.play(id); else if (ks && events.EVENT_DEFS[ks.event]) showKeepsakeReveal(events.EVENT_DEFS[ks.event], ks.id, ks.complete); });
+// 尾聲後面接著的那幾齣（EPILOGUES 的 sequel 一路接下去）
+function afterStoryButtons(id) {
+  const out = [];
+  for (let k = epilogue.sequelOf(id); k && epilogue.has(k); k = epilogue.sequelOf(k)) out.push(epilogueButton(k, epilogue.ctaOf(k) || '▶ 重看後日談'));
+  return out;
+}
 function epilogueButton(id, label, before) { const btn = el('button', 'epilogue-cta', label); btn.type = 'button'; btn.addEventListener('click', () => { before?.(); epilogue.play(id); }); return btn; }
 async function collectBattle(id) {
   const foe = r => r.eventEnemy || (r.snapshot ? battle.wildEnemy(r.snapshot) : battle.ENEMIES[r.enemy]);
@@ -6993,7 +7002,7 @@ function renderArchive() {
           sum.append(el('b', '', `📖 ${label}${ch.bossStory.bossName ? ` · ${ch.bossStory.bossName}` : ''}`)); det.append(sum, storyBox(text)); sec.append(det);
           if (key === 'before' && ch.bossId && mainTheaterOn() && epilogue.has(`main:${ch.bossId}:before`)) det.append(epilogueButton(`main:${ch.bossId}:before`, '▶ 用劇場看'));
           if (key === 'after' && ch.bossId && epilogue.has(ch.bossId)) det.append(epilogueButton(ch.bossId, '▶ 重看尾聲劇場'));
-          if (key === 'after' && ch.bossId && epilogue.sequelOf(ch.bossId)) det.append(epilogueButton(epilogue.sequelOf(ch.bossId), '▶ 重看後日談'));
+          if (key === 'after' && ch.bossId) det.append(...afterStoryButtons(ch.bossId));
         }
       }
       if (ch.clueTotal) {

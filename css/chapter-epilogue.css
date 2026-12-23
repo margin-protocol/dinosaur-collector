@@ -203,8 +203,8 @@
 .epi__stage[data-skin="c"] .epi__name { left:96px; }
 .epi__stage[data-skin="c"] .epi__box.is-narration { padding-left:16px; }
 @media (prefers-reduced-motion: reduce) { .epi__stage[data-skin="c"] .epi__cam { animation:none; } }
-.battle-story__play { display:flex; gap:8px; margin:0 0 8px; }
-.battle-story__play .epilogue-cta { margin:0; flex:1; }
+.battle-story__play { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 8px; }
+.battle-story__play .epilogue-cta { margin:0; flex:1 1 calc(50% - 4px); padding-inline:6px; word-break:keep-all; overflow-wrap:anywhere; text-wrap:balance; } /* 一排兩顆：Boss 打贏後有三四顆（尾聲、後日談、小湘的口袋） */
 .epi__stage[data-skin="b"] .epi__end { background:linear-gradient(transparent 30%,#1b1411c0); }
 .epi__stage[data-skin="b"] .epi__end-card { border:0; border-radius:4px; background:#f3ead9; color:#2b211c; box-shadow:0 10px 26px #0006, inset 0 0 0 1px #8c6b4f55; }
 .epi__stage[data-skin="b"] .epi__end-card small, .epi__stage[data-skin="b"] .epi__end-card p { color:#6a5546; }

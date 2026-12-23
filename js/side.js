@@ -67,6 +67,14 @@ Object.assign(SKILL_INFO, {
   wage: { name: '感謝你的共體時艱', text: '營運考量（全隊戰力 −15%）、額外工作是學習機會（料理加成被吞掉）、共體時艱（打贏的能量、化石減半）', counter: '三位都是同一個系列：大家一起去談' },
   tower: { name: '所有過失歸於個人', text: '這是個案問題（剋制不算）、我們一直都是這樣做的（全隊戰力 −15%）、不適合就離開（戰力最高、好感還沒到 Lv.5 的一位不算戰力）、組織永續（羈絆加成不算）', counter: '四個各自破解：ㄊㄧ或程不言／相遇滿 30 天的居民／好感 Lv.5 不會被趕走／三位同系列' },
 });
+// 主線第二～四章的 Boss（健檢 E16，湘 12/23）：每隻一條，提示都寫在牠自己的台詞或線索裡，破解用手上就有的居民。
+// 只在第一次打贏之前有（battle.js 的 firstSkill），打贏以後大家和好了，重打跟以前一樣。
+// 第一章不加：剛好打得到焦糖大王的新玩家常常只有兩位居民，用模擬看過會有人卡住。
+Object.assign(SKILL_INFO, {
+  loudest: { name: '最響亮的雷', text: '雷聲蓋過大家說話，全隊戰力 −15%', counter: '帶一位好感 Lv.3 的居民，有人喊回去，雷聲就小了' },
+  smileFix: { name: '快樂校正服務', text: '戰力最低的一位被帶去校正笑容，不算戰力', counter: '帶三位不同系列的居民（全隊戰力還會 +10%），勇者小隊、羈絆小隊也可以' },
+  signedAway: { name: '收進名簿', text: '名字被收走，羈絆、居民技能、料理、稱號加成都不算', counter: '帶一位相遇滿 7 天的居民，叫得出每個人的名字就收不走' },
+});
 // 無名親屬（湘 12/21 劇本；技能德寶設計，等湘確認）：五個敵人都在替別人決定「誰算數」，破解是玩家自己選的隊伍
 Object.assign(SKILL_INFO, {
   kinbook: { name: '請出示親緣之書', text: '頁邊的名字不算有效欄位，隊伍羈絆加成不算', counter: '隊上 2 位以上摯友小湘：「她想見的人，由她自己決定。」' },
@@ -439,7 +447,7 @@ export function lineSeriesBonus(lineId, nos) {
 
 // 將軍技能：回傳這一隊會被怎麼影響（teamPower 用）
 // opts.level(no)、opts.fed(no)：好感等級、有沒有吃過料理（rumor 免疫判斷）
-export function skillEffect(skill, nos, { level = () => 1, fed = () => false, power = () => 0, met = () => 0, ran = () => false } = {}) {
+export function skillEffect(skill, nos, { level = () => 1, fed = () => false, power = () => 0, met = () => 0, ran = () => false, bonded = () => false } = {}) {
   const county = nos.filter((no) => CHARACTERS[no]?.series === 'county').length;
   const all = nos.length > 0 && county === nos.length && nos.length >= 3;
   const animals = nos.filter((no) => CHARACTERS[no]?.series === 'animals').length;
@@ -496,6 +504,16 @@ export function skillEffect(skill, nos, { level = () => 1, fed = () => false, po
     const parts = { case: !law, always: !old, leave: Boolean(out), forever: !union };
     if (!Object.values(parts).some(Boolean)) return ok;
     return { parts, mult: parts.always ? 0.85 : 1, ...(parts.case ? { noWeak: true } : {}), ...(parts.leave ? { out } : {}), ...(parts.forever ? { noBond: true } : {}) };
+  }
+  // 主線第二～四章的 Boss（who＝喊回去／記得名字的那位，戰報用）
+  if (['loudest', 'smileFix', 'signedAway'].includes(skill)) {
+    if (!nos.length) return ok;
+    if (skill === 'loudest') { const who = nos.find((no) => level(no) >= 3); return who ? { ...ok, who } : { mult: 0.85 }; }
+    if (skill === 'signedAway') { const who = nos.find((no) => met(no) >= 7); return who ? { ...ok, who } : { noBuffs: true, noBond: true, mult: 1 }; }
+    // 三個不同系列拿不到「同系列 +15%」，破解時補一點回來：照著提示組隊，平均下來跟沒有規則時差不多好打
+    if (nos.length >= 3 && new Set(nos.map((no) => CHARACTERS[no]?.series || no)).size === nos.length) return { countered: true, mult: 1.1 };
+    if (bonded()) return { ...ok, bonded: true }; // 第三章本來就怕勇者小隊（都是勇者系列），不能因為規則反而帶不了；羈絆自己有加成，不另外補
+    const low = nos.reduce((a, b) => (power(b) < power(a) ? b : a)); return { cut: { [low]: 1 }, low, mult: 1 };
   }
   // 偷走天空的人
   if (skill === 'stillnoon') return nos.filter((no) => CHARACTERS[no]?.series === 'weather').length >= 2 ? ok : { mult: 0.85 };
@@ -570,6 +588,9 @@ export function skillLines(skill, eff, nos) {
     ranking: ['👑 至愛排序｜金色階梯一階一階升起……', `👑 ${name(eff.top)}被排成「至愛」，${cutNames}被排到「其他」（戰力 −20%）`, '✦ 大家都站在同一階：「今天又不是在辦比賽。」'],
     lastseat: ['💐 請移至指定區域｜名冊自己翻了起來……', `💐 ${name(eff.low)}被請到末席，這場不算戰力`, '✦ 認識很久的居民握住大家的手：「我們一起把花送進去。」'],
     trimming: ['✂️ 裁除頁邊｜裁紙刀落向書頁的邊緣……', '✂️ 羈絆、技能、料理、信物加成都被裁掉了', '✦ 三位摯友小湘抱緊自己的書：「這些名字是我自己寫的！」'],
+    loudest: ['⛈️ 最響亮的雷｜轟隆隆隆——！', '⛈️ 最響亮的雷｜雷聲太大，誰也聽不見誰（戰力 −15%）', `✦ ${name(eff.who)}對著岩台喊：「聽見了——！」雷聲小了下來`],
+    smileFix: ['☺ 快樂校正服務｜「請照這張臉笑喔！」', `☺ 快樂校正服務｜${name(eff.low)}的快樂指數最低，被帶去校正，這場不算戰力`, eff.bonded ? '✦ 三位互看一眼就笑成一團，機器對了三次，都對不起來' : '✦ 三位笑的樣子都不一樣，機器對了三次，都對不起來（戰力 +10%）'],
+    signedAway: ['📖 收進名簿｜書頁自己翻了起來……', '📖 收進名簿｜名字一行一行被收走，羈絆、技能、料理、稱號加成都不算', `✦ ${name(eff.who)}把每個人的名字叫了一遍，書頁停住了`],
     cutaway: ['✂️ 整段刪除｜剪刀沿著沒有人說話的地方剪下去……', '✂️ 大家的動作被剪得一截一截（戰力 −10%）', '✦ 日常小湘們把錄音帶一段一段接了回去'],
     shortcut: ['🧭 省下六分鐘｜斑馬線被捲起來收進嘴裡……', '🧭 繞路被取消，大家沒能會合，羈絆加成不算', '✦ 走過這條路的居民帶大家過了馬路，順便買了蛋餅'],
     reject: ['🖼️ 退件｜紅色印章一張一張蓋下去……', `🖼️ ${cutNames}被蓋上「沒拍好」（戰力 −30%）`, eff.known ? '✦ 印章找不到可以退的照片，停在半空中' : '✦ 膠卷小湘把照片全部搶回來：「地板也不可以刪！」'],

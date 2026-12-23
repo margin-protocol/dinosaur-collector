@@ -35,7 +35,7 @@ const seq=p.locator('.epi__end [data-a="sequel"]');assert(await seq.isVisible())
 if(doShots)await p.screenshot({path:`${shots}/main-end-390.png`});
 await seq.click();assert(await p.locator('.epi__end').isHidden());
 const totalB=await walk('after',process.env.ALL==='1'?'all':[1,3,9,12,16,18,22,23,25,26]);assert.equal(totalB,unit.nB);
-await p.locator('.epi__end').waitFor();assert.equal(await p.locator('#epilogue-title').textContent(),'後日談《天亮以後》・完');assert.equal(await p.locator('.epi__end small').textContent(),'AFTER STORY');assert(await seq.isHidden());
+await p.locator('.epi__end').waitFor();assert.equal(await p.locator('#epilogue-title').textContent(),'後日談《天亮以後》・完');assert.equal(await p.locator('.epi__end small').textContent(),'AFTER STORY');assert.equal(await seq.textContent(),'▶ 小湘的口袋《笑臉鑰匙》'); // 健檢 E16：後日談後面還有一小段
 if(doShots)await p.screenshot({path:`${shots}/after-end-390.png`});await p.locator('[data-a="again"]').click();await p.locator('.epi__stage').click({position:{x:200,y:200}});
 for(const theme of ['sakura','blue']){await p.evaluate(t=>document.documentElement.dataset.theme=t,theme);for(const [w,h] of [[360,640],[430,932]]){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(100);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));const r=await p.locator('#chapter-epilogue').boundingBox();assert(r.y>=0&&r.y+r.height<=h+1);if(doShots)await p.screenshot({path:`${shots}/${theme}-${w}.png`});}}
 await p.keyboard.press('Escape');await p.locator('#chapter-epilogue').waitFor({state:'hidden'});
