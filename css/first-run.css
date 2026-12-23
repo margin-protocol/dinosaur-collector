@@ -17,7 +17,7 @@ body[data-first-run] .view--wish :is(.player-progress, .wish-tabs, .daily-status
 body[data-first-run] .view--wish .mission-rewards span:nth-child(2) { display:none !important; }
 
 /* 首頁：這些等第二次打開才出現。新的首頁入口要不要給第一天的玩家看，在這裡決定 */
-body.is-first-day :is(#home-events, #home-wheel, #home-dice, #home-sudoku, #home-ocean, #home-ribbon, #home-xia, #today-pill) { display:none !important; }
+body.is-first-day :is(#home-events, #home-wheel, #home-dice, #home-sudoku, #home-ocean, #home-ribbon, #home-xia) { display:none !important; }
 
 /* ── 信 */
 .intro-gift { max-width:132px; margin:-6px auto 18px; }

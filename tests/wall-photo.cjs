@@ -54,7 +54,9 @@ const SAVE = 'siang-collector:v1', ALBUM = 'siang-collector:daily-album:v1', WAL
       const t = document.getElementById('home-title'); t.hidden = !title; t.className = 'home-title'; t.textContent = title; window.scrollTo(0, 0);
       const box = (n) => n.getBoundingClientRect(); const me = box(document.getElementById('wall-photo')); const out = [];
       const hit = (name, r) => { if (r.width && r.right > me.left && r.left < me.right && r.bottom > me.top && r.top < me.bottom) out.push(name); };
-      for (const id of ['chip-energy', 'chip-fossil', 'home-title', 'today-pill', 'explore', 'open-residents', 'home-letter']) { const n = document.getElementById(id); if (n && !n.hidden) hit(id, box(n)); }
+      for (const id of ['chip-energy', 'chip-fossil', 'home-title', 'explore', 'open-residents', 'home-letter']) { const n = document.getElementById(id); if (n && !n.hidden) hit(id, box(n)); }
+      for (const n of document.querySelectorAll('#today-strip .today-bar, #today-strip small, #today-strip span')) hit('today-strip', box(n)); // 今天的三件事：字不壓到照片（按鈕看不見的邊可以碰到）
+      { const line = document.querySelector('#today-strip .today-go span'); if (line) { const was = line.textContent; line.textContent = '重讀一篇看過的故事'; hit('today-strip 最長的字', box(line)); line.textContent = was; } }
       const h1 = document.createRange(); h1.selectNodeContents(document.querySelector('.home-heading h1')); hit('h1', h1.getBoundingClientRect());
       const lanes = [...document.querySelectorAll('.resident-slot')]; for (const l of lanes) { const r = box(l.querySelector('.resident-static')); hit(l.dataset.character, { left: 0, right: innerWidth, width: innerWidth, top: r.top + r.height * 0.02, bottom: r.bottom }); } // 左右整條都算：她會走動
       if (me.width < 44 || me.height < 44) out.push('太小'); if (me.right > innerWidth || me.top < 0) out.push('超出畫面'); if (document.documentElement.scrollWidth > innerWidth) out.push('左右會滑');

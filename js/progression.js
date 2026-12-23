@@ -1,6 +1,7 @@
 import { ensureTeamBonds } from './team-bonds.js';
 import { ensureKitchen, BASE_RECIPES as DISH_RECIPES } from './kitchen.js';
 import { ensureCheckin } from './checkin.js';
+import { ensureToday } from './today.js';
 import { ensureDupCount } from './unlucky.js';
 import { todayKey, wishesFor, legacyWishesFor, wishById, swapWishId, actProgress, QUIZZES, WISH_REWARD, WISH_POOL, WISHES_PER_DAY } from './wishes.js';
 import { ensureWishEgg, stampDay } from './wish-egg.js';
@@ -109,6 +110,7 @@ export function hydrateProgression(state) {
   step('ensureKitchen', () => ensureKitchen(state));
   step('ensureCheckin', () => ensureCheckin(state));
   step('ensureDupCount', () => ensureDupCount(state));
+  step('ensureToday', () => ensureToday(state, todayKey())); // 要排在最後：照上面整理好的累計數字記今天的起點
   // 三選一只給剛換上的普通蛋；蛋已經換了或開始孵，就收起選單
   if (state.eggOffer && !(Array.isArray(state.eggOffer) && state.egg?.id === 'ordinary' && !state.egg.warmth && !state.egg.flavor)) state.eggOffer = null;
   if (!state.cradle || !(state.cradle.slots >= 1)) state.cradle = { slots: 1 };

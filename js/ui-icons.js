@@ -18,6 +18,11 @@ const PATHS = {
   ocean: '<path d="M6 17c3-4 7-8 12-10l2-1 1 2-1.5 1.5C15 14 11 17.5 8 19c-2 .8-3.6-.6-2-2z"/><path d="M3 21c2 .8 3.5.8 5.5 0s3.5-.8 5.5 0 3.5.8 5.5 0"/>',
   sudoku: '<path d="M4 4h16v16H4zM9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16"/>',
   feedback: '<path d="M4 5h16v11H9l-4 3.5V16H4Z"/><path d="M8 9h8M8 12.5h5"/>',
+  achievements: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/>',
+  checkin: '<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8.5 15l2.2 2.2 4.8-4.8"/>',
+  photo: '<path d="M4 7h3l2-2h6l2 2h3v12H4zM12 9.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM17.5 9.5h.01"/>',
+  share: '<path d="M5 4h14v16H5zM8 15l3-3 2 2 3-4M8 8h3"/>',
+  bingo: '<path d="M4 4h16v16H4zM9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16"/>',
 };
 export function featureIcon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

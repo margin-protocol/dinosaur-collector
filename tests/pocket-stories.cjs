@@ -1,6 +1,6 @@
 // 小湘的口袋（健檢 E16，湘 12/23）：第二～五章尾聲後面各接一小段，拿出上一章留下來的東西。
 // 接得到、演得完、字不超出、沒打贏不劇透、關卡頁和檔案館都能重看、存檔不變；Boss 規則第一次有、打贏以後就沒有。SHOT=資料夾 截圖
-const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),{sameButStory}=require('./_save.cjs'),fs=require('node:fs');
 const K='siang-collector:v1',SHOT=process.env.SHOT;
 const CHAIN={'thunder-king':['thunder-king~pocket'],'director-giggle':['director-giggle~pocket'],'nameless-book':['nameless-book~after','nameless-book~pocket'],'tower-lord':['tower-lord~pocket']};
 const ITEM={'thunder-king~pocket':['金湯匙',/金湯匙/],'director-giggle~pocket':['尋人啟事',/尋人啟事|找出口中/],'nameless-book~pocket':['笑臉鑰匙',/金色鑰匙/],'tower-lord~pocket':['名帖',/名帖/]};
@@ -44,7 +44,7 @@ await Promise.all([
   assert.equal(await seq.textContent(),'▶ 小湘的口袋《金湯匙》');assert((await seq.boundingBox()).height<60,'按鈕一行寫得下');if(SHOT)await p.screenshot({path:`${SHOT}/end-2B-360.png`});await seq.click();
   assert.equal(await walk(p,'p2-360'),'小湘的口袋《金湯匙》');assert(await seq.isHidden(),'最後一齣沒有下一顆');await p.locator('.epi__end [data-a="close"]').click();await p.locator('#chapter-epilogue').waitFor({state:'hidden'});
   await stage(p,'3-B');await p.locator('#battle-story .epilogue-cta').nth(2).click();assert.equal(await walk(p,'p3-360'),'小湘的口袋《尋人啟事》');await p.keyboard.press('Escape');
-  assert.deepEqual(await save(),before,'看故事不動存檔');assert.deepEqual(errs,[]);await c.close();})(),
+  sameButStory(await save(),before,'看故事不動存檔');assert.deepEqual(errs,[]);await c.close();})(),
  // 430 寬：第四、五章
  (async()=>{const {c,p,errs}=await open(430,932);
   await stage(p,'4-B');assert.deepEqual(await ctas(p),['▶ 看開打前劇情','▶ 重看尾聲劇場','▶ 重看後日談','▶ 小湘的口袋《笑臉鑰匙》']);if(SHOT)await p.screenshot({path:`${SHOT}/stage-4B-430.png`});
