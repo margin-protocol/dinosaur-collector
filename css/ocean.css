@@ -82,7 +82,8 @@ button.oc-bottle:not(.is-wait) .oc-bottle__svg { animation:oc-bob 3.2s ease-in-o
 .oc-item__icon { font-size:30px; line-height:1.2; }
 
 /* 讀信 */
-.oc-back { margin:0 0 6px; padding:4px 2px; border:0; background:none; color:var(--oc-sea); font:14px var(--font-display); }
+.oc-back { position:relative; margin:0 0 6px; padding:4px 2px; border:0; background:none; color:var(--oc-sea); font:14px var(--font-display); }
+.oc-back::after { content:""; position:absolute; inset:-9px -10px; } /* 看起來小，手指按得到的範圍有 44px */
 .oc-head { text-align:center; margin:0 0 10px; }
 .oc-head small { color:var(--oc-sea); font-size:12px; letter-spacing:.08em; }
 .oc-head__en { margin:0; font:italic 11.5px var(--font-latin); opacity:.6; letter-spacing:.08em; }

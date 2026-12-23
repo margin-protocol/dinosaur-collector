@@ -283,6 +283,9 @@ export const EGGS = {
   },
 };
 
+// 主架上的蛋：遇到認不得的 id（存檔比遊戲新，或那種蛋撤掉了）當普通蛋看，遊戲才打得開；存檔裡的 id 不動，更新後就認得回來
+export const eggDef = (id) => EGGS[id] || EGGS.ordinary;
+
 // 暫放架：換蛋時，已經注入能量的蛋放在這裡，進度保留
 export const SHELF_MAX = 6;
 export function ensureShelf(state) {
@@ -875,10 +878,10 @@ export function activePool(egg, now = new Date(), dex = null) {
   return { ...Object.fromEntries(Object.entries(own).map(([no, w]) => [no, (w / a) * 100 * egg.mix.share])), ...Object.fromEntries(Object.entries(other).map(([no, w]) => [no, (w / b) * 100 * (1 - egg.mix.share)])) };
 }
 export const isHigh = (no) => HIGH.has(CHARACTERS[no]?.rarity);
-export const isRandomEgg = (eggState) => Boolean(EGGS[eggState.id]?.pool && !(eggState.character && CHARACTERS[eggState.character]) && !EGGS[eggState.id].byCounty);
+export const isRandomEgg = (eggState) => Boolean(eggDef(eggState.id).pool && !(eggState.character && CHARACTERS[eggState.character]) && !eggDef(eggState.id).byCounty);
 // now：校正過的時間（app 傳 eventNow），手機時間調快也不會提早孵到下卷居民
 export function rollFor(eggState, boosts = [], { dex = null, dupStreak = 0, srStreak = 0, mixStreak = 0, now = new Date() } = {}) {
-  const egg = EGGS[eggState.id];
+  const egg = eggDef(eggState.id);
   if (eggState.character && CHARACTERS[eggState.character]) return eggState.character;
   if (egg.byCounty) return COUNTY_CHARACTER[eggState.county] || '001';
   const live = activePool(egg, now, dex) || {};

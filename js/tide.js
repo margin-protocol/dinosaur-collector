@@ -249,7 +249,7 @@ function enter(run, ch, id, ret) {
   const bg = locBgFor(run, ch, id, sc) || sc.bg || null;
   // 湘 12/11 實機：同一頁裡連續幾個標題都是同一張圖（地下實驗室連貼三次）→ 這一頁已經有這張圖就只放標題
   const shown = bg && bg === run.lastBg && run.feed.some((e) => e.bg === bg);
-  if (sc.title || (bg && bg !== run.lastBg)) run.feed.push({ scene: cleanTitle(sc.title), en: sc.en || '', bg: bg && bg === run.lastBg && (!sc.title || shown) ? null : bg, time: sc.time || '', ...(sc.fx && !shown ? { fx: sc.fx } : {}) });
+  if (sc.title || (bg && bg !== run.lastBg)) run.feed.push({ scene: cleanTitle(sc.title), en: sc.en || '', bg: bg && bg === run.lastBg && (!sc.title || shown) ? null : bg, time: sc.time || '', res: run.res, ...(sc.fx && !shown ? { fx: sc.fx } : {}) }); // res：走進來時的共振，場景圖和特效跟文字用同一個數字
   if (bg) run.lastBg = bg;
   return f;
 }

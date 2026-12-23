@@ -22,16 +22,16 @@ body.is-first-day :is(#home-events, #home-wheel, #home-dice, #home-sudoku, #home
 /* ── 信 */
 .intro-gift { max-width:132px; margin:-6px auto 18px; }
 .intro-alt { display:flex; justify-content:center; gap:4px; margin:10px 0 -8px; }
-.intro-moved { margin:12px 0 0; font:13px/1.8 var(--font-display); color:var(--t-text); text-align:center; }
+.intro-moved { margin:12px 0 0; font:13px/1.8 var(--font-display); color:var(--t-text); text-align:center; white-space:pre-line; }
 #intro.is-moved #intro-have { padding:8px 16px; border:1px solid var(--t-line); border-radius:12px; color:var(--t-text); font-size:15px; }
 .intro-browser { margin:0 0 18px; padding:12px 14px; border:1px solid var(--t-line); border-radius:12px; background:var(--t-raised); text-align:left; }
 .intro-browser p { margin:0 0 10px; font:13px/1.8 var(--font-display); color:var(--t-text); }
 .intro-browser .btn { text-decoration:none; display:inline-flex; align-items:center; justify-content:center; width:auto; min-height:40px; margin:0 8px 0 0; padding:6px 16px; font-size:14px; }
-#intro-cloud, .intro-browser .btn--quiet { border:1px solid var(--t-line); }
-#intro-cloud { width:100%; min-height:50px; }
+#intro-cloud, #intro-file.btn--quiet, .intro-browser .btn--quiet { border:1px solid var(--t-line); }
+#intro-cloud, #intro-file.btn--quiet { width:100%; min-height:50px; }
 .intro-restore { display:grid; gap:4px; text-align:center; }
 .intro-restore h2 { margin:4px 0 14px; font:400 19px/1.6 var(--font-display); color:var(--t-text); }
-.intro-restore p { margin:2px 0 14px; font:12px/1.7 var(--font-display); color:var(--t-muted); }
+.intro-restore p { margin:2px 0 14px; font:12px/1.7 var(--font-display); color:var(--t-muted); white-space:pre-line; }
 .intro-restore .cloud-status { margin:0; color:var(--t-text); }
 .intro-restore .cloud-status:empty { display:none; }
 

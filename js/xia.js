@@ -48,6 +48,8 @@ export const brothersIn = (x) => BROTHERS.filter((id) => x.people[id]?.joined);
 export const houseLevel = (x) => (x.chapter ? CHAPTERS[x.chapter - 1].house : 1);
 export const house = (x) => HOUSES[houseLevel(x)];
 export const jobOf = (x, who) => x.jobs.find((j) => j.who === who) || null;
+// 人還在外面的打工。時間到了、只是還沒收他帶回來的東西，算已經回家，可以坐下來吃飯
+export const outOf = (x, who, now = new Date()) => { const j = jobOf(x, who); return j && j.end > now.getTime() ? j : null; };
 export const nextChapter = (x) => CHAPTERS[x.chapter] || null;
 function join(x, id, now) { if (!x.people[id]) x.people[id] = { evil: PEOPLE[id].evil, bond: 0, meals: 0, joined: null }; if (!x.people[id].joined) x.people[id].joined = now.toISOString(); }
 
@@ -61,11 +63,12 @@ export function begin(state, now = new Date()) {
 
 // ── 擺設加成 ──
 export function fx(x) {
-  const f = { bondMul: 0, calm: 0, bondAll: 0, time: 0, dinnerEvil: 0, xiangFund: 0, firstFund: 0, fundOf: {}, frag: 0, fundAll: 0, evilOf: {}, odds: false, safe: 0, candy: false };
+  const f = { bond: [], calm: 0, time: 0, dinnerEvil: 0, xiangFund: 0, firstFund: 0, fundOf: {}, frag: 0, fundAll: 0, evilOf: {}, odds: false, safe: 0, candy: false };
   for (const id of Object.keys(x.decor)) {
     const d = DECOR[id].fx;
     for (const [k, v] of Object.entries(d)) {
       if (k === 'fundOf' || k === 'evilOf') f[k][v[0]] = (f[k][v[0]] || 0) + v[1];
+      else if (k === 'bond') f.bond.push(v); // 一件一件分開算，見 bondOf
       else if (typeof v === 'boolean') f[k] = f[k] || v;
       else f[k] += v;
     }
@@ -73,11 +76,14 @@ export function fx(x) {
   return f;
 }
 
+// 吃一頓飯加多少羈絆：每件擺設各加幾 %、至少 +1（家常便飯只有 5，+5% 四捨五入以後等於沒有加）
+const bondOf = (base, f) => base + f.bond.reduce((n, p) => n + Math.max(1, Math.round(base * p)), 0);
+
 // ── 打工 ──
-export function canTake(x, who, jobId) {
+export function canTake(x, who, jobId, now = new Date()) {
   const job = JOBS[jobId]; const p = x.people[who];
   if (!job || !p?.joined) return '還沒回家的人不能派。';
-  if (jobOf(x, who)) return `${PEOPLE[who].name}已經出門了。`;
+  if (jobOf(x, who)) return outOf(x, who, now) ? `${PEOPLE[who].name}已經出門了。` : `${PEOPLE[who].name}回來了，先到「家宅」收下帶回來的東西。`;
   if (who === 'xiang' && job.kind !== 'gentle') return '小湘只能接溫和的工作。';
   return '';
 }
@@ -91,7 +97,7 @@ export const minutesOf = (x, jobId) => Math.round(KINDS[JOBS[jobId].kind].minute
 // speed：測試服把分鐘當秒（xia-ui 傳 60）
 export function dispatch(state, who, jobId, now = new Date(), speed = 1) {
   const x = ensureXia(state);
-  const err = canTake(x, who, jobId); if (err) return err;
+  const err = canTake(x, who, jobId, now); if (err) return err;
   const ms = minutesOf(x, jobId) * 60e3 / speed;
   const j = { who, job: jobId, start: now.getTime(), end: now.getTime() + ms };
   x.jobs.push(j);
@@ -149,7 +155,7 @@ export function dinner(state, picks, now = new Date()) {
   if (!list.length) return '先叫一個哥哥回家。';
   if (list.length > portions(x)) return `今天只準備得出 ${portions(x)} 份。`;
   if (new Set(list.map((p) => p.who)).size !== list.length) return '同一個人只能坐一個位子。';
-  const busy = list.find((p) => jobOf(x, p.who)); if (busy) return `${PEOPLE[busy.who].name}還在打工，等他回來。`;
+  const busy = list.find((p) => outOf(x, p.who, now)); if (busy) return `${PEOPLE[busy.who].name}還在打工，等他回來。`;
   const meals = { ...(state.kitchen?.meals || {}) };
   for (const p of list) if (p.dish) { if (!(meals[p.dish] > 0)) return '那道料理不夠了。'; meals[p.dish] -= 1; }
   const out = [];
@@ -157,7 +163,7 @@ export function dinner(state, picks, now = new Date()) {
     const dish = p.dish ? dishById(p.dish) : null; const liked = likes(p.who, dish); const person = x.people[p.who];
     const talk = p.who !== 'xiang' && backtalk(x, p.who);
     const evilDrop = Math.round(((dish ? 10 : 6) + f.dinnerEvil) * (liked ? 2 : 1));
-    const bondUp = Math.round((dish ? 10 : 5) * (liked ? 2 : 1) * (1 + f.bondMul + f.bondAll));
+    const bondUp = bondOf((dish ? 10 : 5) * (liked ? 2 : 1), f);
     const before = person.evil; person.evil = clamp(person.evil - evilDrop); person.bond += bondUp; person.meals += 1;
     if (p.dish) { state.kitchen.meals[p.dish] -= 1; if (!state.kitchen.meals[p.dish]) delete state.kitchen.meals[p.dish]; }
     out.push({ who: p.who, dish: dish?.name || '家常便飯', liked, talk, evil: person.evil - before, bond: bondUp, storyReady: p.who !== 'xiang' && person.meals === STORY_MEALS });

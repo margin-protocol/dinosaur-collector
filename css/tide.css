@@ -160,6 +160,10 @@
 .tide-notes h3 { font-size: 13px; color: var(--t-amber); margin-top: 6px; }
 .tide-notes ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
 .tide-notes li em { font-style: normal; font-size: 11px; color: #8fc7c1; margin-left: 6px; }
+.tide-said { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--t-line); border-radius: 12px; font-size: 14px; line-height: 1.7; }
+.tide-said > b { font-size: 13px; color: #8fc7c1; }
+.tide-said p { margin: 0; }
+.tide-said p span { margin-right: 6px; color: var(--t-amber); font-size: 13px; }
 .tide-items { display: flex; flex-wrap: wrap; gap: 8px; }
 .tide-items span { display: grid; justify-items: center; gap: 2px; font-size: 11px; width: 76px; text-align: center; }
 .tide-items img { width: 60px; height: 60px; object-fit: contain; }

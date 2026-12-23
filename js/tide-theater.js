@@ -1,7 +1,7 @@
 // 《潮汐之下》劇場：用尾聲劇場（chapter-epilogue.js）演出，人物立繪站在場景圖前。只演出，不讀寫存檔。
 // 外觀 data-skin：tide-b 霧化場景＋人物腳下光圈（湘 12/9 選）；tide-b-clear＝已重畫成人物畫風的場景（SCENE_CLEAR），不霧化
 import { registerStory } from './chapter-epilogue.js';
-import { ART, COVER_1926, RECAP, BOOK, NPCS, NPC_SHORT, SCENES, SCENE_CLEAR, SCENE_RES, resTier, sceneArt, npcArt, npcGhost, musicFor } from './tide-data.js';
+import { ART, COVER_1926, RECAP, BOOK, NPCS, NPC_SHORT, SCENES, SCENE_CLEAR, SCENE_RES, RES_TIERS, resTier, sceneArt, npcArt, npcGhost, musicFor } from './tide-data.js';
 import { parseLine } from './dice-theater.js';
 import { CHARACTERS, characterSources } from './eggs.js';
 import { COVER } from './dice-data.js';
@@ -12,7 +12,7 @@ import { GRADE_NAME } from './tide.js';
 const keyOf = (no) => `mw_${no}`;
 const byName = () => ({ ...Object.fromEntries(Object.entries(NPCS).map(([no, n]) => [n.name, no])), ...NPC_SHORT });
 function actors(san = null) { return Object.fromEntries(Object.entries(NPCS).map(([no, n]) => [keyOf(no), { name: Object.keys(NPC_SHORT).find((k) => NPC_SHORT[k] === no) || n.name, src: [npcArt(no, san)], ...(npcGhost(no, san) ? { ghost: true } : {}) }])); }
-const bgMap = () => ({ ...Object.fromEntries(Object.keys(SCENES).map((k) => [`mw:${k}`, sceneArt(k)])), ...Object.fromEntries(Object.entries(SCENE_RES).flatMap(([k, v]) => v.map((_, t) => [`mw:${k}@${t}`, sceneArt(k, null, [0, 30, 60][t])]))) });
+const bgMap = () => ({ ...Object.fromEntries(Object.keys(SCENES).map((k) => [`mw:${k}`, sceneArt(k)])), ...Object.fromEntries(Object.entries(SCENE_RES).flatMap(([k, v]) => v.map((_, t) => [`mw:${k}@${t}`, sceneArt(k, null, RES_TIERS[t])]))) });
 
 // 「旁白：……」＝旁白；「名字：「……」」＝台詞（名字可用短名）
 export function stage(text, bg, title) {
@@ -58,22 +58,22 @@ const SFX_RULES = [
 ];
 const sfxOf = (t) => { const r = SFX_RULES.find(([re]) => re.test(t)); return r && r[1] ? { sfx: r[1], ...(r[2] || {}) } : {}; };
 export function feedStory(feed, { title = '', bg = null, min = 0, res = null, san = null, id = '' } = {}) {
-  const lines = []; let scene = bg; let head = title;
+  const lines = []; let scene = bg; let head = title; let at = res; // at：走進這個場景時的共振（跟文字用同一個數字）
   for (const e of feed) {
-    if (e.scene != null) { if (e.bg) scene = e.bg; if (e.scene) head = e.scene; continue; }
+    if (e.scene != null) { if (e.bg) scene = e.bg; if (e.scene) head = e.scene; if (e.res != null) at = e.res; continue; }
     if (e.bg) { scene = e.bg; continue; }
     if (e.p != null && !/^\||^#|^-{3}/.test(e.p)) {
       // 英文歌詞／文件句後面緊跟的中文翻譯，跟英文放在同一格（湘 12/11：CH01 孩子唱的童謠）
       const last = lines[lines.length - 1];
       if (last?.en && !e.who && !/^\*/.test(e.p) && /[\u4e00-\u9fff]/.test(e.p)) { last.text += `\n${e.p.replace(/\*/g, '')}`; last.en = false; continue; }
-      lines.push({ text: e.p.replace(/\*/g, ''), who: e.who || null, scene, head, en: !e.who && /^\*[^*\u4e00-\u9fff]+\*$/.test(e.p) });
+      lines.push({ text: e.p.replace(/\*/g, ''), who: e.who || null, scene, at, head, en: !e.who && /^\*[^*\u4e00-\u9fff]+\*$/.test(e.p) });
     }
     // 人物檔案（辨識出這個人）：劇場裡把他的立繪叫出來，不只是旁白（湘 12/11）
-    else if (e.npc && NPCS[e.npc]) lines.push({ text: `【人物檔案】${NPCS[e.npc].name}`, who: null, show: e.npc, scene, head });
+    else if (e.npc && NPCS[e.npc]) lines.push({ text: `【人物檔案】${NPCS[e.npc].name}`, who: null, show: e.npc, scene, at, head });
     // 湘 12/10 試玩：選了卻沒反應、直接跳檢定卡 → 劇場先演「你做了什麼」和擲骰結果
-    else if (e.you) lines.push({ text: `（${e.pushed ? '孤注一擲：' : ''}${e.you.replace(/\*/g, '')}）`, who: null, scene, head });
-    else if (e.roll) lines.push({ text: `【${e.roll.skill} ${e.roll.value}】擲出 ${e.roll.roll}・${GRADE_NAME[e.roll.grade]}`, who: null, scene, head });
-    else if (e.sanity) lines.push({ text: `【心神檢定｜理智 ${e.sanity.san}】擲出 ${e.sanity.roll}・${e.sanity.pass ? '撐住了' : '動搖了'}${e.sanity.loss ? `，理智 −${e.sanity.loss}` : ''}`, who: null, scene, head });
+    else if (e.you) lines.push({ text: `（${e.pushed ? '孤注一擲：' : ''}${e.you.replace(/\*/g, '')}）`, who: null, scene, at, head });
+    else if (e.roll) lines.push({ text: `【${e.roll.skill} ${e.roll.value}】擲出 ${e.roll.roll}・${GRADE_NAME[e.roll.grade]}`, who: null, scene, at, head });
+    else if (e.sanity) lines.push({ text: `【心神檢定｜理智 ${e.sanity.san}】擲出 ${e.sanity.roll}・${e.sanity.pass ? '撐住了' : '動搖了'}${e.sanity.loss ? `，理智 −${e.sanity.loss}` : ''}`, who: null, scene, at, head });
   }
   // 每句記下當時的場景：中途換場景（選項自己的場景圖、走進下一個事件）劇場也跟著換，不是整段都用最後一張（湘 12/10 第二輪試玩：書房演成走廊、標題變下一段）
   for (const l of lines) { l.scene ||= scene; l.head ||= head; }
@@ -88,7 +88,7 @@ export function feedStory(feed, { title = '', bg = null, min = 0, res = null, sa
     const cast = Object.entries(slots).filter(([, x]) => x).map(([side, x]) => [x, side]);
     const prev = lines[i - 1]; const sc = l.scene;
     const newHead = i === 0 || l.head !== prev.head; const turn = newHead || sc !== prev.scene;
-    return { ...(turn ? { bg: SCENE_RES[sc] && res != null ? `mw:${sc}@${resTier(res)}` : `mw:${sc}`, cam: [50, 50, 1], tone: '' } : {}), ...(newHead ? { act: l.head, newAct: true } : {}), cast, ...(k && l.who ? { who: k } : {}), ...sfxOf(l.text), text: l.text };
+    return { ...(turn ? { bg: SCENE_RES[sc] && res != null ? `mw:${sc}@${resTier(l.at ?? res)}` : `mw:${sc}`, cam: [50, 50, 1], tone: '' } : {}), ...(newHead ? { act: l.head, newAct: true } : {}), cast, ...(k && l.who ? { who: k } : {}), ...sfxOf(l.text), text: l.text };
   });
   const first = lines[0].scene;
   registerStory('mw:feed', { chapter: 'mw', skin: SCENE_CLEAR.has(first) ? 'tide-b-clear' : 'tide-b', noEnd: true, jitter: san == null ? 0 : san <= 30 ? 0.35 : san <= 50 ? 0.12 : 0, /* 湘 12/11：理智低時對話框偶爾震一下 */ music: musicFor(first, id), musicKeep: true, ...(/^(END|BAD|HATCH|FIN)/.test(id || '') ? { pace: 0.6 } : {}), title: lines[0].head || BOOK.title, subtitle: '', endTitle: '', endSmall: '', closeLabel: '繼續', beats }, { actors: acts, bg: bgMap() });

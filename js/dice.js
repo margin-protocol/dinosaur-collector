@@ -5,7 +5,7 @@
 // 擲骰結果先存檔再演出（重開遊戲不能重擲）。
 // 燭火 3 盞（湘 11/29 試過 5 盞太多又改回 3）：失敗 −1、最多 3 盞；燭火用完就翻到第一頁（不進 E13）。
 // 存檔 state.dice = { run, pages:{ '01': 時間 }, runs, hatched, team, lib }（沒玩過就沒有這個欄位）
-import { BOOK, CLASSES, SERIES_CLASS, COVER, ENCOUNTERS, MIDDLE, DEEP, FINAL, PAGES, PAGE_ORDER, MAX_FLAGS, CLUES, ITEMS, BAG, BAG_SIZE, BAG_LOOT, SKILLS, ROOMS, MYSTERY, DAILY, DAILY_FOSSILS, SIDES, SIDE_VAGUE_CHANCE, FOES } from './dice-data.js';
+import { BOOK, CLASSES, SERIES_CLASS, COVER, ENCOUNTERS, MIDDLE, DEEP, FINAL, PAGES, PAGE_ORDER, PAGE_EXTRA, MAX_FLAGS, CLUES, ITEMS, BAG, BAG_SIZE, BAG_LOOT, SKILLS, ROOMS, MYSTERY, DAILY, DAILY_FOSSILS, SIDES, SIDE_VAGUE_CHANCE, FOES } from './dice-data.js';
 
 export const TEAM_SIZE = 3;
 export const PAGE_FOSSILS = 50; // 每頁第一次翻到：化石 50＋骰命蛋 1 顆
@@ -33,6 +33,8 @@ export function ensureDice(state) {
     ...(d.run && typeof d.run === 'object' && ENCOUNTERS[d.run.at] || d.run?.at === 'E13' ? { run: fixRun(d.run) } : {}),
     pages, runs: Number.isSafeInteger(d.runs) ? d.runs : 0, team,
     ...(Number.isFinite(d.hatched) ? { hatched: d.hatched } : {}),
+    ...(Number.isFinite(d.hatchFix) ? { hatchFix: d.hatchFix } : {}), // 小龍蛋補發過的時間（repairHatchGift 只補一次）
+    ...(d.pageFlags && typeof d.pageFlags === 'object' ? { pageFlags: Object.fromEntries(Object.entries(d.pageFlags).map(([k, v]) => [k, pageFlagsOf(k, v)]).filter(([, v]) => v.length)) } : {}), // 重看書頁時，那趟記下的事多出來的台詞也要在
     ...(Number.isFinite(d.lib) ? { lib: d.lib } : {}),
     ...(Number.isFinite(d.notice) ? { notice: d.notice } : {}),
     ...(d.hints && typeof d.hints === 'object' ? { hints: Object.fromEntries(Object.entries(d.hints).filter(([k, v]) => SIDES[k] && Number.isSafeInteger(v) && v >= 0)) } : {}), // 聊到還沒用的情報：{ npc: 第幾段 }
@@ -49,6 +51,9 @@ export function ensureDice(state) {
   };
   return state.dice;
 }
+
+// 這一頁會多一句台詞的「記下的事」（PAGE_EXTRA）
+const pageFlagsOf = (page, flags) => (Array.isArray(flags) ? flags : []).filter((f) => PAGE_EXTRA.some((x) => x.page === page && x.flag === f));
 
 // 擴充前開始的那一趟：補上新欄位
 function fixRun(r) {
@@ -98,7 +103,7 @@ const shuffle = (arr, rng) => { const a = [...arr]; for (let i = a.length - 1; i
 export function newRun(team, rng = Math.random, now = Date.now(), sideNext = {}, hints = {}) {
   const known = Object.keys(hints).filter((k) => SIDES[k] && hints[k] === (sideNext[k] || 0)); // 上一趟聊到、還沒進門的情報（跨趟保存）
   // met：這趟介紹過的 NPC（名字卡只跳一次）；bag：背包；skills：用過的職業招式；armed：下一次擲骰的加成；rooms：走過的小房間；scout：鷹眼偵查用過
-  return { team: [...team], at: 'E01', candles: BOOK.candles, route: [], clues: [], items: [], flags: [], stance: null, pending: null, removed: [], met: [], bag: [], skills: [], armed: {}, rooms: [], queue: [], stop: null, scout: false, sideNext: { ...sideNext }, chats: [], hints: known, sideDone: [], start: now };
+  return { team: [...team], at: 'E01', candles: BOOK.candles, route: [], clues: [], items: [], flags: [], stance: null, pending: null, removed: [], met: [], bag: [], skills: [], armed: {}, rooms: [], queue: [], stop: null, scout: false, sideNext: { ...sideNext }, chats: [], hints: known, sideDone: [], chest: 0, start: now };
 }
 
 export const has = (run, name) => run.clues.includes(name) || run.items.includes(name);
@@ -122,8 +127,9 @@ export function nextOf(run, goto) {
 }
 
 // 燭火增減：要熄的時候，背包有燭火燈罩就自動擋下（燈罩用掉）
+// ward：true＝死靈法師的亡者替身擋下；'fled'＝牠帶傷逃走，本來就不熄，不用寫成亡者替身
 function candle(run, v, log, ward = false) {
-  if (v < 0 && ward) { log.push(['ward', '亡者替身']); return; }
+  if (v < 0 && ward) { if (ward !== 'fled') log.push(['ward', '亡者替身']); return; }
   if (v < 0 && bagHas(run, 'lantern')) { bagUse(run, 'lantern'); log.push(['used', 'lantern']); return; }
   const before = run.candles; run.candles = Math.max(0, Math.min(BOOK.candles, run.candles + v));
   if (run.candles < before) run.dim = 1; // 這趟熄過燭火（成就「燭火未熄」）
@@ -189,7 +195,7 @@ export function choose(run, idx, chars, rng = Math.random) {
   if (p.pact) { const log = []; candle(run, -1, log); run.pending.pactLog = log; }
   if (a.wizard || a.paladin) run.pending.keep = { ...(a.wizard ? { wizard: true } : {}), ...(a.paladin ? { paladin: true } : {}) }; // 法術解析、挺身而出管整格：打怪要打好幾下時留到打完
   if (hitCheck(run)) return run.pending;
-  if (!p.ok && wounded(run)) return settle(run, true); // 打中過：牠帶傷逃走，不熄燭火
+  if (!p.ok && wounded(run)) return settle(run, 'fled'); // 打中過：牠帶傷逃走，不熄燭火
   if (!p.ok && failSaves(run, opt, chars).length) { run.pending.wait = true; return run.pending; }
   return settle(run);
 }
@@ -333,7 +339,7 @@ export function roomAct(run, act, chars, rng = Math.random) {
   }
   const doRoll = (ab, dc) => { const { no, mod } = bestRoller(run.team, ab, chars); const r = rollDie(run, rng); const total = r.die + mod + r.bonus; roll = { by: no, mod, dc, ...r, total, ok: total >= dc, crit: r.die === 20, fumble: r.die === 1 }; return roll; };
   if (st.type === 'chest') {
-    if (act === 'open') { const r = doRoll('dex', 12); if (r.ok) { text = R.ok; bagGain(run, pickOf(BAG_LOOT, rng), log); if (r.crit) { text += R.crit; bagGain(run, pickOf(BAG_LOOT, rng), log); } } else text = R.fail; }
+    if (act === 'open') { run.chest = 1; const r = doRoll('dex', 12); if (r.ok) { text = R.ok; bagGain(run, pickOf(BAG_LOOT, rng), log); if (r.crit) { text += R.crit; bagGain(run, pickOf(BAG_LOOT, rng), log); } } else text = R.fail; }
     else text = R.leave;
   } else if (st.type === 'camp') {
     if (act === 'rest' && run.candles < BOOK.candles) { text = R.rest; candle(run, 1, log); }
@@ -416,7 +422,7 @@ export function dailyOf(now = Date.now()) {
 }
 export function dailyMet(goal, run, chars) {
   switch (goal.id) {
-    case 'chest': return (run.rooms || []).includes('chest');
+    case 'chest': return run.chest === undefined ? (run.rooms || []).includes('chest') : Boolean(run.chest); // 動手撬才算，不碰它不算（這個欄位之前開始的那趟照舊）
     case 'nocandle': return !run.lost && run.end !== '01';
     case 'egg': return run.end && run.end !== '01';
     case 'clues': return run.clues.length + run.items.length >= 3;
@@ -437,6 +443,7 @@ export function finishRun(state, rng = Math.random, now = Date.now(), chars = nu
   const out = { page, first, fossils: 0, eggs: 0, all: false, flags: [...run.flags], stance: run.stance, team: [...run.team], daily: dailyNow ? goal.id : null };
   if (dailyNow) out.fossils += DAILY_FOSSILS;
   const dayFirst = d.eggDay !== today; d.eggDay = today; out.dayFirst = dayFirst;
+  const kept = pageFlagsOf(page, run.flags); if (kept.length) d.pageFlags = { ...(d.pageFlags || {}), [page]: kept };
   if (first) { d.pages[page] = now; out.fossils += PAGE_FOSSILS; out.eggs = 1; }
   else if (dayFirst || rng() < EGG_CHANCE) out.eggs = 1;
   d.runs += 1; d.team = [...run.team];

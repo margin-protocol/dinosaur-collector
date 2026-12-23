@@ -101,9 +101,20 @@ export const SCENES = {
   'CG-MW-END01': 'cg-mw-end01', 'CG-MW-END02': 'cg-mw-end02', 'CG-MW-END03': 'cg-mw-end03', 'CG-MW-END04': 'cg-mw-end04',
   'CG-MW-END05': 'cg-mw-end05', 'CG-MW-END06': 'cg-mw-end06', 'CG-MW-END07': 'cg-mw-end07', 'CG-MW-END08': 'cg-mw-end08',
 };
-// 依共振換天氣的場景（CH08「雨／晴圖層依 RES」）：RES 0-29 雨、30-59 雨晴疊在一起、60+ 晴
+// 證詞簿（RULES 10-3）：同一個問題，每個人各有說法，問到才收進調查筆記。不標誰對，句子照劇本
+export const SAID = {
+  Q1: { q: '深海生物為什麼接觸人類？', by: {
+    馬修: '我仍然相信上帝。我只是不確定，每晚聽我禱告的是誰。',
+    維克多: '您是否曾經因為無法理解另一個人的感受，而與對方發生爭執？假如這種隔閡可以被消除，許多問題或許根本不會發生。',
+    芬奇: '共享一種感官經驗，並不代表我們真的理解了另一個人。更不代表對方願意讓我們理解。' } },
+  Q2: { q: '棺木裡是誰？', by: { 芬奇: '我知道他的死亡證明上寫了什麼。我也知道他現在正在隔壁看診。這兩件事並不互相否定。' } },
+  Q6: { q: '習俗為什麼要遵守？', by: { 艾莉絲: '有時候是認識的人，有時候不是。我們試過報警。不過警長來的時候，也聽見有人在叫他的名字。' } },
+  雨的開始: { q: '暴風雨何時開始？', by: { 艾莉絲: '凌晨四點左右吧。我起床準備早餐的時候，雨已經下得很大了。' } },
+};
+// 依共振換天氣的場景（CH08「雨／晴圖層依 RES」）：RES 0-59 雨、60-79 雨晴疊在一起、80+ 晴（12/23 跟 CH08 的文字一起往上移，原本 30／60 沒人看得到下雨那張）
 export const SCENE_RES = { 'BG-MW-054': ['bg-mw-054-v2', 'bg-mw-054-mix-v2', 'bg-mw-054-sun-v2'], 'BG-MW-055': ['bg-mw-055-v2', 'bg-mw-055-mix-v2', 'bg-mw-055-sun-v2'] };
-export const resTier = (res) => (res >= 60 ? 2 : res >= 30 ? 1 : 0);
+export const RES_TIERS = [0, 60, 80];
+export const resTier = (res) => (res >= RES_TIERS[2] ? 2 : res >= RES_TIERS[1] ? 1 : 0);
 export const FALLBACK_BG = { '01': 'bg-mw-002-v2', '02': 'bg-mw-006-v2', '08': 'bg-mw-053-v2', '09': 'bg-mw-060-v2' }; // 還沒交的圖先用同章的
 export const sceneArt = (bg, ch, res = null) => ART + ((res != null && SCENE_RES[bg]?.[resTier(res)]) || SCENES[bg] || FALLBACK_BG[ch] || 'bg-mw-006-v2') + '.webp';
 // 解體版（湘 12/10 交艾德蒙、伊芙琳、艾莉絲）：理智 ≤30 不穩定感知時換這張，其他人維持原圖

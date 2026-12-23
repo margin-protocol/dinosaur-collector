@@ -251,7 +251,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     const extra = p.crit ? e.crit : p.fumble ? e.fumble : '';
     const now = dice.foeHp(r, p.enc); const hp = p.ok ? 0 : p.fled ? now : p.fumble ? 85 : 55;
     return `${hud(r)}${foeCard(e.foe, hp, p.ok || p.fled ? now : 100)}<article class="dice-enc"><div class="dice-enc__scene"><small>${esc(o.label)}</small><h1>${esc(e.title)}</h1></div>
-      ${rollBox(p)}<p class="dice-enc__open">${p.fled ? `${esc(e.foe)}帶著傷退進暗處，你們沒能追上。至少這次沒有人受傷。` : esc(p.ok ? o.ok : o.fail)}</p>${extra ? `<p class="dice-extra">${esc(extra)}</p>` : ''}
+      ${rollBox(p)}<p class="dice-enc__open">${p.fled ? esc(e.fled || `${e.foe}帶著傷退進暗處，你們沒能追上。至少這次沒有人受傷。`) : esc(p.ok ? o.ok : o.fail)}</p>${extra ? `<p class="dice-extra">${esc(extra)}</p>` : ''}
       <ul class="dice-fx">${fxText(p.log)}</ul>
       <button type="button" class="dice-primary" data-act="next">${p.next === 'END' ? '最後一盞燭火熄滅了' : p.enc === 'E12' ? '走向龍蛋' : '往前走'}</button></article>`;
   }
@@ -339,8 +339,8 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       <p class="dice-enc__open">${esc(HATCH.open)}</p>
       ${fr ? `${rollBox(fr)}<p class="dice-extra">${esc(FINAL.choices.find((c) => c.page === fr.page).roll.fail)}</p>` : ''}${finalNote ? `<p class="dice-extra">${esc(finalNote)}</p>` : ''}
       <div class="dice-opts">${open.map((c) => {
-        const roll = c.roll && dice.bestRoller(r.team, c.roll.ab, CHARACTERS);
-        return `<button type="button" class="dice-opt is-final" data-final="${c.page}"><b>${esc(c.label)}</b><small>${esc(c.desc)}</small>${roll ? `<span>要擲骰：${ABILITIES[c.roll.ab]}・難度 ${c.roll.dc}　由${esc(nameOf(roll.no))}擲（＋${roll.mod}）・成功率 ${pct(chance(roll.mod, c.roll.dc))}。失敗這個選項會消失，不扣燭火。</span>` : ''}</button>`;
+        const roll = c.roll && dice.bestRoller(r.team, c.roll.ab, CHARACTERS); const a = r.armed || {}; const mod = roll ? roll.mod + (a.charm ? 2 : 0) : 0; // 護符、優勢在這裡也有效
+        return `<button type="button" class="dice-opt is-final" data-final="${c.page}"><b>${esc(c.label)}</b><small>${esc(c.desc)}</small>${roll ? `<span>要擲骰：${ABILITIES[c.roll.ab]}・難度 ${c.roll.dc}　由${esc(nameOf(roll.no))}擲（＋${mod}）${a.adv > 0 ? '・優勢' : ''}・成功率 ${pct(chance(mod, c.roll.dc, a.adv || 0))}。${dice.bagHas(r, 'feather') ? '沒過的話，命運羽毛會自動重擲一次。再沒過，' : '沒過的話，'}這個選項會消失，不扣燭火。</span>` : ''}</button>`;
       }).join('')}
       ${locked.map((c) => `<div class="dice-opt is-locked"><b>？？？</b><small>還缺：${c.need.filter((n) => !dice.has(r, n)).map(esc).join('、')}</small></div>`).join('')}</div>
       <p class="dice-note">這一趟拿到：${[...r.clues, ...r.items].map(esc).join('、') || '沒有線索'}</p>
@@ -438,7 +438,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
   root.addEventListener('click', async (ev) => {
     const b = ev.target.closest('button'); if (!b || b.disabled || busy) return;
     const act = b.dataset.act;
-    if (b.dataset.replay) { await theater(pageStory(b.dataset.replay, d().team || [], [])); return; }
+    if (b.dataset.replay) { await theater(pageStory(b.dataset.replay, d().team || [], d().pageFlags?.[b.dataset.replay] || [])); return; }
     if (b.dataset.filter) { filter = b.dataset.filter; return render(); }
     if (b.dataset.pick) {
       const no = b.dataset.pick;

@@ -369,7 +369,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 @media (prefers-reduced-motion:reduce) { .update-pill { animation:none; } }
 
 /* 小恐龍轉盤 */
-.wheel-dialog { text-align:center; }
+.wheel-dialog { text-align:center; overflow-x:hidden; } /* 轉盤轉斜的時候四個角會超出去，別讓視窗左右滑 */
 .wheel-wrap { position:relative; width:min(72vw,280px); aspect-ratio:1; margin:6px auto 10px; }
 .wheel { width:100%; height:100%; display:block; filter:drop-shadow(0 8px 20px #0007); will-change:transform; }
 .wheel text { font-family:var(--font-display); pointer-events:none; }
@@ -648,7 +648,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .photo-filter[aria-checked="true"] .photo-filter__swatch { box-shadow:0 0 0 2px var(--t-panel, #1b1620), 0 0 0 4px var(--t-accent, #f3c3d2); }
 .photo-siang { position:absolute; left:50%; top:97%; height:62%; width:auto; max-width:none; transform:translate(-50%,-100%); touch-action:none; cursor:grab; filter:drop-shadow(0 4px 6px #0005); -webkit-user-drag:none; }
 .photo-size-row { display:flex; align-items:center; gap:10px; margin:4px 4px 10px; font:12px var(--font-display); color:var(--pearl); }
-.photo-size-row input { flex:1; accent-color:#d9a3b5; }
+.photo-size-row input { position:relative; flex:1; height:36px; margin-block:-8px; accent-color:#d9a3b5; } /* 滑桿看起來一樣，按得到的高度 36px */
 .photo-controls { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; }
 .photo-controls .btn { margin:0; padding:8px 10px; font-size:12px; }
 .photo-side { display:grid; gap:6px; }
@@ -831,6 +831,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .bond-lightbox .close-button { flex:none; min-width:44px; min-height:44px; }
 .bond-lightbox__heading h2 { font-size:clamp(18px,5vw,26px); overflow-wrap:anywhere; }
 .bond-lightbox__image .bond-story-art { display:block; width:100%; height:auto; border-radius:10px; }
+.bond-lightbox__image .bond-story-art.is-top { aspect-ratio:1072/940; object-fit:cover; object-position:top; } /* 第五章插畫下半張是寫字用的紙，只看上半張 */
 .bond-lightbox p { color:var(--t-text); font:14px/1.8 var(--font-display); }
 .bond-lightbox .bond-lightbox__members { color:var(--t-muted); font-size:12px; }
 @keyframes bond-photo-shine { to { transform:translateX(120%); } }
@@ -1091,11 +1092,12 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .photo-fx-badge { position:absolute; left:10px; top:10px; padding:4px 10px; border-radius:999px; background:#1b1620b3; color:#fbe9ef; font:11px/1.5 var(--font-display); pointer-events:none; animation:photo-fx-pulse 1.4s ease-in-out infinite; }
 @keyframes photo-fx-pulse { 50% { opacity:.6; } }
 .photo-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; margin:10px auto 2px; padding:3px; max-width:300px; border-radius:999px; background:#ffffff10; box-shadow:inset 0 0 0 1px #f0d6c822; }
-.photo-tab { padding:6px 0; border:0; border-radius:999px; background:none; color:var(--t-muted, var(--pearl)); font:12px/1.4 var(--font-display); letter-spacing:.08em; cursor:pointer; }
+.photo-tab { position:relative; padding:6px 0; border:0; border-radius:999px; background:none; color:var(--t-muted, var(--pearl)); font:12px/1.4 var(--font-display); letter-spacing:.08em; cursor:pointer; }
+.photo-tab::after { content:""; position:absolute; inset:-8px -2px; }
 .photo-tab[aria-selected="true"] { background:var(--t-accent, #f3c3d2); color:var(--t-panel, #1b1620); font-weight:700; }
 .photo-panel { min-height:74px; }
 .photo-fx-row { display:grid; grid-template-columns:auto minmax(0,1fr) 2.2em; align-items:center; gap:10px; margin:10px 4px 4px; font:12px var(--font-display); color:var(--pearl); }
-.photo-fx-row input { width:100%; accent-color:#d9a3b5; }
+.photo-fx-row input { position:relative; width:100%; height:36px; margin-block:-8px; accent-color:#d9a3b5; }
 .photo-fx-row output { text-align:right; font-variant-numeric:tabular-nums; opacity:.75; }
 .photo-fx-row.is-off { opacity:.4; }
 .photo-fx-hint { margin:6px 4px 0; font:11px/1.6 var(--font-display); color:var(--pearl); opacity:.75; text-align:center; }
@@ -1411,6 +1413,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .notify-row__ic { width:26px; flex:none; text-align:center; font-size:20px; }
 .notify-switch { position:relative; flex:none; width:50px; height:30px; padding:0; border:0; border-radius:99px; background:#8a768a59; cursor:pointer; transition:background .2s; }
 .notify-switch::after { content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 3px #0003; transition:left .2s; }
+.notify-switch::before { content:""; position:absolute; inset:-7px -5px; } /* 開關看起來一樣，按得到的範圍有 44px */
 .notify-switch[aria-checked="true"] { background:var(--t-accent, var(--rose-metal)); }
 .notify-switch[aria-checked="true"]::after { left:23px; }
 .notify-switch:disabled { opacity:.45; cursor:default; }
@@ -1466,6 +1469,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .title-chip.is-empty { border-style:dashed; background:none; opacity:.7; }
 .home-title-row { display:flex; flex-wrap:wrap; align-items:center; column-gap:10px; }
 .home-title { position:relative; display:inline-flex; align-items:center; gap:4px; max-width:100%; margin:3px 0 4px; padding:2px 10px 2px 8px; border-radius:99px; border:1px solid #ffd9a888; background:linear-gradient(90deg,#ffd9a82e,#ff8fa32e); color:#ffe4c4; font:12px/1.5 var(--font-display); letter-spacing:.06em; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.home-title::after { content:""; position:absolute; inset:-10px 0; }
 .home-title > i[aria-hidden] { font-style:normal; color:#ffd9a8; font-size:10px; }
 .home-title.is-empty { border-style:dashed; background:none; opacity:.75; }
 .home-title:active { transform:scale(.97); }
@@ -1573,7 +1577,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .side-pv { padding:0; border:0; background:transparent; max-width:min(92vw, 420px); width:100%; overflow:visible; }
 .side-pv::backdrop { background:#000c; }
 .side-pv video { display:block; width:100%; max-height:78vh; aspect-ratio:9/16; object-fit:contain; border-radius:14px; background:#000; }
-.side-pv .close-button { position:absolute; right:-4px; top:-44px; color:#fff; }
+.side-pv .close-button { position:absolute; right:0; top:-44px; color:#fff; }
 .side-pv__note { margin:10px 0 0; text-align:center; color:#f6ece2; font-size:13px; letter-spacing:.04em; }
 /* 選隊加成（湘 11/28）：這一關有加成的居民排前面。A 角落金牌／B 下方小標／C 分區＋金牌，由 #battle-siangs 的 boost-* 決定 */
 .errand-siang__boost { position:absolute; top:3px; left:3px; z-index:1; padding:1px 5px; border-radius:999px; background:var(--t-accent,#ffd36b); color:var(--t-bg,#1d1a22); font:700 10px/1.35 var(--font-body); letter-spacing:.01em; box-shadow:0 1px 3px #0003; pointer-events:none; }
@@ -1932,7 +1936,8 @@ img.shop-card__ic { width:36px; height:36px; object-fit:contain; }
 .room-wheel[data-locked] ~ :is(.room-dice,.room-ribbon) { translate:0 -46px; } /* 轉盤還沒打開（解鎖表）：下面的往上補一格 */
 .room-sudoku.is-spent { opacity:.55; }
 /* 首頁戴徽章（湘 12/8 選 A）：#home-badge 在「書頁之間」和稱號膠囊中間 */
-.home-badge { display:inline-grid; place-items:center; padding:0; margin:3px 0 0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.home-badge { position:relative; display:inline-grid; place-items:center; padding:0; margin:3px 0 0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.home-badge::after { content:""; position:absolute; inset:-9px -3px; }
 .home-badge img { display:block; width:26px; height:26px; border-radius:50%; box-shadow:0 2px 6px #0005; }
 .home-badge.is-gold img { box-shadow:0 0 0 1.5px #ffd36b,0 0 8px #ffd36b88; }
 .home-badge:active { transform:scale(.95); }

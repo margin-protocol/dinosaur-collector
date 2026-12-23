@@ -32,7 +32,7 @@ import * as shop from './shop.js';
 import { createTutorial, startTutorial } from './tutorial.js';
 import { createFirstRun, wanted as firstTime, clockText, LETTER_ENERGY } from './first-run.js';
 import { DEFAULT_NAME, playerName, setPlayerName, withName } from './player-name.js';
-import { EGGS, SHELF_MAX, CHARACTERS, SERIES, DUPLICATE_FOSSILS, rollFor, limitedTimes, isRandomEgg, isHigh, activePool, JOIN_WHEN_OWNED, NEW_FACE_TIMES, DUP_PITY, SR_PITY, COUNTY_CHARACTER, characterSources, thumbSources, loadFull, loadWithFallback, eggLayerSources, WORLDS, REALMS, pronoun, worldOf, worldLabel, noLabel, timedHidden, dexGroups, dexKeyOf, openedSinceLoad, dexVisible } from './eggs.js';
+import { EGGS, eggDef, SHELF_MAX, CHARACTERS, SERIES, DUPLICATE_FOSSILS, rollFor, limitedTimes, isRandomEgg, isHigh, activePool, JOIN_WHEN_OWNED, NEW_FACE_TIMES, DUP_PITY, SR_PITY, COUNTY_CHARACTER, characterSources, thumbSources, loadFull, loadWithFallback, eggLayerSources, WORLDS, REALMS, pronoun, worldOf, worldLabel, noLabel, timedHidden, dexGroups, dexKeyOf, openedSinceLoad, dexVisible } from './eggs.js';
 import { createIncubator, createEggView, stageOf, restart, reducedMotion } from './egg-view.js';
 import { loadState, updateState, resetState, newEgg, onSave, saveGuarded, unreadableSave, clearUnreadableSave, checkSaveText, noteBuild } from './state.js';
 import { RESET_KEY as MIRROR_RESET_KEY, RESCUED_KEY as MIRROR_RESCUED_KEY } from './save-mirror.js';
@@ -331,7 +331,7 @@ const research = createResearch({
 const tutorial = createTutorial({
   getState: () => state,
   save: async mutator => { state = (await updateState(mutator)).state; renderAll(); },
-  context: () => ({ needed: EGGS[state.egg.id].warmthNeeded, snapsRemaining: SNAP.perDay - snapsToday(state, todayKey()), giftAvailable: giftReady(state, todayKey()), residents: residentsFor(state.dex).length, view: document.body.dataset.view }),
+  context: () => ({ needed: eggDef(state.egg.id).warmthNeeded, snapsRemaining: SNAP.perDay - snapsToday(state, todayKey()), giftAvailable: giftReady(state, todayKey()), residents: residentsFor(state.dex).length, view: document.body.dataset.view }),
   navigate: showView, collectGift,
   arrange: () => $('open-residents').click(),
   onDialog: syncRoomActivity, notify: toast,
@@ -341,8 +341,8 @@ const tutorial = createTutorial({
 const firstRun = createFirstRun({
   getState: () => state,
   save: async mutator => { const t = await updateState(mutator); state = t.state; renderAll(); return t.result; },
-  needed: () => EGGS[state.egg.id].warmthNeeded,
-  showView, pour: showFirstPour, feed: onFeedAll, hatch: onEggTap, tripCard, install, openInstall, pickSave,
+  needed: () => eggDef(state.egg.id).warmthNeeded,
+  showView, pour: showFirstPour, feed: onFeedAll, hatch: onEggTap, tripCard, install, openInstall, pickSave, lost: { find: lostSave, give: giveLostSave, restore: restoreLostSave },
   reveal: () => showReveal(CHARACTERS[Object.keys(state.dex)[0]], false),
   openCloud: () => { renderCloud(); $('cloud-dialog').showModal(); },
   collectTrip: collectErrand, busy: overlayOpen, onOpen: syncRoomActivity, onSkip: () => { showView('home', { replace: true }); toast('功能都打開了，蛋在培育室等你。'); void syncFromCloud(true); },
@@ -363,7 +363,7 @@ function todaysWishes() {
 /* ---------- 畫面 ---------- */
 
 function percent() {
-  return Math.min(100, (state.egg.warmth / EGGS[state.egg.id].warmthNeeded) * 100);
+  return Math.min(100, (state.egg.warmth / eggDef(state.egg.id).warmthNeeded) * 100);
 }
 
 function renderResources() {
@@ -375,7 +375,7 @@ function renderResources() {
 }
 
 function renderHome() {
-  const egg = EGGS[state.egg.id];
+  const egg = eggDef(state.egg.id);
   if (!eggView || displayedEggId !== egg.id) {
     eggView = createEggView(egg);
     displayedEggId = egg.id;
@@ -915,7 +915,7 @@ function renderEggChoices() {
     const grid = document.createElement('div'); grid.className = 'egg-cats'; grid.append(...tiles);
     const extras = [];
     if (sideTarget !== null && side) { // 想要的話也可以直接跟主架互換
-      const mainEgg = EGGS[state.egg.id]; const pct = Math.min(100, Math.round(100 * side.warmth / EGGS[side.id].warmthNeeded));
+      const mainEgg = eggDef(state.egg.id); const pct = Math.min(100, Math.round(100 * side.warmth / EGGS[side.id].warmthNeeded));
       const card = document.createElement('button'); card.type = 'button'; card.className = 'egg-choice egg-choice--shelf'; card.dataset.sideMain = '1'; card.disabled = busy || Boolean(state.eggOffer);
       const content = document.createElement('div');
       const title = document.createElement('h3'); title.textContent = `⇄ 跟主架互換`;
@@ -1509,7 +1509,7 @@ async function onEggTap() {
   incubator.press();
   try {
     const transaction = await updateState(current => {
-      const egg = EGGS[current.egg.id];
+      const egg = eggDef(current.egg.id);
       if (current.egg.warmth >= egg.warmthNeeded) return { type: 'hatch', egg: { ...current.egg } };
       if (current.energy <= 0) return { type: 'empty' };
       const before = stageOf(100 * current.egg.warmth / egg.warmthNeeded);
@@ -1533,7 +1533,7 @@ async function onEggTap() {
 function unlockedNow(id) { return guide.isUnlocked(state, id); }
 // 能量剛用完的那一秒，手指還在連點：先別把人帶走
 var wayFrom = 0;
-function wayNow() { return !state.energy && !state.eggOffer && state.egg.warmth < EGGS[state.egg.id].warmthNeeded ? energyWay() : null; }
+function wayNow() { return !state.energy && !state.eggOffer && state.egg.warmth < eggDef(state.egg.id).warmthNeeded ? energyWay() : null; }
 function tellDry() {
   const way = energyWay();
   toast(way ? `能量用完了。下面可以${way.text}，+${way.gain}。` : `今天的能量都拿完了。培養架每小時 +${PASSIVE.perHour}，晚點再來。`);
@@ -1545,7 +1545,7 @@ async function onFeedAll() {
   $('cultivate').disabled = true; $('feed-all').disabled = true;
   try {
     const transaction = await updateState(current => {
-      const egg = EGGS[current.egg.id];
+      const egg = eggDef(current.egg.id);
       const amount = Math.max(0, Math.min(current.energy, egg.warmthNeeded - current.egg.warmth));
       if (!amount) return { type: current.energy <= 0 ? 'empty' : 'full' };
       const before = stageOf(100 * current.egg.warmth / egg.warmthNeeded);
@@ -1646,12 +1646,12 @@ async function hatchShow(expected) {
   await runAnalysis();
   const eggId = state.egg.id;
   const transaction = await updateState(current => {
-    if (current.egg.id !== expected.id || current.egg.since !== expected.since || current.egg.warmth < EGGS[current.egg.id].warmthNeeded) return null;
+    if (current.egg.id !== expected.id || current.egg.since !== expected.since || current.egg.warmth < eggDef(current.egg.id).warmthNeeded) return null;
     if (current.egg.character && !CHARACTERS[current.egg.character] && timedHidden(current.egg.character)) return { reload: true }; // 開著遊戲跨過開放時間：專屬蛋留著，重整後再孵
     const random = isRandomEgg(current.egg);
     const character = CHARACTERS[rollFor(current.egg, hatchBoosts(current), random ? { dex: current.dex, dupStreak: current.dupStreak || 0, srStreak: current.srStreak || 0, mixStreak: current.mixStreak?.[current.egg.id] || 0, now: new Date(events.eventNow(structuredClone({ clock: current.clock }))) } : {})];
     const duplicate = Boolean(current.dex[character.no]);
-    if (random) { current.dupStreak = duplicate ? (current.dupStreak || 0) + 1 : 0; current.srStreak = isHigh(character.no) ? 0 : (current.srStreak || 0) + 1;  if (EGGS[current.egg.id]?.mix) { const ms = current.mixStreak && typeof current.mixStreak === 'object' ? current.mixStreak : (current.mixStreak = {}); ms[current.egg.id] = EGGS[current.egg.id].pool[character.no] ? 0 : (ms[current.egg.id] || 0) + 1; } }
+    if (random) { current.dupStreak = duplicate ? (current.dupStreak || 0) + 1 : 0; current.srStreak = isHigh(character.no) ? 0 : (current.srStreak || 0) + 1;  if (eggDef(current.egg.id).mix) { const ms = current.mixStreak && typeof current.mixStreak === 'object' ? current.mixStreak : (current.mixStreak = {}); ms[current.egg.id] = eggDef(current.egg.id).pool[character.no] ? 0 : (ms[current.egg.id] || 0) + 1; } }
     let bondUp = []; let candy = 0;
     if (random && duplicate) current.dupTotal = (current.dupTotal || 0) + 1; // 非酋三部曲：一般（隨機）蛋孵到重複才算
     if (random && !duplicate) current.newTotal = (current.newTotal || 0) + 1; // 歐皇三部曲：一般（隨機）蛋孵到新面孔才算
@@ -1680,7 +1680,7 @@ async function hatchShow(expected) {
 // Skipping only ends the presentation; the shared hatch transaction still runs once.
 async function runAnalysis() {
   const box = $('analysis');
-  const preview = createEggView(EGGS[state.egg.id]);
+  const preview = createEggView(eggDef(state.egg.id));
   preview.setProgress(100);
   $('hatch-egg').replaceChildren(preview.el);
   $('hatch-title').textContent = '有個小小的聲音……';
@@ -2699,12 +2699,15 @@ function howToGet(c) {
   if (c.county) return `到${c.county}探索，收到縣市蛋後孵出`;
   if (c.no === TAIWAN_NO) return '集滿 19 位縣市小湘時收到紀念蛋';
   const sideLine = Object.values(side.SIDE_LINES).find(l => l.resident === c.no);
-  if (sideLine) return `討伐「副本」的「${sideLine.name}」五關全部打贏、五件信物收齊時收到紀念蛋`;
+  if (sideLine) return `討伐「副本」的「${sideLine.name}」五關全部打贏、五件信物收齊時收到紀念蛋${sideLine.retired ? '（支線限定，活動已結束）' : ''}`;
+  if (c.no === battle.WORKDAY_RESIDENT) return '主線第五章「沒有下班的國度」五關全部打贏、五件信物收齊時收到紀念蛋';
+  if (Object.values(tiBday.REWARD_NOS).includes(c.no)) return `ㄊㄧ生日特別篇《本日壽星，依法不得上班》限定${tiBday.bdayOn() ? '：在首頁的公文裡走到結局就能遇見' : '（12/16～12/19，今年的活動已結束）'}`;
   const ev = EVENTS.find(x => x.no === c.no);
   if (ev) return `${ev.when} 打開遊戲收到紀念蛋；${CHARACTERS[c.no].poolFrom ? `${CHARACTERS[c.no].poolFrom.slice(5).replace('-', '/')} 起普通蛋也孵得到` : ''}`;
   const h = HOLIDAYS.find(x => x.no === c.no);
   if (h) return h.window ? `${h.name}（${h.when}）前後 3 天打開遊戲，收到紀念蛋` : `只在小湘生日（${h.when}）收到紀念蛋`;
   if (c.series === 'studio' && state.dex[c.no]) { const eggs = Object.values(EGGS).filter(e => !e.mix && activePool(e, new Date(), state.dex)?.[c.no]).map(e => e.name); return `頁邊江湖隱藏收藏（墨痕江湖活動限定）${eggs.length ? `；已經加入收藏，現在${eggs.join('、')}也孵得到` : ''}`; } // 湘 11/26：拿到就進蛋池
+  if (c.series === 'studio' && events.EVENT_DEFS.mo.retired && (c.no !== studio.CHIEF || !(state.dex[studio.PIBAO] && state.dex[studio.DEBAO]))) return `異世活動「墨痕江湖」限定（活動已結束）：${c.no === studio.CHIEF ? '要有當時藏起來的兩位，才能在研究室調配出來' : '當時藏在活動裡的隱藏收藏'}`;
   if (c.series === 'studio' && c.no !== studio.CHIEF) return '頁邊江湖隱藏收藏：在墨痕江湖活動裡仔細找找看……';
   const recipe = RECIPES.find(r => r.target === c.no);
   if (recipe) { const st = lab.labStatusFor(state, recipe.id); const brewing = Boolean(st); return `隱藏配方：${state.dex[c.no] || brewing ? recipe.text : '找到某兩位小湘的配方，放進研究室調配，就會發生什麼……'}${brewing ? `（調配中，還要 ${lab.fmtLeft(st.left)}）` : ''}`; }
@@ -2729,6 +2732,9 @@ function howToGet(c) {
   if (EGGS.nl.pool[c.no]) return '異世活動「冬日奇譚」：冬日蛋（活動卡池），在冬日小舖用星火兌換';
   if (c.no === '117' || c.no === 'MO-001' || EGGS.mohen.pool[c.no]) return '異世活動「墨痕江湖」限定（活動已結束）：當時的墨痕蛋卡池' + (c.no === 'MO-001' ? '，或墨玉閣直接兌換' : '');
   const eggs = Object.values(EGGS).filter(e => (e.mix ? e.pool[c.no] : activePool(e)?.[c.no])).map(e => e.name);
+  // 限時進蛋池的生日卡（徐汀云 CH-019）：日期過了就不在任何蛋裡，寫清楚是哪幾天
+  const { poolFrom, poolUntil } = CHARACTERS[c.no];
+  if (!eggs.length && poolUntil) return `生日卡限定（${tpeDay(Date.parse(poolFrom))}～${tpeDay(Date.parse(poolUntil) - 1)}，今年的活動已結束）：當時普通蛋、暗號蛋都孵得到`;
   return eggs.length ? `${eggs.join('、')}可能孵出` : '特殊方式取得';
 }
 // 星光糖膠囊（湘 11/26 選 A）：星星下面一行，顯示持有幾顆＋餵糖升一星
@@ -3651,7 +3657,7 @@ $('egg-offer-list').addEventListener('click', async event => {
 
 function naughtyDone() { const asks = state.egg.asks || []; return asks.includes(1) && asks.includes(2); }
 let eggPets = 0;
-function currentRequest() { return naughtyRequest(state.egg, EGGS[state.egg.id].warmthNeeded, WISH_POOL); }
+function currentRequest() { return naughtyRequest(state.egg, eggDef(state.egg.id).warmthNeeded, WISH_POOL); }
 function renderEggRequest() {
   const req = currentRequest();
   $('egg-request').hidden = !req;
@@ -3663,7 +3669,7 @@ async function grantRequest(step) {
   const t = await updateState(current => {
     if (!current.egg.naughty || (current.egg.asks || []).includes(step)) return 0;
     current.egg.asks = [...(current.egg.asks || []), step];
-    const need = EGGS[current.egg.id].warmthNeeded; const add = Math.min(NAUGHTY_BONUS, need - current.egg.warmth);
+    const need = eggDef(current.egg.id).warmthNeeded; const add = Math.min(NAUGHTY_BONUS, need - current.egg.warmth);
     current.egg.warmth += add; return add;
   });
   state = t.state; eggPets = 0; renderAll();
@@ -4173,15 +4179,23 @@ $('local-import-file').addEventListener('change', async (e) => {
   $('cloud-status').textContent = `檔案裡是 ${describeSave(data)}。${progressOf(save) < local ? '⚠️ 比這支手機現在的進度少，' : ''}確定要用它覆蓋這支手機的進度嗎？`;
   $('local-confirm').hidden = false;
 });
-// 之前讀不懂而另存的舊存檔：先下載給湘；如果這版讀得懂了，也可以直接救回來
-$('local-rescue-get').addEventListener('click', async () => {
-  const raw = unreadableSave(); if (!raw) return;
-  await giveFile(`between-pages-old-save-${todayKey()}.json`, JSON.stringify({ app: 'siang-collector', v: 1, at: new Date().toISOString(), keys: { 'siang-collector:v1': raw }, rescue: true }));
-});
+// 之前讀不懂而另存的舊存檔：先下載給湘；如果這版讀得懂了，也可以直接救回來。開場信的「我有存檔」也用這三個
+function lostBackup() { return { app: 'siang-collector', v: 1, at: new Date().toISOString(), keys: { 'siang-collector:v1': unreadableSave() } }; }
+function lostSave() {
+  const raw = unreadableSave(); if (!raw) return null;
+  const { ok, state: saved } = checkSaveText(raw);
+  return { ok, count: ok ? Object.keys(saved.dex || {}).length : 0 };
+}
+async function giveLostSave() {
+  const given = await giveFile(`between-pages-old-save-${todayKey()}.json`, JSON.stringify({ ...lostBackup(), rescue: true }));
+  return given && '下載好了，把這個檔案傳給湘就好。舊存檔還留在這支手機裡。';
+}
+function restoreLostSave() { return applyBackup(lostBackup()); }
+$('local-rescue-get').addEventListener('click', () => { if (unreadableSave()) void giveLostSave(); });
 $('local-rescue-try').addEventListener('click', () => {
   const raw = unreadableSave(); if (!raw) return;
   if (!checkSaveText(raw).ok) { $('cloud-status').textContent = '這份舊存檔這一版還是讀不懂，請先按「下載」傳給湘。'; return; }
-  pendingRestore = { app: 'siang-collector', v: 1, at: new Date().toISOString(), keys: { 'siang-collector:v1': raw } };
+  pendingRestore = lostBackup();
   $('cloud-status').textContent = `找回來的舊存檔：圖鑑 ${Object.keys(JSON.parse(raw).dex || {}).length} 位。確定要用它覆蓋現在的進度嗎？（現在的進度建議先按「下載存檔」留一份）`;
   $('local-confirm').hidden = false;
 });

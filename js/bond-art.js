@@ -28,7 +28,7 @@ export function bondArtSrc(id) {
   return art ? art.src || `assets/bonds/${id}.webp` : null;
 }
 function fallback(bond){const row=document.createElement('span');row.className='bond-art-fallback';row.setAttribute('role','img');row.setAttribute('aria-label',`${bond.name}的三位小湘`);for(const no of bond.nos){const img=document.createElement('img');img.alt=CHARACTERS[no].name;loadWithFallback(img,characterSources(CHARACTERS[no].image));row.append(img);}return row;}
-export function bondImage(bond,{lazy=true,thumb=false}={}){if(!BOND_ART[bond.id])return fallback(bond);const img=document.createElement('img');img.className='bond-story-art';img.alt=BOND_ART[bond.id].alt;img.width=BOND_ART[bond.id].w||1448;img.height=BOND_ART[bond.id].h||1086;img.loading=lazy?'lazy':'eager';img.decoding='async';img.onerror=()=>img.replaceWith(fallback(bond));img.src=thumb&&BOND_ART[bond.id].thumb?BOND_ART[bond.id].thumb:bondArtSrc(bond.id);return img;}
+export function bondImage(bond,{lazy=true,thumb=false}={}){if(!BOND_ART[bond.id])return fallback(bond);const img=document.createElement('img');img.className='bond-story-art';img.alt=BOND_ART[bond.id].alt;img.width=BOND_ART[bond.id].w||1448;img.height=BOND_ART[bond.id].h||1086;img.loading=lazy?'lazy':'eager';img.decoding='async';img.onerror=()=>img.replaceWith(fallback(bond));if(BOND_ART[bond.id].top)img.classList.add('is-top');img.src=thumb&&BOND_ART[bond.id].thumb?BOND_ART[bond.id].thumb:bondArtSrc(bond.id);return img;}
 let viewer,opener;
 function getViewer(){
  if(viewer)return viewer;

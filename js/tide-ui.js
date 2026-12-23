@@ -3,7 +3,7 @@
 // 規則在 tide.js，劇本在 tide-chNN.js（tools/tide-script.mjs 轉的）。存檔一律走 update(fn)，擲骰先存再畫，重開不能重擲。
 import { CHARACTERS, thumbSources, loadWithFallback } from './eggs.js';
 import { classOf, coverOf } from './dice.js';
-import { BOOK, ART, PROFS, PROF_ORDER, NPCS, ITEMS, HATCH, CHAPTERS, SLOTS, COMP_PROF, COMP_SKILLS, QICHUAN_PROF, QICHUAN_ORDER, loadChapter, sceneArt, npcArt, npcGhost, musicFor, profArt } from './tide-data.js';
+import { BOOK, ART, PROFS, PROF_ORDER, NPCS, ITEMS, HATCH, SAID, CHAPTERS, SLOTS, COMP_PROF, COMP_SKILLS, QICHUAN_PROF, QICHUAN_ORDER, loadChapter, sceneArt, npcArt, npcGhost, musicFor, profArt } from './tide-data.js';
 import * as tide from './tide.js';
 import { bookTogether } from './together.js';
 import { todayKey } from './wishes.js';
@@ -209,7 +209,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     const out = [];
     for (const id of fx || []) {
       if (id === 'FX-MW-002' && res >= 30) out.push(`<img class="tide-fx tide-fx--chair${res >= 45 ? ' is-strong' : ''}" src="${ART}fx-mw-002.webp" alt="">`);
-      if (id === 'FX-MW-007' && res >= 15) out.push(`<img class="tide-fx tide-fx--outline" src="${ART}fx-mw-007.webp" alt="">`);
+      if (id === 'FX-MW-007' && res >= 45) out.push(`<img class="tide-fx tide-fx--outline" src="${ART}fx-mw-007.webp" alt="">`);
       if (id === 'FX-MW-014') out.push(`<img class="tide-fx tide-fx--shadow" src="${ART}fx-mw-014.webp" alt="">`);
       if (id === 'FX-MW-013') {
         for (let k = 1; k <= 8; k++) {
@@ -223,7 +223,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
   function feedHtml(r) {
     return r.feed.map((e) => {
       if (e.chapter) return `<header class="tide-chapter"><small>${esc(e.chapter)}${e.date ? `｜${esc(e.date)}` : ''}</small><h1>${esc(e.title)}</h1>${e.en ? `<p>${esc(e.en)}</p>` : ''}</header>`;
-      if (e.scene != null) return `<div class="tide-scene">${e.scene ? `<h2>${esc(e.scene)}${e.en ? `<small>${esc(e.en)}</small>` : ''}</h2>` : ''}${e.time ? `<small class="tide-time">${esc(e.time)}</small>` : ''}${e.bg ? `<div class="tide-scene__img" style="background-image:url('${sceneArt(e.bg, r.ch, r.res)}')">${fxHtml(e.fx, r.res)}</div>` : ''}</div>`; // 湘 12/10 第四輪試玩：圖在標題上面會被當成上一段的圖 → 標題先、圖在下
+      if (e.scene != null) return `<div class="tide-scene">${e.scene ? `<h2>${esc(e.scene)}${e.en ? `<small>${esc(e.en)}</small>` : ''}</h2>` : ''}${e.time ? `<small class="tide-time">${esc(e.time)}</small>` : ''}${e.bg ? `<div class="tide-scene__img" style="background-image:url('${sceneArt(e.bg, r.ch, e.res ?? r.res)}')">${fxHtml(e.fx, e.res ?? r.res)}</div>` : ''}</div>`; // 湘 12/10 第四輪試玩：圖在標題上面會被當成上一段的圖 → 標題先、圖在下
       if (e.bg) return `<div class="tide-scene"><div class="tide-scene__img" style="background-image:url('${sceneArt(e.bg, r.ch, r.res)}')"></div></div>`;
       if (e.p != null) return `<p class="tide-p${/^[「『]/.test(e.p) ? ' is-say' : ''}${/^\*.*\*$/.test(e.p) ? ' is-em' : ''}">${rich(e.p)}</p>`;
       if (e.h) return `<h3 class="tide-h">${esc(e.h)}</h3>`;
@@ -273,6 +273,13 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     return `<h3>編制外</h3>${got.map((k) => `<div class="tide-ti"><img src="${ART}${TI[k].art}.webp" alt=""><div><b>${esc(TI[k].name)}</b><small>${esc(TI[k].en)}</small>${TI[k].dex.map((l) => `<p>${esc(l)}</p>`).join('')}</div></div>`).join('')}`;
   }
 
+  // 證詞簿：同一個問題，問過誰、他怎麼說（RULES 10-3，不標誰對）
+  function saidHtml(r) {
+    const list = Object.entries(SAID).map(([k, x]) => [x.q, (r.said?.[k] || []).filter((who) => x.by[who]).map((who) => [who, x.by[who]])]).filter(([, by]) => by.length);
+    return `<h3>證詞簿 ${list.reduce((n, [, by]) => n + by.length, 0)}</h3>${list.length
+      ? list.map(([q, by]) => `<div class="tide-said"><b>${esc(q)}</b>${by.map(([who, text]) => `<p><span>${esc(who)}</span>「${esc(text)}」</p>`).join('')}</div>`).join('')
+      : '<p class="tide-note">還沒有。問到的回答會收在這裡，同一個問題，每個人的說法不一樣。</p>'}`;
+  }
   function notesHtml(r) {
     const clueNo = ([id, c]) => [Number(c.ch) || 0, /^CL-(\d+)/.test(id) ? Number(RegExp.$1) : 1e6]; // 依章節、編號排（湘 12/11 第二輪：CL-034 排在 CL-033 前面）
     const clues = Object.entries(r.clues).filter(([, c]) => !c.hidden).sort((a, b) => { const x = clueNo(a), y = clueNo(b); return x[0] - y[0] || x[1] - y[1]; });
@@ -287,6 +294,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       <h3>線索 ${clues.length}</h3>${clues.length ? `<ul>${clues.map(([id, c]) => `<li><b>${/^CL-/.test(id) ? esc(id) : ''}</b> ${esc(clueName(c.name))}${c.partial ? '（殘缺）' : ''}${c.main ? '<em>主線</em>' : ''}</li>`).join('')}</ul>` : '<p class="tide-note">還沒有。</p>'}
       <h3>道具</h3>${r.items.length ? `<div class="tide-items">${r.items.map((i) => `<span>${ITEMS[itemName(i)]?.art ? `<img src="${ART}${ITEMS[itemName(i)].art}.webp" alt="">` : ''}${esc(itemName(i))}</span>`).join('')}</div>` : '<p class="tide-note">還沒有。</p>'}
       <h3>人物檔案</h3>${npcs.length ? `<div class="tide-items">${npcs.map((n) => `<span><img src="${npcArt(n)}" alt="">${esc(NPCS[n].name)}</span>`).join('')}</div>` : '<p class="tide-note">還沒有。</p>'}
+      ${saidHtml(r)}
       ${r.rhyme ? `<h3>《晚安，霧汐鎮》</h3>${rhyme.slice(0, Math.max(1, r.ch ? CHAPTERS.indexOf(r.ch) + (r.wait?.kind === 'end' ? 1 : 0) : rhyme.length)).map((l) => `<p class="tide-p">${rich(l.replace('｜', '　'))}</p>`).join('')}` : ''}
       ${r.frags.length ? `<h3>未辨識的旋律（已收集 ${r.frags.length}／4 段）</h3>${[...r.frags].sort((a, b) => a - b).map((n) => `<p class="tide-p">第${'一二三四'[n - 1] || n}段　<em>${FRAG_TEXT[n] || ''}</em></p>`).join('')}` : ''}
       ${tiNotes()}

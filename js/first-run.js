@@ -96,7 +96,7 @@ export function inApp(ua = navigator.userAgent) {
 }
 
 // ── 畫面
-export function createFirstRun({ getState, save, needed, showView, pour, feed, hatch, reveal, tripCard, install, openInstall, openCloud, pickSave, collectTrip, busy, onOpen, onSkip }) {
+export function createFirstRun({ getState, save, needed, showView, pour, feed, hatch, reveal, tripCard, install, openInstall, openCloud, pickSave, lost, collectTrip, busy, onOpen, onSkip }) {
   const $ = (id) => document.getElementById(id);
   let settled = false; // 這次開著遊戲的期間才走完：先不要一次冒出一堆東西
   let hiddenAt = 0;
@@ -146,10 +146,17 @@ export function createFirstRun({ getState, save, needed, showView, pour, feed, h
   // 1 收信
   function openLetter() {
     const first = wanted(getState());
-    $('intro-gift').hidden = $('intro-alt').hidden = !first;
+    const old = lost.find(); // 存檔壞掉、讀不出來時，遊戲會收起一份再從頭開始：先說舊的還在，別讓人以為全沒了
+    $('intro-gift').hidden = !first; $('intro-alt').hidden = !first && !old;
     // iPhone 從主畫面第一次打開：這裡是另一份存檔，剛從 Safari 搬過來的人要先找到「我有存檔」
     const moved = first && install.isInstalled() && install.platform() === 'ios';
-    $('intro').classList.toggle('is-moved', moved); $('intro-moved').hidden = !moved;
+    $('intro').classList.toggle('is-moved', moved || Boolean(old)); $('intro-moved').hidden = !moved && !old;
+    if (old) $('intro-moved').textContent = '這支手機裡還留著一份舊存檔。\n先按「我有存檔」，看看能不能接回來。';
+    $('intro-lost').hidden = !old; $('intro-file').classList.toggle('btn--quiet', Boolean(old));
+    if (old) {
+      $('intro-lost-go').textContent = old.ok ? '接回手機裡的舊存檔' : '下載手機裡的舊存檔';
+      $('intro-lost-text').textContent = old.ok ? `圖鑑 ${old.count} 位，還留在這支手機裡。` : '這份存檔壞掉了，讀不出來。\n先下載，再把檔案傳給湘。';
+    }
     const app = first ? inApp() : '';
     $('intro-browser').hidden = !app;
     if (app) {
@@ -171,6 +178,7 @@ export function createFirstRun({ getState, save, needed, showView, pour, feed, h
   });
   $('intro-have').addEventListener('click', () => showLetterSide(true));
   $('intro-back').addEventListener('click', () => showLetterSide(false));
+  $('intro-lost-go').addEventListener('click', async () => { $('intro-restore-status').textContent = (lost.find()?.ok ? lost.restore() : await lost.give()) || ''; });
   $('intro-file').addEventListener('click', () => pickSave((message) => { $('intro-restore-status').textContent = message; }));
   $('intro-cloud').addEventListener('click', openCloud);
   $('intro-skip').addEventListener('click', async () => {

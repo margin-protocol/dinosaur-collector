@@ -141,7 +141,7 @@
 .xia-call { display: flex; gap: 10px; align-items: center; background: none; border: 0; color: inherit; text-align: left; cursor: pointer; padding: 0; }
 .xia-call:disabled { opacity: .5; cursor: default; }
 .xia-call img { width: 48px; height: 48px; }
-.xia-call span { display: grid; } .xia-call small { font-size: 12px; color: var(--x-muted); }
+.xia-call > span { display: grid; } .xia-call small { font-size: 12px; color: var(--x-muted); }
 .xia-dish { display: flex; gap: 8px; align-items: center; font-size: 13px; }
 .xia-dish select { flex: 1; min-height: 38px; border-radius: 10px; border: 1px solid var(--x-line); background: #fbf3e8; color: #3a2a20; font: 500 14px var(--font-display); padding: 0 8px; }
 .xia-like { color: #ffb4a8; font-size: 12px; } .xia-hint { color: var(--x-muted); font-size: 12px; }

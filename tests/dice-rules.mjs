@@ -124,7 +124,7 @@ console.log('dice-beta reward ok');
   const day = Date.parse('2026-11-30T02:00:00Z');
   const g = dice.dailyOf(day); assert.ok(D.DAILY.includes(g)); assert.equal(dice.dailyOf(day + 3600e3), g, '同一天同一個委託');
   assert.equal(dice.dayKey(Date.parse('2026-11-29T16:30:00Z')), '2026-11-30', '用台灣日期');
-  const mk = () => { const r = dice.newRun(['DI-007', 'DI-009', 'DI-005']); r.end = '02'; r.rooms = ['chest', 'shop']; r.clues = ['a', 'b', 'c']; r.skills = ['bard', 'druid']; r.fullBag = true; return r; };
+  const mk = () => { const r = dice.newRun(['DI-007', 'DI-009', 'DI-005']); r.end = '02'; r.rooms = ['chest', 'shop']; r.chest = 1; r.clues = ['a', 'b', 'c']; r.skills = ['bard', 'druid']; r.fullBag = true; return r; };
   for (const goal of D.DAILY) assert.equal(dice.dailyMet(goal, mk(), CHARACTERS), true, `委託 ${goal.id} 判斷得到`);
   const st = { dice: { run: mk(), pages: { '02': 1 }, runs: 1 } };
   const o1 = dice.finishRun(st, () => 0.99, day, CHARACTERS); assert.equal(o1.daily, g.id); assert.equal(o1.fossils, D.DAILY_FOSSILS);

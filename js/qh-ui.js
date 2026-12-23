@@ -32,7 +32,7 @@ export function createQhBook({ root, getState, update, playTheater = (id, done) 
       const v = r.meters[k]; const d = delta[k];
       return `<div class="qh-meter${v <= 20 ? ' is-low' : ''}"><span class="qh-meter__name">${METERS[k].name}</span><span class="qh-meter__bar"><i style="width:${v}%"></i></span><b>${v}${d ? `<em class="${d > 0 ? 'is-up' : 'is-down'}">${signed(d)}</em>` : ''}</b></div>`;
     }).join('')}</div>
-    <p class="qh-hidden">還沒發生的後果：<b>${qh.pendingCount(r)}</b> 件${known ? `（你事先看見了 ${known} 件）` : ''}。任何一項數值掉到 0，代理期間就會提早結束。</p>`;
+    <p class="qh-hidden">還沒發生的後果：<b>${qh.pendingCount(r)}</b> 件${known ? `（你事先看見了 ${known} 件）` : ''}。${METERS.fund.name}或${METERS.share.name}掉到 0，代理期間就會提早結束。</p>`;
   }
   const teamHtml = (r) => `<div class="qh-team">${r.team.map((k) => `<span><img src="${artOf(ADVISORS[k].art, true)}" alt="">${esc(ADVISORS[k].name)}</span>`).join('')}</div>`;
 
