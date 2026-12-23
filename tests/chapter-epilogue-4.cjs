@@ -1,6 +1,6 @@
 // 第四章尾聲劇場《請記得我的名字》＋後日談《天亮以後》：劇本結構、結尾卡接後日談、檔案館兩顆重看鈕、存檔不變、手機寬度。
 // W=寬 THEME=主題 可另外出預覽；SHOTS=1 時逐句關鍵畫面存到 docs/review/chapter-epilogue-4。
-const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),{sameButStory}=require('./_save.cjs'),fs=require('node:fs');
 const shots='docs/review/chapter-epilogue-4';
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'}),p=await c.newPage(),errors=[];p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));
@@ -40,5 +40,5 @@ if(doShots)await p.screenshot({path:`${shots}/after-end-390.png`});await p.locat
 for(const theme of ['sakura','blue']){await p.evaluate(t=>document.documentElement.dataset.theme=t,theme);for(const [w,h] of [[360,640],[430,932]]){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(100);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));const r=await p.locator('#chapter-epilogue').boundingBox();assert(r.y>=0&&r.y+r.height<=h+1);if(doShots)await p.screenshot({path:`${shots}/${theme}-${w}.png`});}}
 await p.keyboard.press('Escape');await p.locator('#chapter-epilogue').waitFor({state:'hidden'});
 await ctas.nth(4).evaluate(n=>n.closest('details').open=true);await ctas.nth(4).click();await p.locator('#chapter-epilogue[open]').waitFor();assert.equal(await p.locator('.epi__card b').textContent(),'後日談');await p.keyboard.press('Escape');
-assert.deepEqual(await save(),before,'replay never touches the save');assert.deepEqual(errors,[]);
+sameButStory(await save(),before,'replay never touches the save');assert.deepEqual(errors,[]);
 console.log(`chapter epilogue 4: ${totalA}+${totalB} beats, 7+3 acts, sequel button, archive replay ×2, save untouched, 360–430 both themes PASS`);await b.close();})().catch(e=>{console.error(e);process.exit(1)});

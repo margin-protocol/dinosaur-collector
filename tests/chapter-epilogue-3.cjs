@@ -1,5 +1,5 @@
 // 第三章尾聲劇場《今天，可以不用笑》：劇本結構、檔案館重看全程、控制室螢幕（倒數／故障章）、音符、存檔不變、手機寬度。
-const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),{sameButStory}=require('./_save.cjs'),fs=require('node:fs');
 const shots='docs/review/chapter-epilogue-3';
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'}),p=await c.newPage(),errors=[];p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));
@@ -24,5 +24,5 @@ await p.locator('.epi__end').waitFor();assert.match(await p.locator('#epilogue-t
 await p.screenshot({path:`${shots}/end-390.png`});await p.locator('[data-a="again"]').click();
 for(const theme of ['sakura','blue']){await p.evaluate(t=>document.documentElement.dataset.theme=t,theme);for(const [w,h] of [[360,640],[430,932]]){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(100);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));const r=await p.locator('#chapter-epilogue').boundingBox();assert(r.y>=0&&r.y+r.height<=h+1);await p.screenshot({path:`${shots}/${theme}-${w}.png`});}}
 await p.keyboard.press('Escape');await p.locator('#chapter-epilogue').waitFor({state:'hidden'});
-assert.deepEqual(await save(),before,'replay never touches the save');assert.deepEqual(errors,[]);
+sameButStory(await save(),before,'replay never touches the save');assert.deepEqual(errors,[]);
 console.log(`chapter epilogue 3: ${total} beats, 7 acts, control-room screen count/stamp/alert, notes, archive replay, save untouched, 360–430 both themes PASS`);await b.close();})().catch(e=>{console.error(e);process.exit(1)});

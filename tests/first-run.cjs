@@ -1,4 +1,4 @@
-// 新玩家的第一次（12/22 健檢 E5＋E8＋E13，湘 12/23 選做）：收信 → 培育 → 一個願望 → 孵化問名字 → 派她出門 → 今天到這裡就好
+// 新玩家的第一次（12/22 健檢 E5＋E8＋E13，湘 12/23 選做）：收信 → 培育 → 一個願望 → 孵化問名字 → 派她出門 → 去挑下一顆蛋
 // 中途關掉、按返回鍵、跨過半夜、我會玩、我有存檔、第二次打開、認識十位的提醒都走一遍
 // 預覽：SHOT=檔名開頭 W=390 THEME=cream
 const { chromium } = require('playwright'), assert = require('node:assert/strict'), fs = require('node:fs'), os = require('node:os'), path = require('node:path');
@@ -56,20 +56,25 @@ const START = '2026-12-23T14:40:00+08:00', LATER = '2026-12-23T17:00:00+08:00';
   const atName = await keep(p); await shot(p, 'name');
   await p.fill('#reveal-name-input', '  阿寶\u200b '); await p.click('#reveal-name-form .btn'); await p.locator('#first-day[open]').waitFor(); assert.equal(await p.locator('#first-day-line').innerText(), '「阿寶……好，我記住了！\n我去買布丁，一小時就回來。」');
   const atTrip = await keep(p); assert.equal(atTrip[NAME], '阿寶'); assert.ok(!atTrip[KEY].includes('阿寶'), '名字不進存檔'); await shot(p, 'trip');
-  await p.click('#first-day-go'); await p.waitForFunction(() => document.getElementById('first-day').dataset.step === 'rest'); assert.match(await p.locator('#first-day-line').innerText(), /^她下午 3:4\d 左右回來，會帶東西給你。\n想長期照顧她，先把遊戲放到主畫面。$/); await shot(p, 'rest');
-  await p.click('#first-day-later'); await p.waitForTimeout(2500); assert.deepEqual(await dialogs(p), [], '走完不會再冒視窗');
+  await p.click('#first-day-go'); await p.waitForFunction(() => document.getElementById('first-day').dataset.step === 'rest'); assert.match(await p.locator('#first-day-line').innerText(), /^她下午 3:4\d 左右回來，會帶東西給你。\n等她的時候，先挑下一顆蛋吧。$/); assert.deepEqual(await buttons(p, '#first-day'), ['去挑蛋', '先把遊戲放到主畫面']); await shot(p, 'rest');
+  const atRest = await keep(p); await p.keyboard.press('Escape'); await p.waitForTimeout(2500); assert.deepEqual(await dialogs(p), [], '走完不會再冒視窗');
   s = await save(p); assert.equal(s.hatched, 1); assert.deepEqual(Object.keys(s.dex), ['001']); assert.equal(s.player.stats.wishes, 1); assert.equal(s.player.stats.fed, 100); assert.equal(s.errands.active.length, 1); assert.equal(s.errands.active[0].place, 'conv'); assert.ok(s.firstRun.done && s.firstRun.named && s.firstRun.trip); assert.deepEqual(s.gifts.keepsakes, [], '節日蛋等第二次打開');
   assert.match(await p.locator('#room-empty').innerText(), /她去便利商店了。\s*下午 3:4\d 左右回來。/);
-  for (const id of ['home-events', 'home-wheel', 'home-dice', 'home-sudoku', 'today-pill']) assert.equal(await seen(p, `#${id}`), false, `${id} 第二次打開才出現`);
-  for (const id of ['enter-incubator', 'home-wishes', 'home-errand', 'open-center']) assert.equal(await seen(p, `#${id}`), true, `${id} 走完就能用`); await shot(p, 'home');
+  for (const id of ['home-events', 'home-wheel', 'home-dice', 'home-sudoku']) assert.equal(await seen(p, `#${id}`), false, `${id} 第二次打開才出現`);
+  for (const id of ['enter-incubator', 'home-wishes', 'home-errand', 'open-center', 'today-strip']) assert.equal(await seen(p, `#${id}`), true, `${id} 走完就能用`); assert.match((await p.locator('#today-strip').innerText()).replace(/\s+/g, ' '), /照顧 挑一顆新的蛋/, '剛剛做過的不算，三件事從這裡開始'); await shot(p, 'home');
   // 研究者手記：第一次打開說明「你是誰」
   await p.click('#open-center'); assert.match(await p.locator('.guide-tip[data-tip="you"]').innerText(), /叫你阿寶，有時候也叫飼養員；研究室的人叫你研究者[\s\S]*「湘」是寫這個故事的人/); assert.equal(await p.locator('#name-sub').innerText(), '現在叫你阿寶'); await shot(p, 'journal');
   const played = await keep(p); await done(p);
 
+  // ── 去挑蛋：直接到培育頁挑下一顆；能量是 0，大按鈕寫去哪裡拿（12/23 模擬試玩五位都停在這裡）
+  p = await open({ store: { ...atRest, [KEY]: JSON.stringify((({ firstRun: { done, ...rest }, ...x }) => ({ ...x, firstRun: rest }))(JSON.parse(atRest[KEY]))) } }); await p.locator('#first-day[open]').waitFor(); await p.click('#first-day-go'); await p.locator('#egg-offer[open]').waitFor(); assert.equal(await p.evaluate(() => document.body.dataset.view), 'incubate'); await p.locator('[data-offer]').first().click(); await p.waitForFunction(() => !document.querySelector('#egg-offer[open]')); await p.waitForTimeout(300); assert.match(await p.locator('#cultivate').innerText(), /去領成長願望 \+\d+/); await shot(p, 'dry'); await p.click('#cultivate'); assert.equal(await p.evaluate(() => document.body.dataset.view), 'wish'); await done(p);
+  // 先把遊戲放到主畫面：打開步驟，回來還是可以自己去挑
+  p = await open({ ua: IPHONE, store: { ...atRest, [KEY]: JSON.stringify((({ firstRun: { done, ...rest }, ...x }) => ({ ...x, firstRun: rest }))(JSON.parse(atRest[KEY]))) } }); await p.locator('#first-day[open]').waitFor(); await p.click('#first-day-later'); await p.locator('#install-dialog[open]').waitFor(); assert.deepEqual(await dialogs(p), ['install-dialog']); await done(p);
+
   // ── 第二次打開：她買完布丁回來，伴手禮先交到手上，節日蛋和首頁其他入口才出來
   p = await open({ at: LATER, store: played }); await p.locator('#errand-result[open]').waitFor(); assert.equal(await p.locator('#errand-result-eyebrow').innerText(), '給阿寶的伴手禮'); assert.match(await p.locator('#errand-result-line').innerText(), /布丁買回來了！……可是回來的路有點長。/); assert.deepEqual((await save(p)).gifts.keepsakes, [], '伴手禮收下之前不插隊'); await shot(p, 'back');
   await p.keyboard.press('Escape'); await p.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).gifts.keepsakes.length > 0, KEY); assert.equal(await p.evaluate(() => document.body.classList.contains('is-first-day')), false);
-  for (const id of ['home-dice', 'home-sudoku', 'today-pill']) assert.equal(await seen(p, `#${id}`), true, `${id} 出來了`);
+  for (const id of ['home-dice', 'today-strip']) assert.equal(await seen(p, `#${id}`), true, `${id} 出來了`); assert.equal(await seen(p, '#home-sudoku'), false, '數獨要認識 6 位（tests/unlock-table.mjs）');
   assert.match(await p.locator('#tutorial-coach').innerText(), /最後一步[\s\S]*點她打招呼/); assert.equal((await save(p)).errands.active.length, 0); await done(p);
   // 一小時還沒到就再打開：她還在外面，不會跳空的卡片
   p = await open({ at: '2026-12-23T15:10:00+08:00', store: played }); await p.waitForTimeout(2500); assert.deepEqual((await dialogs(p)).filter((x) => x === 'errand-result'), []); assert.equal(await p.evaluate(() => document.body.classList.contains('is-first-day')), false); await done(p);
@@ -83,9 +88,9 @@ const START = '2026-12-23T14:40:00+08:00', LATER = '2026-12-23T17:00:00+08:00';
   await p.keyboard.press('Escape'); await p.locator('#first-day[open]').waitFor(); assert.match(await p.locator('#first-day-line').innerText(), /那我先叫你飼養員。/); await shot(p, 'trip-noname');
   await p.keyboard.press('Escape'); await p.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).firstRun.done, KEY); await p.waitForTimeout(1500); s = await save(p); assert.equal(s.errands.active.length, 0); assert.deepEqual(await dialogs(p), []); assert.ok(s.guide.unlocked.includes('errand')); assert.equal(await p.locator('#resident-count').innerText(), '1 / 3'); await done(p);
   p = await open({ store: atTrip }); await p.locator('#first-day[open]').waitFor(); assert.match(await p.locator('#first-day-line').innerText(), /阿寶……好，我記住了！/); await done(p);
-  // 派出門了、還沒看到「今天到這裡就好」就關掉：馬上回來接著看；隔一陣子才回來就直接收伴手禮
+  // 派出門了、還沒看到「她出門了」那張就關掉：馬上回來接著看；隔一陣子才回來就直接收伴手禮
   const cut = { ...played, [KEY]: JSON.stringify((({ firstRun: { done, ...rest }, ...x }) => ({ ...x, firstRun: rest }))(JSON.parse(played[KEY]))) };
-  p = await open({ store: cut }); await p.locator('#first-day[open]').waitFor(); assert.equal(await p.locator('#first-day-title').innerText(), '今天到這裡就好'); await done(p);
+  p = await open({ store: cut }); await p.locator('#first-day[open]').waitFor(); assert.equal(await p.locator('#first-day-title').innerText(), '她出門了'); await done(p);
   p = await open({ at: LATER, store: cut }); await p.locator('#errand-result[open]').waitFor(); assert.ok((await save(p)).firstRun.done); await done(p);
   // 跨過半夜才做願望：換了一天，第一個還是單一顏色。隔天早上才回來：培養架已經保溫好，直接迎接她
   p = await open({ at: '2026-12-23T23:55:00+08:00' }); await p.click('#intro-ok'); await stepIs(p, 'wish'); await p.waitForTimeout(800); const eve = await keep(p); await done(p);
@@ -115,7 +120,7 @@ const START = '2026-12-23T14:40:00+08:00', LATER = '2026-12-23T17:00:00+08:00';
   for (let i = 0; i < 40 && !(await dialogs(p)).includes('keep-dialog'); i++) { await p.evaluate(() => document.querySelectorAll('dialog[open]:not(#keep-dialog)').forEach((d) => d.close())); await p.waitForTimeout(500); }
   assert.match(await p.locator('#keep-dialog').innerText(), /你認識 10 位居民了[\s\S]*存檔只在這支手機裡。/); await shot(p, 'keep'); const dl = p.waitForEvent('download'); await p.click('#keep-go'); await dl; await p.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).notices?.includes('keep-save-10'), KEY); await p.clock.runFor(20000); assert.ok(!(await dialogs(p)).includes('keep-dialog'), '只提醒一次');
   // 你的稱呼：手記裡隨時可以改，留空就是飼養員
-  await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); document.getElementById('open-center').click(); }); assert.equal(await p.locator('.guide-tip[data-tip="you"]').count(), 0, '老玩家不用解說'); await p.click('#open-name'); await shot(p, 'name-dialog'); await p.fill('#name-input', 'Amy'); await p.click('#name-form .btn'); await p.waitForFunction(() => /好，以後就叫你 Amy。/.test(document.getElementById('toast').textContent)); assert.match(await p.locator('#home-subtitle').innerText(), /^Amy，/);
+  await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); document.getElementById('open-center').click(); }); assert.equal(await p.locator('.guide-tip[data-tip="you"]').count(), 0, '老玩家不用解說'); await p.click('#nav-fold'); await p.click('#open-name'); await shot(p, 'name-dialog'); await p.fill('#name-input', 'Amy'); await p.click('#name-form .btn'); await p.waitForFunction(() => /好，以後就叫你 Amy。/.test(document.getElementById('toast').textContent)); assert.match(await p.locator('#home-subtitle').innerText(), /^Amy，/);
   await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); document.getElementById('open-center').click(); }); assert.equal(await p.locator('#name-sub').innerText(), '現在叫你 Amy'); await p.click('#open-name'); await p.fill('#name-input', '   '); await p.click('#name-form .btn'); await p.waitForFunction(() => /好，還是叫你飼養員。/.test(document.getElementById('toast').textContent)); assert.equal(await p.evaluate((k) => localStorage.getItem(k), NAME), null); await done(p);
 
   assert.deepEqual(errs, []); await b.close(); fs.rmSync(dir, { recursive: true, force: true }); console.log('first-run ok');
