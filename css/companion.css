@@ -2041,6 +2041,7 @@ button.series-badge[aria-pressed="true"] span::after { content:'戴著'; display
 .orders__head { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
 .orders__head .egg-choices__heading { margin-bottom:6px; }
 .orders__head small { font:11px var(--font-body); color:var(--t-muted,#d6cadc); }
+.orders__head .is-note { color:var(--t-accent,#dac1ed); text-align:right; }
 .orders__list { margin:0; padding:0; list-style:none; }
 .order { display:grid; grid-template-columns:34px minmax(0,1fr) auto; gap:10px; align-items:center; padding:12px 0; border-top:1px solid var(--t-line,#6d607955); }
 .order__no { align-self:start; font:400 26px/26px var(--font-display); color:var(--t-accent,#dac1ed); font-variant-numeric:lining-nums tabular-nums; }

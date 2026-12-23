@@ -113,7 +113,7 @@ const GAIN_ERRAND = BOND_GAIN.errand;
 import * as battle from './battle.js';
 import { siangStatuses, statusCounts } from './siang-status.js';
 import * as kitchen from './kitchen.js';
-import { ordersToday, ordersStale, orderStatus, serveOrder } from './kitchen-orders.js';
+import { ordersToday, ordersStale, orderStatus, serveOrder, ORDERS_CHANGED } from './kitchen-orders.js';
 import { renderOrders } from './kitchen-orders-ui.js';
 import { talkFor } from './luck-talk.js';
 import { residentLine } from './resident-lines.js';
@@ -619,7 +619,7 @@ async function onSwapWish(wish, index) {
   if (swapBusy || photoBusy) return;
   swapBusy = true;
   try {
-    const t = await updateState(current => swapTodayWish(current, index));
+    const t = await updateState(current => (current.wishes.date === wish.date ? swapTodayWish(current, index) : { ok: false, reason: '新的一天開始了，請重新選擇願望。' })); // 過了午夜，這一格已經是今天的另一個願望，別把今天那一次用掉
     state = t.state;
     if (t.result.ok) { const next = wishById(t.result.to); toast(`換好了！新的願望：${next?.name || next?.label || '去看看吧'}`); }
     else toast(t.result.reason);
@@ -4394,7 +4394,13 @@ if (initialSave.growthEnergyAdded > 0) {
 }
 if (!state.seenIntro) openIntro(); else firstRun.resume(); // 第一次走到一半關掉的，接回那個畫面
 
-setInterval(() => { if (!document.hidden && state.wishes.date !== todayKey()) void updateState(() => {}).then(transaction => { state = transaction.state; renderAll(); }); }, 30000);
+// 開著遊戲過了午夜：畫面換成今天的（今日願望；廚房開著的話，點菜單也換）。shownDay＝畫面上是哪一天：別的動作先把存檔換成今天的，這裡也會補畫
+let shownDay = state.wishes.date;
+function tickDay() {
+  if (document.hidden || shownDay === todayKey()) return; shownDay = todayKey();
+  void updateState(() => {}).then(t => { state = t.state; renderAll(); if ($('errand-dialog').open && !$('kitchen-pane').hidden) renderKitchen(); });
+}
+setInterval(tickDay, 30000); document.addEventListener('visibilitychange', tickDay);
 
 // ── 放到主畫面（Android 跳安裝卡；其他瀏覽器顯示手動步驟）
 const INSTALL_STEPS = {
@@ -5419,7 +5425,7 @@ function showErrandTab(tab) {
   $('errand-title').previousElementSibling.textContent = { battle: 'BATTLE', kitchen: 'SIANG KITCHEN', atlas: 'MOMENTS WE KEPT' }[tab] || 'ERRANDS';
   if (tab === 'atlas') { renderAtlasPane(); showTip('atlas', $('atlas-pane')); } // 湘 12/1：羈絆合照＋特別插畫放在出門／討伐／廚房旁邊
   if (tab === 'battle') { renderBattle(); showTip('battle', $('battle-pane')); }
-  if (tab === 'kitchen') { kitchenResult = null; kitchenMeal = null; cookbookPage = 0; renderKitchen(); showTip('kitchen', $('kitchen-pane')); }
+  if (tab === 'kitchen') { kitchenResult = null; kitchenMeal = null; cookbookPage = 0; ordersNote = ''; renderKitchen(); showTip('kitchen', $('kitchen-pane')); }
 }
 $('tab-errand').addEventListener('click', () => showErrandTab('errand'));
 $('tab-battle').addEventListener('click', () => showErrandTab('battle'));
@@ -5451,20 +5457,23 @@ function renderKitchenQty(dish) {
   box.replaceChildren(mk('small', 'kitchen-qty__label', '煮幾份'), minus, num, plus, all);
 }
 // 居民點菜（12/23）：規則在 kitchen-orders.js。單子是讀存檔時寫的，所以剛煮完第一道菜、或開著遊戲過了午夜，先存一次再畫（一天只試一次）
-let ordersAsked = '';
+let ordersAsked = ''; let ordersNote = ''; // ordersNote：點菜單右上角的一句話。視窗開著的時候，toast 會被擋在後面看不到
 function drawOrders() {
   const today = todayKey();
-  renderOrders($('kitchen-orders'), { state, today, name: no => CHARACTERS[no].name, busy: kitchenBusy, onServe: sendOrder });
+  renderOrders($('kitchen-orders'), { state, today, name: no => CHARACTERS[no].name, busy: kitchenBusy, note: ordersNote, onServe: sendOrder });
   if (ordersAsked === today || !ordersStale(state, today)) return;
   ordersAsked = today; void updateState(() => null).then(t => { state = t.state; drawOrders(); });
 }
-async function sendOrder(i) {
-  if (kitchenBusy) return; kitchenBusy = true;
+async function sendOrder(seen) {
+  if (kitchenBusy) return; kitchenBusy = true; ordersNote = '';
   try {
-    const t = await updateState(current => serveOrder(current, i, todayKey())); state = t.state; const r = t.result;
+    const t = await updateState(current => serveOrder(current, seen, todayKey())); state = t.state; const r = t.result;
+    if (r === ORDERS_CHANGED) { // 換過單：什麼都沒煮，畫面換成今天的三張。按鈕先停 0.7 秒，連按兩下才不會按到新的單
+      $('kitchen-status').textContent = ''; ordersNote = r; renderKitchen(); await new Promise(ok => setTimeout(ok, 700)); return;
+    }
     if (typeof r === 'string') { $('kitchen-status').textContent = r; return; }
     $('kitchen-status').textContent = ''; buzz([12, 30, 12]);
-    toast([r.added ? `${CHARACTERS[r.no].name} 好感 +${r.added}` : `${CHARACTERS[r.no].name}回送了 ${r.energy} 能量`, r.buff && `下一次討伐${kitchen.buffText(r.buff)}`, (r.learned.like || r.learned.dislike) && '口味筆記有新發現'].filter(Boolean).join('，'));
+    ordersNote = [r.added ? `好感 +${r.added}` : `回送了 ${r.energy} 能量`, r.buff && `下一次討伐${kitchen.buffText(r.buff)}`, (r.learned.like || r.learned.dislike) && '口味筆記有新發現'].filter(Boolean).join('，');
     if (r.up.length) queueBondUps([{ no: r.no, up: r.up }]);
     renderAll();
   } finally { kitchenBusy = false; renderKitchen(); }

@@ -11,8 +11,8 @@ function dishName(dish) {
 }
 const rewardText = (r) => (r.energy ? `能量 +${r.energy}` : `好感 +${r.bond}`);
 
-// name(no) 顯示的名字、onServe(i) 按下去；busy 時按鈕先停住
-export function renderOrders(host, { state, today, name, busy, onServe }) {
+// name(no) 顯示的名字；onServe 按下去，傳的是畫面上這張單（哪一天、誰、哪道菜、幾份）；busy 時按鈕先停住；note 有字就寫在右上角
+export function renderOrders(host, { state, today, name, busy, note = '', onServe }) {
   const list = ordersToday(state, today); host.hidden = !list.length; if (!list.length) return;
   const rows = list.map((order, i) => {
     const st = orderStatus(state, order); const row = el('li', `order${order.done ? ' is-done' : ''}`); row.dataset.order = String(i);
@@ -26,11 +26,11 @@ export function renderOrders(host, { state, today, name, busy, onServe }) {
     for (const x of st.need) { const chip = el('i', x.lack ? 'is-lack' : '', `${ING[x.id].icon}${x.lack ? `${x.have}/${x.want}` : ''}`); chip.setAttribute('role', 'img'); chip.setAttribute('aria-label', `${ING[x.id].name}${x.lack ? `要 ${x.want} 個，只有 ${x.have} 個` : ''}`); need.append(chip); }
     text.append(need);
     const go = Object.assign(el('button', 'order__go', st.ok ? (st.cook ? '煮好送去' : '送過去') : '食材不夠'), { type: 'button', disabled: busy || !st.ok });
-    go.addEventListener('click', () => onServe(i));
+    const seen = { day: today, no: order.no, dish: order.dish, n: order.n }; go.addEventListener('click', () => onServe(seen));
     const side = el('div', 'order__side'); side.append(go, el('small', 'order__reward', rewardText(orderReward(state, order))));
     row.append(num, text, side); return row;
   });
   const left = list.filter((o) => !o.done).length;
-  const head = el('div', 'orders__head'); head.append(el('h3', 'egg-choices__heading', '今天的點菜單'), el('small', null, left ? '沒做也沒關係，明天換新的' : '都送到了，明天換新的'));
+  const head = el('div', 'orders__head'); head.append(el('h3', 'egg-choices__heading', '今天的點菜單'), Object.assign(el('small', note && 'is-note', note || (left ? '沒做也沒關係，明天換新的' : '都送到了，明天換新的')), { role: 'status' }));
   const ul = el('ol', 'orders__list'); ul.append(...rows); host.replaceChildren(head, ul);
 }
