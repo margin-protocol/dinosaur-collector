@@ -3,7 +3,7 @@
 // 用同一套思源宋體補上，不會混到別的字；平常不用連過去（那份樣式表有三百多條規則，光是讀就要花時間）。
 const FAMILY = 'Noto Serif TC';
 const GOOGLE = 'https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;700&display=swap';
-const cjk = (c) => (c >= 0x3000 && c <= 0x9fff) || (c >= 0xf900 && c <= 0xfaff) || (c >= 0xff00 && c <= 0xffef) || (c >= 0x20000 && c <= 0x3ffff);
+const cjk = (c) => (c > 0x3000 && c <= 0x9fff) || (c >= 0xf900 && c <= 0xfaff) || (c >= 0xff00 && c <= 0xffef) || (c >= 0x20000 && c <= 0x3ffff);
 
 export function watchFonts(root = document.body) {
   const have = new Set();

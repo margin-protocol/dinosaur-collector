@@ -78,7 +78,7 @@ def chars_in(path):
         s = strip_js(s)
     elif ext == 'css':
         s = css_text(s)
-    return collections.Counter(c for c in s if c.isprintable() and c != '\ufeff')
+    return collections.Counter(c for c in s if (c.isprintable() or c == '\u3000') and c != '\ufeff')  # 全形空白 Python 不算可見字，但也要收
 
 
 def files_of(globs):
@@ -159,17 +159,22 @@ def main():
     rel = conf.get('css_url') or os.path.relpath(out_dir, os.path.dirname(css_path)).replace(os.sep, '/')
     check = '--check' in sys.argv
     if check:
-        made = [p for p in [css_path] + files_of(conf.get('pages', [])) if os.path.exists(p)]
-        have = parse_range(','.join(re.findall(r'unicode-range:([^;}]+)', ''.join(open(p, encoding='utf8').read() for p in made))))
-        text = collections.Counter()
-        for fam in conf['families']:
-            for g in fam['groups']:
+        made = ''.join(open(p, encoding='utf8').read() for p in [css_path] + files_of(conf.get('pages', [])) if os.path.exists(p))
+        cjk = lambda c: 0x3000 <= c <= 0x9fff or 0xf900 <= c <= 0xfaff or 0xff00 <= c <= 0xffef or 0x20000 <= c <= 0x3ffff  # 表情符號不算，本來就用系統的
+        ok = True
+        for fam in conf['families']:  # 每種字型分開看，跟 js/font-fallback.js 的判斷一樣
+            have = parse_range(','.join(re.findall(r'font-family:"' + re.escape(fam['name']) + r'"[^}]*?unicode-range:([^;}]+)', made)))
+            text = collections.Counter()
+            for g in fam.get('groups', []):
                 for p in files_of(g.get('files', [])):
                     text.update(chars_in(p))
-        cjk = lambda c: 0x3000 <= c <= 0x9fff or 0xf900 <= c <= 0xfaff or 0xff00 <= c <= 0xffef or 0x20000 <= c <= 0x3ffff  # 表情符號不算，本來就用系統的
-        miss = ''.join(sorted(c for c in text if cjk(ord(c)) and ord(c) not in have))
-        print(f'還沒收進字型檔的字（{len(miss)} 個）：{miss}' if miss else '網站上的字都收在字型檔裡了')
-        sys.exit(1 if miss else 0)
+            lost = ''.join(sorted(c for c in text if cjk(ord(c)) and ord(c) not in have))
+            if lost:
+                ok = False
+                print(f"{fam['name']} 還沒收進字型檔的字（{len(lost)} 個）：{lost}")
+        if ok:
+            print('網站上的字都收在字型檔裡了')
+        sys.exit(0 if ok else 1)
     os.makedirs(out_dir, exist_ok=True)
     old = {p for p in os.listdir(out_dir) if re.fullmatch(r'[a-z-]+\.[0-9a-z-]+\.[0-9a-f]{8}\.woff2', p)}
     rules, first, preload, kept, report = [], [], {}, set(), []
@@ -203,7 +208,7 @@ def main():
         allowed = set().union(*[parse_range(r) for _, _, _, r in faces]) & cover(name)
         for wset in (weights if fam.get('static') else [weights]):
             ws, seen, n = wset if isinstance(wset, list) else [wset], set(), 0
-            for g in fam['groups']:
+            for g in fam.get('groups', []):
                 if g.get('weights') and not set(ws) & set(g['weights']):
                     continue
                 count = collections.Counter()
