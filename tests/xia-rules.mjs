@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import * as xia from '../js/xia.js';
 import { existsSync } from 'node:fs';
-import { CHAPTERS, BROTHERS, DECOR, GROWN_ART, JOBS, KINDS, NPC_ART, PEOPLE, SCENES } from '../js/xia-data.js';
+import { CHAPTERS, BROTHERS, DECOR, GROWN_ART, JOBS, KINDS, NPC_ART, PEOPLE, SCENES, STORIES } from '../js/xia-data.js';
 
 const T = (h, d = 20) => new Date(2026, 11, d, h, 0, 0);
 const s = { fossils: 0, energy: 0, kitchen: { meals: { 'pudding+milk': 1 } } };
@@ -70,6 +70,13 @@ for (const id of ['table', 'note', 'name', 'shoes', 'quilt', 'scallion', 'fan', 
 const named = new Set(Object.values(PEOPLE).map((p) => p.name)); const has = (f) => existsSync(new URL(`../${f}`, import.meta.url));
 const speakers = (lines) => lines.map((l) => l.match(/^([^：]{1,8})：/)?.[1]).filter((n) => n && n !== '旁白' && n !== '{who}' && !named.has(n));
 for (const ch of CHAPTERS) { for (const n of speakers(ch.lines)) { const a = ch.npc[n] || NPC_ART[n]; assert.ok(a && has(a.src || a), `第 ${ch.n} 章的${n}要有立繪`); } for (const a of ch.acts) { for (const k of [a.scene, ...Object.values(a.then || {})]) assert.ok(SCENES[k] && has(SCENES[k]), `第 ${ch.n} 章〈${a.title}〉要有背景`); for (const i of Object.keys(a.then || {})) assert.ok(i > 0 && i < a.lines.length, `第 ${ch.n} 章〈${a.title}〉換背景的句數要在範圍內`); } }
+// 湘 12/23：六個人各一篇完整的個人故事。目前沒有立繪、只出名字的是院長和林晏洄的爸爸，再多一個就是漏接了
+const noArt = new Set();
+for (const id of BROTHERS) { const s = STORIES[id]; const name = PEOPLE[id].name;
+  assert.ok(s.lines.length >= 30, `《${s.title}》至少 30 句`); assert.ok(s.lines.some((l) => l.startsWith(`${name}：`)), `《${s.title}》${name}自己要講話`);
+  for (const a of s.acts) { assert.ok(SCENES[a.scene] && has(SCENES[a.scene]), `《${s.title}》的 ${a.scene} 要有背景`); assert.ok(a.lines.every((l) => /^[^：]{1,8}：(「.+」|[^「].*)$/.test(l)), `《${s.title}》每句都是「誰：」開頭`); }
+  for (const n of speakers(s.lines)) { const a = s.npc?.[n] || NPC_ART[n]; if (a) assert.ok(has(a.src || a), `${n}的立繪要在`); else noArt.add(n); } }
+assert.deepEqual([...noArt].sort(), ['爸爸', '院長'].sort());
 for (const f of Object.values(GROWN_ART)) assert.ok(has(f), `${f} 要在`);
 for (const j of Object.values(JOBS)) for (const n of speakers(j.lines)) assert.ok(has(NPC_ART[n] || ''), `${j.name}的${n}要有立繪`);
 // 壞存檔不會炸

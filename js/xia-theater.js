@@ -32,8 +32,8 @@ export function parse(line, vars = {}) {
   return { name: m[1], text: m[2].trim() };
 }
 
-// 兩個站位：最近講話的兩位一左一右（跟權衡之書一樣）；整幕只有一張圖就站中間。first＝一開場就在台上的人（打工的那位）；keys＝名字對到哪一套立繪
-function stage(lines, bgKey, act, acts, first = null, keys = NAME_KEY) {
+// 兩個站位：最近講話的兩位一左一右（跟權衡之書一樣）；整幕只有一張圖就站中間。first＝一開場就在台上的人（打工的那位）；keys＝名字對到哪一套立繪；pin＝first 一直站左邊，只換右邊的人
+function stage(lines, bgKey, act, acts, first = null, keys = NAME_KEY, pin = false) {
   const slots = { L: first, R: null }; const last = {}; let n = 0;
   const npcs = new Set(lines.map((p) => `xia_npc_${p.name}`).filter((k) => acts[k]?.has));
   const keyOf = (name) => [...npcs].find((k) => acts[k].has === name) || keys[name] || `xia_npc_${name}`; // 圖裡已經有他：借那張圖講話
@@ -42,7 +42,7 @@ function stage(lines, bgKey, act, acts, first = null, keys = NAME_KEY) {
     const who = p.name ? keyOf(p.name) : null;
     if (who && !acts[who]) acts[who] = { name: p.name, src: [] };
     if (who && acts[who].src.length && !Object.values(slots).includes(who)) {
-      const side = !slots.L ? 'L' : !slots.R ? 'R' : (last[slots.L] || 0) <= (last[slots.R] || 0) ? 'L' : 'R';
+      const side = !slots.L ? 'L' : !slots.R || (pin && first) ? 'R' : (last[slots.L] || 0) <= (last[slots.R] || 0) ? 'L' : 'R';
       slots[side] = who;
     }
     if (who) last[who] = ++n;
@@ -133,8 +133,15 @@ export function decorStory(id, lv = 1) {
   return play('xia:decor', { title: d.name, subtitle: '家裡多了一樣東西', endTitle: `《${d.name}》`, endNote: d.fxText, beats: stage(lines, 'xia:room', d.name, acts) }, acts);
 }
 
+// 個人故事（湘 12/23 要完整的）：一幕一個地方、中間不出幕卡；換地方就重新上台，主角一直站在左邊（away 的那幕不在）
 export function personalStory(who) {
-  const s = STORIES[who]; const acts = actors(); const cast = [[`xia_${who}`, 'C']];
-  const beats = [{ card: PEOPLE[who].name, sub: s.title }, ...s.text.match(/[^。]+。」?/g).map((text, i) => ({ ...(i ? {} : { act: s.title, newAct: true, cam: [50, 50, 1], tone: 'hush', cast }), ...(i && !s.then?.[i] ? {} : { bg: `xia:${s.then?.[i] || s.scene}` }), text }))];
+  const s = STORIES[who]; const acts = actors(s.npc);
+  const beats = [{ card: PEOPLE[who].name, sub: s.title }];
+  s.acts.forEach((a, i) => {
+    const me = a.away ? null : `${a.grown ? 'xiaG' : 'xia'}_${who}`;
+    const st = stage(a.lines.map((l) => parse(l)), `xia:${a.scene}`, s.title, acts, me, a.grown ? GROWN_KEY : NAME_KEY, true);
+    Object.assign(st[0], { newAct: i === 0, tone: a.tone ?? (i < s.acts.length - 1 ? 'hush' : '') });
+    beats.push(...st);
+  });
   return play('xia:story', { title: s.title, subtitle: `${PEOPLE[who].name}的過去`, endTitle: `《${s.title}》`, endNote: '一起吃了五次飯，他才說起這件事。', beats }, acts);
 }
