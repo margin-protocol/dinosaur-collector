@@ -20,12 +20,12 @@ const KEY = 'siang-collector:v1';
     localStorage.setItem('siang-collector:residents:v1', JSON.stringify(['001', '003', '004'])); localStorage.setItem('siang-collector:player-name:v1', '小魚');
   });
 
-  // ── 隔天打開首頁：在場的那位自己說，叫得出名字、說得出地點，放在左右按鈕中間
+  // ── 隔天打開首頁：在場的那位自己說，叫得出名字、說得出地點，不超出畫面、不蓋到腳邊的照顧列
   await p.reload(); await shut();
   const said = p.locator('.resident-bubble.is-recall'); await said.waitFor();
   assert.match(await said.textContent(), /^小魚，昨天(去|在)便利商店/); assert.equal(await p.locator('.resident-slot:has(.is-recall)').getAttribute('data-character'), '003');
-  const box = await p.evaluate(() => { const r = document.querySelector('.is-recall').getBoundingClientRect(); const all = (q) => [...document.querySelectorAll(q)].map((e) => e.getBoundingClientRect()).filter((o) => o.width); return { left: r.left - Math.max(0, ...all('.room-snack').map((o) => o.right)), right: Math.min(innerWidth, ...all('.room-letter').map((o) => o.left)) - r.right, top: r.top, size: getComputedStyle(document.querySelector('.is-recall')).fontSize }; });
-  assert.ok(box.left >= 0 && box.right >= 0 && box.top > 0, JSON.stringify(box)); assert.equal(box.size, '14px');
+  const box = await p.evaluate(() => { const r = document.querySelector('.is-recall').getBoundingClientRect(); return { left: r.left, right: innerWidth - r.right, bottom: document.getElementById('home-care').getBoundingClientRect().top - r.bottom, top: r.top, size: getComputedStyle(document.querySelector('.is-recall')).fontSize }; });
+  assert.ok(box.left >= 0 && box.right >= 0 && box.bottom >= 0 && box.top > 0, JSON.stringify(box)); assert.equal(box.size, '14px');
   let s = await save(); assert.equal(s.recall.last, '2026-12-23'); assert.deepEqual(s.recall.next.map((e) => e.no), ['MO-001'], '說過的拿掉，其他的還在');
   // 按「看圖鑑」到她的居民頁
   await p.click('.resident-dex'); await p.locator('#dex-detail[open]').waitFor();

@@ -26,7 +26,7 @@ for(let i=0;i<6;i++) await pet();
 let s=await save();assert.equal(s.bonus.pets.count,5);assert.equal(s.energy,10);
 assert(await p.locator('.resident-bubble').count()>=1);
 // snack drag ×4 → 3 rewarded
-const snack=p.locator('#snack');
+const snack=p.locator('#snack');await snack.scrollIntoViewIfNeeded(); // 布丁在她們腳邊（12/23 照顧列），教學卡還在的時候要往下滑一點
 const drag=async()=>{const a=await snack.boundingBox();const t=await doll.boundingBox();await p.mouse.move(a.x+a.width/2,a.y+a.height/2);await p.mouse.down();await p.mouse.move(t.x+t.width/2,t.y+t.height/2,{steps:8});await p.mouse.up();await p.waitForTimeout(300);if(await p.locator('#bond-up[open]').count()){await p.click('#bond-up-ok');await p.waitForTimeout(200);}};
 for(let i=0;i<4;i++) await drag();
 s=await save();assert.equal(s.bonus.snacks.count,3);assert.equal(s.energy,35,'snacks +15, plus Lv.2 bond reward +10');

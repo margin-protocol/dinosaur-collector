@@ -7,21 +7,58 @@ body[data-view="home"] .app { height:auto; min-height:max(760px,100svh); overflo
 .home-heading h1 { font:400 28px/1.5 var(--font-display); letter-spacing:.12em; margin:8px 0 3px; }
 .home-heading p { font:12px var(--font-display); color:var(--pearl); letter-spacing:.12em; margin:0; }
 .companion-room { position:relative; min-height:360px; overflow:hidden; overflow:clip; }
-.residents-entry,.room-letter { position:absolute; z-index:6; border:0; background:none; padding:6px; display:flex; align-items:center; gap:8px; min-height:46px; color:var(--ivory); font:13px var(--font-display); }
-.residents-entry { right:0; top:8px; }
-.residents-entry small { display:block; text-align:left; margin-top:3px; font:10px var(--font-body); letter-spacing:.16em; color:var(--pearl); }
-.residents-entry svg,.room-letter svg { width:23px; height:23px; stroke:currentColor; stroke-width:1.3; stroke-linecap:round; stroke-linejoin:round; }
-.room-letter { top:68px; right:0; font-size:11px; }
-.room-letter svg { width:20px; height:20px; }
-.room-gift { top:114px; color:#ffd9a8; animation:gift-glow 2.4s ease-in-out infinite; }
-@keyframes gift-glow { 50% { filter:drop-shadow(0 0 6px #ffcf8a); } }
-.explore-pill { position:absolute; z-index:6; left:0; top:8px; display:flex; align-items:center; gap:8px; min-height:46px; padding:6px 14px 6px 10px; border:1px solid #c9a8ff66; border-radius:999px; background:#2a2236cc; color:var(--ivory); text-align:left; box-shadow:0 0 14px #b48cff33; }
-.explore-pill svg { width:22px; height:22px; stroke:#d9c2ff; stroke-width:1.4; flex:none; }
-.explore-pill b { display:block; font:400 14px var(--font-display); letter-spacing:.08em; }
-.explore-pill small { display:block; font:10px var(--font-body); color:var(--pearl); letter-spacing:.04em; }
-.explore-pill.is-fresh { animation:gift-glow 2.4s ease-in-out infinite; }
-.explore-pill:disabled { opacity:.6; }
-@media (prefers-reduced-motion:reduce) { .room-gift, .explore-pill.is-fresh { animation:none; } }
+/* ── 首頁入口（湘 12/23 選 A）：房間裡只剩她們。要碰到她們的三件事排在腳邊（.home-care），其他入口都是書架上的書（.home-shelf） */
+.home-care { position:relative; z-index:6; min-width:0; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(max-content,1fr); border-top:1px solid color-mix(in srgb, var(--t-line) 60%, transparent); }
+.care-btn { position:relative; display:flex; align-items:center; justify-content:center; gap:6px; min-width:0; min-height:46px; padding:0 4px; border:0; background:none; color:var(--t-text); font:13px/1.3 var(--font-display); white-space:nowrap; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.care-btn:not([hidden]) ~ .care-btn::before { content:""; position:absolute; left:0; top:0; bottom:0; border-left:1px solid color-mix(in srgb, var(--t-line) 45%, transparent); }
+.care-btn svg { flex:none; width:18px; height:18px; stroke:currentColor; stroke-width:1.3; stroke-linecap:round; stroke-linejoin:round; }
+.care-btn__icon { flex:none; font-size:17px; line-height:1; font-style:normal; }
+.care-btn small { font:12px var(--font-body); font-variant-numeric:tabular-nums; letter-spacing:.04em; color:var(--t-accent); }
+#resident-count { word-spacing:-.18em; }
+.care-btn.is-spent { color:var(--t-muted); }
+.care-btn:active { background:color-mix(in srgb, var(--t-selected) 55%, transparent); }
+.care-btn:focus-visible { outline:2px solid var(--t-accent); outline-offset:-3px; }
+@media (hover:hover) { .care-btn:hover { background:color-mix(in srgb, var(--t-selected) 35%, transparent); } }
+@media (max-width:339px) { .care-btn { gap:4px; font-size:12px; } .care-btn svg { width:16px; height:16px; } .care-btn__icon { font-size:15px; } }
+
+/* 書架：一本 44px 寬，高度和書皮顏色每本固定（--h、--tone），主題換了就跟著換。有新東西的那本抽出來一截（--out），數字是夾在書上的書籤 */
+.home-shelf { --x:26px; position:relative; z-index:6; min-width:0; margin:0 calc(-1 * max(var(--x), env(safe-area-inset-right))) 0 calc(-1 * max(var(--x), env(safe-area-inset-left))); } /* --x＝.app 左右的留白，手機上書架拉到螢幕邊 */
+.home-shelf__row { display:flex; align-items:flex-end; gap:3px; height:112px; padding:0 var(--x); scroll-padding:0 var(--x); overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; scrollbar-width:none; border-bottom:1px solid var(--t-line); }
+.home-shelf__row::-webkit-scrollbar { display:none; }
+@media (max-width:374px) { .home-shelf { --x:22px; } }
+.book { --h:86px; --out:0px; --tone:var(--t-raised); position:relative; flex:0 0 44px; height:calc(var(--h) + var(--out)); display:flex; align-items:center; justify-content:center; padding:0; border:1px solid color-mix(in srgb, var(--t-line) 70%, transparent); border-bottom:0; border-radius:3px 3px 0 0; background:var(--tone); color:var(--t-text); cursor:pointer; -webkit-tap-highlight-color:transparent; transition:height .24s ease-out; }
+#daily-gift { --h:88px; --tone:var(--t-selected); }
+#home-letter { --h:84px; --tone:var(--t-panel); }
+#home-ocean { --h:90px; }
+#home-wheel { --h:84px; }
+#explore { --h:90px; --tone:var(--t-selected); }
+#home-errand { --h:82px; }
+#home-dice { --h:88px; }
+#home-sudoku { --h:84px; --tone:var(--t-panel); }
+#home-xia { --h:80px; --tone:var(--t-selected); }
+#home-ribbon { --h:90px; }
+.book.is-fresh,.book:has(.book__n:not([hidden])) { --out:14px; }
+/* 書背上下的細線 */
+.book::before,.book::after { content:""; position:absolute; left:0; right:0; border:0 solid color-mix(in srgb, var(--t-line) 80%, transparent); pointer-events:none; }
+.book::before { top:9px; height:4px; border-width:1px 0; }
+.book::after { bottom:9px; border-top-width:1px; }
+.book__t { writing-mode:vertical-rl; margin-top:4px; font:15px/1 var(--font-display); letter-spacing:.14em; white-space:nowrap; }
+:is(#home-ocean,#explore,#home-ribbon) .book__t { letter-spacing:.04em; }
+.book:has(.book__n:not([hidden])) .book__t { margin-top:14px; letter-spacing:.06em; }
+.book__n { position:absolute; top:-1px; right:5px; box-sizing:border-box; min-width:16px; min-height:21px; padding:4px 2px 6px; clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 4px),0 100%); background:var(--t-accent); color:var(--t-bg); font:12px/1 var(--font-body); font-style:normal; font-variant-numeric:tabular-nums; text-align:center; }
+.book.is-spent { color:var(--t-muted); }
+.book:active { --out:6px; }
+.book.is-fresh:active,.book:has(.book__n:not([hidden])):active { --out:18px; }
+.book:focus-visible { outline:2px solid var(--t-accent); outline-offset:-4px; }
+.book:disabled { color:var(--t-muted); cursor:progress; }
+@media (hover:hover) { .book:hover:not(:disabled) { --out:6px; } .book.is-fresh:hover:not(:disabled),.book:has(.book__n:not([hidden])):hover { --out:18px; } }
+/* 今天的探索禮物（湘 11/25 選 B）：剛收到時抽出來 8 秒，書名換成收到什麼（「縣市蛋 ✓」），之後放回去 */
+.book__tag { display:none; margin-top:4px; writing-mode:vertical-rl; text-orientation:upright; font:15px/1 var(--font-display); letter-spacing:.04em; white-space:nowrap; color:var(--t-accent); }
+.book.is-gifted.is-flash { --out:14px; }
+.book.is-gifted.is-flash .book__t { display:none; }
+.book.is-gifted.is-flash .book__tag { display:block; }
+@media (min-width:481px) { .home-shelf__row { padding:0; } .home-shelf__row::before,.home-shelf__row::after { content:""; flex:1 0 0; min-width:0; } }
+@media (prefers-reduced-motion:reduce) { .book { transition:none; } }
 .residents-dialog.county-call { text-align:center; }
 .county-call__eyebrow { display:block; font:9px var(--font-body); letter-spacing:.22em; color:var(--pearl); }
 .county-call__img { display:block; width:150px; height:150px; margin:10px auto 2px; object-fit:contain; }
@@ -40,9 +77,8 @@ body[data-view="home"] .app { height:auto; min-height:max(760px,100svh); overflo
 .resident-name { position:absolute; bottom:calc(var(--actor) * 0.035 - 6px); left:50%; transform:translateX(-50%); font:10px var(--font-display); white-space:nowrap; color:var(--pearl); text-shadow:0 1px 6px #14131d; }
 .resident-lanes[data-count="2"] .resident-slot,.resident-lanes[data-count="3"] .resident-slot { width:60%; --actor:clamp(185px,58vw,245px); }
 .resident-lanes[data-count="2"] .resident-slot--0,.resident-lanes[data-count="3"] .resident-slot--0 { left:36%; z-index:3; }
-/* 會動的居民連檯燈、沙發一起，往左站一點，檯燈才不會被右邊那排按鈕蓋住點不到 */
-.resident-slot.is-scene { left:5%; }
-.resident-lanes[data-count="2"] .resident-slot--0.is-scene,.resident-lanes[data-count="3"] .resident-slot--0.is-scene { left:25%; }
+/* 連檯燈、沙發一起的居民比較寬，一個人住的時候往左站一點，右邊才不會被切掉 */
+.resident-slot.is-scene { left:14%; }
 .resident-lanes[data-count="2"] .resident-slot--1,.resident-lanes[data-count="3"] .resident-slot--1 { left:-5%; bottom:58px; z-index:2; }
 .resident-lanes[data-count="3"] .resident-slot--2 { left:24%; bottom:140px; z-index:1; --actor:clamp(160px,49vw,210px); }
 /* 名牌不被擋住（12/1，先用 B 版；A／B 截圖給湘挑）：左邊那位的名牌被小恐龍擋住、後排那位的被前排擋住，往旁邊挪一點，再加一層淡淡的底色 */
@@ -113,7 +149,6 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .btn--danger { background:#5a2030 !important; color:#ffe1e8 !important; border:1px solid #c35a73 !important; }
 .cloud-status { min-height:20px; font-size:12px; color:#f4c6db; white-space:pre-line; }
 
-.room-letter { position:absolute; }
 .letter-badge { position:absolute; top:4px; left:20px; min-width:16px; height:16px; padding:0 4px; border-radius:999px; background:#e2566f; color:#fff; font:700 10px/16px var(--font-body); font-style:normal; text-align:center; }
 .letter-list { display:grid; gap:8px; margin:6px 0; }
 .letter-item { width:100%; display:grid; grid-template-columns:28px 1fr auto; align-items:center; gap:10px; padding:10px 12px; min-height:56px; border:1px solid #65576f; border-radius:8px; background:#292633; color:var(--ivory); text-align:left; font:14px var(--font-display); }
@@ -131,10 +166,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .letter-star-toggle[aria-pressed="true"] { background:#f2c25a2e; border-color:#d9a94a; }
 .letter-read__title { margin:0 0 6px; font:400 18px var(--font-display); letter-spacing:.1em; text-align:center; }
 
-.explore-pill.is-compact { padding:0; width:40px; height:40px; min-height:40px; justify-content:center; border-radius:50%; box-shadow:none; opacity:.75; }
-.explore-pill.is-compact span { display:none; }
-.dino-task { position:absolute; z-index:6; left:0; top:62px; width:min(64%, 250px); display:flex; align-items:center; gap:8px; padding:8px 8px 8px 10px; border:1px solid #9fe3d966; border-radius:14px; background:#1b2a2acc; color:var(--ivory); }
-.explore-pill.is-compact ~ .dino-task { top:56px; }
+.dino-task { position:relative; width:min(64vw, 250px); display:flex; align-items:center; gap:8px; padding:8px 8px 8px 10px; border:1px solid #9fe3d966; border-radius:14px; background:#1b2a2acc; color:var(--ivory); }
 .dino-task__icon { font-size:20px; }
 .dino-task__body { flex:1; min-width:0; display:grid; gap:1px; }
 .dino-task__body b { font:400 12px var(--font-display); letter-spacing:.1em; color:var(--hud); }
@@ -143,10 +175,6 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .dino-task__btn { min-height:36px; padding:0 12px; display:inline-flex; align-items:center; border-radius:10px; background:#e9e2ee; color:#2a2333; font:13px var(--font-display); white-space:nowrap; cursor:pointer; }
 .dino-task__skip { width:28px; height:28px; border:0; background:none; color:var(--silver); font-size:18px; }
 
-.room-snack { top:112px; right:6px; width:46px; height:46px; min-height:46px; justify-content:center; gap:0; padding:0; border-radius:50%; background:none; border:0; box-shadow:none; touch-action:none; }
-.room-snack small { position:absolute; top:-2px; right:-2px; }
-.snack-icon { font-size:30px; line-height:1; filter:drop-shadow(0 3px 5px #000a); }
-.room-snack small { min-width:16px; height:16px; padding:0 4px; border-radius:999px; background:#ffffff22; font:10px/16px var(--font-body); text-align:center; }
 .snack-ghost { position:fixed; z-index:60; font-size:34px; transform:translate(-50%,-60%); pointer-events:none; filter:drop-shadow(0 4px 8px #0008); }
 .ambience { position:absolute; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
 /* Fade to transparent before every room edge to avoid a rectangular tint. */
@@ -180,7 +208,6 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .ach__num { font:10px var(--font-mono) !important; color:var(--silver) !important; }
 .ach__claim { min-height:36px; padding:0 12px; border:0; border-radius:10px; background:#e9e2ee; color:#2a2333; font:13px var(--font-display); white-space:nowrap; }
 .ach__reward { font:11px var(--font-mono); color:var(--rose-metal); white-space:nowrap; }
-.room-gift:not([hidden]) ~ .room-snack { top:160px; }
 
 .ach-grid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
 .ach-tile { display:flex; flex-direction:column; align-items:center; gap:4px; min-height:104px; padding:10px 6px 8px; border:1px solid #4a4155; border-radius:12px; background:#221f2a; color:var(--ivory); text-align:center; }
@@ -278,9 +305,6 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 @keyframes dex-pop { from { opacity:0; scale:.8; } to { opacity:1; scale:1; } }
 
 /* 派小湘出門 */
-.room-errand { top:160px; }
-.room-gift:not([hidden]) ~ .room-errand { top:206px; }
-.room-errand.is-back { color:#ffd9a8; animation:gift-glow 2.4s ease-in-out infinite; }
 .errand-active { display:grid; gap:10px; margin-bottom:6px; }
 .errand-trip { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:10px; padding:10px 12px; border-radius:14px; background:#ffffff0d; border:1px solid #ffffff1a; }
 .errand-trip.is-back { border-color:#ffd9a899; background:#ffd9a814; }
@@ -387,11 +411,6 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .wheel-result { min-height:2.8em; margin:10px 0 2px; font-size:14px; line-height:1.5; }
 .wheel-total { margin:0; font-size:11px; opacity:.6; }
 
-/* 首頁的轉盤入口 */
-.room-wheel { top:206px; }
-.room-gift:not([hidden]) ~ .room-wheel { top:252px; }
-/* 骰命之書捷徑（湘 11/29）：轉盤下面一格 */
-.room-wheel.is-spent { opacity:.55; }
 
 /* 小湘好感度 */
 .dex-bond { margin:12px 0 4px; padding:12px 14px; border-radius:16px; background:#ffffff0b; border:1px solid #f0a8c033; text-align:left; }
@@ -918,24 +937,14 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .archive-locked-chip { display:grid; gap:1px; padding:7px 10px; border-radius:10px; border:1px dashed #e3b6a033; background:#00000026; opacity:.7; min-width:0; }
 .archive-locked-chip b { font-size:12px; font-weight:500; color:#f6e6dcb3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .archive-locked-chip small { font-size:10.5px; color:#f6e6dc80; }
-/* 首頁左邊一排：探索、小恐龍委託、布丁，三顆一樣大（湘 11/20） */
+/* 房間左上角：只留臨時的東西（小恐龍的委託、剛收到的新蛋） */
 .room-left { position:absolute; z-index:6; left:0; top:8px; display:flex; flex-direction:column; align-items:flex-start; gap:10px; pointer-events:none; }
 .room-left > * { pointer-events:auto; }
-.room-left > .explore-pill, .room-left > .dino-task, .room-left > .room-snack { right:auto !important; position:relative; left:auto !important; top:auto !important; margin:0; }
 .room-left > [hidden] { display:none !important; }
-.room-left .explore-pill.is-compact, .room-left .dino-task.is-mini, .room-left .room-snack { width:44px; height:44px; min-height:44px; padding:0; border-radius:50%; justify-content:center; align-items:center; opacity:1; box-shadow:none; }
+.room-left .dino-task.is-mini { width:44px; height:44px; min-height:44px; padding:0; border-radius:50%; justify-content:center; align-items:center; box-shadow:none; }
 .room-left .dino-task.is-mini .dino-task__icon { width:100%; height:100%; font-size:21px; }
-.room-snack { position:relative; display:flex; border:1px solid #c9a8ff66; background:#2a2236cc; color:var(--ivory); touch-action:none; }
-.room-snack .snack-icon { font-size:23px; filter:none; }
-.room-snack small { position:absolute; top:-5px; right:-5px; min-width:17px; height:17px; padding:0 4px; border-radius:999px; background:var(--t-light, #ffd9a8); color:var(--t-ink, #2a2333); border:1px solid var(--t-accent, #b0405e); font:600 10px/15px var(--font-body); text-align:center; }
-.room-left .explore-pill.is-compact svg { width:21px; height:21px; }
-/* 小恐龍委託的數字跟布丁同款：淺底、深字、描邊，放右上角（湘 11/21） */
+/* 小恐龍委託的數字：淺底、深字、描邊，放右上角（湘 11/21） */
 .room-left .dino-task.is-mini .dino-task__icon i { top:-5px; right:-5px; bottom:auto; min-width:17px; height:17px; padding:0 4px; border-radius:999px; background:var(--t-light, #ffd9a8); color:var(--t-ink, #2a2333); border:1px solid var(--t-accent, #b0405e); font:600 10px/15px var(--font-body); text-align:center; white-space:nowrap; box-sizing:border-box; }
-/* 布丁搬走後，右邊一排往上補 */
-.room-errand { top:114px; } .room-gift:not([hidden]) ~ .room-errand { top:160px; }
-.room-wheel { top:160px; } .room-gift:not([hidden]) ~ .room-wheel { top:206px; }
-/* 骰命之書捷徑（湘 11/29）：緊貼在轉盤下面一格 */
-.room-dice { top:206px; } .room-gift:not([hidden]) ~ .room-dice { top:252px; }
 /* 多句的字一行一行排（setParas）：故事段落之間留一點空，短評／提示每句一行（11/20） */
 .para { display:block; }
 :is(.battle-story,.errand-story p) .para + .para { margin-top:.55em; }
@@ -989,7 +998,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .card-box__card.has-dupes { border-color:var(--t-accent); }
 /* 三位入住時房間長高一點，最上面那位的頭不會被切掉；上下也不再裁切，只裁左右（湘 11/20） */
 .companion-room { overflow-x:clip; overflow-y:visible; }
-.companion-room:has(.resident-lanes[data-count="3"]) { min-height:420px; }
+.companion-room:has(.resident-lanes[data-count="3"]) { min-height:clamp(360px, 43vw + 206px, 392px); } /* 後排那位的頭頂剛好在「今天的事」下面；高度讓給腳邊那一列，「培育」的位置才不會往下掉 */
 /* 月簽到（湘 11/20） */
 .checkin-week, .checkin-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
 .checkin-week { margin-bottom:4px; font-size:11px; text-align:center; opacity:.65; }
@@ -1198,11 +1207,6 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .team-glance .team-glance__face em { right:6px; bottom:auto; top:4px; }
 .team-glance .team-glance__face small { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:11px var(--font-body); }
 .team-glance .team-glance__face.is-max { box-shadow:inset 0 0 0 1.5px var(--t-accent); }
-/* 今天的探索禮物收過了：圓鈕旁邊一張小標籤寫收到什麼（湘 11/25 選 C） */
-.explore-pill__tag { display:none; }
-/* 標籤只在剛收到禮物時亮 8 秒，之後收起不擋畫面（湘 11/25 選 B） */
-.explore-pill.is-gifted.is-compact.is-flash .explore-pill__tag { display:block; position:absolute; left:calc(100% + 6px); top:50%; transform:translateY(-50%); padding:3px 9px; border-radius:999px; background:var(--t-panel, #2a2236cc); border:1px solid var(--t-accent, #f4c6db); color:var(--t-text, var(--ivory)); font:11px/1.5 var(--font-body); font-style:normal; white-space:nowrap; }
-.explore-pill.is-gifted.is-compact .explore-pill__tag::before { content:'🎁 '; }
 
 /* ── 異世活動（2.0 · 墨痕江湖）：跟著主題色，不用整片黑底；朱紅只用在印章和小重點 */
 .event-hub { --cinnabar:#c2413a; --ink-gold:#b08a4e; }
@@ -1598,9 +1602,10 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .errand-siangs.boost-c .battle-siangs__head { display:block; }
 
 /* 布丁拖曳：Android 長按不要叫出選字／圖片選單（11/29） */
-.room-snack { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
-.room-snack > * { pointer-events:none; }
-.room-snack.is-holding { transform:scale(1.12); transition:transform .12s ease; }
+#snack { touch-action:none; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+#snack > * { pointer-events:none; }
+#snack .care-btn__icon { transition:transform .12s ease; }
+#snack.is-holding .care-btn__icon { transform:scale(1.3); }
 .battle-train,.battle-stage,.kitchen-feed,.errand-album__more,.fold-head,.siang-roster,.kitchen-feed__series,#card-box-summary,#cookbook-toggle { scroll-margin-top:12px; }
 
 /* 選隊排序（玩家 11/29）：膠囊沿用特訓 .train-groups__seg */
@@ -1650,12 +1655,6 @@ img.shop-card__ic { width:36px; height:36px; object-fit:contain; }
 .shop-bouquet-who img { filter:none; opacity:1; }
 .shop-bouquet-who b { font:500 11px var(--font-display); }
 .shop-bouquet-who small { font-size:10px; color:var(--t-muted,#d6cadc); }
-/* 世界愛滋日《與你同席》（湘 12/1）：首頁紅絲帶捷徑，接在骰命下面一格 */
-.room-ribbon { top:252px; color:#ff8a9a; }
-.room-gift:not([hidden]) ~ .room-ribbon { top:298px; }
-.room-dice[hidden] ~ .room-ribbon { top:206px; }
-.room-gift:not([hidden]) ~ .room-dice[hidden] ~ .room-ribbon { top:252px; }
-.room-ribbon svg { stroke:#ff8a9a; }
 
 /* 餐桌彈窗：自己一套暖色紙張，不跟主題變 */
 .ribbon-table { --rb-red:#c42a43; --rb-red-soft:#f3c9cf; --rb-ink:#3d2b2c; --rb-sub:#8a6b66; --rb-paper:#fbf5ee; --rb-cloth:#f4e6d6;
@@ -1937,12 +1936,6 @@ img.shop-card__ic { width:36px; height:36px; object-fit:contain; }
 @keyframes nl-runaway-caught { 0% { scale: 1; } 40% { scale: 1.18; } 100% { scale: 0; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .nl-runaway img { animation: none; } }
 .nl-snow__back { display: block; margin: 2px 0 6px; font-size: 12px; color: var(--t-text, inherit); opacity: .72; }
-/* 每日數獨捷徑（湘 12/8）：骰命下面一格；紅絲帶再往下讓一格 */
-.room-sudoku { top:252px; } .room-gift:not([hidden]) ~ .room-sudoku { top:298px; }
-.room-dice[hidden] ~ .room-sudoku { top:206px; } .room-gift:not([hidden]) ~ .room-dice[hidden] ~ .room-sudoku { top:252px; }
-.room-sudoku:not([hidden],[data-locked]) ~ .room-ribbon { translate:0 46px; }
-.room-wheel[data-locked] ~ :is(.room-dice,.room-ribbon) { translate:0 -46px; } /* 轉盤還沒打開（解鎖表）：下面的往上補一格 */
-.room-sudoku.is-spent { opacity:.55; }
 /* 首頁戴徽章（湘 12/8 選 A）：#home-badge 在「書頁之間」和稱號膠囊中間 */
 .home-badge { position:relative; display:inline-grid; place-items:center; padding:0; margin:3px 0 0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .home-badge::after { content:""; position:absolute; inset:-9px -3px; }

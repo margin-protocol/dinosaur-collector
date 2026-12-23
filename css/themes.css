@@ -165,9 +165,9 @@ body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var
 :root[data-theme="seawindow"] body[data-view="home"]::before { content:'Five for my friend beneath the sea,'; position:fixed; z-index:-1; pointer-events:none; left:0; right:0; bottom:84px; text-align:center; color:#7fe0d255; font:italic 500 17px 'Cormorant Garamond',serif; letter-spacing:.06em; }
 [data-palette="seawindow"] :is(.theme-choice__preview,.shop-theme__pv) { background:url('../assets/scene/tide-window-thumb.webp') center / cover; }
 :is([data-palette="mistharbor"],[data-palette="seawindow"]) .shop-theme__pv i { display:none; }
-:root:is([data-theme="mistharbor"],[data-theme="seawindow"]) :is(.topbar,.home-heading,.companion-room) :is(h1,h2,p,span,small,b,.resident-name,.bubble__text,.room-empty) { text-shadow:0 0 2px var(--t-bg),0 0 6px var(--t-bg),0 0 10px var(--t-bg); }
+:root:is([data-theme="mistharbor"],[data-theme="seawindow"]) :is(.topbar,.home-heading,.companion-room,.home-care) :is(h1,h2,p,span,small,b,.resident-name,.bubble__text,.room-empty) { text-shadow:0 0 2px var(--t-bg),0 0 6px var(--t-bg),0 0 10px var(--t-bg); }
 /* 背景圖比較花：字加一圈底色光暈，看得清楚（湘 11/29） */
-:root:is([data-theme="island"],[data-theme="dragon"],[data-theme="tingyun"]) :is(.topbar,.home-heading,.companion-room) :is(h1,h2,p,span,small,b,.resident-name,.bubble__text,.room-empty) { text-shadow:0 0 2px var(--t-bg),0 0 6px var(--t-bg),0 0 10px var(--t-bg); }
+:root:is([data-theme="island"],[data-theme="dragon"],[data-theme="tingyun"]) :is(.topbar,.home-heading,.companion-room,.home-care) :is(h1,h2,p,span,small,b,.resident-name,.bubble__text,.room-empty) { text-shadow:0 0 2px var(--t-bg),0 0 6px var(--t-bg),0 0 10px var(--t-bg); }
 .theme-choice.is-locked { opacity:.72; }
 .theme-choice.is-locked .theme-choice__preview { filter:grayscale(.6); }
 /* Preserve the original art and semantic target colours: no filters on characters, eggs or wish gems. */
@@ -182,8 +182,8 @@ body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var
 .view--incubate #cultivate:active,.research-primary:active:not(:disabled),.growth-claim:active:not(:disabled),#tutorial-action:active { background:var(--t-selected); border-color:var(--t-accent); }
 @media(hover:hover) { .growth-claim:hover:not(:disabled) { background:var(--t-selected); border-color:var(--t-accent); } }
 .back-button,.close-button { background:var(--t-raised); color:var(--t-text); }
-.center-button,.explore-pill,.dino-task,.room-snack,.egg-request { background:var(--t-panel); border-color:var(--t-line); color:var(--t-text); }
-.explore-pill svg,#chip-energy .chip__icon svg,#chip-fossil .chip__icon svg { stroke:var(--t-accent); }
+.center-button,.dino-task,.egg-request { background:var(--t-panel); border-color:var(--t-line); color:var(--t-text); }
+#chip-energy .chip__icon svg,#chip-fossil .chip__icon svg { stroke:var(--t-accent); }
 .cloud-form input,#postcard-text,.chapter-history select { background:var(--t-bg); border-color:var(--t-line); color:var(--t-text); }
 .btn--quiet { background:none; color:var(--t-muted); border-color:var(--t-line); }
 .errand-trip .errand-trip__recall,.errand-recall__no { border-color:var(--t-line) !important; }
@@ -232,7 +232,7 @@ body[data-view="incubate"] { background-image:linear-gradient(var(--t-scene),var
 :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) :is(.room-empty,.resident-name,.bubble__text,.wish-dialogue p) { text-shadow:none; }
 :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) :is(.ach-tile.is-ready,.bingo-cell.is-line) { background:var(--t-selected); color:var(--t-text); }
 :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .ach-tile.is-ready small { color:var(--t-accent); }
-:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) :is(.room-gift,.letter-new,.incubation-omen) { color:var(--t-accent); }
+:root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) :is(.letter-new,.incubation-omen) { color:var(--t-accent); }
 :root:is([data-theme="cream"],[data-theme="sakura"],[data-theme="daylight"],[data-theme="seasalt"],[data-theme="island"],[data-theme="tingyun"],[data-theme="yanyu"]) .topbar__brand { color:var(--t-text); }
 
 .online { color:var(--t-muted); }
@@ -247,7 +247,7 @@ html { background:var(--t-bg); }
 .bond-up__unlock,.dex-bond__unlocks b { color:var(--t-accent); }
 /* Travel labels must stay readable on light palettes as well. */
 .errand-place small,.errand-trip small,.postcard-kind small { color:var(--t-muted); }
-.errand-story b,.room-errand.is-back { color:var(--t-accent); }
+.errand-story b { color:var(--t-accent); }
 .errand-story,.errand-pick { background:var(--t-raised); border-color:var(--t-line); }
 .errand-place[aria-pressed="true"],.errand-siang[aria-pressed="true"] { background:var(--t-selected); border-color:var(--t-accent); }
 

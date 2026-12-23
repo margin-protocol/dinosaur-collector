@@ -13,18 +13,7 @@ await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.clos
 // 先點一下 005，讓她今天只剩 14
 await p.locator('.resident-slot[data-character="005"] .resident-static').click();await p.waitForTimeout(600);
 await p.locator('#bond-all').waitFor();assert.equal(await p.textContent('#bond-all-left'),'44');
-if(process.env.SHOT){
-  for(const v of (process.env.VARIANTS||'A').split(',')){
-    // 預覽用：B＝右邊一排（跟紙條、轉盤同款），C＝左邊長膠囊（跟探索附近同款）
-    await p.evaluate(v=>{const btn=document.getElementById('bond-all');
-      if(v==='B'){const w=document.getElementById('home-wheel');btn.className='room-letter';btn.style.top=(w.offsetTop+46)+'px';btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>摸摸</span><i class="letter-badge">44</i>';document.getElementById('companion-room').append(btn);}
-      if(v==='C'){btn.className='explore-pill';btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span><b>一鍵摸摸</b><small>三位今天還能 ♡+44</small></span>';}
-    },v);
-    await p.waitForTimeout(300);await p.evaluate(()=>scrollTo(0,0));
-    await p.screenshot({path:`${process.env.SHOT}-${v}.png`});
-    await p.reload();await p.waitForTimeout(1300);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
-  }
-}
+if(process.env.SHOT){await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:`${process.env.SHOT}.png`});}
 const before=await save();const e0=before.energy;
 await p.click('#bond-all');await p.waitForTimeout(800);
 const s=await save();

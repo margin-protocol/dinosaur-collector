@@ -376,6 +376,8 @@ function renderResources() {
   $('chip-fossil').setAttribute('aria-label', `化石碎片 ${state.fossils}：打開化石交換所`);
 }
 
+// 首頁書架上的書：書籤的數字和現在的狀態也讀得到（報讀名稱＝書名：狀態）
+function shelfLabel(id, name, note) { $(id).setAttribute('aria-label', note ? `${name}：${note}` : name); }
 function renderHome() {
   const egg = eggDef(state.egg.id);
   if (!eggView || displayedEggId !== egg.id) {
@@ -446,6 +448,7 @@ function renderHome() {
   ambience(homeAmbience());
   $('snack').hidden = !ids.length;
   $('snack-left').textContent = Math.max(0, snacksLeft(state, todayKey()));
+  $('snack').classList.toggle('is-spent', snacksLeft(state, todayKey()) <= 0);
   $('snack').setAttribute('aria-label', `布丁，今天還有 ${$('snack-left').textContent} 份：按住拖到小湘身上`);
   syncBondAll(ids);
   const owned = Object.keys(CHARACTERS).filter(no => state.dex[no]);
@@ -497,16 +500,14 @@ function renderHome() {
   guide.dataset.mood = mood;
   $('bubble-cta').hidden = !['wish', 'gift', 'explore', 'wheel'].includes(mode);
   $('bubble-cta').textContent = { gift: giftReady(state, todayKey()) ? '領取見面禮 ›' : '簽到 ›', explore: '探索附近 ›', wheel: '轉轉盤 ›' }[mode] || '看今日願望 ›';
-  $('daily-gift').hidden = !giftDue(); $('daily-gift').lastElementChild.textContent = giftReady(state, todayKey()) ? '見面禮' : '簽到';
+  $('daily-gift').hidden = !giftDue(); $('daily-gift-label').textContent = giftReady(state, todayKey()) ? '見面禮' : '簽到'; shelfLabel('daily-gift', $('daily-gift-label').textContent, '今天的還沒領');
   const exploredToday = state.bonus.explored === todayKey();
   $('explore').classList.toggle('is-fresh', firstHatched && !exploredToday);
   const gift = exploredToday ? todayGift(state) : null;
   $('explore').classList.toggle('is-gifted', Boolean(gift)); // 今天的探索禮物收過了（湘 11/25 選 C）
   $('explore').classList.toggle('is-flash', Boolean(gift) && Date.now() < giftFlashUntil);
-  $('explore').classList.toggle('is-compact', exploredToday && !exploring);
-  $('explore').setAttribute('aria-label', gift ? `探索附近：今天的禮物已收到，${giftLabel(gift)}` : exploredToday ? '探索附近：今天探索過了，可以再試一次' : '探索附近');
-  $('explore-tag').textContent = gift ? `${giftShort(gift)} ✓` : '';
-  if (!exploring) $('explore-sub').textContent = exploredToday ? '今天探索過了，換個地方再試試' : '看看這裡有沒有小湘的訊號';
+  if (!exploring) shelfLabel('explore', '探索附近', gift ? `今天的禮物已收到，${giftLabel(gift)}` : exploredToday ? '今天探索過了，可以再試一次' : '看看這裡有沒有小湘的訊號');
+  $('explore-tag').textContent = gift ? `${giftShort(gift)}✓` : '';
   if ($('bubble-text').textContent !== text) {
     $('bubble-text').textContent = text; $('bubble').classList.toggle('is-long', text.length > 27);
     // 同一句話 10 分鐘內不再自己跳出來（小恐龍插話結束、畫面重畫時不會一直重播）
@@ -2179,7 +2180,7 @@ async function explore({ silent = false } = {}) {
   if (exploring || !firstHatchedNow()) return;
   exploring = true;
   $('explore').disabled = true;
-  $('explore-label').textContent = '感應中…'; $('explore-sub').textContent = '正在確認你在哪裡';
+  $('explore-label').textContent = '感應中…'; shelfLabel('explore', '探索附近', '感應中，正在確認你在哪裡');
   try {
     let pos;
     try { pos = await currentPosition(); }
@@ -2985,7 +2986,7 @@ const LETTER_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h1
 const NOTIFIED_KEY = 'siang-collector:letters-notified:v1'; // 已提醒過的里程碑紙條（不放進遊戲存檔）
 function renderLetterBadge() {
   const n = unreadCount(state, CHARACTERS);
-  $('letter-badge').hidden = !n; $('letter-badge').textContent = n;
+  $('letter-badge').hidden = !n; $('letter-badge').textContent = n; shelfLabel('home-letter', '小湘的紙條', n && `${n} 張還沒讀`);
   let notified = [];
   try { notified = JSON.parse(localStorage.getItem(NOTIFIED_KEY) || '[]'); } catch {}
   const fresh = unlockedMilestones(state, CHARACTERS).filter(m => !notified.includes(m.id) && !state.letters.read.includes(m.id));
@@ -4494,7 +4495,7 @@ function renderErrandBadge() {
   const back = returned(state).length + battlesBack;
   $('errand-badge').hidden = !back; $('errand-badge').textContent = back;
   $('battle-tab-badge').hidden = !battlesBack; $('battle-tab-badge').textContent = battlesBack;
-  $('home-errand').classList.toggle('is-back', back > 0);
+  shelfLabel('home-errand', '派小湘出門', back && `${back} 隊回來了`);
   for (const e of returned(state)) {
     announcedBack ||= new Set();
     if (announcedBack.has(e.id)) continue; announcedBack.add(e.id);
@@ -4947,22 +4948,22 @@ const openOcean = setupOcean({
   onReward: () => { renderResources(); },
 });
 function renderOceanEntry() { $('open-ocean').hidden = !oceanOn(); if (oceanOn()) $('ocean-sub').textContent = oceanSub(state, todayKey(), IS_TEST); renderHomeOcean(); }
-// 首頁瓶中信入口（湘 12/15 系統名「頁外來信」，深海綺譚是第一個故事；瓶子圖湘畫的 assets/ocean/bottle.webp；底下卡片太多 → 放房間左側布丁、愛心那排，用瓶子 emoji；有新瓶子時發藍光，不用紅點）
+// 首頁瓶中信入口（湘 12/15 系統名「頁外來信」，深海綺譚是第一個故事；湘畫的瓶子在頁外來信裡）：12/23 起是書架上的一本，有新瓶子時抽出來、夾書籤
 function renderHomeOcean() {
-  const room = $('home-ocean'); if (!room) return;
+  const book = $('home-ocean'); if (!book) return;
   const on = oceanOn() && state.seenIntro;
-  room.hidden = !on;
+  book.hidden = !on;
   const ready = on && !!nextBottle(state, todayKey(), { test: IS_TEST })?.ready;
-  room.classList.toggle('is-ready', ready);
+  book.classList.toggle('is-ready', ready);
   if ($('ocean-new')) $('ocean-new').hidden = !ready; // 12/17 湘：新信只有淡淡藍光看不出來 → 跟布丁、愛心一樣掛小數字（同色細框，不是紅點）
-  if (on) room.setAttribute('aria-label', `頁外來信：${oceanSub(state, todayKey(), IS_TEST)}`);
+  if (on) shelfLabel('home-ocean', '頁外來信', oceanSub(state, todayKey(), IS_TEST));
 }
 renderOceanEntry();
 $('open-ocean').addEventListener('click', () => { $('function-center').close(); openOcean(); });
 $('home-ocean')?.addEventListener('click', () => openOcean());
 $('open-center').addEventListener('click', renderOceanEntry);
 $('open-sudoku').hidden = !sudokuOn();
-// 首頁捷徑（湘 12/8：放在骰命下面）；今天三種難度都解完就變淡，跟轉盤一樣
+// 首頁書架上的數獨；今天三種難度都解完，書名就變淡，跟轉盤一樣
 function renderHomeSudoku() {
   const el = $('home-sudoku'); if (!el) return;
   el.hidden = !(sudokuOn() && state.seenIntro);
@@ -4974,6 +4975,8 @@ $('home-xia')?.addEventListener('click', () => showView('xia'));
 $('sudoku-dialog').addEventListener('close', renderHomeSudoku);
 $('open-sudoku').addEventListener('click', () => { $('function-center').close(); openSudoku(); });
 $('home-wheel').addEventListener('click', openWheel);
+// 用鍵盤走到只露出一點的那本：書架自己捲過去（手指點的時候不動，免得點到隔壁）
+$('home-shelf').addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
 // 骰命之書有兩本以後（湘 12/10 試玩：潮汐之下藏在研究者手記，第一次都進錯本）：首頁骰命鍵先選要翻哪一本
 function openDiceShelf() {
   if (!tideOn() || !diceOn(state)) return showView(tideOn() ? 'tide' : 'dice');
@@ -5040,15 +5043,9 @@ function homeXuBday(el, add) {
   add(btn);
   btn.addEventListener('click', () => epilogue.play(XU_BDAY_THEATER));
 }
-// 夏宅首頁入口（湘 12/19 選 B1）：平常右側「夏宅」小按鈕；傍晚 5 點後還有哥哥沒回家吃飯，才跳活動卡
+// 夏宅首頁入口（湘 12/19 選 B1）：平常是書架上的一本；傍晚 5 點後還有哥哥沒回家吃飯，才跳活動卡
 function renderHomeXia() {
-  const b = $('home-xia'); if (!b) return;
-  b.hidden = !(state.seenIntro && xiaOn());
-  if (b.hidden) return;
-  // 右側按鈕各自用 top 排，數量會變：接在最後一顆看得到的按鈕下面（首頁沒顯示時量不到就先不動）
-  const base = b.offsetParent?.getBoundingClientRect(); if (!base) return;
-  const tops = [...b.parentElement.querySelectorAll('.room-letter:not([hidden])')].filter(n => n !== b).map(n => n.getBoundingClientRect().top - base.top);
-  if (tops.length) b.style.top = `${Math.max(...tops) + 46}px`;
+  if ($('home-xia')) $('home-xia').hidden = !(state.seenIntro && xiaOn());
 }
 function homeXia(el, add) {
   if (!xiaOn()) return;
@@ -5161,7 +5158,7 @@ function openPvDialog(key, { label, src, poster, note }) {
 function renderWheelBadge() {
   const left = spinsLeft(state);
   $('home-wheel').hidden = !state.seenIntro;
-  $('wheel-badge').hidden = !left; $('wheel-badge').textContent = left;
+  $('wheel-badge').hidden = !left; $('wheel-badge').textContent = left; shelfLabel('home-wheel', '小恐龍轉盤', left ? `今天還能轉 ${left} 次` : '今天轉完了');
   $('home-wheel').classList.toggle('is-spent', !left);
 }
 $('wheel-dialog').addEventListener('close', () => renderWheelBadge());
@@ -5295,7 +5292,7 @@ function syncBondAll(ids = room.residents()) {
   const left = capLeftAll(state, ids, todayKey());
   $('bond-all').hidden = !ids.length || left <= 0;
   $('bond-all-left').textContent = left;
-  $('bond-all').setAttribute('aria-label', `一鍵摸摸：入住的小湘今天的好感一次加滿，還有 ${left} 點`);
+  $('bond-all').setAttribute('aria-label', `摸摸大家：入住的小湘今天的好感一次加滿，還有 ${left} 點`);
 }
 async function bondAll() {
   const nos = room.residents();
@@ -7301,7 +7298,7 @@ function todayItems() {
   if (owned >= DICE_TEAM && diceOn(state) && diceStoryOpen()) { const tix = diceTixLeft(state); if (tix > 0 && tix !== Infinity) add('adventure', 'dice', '翻開《以龍之名》', `冒險卷還有 ${tix} 張，開放到 12/31`, () => showView('dice')); }
   if (tideOn() && owned && state.tide?.eggDay !== today) add('adventure', 'tide', '翻開《潮汐之下》', '今天讀完第一章，送一顆潮汐蛋', () => showView('tide'));
   // 故事
-  if (on('ocean') && !$('home-ocean').hidden && $('home-ocean').classList.contains('is-ready')) add('story', 'ocean', '撿今天的瓶中信', '首頁左邊的漂流瓶', () => openOcean());
+  if (on('ocean') && !$('home-ocean').hidden && $('home-ocean').classList.contains('is-ready')) add('story', 'ocean', '撿今天的瓶中信', '首頁書架上的頁外來信', () => openOcean());
   const unread = unreadCount(state, CHARACTERS); if (unread) add('story', 'letter', '讀一張新紙條', `還有 ${unread} 張沒讀`, () => { const next = allLetters(state, CHARACTERS).find(x => x.kind !== 'intro' && !state.letters.read.includes(x.id)); openLetterBox(); if (next) readLetter(next); });
   if (owned < DICE_TEAM && diceOn(state) && diceStoryOpen()) add('story', 'dice-open', '看《以龍之名》的開場', `認識 ${DICE_TEAM} 位就能出發`, () => showView('dice'));
   if (on('archive') && archiveTabToRead()) add('story', 'archive', '重讀一篇看過的故事', '都收在故事檔案館', () => openArchive(archiveTabToRead()), 'spare');

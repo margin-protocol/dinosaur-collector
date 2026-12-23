@@ -7,8 +7,8 @@ await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator
 const today=await p.evaluate(async()=>(await import('/js/wishes.js')).todayKey());
 await p.evaluate(({k,today})=>{const s=JSON.parse(localStorage.getItem(k));s.hatched=1;s.dex={'001':{at:'x'},'044':{at:'x'}};s.egg={id:'ordinary',warmth:0,since:'2026-11-10T00:00:00Z'};s.energy=0;s.bonus.gift=today;s.bonus.explored=today;localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:residents:v1',JSON.stringify(['044']));},{k:key,today});
 await p.reload();await p.waitForTimeout(500);
-// explored today → compact pill
-assert.match(await p.getAttribute('#explore','class'),/is-compact/);
+// 今天探索過了：書放回書架，不再抽出來
+assert.doesNotMatch(await p.getAttribute('#explore','class'),/is-fresh/);
 // chatter works
 const line=await p.evaluate(async()=>{const {chatterLine}=await import('/js/dino.js');const {CHARACTERS}=await import('/js/eggs.js');return chatterLine({dex:{'001':1},weather:{date:'x'},travel:{visits:{}}},CHARACTERS,{today:'x',residents:['044']});});assert.ok(line.length>2);
 // greet task

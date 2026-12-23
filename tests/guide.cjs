@@ -29,8 +29,8 @@ await p.click('#close-errands');
 await p.click('#open-center');assert((await entries()).length<=8,'認識 1 位：手記 8 個以內 '+(await entries()).join());assert.match(await p.textContent('#nav-next'),/再認識 1 位，就會打開「小恐龍轉盤」。/);
 assert(await p.locator('#nav-settings-list').isHidden());await p.click('#nav-fold');assert(await p.locator('#open-tutorial').isVisible());await p.click('#nav-fold');assert(await p.locator('#open-tutorial').isHidden());await p.click('#close-center');
 assert(await p.locator('#chip-fossil').isHidden());
-// 首頁右邊：轉盤還沒打開，骰命往上補一格，中間不空
-const gap=await p.evaluate(()=>{const y=[...document.querySelectorAll('#companion-room > .room-letter')].filter(n=>n.checkVisibility()).map(n=>Math.round(n.getBoundingClientRect().top)).sort((a,b)=>a-b);return y.slice(1).map((v,i)=>v-y[i]);});assert(gap.every(g=>Math.abs(g-46)<=2),'右邊按鈕間隔 '+gap.join());
+// 首頁書架：轉盤還沒打開，後面的書往前補，中間不空
+const gap=await p.evaluate(()=>{const x=[...document.querySelectorAll('#home-shelf .book')].filter(n=>n.checkVisibility()).map(n=>n.getBoundingClientRect());return x.slice(1).map((r,i)=>Math.round(r.left-x[i].right));});assert(gap.length>=2&&gap.every(g=>g===3),'書和書的間隔 '+gap.join());
 // 一次認識到第三位：先跳轉盤、再跳討伐，跟著出現的只在第一張提一次
 const meet=nos=>p.evaluate(([k,nos])=>{const s=JSON.parse(localStorage.getItem(k));for(const no of nos)s.dex[no]={at:'x'};localStorage.setItem(k,JSON.stringify(s));},[key,nos]);
 const popups=async n=>{const out=[];for(let i=0;i<n;i++){await p.locator('#unlock-dialog[open]').waitFor({timeout:6000});out.push([await p.textContent('#unlock-title'),await p.locator('#unlock-more').isVisible()?await p.textContent('#unlock-more'):'']);await p.click('#unlock-later');await p.waitForTimeout(100);}return out;};
