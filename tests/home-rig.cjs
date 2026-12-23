@@ -60,8 +60,12 @@ const slot=no=>`.resident-slot[data-character="${no}"]`,lives=(p,n)=>p.waitForFu
 // 大家共用的做法：001 站著的會走、135 帶沙發的留在原地、072 本來就閉著眼
 {const p=await open({ids:['001','135','072']});await lives(p,3);
  const pic=()=>p.locator(`${slot('135')} .doll`).screenshot(),one=await pic();await p.waitForTimeout(700);assert(!one.equals(await pic()),'135 moves');
- await p.evaluate(()=>{Math.random=()=>.9;}); // 不要剛好抽到「先休息一下」
- await p.waitForSelector(`${slot('001')} .resident-static.is-walking`,{timeout:12000});assert.equal(await p.locator(`${slot('001')} .doll__live`).evaluate(c=>getComputedStyle(c).animationName),'doll-hop','walks with the moving picture');
+ // 不要抽到「先休息一下」，每次要走去的地方也不一樣（同一個數字的話，到了就不會再走）
+ // 走一次只有一兩秒，電腦忙的時候等看到了再去問，早就走完了：一開始走就當場記下來
+ await p.evaluate(s=>{const r=Math.random;Math.random=()=>.46+r()*.54;
+  const note=()=>{const e=document.querySelector(s);if(e?.classList.contains('is-walking')) window.walkedAs??=getComputedStyle(e.querySelector('.doll__live')).animationName;};
+  note();new MutationObserver(note).observe(document,{subtree:true,attributeFilter:['class']});},`${slot('001')} .resident-static`);
+ assert.equal(await (await p.waitForFunction(()=>window.walkedAs,null,{timeout:30000})).jsonValue(),'doll-hop','walks with the moving picture');
  await p.waitForTimeout(4500);assert.equal(await p.locator(`${slot('135')} .resident-static`).evaluate(e=>e.style.left),'50%','the sofa stays put');assert.notEqual(await p.locator(`${slot('001')} .resident-static`).evaluate(e=>e.style.left),'50%');
  for(const [no,hop] of [['001',true],['135',false],['072',true]]){ // 笑瞇瞇；站著的、換不了表情的再跳一下
   assert.deepEqual(await smile(p,no),['joy',hop],no);}
