@@ -1,6 +1,7 @@
 // 外出合照臉部特效：畫圖函式（用固定的臉部點位；磨皮不碰頭髮）、分頁與選項、記住設定、MediaPipe 真的載得起來、
 // 跑太慢自動關掉＋再試一次、不支援的手機只留濾鏡、拍照有帶特效、按鈕不超出畫面。
 // 有真人臉的影片可以用 FACE_Y4M=xxx.y4m 再多驗一次「真的追到臉、存下的照片有頭飾」。
+// @webgl（MediaPipe 要用）
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
 const fixture=JSON.parse(fs.readFileSync(__dirname+'/fixtures/face-landmarks.json','utf8'));
 (async()=>{const W=Number(process.env.W||390);

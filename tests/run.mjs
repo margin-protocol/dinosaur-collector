@@ -4,7 +4,7 @@
 //   node tests/run.mjs --only=mjs       只跑規則測試，不開瀏覽器（--only=cjs 只跑瀏覽器測試）
 //   --shard=1/4 分四份跑第一份　--jobs=3 同時跑幾支　--day=2027-01-10 換一天跑（--day=today 用真的今天）
 // 每支測試都活在同一天（DAY）的中午，節日和活動才不會讓舊測試隔天突然壞掉（tests/_world.cjs）。
-// 測試檔前五行可以寫：// @day 2027-01-08（換一天跑，@day today 用真的今天）、// @limit 400（跑得久的，秒）。
+// 測試檔前五行可以寫：// @day 2027-01-08（換一天跑，@day today 用真的今天）、// @limit 400（跑得久的，秒）、// @webgl（要看首頁會動的居民，平常關著，跑得比較快）。
 // 先不跑的寫在 tests/skip.json，一定要附原因。
 import { spawn, execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, mkdirSync, createReadStream, createWriteStream, appendFileSync, existsSync, statSync } from 'node:fs';

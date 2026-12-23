@@ -5,6 +5,7 @@
 // 4. 沒過就收工：有些測試失敗後瀏覽器還開著，會一直等到時間上限才結束。
 // 5. 點開的大圖先放小圖、再換原圖（js/eggs.js loadFull）。測試等圖畫好（img.decode()）時，要等到原圖；換圖那一下瀏覽器會說解不開。
 // 6. 圖鑑登錄、成就這些「完成」小卡（js/done-fx.js）會自己跳出來蓋住整個畫面，早一點晚一點看機器快慢。一跳出來就收掉；檔案裡有寫到 dfx 的測試是要看它的，不收。
+// 7. 首頁會動的居民（js/home-rig.js）用 WebGL 畫。測試的電腦沒有顯示卡，一格一格用 CPU 算會拖慢每一支，所以平常當成手機不支援，首頁是原本的立繪。要看會動的，在測試檔前五行寫 // @webgl；想讓全部測試都用會動的首頁跑一遍：WEBGL=1 node tests/run.mjs。
 const OFF = Number(process.env.TEST_DAY_OFF || 0);
 
 function shiftDate(off) {
@@ -40,6 +41,12 @@ function putAwayDone() {
   new MutationObserver((list) => { for (const m of list) m.addedNodes.forEach(put); }).observe(document, { childList: true, subtree: true });
 }
 
+const wantsWebgl = () => { if (process.env.WEBGL) return true; try { return /@webgl/.test(require('node:fs').readFileSync(process.argv[1], 'utf8').split('\n').slice(0, 5).join('\n')); } catch { return false; } };
+function noWebgl() {
+  const get = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (kind, ...a) { return /webgl/.test(kind) ? null : get.call(this, kind, ...a); };
+}
+
 const ready = (page) => { // 開到遊戲首頁才等；別的頁面、故意只等一半的（waitUntil）不管
   for (const name of ['goto', 'reload']) {
     const go = page[name].bind(page);
@@ -65,6 +72,7 @@ function fence(pw) {
         await ctx.addInitScript(shiftDate, OFF);
         await ctx.addInitScript(waitForFull);
         if (!watchesDone()) await ctx.addInitScript(putAwayDone);
+        if (!wantsWebgl()) await ctx.addInitScript(noWebgl);
         await ctx.addCookies([{ name: 'test_day_off', value: String(OFF), url: 'http://127.0.0.1:8000' }]); // 網站回應的時間也用這一天
         ctx.newPage = async (...b) => ready(await newPage(...b));
         return ctx;
