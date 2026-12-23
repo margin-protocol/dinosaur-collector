@@ -1,12 +1,13 @@
 // 小恐龍：閒聊台詞與隨機小委託
 import { WISH_POOL } from './wishes.js';
+import { pronoun } from './eggs.js';
 
 export const TASK_REWARD = 25;
 export const TASKS_PER_DAY = 3;
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-// 依時間、天氣、收藏狀況挑一句閒聊
+// 依時間、天氣、收藏狀況挑一句閒聊。residents＝現在看得到的人（出門、討伐、調配中的不算）
 export function chatterLine(state, chars, { now = new Date(), today, residents = [], last } = {}) {
   const h = now.getHours();
   const lines = [
@@ -25,7 +26,7 @@ export function chatterLine(state, chars, { now = new Date(), today, residents =
   const owned = Object.keys(state.dex || {}).length;
   if (owned >= 2) lines.push(`我們已經遇見 ${owned} 位小湘了，好厲害！`);
   if (owned && owned < Object.keys(chars).length) lines.push(`圖鑑裡還有 ${Object.keys(chars).length - owned} 位小湘在等你喔。`);
-  for (const no of residents) if (chars[no]) lines.push(`${chars[no].name}剛剛跟我說，她很喜歡這個家。`);
+  for (const no of residents) if (chars[no]) lines.push(`${chars[no].name}剛剛跟我說，${pronoun(no)}很喜歡這個家。`);
   if (state.shelf?.length) lines.push(`暫放架上還有 ${state.shelf.length} 顆蛋在等你回去喔。`);
   const visited = Object.keys(state.travel?.visits || {}).length;
   if (visited) lines.push(`你已經去過 ${visited} 個地方了，下一站要去哪裡？`);
@@ -51,7 +52,7 @@ export function makeTask(state, ctx) {
   const options = [];
   const colors = WISH_POOL.filter((w) => !todaysWishIds.includes(w.id));
   if (colors.length) { const w = pick(colors); options.push({ type: 'color', target: w.id, text: `幫我找一個${w.color}的東西拍給我看！`, goal: 1 }); }
-  if (residents.length) { const no = pick(residents); options.push({ type: 'greet', target: no, text: `去跟${ctx.chars[no].name}打個招呼吧，她好像有話想說。`, goal: 1 }); }
+  if (residents.length) { const no = pick(residents); options.push({ type: 'greet', target: no, text: `去跟${ctx.chars[no].name}打個招呼吧，${pronoun(no)}好像有話想說。`, goal: 1 }); }
   options.push({ type: 'feed', target: 30, base: state.player?.stats?.fed || 0, text: '幫蛋注入 30 能量，我想看它長大！', goal: 30 });
   if (snapsToday <= snapCap - 2) options.push({ type: 'snap', target: 2, base: snapsToday, date: today, text: '隨手收藏 2 張照片，讓我看看你的世界！', goal: 2 });
   if (firstHatched && state.bonus?.explored !== today) options.push({ type: 'explore', text: '帶我去探索附近好不好？我想知道外面有什麼！', goal: 1 });

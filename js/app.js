@@ -2823,7 +2823,7 @@ $('close-dex-detail').addEventListener('click', () => $('dex-detail').close());
 
 /* ---------- 小恐龍：閒聊與小委託 ---------- */
 const firstHatchedState = () => state.hatched > 0 || Boolean(state.dex['001']);
-const taskCtx = () => ({ today: todayKey(), residents: residentsFor(state.dex), todaysWishIds: todaysWishes().map(w => w.id), snapsToday: snapsToday(state, todayKey()), snapCap: SNAP.perDay, firstHatched: firstHatchedState(), chars: CHARACTERS });
+const taskCtx = () => ({ today: todayKey(), residents: room.residents(), todaysWishIds: todaysWishes().map(w => w.id), snapsToday: snapsToday(state, todayKey()), snapCap: SNAP.perDay, firstHatched: firstHatchedState(), chars: CHARACTERS });
 
 // 相遇紀念日（12/1）：今天有居民滿 30／100 天、週年……小恐龍先講這個，每位每個紀念日只講一次
 let annivBusy = false;
@@ -2867,7 +2867,7 @@ async function sayRecall() {
 function dinoChat() {
   if (dueAnniversaries(state, CHARACTERS, todayKey()).length) { void sayAnniversary(); return; }
   if (firstHatchedState() && canOffer(state, todayKey()) && Math.random() < 0.4) { offerTask(); return; }
-  lastChat = chatterLine(state, CHARACTERS, { today: todayKey(), residents: residentsFor(state.dex), last: lastChat });
+  lastChat = chatterLine(state, CHARACTERS, { today: todayKey(), residents: room.residents(), last: lastChat });
   say(lastChat, 'happy', 5000, 'chat');
 }
 function offerTask() { say('我有一個小委託……可以幫我嗎？點我看看！', 'happy', 8000, 'task-offer'); }
@@ -2912,7 +2912,8 @@ function renderDinoTask() {
   $('dino-task-toggle').setAttribute('aria-label', mini ? `小恐龍的委託：${task.text}（點一下展開）` : '收起小恐龍的委託');
   $('dino-task-mini').textContent = task.goal > 1 ? `${Math.max(0, progress)}/${task.goal}` : '';
   $('dino-task-choice').hidden = !pending; $('dino-task-skip').hidden = pending;
-  $('dino-task-text').textContent = task.text;
+  const away = task.type === 'greet' && awayReasons().get(task.target); // 接了委託才派她出門的，說一聲
+  $('dino-task-text').textContent = away ? `${task.text}（${pronoun(task.target)}現在${away}，回來再說也可以）` : task.text;
   $('dino-task-progress').textContent = task.goal > 1 ? `${Math.max(0, progress)} / ${task.goal}` : '';
   $('dino-task-photo').hidden = task.type !== 'color' || pending;
   if (!pending && task.type !== 'color' && task.type !== 'greet' && progress >= task.goal) void finishTask();

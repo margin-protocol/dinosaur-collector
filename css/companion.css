@@ -30,7 +30,7 @@ body[data-view="home"] .app { height:auto; min-height:max(760px,100svh); overflo
 .county-call__text { font-size:14px; line-height:1.8; margin:0 0 10px; }
 .county-call__actions { display:grid; gap:8px; }
 .county-call__actions .btn--quiet { width:100%; margin:0; }
-.county-call__privacy { margin:12px 0 0; font-size:10px; color:var(--pearl); }
+.county-call__privacy { margin:12px 0 0; font-size:10px; color:var(--pearl); text-wrap:balance; }
 .resident-lanes { position:absolute; inset:65px 0 65px; pointer-events:none; }
 .resident-slot { position:absolute; left:18%; width:82%; height:100%; bottom:0; --actor:clamp(240px,77vw,310px); }
 .resident-slot .actor { bottom:0; pointer-events:auto !important; cursor:pointer; border-radius:40%; }

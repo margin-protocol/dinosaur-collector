@@ -41,6 +41,18 @@ await p.click('#dino-task-accept');await p.waitForTimeout(300);s=await save();as
 const box=await p.locator('#dino-task').boundingBox();assert.ok(box.width<80,'縮小後不擋畫面 '+box.width);
 await p.click('#dino-task-toggle');assert(await p.locator('#dino-task-skip').isVisible());
 await p.click('#dino-task-skip');await p.waitForTimeout(300);s=await save();assert.equal(s.dino.task,null);
+// 出門中的人不會被拿來當「打個招呼」的對象（12/23 模擬試玩找到）
+const greetFor=async()=>{ // dino.js 抽籤的順序：顏色、居民、委託種類；讓它抽最後一位居民、抽中打招呼
+await p.evaluate(()=>{const real=Math.random;let n=0;window.__realRandom=real;Math.random=()=>/dino\.js/.test(new Error().stack)?[0,.99,.26][n++%3]:real();document.querySelector('#guide').dataset.mode='task-offer';});
+await p.click('#bubble');await p.waitForTimeout(500);const t=(await save()).dino.task;await p.evaluate(()=>{Math.random=window.__realRandom;});await p.click('#dino-task-decline');await p.waitForTimeout(300);return t;};
+await p.evaluate(({k,today})=>{const s=JSON.parse(localStorage.getItem(k));s.dino={date:today,count:0,task:null};s.bonus.explored=today;localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:residents:v1',JSON.stringify(['001','044']));},{k:key,today});await p.reload();await p.evaluate(()=>location.hash='home');await p.waitForTimeout(500);
+let g=await greetFor();assert.equal(g.type,'greet');assert.equal(g.target,'044','兩位都在家，抽得到貓咪小湘');
+await p.evaluate(({k,today})=>{const s=JSON.parse(localStorage.getItem(k));s.dino={date:today,count:0,task:null};s.errands={active:[{id:'t1',place:'conv',nos:['044'],at:new Date().toISOString(),until:new Date(Date.now()+36e5).toISOString(),loot:{}}],album:[],stories:{},cards:{}};localStorage.setItem(k,JSON.stringify(s));},{k:key,today});await p.reload();await p.evaluate(()=>location.hash='home');await p.waitForTimeout(500);
+g=await greetFor();assert.equal(g.type,'greet');assert.equal(g.target,'001','貓咪小湘出門了，只會叫你去找在家的人');
+// 接了才派她出門：委託上寫她現在出門中
+await mk({type:'greet',target:'044',text:'去跟貓咪小湘打個招呼吧',goal:1});assert.match(await p.locator('#dino-task-text').textContent(),/她現在出門中，回來再說也可以/);
+// 男生居民寫「他」
+const he=await p.evaluate(async()=>{const {makeTask}=await import('/js/dino.js');const {CHARACTERS}=await import('/js/eggs.js');const no=Object.keys(CHARACTERS).find(n=>CHARACTERS[n].he);for(let i=0;i<400;i++){const t=makeTask({player:{stats:{fed:0}},bonus:{}},{today:'x',residents:[no],snapsToday:10,snapCap:10,chars:CHARACTERS});if(t.type==='greet')return t.text;}});assert.match(he,/，他好像有話想說/);
 // animals in dex
 const n=await p.evaluate(async()=>{const {CHARACTERS}=await import('/js/eggs.js');return Object.values(CHARACTERS).filter(c=>c.series==='animals').map(c=>c.no);});for(const no of ['044','045','046','047','048','049','050','051','052','053','054','055','095','096'])assert(n.includes(no),`動物系列少了 No.${no}`);assert(n.length>=14,'12 動物裝扮小湘＋Koda 小湘、爬爬小湘（11/20），之後還有柴犬、章魚、蝦子等新成員');
 assert.equal(errs.length,0,errs.join('\n'));
