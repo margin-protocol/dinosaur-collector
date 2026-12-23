@@ -58,6 +58,7 @@ export const EGGS = {
 
       '146': 5, '147': 5, // R 蜥蜴小湘・松鼠小湘（湘 12/14，動物）
       '160': 5, // R 缺黃守宮小湘（湘 12/23，動物）
+      '161': 2, '162': 2, '163': 0.6, // SR 爬爬抱緊處理・SR 守宮家長會・SSR 攀那見面會（湘 12/23，週五 12/25 開）
     },
     // 正式三層素材：assets/eggs/ordinary/{shell,glow,cracks}.webp
   },
@@ -160,6 +161,7 @@ export const EGGS = {
 
       '146': 8, '147': 8, // R 蜥蜴小湘・松鼠小湘（湘 12/14，動物）
       '160': 8, // R 缺黃守宮小湘（湘 12/23，動物）
+      '161': 5, '162': 5, '163': 1.5, // SR 爬爬抱緊處理・SR 守宮家長會・SSR 攀那見面會
     },
     // 正式三層素材：assets/eggs/cipher/{shell,glow,cracks}.webp
   },
@@ -587,6 +589,10 @@ const CHARACTER_TABLE = {
   '159': { no: '159', name: '窩沙發・小湘', rarity: 'SR', line: "「我本來要出門的，可是 Koda 睡著了。……你也過來坐，右邊那個位子是水水的喔。」", image: 'siang-159-sofa-day', series: 'daily' },
   // 湘 12/23 立繪：缺黃睫角守宮（湘說是新的小湘）；名字、稀有度（比照 146 R 動物）、全部文案德寶寫，docs/SIANG_160_AXANTHIC_GECKO.md。湘 12/23 選現在就開
   '160': { no: '160', name: '缺黃守宮小湘', rarity: 'R', line: "「我沒有眼皮，所以不會眨眼。眼睛乾了我就自己舔一下，你不要學。」", image: 'siang-160-axanthic-gecko', series: 'animals' },
+  // 湘 12/23 三張立繪：爬爬（湘的守宮）、攀那（ㄊㄧ的守宮）；名字、稀有度、全部文案德寶寫，docs/SIANG_161-163_GECKO_FAMILY.md；週五上新
+  '161': { no: '161', name: '爬爬抱緊處理・小湘', rarity: 'SR', line: "「爬爬今天自己走到我手上耶！我現在一動都不敢動，你講話小聲一點。」", image: 'siang-161-papa-hug', series: 'animals', sidePreview: '2026-12-25T00:00:00+08:00' },
+  '162': { no: '162', name: '守宮家長會・小湘＆ㄊㄧ', rarity: 'SR', line: '小湘：「爬爬今天吃了三口果泥，還會自己擦嘴巴！」ㄊㄧ：「牠是蹭到碗。攀那今天也吃了三口。」', image: 'siang-162-gecko-parents', series: 'friends', pair: true, sidePreview: '2026-12-25T00:00:00+08:00' },
+  '163': { no: '163', name: '攀那見面會・小湘＆ㄊㄧ', rarity: 'SSR', line: '小湘：「攀那！姊姊來看你了！」ㄊㄧ：「妳先洗手，牠在這裡等妳，不會跑。」', image: 'siang-163-panna-meet', series: 'friends', pair: true, sidePreview: '2026-12-25T00:00:00+08:00' },
   '155': { no: '155', name: '無名親屬・小湘', rarity: 'UR', line: '「不用急著替我們取名字呀，我們還有好多故事可以一起寫。」', image: 'siang-155-unregistered-kin', series: 'friends', sidePreview: '2026-12-28T00:00:00+08:00' }, // 摯友支線《無名親屬》通關送（湘 12/21 立繪；不進任何蛋池；湘 12/21 說「上」，跟支線同時出現）
   // 幕後金主・ㄊㄧ（湘 12/10 交立繪＋代表台詞＋介紹＋稱號，其他台詞德寶寫，docs/SIANG_140_SPONSOR_TI.md）：UR 開發團隊系列。
   // 只給贊助（課金）玩家，不進任何蛋池。贊助系統上線前由湘從營運後台「指定居民」寄（gifts.js 會換成贊助紀念蛋）。
