@@ -1186,7 +1186,10 @@ function dexMembers(key) {
 const bookName = (id) => dexGroups().flatMap((g) => g.books).find((b) => b.id === id)?.name || '';
 const sectionOf = (c) => { const id = dexKeyOf(c); return dexGroups().some((g) => g.books.some((b) => b.id === id && b.nos)) ? `book:${id}` : c.series; };
 function renderDexWorlds(current) {
-  const tally = (key) => { const m = dexMembers(key); return [m.filter((c) => state.dex[c.no]).length, m.length]; };
+  // 每一本收了幾位、共幾位：全部居民走一遍就數完，不用每個分頁各找一次（12/23 效能）
+  const count = {};
+  for (const c of Object.values(CHARACTERS)) if (dexVisible(c, state.dex)) { const n = count[dexKeyOf(c)] ||= [0, 0]; if (state.dex[c.no]) n[0] += 1; n[1] += 1; }
+  const tally = (key) => (key.startsWith('all:') ? dexGroups().find((x) => `all:${x.id}` === key).books.map((b) => b.id) : [key]).reduce(([g, n], k) => (count[k] ? [g + count[k][0], n + count[k][1]] : [g, n]), [0, 0]);
   const sum = (keys) => keys.reduce((a, k) => { const [g, n] = tally(k); return [a[0] + g, a[1] + n]; }, [0, 0]);
   // 異世：有居民的大類、每類有居民的本
   const groups = dexGroups().filter((g) => tally(`all:${g.id}`)[1]);
@@ -1218,7 +1221,12 @@ function renderDexWorlds(current) {
   }));
 }
 
+// 卡片做好就留著：好感、星級沒變就用原本那張，換分頁、再進來都不用重做（12/23 效能）。卡上加了會變的東西，dexLook 要一起加
+const dexCards = new Map();
+const dexLook = (c) => { if (!state.dex[c.no]) return ''; const { level, max } = bondInfo(state, c.no, todayKey()); return `♥${level}${max ? '滿' : ''}★${state.dex[c.no].dup || 0}`; };
 function dexCard(c) {
+  const look = dexLook(c), kept = dexCards.get(c.no);
+  if (kept?.look === look) { kept.card.querySelector('.dex__power')?.remove(); return kept.card; }
   const has = Boolean(state.dex[c.no]);
   const li = document.createElement('div'); // 整張卡就是一顆按鈕，不用 li（li 不能當按鈕，報讀軟體會念亂）
   li.className = `dex__card card${has ? ' is-owned' : ''}`;
@@ -1258,6 +1266,8 @@ function dexCard(c) {
     li.classList.toggle('is-shiny', b.max);
     li.setAttribute('aria-label', `${li.getAttribute('aria-label')}，好感 Lv.${b.level}${stars ? `，星級 ${stars}` : ''}`);
   }
+  if (kept?.card.isConnected) { kept.card.replaceWith(li); dexShine.unobserve(kept.card); if (has) dexShine.observe(li); } // 圖鑑裡已經有這張：就地換掉，捲到哪裡不會跑掉
+  dexCards.set(c.no, { look, card: li });
   return li;
 }
 
@@ -1286,6 +1296,7 @@ function showDex(...parts) {
   for (const card of dexOwned()) dexShine.observe(card);
   if (shownView() === 'dex') void warmCards(dexOwned()); // 還沒走進圖鑑就先排好的，等 showView 再做
 }
+let dexLaid = '';
 function renderDex() {
   dexStale = false;
   const world = dexWorld();
@@ -1295,6 +1306,9 @@ function renderDex() {
   $('dex-count').textContent = `已收集 ${owned.length} / ${all.length}`;
   const mode = dexMode();
   document.querySelectorAll('[data-dex-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dexMode === mode)));
+  const laid = [todayKey(), world, mode, ...all.map((c) => (state.dex[c.no] ? '+' : '-') + c.no)].join('');
+  if (laid === dexLaid && mode !== 'power') { all.forEach(dexCard); return; } // 順序跟上次一樣：只換有變的那幾張，不用整本重排（戰力會一直變，照舊重排）
+  dexLaid = laid;
   if (mode === 'all') { showDex(dexList(all)); return; }
   if (mode === 'power') {
     // 依戰力：已收集的照戰力高到低（同分照編號），還沒收集的放後面照編號（湘 11/22）
@@ -1325,6 +1339,12 @@ function renderDex() {
     section.append(title, dexList(members));
     return section;
   }));
+}
+// 下一步常常是翻圖鑑：還在看選單的時候先排好，點了就開。一次做一小疊，才不會擋到點擊
+async function readyDex() {
+  const left = dexMembers(dexWorld()), waiting = () => dexStale && $('function-center').open;
+  while (left.length && waiting()) { await quiet(40); left.splice(0, 30).forEach(dexCard); }
+  if (waiting()) renderDex();
 }
 
 // 不在家的小湘：出門中或討伐中，這段時間不能安排入住（已經入住的可以先讓她休息）
@@ -2087,7 +2107,7 @@ $('residents-auto').addEventListener('click', () => { const on = !autoSwapOn(); 
 $('back-home').addEventListener('click', () => showView('home'));
 $('open-center').addEventListener('click', () => {
   $('function-center').showModal(); syncRoomActivity(); if (state.firstRun) showTip('you', $('nav'), 'before');
-  void quiet(300).then(() => { if (dexStale && $('function-center').open) renderDex(); }); // 下一步常常是翻圖鑑：還在看選單的時候先排好，點了就開
+  void readyDex();
 });
 $('close-center').addEventListener('click', () => $('function-center').close());
 $('function-center').addEventListener('click', (event) => { if (event.target === $('function-center')) { const r = event.target.getBoundingClientRect(); if (event.clientY < r.top || event.clientX < r.left || event.clientX > r.right) event.target.close(); } });

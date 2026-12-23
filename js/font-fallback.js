@@ -25,3 +25,16 @@ export function watchFonts(root = document.body) {
   root.addEventListener('input', typed);
   document.fonts.addEventListener('loadingerror', fill); // 剛好換版、舊的字型檔已經不在了：也去 Google 補
 }
+
+// 以前用過的字型檔先準備好：字型分成四十幾個小檔，走進字多的頁面（討伐、劇場）會一次用到十幾個，整頁跟著重排、字也會閃一下。
+// 只拿已經收在這台裝置裡的，不會多下載；next：排隊等空檔，一次只準備一個
+export async function warmFonts(next) {
+  const sheet = [...document.styleSheets].find((s) => /\/css\/fonts\.css/.test(s.href));
+  for (const { style } of sheet?.cssRules || []) {
+    const [, url] = /url\("?([^")]+)/.exec(style.getPropertyValue('src')) || [];
+    if (!url || !(await caches.match(new URL(url, sheet.href)))) continue;
+    await next();
+    const one = String.fromCodePoint(parseInt(style.getPropertyValue('unicode-range').slice(2), 16)); // 每個字只在一個檔裡，拿檔裡的第一個字去要，就只會載那個檔
+    await document.fonts.load(`${style.getPropertyValue('font-weight')} 16px ${style.getPropertyValue('font-family')}`, one);
+  }
+}

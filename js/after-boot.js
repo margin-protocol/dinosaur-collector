@@ -2,7 +2,7 @@
 // 開機時只載入首頁需要的東西；這裡把玩家下一步最可能用到的先準備好，點進去就不用等。
 // 每一步都只是「先做起來放」：沒做完、做失敗都不影響遊戲，用到的時候會自己載入。
 import { bondCopy } from './affection.js';
-import { watchFonts } from './font-fallback.js';
+import { warmFonts, watchFonts } from './font-fallback.js';
 
 // 開機分段做：做完一段先讓瀏覽器更新畫面、收點擊，再接下一段。用訊息排隊，分頁在背景時不會像 setTimeout 被拖成一秒一次
 export const breathe = () => new Promise((next) => { const { port1, port2 } = new MessageChannel(); port1.onmessage = () => { port1.close(); next(); }; port2.postMessage(0); });
@@ -54,4 +54,5 @@ export async function afterBoot({ later = [] } = {}) {
   if (saving()) return;
   wake(document.querySelector('main[data-view="incubate"]')); // 新玩家看完開場就是去培育頁
   for (const t of [bondCopy, ...later]) { await quiet(); await t.load().catch(() => {}); }
+  await warmFonts(() => quiet(200)).catch(() => {});
 }
