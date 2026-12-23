@@ -40,7 +40,8 @@ import { WISH_STAMPS_PER_EGG } from './wish-egg.js';
 import { unlockedMilestones, allLetters, unreadCount, lockedMilestones, stampLetters, starredLetters, isStarred, toggleStar } from './letters.js';
 import { chatterLine, canOffer, makeTask, taskProgress, completeTask, TASK_REWARD } from './dino.js';
 import { activeHolidays, HOLIDAYS, TAIWAN_NO, EVENTS, activeEvents, VOTE_DAYS } from './holidays.js';
-import { INTROS, MYSTERY_INTROS } from './intros.js';
+import { later } from './later.js';
+import { afterBoot } from './after-boot.js';
 import { HERO_SHOP } from './badge-heroes.js';
 import { createAmbience, startChats, attachSnackDrag } from './home-life.js';
 import { photoHash, similarPhoto } from './photo-hash.js';
@@ -107,7 +108,7 @@ import { SEGMENTS, STAKES, WHEEL_SPINS, spin as spinWheel, spinsLeft } from './w
 import { setupSudoku, sudokuOn } from './sudoku-ui.js';
 import { setupOcean, oceanSub } from './ocean-ui.js';
 import { nextBottle } from './ocean.js';
-import { levelOf, gain as gainBond, homeTick, bondInfo, bondText, LEVELS, MAX_LEVEL, UNLOCK_LABEL, DAILY_CAP, GAIN as BOND_GAIN, describeLevelReward, cookLeft, COOK_CAP, capLeft, capLeftAll } from './affection.js';
+import { levelOf, gain as gainBond, homeTick, bondInfo, bondText, bondCopy, LEVELS, MAX_LEVEL, UNLOCK_LABEL, DAILY_CAP, GAIN as BOND_GAIN, describeLevelReward, cookLeft, COOK_CAP, capLeft, capLeftAll } from './affection.js';
 import { noteTogether, tripEntry, pickRecall, markRecalled, relayLine, togetherRows } from './together.js';
 const GAIN_ERRAND = BOND_GAIN.errand;
 import * as battle from './battle.js';
@@ -1259,8 +1260,8 @@ function dexList(characters) {
 }
 
 function renderDex() {
-  const world = dexWorld();
   dexStale = false;
+  const world = dexWorld();
   renderDexWorlds(world);
   const all = dexMembers(world);
   const owned = all.filter((c) => state.dex[c.no]);
@@ -1422,8 +1423,8 @@ function showView(name, options = {}) {
   if (!VIEWS.includes(name) || (name === 'dice' && !diceOn(state)) || (name === 'qh' && !qhOn()) || (name === 'xia' && !xiaOn()) || (name === 'tide' && !tideOn())) name = 'home';
   if (name === 'dice' && diceBetaPending()) { location.hash = '#dice'; location.reload(); return; }
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
-  for (const view of document.querySelectorAll('.view')) view.hidden = view.dataset.view !== name;
   if (name === 'dex' && dexStale) renderDex();
+  for (const view of document.querySelectorAll('.view')) view.hidden = view.dataset.view !== name;
   for (const item of document.querySelectorAll('.nav__item')) {
     if (item.dataset.view === name) item.setAttribute('aria-current', 'page');
     else item.removeAttribute('aria-current');
@@ -2314,7 +2315,7 @@ $('dex-ribbon').addEventListener('click', async () => {
   }
   $('dex-detail').close(); ribbonTable.open();
 });
-$('dex-story-anim').addEventListener('click', async () => { $('dex-detail').close(); if ($('dex-story-anim').dataset.no === '100') { epilogue.play(SIANG_100_THEATER); return; } if ($('dex-story-anim').dataset.no === 'CH-019') { epilogue.play(XU_CARD_THEATER); return; } await playTaiwanStory({ text: INTROS[TAIWAN_NO] }); openDexDetail(TAIWAN_NO); });
+$('dex-story-anim').addEventListener('click', async () => { $('dex-detail').close(); if ($('dex-story-anim').dataset.no === '100') { epilogue.play(SIANG_100_THEATER); return; } if ($('dex-story-anim').dataset.no === 'CH-019') { epilogue.play(XU_CARD_THEATER); return; } const t = await introText.load().catch(() => null); if (t) await playTaiwanStory({ text: t.INTROS[TAIWAN_NO] }); else toast('故事沒有載到，等網路穩一點再試一次。'); openDexDetail(TAIWAN_NO); });
 
 /* ---------- 焦點框：手指點不畫、鍵盤才畫 ---------- */
 document.addEventListener('pointerdown', () => { document.documentElement.dataset.input = 'pointer'; }, { capture: true, passive: true });
@@ -2782,6 +2783,13 @@ $('dex-candy-feed').addEventListener('click', async () => {
   toast(`${CHARACTERS[no].name} 升到 ${starText(t.result.stars)}！（${t.result.rarity} 糖剩 ${t.result.left} 顆）`);
   renderAll(); openDexDetail(no);
 });
+// 兩百多位的長介紹約 93 KB，開機時不載入（js/after-boot.js 會先帶進來）；還沒到就先空著，到了再補上
+const introText = later('./intros.js');
+function fillIntro(no, owned) {
+  const box = $('dex-detail-intro'), t = introText.now; box.dataset.no = no;
+  if (!t) void introText.load().then(() => { if (box.dataset.no === no) fillIntro(no, owned); }).catch(() => {});
+  setParas(box, !t ? '' : owned ? (t.INTROS[no] || '') : (t.MYSTERY_INTROS[no] || '遠處好像有誰探了一下頭。再靠近一點，下次也許就能打個招呼。'), 90, true); // 長介紹照句子分段（11/21）
+}
 function openDexDetail(no) {
   const c = CHARACTERS[no];
   const owned = Boolean(state.dex[no]);
@@ -2822,7 +2830,7 @@ function openDexDetail(no) {
     $('dex-origin-quote').textContent = c.quote || '';
     $('dex-origin-quote').hidden = !c.quote;
   }
-  setParas($('dex-detail-intro'), owned ? (INTROS[no] || '') : (MYSTERY_INTROS[no] || '遠處好像有誰探了一下頭。再靠近一點，下次也許就能打個招呼。'), 90, true); // 長介紹照句子分段（11/21）
+  fillIntro(no, owned);
   $('dex-detail-how').textContent = `取得方式：${howToGet(c)}`;
   const at = state.dex[no]?.at;
   const story = owned ? storyText(c, state.dex[no]) : '';
@@ -4330,6 +4338,7 @@ for (const id of ['home-errand', 'open-errands']) $(id).querySelector('svg')?.re
 renderAll();
 renderExplore();
 globalThis.__siangBootDone ? globalThis.__siangBootDone() : (globalThis.__siangBooted = true); // index.html 的開機守門員看這個：首頁畫好了（12/1）
+void afterBoot({ texts: [introText] }).catch(() => {}); // 下一步用得到的圖和文字先準備好（12/23）
 // 開遊戲後不久，如果今天有相遇紀念日、首頁也沒有別的視窗，就先講紀念日（12/1）
 setTimeout(async () => {
   const free = !document.hidden && document.body.dataset.view === 'home' && !document.querySelector('dialog[open]') && !$('bubble').classList.contains('is-open');
@@ -4780,16 +4789,16 @@ function fillWhatsNew(entries, freshVersions = new Set()) {
     box.append(date, h, ul); return box;
   }));
 }
-async function showWhatsNew(tries = 0) {
+async function showWhatsNew(tries = 0, got = null) {
   if (navigator.webdriver && !window.__testWhatsNew && !window.__testBuild) return; // 自動化測試不跳更新內容
-  const list = await loadChangelog();
+  const list = got || await loadChangelog(); // 等別的視窗關掉再試的時候，用剛剛讀到的那份，不要每 4 秒重抓一次整份紀錄
   noteBuild(list[0]?.version); // 12/16：記下這頁的版本，舊版分頁存檔前會發現自己過期（state.js staleBuild）
   if (navigator.webdriver && !window.__testWhatsNew) return;
   if (serverTime) { const t = serverTime; void updateState(c => { noteServerTime(c, t.serverMs, t.deviceMs); }); }
   const fresh = unseen(list, { returning: isReturning() });
   $('updates-new').hidden = !fresh.length;
   if (!fresh.length) return;
-  if (!state.seenIntro || popupBusy()) { if (tries < 30) setTimeout(() => void showWhatsNew(tries + 1), 4000); return; }
+  if (!state.seenIntro || popupBusy()) { if (tries < 30) setTimeout(() => void showWhatsNew(tries + 1, list), 4000); return; }
   $('whats-new-title').textContent = '更新了什麼';
   fillWhatsNew(fresh);
   $('whats-new').showModal();
@@ -5180,16 +5189,18 @@ $('close-wheel').addEventListener('click', () => $('wheel-dialog').close());
 $('wheel-dialog').addEventListener('close', syncRoomActivity);
 
 // ── 小湘好感度
-function renderBond(no, owned) {
-  const box = $('dex-detail-bond'); box.hidden = !owned;
+function renderBond(no, owned, waited = false) {
+  const box = $('dex-detail-bond'); box.hidden = !owned; box.dataset.no = no;
   if (!owned) return;
+  const ready = Boolean(bondCopy.now) || waited; // 她自己的文案還沒載入：先不寫，到了再補（真的載不到才用系列的通用文案）
+  if (!ready) void bondCopy.load().catch(() => {}).then(() => { if (box.dataset.no === no) renderBond(no, owned, true); });
   const b = bondInfo(state, no, todayKey());
   const pct = b.max ? 100 : Math.round(((b.pts - b.prev) / (b.next - b.prev)) * 100);
   $('bond-hearts').textContent = '♥'.repeat(b.level) + '♡'.repeat(MAX_LEVEL - b.level);
   $('bond-level').textContent = b.max ? `好感度 Lv.${b.level} · 滿級` : `好感度 Lv.${b.level} · ${b.pts} / ${b.next}`;
   $('bond-bar').style.setProperty('--p', `${pct}%`);
   $('bond-today').textContent = b.max ? '已經是最好的朋友了！' : b.left ? `今天在首頁還能增加 ${b.left} 點（點她、摸摸頭、餵布丁）· 一起出門 +${BOND_GAIN.errand}` : `今天在首頁的好感度滿了（每天 ${DAILY_CAP} 點），可以帶她出門，或明天再來。`;
-  const texts = bondText(no);
+  const texts = ready ? bondText(no) : { 2: '……', 3: '……', 4: '……', 5: '……' };
   $('bond-unlocks').replaceChildren(...[2, 3, 4, 5].map(lv => {
     const li = document.createElement('li'); const open = b.level >= lv;
     li.className = open ? 'is-open' : '';
@@ -5225,11 +5236,12 @@ function queueBondUps(list) {
   for (const { no, up } of list) for (const u of up) bondQueue.push({ no, ...u });
   showNextBondUp();
 }
-function showNextBondUp(tries = 0) {
+function showNextBondUp(tries = 0, waited = false) {
   if (!bondQueue.length || $('bond-up').open) return;
+  if (!bondCopy.now && !waited) { void bondCopy.load().catch(() => {}).then(() => showNextBondUp(tries, true)); return; } // 她自己的文案到了再講
   if (document.documentElement.dataset.hatchShow) return; // 孵化演出中：相遇畫面關掉時會再叫一次
   if (popupBusy()) { if (tries < 40) setTimeout(() => showNextBondUp(tries + 1), 1500); return; }
-  const { no, level, reward, unlock, text } = bondQueue.shift();
+  const { no, level, reward, unlock } = bondQueue.shift(), text = bondText(no)[level];
   const c = CHARACTERS[no];
   loadWithFallback($('bond-up-img'), characterSources(c.image)); $('bond-up-img').alt = c.name;
   $('bond-up').querySelector('.county-call__eyebrow').textContent = 'BOND LEVEL UP'; $('bond-up-ok').textContent = '好開心';
@@ -7100,6 +7112,7 @@ function eventBook(ev, first) {
 const tpeDay = ms => new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric' }).format(ms);
 function lockedCard(text) { const c = el('div', 'archive-card is-locked'); c.append(el('b', '', '🔒 ？？？'), el('small', '', text)); return c; }
 function renderArchive() {
+  if (archiveTab === 'bond' && !bondCopy.now) void bondCopy.load().then(() => { if (archiveTab === 'bond') renderArchive(); }).catch(() => {});
   const ba = battleArchive(state); const bo = bondArchive(state); const tr = travelArchive(state); const sa = sideArchive(state, side.sideNowMs()); const ev = pastEvents();
   $('archive-count-battle').textContent = `${ba.collected}/${ba.total}`;
   $('archive-count-event').textContent = `${ev.read}/${ev.total}`;

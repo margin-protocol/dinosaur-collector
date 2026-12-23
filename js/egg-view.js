@@ -31,6 +31,7 @@ function layerImg(className, sources) {
   img.className = className;
   img.alt = '';
   img.decoding = 'async';
+  img.loading = 'lazy'; // 培育頁打開才需要；首頁好了以後 js/after-boot.js 會先抓好
   img.draggable = false;
   loadWithFallback(img, sources);
   return img;

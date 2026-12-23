@@ -85,7 +85,7 @@ export function initRibbonTable({ getState, commit, onClose, onTheater }) {
   if (!dlg) return { open() {} };
   const $q = (s) => dlg.querySelector(s);
   let current = null;
-  const art = $q('#ribbon-keepsake-art'); if (art) art.innerHTML = '<img src="assets/keepsakes/ribbon-day/red-ribbon.webp" alt="" width="160" height="160" decoding="async">'; // 湘畫的信物（12/1）
+  const art = $q('#ribbon-keepsake-art'); if (art) art.innerHTML = '<img src="assets/keepsakes/ribbon-day/red-ribbon.webp" alt="" width="160" height="160" decoding="async" loading="lazy">'; // 湘畫的信物（12/1）
   const facts = $q('#ribbon-facts-list'); if (facts) { facts.textContent = ''; for (const f of FACTS) { const li = document.createElement('li'); li.textContent = f; facts.append(li); } }
 
   function seatImg(t) {
