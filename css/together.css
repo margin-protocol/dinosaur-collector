@@ -1,0 +1,26 @@
+/* 居民頁「我們一起做過的事」（健檢 E9，湘 12/23 選 B）：每件事一張小票根，左邊撕線 */
+.dex-together { margin: 14px 0 10px; padding: 0; text-align: left; }
+.dex-together__head { margin: 0 0 10px; font: 10px var(--font-mono); letter-spacing: .16em; color: var(--rose-metal); }
+.dex-together__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.together { display: grid; grid-template-columns: 58px 1fr; column-gap: 0; padding: 0; border-radius: 10px; background: color-mix(in srgb, var(--t-light, #f3e5f8) 8%, transparent); border: 1px solid var(--t-line, #ffffff1f); overflow: hidden; }
+.together::before, .together::after { display: none; }
+.together__date { display: grid; place-items: center; font: 700 15px/1 var(--font-display); color: var(--rose-metal); border-right: 1.5px dashed var(--t-line, #ffffff3d); text-align: center; }
+.together__body { padding: 9px 12px 10px; }
+.together__what { margin: 0; display: grid; font: 12px/1.5 var(--font-body); color: var(--ivory); }
+.together__what b { margin: 0; font: 700 15px/1.45 var(--font-display); }
+.together__detail { margin: 3px 0 0; font-size: 12.5px; line-height: 1.6; opacity: .72; }
+.dex-together__empty { margin: 0; padding: 12px; border: 1px dashed var(--t-line, #ffffff3d); border-radius: 10px; font-size: 12.5px; line-height: 1.65; opacity: .72; }
+
+/* 每日相簿：每日主題／隨手收藏（膠囊沿用特訓的樣式） */
+.album-tabs { display: flex; width: fit-content; margin: 0 auto 14px; padding: 3px; border: 1px solid var(--t-line, #ffffff33); border-radius: 999px; }
+.album-tabs button { -webkit-appearance: none; appearance: none; min-height: 36px; min-width: 92px; padding: 0 14px; margin: 0; border: 0; border-radius: 999px; background: none; color: var(--t-muted, inherit); font: 14px var(--font-display); letter-spacing: .06em; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.album-tabs button[aria-pressed="true"] { background: var(--t-light, #f3e5f8); color: var(--t-ink, #2c2433); }
+.album-tabs button:focus-visible { outline: 2px solid var(--t-accent, #dac1ed); outline-offset: 1px; }
+.album-empty { grid-column: 1 / -1; }
+
+/* 首頁：居民說起一起做過的事，字比閒聊大一點 */
+.resident-bubble { transition: none !important; } /* 開口時會量好幾次位置；開了「減少動態」的手機，全站的 .01ms 轉場會讓量到的是搬動前的位置 */
+.resident-bubble.is-recall { width: max-content; max-width: min(66vw, 250px); padding: 8px 12px; font-size: 14px; line-height: 1.55; text-align: left; }
+.resident-bubble::after { left: var(--tail, 50%); }
+/* 小恐龍轉達的話常常有兩行，往下放一點，不壓到居民的名字 */
+.companion-room .bubble.is-long { bottom: 2px; }

@@ -117,6 +117,12 @@
 .qh-gl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .qh-gl span { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--q-line); background: rgba(0,0,0,.2); font-size: 14px; }
 .qh-gl small { font-size: 11px; color: var(--q-gold); }
+/* 收工：三位顧問各說一句（健檢 E9，湘 12/23） */
+.qh-after { display: grid; gap: 10px; padding-bottom: 6px; }
+.qh-after > div { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; }
+.qh-after img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; }
+.qh-after p { font-size: 14px; line-height: 1.6; }
+.qh-after b { display: block; font-size: 12px; font-weight: 500; color: var(--q-gold); }
 .qh-lines { display: grid; gap: 4px; }
 .qh-lines p { font-size: 15px; text-align: center; }
 .qh-lines--e13 p { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,.2); text-align: left; font-size: 14px; }

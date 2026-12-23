@@ -114,6 +114,14 @@
 .dice-endcard dt { font-weight: 700; color: var(--d-gold); }
 .dice-endcard dd { margin: 0; }
 .dice-ach { font-size: 13px; color: #e6d2b2; }
+/* 回家的路上：三位各說一句（健檢 E9，湘 12/23） */
+.dice-home { width: 100%; display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid rgba(233,180,92,.3); text-align: left; }
+.dice-home h2 { font-size: 15px; text-align: center; color: var(--d-gold); }
+.dice-home__one { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; }
+.dice-home__one img { width: 44px; height: 44px; object-fit: cover; object-position: top; border-radius: 50%; background: #3a2826; }
+.dice-home__one p { font-size: 15px; line-height: 1.55; }
+.dice-home__one b { display: block; font-size: 12px; font-weight: 500; color: #e6d2b2; }
+.dice-home__one em { margin-left: 8px; font-style: normal; color: #f3a7b6; }
 
 @media (prefers-reduced-motion: reduce) { .dice-d20.is-land { animation: none; } }
 .dice-book[data-mode="team"] [data-act="go"] { position: sticky; bottom: calc(14px + var(--safe-bottom, 0px)); z-index: 2; box-shadow: 0 8px 22px rgba(0,0,0,.45); }

@@ -117,7 +117,7 @@ export function startChats(room, getContext, { every = 18000 } = {}) {
   const last = {};
   return setInterval(() => {
     const ctx = getContext();
-    if (!ctx || !room.isActive() || document.hidden || document.querySelector('dialog[open]')) return;
+    if (!ctx || !room.isActive() || document.hidden || document.querySelector('dialog[open], .resident-bubble.is-recall')) return; // 有人正在說一起做過的事，先不插話
     const night = archivistNight(room.residents(), new Date().getHours()); // 萬象歸檔者・ㄊㄧ深夜彩蛋（12/10）：他一個人在首頁也會播
     const pick = night || chatPick(room.residents(), ctx);
     if (!pick) return;

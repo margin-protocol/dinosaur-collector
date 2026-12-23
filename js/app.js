@@ -104,6 +104,7 @@ import { setupSudoku, sudokuOn } from './sudoku-ui.js';
 import { setupOcean, oceanSub } from './ocean-ui.js';
 import { nextBottle } from './ocean.js';
 import { gain as gainBond, homeTick, bondInfo, bondText, LEVELS, MAX_LEVEL, UNLOCK_LABEL, DAILY_CAP, GAIN as BOND_GAIN, describeLevelReward, cookLeft, COOK_CAP, capLeft, capLeftAll } from './affection.js';
+import { noteTogether, tripEntry, pickRecall, markRecalled, relayLine, togetherRows } from './together.js';
 const GAIN_ERRAND = BOND_GAIN.errand;
 import * as battle from './battle.js';
 import { siangStatuses, statusCounts } from './siang-status.js';
@@ -490,7 +491,7 @@ function renderHome() {
   $('explore-tag').textContent = gift ? `${giftShort(gift)} ✓` : '';
   if (!exploring) $('explore-sub').textContent = exploredToday ? '今天探索過了，換個地方再試試' : '看看這裡有沒有小湘的訊號';
   if ($('bubble-text').textContent !== text) {
-    $('bubble-text').textContent = text;
+    $('bubble-text').textContent = text; $('bubble').classList.toggle('is-long', text.length > 27);
     // 同一句話 10 分鐘內不再自己跳出來（小恐龍插話結束、畫面重畫時不會一直重播）
     const shown = bubbleShownAt.get(text) || 0;
     if (sayOverride || Date.now() - shown > 10 * 60 * 1000) { bubbleShownAt.set(text, Date.now()); openBubble(); }
@@ -1415,6 +1416,7 @@ function showView(name, options = {}) {
   if (name === 'xia') xiaBook?.update(); else xiaBook?.stop?.();
   if (name === 'tide') tideBook?.update();
   if (name === 'incubate') setTimeout(showEggOffer, 60);
+  if (name === 'home' && globalThis.__siangBooted) queueRecall(); // 居民記得你：回到首頁再看一次有沒有要說的
   window.scrollTo(0, 0);
   syncRoomActivity();
   if (name === 'wish') {
@@ -2255,7 +2257,7 @@ document.addEventListener('click', e => { const el = e.target.closest('.train-ti
 
 /* ---------- 外出合照 ---------- */
 const photoBooth = createPhotoBooth({ dialog: $('photo-dialog'), getState: () => state, onTaken: no => {
-  void updateState(current => { current.player.stats.photos = (current.player.stats.photos || 0) + 1; return gainBond(current, no, 'photo', todayKey()); }).then(t => {
+  void updateState(current => { current.player.stats.photos = (current.player.stats.photos || 0) + 1; noteTogether(current, [no], { k: 'photo' }, todayKey()); return gainBond(current, no, 'photo', todayKey()); }).then(t => {
     state = t.state; const bond = t.result;
     if (bond.added) toast(`和${CHARACTERS[no].name}拍了合照！♡+${bond.added}`);
     if (bond.up.length) queueBondUps([{ no, up: bond.up }]);
@@ -2779,12 +2781,28 @@ function openDexDetail(no) {
   const story = owned ? storyText(c, state.dex[no]) : '';
   $('dex-detail-story').textContent = story;
   $('dex-detail-story').hidden = !story;
+  renderTogether(no, owned);
   $('dex-detail-at').textContent = !story && owned && at && !Number.isNaN(Date.parse(at)) ? `相遇日期：${new Date(at).toLocaleDateString('zh-TW')}` : '';
   renderBond(no, owned);
   renderTaste(no, owned);
   if (owned) showTip('bond', $('dex-detail-bond'));
   $('dex-detail').classList.toggle('is-shiny', owned && bondInfo(state, no, todayKey()).max);
   if (!$('dex-detail').open) $('dex-detail').showModal();
+}
+// 我們一起做過的事（健檢 E9，湘 12/23）：每種第一次的日期，加上最近答過的兩題
+function renderTogether(no, owned) {
+  const rows = owned ? togetherRows(state, no) : [];
+  $('dex-together').hidden = !owned;
+  $('dex-together-empty').hidden = rows.length > 0;
+  $('dex-together-empty').textContent = `還沒有。派${pronoun(no)}出門、一起打贏、拍張合照，都會記在這裡。`;
+  $('dex-together-list').replaceChildren(...rows.map(r => {
+    const li = el('li', 'together'); li.dataset.kind = r.k;
+    const date = el('time', 'together__date', r.date); date.dateTime = r.at;
+    const body = el('div', 'together__body'); const what = el('p', 'together__what', r.title);
+    if (r.what) what.append(el('b', null, r.what));
+    body.append(what); if (r.detail) body.append(el('p', 'together__detail', r.detail));
+    li.append(date, body); return li;
+  }));
 }
 $('dex-grid').addEventListener('click', event => { const card = event.target.closest('[data-dex-no]'); if (card) openDexDetail(card.dataset.dexNo); });
 $('close-dex-detail').addEventListener('click', () => $('dex-detail').close());
@@ -2808,6 +2826,29 @@ async function sayAnniversary() {
     say(lastChat, 'happy', 7000, 'chat');
     return true;
   } finally { annivBusy = false; }
+}
+// 居民記得你（健檢 E9，湘 12/23）：進首頁幾秒後，在場的居民提起昨天一起做過的事；不在首頁的請小恐龍轉達。三天最多一次
+let recallBusy = false;
+function queueRecall(delay = 2500, tries = 8) {
+  if (navigator.webdriver && !window.__testRecall) return; // 自動化測試不自己冒出來
+  clearTimeout(queueRecall.timer);
+  queueRecall.timer = setTimeout(() => {
+    const hit = pickRecall(state, room.residents(), todayKey()); if (!hit) return;
+    const free = !document.hidden && document.body.dataset.view === 'home' && !popupBusy() && !document.querySelector('.dfx-stamp, .dfx-mark') && !firstRun.quiet() && !(hit.relay && $('bubble').classList.contains('is-open'));
+    if (free) void sayRecall().catch(() => {}); else if (tries > 1) queueRecall(5000, tries - 1); // 有視窗開著、小恐龍正在講話，就等一下
+  }, delay);
+}
+async function sayRecall() {
+  if (recallBusy) return;
+  recallBusy = true;
+  try {
+    const today = todayKey();
+    const t = await updateState(current => { const hit = pickRecall(current, room.residents(), today); if (hit) markRecalled(current, hit, today); return hit; });
+    state = t.state; const hit = t.result; if (!hit) return;
+    const line = (playerName() ? `${playerName()}，` : '') + hit.text;
+    if (hit.relay) { say(relayLine(pickName(hit.no), line), 'happy', 9000, 'chat'); return; }
+    room.tell(hit.no, line, 8000); room.peek(hit.no, no => openDexDetail(no), 8000);
+  } finally { recallBusy = false; }
 }
 function dinoChat() {
   if (dueAnniversaries(state, CHARACTERS, todayKey()).length) { void sayAnniversary(); return; }
@@ -3733,7 +3774,7 @@ $('fossil-pick-list').addEventListener('click', event => { const b = event.targe
 async function collectGift() {
   const t = await updateState(current => claimGift(current, todayKey()));
   state = t.state; renderAll();
-  if (t.result) { restart($('chip-energy'), 'is-bump'); say(`見面禮送到了！+${t.result} 能量`, 'happy', 2600); toast(`每日見面禮 +${t.result} 能量`); }
+  if (t.result) { restart($('chip-energy'), 'is-bump'); say(`見面禮送到了！+${t.result} 能量`, 'happy', 2600); toast(`每日見面禮 +${t.result} 能量`); queueRecall(4000); }
 }
 $('daily-gift').addEventListener('click', collectGift);
 
@@ -3764,7 +3805,7 @@ $('snap-input').addEventListener('change', async () => {
   if (photo.duplicate) { toast(DUPLICATE_PHOTO); return; }
   const t = await updateState(current => { const r = takeSnap(current, todayKey()); if (r) rememberPhoto(current, photo.hash, todayKey()); return r; });
   state = t.state; renderAll();
-  if (t.result) { restart($('chip-energy'), 'is-bump'); toast(`${SNAP_CHEERS[Math.min(SNAP_CHEERS.length, state.bonus.snaps.count) - 1]} +${t.result} 能量`); }
+  if (t.result) { void saveSnapPhoto(file); restart($('chip-energy'), 'is-bump'); toast(`${SNAP_CHEERS[Math.min(SNAP_CHEERS.length, state.bonus.snaps.count) - 1]} +${t.result} 能量`); }
   else toast('今天的隨手收藏已經滿了，明天再拍吧。');
 });
 
@@ -4137,7 +4178,12 @@ renderAll();
 renderExplore();
 globalThis.__siangBootDone ? globalThis.__siangBootDone() : (globalThis.__siangBooted = true); // index.html 的開機守門員看這個：首頁畫好了（12/1）
 // 開遊戲後不久，如果今天有相遇紀念日、首頁也沒有別的視窗，就先講紀念日（12/1）
-setTimeout(() => { if (!document.hidden && document.body.dataset.view === 'home' && !document.querySelector('dialog[open]') && !$('bubble').classList.contains('is-open')) void sayAnniversary().catch(() => {}); }, 6000);
+setTimeout(async () => {
+  const free = !document.hidden && document.body.dataset.view === 'home' && !document.querySelector('dialog[open]') && !$('bubble').classList.contains('is-open');
+  const said = free && await sayAnniversary().catch(() => false);
+  queueRecall(said ? 12000 : 0);
+}, 6000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) queueRecall(4000); }); // 隔天切回遊戲（沒有重開）也會提
 setTimeout(showRescued, 1000); // 12/8：存檔從手機裡的第二份救回來時，告訴玩家一聲
 setTimeout(showRestoreResult, 900); // 等開場切換畫面（showView 會關掉所有彈窗）跑完再打開
 void autoBackup().catch(() => {}).then(() => syncFromCloud(true));
@@ -4525,6 +4571,7 @@ async function collectErrand(id) {
       const today = todayKey();
       r.bondUps = r.nos.map(no => ({ no, up: [...gainBond(current, no, 'errand', today).up, ...(r.story ? gainBond(current, no, 'story', today).up : [])] })).filter(x => x.up.length);
       r.gains = [...r.gains, `${r.nos.length > 1 ? '每位' : ''}好感度 ♡+${GAIN_ERRAND + (r.story ? 2 : 0)}`];
+      if (r.place) noteTogether(current, r.nos, tripEntry(r, today), today);
     }
     return r;
   });
@@ -4614,13 +4661,17 @@ if (titles.wornTitle(state) && !state.title?.buff) void updateState(cur => { tit
 
 // ── 不用拍照的願望：陪伴、小恐龍的問題，還有「現在不方便拍」挑顏色、寫一句話（湘 12/23）
 let claimWishBusy = false;
-const onClaimWish = (wish, choice) => settleWish(wish, wish.kind === 'quiz' ? quizReply(wish, choice) : '');
-async function settleWish(wish, reply, onAwarded = null) {
+const onClaimWish = (wish, choice) => {
+  if (wish.kind !== 'quiz') return settleWish(wish, '');
+  const heard = selectedPresenter(state); // 小恐龍問的，陪你許願的那位在旁邊聽到
+  return settleWish(wish, quizReply(wish, choice), null, current => { if (heard) noteTogether(current, [heard], { k: 'quiz', d: `${wish.id.split(':')[1]}:${choice === 1 ? 1 : 0}` }, wish.date); });
+};
+async function settleWish(wish, reply, onAwarded = null, remember = null) {
   if (claimWishBusy) return;
   claimWishBusy = true;
   try {
     if (wish.date !== todayKey()) { await updateState(() => {}); toast('新的一天開始了，請重新選擇願望。'); return; }
-    const transaction = await updateState(current => completeDaily(current, wish.date, wish.id));
+    const transaction = await updateState(current => { const r = completeDaily(current, wish.date, wish.id); if (r.awarded) remember?.(current); return r; });
     if (!transaction.result.awarded) { state = transaction.state; renderAll(); if (wish.kind === 'act') toast('還沒完成喔，再加油一下！'); return; }
     onAwarded?.();
     if (reply) say(reply, 'happy', 5000);
@@ -4655,6 +4706,19 @@ function addAlbumEntry(entry) {
   for (const old of list.slice(ALBUM_MAX)) if (!old.img && !old.text) void dropThumb(albumThumbKey(old));
   writeAlbum(list.slice(0, ALBUM_MAX));
 }
+// 隨手收藏（健檢 E9，湘 12/23）：以前領完能量照片就不見了，現在也留一張小圖。另外記一份，不會把每日主題的照片擠掉
+const SNAPS_KEY = 'siang-collector:snap-album:v1';
+const snapThumbKey = (e) => `snaps/${e.id}.jpg`;
+function loadSnaps() { try { const list = JSON.parse(localStorage.getItem(SNAPS_KEY) || '[]'); return Array.isArray(list) ? list : []; } catch { return []; } }
+async function saveSnapPhoto(file) {
+  try {
+    const entry = { id: Date.now().toString(36), date: todayKey() };
+    if (!(await putThumb(snapThumbKey(entry), await thumbnail(file)))) return; // 縮圖倉庫不能用就不留，不佔存檔的空間
+    const list = [entry, ...loadSnaps()];
+    for (const old of list.slice(ALBUM_MAX)) void dropThumb(snapThumbKey(old));
+    localStorage.setItem(SNAPS_KEY, JSON.stringify(list.slice(0, ALBUM_MAX)));
+  } catch { /* 空間不夠就算了，能量照給 */ }
+}
 // 舊相簿搬家：清單裡還帶著縮圖的，搬進縮圖倉庫後從清單拿掉（搬不動的留著）
 async function offloadAlbum() {
   const list = loadAlbum();
@@ -4664,23 +4728,28 @@ async function offloadAlbum() {
   if (moved) writeAlbum(list);
 }
 void offloadAlbum().catch(() => {});
-function openAlbum() {
-  const list = loadAlbum();
+let albumTab = 'daily';
+const ALBUM_EMPTY = { daily: '完成每天的主題願望，照片或那句話就會收進這裡。', snaps: '用「隨手收藏」拍一張，小圖就會留在這裡。' };
+function openAlbum() { albumTab = 'daily'; renderAlbum(); $('album-dialog').showModal(); }
+function renderAlbum() {
+  const snaps = albumTab === 'snaps'; const list = snaps ? loadSnaps() : loadAlbum();
+  for (const b of $('album-tabs').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.album === albumTab));
   $('album-grid').replaceChildren(...(list.length ? list.map(e => {
     const fig = document.createElement('figure'); fig.className = 'album-item';
     const img = document.createElement(e.text ? 'p' : 'img');
     if (e.text) { img.className = `album-note${e.text.length > 12 ? ' is-long' : ''}`; img.textContent = e.text; }
     else {
-      img.alt = e.title; img.decoding = 'async';
-      if (e.img) img.src = e.img; else void getThumb(albumThumbKey(e)).then(src => { if (src) img.src = src; else fig.classList.add('album-item--missing'); });
+      img.alt = snaps ? '隨手收藏' : e.title; img.decoding = 'async';
+      if (e.img) img.src = e.img; else void getThumb(snaps ? snapThumbKey(e) : albumThumbKey(e)).then(src => { if (src) img.src = src; else fig.classList.add('album-item--missing'); });
     }
     const cap = document.createElement('figcaption'); cap.innerHTML = `<b></b><small></small>`;
-    cap.querySelector('b').textContent = e.title.replace(/^拍/, ''); cap.querySelector('small').textContent = e.date.slice(5).replace('-', '/');
+    if (snaps) cap.querySelector('b').remove(); else cap.querySelector('b').textContent = e.title.replace(/^拍/, '');
+    cap.querySelector('small').textContent = e.date.slice(5).replace('-', '/');
     fig.append(img, cap); return fig;
-  }) : [Object.assign(document.createElement('p'), { className: 'residents-intro', textContent: '完成每天的主題願望，照片或那句話就會收進這裡。' })]));
-  $('album-dialog').showModal();
+  }) : [Object.assign(document.createElement('p'), { className: 'residents-intro album-empty', textContent: ALBUM_EMPTY[albumTab] })]));
 }
 $('open-album').addEventListener('click', openAlbum);
+$('album-tabs').addEventListener('click', event => { const b = event.target.closest('[data-album]'); if (!b) return; albumTab = b.dataset.album; renderAlbum(); });
 
 /* ---------- 分享我的書頁（12/1） ---------- */
 let shareFile = null;
@@ -6485,13 +6554,13 @@ const battleTheater = createBattleTheater({root:$('battle-theater'),details:$('b
 const epilogue = createEpilogueTheater({dialog:$('chapter-epilogue'),onActivity:syncRoomActivity});
 // 骰命之書（湘 11/29）：劇場借尾聲劇場的舞台播，關掉劇場就回副本畫面
 diceBook = createDiceBook({
-  root: $('dice-root'), getState: () => state, toast, goIncubate: () => showView('incubate'),
+  root: $('dice-root'), getState: () => state, toast, goIncubate: () => showView('incubate'), onBond: queueBondUps,
   update: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
   playTheater: (id, done) => { if (!epilogue.play(id)) return done(); $('chapter-epilogue').addEventListener('close', () => done(), { once: true }); },
 });
 if (document.body.dataset.view === 'dice') diceBook.update();
 qhBook = createQhBook({
-  root: $('qh-root'), getState: () => state, toast,
+  root: $('qh-root'), getState: () => state, toast, onBond: queueBondUps,
   update: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
   playTheater: (id, done) => { if (!epilogue.play(id)) return done(); $('chapter-epilogue').addEventListener('close', () => done(), { once: true }); },
 });
@@ -6504,7 +6573,7 @@ xiaBook = createXiaBook({
 if (document.body.dataset.view === 'xia') xiaBook.update();
 if (globalThis.__SIANG_TEST__) globalThis.__epilogue = epilogue; // 測試服：給劇場樣式截圖用
 tideBook = createTideBook({
-  root: $('tide-root'), getState: () => state, toast,
+  root: $('tide-root'), getState: () => state, toast, onBond: queueBondUps,
   playTheater: (id, done) => { if (!epilogue.play(id)) return done(); $('chapter-epilogue').addEventListener('close', () => done(), { once: true }); },
   update: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
 });
@@ -6513,10 +6582,15 @@ let pendingEpilogue = null; let pendingKeepsake = null; let pendingWildChest = n
 $('battle-result').addEventListener('close', () => { const id = pendingEpilogue; pendingEpilogue = null; const ks = pendingKeepsake; pendingKeepsake = null; const wc = pendingWildChest; pendingWildChest = null; if (wc) { playWildChest({ chest: wc, ING: kitchen.ING, count: battle.WILD_PER_DAY }); return; } if (id) epilogue.play(id); else if (ks && events.EVENT_DEFS[ks.event]) showKeepsakeReveal(events.EVENT_DEFS[ks.event], ks.id, ks.complete); });
 function epilogueButton(id, label, before) { const btn = el('button', 'epilogue-cta', label); btn.type = 'button'; btn.addEventListener('click', () => { before?.(); epilogue.play(id); }); return btn; }
 async function collectBattle(id) {
-  const t = await updateState(current => battle.collectBattle(current, id));
+  const foe = r => r.eventEnemy || (r.snapshot ? battle.wildEnemy(r.snapshot) : battle.ENEMIES[r.enemy]);
+  const t = await updateState(current => {
+    const r = battle.collectBattle(current, id);
+    if (r?.report.win) noteTogether(current, r.nos, { k: 'win', d: foe(r).name }, todayKey());
+    return r;
+  });
   state = t.state; renderAll(); renderBattle();
   if (!t.result) return;
-  const r = t.result; const rep = r.report; const e = r.eventEnemy || (r.snapshot ? battle.wildEnemy(r.snapshot) : battle.ENEMIES[r.enemy]);
+  const r = t.result; const rep = r.report; const e = foe(r);
   $('battle-result-art').replaceChildren(r.snapshot ? wildArtFrom(r.snapshot) : enemyArt(r.enemy, 'is-big'));
   $('battle-result-eyebrow').textContent = `${e.stage} · ${e.name}`;
   $('battle-result-title').textContent = rep.win ? '討伐成功！' : '先撤退了……';

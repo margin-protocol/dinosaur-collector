@@ -3,6 +3,9 @@
 // 規則在 qh.js，文字在 qh-data.js，劇場在 qh-theater.js。存檔一律走 update(fn)（app.js 的 updateState），每一步先存檔再顯示。
 import { BOOK, METERS, METER_ORDER, ADVISORS, ADVISOR_ORDER, OPENING, EVENTS, ENDS, END_ORDER, UR, NPCS, QH_BRIEFS, QH_BRIEF_LABELS, artOf, sceneOf } from './qh-data.js';
 import * as qh from './qh.js';
+import { bookTogether } from './together.js';
+import { AFTER_WORK } from './together-lines.js';
+import { todayKey } from './wishes.js';
 import { openingStory, eventStory, linesFor } from './qh-theater.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -12,7 +15,7 @@ const signed = (v) => (v > 0 ? `+${v}` : `${v}`);
 const deltaText = (d = {}) => METER_ORDER.filter((k) => d[k]).map((k) => `${METERS[k].name} ${signed(d[k])}`).join('、');
 const letterOf = (id) => EVENTS[id.slice(0, 3)]?.options[id.slice(3)]?.letter || null;
 
-export function createQhBook({ root, getState, update, playTheater = (id, done) => done(), toast = () => {} }) {
+export function createQhBook({ root, getState, update, playTheater = (id, done) => done(), toast = () => {}, onBond = () => {} }) {
   const play = (id) => new Promise((res) => (id ? playTheater(id, res) : res()));
   let pick = []; let picking = false; let sel = null; let busy = false; let reading = null; let viewing = null;
   let phase = 'know'; let phaseAt = null; // 事件分三步（湘 12/1 選 A）：know 了解情況 → look 調查 → vote 董事會；只記在畫面上
@@ -125,6 +128,8 @@ export function createQhBook({ root, getState, update, playTheater = (id, done) 
       <button type="button" class="qh-primary" data-act="${back ? 'close' : 'next'}">${label}</button>`;
   }
 
+  // 收工：三位顧問各說一句（健檢 E9，湘 12/23）
+  const afterHtml = (r) => `<div class="qh-after">${r.team.map((k) => `<div><img src="${artOf(ADVISORS[k].art, true)}" alt=""><p><b>${esc(ADVISORS[k].name)}</b>${esc(AFTER_WORK[k])}</p></div>`).join('')}</div>`;
   // 終局頁：r 是進行中的那一趟（有 e13、旗標）；只是重看的話沒有 r
   function endHtml(key, r = null) {
     const e = ENDS[key]; const now = r ? qh.nowLines(r) : e.now;
@@ -135,7 +140,7 @@ export function createQhBook({ root, getState, update, playTheater = (id, done) 
         <h2>三十年後</h2><div class="qh-lines">${e.later.map((l) => `<p>${esc(l)}</p>`).join('')}</div>
         ${r?.e13?.length ? `<h2>那些後來才發生的事</h2><div class="qh-lines qh-lines--e13">${r.e13.map((x) => `<p>${esc(x.text)}<small>${x.from}${x.known ? '・你當時就看見了' : ''}</small></p>`).join('')}</div>` : ''}
       </section>
-      ${r ? `<section class="qh-panel">${teamHtml(r)}${metersHtml(r)}${r.ur ? `<img class="qh-ur__art" src="${artOf(UR.art)}" alt="${UR.name}"><p class="qh-ur">你走到了最後一票。<b>${UR.name}</b>${q().ur ? '' : '（UR）在一顆權衡蛋裡等你，收下這一頁就會送到孵蛋室。'}</p><p class="qh-note">${esc(UR.hatch)}</p>` : `<p class="qh-note">代理期間提前結束，這一趟沒有走到最後一票。</p>`}</section>
+      ${r ? `<section class="qh-panel">${afterHtml(r)}${metersHtml(r)}${r.ur ? `<img class="qh-ur__art" src="${artOf(UR.art)}" alt="${UR.name}"><p class="qh-ur">你走到了最後一票。<b>${UR.name}</b>${q().ur ? '' : '（UR）在一顆權衡蛋裡等你，收下這一頁就會送到孵蛋室。'}</p><p class="qh-note">${esc(UR.hatch)}</p>` : `<p class="qh-note">代理期間提前結束，這一趟沒有走到最後一票。</p>`}</section>
         <button type="button" class="qh-primary" data-act="finish">收下這一頁</button>` : '<button type="button" class="qh-primary" data-act="close">闔上</button>'}`;
   }
 
@@ -173,7 +178,7 @@ export function createQhBook({ root, getState, update, playTheater = (id, done) 
     else if (act === 'sign') { const k = sel; sel = null; await mutate((r) => qh.decide(r, k)); }
     else if (act === 'letter') await mutate((r) => qh.toLetter(r));
     else if (act === 'next') { await mutate((r) => qh.advance(r)); top(); return playEvent(); }
-    else if (act === 'finish') { let out = null; await save((s) => { out = qh.finishRun(s); }); if (out) toast([out.first ? `翻到新的一頁：END ${ENDS[out.end].num}《${ENDS[out.end].title}》` : '信收進了「沒有寄出的信」。', out.fossils ? `化石 +${out.fossils}` : '', out.eggs ? '權衡蛋 +1' : '', out.urGift ? `${UR.name}的權衡蛋送到孵蛋室了` : ''].filter(Boolean).join('　')); }
+    else if (act === 'finish') { let out = null; let bond = []; await save((s) => { const team = (qh.ensureQh(s).run?.team || []).map((k) => ADVISORS[k]?.no); out = qh.finishRun(s); if (out) bond = bookTogether(s, team, 'qh', todayKey()); }); const near = bond.filter((b) => b.added); if (out) toast([out.first ? `翻到新的一頁：END ${ENDS[out.end].num}《${ENDS[out.end].title}》` : '信收進了「沒有寄出的信」。', out.fossils ? `化石 +${out.fossils}` : '', out.eggs ? '權衡蛋 +1' : '', out.urGift ? `${UR.name}的權衡蛋送到孵蛋室了` : '', near.length ? `顧問的好感 ♡+${near[0].added}` : ''].filter(Boolean).join('　')); onBond(bond.filter((b) => b.up.length)); }
     else return;
     render(); top();
   });

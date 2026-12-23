@@ -5,6 +5,8 @@ import { IS_TEST } from './test-server.js';
 import { CHARACTERS, thumbSources, loadWithFallback } from './eggs.js';
 import { BOOK, ABILITIES, CLASSES, COVER, ENCOUNTERS, LAYERS, HATCH, FINAL, PAGES, PAGE_ORDER, ITEMS, WITNESS_TITLE, MAP, BAG, BAG_SIZE, SKILLS, FOES, ROOMS, MYSTERY, SCENES, DAILY, DAILY_FOSSILS, SIDES } from './dice-data.js';
 import * as dice from './dice.js';
+import { bookTogether, walkHome } from './together.js';
+import { todayKey } from './wishes.js';
 import { openingStory, encounterStory, hatchStory, pageStory, libraryStory, noticeStory, interludeFor, interludeStory, sideStory } from './dice-theater.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -22,7 +24,7 @@ const OPENING_KEY = 'siang-collector:dice-opening:v1';
 const openingSeen = () => { try { return localStorage.getItem(OPENING_KEY) === '1'; } catch { return false; } };
 const markOpening = () => { try { localStorage.setItem(OPENING_KEY, '1'); } catch {} };
 
-export function createDiceBook({ root, getState, update, playTheater, toast = () => {}, goIncubate = () => {} }) {
+export function createDiceBook({ root, getState, update, playTheater, toast = () => {}, goIncubate = () => {}, onBond = () => {} }) {
   let mode = null; let pick = []; let filter = 'all'; let busy = false; let lastResult = null; let finalNote = ''; let sel = null; let note = ''; let scoutFx = false;
 
   const st = () => getState();
@@ -345,6 +347,9 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       <button type="button" class="dice-text" data-act="hatch">重看孵化</button></article>`;
   }
 
+  // 回家的路上：同行的三位各說一句，好感 +6（每位每天一次，今天加過的不寫）
+  const homeHtml = (x) => x.home?.length ? `<section class="dice-home"><h2>回家的路上</h2>${x.home.map(({ no, text }) => { const up = x.bond.find((b) => b.no === no)?.added || 0; return `<div class="dice-home__one"><img data-no="${no}" alt=""><p><b>${esc(nameOf(no))}${up ? `<em>♡+${up}</em>` : ''}</b>${esc(text)}</p></div>`; }).join('')}</section>` : '';
+
   function endHtml() {
     const x = lastResult; const pg = PAGES[x.page];
     const gains = [...(x.sides || []).map((sx) => `${SIDES[sx.key].npc}的過往：第 ${sx.part + 1} 段${sx.complete ? '（全部看完！）' : ''}`), x.daily ? `今日委託「${DAILY.find((g) => g.id === x.daily).title}」完成！` : '', x.fossils ? `化石 ＋${x.fossils}` : '', x.eggs ? `骰命蛋 ＋1${x.dayFirst && !x.first ? '（今天第一趟必給）' : ''}（到培育的蛋架收）` : '', x.allNow ? `稱號「${WITNESS_TITLE.name}」` : ''].filter(Boolean);
@@ -353,6 +358,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       <dl><dt>得到</dt><dd>${esc(pg.gain)}</dd><dt>失去</dt><dd>${esc(pg.loss)}</dd></dl>
       <p class="dice-ach">結局成就：${esc(pg.ach)}</p>
       ${gains.length ? `<ul class="dice-fx">${gains.map((g) => `<li class="is-up">${esc(g)}</li>`).join('')}</ul>` : '<p class="dice-note">這一頁之前翻過了，這次沒有多拿到骰命蛋。</p>'}
+      ${homeHtml(x)}
       <div class="dice-row"><button type="button" class="dice-primary" data-act="cover">回到封面</button><button type="button" class="dice-text" data-replay="${x.page}">重看這一頁</button></div></article>`;
   }
 
@@ -411,6 +417,8 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       if (!out) return null;
       s.fossils = (s.fossils || 0) + out.fossils;
       if (out.eggs) s.gifts.eggs.push({ egg: 'dice', from: `dice-page-${out.page}`, at: new Date().toISOString() });
+      out.bond = bookTogether(s, out.team, 'dice', todayKey()); // 同行的三位：好感比照出門一趟（健檢 E9，湘 12/23）
+      out.home = walkHome(out.team);
       return out;
     });
     if (!t?.result) return render();
@@ -424,6 +432,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     if (lastResult.tix === 'title') toast(`🎲 骰子今天真的不站你這邊……拿到稱號「${dice.UNLUCKY_TITLE.name}」，可以到稱號櫃戴上。`);
     if (lastResult.allNow) { await theater(libraryStory()); toast(`🏅 八頁收齊！拿到稱號「${WITNESS_TITLE.name}」，可以到稱號櫃戴上。`); }
     render();
+    onBond(lastResult.bond.filter((b) => b.up.length));
   }
 
   root.addEventListener('click', async (ev) => {

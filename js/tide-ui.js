@@ -5,6 +5,8 @@ import { CHARACTERS, thumbSources, loadWithFallback } from './eggs.js';
 import { classOf, coverOf } from './dice.js';
 import { BOOK, ART, PROFS, PROF_ORDER, NPCS, ITEMS, HATCH, CHAPTERS, SLOTS, COMP_PROF, COMP_SKILLS, QICHUAN_PROF, QICHUAN_ORDER, loadChapter, sceneArt, npcArt, npcGhost, musicFor, profArt } from './tide-data.js';
 import * as tide from './tide.js';
+import { bookTogether } from './together.js';
+import { todayKey } from './wishes.js';
 import BAD from './tide-bad.js';
 import { feedStory, recapStory, compStory, compSay, compArt, coverName } from './tide-theater.js';
 import { TI, tiDue, tiStory } from './tide-ti.js';
@@ -19,7 +21,7 @@ const when = (t) => { if (!t) return ''; const d = new Date(t); return `${d.getM
 // 隱藏童謠四段（RULES 7-2；筆記原本四段都顯示第一段的歌詞，湘 12/10 第四輪試玩）
 const stillMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 const FRAG_TEXT = { 1: 'The sea has no eyes, / But it watches you sleep. / The sea has no mouth, / But it sings from the deep.', 2: 'The sea has no hands, / Yet it holds you so tight. / The sea has no dreams. / It is dreaming you tonight.', 3: 'Someone dreams behind your eyes, / Someone breathes beneath your skin.', 4: 'Are you sleeping, little darling? / Shall we let the others in?' };
-export function createTideBook({ root, getState, update, toast = () => {}, playTheater = null }) {
+export function createTideBook({ root, getState, update, toast = () => {}, playTheater = null, onBond = () => {} }) {
   // 劇場：每一步都先演一次（湘 12/10「全部都用演的」，原本兩句以上居民台詞才演），演完再看文字；調查筆記旁可以關
   const THEATER_KEY = 'siang-collector:tide-theater:v1';
   const theaterOn = () => { try { return localStorage.getItem(THEATER_KEY) !== 'off'; } catch { return true; } };
@@ -248,7 +250,7 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
     if (w.kind === 'end') return `<div class="tide-choices"><div class="tide-end">${(chap.end || []).filter((l) => !/^（/.test(l)).map((l) => `<p>${rich(l)}</p>`).join('')}</div><button type="button" class="tide-primary" data-act="rest">${chap.id === 'CH10' ? '闔上這本書' : tide.stayedAwake(r) ? '等到天亮' : '回灰鷗旅館休息'}</button></div>`;
     if (w.kind === 'rested') {
       const files = t().files || [];
-      return `<div class="tide-choices"><div class="tide-end"><p>${tide.stayedInTown(r) ? '你留在了霧汐鎮。' : r.ending ? '你離開了霧汐鎮。' : w.done === '08' && r.flags.includes('CH08睡法:清醒') ? '你整夜沒有睡，疲勞沒有消退。' : '你在灰鷗旅館休息了一晚。'}</p><div class="tide-chips">${w.rec.map((x) => `<span class="tide-chip tide-chip--${x.stat}">${STAT[x.stat]} ${signed(x.d)}</span>`).join('')}</div></div>
+      return `<div class="tide-choices"><div class="tide-end"><p>${tide.stayedInTown(r) ? '你留在了霧汐鎮。' : r.ending ? '你離開了霧汐鎮。' : w.done === '08' && r.flags.includes('CH08睡法:清醒') ? '你整夜沒有睡，疲勞沒有消退。' : '你在灰鷗旅館休息了一晚。'}</p><div class="tide-chips">${w.rec.map((x) => `<span class="tide-chip tide-chip--${x.stat}">${STAT[x.stat]} ${signed(x.d)}</span>`).join('')}${w.bond ? `<span class="tide-chip">同行的居民 ♡+${w.bond}</span>` : ''}</div></div>
         ${compHtml(r.team, w.done)}
         ${lastSnap || r.pendingSnap ? `<p class="tide-note">存進調查檔（建議存回你出發時選的第 ${r.slot + 1} 格）</p><div class="tide-files">${Array.from({ length: SLOTS }, (_, i) => `<button type="button" class="tide-file tide-slot${i === r.slot ? ' is-on' : ''}" data-save="${i}"><b>第 ${i + 1} 格</b><small>${files[i] ? esc(files[i].name) : '空'}</small></button>`).join('')}</div>`
           : (savedTo != null ? `<p class="tide-note tide-saved">存進第 ${savedTo + 1} 格調查檔了。</p>` : '') + (r.ch && tide.chapterOpen(r.ch) ? `<button type="button" class="tide-primary" data-act="next">前往 CH${esc(r.ch)}</button>` : r.ch && CHAPTERS.includes(r.ch) ? `<p class="tide-note">CH${esc(r.ch)} ${tide.openLabel(r.ch)}，調查檔會留著，到時候從封面接著玩。</p><button type="button" class="tide-primary" data-act="cover">回到封面</button>` : (r.ending ? '<p class="tide-note">這一次調查結束了。調查檔會留著；想走別的路，可以從任何一章的快照重新翻開。</p>' : '<p class="tide-note">試玩版到這裡。下一章準備中，調查檔會留著，開放之後可以接著玩。</p>')+'<button type="button" class="tide-primary" data-act="cover">回到封面</button>')}</div>`;
@@ -414,13 +416,14 @@ export function createTideBook({ root, getState, update, toast = () => {}, playT
       await playEnd(chap);
       savedTo = null;
       let egg = false; // 讀完一章送潮汐蛋：每天第一次必給，之後 40%（湘 12/10）
-      const res = await mutate((r, s) => { const out = tide.finishChapter(r); if (!out) return null; r.chDone = out.done; r.pendingSnap = out.snap; egg = tide.chapterEgg(s); return out; });
+      const res = await mutate((r, s) => { const out = tide.finishChapter(r); if (!out) return null; r.chDone = out.done; r.pendingSnap = out.snap; egg = tide.chapterEgg(s); out.bond = bookTogether(s, r.team || [], 'tide', todayKey()); const near = out.bond.filter((b) => b.added); if (near.length) r.wait.bond = near[0].added; return out; }); // 同行的三位：好感比照出門一趟（健檢 E9，湘 12/23）
       if (res?.result) lastSnap = res.result.snap;
       await render();
       // 章末：同行的三位用劇場各說一句（湘 12/10）；回旅館一律用灰鷗旅館櫃檯那張（湘 12/10 試玩：各章背景不一樣），CH10 沒有回旅館照原場景
       const r = run(); const sid = r?.wait?.kind === 'rested' && playTheater && theaterOn() ? compStory(r.team || [], r.wait.done, r.wait.done === '10' ? bg : 'BG-MW-006') : null;
       if (sid) await new Promise((done) => playTheater(sid, done));
       await tiCheck('rest');
+      onBond((res?.result?.bond || []).filter((b) => b.up.length));
       if (egg) toast(egg === 'first' ? '今天第一次讀完一章，收到一顆潮汐蛋。到「選擇蛋」就能放上培養架。' : '旅館房門口多了一顆潮汐蛋。');
       return;
     }

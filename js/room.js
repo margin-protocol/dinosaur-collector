@@ -73,6 +73,13 @@ function createDoll(no, portrait) {
     start() { if (running) return; running = true; draw(); live?.start(); schedule(1500 + Math.random() * 2500); },
     stop() { running = false; clearTimeout(timer); live?.stop(); portrait.classList.remove('is-walking'); },
     destroy() { this.stop(); redraw = false; live?.destroy(); },
+    // 講比較長的話先站好，講完再走（話泡泡的位置是開口那一刻算的，走開就對不上）
+    stay(ms) {
+      if (!running || live?.still()) return;
+      const width = portrait.parentElement?.clientWidth;
+      if (width) x = parseFloat(getComputedStyle(portrait).left) / width;
+      portrait.classList.remove('is-walking'); place(0); schedule(ms);
+    },
     // 會動的居民自己有反應（笑瞇瞇、貓甩尾、開關燈）；帶場景又有笑臉的回傳 true，不用再整張跳一下
     react(event) { if (!live?.live()) return false; if (event) live.tap(event); else live.joy(); return live.still() && live.smiles(); },
   };
@@ -120,27 +127,39 @@ export function createRoom(host, onGreet, onPet = () => {}) {
       l.lane.append(h);
     }
   }
-  function bubble(no, text, ms = 2600) {
+  function bubble(no, text, ms = 2600, cls = '') {
     const l = laneOf(no); if (!l) return;
     l.lane.querySelector('.resident-bubble')?.remove();
-    const b = document.createElement('span'); b.className = 'resident-bubble'; b.textContent = text;
+    const b = document.createElement('span'); b.className = `resident-bubble ${cls}`.trim(); b.textContent = text;
     const anchor = l.portrait.getBoundingClientRect(); const box = l.lane.getBoundingClientRect();
     b.style.left = `${anchor.left - box.left + anchor.width / 2}px`;
     b.style.bottom = `${box.bottom - anchor.top - anchor.height * 0.08}px`;
+    b.style.animation = 'none'; // 彈出來的動畫一開始是縮小的，先量好位置再播
     l.lane.append(b);
     // 後排小湘站得比較高，對話框會往上頂到標題區、被「今天的事」按鈕蓋住：往下挪到看得到的地方，左右也不超出螢幕
     // 左右先收進螢幕內，再看上方有沒有被「今天的事」「探索附近」按鈕蓋住
     const vw = document.documentElement.clientWidth;
+    let from = 8, to = vw - 8;
+    if (cls === 'is-recall') { // 字多的那種：放在左邊點心和右邊選單中間，不蓋到按鈕
+      const edge = (sel) => [...document.querySelectorAll(sel)].map((el) => el.getBoundingClientRect()).filter((o) => o.width);
+      from = Math.max(from, ...edge('.room-snack').map((o) => o.right + 6)); to = Math.min(to, ...edge('.room-letter').map((o) => o.left - 4));
+      b.style.maxWidth = `${Math.min(250, to - from)}px`;
+    }
     let r = b.getBoundingClientRect();
-    if (r.left < 8) b.style.left = `${parseFloat(b.style.left) + (8 - r.left)}px`;
-    else if (r.right > vw - 8) b.style.left = `${parseFloat(b.style.left) - (r.right - vw + 8)}px`;
+    if (r.left < from) b.style.left = `${parseFloat(b.style.left) + (from - r.left)}px`;
+    else if (r.right > to) b.style.left = `${parseFloat(b.style.left) - (r.right - to)}px`;
     r = b.getBoundingClientRect();
     const blockers = ['today-pill', 'explore', 'home-subtitle'].map((id) => document.getElementById(id)).filter((el) => el && !el.hidden)
       .map((el) => el.getBoundingClientRect()).filter((o) => o.width && o.right > r.left && o.left < r.right && o.top < r.bottom);
     const safeTop = Math.max(8, ...blockers.map((o) => o.bottom + 6));
     if (r.top < safeTop) b.style.bottom = `${parseFloat(b.style.bottom) - (safeTop - r.top)}px`;
+    r = b.getBoundingClientRect(); // 泡泡往旁邊挪過的話，尖角還是對著說話的那位
+    b.style.setProperty('--tail', `${Math.max(14, Math.min(r.width - 14, anchor.left + anchor.width / 2 - r.left))}px`);
+    b.style.animation = '';
     setTimeout(() => b.remove(), ms);
   }
+  // 說一件一起做過的事（居民記得你，健檢 E9）：站好、字大一點
+  function tell(no, text, ms) { laneOf(no)?.doll?.stay(ms); happy(no); bubble(no, text, ms, 'is-recall'); }
   // 打招呼後在小湘旁邊冒出「看圖鑑」小按鈕，幾秒後消失
   function peek(no, onOpen, ms = 4000) {
     const l = laneOf(no); if (!l) return;
@@ -231,6 +250,6 @@ export function createRoom(host, onGreet, onPet = () => {}) {
     cheer() { actors.forEach(actor => actor.cheer?.()); },
     residents: () => lanes.map(l => l.no),
     isActive: () => active,
-    hearts, bubble, happy, peek, squish, duck,
+    hearts, bubble, tell, happy, peek, squish, duck,
   };
 }

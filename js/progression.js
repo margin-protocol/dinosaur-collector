@@ -22,6 +22,7 @@ import { ensureAchievements } from './achievements.js';
 import { ensureRecipes } from './recipes.js';
 import { ensureBingo } from './bingo.js';
 import { ensureMissions } from './commissions.js';
+import { ensureTogether } from './together.js';
 export const DAILY_XP = 10;
 export const GROWTH_XP = 20;
 export const GROWTH_ENERGY = 20;
@@ -100,6 +101,7 @@ export function hydrateProgression(state) {
   step('ensureWheel', () => ensureWheel(state));
   step('ensureSudoku', () => ensureSudoku(state, todayKey()));
   step('ensureAffection', () => ensureAffection(state));
+  step('ensureTogether', () => ensureTogether(state));
   step('ensureTeamBonds', () => ensureTeamBonds(state));
   step('ensureBattle', () => ensureBattle(state));
   step('ensureDevteam', () => ensureDevteam(state));
