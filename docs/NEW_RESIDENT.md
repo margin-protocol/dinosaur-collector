@@ -1,7 +1,12 @@
 # 新居民上架流程（湘 2026-11-25 選 A）
 
-湘丟立繪＋文案（通常是皮寶的稿子）→ 德寶照這份做 → 湘看手機截圖說 OK → 推送上線。
+湘丟立繪＋文案（通常是皮寶的稿子）→ 德寶照這份做 → 湘看手機截圖說 OK → 推上去，那個週五自己開。
 湘只要做三件事：**丟素材、回一張選項卡、看截圖**。其他都是德寶的事。
+
+**每週五上新**（湘 12/23 選週五）：週一換支線、週五來新居民和活動，玩家一週有兩個回來的理由。
+- 平常做好、湘說 OK 就先推，測試服馬上看得到，正式服到那個週五 00:00 自己開（寫法在第 3、6 節）。當天就是週五，直接開。
+- 湘說「現在就上」就不用等。
+- 已經排好日子的照原本的：支線每週一輪替、《潮汐之下》1/1、節日和生日。修錯誤、小調整、舊居民換圖隨時上。
 
 ## 0. 先確認編號
 
@@ -46,7 +51,7 @@ python3 tools/home-rig/make.py add 160 --eyes 左眼頭x,y,左眼尾x,y,右眼�
 
 | 檔案 | 填什麼 |
 |---|---|
-| js/eggs.js | CHARACTER_TABLE 一列（no、name、rarity、line、image、series，異世加 world／label）＋蛋池機率 |
+| js/eggs.js | CHARACTER_TABLE 一列（no、name、rarity、line、image、series，異世加 world／label；等週五開的加 `sidePreview: '2026-12-25T00:00:00+08:00'`）＋蛋池機率。蛋池和配方（recipes.js）照平常寫，時間到之前正式服自動當作沒有她 |
 | js/intros.js | INTROS 圖鑑故事、MYSTERY_INTROS 神秘線索（還沒收集時顯示） |
 | js/bond-copy.js | BOND_STORIES（好感 Lv.3 故事）、BOND_LINES 2／4／5 |
 | js/extra-lines.js | hatch 初見、dispatch 出戰、victory 勝利、defeat 戰敗 |
@@ -76,6 +81,8 @@ NO=118 node tests/resident-check.cjs               # 立繪腳位＋圖鑑在手
 NO=118 W=360,430 SHOT=/mnt/project-files/previews/new-118/dex node tests/resident-check.cjs   # 出給湘看的截圖
 ```
 
+等週五開的居民，resident-check 前面加 `Q=?test` 用測試服開，不然圖鑑裡找不到她。
+
 （單獨跑 .cjs 要先 `python3 -m http.server 8000`，並設 `CHROMIUM_PATH=/opt/pw-browsers/chromium`；用 `node tests/run.mjs 名字` 跑就都不用管）
 
 舊角色有些格子放在別的檔案，列在 residents-all.mjs 的 LEGACY 裡；**新角色不要加進 LEGACY**，該填的就填。
@@ -84,9 +91,14 @@ NO=118 W=360,430 SHOT=/mnt/project-files/previews/new-118/dex node tests/residen
 
 1. 截圖（360、430 各一張）貼給湘，附一句：稀有度／系列／蛋池／口頭禪剩幾處／隱藏最愛是什麼。
 2. 湘說 OK → `node tests/run.mjs --only=mjs` 加相關的瀏覽器測試（`node tests/run.mjs 名字`，跑完會自己還原 docs/review）→ changelog.json 最上面加一筆（玩家口吻）→ rebase origin/main → 作者「德寶 (Claude)」推 main。
+   等週五開的，公告多寫 `from`，`date` 寫那個週五。那天 00:00 居民、蛋池、配方、公告會一起出現，不用再推一次（tests/friday-release.mjs）：
+
+   ```json
+   { "version": "2026.12.24a", "date": "2026-12-25", "from": "2026-12-25T00:00:00+08:00", "title": "…", "items": ["…"] }
+   ```
 3. 推 main 後 GitHub Pages 和 betweenthepages.pages.dev 都會自動更新，GitHub 也會自動把全部測試跑一遍（約 11 分鐘，看法在 docs/GAME_MAP.md 第 7 節），紅了要先修好。
 4. 專案記憶更新下一個空號。
 
 ## 最後：更新頁邊工作台（湘 12/7）
-上架後在私人 repo `margin-protocol/margin-os` 開一張 Issue（`種類:活動`、`階段:8 結案歸檔`、`大小:小型更新`、`作品:頁間居民`，內文 `<!-- margin-os\nstart: 上線日 -->`）並關掉，當上架紀錄。
-工作台總覽的「最近上架」會自動讀 changelog.json，不用另外填。
+上架後在私人 repo `margin-protocol/margin-os` 開一張 Issue（`種類:活動`、`階段:8 結案歸檔`、`大小:小型更新`、`作品:頁間居民`，內文 `<!-- margin-os\nstart: 上線日 -->`，等週五開的寫那個週五）並關掉，當上架紀錄。
+工作台總覽的「最近上架」會自動讀 changelog.json，不用另外填；還沒到時間的會標「時間到自己開」。

@@ -1,6 +1,7 @@
 // node tests/residents-all.mjs — 上架全員檢查（湘 11/25 選 A）：每位居民（小湘＋異世）該填的格子都要有，少一格就報錯並列出是哪一位、哪一格。
 // 圖鑑卡片、蛋池機率這類「要湘決定」的東西不在這裡檢查；立繪腳位和手機排版在 tests/resident-check.cjs。
 // 舊角色（2026-11-25 以前上線）有些台詞放在別的檔案（battle-lines-*.js、wish-voice-early.js…），列在 LEGACY 裡跳過那一格；新角色一律要填滿。
+import './_full-roster.mjs'; // 還沒開放的（測試服、等週五上新的）也一起檢查
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';

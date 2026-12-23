@@ -715,16 +715,14 @@ const byNo = (a, b) => (typeof a === 'string' && typeof b === 'string' ? Number(
 export const CHARACTERS = new Proxy(CHARACTER_TABLE, {
   ownKeys: (t) => Reflect.ownKeys(t).sort(byNo),
 });
+// 還沒開放的居民也不留在蛋池裡：每週五上新（湘 12/23），平常先推好、sidePreview 寫那個週五，蛋池照平常寫，時間到才抽得到
+for (const egg of Object.values(EGGS)) for (const no of Object.keys(egg.pool || {})) if (!CHARACTER_TABLE[no]) delete egg.pool[no];
 // 骰命之書封面八位（湘 11/29）：副本開放那天起也進普通蛋＋暗號蛋（照稀有度慣例：SR 2／4、SSR 0.6／1.5，會自動進星光蛋）。
 // 現在只有測試服和內測存檔有這八位，正式服一般玩家這段什麼都不做；骰命蛋的池子也只留存在的居民。
-for (const no of Object.keys(EGGS.dice.pool)) if (!CHARACTER_TABLE[no]) delete EGGS.dice.pool[no];
 // 權衡之書七位顧問（湘 12/1）：還沒開放，只有測試服有；有的話也照慣例進普通蛋＋暗號蛋（SR 2／4、SSR 0.6／1.5）
-for (const no of Object.keys(EGGS.qh.pool)) if (!CHARACTER_TABLE[no]) delete EGGS.qh.pool[no];
 for (const no of Object.keys(EGGS.qh.pool)) { const ssr = CHARACTER_TABLE[no].rarity === 'SSR'; EGGS.ordinary.pool[no] = ssr ? 0.6 : 2; EGGS.cipher.pool[no] = ssr ? 1.5 : 4; }
 // 貓貓系列（湘 12/3，全員 R）：照 R 慣例進普通蛋 5／暗號蛋 8；12/3 湘說「上」開正式服
 for (const [no, c] of Object.entries(CHARACTER_TABLE)) if (c.series === 'cats') { EGGS.ordinary.pool[no] = 5; EGGS.cipher.pool[no] = 8; }
-// 冬日蛋：sidePreview 的冬日居民在正式服不存在，蛋池跟著拿掉（冬日奇譚還沒開，start null）
-for (const no of Object.keys(EGGS.nl.pool)) if (!CHARACTER_TABLE[no]) delete EGGS.nl.pool[no];
 // 城市漫遊系列（湘 12/7）：R 普通 5／暗號 8、SR 普通 2／暗號 4（SR 星光蛋下面自動加）；CH-028 雙人卡是研究室配方，不進蛋池
 for (const [no, c] of Object.entries(CHARACTER_TABLE)) if (c.series === 'urban' && no !== 'CH-028') { const sr = c.rarity === 'SR'; EGGS.ordinary.pool[no] = sr ? 2 : 5; EGGS.cipher.pool[no] = sr ? 4 : 8; }
 // 內測玩家只有骰命蛋拿得到這八位；普通蛋＋暗號蛋要等全服開放（測試服先進池看效果）
@@ -737,8 +735,6 @@ if (!DICE_BETA || Date.now() >= Date.parse(DICE_OPEN)) for (const no of Object.k
 // 開放前正式服沒有這八位（sidePreview 藏起來），這段什麼都不做；測試服先進池看效果。專屬的潮汐蛋另外做。
 // special＝深海居民 MW-010～015、ㄊㄧ MW-024～026 不進蛋池（湘 12/10）
 for (const [no, c] of Object.entries(CHARACTER_TABLE)) if (c.series === 'tide' && !c.special) { const [o, k] = { SSR: [0.6, 1.5], SR: [2, 4], R: [5, 8] }[c.rarity] || [2, 4]; EGGS.ordinary.pool[no] = o; EGGS.cipher.pool[no] = k; }
-for (const no of Object.keys(EGGS.tide.pool)) if (!CHARACTER_TABLE[no]) delete EGGS.tide.pool[no]; // 潮汐蛋：開放前正式服沒有這八位
-for (const no of Object.keys(EGGS.ocean.pool)) if (!CHARACTER_TABLE[no]) delete EGGS.ocean.pool[no]; // 深海蛋：正式服還沒開（sidePreview）時沒有這些居民
 
 // 十二生肖角色版（湘 12/7：九位都 SR）：普通 2／暗號 4，星光蛋下面自動加；之後的生肖小湘是 R（普通 5／暗號 8）
 for (const [no, c] of Object.entries(CHARACTER_TABLE)) if (c.series === 'zodiac') { const [o, k] = { SSR: [0.6, 1.5], SR: [2, 4], R: [5, 8] }[c.rarity] || [2, 4]; EGGS.ordinary.pool[no] = o; EGGS.cipher.pool[no] = k; }

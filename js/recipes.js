@@ -1,7 +1,9 @@
+import { CHARACTERS } from './eggs.js';
+
 // 隱藏配方：找到配方的兩位小湘放進研究室調配 days 天（js/lab.js，湘 11/19），就會送來一顆紀念蛋，固定孵出配方小湘
 // 天數一律由研究室換算成連續 24 小時，不限制天氣或時段。
 // note：孵化研究室的筆記（標題、短詩、兩位搭檔的線索與找到時的句子）
-export const RECIPES = [
+export const ALL_RECIPES = [
   { id: 'strawberry-cake', target: '011', members: ['002', '005'], days: 3, text: '草莓小湘和甜點小湘一起放進研究室調配 3 天',
     note: { title: '甜甜的相遇', poem: '一位喜歡紅色，一位總把點心留給你。兩份小小的偏愛，會不會有新的味道？', clues: ['尋找喜歡甜甜紅色的夥伴', '尋找熟悉點心香氣的夥伴'], found: ['找到了甜甜的紅色。', '找到了熟悉點心香氣的夥伴。'] } },
   { id: 'rain-garden', target: '012', members: ['006', '003'], days: 2, text: '園丁小湘和雨傘小湘一起放進研究室調配 2 天',
@@ -47,12 +49,15 @@ export const RECIPES = [
   { id: 'sun-moon-orbit', target: '154', members: ['152', '153'], days: 3, text: '永晝小湘和永夜小湘一起放進研究室調配 3 天',
     note: { title: '交班的黃昏', poem: '一位不肯讓太陽下山，一位替晚歸的人點燈。她們一天只在黃昏見一次面。', clues: ['尋找不肯讓天黑的夥伴', '尋找在夜裡提燈的夥伴'], found: ['金盞花朝著太陽開了。', '提燈點亮了。'] } },
 ];
+// 配方跟著配方小湘一起出現：她還沒開放（eggs.js sidePreview，例如寫好等週五上新的）之前，筆記、研究、調配都看不到這一組。
+// 存檔照 ALL_RECIPES 留著，手機時間調來調去也不會弄丟進度。
+export const RECIPES = ALL_RECIPES.filter((r) => CHARACTERS[r.target]);
 const str = (v) => typeof v === 'string';
 
 // 保留舊存檔的入住日期與完成旗標作歷史資料；不再用日期發放獎勵。
 export function ensureRecipes(state) {
   const old = state.recipes || {};
-  state.recipes = Object.fromEntries(RECIPES.map((r) => [r.id, {
+  state.recipes = Object.fromEntries(ALL_RECIPES.map((r) => [r.id, {
     days: Array.isArray(old[r.id]?.days) ? [...new Set(old[r.id].days.filter(str))] : [],
     done: old[r.id]?.done === true,
     ...(old[r.id]?.runs > 0 ? { runs: Math.floor(old[r.id].runs) } : {}),

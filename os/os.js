@@ -170,10 +170,11 @@ function renderHome() {
 function shippedHtml(now) {
   const from = C.dayKey(now - 6 * 86400e3);
   const week = shipped.filter((x) => String(x.date) >= from);
+  const soon = (x) => Date.parse(x.from || '') > now; // 每週五上新：排好了、還沒到時間
   if (!week.length) return '';
   const days = [...new Set(week.map((x) => x.date))];
-  return `<section><h2 class="a-h">最近上架 <small>七天內・讀遊戲更新公告，自動更新</small></h2><ul class="a-ship">
-    ${days.map((d) => `<li><em>${Number(d.slice(5, 7))}/${Number(d.slice(8))}</em><div>${week.filter((x) => x.date === d).map((x) => `<p class="${x.test ? 'tst' : ''}">${esc(x.title)}${x.test ? '<i>測試服</i>' : ''}</p>`).join('')}</div></li>`).join('')}</ul></section>`;
+  return `<section><h2 class="a-h">最近上架 <small>七天內・新居民和活動每週五開</small></h2><ul class="a-ship">
+    ${days.map((d) => `<li><em>${Number(d.slice(5, 7))}/${Number(d.slice(8))}</em><div>${week.filter((x) => x.date === d).map((x) => `<p class="${x.test || soon(x) ? 'tst' : ''}">${esc(x.title)}${x.test ? '<i>測試服</i>' : soon(x) ? '<i>時間到自己開</i>' : ''}</p>`).join('')}</div></li>`).join('')}</ul></section>`;
 }
 function kindWord(m) { return { promo: '宣傳', bday: '生日', decide: '要決定', launch: '上線', start: '開始', end: '結束', mark: '節點' }[m.kind] || ''; }
 function alertNote(m) {

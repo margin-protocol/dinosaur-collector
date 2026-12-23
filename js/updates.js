@@ -3,6 +3,7 @@
 // 11/28：每次推送都會改 changelog.json，只看它就夠了（少打 GitHub Pages，避免 Rate limit）
 const WATCH = ['changelog.json'];
 const SEEN_KEY = 'siang-collector:seen-version';
+const SEEN_AT_KEY = 'siang-collector:seen-at'; // 上次看更新的時間：排定日期才出現的那幾筆，用它判斷看過沒
 const CHECK_EVERY = 10 * 60 * 1000;
 const NEW_PLAYER = 'new-player';
 // 開遊戲時馬上記下「這是新玩家」，之後就算很快有了收藏，也不會把更新內容當成沒看過
@@ -38,11 +39,15 @@ export function unseen(list, { returning = false, storage = localStorage } = {})
   if (seen === NEW_PLAYER || (!seen && !returning)) { markSeen(list, storage); return []; }
   if (!seen) return list.filter(visibleEntry).slice(0, 1);
   const i = list.findIndex((e) => e.version === seen);
-  return (i < 0 ? list : list.slice(0, i)).filter(visibleEntry).slice(0, 3);
+  let at = NaN; try { at = Date.parse(storage.getItem(SEEN_AT_KEY) || ''); } catch {}
+  const openedSince = (e) => Date.parse(e.from || '') > at; // 上次看的時候還沒出現，後來時間到了
+  return list.filter((e, n) => visibleEntry(e) && (i < 0 || n < i || openedSince(e))).slice(0, 3);
 }
+const now = () => (serverTime ? serverTime.serverMs + Date.now() - serverTime.deviceMs : Date.now()); // 手機時間不準也照伺服器的
 // 湘 11/27：只有測試服（?test）看得到的更新寫 "test": true，一般玩家的更新公告和更新紀錄都不顯示；正式開放時再另寫一筆
-export const visibleEntry = (e) => !e.test || Boolean(globalThis.__SIANG_TEST__);
-export function markSeen(list, storage = localStorage) { try { if (list[0]) storage.setItem(SEEN_KEY, list[0].version); } catch {} }
+// 湘 12/23 每週五上新：先推好、時間到才開的寫 "from": "2026-12-25T00:00:00+08:00"，在那之前只有測試服看得到，時間到公告自己出現，不用再推一次
+export const visibleEntry = (e) => Boolean(globalThis.__SIANG_TEST__) || (!e.test && !(Date.parse(e.from || '') > now()));
+export function markSeen(list, storage = localStorage) { try { if (list[0]) { storage.setItem(SEEN_KEY, list[0].version); storage.setItem(SEEN_AT_KEY, new Date(now()).toISOString()); } } catch {} }
 
 export function watchForUpdates(onUpdate) {
   let base = null; let last = 0; let told = false;

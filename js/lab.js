@@ -6,7 +6,7 @@
 // 第二個研究欄位（湘 11/25，玩家許願）：化石交換所或研究室花 500 化石開，之後可以同時調配兩組。
 // 存檔：第一格沿用 state.lab，第二格是 state.lab2，state.labSlots 記開了幾格（沒有就是 1）。
 import { storyDone as oceanDone } from './ocean.js';
-import { RECIPES, ensureRecipes } from './recipes.js';
+import { ALL_RECIPES, RECIPES, ensureRecipes } from './recipes.js';
 import { levelOf } from './affection.js';
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
@@ -15,7 +15,7 @@ export const LAB_KEYS = ['lab', 'lab2'];
 export const labSlots = (state) => Math.min(LAB_KEYS.length, Math.max(1, Number(state.labSlots) || 1));
 const keysOf = (state) => LAB_KEYS.slice(0, labSlots(state));
 export const labNos = (state) => LAB_KEYS.flatMap((k) => state[k]?.members || []);
-export const recipeOf = (id) => RECIPES.find((r) => r.id === id) || null;
+export const recipeOf = (id) => ALL_RECIPES.find((r) => r.id === id) || null;
 export const REPEAT_DAYS_MULT = 1; // 湘 12/7 選 A：再調配天數照舊（要變慢就改這裡）
 
 // slot：0＝第一格、1＝第二格
@@ -46,7 +46,7 @@ export const brewDays = (state, recipe) => recipe.days * (recipeDone(state, reci
 
 // 回傳錯誤訊息字串，或 { recipe, slot }
 export function startBrew(state, recipeId, { now = Date.now(), busy = new Set() } = {}) {
-  const recipe = recipeOf(recipeId);
+  const recipe = RECIPES.find((r) => r.id === recipeId); // 還沒開放的配方不能調配
   if (!recipe) return '找不到這個配方。';
   ensureRecipes(state);
   if (labStatusFor(state, recipe.id, now)) return '這個配方已經在研究室調配中了。';
