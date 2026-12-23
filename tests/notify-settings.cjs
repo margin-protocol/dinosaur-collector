@@ -10,7 +10,7 @@ await c.addInitScript(()=>{const fake={endpoint:'https://fcm.googleapis.com/fcm/
 Object.defineProperty(Notification,'permission',{get:()=>'granted'});Notification.requestPermission=async()=>'granted';window.__subbed=false;PushManager.prototype.getSubscription=async function(){return window.__subbed?fake:null;};PushManager.prototype.subscribe=async function(){window.__subbed=true;return fake;};});
 const sent=[];await c.route(/(workers\.dev|127\.0\.0\.1:8787)\/timers/,async r=>{sent.push({url:r.request().url(),body:JSON.parse(r.request().postData()||'{}')});await r.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:'{"ok":true}'});});
 const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.waitForTimeout(500);
+await p.goto('http://127.0.0.1:8000');if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.waitForTimeout(1800);/* 收信那次存檔排隊 1.5 秒後會送一次清單：先等它過去，不然機器慢時會跟打開開關那次撞在一起，變成送兩次 */
 await p.click('#open-center');await p.click('#open-notify');await p.waitForSelector('#notify-dialog[open]');await p.waitForTimeout(300);
 const checked=k=>p.getAttribute(`[data-notify="${k}"]`,'aria-checked');const dis=k=>p.$eval(`[data-notify="${k}"]`,e=>e.disabled);
 assert.equal(await checked('main'),'false');assert.equal(await dis('home'),true,'總開關關著時子開關不能按');
