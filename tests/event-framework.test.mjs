@@ -216,3 +216,11 @@ test('湘 12/18：墨痕江湖撤下（retired）——不再列在活動清單�
   const s = { energy: 0 }; ensureEvents(s); s.events.mo = { ...s.events.mo, tokens: 7 };
   assert.equal(settleLeftovers(s, Date.parse('2026-12-18T12:00:00+08:00')).length, 1); assert.equal(s.energy, 7);
 });
+
+test('湘 12/23：冬日系列糖整個活動最多 30 顆，換滿 15 顆的人還能再換', () => {
+  const nl = EVENT_DEFS.nl; const now = Date.parse('2026-12-24T12:00:00+08:00');
+  const s = { energy: 0 }; ensureEvents(s); Object.assign(s.events.nl, { tokens: 40 * 20, shop: { candy: 15 } }); s.side = { candy: { noel: 15 } };
+  for (let i = 0; i < 15; i++) assert.equal(typeof buy(s, nl, 'candy', now), 'object', `第 ${16 + i} 顆換得到`);
+  assert.equal(s.side.candy.noel, 30); assert.equal(s.events.nl.tokens, 40 * 5);
+  assert.equal(buy(s, nl, 'candy', now), '已經換完了。'); assert.equal(s.side.candy.noel, 30);
+});

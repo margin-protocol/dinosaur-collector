@@ -29,11 +29,6 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 export const cleanTitle = (t = '') => String(t || '').replace(/（[^）]*(檢定|次數|RES|播|隱藏)[^）]*）?$/, '').trim();
 const isMain = (id) => /^(E|R|END)\d+$/.test(id); // R：CH09 拒絕路線；END：CH10 結局
 
-// 哪一份調查領過哪位ㄊㄧ的蛋：只留還在調查檔裡或正在進行的，其他的翻不回去了
-function tiGotOf(t, files) {
-  const alive = new Set([t.run?.start, ...files.map((f) => f?.start)].filter(Boolean).map(String));
-  return Object.fromEntries(Object.entries(t.tiGot && typeof t.tiGot === 'object' ? t.tiGot : {}).filter(([start, got]) => alive.has(start) && got && typeof got === 'object'));
-}
 export function ensureTide(state) {
   const t = state.tide && typeof state.tide === 'object' ? state.tide : {};
   const files = Array.from({ length: SLOTS }, (_, i) => (t.files?.[i] && typeof t.files[i] === 'object' ? t.files[i] : null));
@@ -44,7 +39,6 @@ export function ensureTide(state) {
     runs: Number.isSafeInteger(t.runs) ? t.runs : 0,
     ...(t.eggDay ? { eggDay: t.eggDay } : {}), ...(t.hatchDay ? { hatchDay: t.hatchDay } : {}), // 潮汐蛋／深海居民蛋：台灣日期，一天各一次
   };
-  const tiGot = tiGotOf(t, files); if (Object.keys(tiGot).length) state.tide.tiGot = tiGot;
   return state.tide;
 }
 
@@ -501,13 +495,13 @@ export function hatchEgg(state, kind, now = Date.now()) {
   if (t.hatchDay === today) return null;
   t.hatchDay = today; giftEgg(state, h.no, `tide-hatch-${kind}`, now); return h.no;
 }
-// 遇到ㄊㄧ：送那一位（水手 MW-024／幽靈 MW-025）的專屬潮汐蛋；一份調查一位最多一次。
-// 12/23：從舊章重新翻開時 run 會照快照重建，所以領過的記在 state.tide.tiGot（{ 調查開始時間: { sailor, ghost } }），不跟著快照退回去
+// 遇到ㄊㄧ就送那一位（水手 MW-024／幽靈 MW-025）的專屬潮汐蛋（湘 12/10「遇到ㄊㄧ就可以獲得ㄊㄧ」）。
+// 從舊章重新翻開又遇到，也照樣再送一顆：這是故意的（湘 12/23），別當成重複領獎修掉
 export const TI_NO = { sailor: 'MW-024', ghost: 'MW-025' };
 export function tiEgg(state, kind, now = Date.now()) {
   const no = TI_NO[kind]; if (!no) return null;
-  const t = ensureTide(state); const r = t.run; if (!r) return null;
-  const got = ((t.tiGot ||= {})[r.start] ||= { ...r.tiEgg }); if (got[kind]) return null; // r.tiEgg：12/23 以前記在這趟裡的
+  const r = ensureTide(state).run; if (!r) return null;
+  const got = (r.tiEgg ||= {}); if (got[kind]) return null;
   got[kind] = 1; giftEgg(state, no, `tide-ti-${kind}`, now); return no;
 }
 

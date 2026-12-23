@@ -142,7 +142,7 @@ export const EVENT_DEFS = {
     shop: [
       { id: 'theme', name: '限定主題「雪夜小鎮」', cost: 200, limit: 1, reward: { type: 'theme', id: 'noel' } },
       { id: 'nl-egg', name: '冬日蛋', cost: 80, limit: 0, reward: { type: 'egg', egg: 'nl' } }, // 冬日蛋＝活動卡池（湘 12/7 選照墨痕）
-      { id: 'candy', name: '冬日系列糖 ×1', cost: 40, limit: 15, reward: { type: 'series-candy', series: 'noel', amount: 1 } },
+      { id: 'candy', name: '冬日系列糖 ×1', cost: 40, limit: 30, reward: { type: 'series-candy', series: 'noel', amount: 1 } }, // 湘 12/23：上限 15 → 30（冬日糖只有這裡拿得到，跟支線兩週掉的量差不多）
       { id: 'energy', name: '能量 ×20', cost: 20, limit: 0, reward: { type: 'energy', amount: 20 } },
     ],
     leftover: { type: 'energy', rate: 1 },

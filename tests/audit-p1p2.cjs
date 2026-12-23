@@ -3,13 +3,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const URL='http://127.0.0.1:8000/',KEY='siang-collector:v1';
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const errs=[];const shot=async(p,n)=>{if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}/${n}.png`});};
-// 開一份新遊戲，用 edit 改存檔後重開；at＝遊戲裡的時間（之後可以用 tab.jump 往後跳）
-async function game({edit,arg,test=false,width=390,at=0}={}){
+// 開一份新遊戲，用 edit 改存檔後重開（local＝另外要寫的 localStorage）；at＝遊戲裡的時間（之後可以用 __jump 往後跳）
+async function game({edit,arg,local={},test=false,width=390,at=0}={}){
   const ctx=await b.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block',timezoneId:'Asia/Taipei',reducedMotion:'reduce'});
   await ctx.addInitScript((at)=>{const D=Date;let off=Number(sessionStorage.getItem('jump')||(at?at-D.now():0));sessionStorage.setItem('jump',off);const now=()=>D.now()+off;globalThis.__jump=(t)=>{off=t-D.now();sessionStorage.setItem('jump',off);};globalThis.Date=new Proxy(D,{construct:(T,a,N)=>Reflect.construct(T,a.length?a:[now()],N),get:(T,k)=>k==='now'?now:Reflect.get(T,k)});},at);
   const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));const url=URL+(test?'?test':'');const key=KEY;
   await p.goto(url);if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
-  if(edit){await p.evaluate(([key,src,arg])=>{const s=JSON.parse(localStorage.getItem(key));(0,eval)(`(${src})`)(s,arg);localStorage.setItem(key,JSON.stringify(s));},[key,edit.toString(),arg]);await p.reload();if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');}
+  if(edit){const s=JSON.parse(await p.evaluate(k=>localStorage.getItem(k),key));edit(s,arg);await p.evaluate(all=>{for(const [k,v] of Object.entries(all))localStorage.setItem(k,v);},{...local,[key]:JSON.stringify(s)});await p.reload();if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');}
   await p.waitForTimeout(500);
   return {p,read:()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),done:()=>ctx.close()};
 }
@@ -34,7 +34,7 @@ const next=(await read()).sudoku;assert.equal(next.date,'2026-12-24','關掉再�
 
 // 07、08 冬日信物：看得到自己的故事，不會跳出墨痕的劇場；沒有的按鈕不顯示
 {const ks=['wt-001','wt-002','wt-003','wt-004'];const {p,done}=await game({arg:ks,edit:(s,ks)=>{const team=['001','002','003'];s.hatched=30;s.dex=Object.fromEntries(team.map(n=>[n,{at:'x',dup:5}]));s.affection=Object.fromEntries(team.map(n=>[n,{pts:150}]));s.battle={stages:{},train:{'001':10,'002':10,'003':10}};s.clock={offset:0,seen:Date.now()};
-  s.events={nl:{stages:Object.fromEntries(['nl-01','nl-02','nl-03','nl-04','nl-05'].map(id=>[id,{clears:1,stars:3,best:1500}])),keepsakes:Object.fromEntries(ks.map(k=>[k,'2026-12-22T00:00:00.000Z'])),keepsakeMiss:5,story:{'nl-01:before':'x','nl-01:after':'x'}}};localStorage.setItem('siang-collector:battle-tab:v1','event');}});
+  s.events={nl:{stages:Object.fromEntries(['nl-01','nl-02','nl-03','nl-04','nl-05'].map(id=>[id,{clears:1,stars:3,best:1500}])),keepsakes:Object.fromEntries(ks.map(k=>[k,'2026-12-22T00:00:00.000Z'])),keepsakeMiss:5,story:{'nl-01:before':'x','nl-01:after':'x'}}};},local:{'siang-collector:battle-tab:v1':'event'}});
 const open=async()=>{await p.evaluate(()=>document.getElementById('open-battle').click());await p.waitForTimeout(500);};await open();
 const box=p.locator('.event-hub[data-event="nl"] .event-keepsakes');await box.locator('[data-keepsake="wt-001"]').click();await p.waitForTimeout(200);
 assert.match(await box.locator('.ks-scroll').textContent(),/離開不代表不曾熱愛/);assert.equal(await box.locator('.epilogue-cta').count(),0,'沒有冬日劇場就不放按鈕');
@@ -47,6 +47,12 @@ await rv.locator('.ks-reveal__go').click();await p.waitForTimeout(300);assert.ma
 const fits=await rv.locator('.ks-reveal__go').evaluate(e=>{const r=e.getBoundingClientRect();return r.bottom<=innerHeight&&r.top>=0;});assert.ok(fits,'收好按得到');
 await rv.locator('.ks-reveal__go').click();await p.waitForTimeout(300);assert.equal(await p.locator('#keepsake-reveal[open]').count(),0);assert.equal(await p.locator('#chapter-epilogue[open]').count(),0,'不會跳墨痕劇場');
 assert.equal(await p.locator('.event-hub[data-event="nl"] .event-keepsakes__all').count(),0,'冬日沒有收齊劇情，不放按鈕');await done();}
+
+// 冬日系列糖（湘 12/23：上限 15 → 30）：換滿 15 顆的人還能再換
+{const {p,read,done}=await game({width:360,edit:s=>{s.hatched=30;s.dex=Object.fromEntries(['001','002','003'].map(n=>[n,{at:'x'}]));s.events={nl:{stages:{},tokens:100,shop:{candy:15}}};s.side={...s.side,candy:{noel:15}};},local:{'siang-collector:battle-tab:v1':'event'}});
+await p.evaluate(()=>document.getElementById('open-battle').click());await p.waitForTimeout(500);await p.locator('.event-hub[data-event="nl"] .event-banner__shop').click();await p.waitForTimeout(200);
+const row=p.locator('.event-shop__item',{hasText:'冬日系列糖'});assert.match(await row.textContent(),/已換 15 \/ 30/);await row.locator('button').click();await p.waitForTimeout(400);
+assert.match(await row.textContent(),/已換 16 \/ 30/);const s=await read();assert.equal(s.side.candy.noel,16);assert.equal(s.events.nl.tokens,60);await shot(p,'nl-candy');await done();}
 
 // 01 選隊：250 位、手機慢 4 倍，換一位不會停住
 {const {p,done}=await game({edit:s=>{s.hatched=300;s.tutorial=null;s.want=1;}});

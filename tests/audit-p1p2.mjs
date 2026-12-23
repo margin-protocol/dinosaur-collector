@@ -15,17 +15,12 @@ const energy = await import('../js/energy.js');
 const errands = await import('../js/errands.js');
 const sudoku = await import('../js/sudoku.js');
 
-// 02 潮汐：同一份調查重翻舊章，同一位ㄊㄧ的蛋只送一次；新的調查可以再拿
+// 02 潮汐：遇到ㄊㄧ就送那一位的蛋，重翻舊章又遇到也照樣再送（湘 12/23：故意的，不是漏洞）
 {
   const s = {}; const t = tide.ensureTide(s); const start = Date.parse('2027-01-02T10:00:00+08:00');
-  const mk = (at) => ({ ...tide.newRun({ prof: '偵探', team: [], slot: 0 }, at), ch: '01' });
-  t.run = mk(start); const snap = JSON.parse(JSON.stringify(t.run)); t.files[0] = { start, prof: '偵探', snaps: {} };
-  assert.equal(tide.tiEgg(s, 'sailor'), 'MW-024'); assert.equal(tide.tiEgg(s, 'ghost'), 'MW-025');
-  for (let i = 0; i < 5; i++) { s.tide.run = JSON.parse(JSON.stringify(snap)); assert.equal(tide.tiEgg(s, 'sailor'), null, '重翻不再送'); }
-  tide.ensureTide(s); s.tide = JSON.parse(JSON.stringify(s.tide)); assert.equal(tide.tiEgg(s, 'ghost'), null, '重開遊戲也記得');
-  assert.equal(s.gifts.eggs.length, 2);
-  s.tide.run = mk(start + 5000); assert.equal(tide.tiEgg(s, 'sailor'), 'MW-024', '另一份調查可以再遇到');
-  const old = { tide: { run: { ...mk(start), tiEgg: { sailor: 1 } }, files: [] } }; assert.equal(tide.tiEgg(old, 'sailor'), null, '12/23 以前領過的也算');
+  t.run = { ...tide.newRun({ prof: '偵探', team: [], slot: 0 }, start), ch: '01' }; const snap = JSON.parse(JSON.stringify(t.run));
+  assert.equal(tide.tiEgg(s, 'sailor'), 'MW-024'); assert.equal(tide.tiEgg(s, 'ghost'), 'MW-025'); assert.equal(tide.tiEgg(s, 'sailor'), null, '同一次遇到只送一顆');
+  s.tide.run = snap; assert.equal(tide.tiEgg(s, 'sailor'), 'MW-024', '重翻舊章又遇到，再送一顆'); assert.equal(s.gifts.eggs.length, 3);
 }
 // 04 冒險卷：12/31 還在，1/1 起照原價退一次
 {
