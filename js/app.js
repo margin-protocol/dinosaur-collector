@@ -368,6 +368,8 @@ function renderResources() {
   $('energy-value').textContent = state.energy;
   $('incubation-energy').textContent = state.energy;
   $('fossil-value').textContent = state.fossils;
+  $('chip-energy').setAttribute('aria-label', `保溫能量 ${state.energy}`); // 報讀軟體也要念得到數字
+  $('chip-fossil').setAttribute('aria-label', `化石碎片 ${state.fossils}：打開化石交換所`);
 }
 
 function renderHome() {
@@ -437,6 +439,7 @@ function renderHome() {
   ambience(homeAmbience());
   $('snack').hidden = !ids.length;
   $('snack-left').textContent = Math.max(0, snacksLeft(state, todayKey()));
+  $('snack').setAttribute('aria-label', `布丁，今天還有 ${$('snack-left').textContent} 份：按住拖到小湘身上`);
   syncBondAll(ids);
   const owned = Object.keys(CHARACTERS).filter(no => state.dex[no]);
   $('resident-count').textContent = `${ids.length} / ${ROOM_LIMIT}`;
@@ -494,7 +497,7 @@ function renderHome() {
   $('explore').classList.toggle('is-gifted', Boolean(gift)); // 今天的探索禮物收過了（湘 11/25 選 C）
   $('explore').classList.toggle('is-flash', Boolean(gift) && Date.now() < giftFlashUntil);
   $('explore').classList.toggle('is-compact', exploredToday && !exploring);
-  $('explore').setAttribute('aria-label', gift ? `今天的探索禮物已收到：${giftLabel(gift)}，再探索一次附近` : exploredToday ? '再探索一次附近' : '探索附近');
+  $('explore').setAttribute('aria-label', gift ? `探索附近：今天的禮物已收到，${giftLabel(gift)}` : exploredToday ? '探索附近：今天探索過了，可以再試一次' : '探索附近');
   $('explore-tag').textContent = gift ? `${giftShort(gift)} ✓` : '';
   if (!exploring) $('explore-sub').textContent = exploredToday ? '今天探索過了，換個地方再試試' : '看看這裡有沒有小湘的訊號';
   if ($('bubble-text').textContent !== text) {
@@ -565,7 +568,7 @@ function renderPlayer() {
     const home = $('home-title');
     if (home) {
       home.className = `home-title${worn ? '' : ' is-empty'}`; home.hidden = !worn && !any; // 還沒拿到任何稱號的新玩家先不放，首頁不擠
-      home.setAttribute('aria-label', worn ? `目前稱號：${worn.name}，點一下更換` : '打開稱號櫃');
+      home.setAttribute('aria-label', worn ? `目前稱號：${worn.name}，點一下更換` : any ? '戴稱號：打開稱號櫃' : '稱號櫃');
       const star = document.createElement('i'); star.setAttribute('aria-hidden', 'true'); star.textContent = '✦';
       home.replaceChildren(star, worn ? worn.name : any ? '戴稱號' : '稱號櫃');
       if (chip.querySelector('.title-chip__dot')) { const dot = document.createElement('i'); dot.className = 'title-chip__dot'; home.append(dot); }
@@ -1199,9 +1202,9 @@ function renderDexWorlds(current) {
 
 function dexCard(c) {
   const has = Boolean(state.dex[c.no]);
-  const li = document.createElement('li');
+  const li = document.createElement('div'); // 整張卡就是一顆按鈕，不用 li（li 不能當按鈕，報讀軟體會念亂）
   li.className = `dex__card card${has ? ' is-owned' : ''}`;
-  li.dataset.dexNo = c.no; li.tabIndex = 0; li.setAttribute('role', 'button'); li.setAttribute('aria-label', `查看 ${noLabel(c.no)} ${has ? `${c.name}，${c.rarity}` : '尚未收集的小湘'}`);
+  li.dataset.dexNo = c.no; li.tabIndex = 0; li.setAttribute('role', 'button'); li.setAttribute('aria-label', `${noLabel(c.no)} ${has ? `${c.rarity} ${c.name}` : '尚未收集的小湘'}`);
   li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDexDetail(c.no); } });
   const img = document.createElement('img');
   img.className = `dex__img${has ? '' : ' is-locked'}`;
@@ -1235,12 +1238,13 @@ function dexCard(c) {
     const stars = state.dex[c.no]?.dup || 0;
     if (stars) { const tag = document.createElement('span'); tag.className = `dex__stars${stars >= battle.MAX_STARS ? ' is-full' : ''}`; tag.textContent = `★ ${stars}`; tag.title = `星級 ${stars}`; li.append(tag); }
     li.classList.toggle('is-shiny', b.max);
+    li.setAttribute('aria-label', `${li.getAttribute('aria-label')}，好感 Lv.${b.level}${stars ? `，星級 ${stars}` : ''}`);
   }
   return li;
 }
 
 function dexList(characters) {
-  const ul = document.createElement('ul');
+  const ul = document.createElement('div');
   ul.className = 'dex__grid';
   ul.append(...characters.map(dexCard));
   return ul;
@@ -5236,6 +5240,7 @@ function syncBondAll(ids = room.residents()) {
   const left = capLeftAll(state, ids, todayKey());
   $('bond-all').hidden = !ids.length || left <= 0;
   $('bond-all-left').textContent = left;
+  $('bond-all').setAttribute('aria-label', `一鍵摸摸：入住的小湘今天的好感一次加滿，還有 ${left} 點`);
 }
 async function bondAll() {
   const nos = room.residents();

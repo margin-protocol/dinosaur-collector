@@ -9,7 +9,7 @@ await p.reload();await p.waitForTimeout(400);await p.evaluate(()=>location.hash=
 // 收集到的在編號旁邊寫稀有度，還沒收集的不寫（健檢 E11）；要留在卡片裡，念給看不見的人聽也有
 const tags=await p.evaluate(async()=>{const {CHARACTERS}=await import('/js/eggs.js');return [...document.querySelectorAll('.dex__card')].map(e=>{const no=e.dataset.dexNo,t=e.querySelector('.dex__no .dex__rarity'),box=e.getBoundingClientRect(),r=t?.getBoundingClientRect();return {no,has:e.classList.contains('is-owned'),text:t?.textContent||'',want:CHARACTERS[no].rarity,inside:!t||(r.width>0&&r.right<=box.right-6&&r.left>box.left+6)};});});
 assert.equal(tags.filter(t=>t.has).length,5);assert.deepEqual(tags.filter(t=>t.text!==(t.has?t.want:'')||!t.inside),[],'收集到的寫稀有度、還沒收集的不寫');
-assert.match(await p.getAttribute('[data-dex-no="015"]','aria-label'),/壽星小湘，UR$/);
+assert.match(await p.getAttribute('[data-dex-no="015"]','aria-label'),/^No\.015 UR 壽星小湘/,'念的順序和畫面一樣：編號、稀有度、名字');
 await p.click('[data-dex-mode="rarity"]');
 assert.equal(await p.getAttribute('[data-dex-mode="rarity"]','aria-pressed'),'true');
 const titles=await p.locator('.dex__section-title > span').allTextContents();

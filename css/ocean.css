@@ -58,7 +58,7 @@ button.oc-bottle:not(.is-wait) .oc-bottle__svg { animation:oc-bob 3.2s ease-in-o
 
 /* 秘密 */
 .oc-secrets { margin:16px 0 4px; padding:10px 14px; border-radius:14px; border:1px solid #ffffff14; background:#ffffff05; font-size:13px; }
-.oc-secrets summary { cursor:pointer; font:600 13.5px var(--font-display); color:var(--oc-sea); }
+.oc-secrets summary { cursor:pointer; padding:12px 0; margin:-12px 0; font:600 13.5px var(--font-display); color:var(--oc-sea); }
 .oc-secrets h5 { margin:10px 0 2px; font:600 13px var(--font-display); }
 .oc-secrets p { margin:0; opacity:.85; }
 
