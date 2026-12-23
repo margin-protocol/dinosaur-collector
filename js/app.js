@@ -3507,9 +3507,11 @@ function paintMemoryBack(m, { gone = false, thumb = false } = {}) {
     act: () => takeBackMemory(m),
   }));
 }
+// 看完的大圖要放掉：blob: 網址沒收回，那張圖會一直佔著記憶體，直到關掉遊戲
+function freeBlob(img) { if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src); }
 // 每次打開、原圖到了，都換一個新的 <img>：比較晚到的小圖（或上一份的原圖）只會寫到已經拿掉的那個，清楚的照片不會又變糊
 async function openMemory(m) {
-  const img = $('memory-view-img').cloneNode(); img.removeAttribute('src'); $('memory-view-img').replaceWith(img);
+  const old = $('memory-view-img'), img = old.cloneNode(); img.removeAttribute('src'); freeBlob(old); old.replaceWith(img);
   void showMemoryThumb(img, m);
   $('memory-view').dataset.id = m.id; paintMemoryBack(m);
   $('memory-view-date').textContent = `${m.kind === 'postcard' && m.feedback === 'bug' ? '回報給湘的問題' : { date: '約會紀念', postcard: m.photo ? '寄給湘的照片' : '寄給湘的話' }[m.kind] || '委託'} · ${new Date(m.at).toLocaleDateString('zh-TW')}`;
@@ -3523,8 +3525,9 @@ async function openMemory(m) {
     try {
       const bytes = await store.getBytes(m.photo);
       if (!bytes) { const thumb = Boolean(m.thumb || await getThumb(m.photo)); if (img.isConnected) paintMemoryBack(m, { gone: true, thumb }); return; }
-      const big = img.cloneNode(); big.src = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' })); await big.decode();
-      if (img.isConnected) img.replaceWith(big); // 已經改看別份就不換
+      const big = img.cloneNode(); big.src = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }));
+      const ok = await big.decode().then(() => true, () => false);
+      if (ok && img.isConnected) img.replaceWith(big); else freeBlob(big); // 已經改看別份就不換
     } catch {} // 抓不到或打不開：留著小圖
   }
 }
@@ -3601,7 +3604,7 @@ $('postcard-input').addEventListener('change', () => {
   const file = $('postcard-input').files?.[0]; $('postcard-input').value = '';
   if (!file) return;
   postcardFile = file;
-  const url = URL.createObjectURL(file); $('postcard-preview').src = url; $('postcard-preview').hidden = false; $('postcard-pick-text').hidden = true;
+  freeBlob($('postcard-preview')); const url = URL.createObjectURL(file); $('postcard-preview').src = url; $('postcard-preview').hidden = false; $('postcard-pick-text').hidden = true;
 });
 $('postcard-form').addEventListener('submit', event => { event.preventDefault(); void sendPostcard(); });
 $('postcard-text-only').addEventListener('click', () => void sendPostcard(true));
@@ -4873,7 +4876,7 @@ async function settleWish(wish, reply, onAwarded = null, remember = null) {
 let shareFile = null;
 async function openShare() {
   $('function-center').close();
-  $('share-status').textContent = '畫圖中…'; $('share-img').removeAttribute('src'); $('share-send').disabled = true;
+  $('share-status').textContent = '畫圖中…'; freeBlob($('share-img')); $('share-img').removeAttribute('src'); $('share-send').disabled = true;
   $('share-dialog').showModal(); syncRoomActivity();
   try {
     const today = todayKey();
