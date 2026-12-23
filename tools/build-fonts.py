@@ -125,7 +125,7 @@ def source(family, weight):
     return download('https://raw.githubusercontent.com/google/fonts/main/' + urllib.parse.quote(path), os.path.basename(path)), feats.split()
 
 
-def subset(family, weight, chars):
+def subset(family, weight, chars, line=None):
     """weight 是一個字重（靜態檔）或 (最細, 最粗)（可變字重檔）。"""
     from fontTools import subset as ss
     from fontTools.ttLib import TTFont
@@ -140,11 +140,13 @@ def subset(family, weight, chars):
     f = TTFont(path, lazy=True, recalcTimestamp=False)  # 不更新日期：同樣的字做出來的檔名才會一樣
     o = ss.Options()
     o.layout_features, o.name_IDs, o.hinting = feats, [0, 1, 2, 3, 4, 5, 6, 13, 14], True
-    o.drop_tables += ['DSIG']
+    o.drop_tables += ['DSIG', 'meta']
     s = ss.Subsetter(o); s.populate(unicodes=[ord(c) for c in chars]); s.subset(f)
     b = io.BytesIO(); f.save(b); b.seek(0); f = TTFont(b, recalcTimestamp=False)
     if 'fvar' in f:
         f = instancer.instantiateVariableFont(f, {'wght': weight})
+    if line:  # 行高照網站原本用的那一版字型，換了檔案版面才不會動
+        f['hhea'].ascent, f['hhea'].descent = line
     f.flavor = 'woff2'
     b = io.BytesIO(); f.save(b)
     return b.getvalue()
@@ -234,7 +236,7 @@ def main():
                 for i in range(0, len(chars), size):
                     part = chars[i:i + size]; n += 1
                     weight = ws[0] if len(ws) == 1 else (min(ws), max(ws))
-                    fn = save(f"{slug}.{'-'.join(map(str, [ws[0]] if len(ws) == 1 else [min(ws), max(ws)]))}-{n}", subset(name, weight, part))
+                    fn = save(f"{slug}.{'-'.join(map(str, [ws[0]] if len(ws) == 1 else [min(ws), max(ws)]))}-{n}", subset(name, weight, part, fam.get('line')))
                     for w in ws:
                         rule(name, w, fn, as_range(part), g.get('preload') and i == 0)
     with open(os.path.join(out_dir, 'OFL.txt'), 'w', encoding='utf8') as f:
