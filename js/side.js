@@ -361,6 +361,11 @@ export function weeklyNow(nowMs) {
   const planned = WEEKLY_ORDER[i % WEEKLY_ORDER.length];
   return { line: SIDE_LINES[id], endsMs: Math.max(ends, nowMs + 1), next: SIDE_LINES[builtLineAt(i + 1)], repeat: id !== planned, planned };
 }
+// 這條每週線下一次輪到的週一 00:00（故事檔案館用）；輪兩圈都沒有就是 null
+export function nextTurnMs(lineId, nowMs) {
+  for (let k = 0, ms = nextMondayMs(nowMs); k < WEEKLY_ORDER.length * 2; k++, ms += WEEK_MS) if (weeklyNow(ms)?.line?.id === lineId) return ms;
+  return null;
+}
 // 線現在開著嗎：常駐一直開（retired＝下檔的不算）；本週支線只有輪到的那週開（湘 12/14：新的一開舊的就收，已經派出去的隊伍照樣能回來領）
 export const lineOpen = (lineId, nowMs) => Boolean(SIDE_LINES[lineId]?.permanent && !SIDE_LINES[lineId]?.retired) || weeklyNow(nowMs)?.line?.id === lineId || (Boolean(globalThis.__SIANG_TEST__) && lineReady(lineId));
 // 玩家看得到的線（testOnly 的線只有測試服有：稱號櫃、徽章用）

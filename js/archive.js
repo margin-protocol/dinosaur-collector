@@ -1,5 +1,5 @@
 // 咕咕的故事檔案館：只「讀」現有存檔整理出要顯示的內容，自己不存任何東西。
-// 討伐故事 ← state.battle（stages / story / pages）；小湘故事 ← state.affection；旅行故事 ← state.errands。
+// 討伐故事 ← state.battle（stages / story / pages）；支線故事 ← state.side；小湘故事 ← state.affection；旅行故事 ← state.errands。
 // 沒解鎖的內容只回傳 locked，不帶標題和內文，避免劇透。
 import { CHARACTERS } from './eggs.js';
 import { ENEMIES, CHAPTERS, EXTRA_STAGES, SPECIAL_PAGES, unlocked } from './battle.js';
@@ -7,6 +7,7 @@ import { guguOn, GUGU_PAGES } from './gugu.js';
 import { levelOf, bondText } from './affection.js';
 import { STORIES, PLACES } from './errands.js';
 import { REVIEW_LABEL } from './gugu-reviews.js';
+import { SIDE_LINES, SIDE_UNLOCK, WEEKLY_ORDER, WEEKLY_ANCHOR, lineReady, weeklyNow, nextTurnMs } from './side.js';
 
 const PRE_UPDATE = '改版前通關';
 
@@ -76,4 +77,32 @@ export function travelArchive(state) {
     return { id: s.id, locked: false, title: s.title, text, at: found[s.id], who: entry ? entry.nos.map((no) => CHARACTERS[no]?.name).filter(Boolean).join('和') : '', place: entry?.place ? PLACES[entry.place]?.name : '' };
   });
   return { list, unlocked: list.filter((x) => !x.locked).length, total: STORIES.length };
+}
+
+// 支線故事（健檢 E10）：每週輪替收起來之後，看過的段落還能在這裡重讀；沒看過的只回傳 locked，不帶標題。
+// 下檔的線（《島嶼不歸檔》）放成「過去的故事」：打完第 2 章就能從頭讀。只能讀，不算進度、不給信物和獎勵。
+export function sideArchive(state, nowMs) {
+  const grown = Boolean(state.battle?.stages?.[SIDE_UNLOCK]?.clears);
+  const file = (line) => {
+    const prog = state.side?.lines?.[line.id] || {}; const seen = state.side?.seen || {}; const past = Boolean(line.retired);
+    const chapters = line.stages.filter((s) => s.story).map((s, i) => {
+      const st = prog.stages?.[s.id];
+      const before = past ? grown : Boolean(seen[`${s.id}:before`] || st?.tries || st?.clears);
+      const after = past ? grown : Boolean(st?.clears);
+      const got = prog.keepsakes?.[s.keepsake?.id] || null;
+      return { no: i + 1, code: s.code, title: before ? s.title : null, foe: before ? s.name : null, scene: s.scene || line.scene, before, after, keepsake: got && s.keepsake ? { ...s.keepsake, at: got } : null };
+    });
+    const finale = past ? grown : Boolean(prog.doneAt);
+    const parts = chapters.flatMap((c, i) => { const id = `side:${line.id}:${line.stages[i].id}`; return [{ id: `${id}:before`, open: c.before }, { id: `${id}:after`, open: c.after }]; });
+    if (line.finale) parts.push({ id: `side:${line.id}:finale`, open: finale });
+    return { id: line.id, name: line.name, tagline: line.tagline, art: line.keyArt || line.scene, past, chapters, finale: line.finale ? { open: finale, title: finale ? line.finale.title : null } : null,
+      parts, read: parts.filter((x) => x.open).length, total: parts.length,
+      now: weeklyNow(nowMs)?.line?.id === line.id, nextMs: past ? null : nextTurnMs(line.id, nowMs) };
+  };
+  // 每週線：輪過至少一次才列出來（還沒開的不先講），看過的排前面
+  const opened = (id) => { for (let ms = WEEKLY_ANCHOR; ms <= nowMs; ms += 7 * 864e5) if (weeklyNow(ms)?.line?.id === id) return true; return false; };
+  const lines = WEEKLY_ORDER.filter((id) => lineReady(id)).map((id) => file(SIDE_LINES[id])).filter((l) => l.read || opened(l.id));
+  const past = Object.values(SIDE_LINES).filter((l) => l.retired).map(file);
+  const all = [...lines, ...past];
+  return { grown, lines, past, read: all.reduce((n, l) => n + l.read, 0), total: all.reduce((n, l) => n + l.total, 0) };
 }

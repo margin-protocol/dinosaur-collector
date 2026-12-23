@@ -49,7 +49,7 @@ function buildLine(line) {
     registerStory(finaleId, {
       chapter: 'side', music: line.music, skin: '', title: line.finale.title, subtitle: `${line.name}・終章`,
       endSmall: `${line.name} · 支線任務完成`, endTitle: line.finaleEnd || line.name,
-      endNote: `這段劇情在討伐頁「副本」的${line.name}卡片裡隨時可以重看。`, closeLabel: '收下', beats,
+      endNote: '這段劇情收在咕咕的故事檔案館，隨時可以重看。', closeLabel: '收下', beats,
     }, { actors, bg });
     ids.push(finaleId);
   }
@@ -68,7 +68,7 @@ function buildLine(line) {
       registerStory(id, {
         chapter: 'side', music: line.music, skin: '', title: s.title, subtitle: `${s.code}・${part === 'before' ? '開打前' : '打完後'}`,
         endSmall: `${line.name} · ${s.code} · ${part === 'before' ? '開打前' : '打完後'}`, endTitle: `《${s.title}》${part === 'before' ? '' : '・完'}`,
-        endNote: part === 'before' ? '準備好了就出發吧。這段劇情在關卡頁隨時可以重看。' : '這段劇情在關卡頁隨時可以重看。',
+        endNote: `${part === 'before' ? '準備好了就出發吧。' : ''}這段劇情收在咕咕的故事檔案館，隨時可以重看。`,
         closeLabel: part === 'before' ? '好，出發' : '收下', beats, ...(toFinale ? { sequel: finaleId } : {}),
       }, { actors, bg });
       ids.push(id);

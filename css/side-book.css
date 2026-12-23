@@ -1,0 +1,27 @@
+/* 故事檔案館「支線故事」（健檢 E10，湘 12/23 選 A 大封面）：每條支線一本，封面用主視覺，翻開是目錄。顏色都用主題變數 */
+.archive__tabs { grid-template-columns:repeat(4,1fr); }
+.side-book { padding:0; }
+.side-book::after { display:none; }
+.side-book > :not(summary) { margin-left:13px; margin-right:13px; }
+.side-book summary { display:block; cursor:pointer; list-style:none; }
+.side-book summary::-webkit-details-marker { display:none; }
+.side-book__cover { display:block; aspect-ratio:16/9; border-radius:13px 13px 0 0; background:var(--art) center/cover #0003; }
+.side-book__head { display:flex; align-items:baseline; gap:8px; padding:11px 13px 10px; }
+.side-book__head b { font:17px/1.4 var(--font-display); letter-spacing:.06em; }
+.side-book__head small { margin-left:auto; font-size:12px; color:var(--rose-gold); white-space:nowrap; }
+.side-book__head::after { content:'›'; align-self:center; color:var(--rose-gold); transition:transform .2s; }
+.side-book[open] .side-book__head::after { transform:rotate(90deg); }
+.side-book__tag { margin-top:0; margin-bottom:8px; font-size:12.5px; line-height:1.7; opacity:.8; }
+.side-book__toc { display:grid; }
+.side-book__row { display:grid; grid-template-columns:3.6em 1fr auto; align-items:center; gap:6px; min-height:44px; padding:0 2px; border:0; border-top:1px solid #e3b6a026; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.side-book__row small { font:11px/1 var(--font-latin); letter-spacing:.06em; color:var(--rose-gold); }
+.side-book__row span { font-size:14px; }
+.side-book__row i { font-style:normal; font-size:12px; color:var(--rose-gold); }
+.side-book__row:disabled { cursor:default; }
+.side-book__row:disabled :is(small,span,i) { opacity:.6; }
+.side-book__ks { display:grid; gap:10px; padding-top:12px; border-top:1px solid #e3b6a026; }
+.side-book__ks > b { font-size:13px; }
+.side-book__k { display:grid; grid-template-columns:44px 1fr; gap:10px; align-items:center; }
+.side-book__k img { width:44px; height:44px; object-fit:contain; }
+.side-book__k b { font-size:13px; } .side-book__k p { margin:2px 0 0; font-size:12.5px; line-height:1.65; opacity:.85; }
+.side-book__when { margin-top:10px; margin-bottom:12px; font-size:12px; opacity:.75; }

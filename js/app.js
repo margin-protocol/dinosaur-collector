@@ -114,7 +114,7 @@ import { residentLine } from './resident-lines.js';
 import { isMoVoice, MO_PET_LINES, MO_POKE_LINES, MO_SNACK_LINES } from './world-voice.js';
 import { SCENES as UNLUCKY_SCENES, unluckyDue, grantUnlucky } from './unlucky.js';
 import { CHECKIN_REWARDS, ensureCheckin, checkIn as monthlyCheckIn, checkedToday, daysInMonth } from './checkin.js';
-import { battleArchive, bondArchive, travelArchive } from './archive.js';
+import { battleArchive, sideArchive, bondArchive, travelArchive } from './archive.js';
 import { REVIEW_LABEL } from './gugu-reviews.js';
 import * as gugu from './gugu.js';
 import * as guide from './guide.js';
@@ -5666,6 +5666,7 @@ function renderBattle() {
     // 分頁（湘 12/1）：📖 主線＝野外巡邏＋章節＋EX；🏮 活動＝異世活動；🗺️ 支線＝系列支線（12/5 島嶼開放後才出現）
     const tab = battleTab();
     $('battle-tabbar').replaceChildren(battleTabs(tab)); // 分頁放在最上面（湘 12/1：不要被擠到下面）
+    $('open-archive-battle').querySelector('small').textContent = tab === 'side' ? '看過的支線，收攤之後也能重讀' : '重讀解鎖過的故事、看討伐紀錄';
     if (tab === 'event') {
       const hubs = evList.map(x => eventHub(x.def, x.sch, evNow));
       if (!hubs.length) { const empty = el('p', 'residents-intro battle-tab-empty', '現在沒有進行中的活動。下一個活動開跑時，會出現在這裡。'); hubs.push(empty); }
@@ -6938,10 +6939,38 @@ function retiredEventArchive() {
   }
   return out;
 }
+// 支線故事（健檢 E10）：每條線一本，點一章就從開打前接著往下看，只接看過的段落
+let sideBookOpen = null; // 翻開哪一本（只記在這次打開）；null＝第一本
+function sideBook(line, i) {
+  const book = el('details', 'archive-card side-book'); book.dataset.line = line.id; book.open = sideBookOpen ? sideBookOpen === line.id : i === 0;
+  book.addEventListener('toggle', () => { if (book.open) sideBookOpen = line.id; });
+  const cover = el('summary'); const art = el('span', 'side-book__cover'); if (line.art) art.style.setProperty('--art', `url("${new URL(line.art, document.baseURI).href}")`);
+  const head = el('span', 'side-book__head'); head.append(el('b', '', line.name), el('small', '', line.past ? `${line.total} 段` : `看過 ${line.read} / ${line.total} 段`)); cover.append(art, head);
+  const list = line.parts.filter(x => x.open).map(x => x.id); const guest = line.past && !line.chapters.some(c => c.keepsake);
+  const toc = el('div', 'side-book__toc');
+  const row = (label, title, id) => {
+    const b = el('button', 'side-book__row'); b.type = 'button'; b.disabled = !id; if (id) b.dataset.play = id;
+    b.append(el('small', '', label), el('span', '', title), el('i', '', id ? '▶' : '🔒')); if (id) b.addEventListener('click', () => epilogue.play(id, { list, guest })); return b;
+  };
+  for (const c of line.chapters) toc.append(row(c.code, c.title || '還沒看過', c.before ? line.parts[(c.no - 1) * 2].id : null));
+  if (line.finale) toc.append(row('終章', line.finale.title || '還沒看過', line.finale.open ? `side:${line.id}:finale` : null));
+  book.append(cover, el('p', 'side-book__tag', line.tagline), toc);
+  const kept = line.chapters.filter(c => c.keepsake).map(c => c.keepsake);
+  if (kept.length) {
+    const box = el('div', 'side-book__ks'); box.append(el('b', '', `信物 ${kept.length} / ${line.chapters.length}`));
+    for (const k of kept) { const r = el('div', 'side-book__k'); const img = el('img'); img.src = k.art; img.alt = ''; img.loading = 'lazy'; const tx = el('div'); tx.append(el('b', '', k.name), el('p', '', k.text)); r.append(img, tx); box.append(r); }
+    book.append(box);
+  }
+  const when = line.past ? '挑戰已經收攤，故事留著。' : line.now ? '這週正開著，到討伐頁的「支線」就能打。' : line.nextMs ? `下次輪到 ${tpeDay(line.nextMs)}（週一）。` : '';
+  if (when) book.append(el('p', 'side-book__when', when));
+  return book;
+}
+const tpeDay = ms => new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric' }).format(ms);
 function lockedCard(text) { const c = el('div', 'archive-card is-locked'); c.append(el('b', '', '🔒 ？？？'), el('small', '', text)); return c; }
 function renderArchive() {
-  const ba = battleArchive(state); const bo = bondArchive(state); const tr = travelArchive(state);
+  const ba = battleArchive(state); const bo = bondArchive(state); const tr = travelArchive(state); const sa = sideArchive(state, side.sideNowMs());
   $('archive-count-battle').textContent = `${ba.collected}/${ba.total}`;
+  $('archive-count-side').textContent = `${sa.read}/${sa.total}`;
   $('archive-count-bond').textContent = `${bo.unlocked}/${bo.total}`;
   $('archive-count-travel').textContent = `${tr.unlocked}/${tr.total}`;
   document.querySelectorAll('[data-archive-tab]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.archiveTab === archiveTab)));
@@ -6991,6 +7020,11 @@ function renderArchive() {
       }
     }
     body.append(pages);
+  } else if (archiveTab === 'side') {
+    body.append(el('p', 'archive-note', '每週的支線收攤之後，看過的故事留在這裡。'));
+    if (!sa.grown) body.append(lockedCard('打完第 2 章之後，支線才會開。'));
+    else for (const [i, l] of [...sa.lines].sort((a, b) => Number(b.read > 0) - Number(a.read > 0)).entries()) body.append(l.read ? sideBook(l, i) : lockedCard(`《${l.name}》${l.now ? '這週正開著，到討伐頁的「支線」打過就會收進來。' : `下次輪到 ${tpeDay(l.nextMs)}（週一）。打過就會收進來。`}`));
+    if (sa.grown && sa.past.length) body.append(el('h3', 'archive-section__title', '過去的故事'), ...sa.past.map((l, i) => sideBook(l, sa.lines.some(x => x.read) ? 1 : i)));
   } else if (archiveTab === 'bond') {
     // 小湘越來越多（湘 11/20）：依系列篩選；解鎖的故事收合成一行，沒解鎖的縮成小格子
     body.append(el('p', 'archive-note', `已相遇 ${bo.met} 位 · 解鎖 ${bo.unlocked} 篇 · 好感度 Lv.3 解鎖每位小湘的小故事。`));
@@ -7056,7 +7090,7 @@ function openArchive(tab = archiveTab) {
 }
 document.querySelectorAll('[data-archive-tab]').forEach(t => t.addEventListener('click', () => { archiveTab = t.dataset.archiveTab; renderArchive(); }));
 $('open-archive').addEventListener('click', () => { $('function-center').close(); openArchive('battle'); });
-$('open-archive-battle').addEventListener('click', () => openArchive('battle'));
+$('open-archive-battle').addEventListener('click', () => openArchive(battleTab() === 'side' ? 'side' : 'battle')); // 在支線分頁點就直接翻到支線故事
 $('close-archive').addEventListener('click', () => $('archive').close());
 $('archive').addEventListener('close', syncRoomActivity);
 

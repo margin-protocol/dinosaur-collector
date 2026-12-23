@@ -402,7 +402,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
   }
   function ensureActor(key) { if (!actors[key] && ACTORS[key]) { const node = el('div', 'epi__actor is-out'); node.dataset.key = key; const img = el('img'); img.alt = ACTORS[key].name; img.decoding = 'async'; node.append(img); if (ACTORS[key].ghost) { const g = el('img', 'epi__ghost'); g.alt = ''; g.decoding = 'async'; node.append(g); } castBox.append(node); actors[key] = { node, img, loaded: false }; } return actors[key]; } // ghost：同一張圖疊半透明錯位分身（潮汐之下理智低）
   function loadActor(key) { const a = ensureActor(key); if (a && !a.loaded && ACTORS[key].src?.length) { loadWithFallback(a.img, ACTORS[key].src); const g = a.node.querySelector('.epi__ghost'); if (g) loadWithFallback(g, ACTORS[key].src); a.loaded = true; } }
-  let ep = null, beats = [], index = 0, typing = null, autoTimer = null, auto = false, full = '', panTimer = null;
+  let ep = null, beats = [], index = 0, typing = null, autoTimer = null, auto = false, full = '', panTimer = null, playing = null, reading = null;
 
   let countTimer = null;
   const stopTimers = () => { clearInterval(typing); typing = null; clearTimeout(autoTimer); autoTimer = null; clearTimeout(panTimer); clearInterval(countTimer); };
@@ -490,6 +490,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     if (index + 1 >= beats.length) return showEnd();
     index += 1; render(); onActivity();
   }
+  const sequelId = () => (reading ? reading.list[reading.list.indexOf(playing) + 1] : ep.sequel) || null;
   function showEnd() {
     if (ep.noEnd) { stopTimers(); return dialog.close(); } // 章節中途的小劇場（潮汐之下）：演完直接回書頁，不出結尾卡
     stopTimers(); const b = beats[beats.length - 1];
@@ -501,8 +502,10 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     q('.epi__end-row [data-a="close"]').textContent = ep.closeLabel || '收下';
     q('.epi__end-card p').textContent = ep.endNote || '這段故事收進「咕咕的故事檔案館」的討伐故事，隨時可以重看。';
     q('#epilogue-title').textContent = ep.endTitle || `第${'一二三四五六七八九十'[ep.chapter - 1] || ep.chapter}章《${ep.title}》・完`;
-    const seq = ep.sequel && EPILOGUES[ep.sequel], seqBtn = q('[data-a="sequel"]');
-    seqBtn.hidden = !seq; seqBtn.textContent = seq ? `▶ 接著看${seq.subtitle.split('・')[0]}《${seq.title}》` : '';
+    const nextId = sequelId();
+    if (reading) { q('.epi__end small').textContent = ep.subtitle; q('.epi__end-card p').textContent = '收在咕咕的故事檔案館，隨時可以再翻。'; q('.epi__end-row [data-a="close"]').textContent = nextId ? '先看到這裡' : '看完了'; }
+    const seq = nextId && EPILOGUES[nextId], seqBtn = q('[data-a="sequel"]');
+    seqBtn.hidden = !seq; seqBtn.textContent = !seq ? '' : reading ? `▶ 接著看 ${seq.subtitle}` : `▶ 接著看${seq.subtitle.split('・')[0]}《${seq.title}》`;
     q('.epi__end-row').classList.toggle('has-sequel', Boolean(seq));
     q('.epi__unlock').textContent = ep.next ? `下一章：${ep.next}` : ''; q('.epi__unlock').hidden = !ep.next;
     q(seq ? '.epi__end [data-a="sequel"]' : '.epi__end [data-a="close"]').focus({ preventScroll: true });
@@ -512,9 +515,11 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     q('.epi__log-list').replaceChildren(...beats.slice(0, index + 1).filter((b) => b.text).map((b) => { const p = el('p'); if (b.who) p.append(el('b', '', b.as || ACTORS[b.who].name)); p.append(b.text); return p; }));
     q('.epi__log').hidden = false; q('.epi__log [data-a="log-close"]').focus({ preventScroll: true });
   }
-  function play(enemyId) {
+  // read：故事檔案館重讀支線（健檢 E10）用。{ list: 照順序的段落, guest: 沒打過這條線、只是來讀故事 }
+  function play(enemyId, read = null) {
     ep = epilogueFor(enemyId); if (!ep) return false;
-    beats = resolveBeats(ep); index = 0;
+    reading = read; playing = enemyId;
+    beats = resolveBeats(ep).map((b) => (read?.guest && b.card ? { ...b, card: b.card.replace(/^獲得信物：/, '信物・') } : b)); index = 0;
     // 開演就先載這段劇情會上場的立繪：不然像斷刃使這種半路登場的，手機上會等圖載完才跳出來，看起來卡一下
     for (const k of new Set(beats.flatMap((x) => (x.cast || []).map(([key]) => key)))) loadActor(k);
     for (const k of new Set(beats.map((x) => x.bg))) if (BG[k]) new Image().src = BG[k]; // 背景也先載：手機 4G 換場時才不會黑一下（湘 12/19 夏宅前導）
@@ -534,8 +539,8 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     if (act === 'log') return openLog();
     if (act === 'log-close') { q('.epi__log').hidden = true; stage.focus({ preventScroll: true }); return finishLine(); }
     if (act === 'skip') return showEnd();
-    if (act === 'sequel') return play(ep.sequel);
-    if (act === 'again') return play(Object.keys(EPILOGUES).find((k) => EPILOGUES[k] === ep));
+    if (act === 'sequel') return play(sequelId(), reading);
+    if (act === 'again') return play(playing, reading);
     if (act === 'close') return dialog.close();
     if (e.target.closest('button,.epi__log,.epi__end')) return;
     next();
