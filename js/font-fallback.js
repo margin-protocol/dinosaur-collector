@@ -16,11 +16,12 @@ export function watchFonts(root = document.body) {
   const typed = (e) => { if (missing(e.target.value)) fill(); };
   const watcher = new MutationObserver((list) => { if (list.some((m) => (m.type === 'characterData' ? missing(m.target.data) : [...m.addedNodes].some((n) => missing(n.textContent))))) fill(); });
   function fill() {
-    watcher.disconnect(); root.removeEventListener('input', typed);
+    watcher.disconnect(); root.removeEventListener('input', typed); document.fonts.removeEventListener('loadingerror', fill);
     const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = GOOGLE;
     document.head.prepend(link); // 放最前面：兩邊都有的字，用我們自己的檔案
   }
-  if (missing(root.textContent)) { fill(); return; }
+  if (missing(root.textContent) || [...document.fonts].some((f) => f.status === 'error')) { fill(); return; }
   watcher.observe(root, { subtree: true, childList: true, characterData: true });
   root.addEventListener('input', typed);
+  document.fonts.addEventListener('loadingerror', fill); // 剛好換版、舊的字型檔已經不在了：也去 Google 補
 }
