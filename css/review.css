@@ -84,6 +84,7 @@ details > summary { margin-top: 8px; font: 13px var(--font-body); color: var(--p
 .inbox-title .who { display: inline-block; margin-bottom: 2px; padding: 0 8px; border-radius: 9px; background: var(--sakura-button); color: var(--sakura-accent); font-size: 12px; line-height: 18px; }
 .inbox-device { display: block; margin-top: 4px; opacity: .7; font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
 .review-photo.is-loading { min-height: 180px; }
+.photo-gone { margin: 8px 0 0; padding: 10px 0; border-block: 1px solid var(--line); color: var(--pearl); line-height: 1.7; } /* 照片收回了、放滿 30 天刪了：寫原因，不放壞掉的圖（湘 12/23） */
 .review-photo--small { max-height: 200px; }
 .inbox .row .btn { flex: 1; min-height: 44px; font-size: 15px; }
 .inbox-empty { text-align: center; color: var(--pearl); padding: 24px 12px !important; }

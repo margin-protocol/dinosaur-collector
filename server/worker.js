@@ -16,8 +16,8 @@
 //   POST /admin/players {name}        → { id, name, invite }（邀請碼只回傳這一次）
 //   POST /admin/players/<id>/reset    → { invite }（換新邀請碼，舊的立刻失效）
 //   POST /admin/players/<id>/revoke   → 停用這位玩家
-//   GET|PUT|DELETE /f/<path>          → 檔案；PUT 預設只建立新檔，?overwrite=1 才覆蓋
-//   GET  /ls/<dir>                    → [{ name, path, type: 'file'|'dir' }]
+//   GET|PUT|DELETE /f/<path>          → 檔案；PUT 預設只建立新檔，?overwrite=1 才覆蓋（訪客只能新增和收回自己寄的，見下面 guestRoute）
+//   GET  /ls/<dir>                    → [{ name, path, type: 'file'|'dir' }]；審核員多一個 at（檔案放進來的時間）
 //   POST /push/subscribe {endpoint, keys:{p256dh, auth}} → 玩家這支手機開啟通知
 //   POST /push/unsubscribe {endpoint}  → 關掉
 //   POST /timers {endpoint, keys, key, timers} → 回家／討伐提醒（不用邀請碼，見下面 timerRoute）
@@ -33,9 +33,11 @@
 //   POST /guest                         → 沒有邀請碼的玩家第一次寄照片時拿一組訪客碼 GUEST-…（見下面 guestRoute）
 //   GET  /missions                      → 給所有人的委託（不用邀請碼，shared/missions/）
 //   GET  /admin/guests                  → 審核員看寄過照片的訪客
+//   GET  /admin/guest-usage             → 訪客照片用掉多少空間：{ total, totalMax, today, todayMax, keepDays }（單位 byte）
 //   GET  /admin/player-days             → 審核員看每位邀請碼玩家近 30 天哪幾天有連上（湘 12/1 營運「玩家」；只記玩家編號＋台灣日期）
 //   GET  /admin/os、POST /admin/os/push → MARGIN OS 頁邊工作台（見下面 osRoute）
-//   Cron Trigger 每分鐘（* * * * *）→ runTimers 推出到期的提醒；台灣 20:00 → runOsDigest 工作台提醒
+//   Cron Trigger 每分鐘（* * * * *）→ runTimers 推出到期的提醒；台灣 20:00 → runOsDigest 工作台提醒；
+//                                      台灣 03:00 → 清掉過期的名單和次數、刪訪客寄滿 30 天的照片（cleanGuestPhotos）
 //
 // 手機通知（Web Push，湘 11/21）：審核員把審核結果、紙條、照片回覆、新委託寫進某位玩家的空間時，
 // 後台用 VAPID 金鑰（Worker secret VAPID_PRIVATE_JWK，不在 repo 裡）推一則通知到那位玩家開過通知的手機。
@@ -80,7 +82,7 @@ export function netOf(request) {
   const full = tail === undefined ? h : [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill('0'), ...t];
   return `${full.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, '')).join(':')}::/64`;
 }
-// guest_quota 的 key 一律用「台灣日期｜…」開頭，隔天由 cleanQuota 清掉；IP 只存「日期＋網路」雜湊的前 16 碼
+// guest_quota 的 key 用「台灣日期｜…」開頭，隔天由 cleanQuota 清掉（只有訪客照片總量 GUEST_TOTAL 不是，要一直留著）；IP 只存「日期＋網路」雜湊的前 16 碼
 const netKey = async (request, day) => (await sha256(`${day}|${netOf(request)}`)).slice(0, 16);
 const validPath = (p) => typeof p === 'string' && p.length > 0 && p.length < 400 && !p.split('/').some((s) => !s || s === '.' || s === '..');
 
@@ -385,17 +387,31 @@ async function broadcastRoute(route, request, db) {
    大部分玩家沒有邀請碼。第一次寄照片（委託照片或寄給湘的明信片）時，遊戲打 POST /guest 拿一組訪客碼 GUEST-…，
    只存在那支手機的瀏覽器（跟邀請碼一樣不進存檔），後台只存雜湊。訪客只能：
    - 讀自己的委託、審核結果、湘的回覆、自己寄過的照片（還有給所有人的 shared/missions/）
-   - 新增 submissions/<委託>/<編號>.jpg|json、postcards/<編號>.jpg|json；不能覆蓋、不能刪、不能碰備份或其他資料夾
+   - 新增 submissions/<委託>/<編號>.jpg|json、postcards/<編號>.jpg|json；不能覆蓋、不能碰備份或其他資料夾
+   - 收回（DELETE）自己寄的那幾個檔（湘 12/23），審核結果和湘的回覆刪不掉
    防濫用：只收遊戲網址來的、同一個網路一天最多拿 GUEST_LIMITS.perIp 組、全服一天最多 perDay 組；
    每位訪客一天最多 photosPerDay 張照片、總共 maxFiles 個檔；照片要是真的 JPEG、不超過 jpgMax；委託照片的委託要存在。
-   IP 只拿來算次數，存的是「日期＋IP」的雜湊前 16 碼，隔天就清掉。 */
-export const GUEST_LIMITS = { perIp: 5, perDay: 500, photosPerDay: 12, maxFiles: 400, jpgMax: 1_500_000, jsonMax: 4000 };
+   IP 只拿來算次數，存的是「日期＋IP」的雜湊前 16 碼，隔天就清掉。
+
+   信箱容量（湘 12/23，資料庫免費版只有 500 MB）：
+   - 所有訪客加起來，一天最多 dayPhotoBytes 的照片、dayTextBytes 的文字；留在後台的照片最多 totalPhotoBytes。
+     文字跟照片分開算，所以照片滿了，只寫字的回報還是寄得到。
+   - 同一個網路一天最多 netPhotoBytes 的照片、netTextBytes 的文字，免得一個人就把大家的信箱塞滿。
+   - 滿了回 { error, code: 'mailbox-full', scope: 'total'|'day'|'net' }，什麼都不存，也不算進那位訪客今天的張數。
+   - 照片寄出滿 keepDays 天就刪，文字留著（cleanGuestPhotos）；邀請碼玩家的照片不會自動刪。 */
+export const GUEST_LIMITS = {
+  perIp: 5, perDay: 500, photosPerDay: 12, maxFiles: 400, jpgMax: 1_500_000, jsonMax: 4000,
+  dayPhotoBytes: 60_000_000, dayTextBytes: 2_000_000, totalPhotoBytes: 200_000_000, netPhotoBytes: 20_000_000, netTextBytes: 400_000,
+  keepDays: 30, // js/cloud.js 的 GUEST_KEEP_DAYS 要一樣
+};
 const GUEST_READ = ['missions', 'reviews', 'postcard-replies', 'submissions', 'postcards'];
 const GUEST_PUT = /^(?:submissions\/([\w-]{4,40})\/[a-z0-9]{6,24}|postcards\/[\w-]{6,40})\.(jpg|json)$/;
 const guestReadable = (path) => GUEST_READ.some((d) => path === d || path.startsWith(`${d}/`));
 const taiwanMidnightIso = (ms = Date.now()) => new Date(Date.parse(`${taiwanDay(ms)}T00:00:00+08:00`)).toISOString();
-async function bump(db, k, limit) {
-  const r = await db.prepare('INSERT INTO guest_quota (k, n) VALUES (?, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 WHERE n < ?').bind(k, limit).run();
+// 加上去不會超過上限才加（一句 SQL，好幾個人同時來也不會超過）；加不進去回 false
+async function bump(db, k, limit, n = 1) {
+  if (n > limit) return false;
+  const r = await db.prepare('INSERT INTO guest_quota (k, n) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET n = n + excluded.n WHERE n + excluded.n <= ?').bind(k, n, limit).run();
   return Boolean(r.meta?.changes);
 }
 async function guestRoute(request, env) {
@@ -407,6 +423,58 @@ async function guestRoute(request, env) {
   const id = `g${randomId()}`; const token = `GUEST-${randomToken()}`;
   await db.prepare('INSERT INTO guests (id, token_hash, created, revoked) VALUES (?, ?, ?, 0)').bind(id, await sha256(token), new Date().toISOString()).run();
   return json({ id, token });
+}
+// 留在後台的訪客照片總量。平常寄一張加、刪一張扣；剛上線還沒有這一格時、還有每天夜裡，照 files 表重新算一次
+const GUEST_TOTAL = 'total|jpg';
+const GUEST_JPGS = "FROM guests g JOIN files f ON f.key > 'p/' || g.id || '/' AND f.key < 'p/' || g.id || '/\uffff' AND f.key LIKE '%.jpg'";
+async function countGuestPhotos(db, again = false) {
+  if (!again && await db.prepare('SELECT n FROM guest_quota WHERE k = ?').bind(GUEST_TOTAL).first()) return;
+  await db.prepare(`INSERT INTO guest_quota (k, n) SELECT ?, COALESCE(SUM(length(f.body)), 0) ${GUEST_JPGS} WHERE true ON CONFLICT(k) DO ${again ? 'UPDATE SET n = excluded.n' : 'NOTHING'}`).bind(GUEST_TOTAL).run();
+}
+const MAILBOX_FULL = {
+  total: { status: 507, jpg: '信箱滿了，要等舊照片刪掉才有空位，過幾天再試' },
+  day: { status: 429, jpg: '今天的信箱滿了，照片明天再寄', txt: '今天的信箱滿了，明天再寄' },
+  net: { status: 429, jpg: '這個網路今天寄太多照片了，明天再寄', txt: '這個網路今天寄太多了，明天再寄' },
+};
+// 存檔前先佔位置；佔到的記進 taken，沒存成功要用 giveBack 還回去。滿了回傳要給遊戲的回應，沒滿回傳 null
+async function takeRoom(db, request, kind, size, taken) {
+  const day = taiwanDay(); const photo = kind === 'jpg'; const L = GUEST_LIMITS;
+  if (photo) await countGuestPhotos(db);
+  const rooms = [
+    ...(photo ? [['total', GUEST_TOTAL, L.totalPhotoBytes]] : []),
+    ['day', `${day}|${kind}`, photo ? L.dayPhotoBytes : L.dayTextBytes],
+    ['net', `${day}|${kind}|${await netKey(request, day)}`, photo ? L.netPhotoBytes : L.netTextBytes],
+  ];
+  for (const [scope, k, limit] of rooms) {
+    if (!(await bump(db, k, limit, size))) return json({ error: MAILBOX_FULL[scope][kind], code: 'mailbox-full', scope }, MAILBOX_FULL[scope].status);
+    taken.push(k);
+  }
+  return null;
+}
+async function giveBack(db, keys, size) {
+  for (const k of keys) await db.prepare('UPDATE guest_quota SET n = MAX(0, n - ?) WHERE k = ?').bind(size, k).run();
+}
+// 刪掉一張照片後扣掉總量。審核員也會刪檔，所以看 guests 表認訪客（邀請碼玩家的檔不算在裡面）
+const dropFromTotal = (db, key, size) => db.prepare('UPDATE guest_quota SET n = MAX(0, n - ?) WHERE k = ? AND EXISTS (SELECT 1 FROM guests WHERE id = ?)').bind(size, GUEST_TOTAL, key.split('/')[1]).run();
+// 每天台灣 03:00 刪訪客寄出滿 keepDays 天的照片。一輪刪 batch 張（一張最大 1.5 MB，一次刪太多資料庫會逾時）、最多 rounds 輪（免費版一次最多 50 個查詢），刪不完的隔天接著刪
+export const GUEST_CLEAN = { batch: 40, rounds: 15 };
+export async function cleanGuestPhotos(env, now = Date.now()) {
+  const before = new Date(now - GUEST_LIMITS.keepDays * 86400e3).toISOString();
+  let gone = 0;
+  for (let i = 0; i < GUEST_CLEAN.rounds; i++) {
+    const r = await env.DB.prepare(`DELETE FROM files WHERE key IN (SELECT f.key ${GUEST_JPGS} WHERE f.updated <= ? LIMIT ?)`).bind(before, GUEST_CLEAN.batch).run();
+    const n = r.meta?.changes || 0; gone += n;
+    if (n < GUEST_CLEAN.batch) break;
+  }
+  await countGuestPhotos(env.DB, true);
+  return gone;
+}
+async function guestUsage(db) {
+  await countGuestPhotos(db);
+  const today = `${taiwanDay()}|jpg`;
+  const { results } = await db.prepare('SELECT k, n FROM guest_quota WHERE k IN (?, ?)').bind(GUEST_TOTAL, today).all();
+  const n = Object.fromEntries(results.map((r) => [r.k, r.n]));
+  return { total: n[GUEST_TOTAL] || 0, totalMax: GUEST_LIMITS.totalPhotoBytes, today: n[today] || 0, todayMax: GUEST_LIMITS.dayPhotoBytes, keepDays: GUEST_LIMITS.keepDays };
 }
 // 訪客上傳前的檢查；沒問題回傳 null
 async function guestPutCheck(db, who, path, bytes, type, overwrite) {
@@ -806,6 +874,7 @@ async function handle(request, env, ctx) {
       const { results } = await db.prepare('SELECT id, created, posted, revoked FROM guests WHERE posted IS NOT NULL ORDER BY posted DESC LIMIT 300').all();
       return json(results.map((r) => ({ ...r, revoked: Boolean(r.revoked) })));
     }
+    if (route === '/admin/guest-usage' && request.method === 'GET') return json(await guestUsage(db));
     if (route === '/admin/player-days' && request.method === 'GET') {
       const since = taiwanDay(Date.now() - 29 * 86400e3);
       await db.prepare('DELETE FROM player_days WHERE day < ?').bind(taiwanDay(Date.now() - 60 * 86400e3)).run();
@@ -846,7 +915,7 @@ async function handle(request, env, ctx) {
     if (!validPath(path)) return fail(400, '路徑不對');
     const key = scopeKey(who, request, path);
     if (!key) return fail(403, '要先選一位玩家');
-    if (who.role === 'guest' && request.method !== 'GET' && request.method !== 'PUT') return fail(403, '訪客只能寄照片');
+    if (who.role === 'guest' && !['GET', 'PUT', 'DELETE'].includes(request.method)) return fail(403, '訪客只能寄照片');
     if (who.role === 'guest' && request.method === 'GET' && !guestReadable(path)) return fail(403, '訪客只能看自己寄的照片');
     if (request.method === 'GET') {
       let row = await db.prepare('SELECT body, type FROM files WHERE key = ?').bind(key).first();
@@ -863,8 +932,14 @@ async function handle(request, env, ctx) {
       if (who.role === 'guest') {
         const bad = await guestPutCheck(db, who, path, bytes, type, url.searchParams.get('overwrite') === '1');
         if (bad) return bad;
-        const r = await db.prepare('INSERT OR IGNORE INTO files (key, body, type, size, updated) VALUES (?, ?, ?, ?, ?)').bind(key, bytes, type, bytes.byteLength, now).run();
-        if (!r.meta?.changes) return fail(409, '檔案已經存在');
+        const taken = []; let saved = false;
+        try {
+          const full = await takeRoom(db, request, path.endsWith('.jpg') ? 'jpg' : 'txt', bytes.byteLength, taken);
+          if (full) return full;
+          const r = await db.prepare('INSERT OR IGNORE INTO files (key, body, type, size, updated) VALUES (?, ?, ?, ?, ?)').bind(key, bytes, type, bytes.byteLength, now).run();
+          saved = Boolean(r.meta?.changes);
+        } finally { if (!saved) await giveBack(db, taken, bytes.byteLength); }
+        if (!saved) return fail(409, '檔案已經存在');
         await db.prepare('UPDATE guests SET posted = ? WHERE id = ?').bind(now, who.player).run();
         return json({ ok: true }, 201);
       }
@@ -887,7 +962,9 @@ async function handle(request, env, ctx) {
     }
     if (request.method === 'DELETE') {
       if (who.role === 'player' && ONCE_DIRS.some((d) => path.startsWith(d))) return fail(403, '這個記號不能刪');
-      await db.prepare('DELETE FROM files WHERE key = ?').bind(key).run();
+      if (who.role === 'guest' && !GUEST_PUT.test(path)) return fail(403, '只能收回自己寄的照片');
+      const gone = await db.prepare('DELETE FROM files WHERE key = ? RETURNING size').bind(key).first(); // 本來就不在也算收回了，可以重按
+      if (gone && key.endsWith('.jpg')) await dropFromTotal(db, key, gone.size);
       return json({ ok: true });
     }
   }
@@ -899,16 +976,17 @@ async function handle(request, env, ctx) {
     const key = scopeKey(who, request, dir);
     if (!key) return fail(403, '要先選一位玩家');
     const prefix = `${key}/`;
-    const { results } = await db.prepare('SELECT key FROM files WHERE key > ? AND key < ? ORDER BY key').bind(prefix, `${prefix}￿`).all();
+    const at = who.role === 'admin'; // 審核室要知道訪客的照片還剩幾天
+    const { results } = await db.prepare(`SELECT key${at ? ', updated' : ''} FROM files WHERE key > ? AND key < ? ORDER BY key`).bind(prefix, `${prefix}￿`).all();
     const seen = new Map();
     // 委託：玩家、訪客、審核員看某位玩家時，都把「給所有人的委託」併進來（shared: true）
     if (dir === 'missions' && key.startsWith('p/')) {
       const { results: shared } = await db.prepare("SELECT key FROM files WHERE key > 'shared/missions/' AND key < 'shared/missions/￿' ORDER BY key").all();
       for (const { key: k } of shared) { const name = k.slice('shared/missions/'.length); if (!name.includes('/')) seen.set(name, { name, path: `missions/${name}`, type: 'file', shared: true }); }
     }
-    for (const { key: k } of results) {
-      const rest = k.slice(prefix.length); const name = rest.split('/')[0];
-      if (!seen.has(name)) seen.set(name, { name, path: `${dir}/${name}`, type: rest.includes('/') ? 'dir' : 'file' });
+    for (const { key: k, updated } of results) {
+      const rest = k.slice(prefix.length); const name = rest.split('/')[0]; const type = rest.includes('/') ? 'dir' : 'file';
+      if (!seen.has(name)) seen.set(name, { name, path: `${dir}/${name}`, type, ...(at && type === 'file' ? { at: updated } : {}) });
     }
     return json([...seen.values()]);
   }
@@ -923,9 +1001,11 @@ export default {
   async scheduled(event, env, ctx) {
     const now = event?.scheduledTime || Date.now();
     const t = new Date(now);
-    const job = runTimers(env, now).then(() => (t.getUTCHours() === 19 && t.getUTCMinutes() === 0 ? cleanTimerSubs(env, now) : 0))
+    const night = t.getUTCHours() === 19 && t.getUTCMinutes() === 0; // 台灣 03:00
+    const job = runTimers(env, now).then(() => (night ? cleanTimerSubs(env, now) : 0))
       .then(() => (t.getUTCHours() === 12 && t.getUTCMinutes() === 0 ? runOsDigest(env, now) : 0)) // 台灣 20:00 工作台提醒
-      .then(() => (t.getUTCHours() === 2 && t.getUTCMinutes() === 0 ? runOsPromo(env, now) : 0)); // 台灣 10:00 宣傳 Po 文提醒
+      .then(() => (t.getUTCHours() === 2 && t.getUTCMinutes() === 0 ? runOsPromo(env, now) : 0)) // 台灣 10:00 宣傳 Po 文提醒
+      .finally(() => (night ? cleanGuestPhotos(env, now) : 0)); // 答應玩家 30 天就刪，前面的提醒出錯也要做
     if (ctx?.waitUntil) ctx.waitUntil(job); else await job;
   },
 };

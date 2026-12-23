@@ -48,7 +48,8 @@ import { compressPhoto, thumbnail, DATE_CODE } from './commissions.js';
 import { dueAnniversaries, markAnniversaries, anniversaryLine, daysSince as daysSinceMet } from './anniversary.js';
 import { createDailyAlbum, savePhoto as saveAlbumPhoto, saveNote as saveAlbumNote, saveSnap } from './daily-album.js';
 import { drawShareCard, cardBlob } from './share-card.js';
-import { putThumb, showThumb, thumbKeyFor, offloadThumbs, stripThumbs } from './thumbs.js';
+import { putThumb, getThumb, dropThumb, showThumb, thumbKeyFor, offloadThumbs, stripThumbs } from './thumbs.js';
+import { sendMail, mailBase, mailName, mailNote, mailboxFull, takeBack, takeBackBox, keepThumb, pastKeep, sentAt, whyNot } from './take-back.js'; // 寄給湘的照片：寄出去、收回來（湘 12/23）
 import * as eggTrade from './egg-trade.js'; // 蛋拿去換（湘 12/10）
 import { offersFor, pickable, exchange, pickCost, cheapestPick, PICK_COSTS, PICK_TIERS, FOSSIL_ENERGY, dateLeft } from './fossils.js';
 import { CANDY_TIERS, CANDY_PRICES, CANDY_WEEKLY, MERGE_CANDY, candyCount, grantDupCandy, nextStarCost, feedCandy, mergeCandy, buyCandy, buyLeft } from './candy.js';
@@ -59,7 +60,7 @@ import * as lab from './lab.js';
 import { ensureBingo, bingoStatus, bingoReady, claimBingo, REWARDS as BINGO_REWARDS } from './bingo.js';
 import { PASSIVE, SNAP, DAILY_GIFT, accruePassive, giftReady, claimGift, snapsToday, takeSnap, greet, pet, feedSnack, snacksLeft, PET, SNACK, photoSeen, rememberPhoto } from './energy.js';
 import { checkIn } from './travel.js';
-import { cloudConfig, saveCloudConfig, createCloud, isInvite, publicApi, guestConfig, ensureGuest, claimToken } from './cloud.js';
+import { cloudConfig, saveCloudConfig, createCloud, isInvite, publicApi, guestConfig, ensureGuest, claimToken, GUEST_KEEP_DAYS } from './cloud.js';
 import { verifySigned, normalizeCode, sha256Hex } from './sign.js';
 import { REVIEWER_PUBLIC_JWK } from './reviewer-key.js';
 import { applyReward, validReward, describeReward, rewardList, rewardIsEgg } from './gifts.js';
@@ -3277,6 +3278,9 @@ async function syncMissions() {
         results.push({ file: f.name, ...p });
       }
     }
+    // 訪客的照片放滿 30 天會自動刪（湘 12/23）：還沒審到就刪掉的，回到可以重拍的樣子，不要一直寫審核中
+    const late = Object.entries(state.missions.pending).filter(([, p]) => p.guest && guest && pastKeep(Date.parse(p.at))); const cleared = new Set();
+    for (const [id, p] of late) if (!(await guest.list(`submissions/${id}`)).some(f => f.name === `${p.sid}.jpg`)) cleared.add(p.sid);
     const t = await updateState(current => {
       const known = new Set(current.missions.list.map(m => m.id));
       const fresh = list.filter(m => !known.has(m.id)).length;
@@ -3300,11 +3304,14 @@ async function syncMissions() {
         }
         applied.push({ ...r, mission, thumb: pending.thumb || '', thumbKey: thumbKeyFor(r.mission, r.submission), guest: Boolean(pending.guest) });
       }
-      return { fresh, applied, badSeal };
+      let gone = 0;
+      for (const [id, p] of Object.entries(current.missions.pending)) if (cleared.has(p.sid)) { delete current.missions.pending[id]; current.missions.status[id] = 'lapsed'; gone += 1; }
+      return { fresh, applied, badSeal, gone };
     });
     state = t.state; renderAll();
     if (t.result.applied.length) showReviewResults(t.result.applied);
-    if (!t.result.applied.length && t.result.fresh) toast(`湘出了 ${t.result.fresh} 個新委託！在研究者手記的「湘的委託」。`);
+    if (t.result.gone) toast(`有 ${t.result.gone} 張委託照片放滿 ${GUEST_KEEP_DAYS} 天，自動刪掉了。到「湘的委託」看看。`);
+    else if (!t.result.applied.length && t.result.fresh) toast(`湘出了 ${t.result.fresh} 個新委託！在研究者手記的「湘的委託」。`);
     return t.result;
   })().finally(() => { missionsSyncing = null; });
   return missionsSyncing;
@@ -3313,32 +3320,71 @@ function missionStatus(m) { return state.missions.pending[m.id] ? 'submitted' : 
 function openMissionCount() { return state.missions.list.filter(m => !['approved', 'submitted'].includes(missionStatus(m)) && !(m.expires && Date.now() > Date.parse(m.expires))).length; }
 function renderMissionsBadge() { const n = openMissionCount(); $('missions-badge').hidden = !n; $('missions-badge').textContent = n; }
 
+// 審核中、被退回的照片都可以收回（湘 12/23），收回就回到「等你拍」。列表重畫時沿用同一塊，展開到一半、寫著沒成功的原因都不會不見
+const missionBacks = new Map();
+function missionBack(m, sid, expired) {
+  const key = `${m.id}/${sid || ''}`;
+  if (!missionBacks.has(key)) missionBacks.set(key, takeBackBox({
+    label: sid ? '收回照片' : '收回上一張',
+    ask: sid ? `收回後，湘那邊就看不到這張照片了。${expired ? '這個委託已經過期，收回後不能再寄。' : '你可以重拍再寄。'}` : '收回後，湘那邊就看不到你之前寄的照片了。',
+    act: () => takeBackMission(m, sid),
+  }));
+  return missionBacks.get(key);
+}
+async function takeBackMission(m, sid) {
+  if (sid) {
+    await syncMissions(); // 先看湘是不是剛審完，審完了結果會自己跳出來
+    const pending = state.missions.pending[m.id];
+    if (pending?.sid !== sid) { renderMissions(); return; }
+    const cloud = storeFor(pending);
+    if (!cloud || !(await takeBack(cloud, `submissions/${m.id}/${sid}`))) throw new Error(whyNot({ guest: pending.guest, photo: true }, cloud));
+  } else {
+    let n = 0;
+    for (const cloud of [thumbCloud(), guestCloud()].filter(Boolean)) {
+      const files = (await cloud.list(`submissions/${m.id}`)).sort((a, b) => Number(b.name.endsWith('.jpg')) - Number(a.name.endsWith('.jpg'))); // 先刪照片
+      for (const f of files) { await cloud.remove(f.path, 'take back'); n += 1; }
+    }
+    if (!n) throw new Error('你現在連的雲端裡沒有這個委託的照片');
+  }
+  const t = await updateState(current => {
+    if (sid && current.missions.pending[m.id]?.sid !== sid) return;
+    delete current.missions.pending[m.id]; delete current.missions.status[m.id];
+  });
+  state = t.state; missionBacks.delete(`${m.id}/${sid || ''}`); renderAll(); renderMissions();
+  if (sid) void dropThumb(thumbKeyFor(m.id, sid));
+  missionSay(`「${m.title}」的照片收回了，湘那邊看不到了。`);
+}
+// 狀態寫在視窗最上面，委託很多的時候人在下面，捲上去才看得到
+function missionSay(text) { $('missions-status').textContent = text; $('missions-status').scrollIntoView({ block: 'nearest' }); }
+
 let missionTarget = null;
 function renderMissions() {
   const list = [...state.missions.list].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   $('missions-list').replaceChildren(...list.map(m => {
-    const st = missionStatus(m);
+    const st = missionStatus(m), todo = !['approved', 'submitted'].includes(st);
     const expired = st !== 'approved' && m.expires && Date.now() > Date.parse(m.expires);
-    const el = document.createElement('article'); el.className = `commission${st === 'open' || st === 'rejected' ? ' is-open' : ''}`;
+    const el = document.createElement('article'); el.className = `commission${todo ? ' is-open' : ''}`;
     const pend = st === 'submitted' && state.missions.pending[m.id];
     if (pend) { const img = document.createElement('img'); img.className = 'commission__thumb'; img.alt = ''; img.hidden = true; el.append(img); void showThumb(img, { thumb: pend.thumb, key: pend.sid && thumbKeyFor(m.id, pend.sid), cloud: storeFor(pend), fallback: () => img.remove() }).then(how => { if (how !== 'fallback') img.hidden = false; }); }
     const h = document.createElement('h3'); h.textContent = m.title;
     const body = document.createElement('p'); body.textContent = m.body;
     const info = document.createElement('small');
-    info.textContent = `獎勵：${describeReward(m.reward, CHARACTERS, EGGS)}${m.expires ? ` · 期限 ${new Date(m.expires).toLocaleDateString('zh-TW')}` : ''} · ${expired ? '已過期' : { open: '等你拍', submitted: '等湘審核中', approved: '已完成 ✓', rejected: '被退回，可以再拍一次' }[st]}`;
+    info.textContent = `獎勵：${describeReward(m.reward, CHARACTERS, EGGS)}${m.expires ? ` · 期限 ${new Date(m.expires).toLocaleDateString('zh-TW')}` : ''} · ${expired ? '已過期' : { open: '等你拍', submitted: '等湘審核中', approved: '已完成 ✓', rejected: '被退回，可以再拍一次', lapsed: `照片放滿 ${GUEST_KEEP_DAYS} 天自動刪了，可以再拍一次` }[st]}`;
     el.append(h, body, info);
-    if (st === 'rejected' && state.missions.notes[m.id]) { const n = document.createElement('p'); n.className = 'commission__note'; n.textContent = `湘：${state.missions.notes[m.id]}`; el.append(n); }
-    if ((st === 'open' || st === 'rejected') && !expired) {
-      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn'; btn.textContent = st === 'rejected' ? '重新拍一張' : '拍照上傳';
+    if (todo && state.missions.notes[m.id]) { const n = document.createElement('p'); n.className = 'commission__note'; n.textContent = `湘：${state.missions.notes[m.id]}`; el.append(n); }
+    if (todo && !expired) {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn'; btn.textContent = st === 'open' ? '拍照上傳' : '重新拍一張';
       btn.addEventListener('click', () => { missionTarget = m.id; $('mission-input').click(); });
       el.append(btn);
     }
+    if (st === 'submitted' || st === 'rejected') el.append(missionBack(m, pend?.sid, expired));
     return el;
   }));
   if (!list.length) $('missions-list').replaceChildren(Object.assign(document.createElement('p'), { className: 'residents-intro', textContent: '湘還沒有出委託，等等看吧～' }));
 }
 async function openMissions() {
-  renderMissions(); $('missions-status').textContent = '';
+  missionBacks.clear(); renderMissions(); $('missions-status').textContent = '';
+  $('missions-keep').textContent = cloudConfig() ? '照片不會自動刪除，可以自己收回。' : `照片放 ${GUEST_KEEP_DAYS} 天會自動刪除，也可以自己收回。`;
   if (!$('missions-dialog').open) { $('missions-dialog').showModal(); syncRoomActivity(); }
   if (!ready2()) return;
   $('missions-status').textContent = '同步中…';
@@ -3357,50 +3403,73 @@ $('mission-input').addEventListener('change', async () => {
     const [bytes, thumb] = await Promise.all([compressPhoto(file), thumbnail(file)]);
     const sid = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     const cfg = cloudConfig() || await ensureGuest(); const viaGuest = !cloudConfig();
-    const cloud = createCloud(cfg);
-    await cloud.putBytes(`submissions/${id}/${sid}.jpg`, bytes, 'submit photo');
-    await cloud.putJSON(`submissions/${id}/${sid}.json`, { mission: id, sid, at: new Date().toISOString() }, 'submit photo');
+    await sendMail(createCloud(cfg), `submissions/${id}/${sid}`, bytes, { mission: id, sid, at: new Date().toISOString() }, 'submit photo');
     const kept = await putThumb(thumbKeyFor(id, sid), thumb); // 縮圖放倉庫；倉庫不能用才退回存在存檔裡
     const t = await updateState(current => { current.missions.pending[id] = { sid, ...(kept ? {} : { thumb }), ...(viaGuest ? { guest: true } : {}), at: new Date().toISOString() }; delete current.missions.status[id]; });
     state = t.state; renderAll(); renderMissions();
     $('missions-status').textContent = '上傳好了！等湘審核，通過會收進記憶檔案。';
     if (cloudConfig()?.kind === 'siang' && !(await msgPushOn().catch(() => true))) $('missions-status').textContent += '\n想在審完時收到通知？到「手機通知」打開「湘的消息」🔔';
-  } catch (err) { $('missions-status').textContent = `上傳失敗：${err.message}`; }
+  } catch (err) { missionSay(mailboxFull(err) ? `${err.message}。` : `上傳失敗：${err.message}`); }
 });
 
 // 記憶檔案
 // 縮圖：存檔裡的舊縮圖 → 手機縮圖倉庫 → 雲端原圖重做一張 → 角色立繪（約會紀念本來就沒有照片）
 function thumbCloud() { const c = cloudConfig(); return c ? createCloud(c) : null; }
-function showMemoryThumb(img, m, always = false) {
-  const fallback = () => { if (m.character || always) loadWithFallback(img, characterSources(CHARACTERS[m.character]?.image || 'siang-014-date')); };
-  return showThumb(img, { thumb: m.thumb, key: m.photo, cloud: m.photo ? storeFor(m) : null, fallback });
+function showMemoryThumb(img, m) {
+  const fallback = () => loadWithFallback(img, characterSources(CHARACTERS[m.character]?.image || 'siang-014-date')); // 訪客的原圖放 30 天就刪，小圖也不見的話放小湘，不留空白
+  return showThumb(img, { thumb: m.thumb, key: m.photo, cloud: m.photo && !m.taken ? storeFor(m) : null, fallback });
 }
 function openMemories() {
   const list = [...state.memories].sort((a, b) => String(b.at).localeCompare(String(a.at)));
   $('memories-intro').textContent = list.length ? `一共 ${list.length} 份記憶。` : '完成湘的委託、跟湘約會、在「問題反饋」寄東西給湘，回憶就會收在這裡。';
   $('memories-grid').replaceChildren(...list.map(m => {
-    const el = document.createElement('button'); el.type = 'button'; el.className = `memory memory--${m.kind}`;
-    const img = document.createElement('img'); img.alt = ''; void showMemoryThumb(img, m, m.kind === 'postcard' && !m.photo);
+    const el = document.createElement('button'); el.type = 'button'; el.className = `memory memory--${m.kind}${m.taken ? ' is-taken' : ''}`;
+    const img = document.createElement('img'); img.alt = ''; void showMemoryThumb(img, m);
     const t = document.createElement('span'); t.textContent = m.title;
-    const d = document.createElement('small'); d.textContent = new Date(m.at).toLocaleDateString('zh-TW');
+    const d = document.createElement('small'); d.textContent = m.taken ? '已收回' : new Date(m.at).toLocaleDateString('zh-TW');
     el.append(img, t, d); el.addEventListener('click', () => void openMemory(m)); return el;
   }));
   if (!$('memories-dialog').open) { $('memories-dialog').showModal(); syncRoomActivity(); }
 }
+// 收回寄給湘的照片或訊息（湘 12/23）：湘那邊刪掉，這支手機的小圖留著，拿到的獎勵也留著
+async function takeBackMemory(m) {
+  const cloud = storeFor(m); const thumb = cloud ? await keepThumb(m, cloud) : '';
+  if (!cloud || !(await takeBack(cloud, mailBase(m)))) throw new Error(whyNot(m, cloud));
+  const t = await updateState(current => { const x = current.memories.find(v => v.id === m.id); if (x) { x.taken = new Date().toISOString(); if (thumb) x.thumb = thumb; } });
+  state = t.state; renderAll();
+  if ($('memories-dialog').open) openMemories();
+  if ($('memory-view').open && $('memory-view').dataset.id === m.id) void openMemory(state.memories.find(v => v.id === m.id) || m);
+}
+function paintMemoryBack(m, { gone = false, thumb = false } = {}) {
+  const slot = $('memory-view-back'); slot.replaceChildren();
+  if (!mailBase(m)) return; // 約會紀念沒有寄東西給湘
+  if (m.taken) { slot.append(mkEl('p', 'take-back__note', `${new Date(m.taken).toLocaleDateString('zh-TW')} 收回了，湘那邊看不到${mailName(m)}。`)); return; }
+  const connected = Boolean(storeFor(m)); const note = mailNote(m, { connected, gone, thumb });
+  if (note) slot.append(mkEl('p', 'take-back__note', note));
+  const words = gone && m.guest && m.text && pastKeep(sentAt(m)); // 照片自動刪了，寫的話還在湘那邊
+  if (!connected || (gone && !words)) return;
+  slot.append(takeBackBox({
+    label: words ? '收回你寫的話' : `收回${mailName(m)}`,
+    ask: m.photo && !words ? `收回後，湘那邊就看不到這張照片${m.text ? '和你寫的話' : ''}了。這支手機的小圖會留著${m.kind === 'mission' ? '，拿到的獎勵也不會收回' : ''}。` : '收回後，湘那邊就看不到你寫的話了。這支手機上的文字會留著。',
+    act: () => takeBackMemory(m),
+  }));
+}
 // 每次打開、原圖到了，都換一個新的 <img>：比較晚到的小圖（或上一份的原圖）只會寫到已經拿掉的那個，清楚的照片不會又變糊
 async function openMemory(m) {
   const img = $('memory-view-img').cloneNode(); img.removeAttribute('src'); $('memory-view-img').replaceWith(img);
-  void showMemoryThumb(img, m, true);
-  $('memory-view-date').textContent = `${m.kind === 'postcard' && m.feedback === 'bug' ? '回報給湘的問題' : { date: '約會紀念', postcard: '寄給湘的照片' }[m.kind] || '委託'} · ${new Date(m.at).toLocaleDateString('zh-TW')}`;
+  void showMemoryThumb(img, m);
+  $('memory-view').dataset.id = m.id; paintMemoryBack(m);
+  $('memory-view-date').textContent = `${m.kind === 'postcard' && m.feedback === 'bug' ? '回報給湘的問題' : { date: '約會紀念', postcard: m.photo ? '寄給湘的照片' : '寄給湘的話' }[m.kind] || '委託'} · ${new Date(m.at).toLocaleDateString('zh-TW')}`;
   $('memory-view-title').textContent = m.kind === 'postcard' ? (m.text || '寄給湘的照片') : m.title;
   $('memory-view-note').textContent = m.note || '';
   $('memory-view-note').hidden = !m.note;
   $('memory-view-note').dataset.label = m.kind === 'postcard' ? '湘的回覆' : '首席研究員的批註';
-  $('memory-view').showModal();
-  const store = m.photo ? storeFor(m) : null;
+  if (!$('memory-view').open) $('memory-view').showModal();
+  const store = m.photo && !m.taken ? storeFor(m) : null;
   if (store) {
     try {
-      const bytes = await store.getBytes(m.photo); if (!bytes) return;
+      const bytes = await store.getBytes(m.photo);
+      if (!bytes) { const thumb = Boolean(m.thumb || await getThumb(m.photo)); if (img.isConnected) paintMemoryBack(m, { gone: true, thumb }); return; }
       const big = img.cloneNode(); big.src = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' })); await big.decode();
       if (img.isConnected) img.replaceWith(big); // 已經改看別份就不換
     } catch {} // 抓不到或打不開：留著小圖
@@ -3459,7 +3528,7 @@ function setPostcardKind(kind) {
   $('postcard-dialog').dataset.kind = postcardKind;
   document.querySelectorAll('[data-postcard-kind]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.postcardKind === postcardKind)));
   $('postcard-intro').textContent = c.intro; $('postcard-text').placeholder = c.placeholder; $('postcard-pick-text').textContent = c.pick; $('postcard-send').textContent = c.send;
-  $('postcard-status').textContent = '';
+  $('postcard-status').textContent = ''; $('postcard-text-only').hidden = true;
 }
 document.querySelectorAll('[data-postcard-kind]').forEach(b => b.addEventListener('click', () => setPostcardKind(b.dataset.postcardKind)));
 function deviceInfo() {
@@ -3470,6 +3539,7 @@ $('open-postcard').addEventListener('click', () => {
   $('function-center').close();
   postcardFile = null; $('postcard-preview').hidden = true; $('postcard-pick-text').hidden = false; $('postcard-text').value = '';
   setPostcardKind(postcardKind);
+  $('postcard-keep').textContent = cloudConfig() ? '照片不會自動刪除，想收回可以到記憶檔案。' : `照片放 ${GUEST_KEEP_DAYS} 天自動刪除，也能到記憶檔案收回。`;
   $('postcard-dialog').showModal(); syncRoomActivity(); showTip('feedback', $('postcard-dialog').querySelector('.postcard-kinds'), 'before');
 });
 $('close-postcard').addEventListener('click', () => $('postcard-dialog').close());
@@ -3480,30 +3550,34 @@ $('postcard-input').addEventListener('change', () => {
   postcardFile = file;
   const url = URL.createObjectURL(file); $('postcard-preview').src = url; $('postcard-preview').hidden = false; $('postcard-pick-text').hidden = true;
 });
-$('postcard-form').addEventListener('submit', async event => {
-  event.preventDefault();
+$('postcard-form').addEventListener('submit', event => { event.preventDefault(); void sendPostcard(); });
+$('postcard-text-only').addEventListener('click', () => void sendPostcard(true));
+async function sendPostcard(textOnly = false) { // textOnly：信箱放不下照片時，只寄寫的字
   const bug = postcardKind === 'bug';
   const text = $('postcard-text').value.trim().slice(0, 500);
   if (bug && text.length < 2) { $('postcard-status').textContent = '先寫一下發生了什麼事吧。'; $('postcard-text').focus(); return; }
   if (!bug && !postcardFile) { $('postcard-status').textContent = '先選一張照片吧。'; return; }
-  $('postcard-send').disabled = true; $('postcard-status').textContent = '寄送中…';
+  $('postcard-send').disabled = true; $('postcard-text-only').hidden = true; $('postcard-status').textContent = '寄送中…';
   try {
     const cfg = cloudConfig() || await ensureGuest(); const viaGuest = !cloudConfig();
-    const [bytes, thumb] = postcardFile ? await Promise.all([compressPhoto(postcardFile), thumbnail(postcardFile)]) : [null, ''];
+    const [bytes, thumb] = postcardFile && !textOnly ? await Promise.all([compressPhoto(postcardFile), thumbnail(postcardFile)]) : [null, ''];
     const id = `${new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14)}-${Math.random().toString(36).slice(2, 6)}`;
-    const cloud = createCloud(cfg);
-    if (bytes) await cloud.putBytes(`postcards/${id}.jpg`, bytes, 'send postcard');
-    await cloud.putJSON(`postcards/${id}.json`, { id, kind: postcardKind, text, ...(bytes ? {} : { noPhoto: true }), ...(bug ? { device: deviceInfo() } : {}), at: new Date().toISOString() }, 'send postcard');
+    await sendMail(createCloud(cfg), `postcards/${id}`, bytes, { id, kind: postcardKind, text, ...(bytes ? {} : { noPhoto: true }), ...(bug ? { device: deviceInfo() } : {}), at: new Date().toISOString() }, 'send postcard');
     const kept = bytes ? await putThumb(`postcards/${id}.jpg`, thumb) : true;
     const title = text ? text.split('\n')[0].slice(0, 30) : '寄給湘的照片';
     const t = await updateState(current => { current.memories.push({ id: `p-${id}`, kind: 'postcard', feedback: postcardKind, title, text, note: '', at: new Date().toISOString(), ...(kept ? {} : { thumb }), ...(bytes ? { photo: `postcards/${id}.jpg` } : {}), ...(viaGuest ? { guest: true } : {}), postcard: id }); });
     state = t.state; renderAll();
     postcardFile = null; $('postcard-preview').hidden = true; $('postcard-pick-text').hidden = false; $('postcard-text').value = '';
-    $('postcard-status').textContent = bug ? '收到了！謝謝你告訴湘，她回覆的話會出現在記憶檔案裡。' : '寄出了！湘回覆的話會出現在記憶檔案裡。';
-    say(bug ? '已經幫你告訴湘了！' : '照片寄出去了！湘一定會很開心♡', 'happy', 3000);
-  } catch (err) { $('postcard-status').textContent = `寄送失敗：${err.message}`; }
+    $('postcard-status').textContent = textOnly ? '文字寄到了，照片這次沒有寄。湘回覆的話會出現在記憶檔案裡。' : bug ? '收到了！謝謝你告訴湘，她回覆的話會出現在記憶檔案裡。' : '寄出了！湘回覆的話會出現在記憶檔案裡。';
+    say(bug || textOnly ? '已經幫你告訴湘了！' : '照片寄出去了！湘一定會很開心♡', 'happy', 3000);
+  } catch (err) {
+    const words = mailboxFull(err) && err.photo && text.length > 1; // 信箱放不下照片，寫的字還寄得出去
+    $('postcard-status').textContent = mailboxFull(err) ? `${err.message}。${words ? '\n可以先只寄文字。' : ''}` : `寄送失敗：${err.message}`;
+    $('postcard-text-only').hidden = !words;
+    if (words) $('postcard-text-only').scrollIntoView({ block: 'nearest' });
+  }
   finally { $('postcard-send').disabled = false; }
-});
+}
 async function syncPostcardReplies() {
   if (!REVIEWER_PUBLIC_JWK) return 0;
   const waiting = state.memories.filter(m => m.kind === 'postcard' && !m.note && storeFor(m));

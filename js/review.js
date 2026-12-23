@@ -1,5 +1,5 @@
 // 首席研究員審核室：只在湘的手機使用。印章（私鑰）存在這支手機的 IndexedDB。
-import { cloudConfig, saveCloudConfig, createCloud, claimReviewer, reviewerClaimed } from './cloud.js';
+import { cloudConfig, saveCloudConfig, createCloud, claimReviewer, reviewerClaimed, GUEST_KEEP_DAYS } from './cloud.js';
 import { generateKeys, exportJwk, importPrivate, publicFromPrivate, signPayload, normalizeCode, sha256Hex } from './sign.js';
 import { CHARACTERS, EGGS, noLabel } from './eggs.js';
 import { describeReward } from './gifts.js';
@@ -597,14 +597,14 @@ async function refreshMissions() {
     const items = await Promise.all(missions.filter((f) => f.name.endsWith('.json')).map(async (f) => {
       const id = f.name.slice(0, -5);
       const [p, subs] = await Promise.all([c.getJSON(f.path).then((r) => r?.data?.payload), c.list(`submissions/${id}`)]);
-      return { id, p, shared: Boolean(f.shared), subs: subs.filter((x) => x.name.endsWith('.jpg')) };
+      return { id, p, shared: Boolean(f.shared), subs: subs.filter((x) => x.name.endsWith('.jpg')), sent: new Set(subs.map((x) => x.name.replace(/\.\w+$/, ''))).size }; // 訪客的照片會自動刪，寄過幾次看文字檔
     }));
     items.sort((a, b) => String(b.p?.createdAt).localeCompare(String(a.p?.createdAt)));
-    const lis = items.map(({ id, p, subs, shared }) => {
+    const lis = items.map(({ id, p, subs, sent, shared }) => {
       const li = document.createElement('li');
       const b = document.createElement('b'); b.textContent = p?.title || id;
       const waiting = subs.filter((f) => !reviewed.has(`${id}__${f.name.slice(0, -4)}.json`)).length;
-      const info = document.createElement('small'); info.textContent = `${describeReward(p?.reward || {}, CHARACTERS, EGGS)} · 提交 ${subs.length} 次${waiting ? ` · ${waiting} 張在「審核」等妳` : ''}`;
+      const info = document.createElement('small'); info.textContent = `${describeReward(p?.reward || {}, CHARACTERS, EGGS)} · 提交 ${sent} 次${waiting ? ` · ${waiting} 張在「審核」等妳` : ''}`;
       const row = document.createElement('div'); row.className = 'row';
       const del = Object.assign(document.createElement('button'), { className: 'btn btn--quiet', type: 'button', textContent: shared ? '撤回題目（所有人）' : '撤回題目' });
       if (shared) b.textContent = `🌐 ${b.textContent}`;
@@ -651,18 +651,21 @@ async function refreshPostcards() {
   if (!config()) return;
   postcardUrls.splice(0).forEach((u) => URL.revokeObjectURL(u));
   try {
-    const c = cloud();
+    const c = cloud(); const guest = Boolean(current()?.cloud?.guest);
     const replies = (await c.list('postcard-replies')).filter((f) => f.name.endsWith('.json')).sort((a, b) => b.name.localeCompare(a.name)).slice(0, 20);
     const lis = await Promise.all(replies.map(async (f) => {
       const id = f.name.slice(0, -5);
-      const meta = await c.getJSON(`postcards/${id}.json`).then((x) => x?.data || {});
-      const [r, bytes] = await Promise.all([c.getJSON(f.path).then((x) => x?.data?.payload), meta.noPhoto ? null : c.getBytes(`postcards/${id}.jpg`)]);
+      const meta = await c.getJSON(`postcards/${id}.json`).then((x) => x?.data || null);
+      const [r, bytes] = await Promise.all([c.getJSON(f.path).then((x) => x?.data?.payload), !meta || meta.noPhoto ? null : c.getBytes(`postcards/${id}.jpg`)]);
       const li = document.createElement('li');
-      const b = document.createElement('b'); b.textContent = meta.at ? new Date(meta.at).toLocaleString('zh-TW') : id;
+      const day = id.match(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)-/); const at = meta?.at || (day ? `${day[1]}-${day[2]}-${day[3]}T${day[4]}:${day[5]}:${day[6]}Z` : '');
+      const b = document.createElement('b'); b.textContent = at ? new Date(at).toLocaleString('zh-TW') : id;
       const img = document.createElement('img'); img.className = 'review-photo review-photo--small'; img.alt = '他寄來的照片';
       if (bytes) { const url = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' })); postcardUrls.push(url); img.src = url; }
       li.append(b); if (bytes) li.append(img);
-      if (meta.text) { const pre = document.createElement('pre'); pre.textContent = meta.text; li.append(pre); }
+      const gone = !meta ? 'taken' : !meta.noPhoto && !bytes ? (guest ? 'kept' : 'lost') : '';
+      if (gone) li.append(goneLine(gone));
+      if (meta?.text) { const pre = document.createElement('pre'); pre.textContent = meta.text; li.append(pre); }
       const sm = document.createElement('small'); sm.textContent = `妳回覆了：${r?.note || ''}`; li.append(sm);
       return li;
     }));
@@ -681,7 +684,7 @@ async function openOps() {
       admin: () => admin(),
       storeFor: (id) => createCloud({ kind: 'siang', token: reviewerToken, player: id }),
       players: () => cloudPlayers,
-      pending: () => inboxItems,
+      pending: () => inboxItems.filter((i) => !i.closed),
       inboxReady: () => inboxJob,
       refreshInbox: () => maybeRefreshInbox(true),
       goInbox: () => { showTab('inbox'); window.scrollTo({ top: 0 }); },
@@ -724,6 +727,13 @@ let inboxRun = 0;
 const selected = new Set();
 const inboxUrls = [];
 const inboxSources = () => entries().filter((e) => !e.cloud?.revoked);
+// 訪客的照片（湘 12/23）：寄出滿 30 天，在那之後的第一個凌晨 3 點自動刪，文字留著；邀請碼玩家的不會刪。舊後台沒給時間就不寫
+const DAY_MS = 86400e3, NIGHT_MS = 19 * 3600e3; // 台灣 03:00 是 UTC 19:00
+const deletesAt = (e, file) => (e.cloud?.guest && file?.at ? Math.ceil((Date.parse(file.at) + GUEST_KEEP_DAYS * DAY_MS - NIGHT_MS) / DAY_MS) * DAY_MS + NIGHT_MS : 0);
+const leftText = (until) => { const d = Math.floor((until - Date.now()) / DAY_MS); return !until ? '' : d > 0 ? `照片再 ${d} 天自動刪` : '照片凌晨 3 點自動刪'; };
+// 照片不在的時候寫原因，不放壞掉的圖
+const GONE = { taken: '他已經收回了，這裡看不到內容。', kept: `照片放滿 ${GUEST_KEEP_DAYS} 天，已經自動刪掉了。`, lost: '雲端裡沒有這張照片。', error: '照片讀不到，按「重新整理」再試一次。' };
+function goneLine(why) { return Object.assign(document.createElement('p'), { className: 'photo-gone', textContent: GONE[why] }); }
 const timeOf = (kind, id, at) => { const t = at ? Date.parse(at) : kind === 'mission' ? parseInt(id.slice(0, -4), 36) : NaN; return Number.isFinite(t) ? t : 0; };
 let inboxJob = Promise.resolve(); // 營運「玩家」等收件匣整理好再算待處理數量
 function maybeRefreshInbox(force = false) {
@@ -741,18 +751,21 @@ async function pendingFor(e) {
     const subs = (await s.list(`submissions/${id}`)).filter((x) => x.name.endsWith('.jpg') && !done.has(`${id}__${x.name.slice(0, -4)}.json`));
     if (!subs.length) return;
     const p = (await s.getJSON(f.path))?.data?.payload;
-    for (const x of subs) { const sid = x.name.slice(0, -4); out.push({ kind: 'mission', key: `${e.key}/m/${id}/${sid}`, entry: e, store: s, id, sid, photo: `submissions/${id}/${sid}.jpg`, title: p?.title || id, reward: p?.reward, time: timeOf('mission', sid) }); }
+    for (const x of subs) { const sid = x.name.slice(0, -4); out.push({ kind: 'mission', key: `${e.key}/m/${id}/${sid}`, entry: e, store: s, id, sid, photo: `submissions/${id}/${sid}.jpg`, title: p?.title || id, reward: p?.reward, time: timeOf('mission', sid), until: deletesAt(e, x) }); }
   }));
+  const files = new Map(cards.map((f) => [f.name, f]));
   await Promise.all(cards.filter((f) => f.name.endsWith('.json') && !replied.has(f.name)).map(async (f) => {
     const id = f.name.slice(0, -5);
-    const meta = (await s.getJSON(f.path))?.data || {};
-    out.push({ kind: 'postcard', key: `${e.key}/p/${id}`, entry: e, store: s, id, photo: meta.noPhoto ? null : `postcards/${id}.jpg`, feedback: meta.kind || '', device: String(meta.device || ''), text: meta.text || '', time: timeOf('postcard', id, meta.at) });
+    const got = await s.getJSON(f.path); if (!got) return; // 列出來之後剛好被收回
+    const meta = got.data || {}; const jpg = files.get(`${id}.jpg`);
+    out.push({ kind: 'postcard', key: `${e.key}/p/${id}`, entry: e, store: s, id, photo: jpg ? `postcards/${id}.jpg` : null, gone: jpg || meta.noPhoto ? '' : e.cloud?.guest ? 'kept' : 'lost', until: deletesAt(e, jpg), feedback: meta.kind || '', device: String(meta.device || ''), text: meta.text || '', time: timeOf('postcard', id, meta.at) });
   }));
   return out;
 }
 async function refreshInbox() {
   const run = ++inboxRun;
   const sources = inboxSources();
+  void refreshUsage();
   if (!sources.length) { inboxItems = []; selected.clear(); renderInbox(); $('inbox-status').textContent = '還沒有玩家：到「設定」新增或登入。'; return; }
   $('inbox-status').textContent = '整理中…';
   const results = await Promise.allSettled(sources.map(pendingFor));
@@ -761,9 +774,17 @@ async function refreshInbox() {
   inboxItems = results.flatMap((r) => (r.status === 'fulfilled' ? r.value : [])).sort((a, b) => a.time - b.time);
   for (const k of [...selected]) if (!inboxItems.some((i) => i.key === k)) selected.delete(k);
   inboxUrls.splice(0).forEach((u) => URL.revokeObjectURL(u));
+  inboxItems.forEach(inboxCard); // 篩選中看不到的也先做好，照片才載得進去
   renderInbox();
   $('inbox-status').textContent = failed.length ? `${failed.join('、')} 讀取失敗，等一下再按重新整理。` : '';
   void loadInboxPhotos(run);
+}
+// 訪客照片用掉多少空間（湘 12/23）；後台還沒有這個功能就不寫
+async function refreshUsage() {
+  const u = reviewerToken ? await admin().guestUsage().catch(() => null) : null;
+  const mb = (n) => (n > 0 ? Math.max(0.1, n / 1e6).toFixed(n < 1e7 ? 1 : 0) : '0').replace(/\.0$/, '');
+  $('inbox-usage').hidden = !u;
+  if (u) $('inbox-usage').textContent = `訪客的照片放 ${u.keepDays} 天自動刪。今天收了 ${mb(u.today)} MB（一天最多 ${mb(u.todayMax)}），現在一共 ${mb(u.total)} MB（最多 ${mb(u.totalMax)}）。`;
 }
 const fmtTime = (t) => (t ? new Date(t).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
 function inboxCard(item) {
@@ -779,11 +800,11 @@ function inboxCard(item) {
   const txt = document.createElement('div'); txt.className = 'inbox-title';
   const who = document.createElement('span'); who.className = 'who'; who.textContent = item.entry.name;
   const b = document.createElement('b'); b.textContent = item.kind === 'mission' ? `委託：${item.title}` : { bug: '🐞 問題回報', life: '📮 分享生活' }[item.feedback] || '寄來的照片';
-  const sm = document.createElement('small'); sm.textContent = [fmtTime(item.time), item.kind === 'mission' ? describeReward(item.reward || {}, CHARACTERS, EGGS) : ''].filter(Boolean).join(' · ');
+  const sm = document.createElement('small'); sm.textContent = [fmtTime(item.time), item.kind === 'mission' ? describeReward(item.reward || {}, CHARACTERS, EGGS) : '', leftText(item.until)].filter(Boolean).join(' · ');
   txt.append(who, b, sm); head.append(txt);
   const img = document.createElement('img'); img.className = 'review-photo is-loading'; img.alt = item.kind === 'mission' ? `${item.title} 的照片` : '他寄來的照片'; item.img = img;
   li.append(head);
-  if (item.photo) li.append(img); else img.src = 'data:,'; // 只寫字的問題回報沒有照片
+  if (item.photo) li.append(img); else { img.src = 'data:,'; if (item.gone) li.append(goneLine(item.gone)); } // 只寫字的問題回報沒有照片
   if (item.text) { const pre = document.createElement('pre'); pre.textContent = item.text; li.append(pre); }
   if (item.device) { const d = document.createElement('small'); d.className = 'inbox-device'; d.textContent = `裝置：${item.device}`; li.append(d); }
   const note = document.createElement('textarea'); note.rows = 1; note.maxLength = 600; item.note = note;
@@ -813,7 +834,7 @@ function inboxCard(item) {
   return li;
 }
 function renderInbox() {
-  const n = { all: inboxItems.length, mission: inboxItems.filter((i) => i.kind === 'mission').length, postcard: inboxItems.filter((i) => i.kind === 'postcard').length };
+  const left = inboxItems.filter((i) => !i.closed); const n = { all: left.length, mission: left.filter((i) => i.kind === 'mission').length, postcard: left.filter((i) => i.kind === 'postcard').length };
   document.querySelectorAll('#inbox-filter [data-n]').forEach((el) => { el.textContent = n[el.dataset.n]; });
   document.querySelectorAll('#inbox-filter [data-filter]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.filter === inboxFilter)));
   $('inbox-count').textContent = n.all; $('inbox-count').hidden = !n.all;
@@ -825,12 +846,31 @@ async function loadInboxPhotos(run) {
   const queue = inboxItems.filter((i) => i.photo && !i.img.src);
   const worker = async () => {
     while (queue.length && run === inboxRun) {
-      const item = queue.shift();
-      try { const bytes = await item.store.getBytes(item.photo); if (bytes && run === inboxRun) { const url = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' })); inboxUrls.push(url); item.img.src = url; } } catch {}
+      const item = queue.shift(); let why = '';
+      try {
+        const bytes = await item.store.getBytes(item.photo); if (run !== inboxRun) return;
+        if (bytes) { const url = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' })); inboxUrls.push(url); item.img.src = url; }
+        else why = await whyGone(item) || 'error';
+      } catch { why = 'error'; }
       item.img.classList.remove('is-loading');
+      if (why === 'taken' || (why === 'kept' && item.kind === 'mission')) closeItem(item, why); else if (why) item.img.replaceWith(goneLine(why));
     }
   };
   await Promise.all([worker(), worker(), worker(), worker()]);
+}
+// 他剛剛收回、或照片剛好自動刪掉了嗎？還在就回空字串
+async function whyGone(item) {
+  const [dir, base] = item.kind === 'mission' ? [`submissions/${item.id}`, item.sid] : ['postcards', item.id];
+  const names = new Set((await item.store.list(dir)).map((f) => f.name));
+  if (names.has(`${base}.jpg`) || (names.has(`${base}.json`) && !item.photo)) return '';
+  return !names.has(`${base}.json`) ? 'taken' : item.entry.cloud?.guest ? 'kept' : 'lost';
+}
+// 這一張不用審了：卡片留著寫原因，重新整理就不會再出現
+function closeItem(item, why) {
+  item.closed = true; selected.delete(item.key); item.li.classList.remove('is-picked');
+  item.li.querySelectorAll('.pick, .review-photo, .photo-gone, pre, .inbox-device, textarea, .row').forEach((n) => n.remove());
+  item.li.querySelector('.inbox-title small').textContent = fmtTime(item.time);
+  item.li.append(goneLine(why)); renderInbox();
 }
 function removeItem(item) {
   inboxItems = inboxItems.filter((i) => i !== item); selected.delete(item.key);
@@ -840,16 +880,20 @@ function removeItem(item) {
 async function decide(item, approved, note) {
   if (!privateKey) throw new Error('請先到「設定」準備好印章。');
   const payload = { v: 1, type: 'review', mission: item.id, submission: item.sid, approved, note, createdAt: new Date().toISOString() };
-  try { await item.store.putJSON(`reviews/${item.id}__${item.sid}.json`, await signPayload(privateKey, payload), approved ? 'approve submission' : 'reject submission'); }
+  let why = '';
+  try { why = await whyGone(item); if (!why) await item.store.putJSON(`reviews/${item.id}__${item.sid}.json`, await signPayload(privateKey, payload), approved ? 'approve submission' : 'reject submission'); }
   catch (err) { throw new Error(`${item.entry.name}「${item.title}」沒有送出：${err.message}`); }
+  if (why) { closeItem(item, why); throw new Error(`${item.entry.name}「${item.title}」沒有蓋章：${why === 'taken' ? '他剛剛把照片收回了' : '照片已經不在了'}。`); }
   removeItem(item);
   if (item.entry.key === current()?.key) void refreshMissions();
 }
 async function reply(item, note) {
   if (!privateKey) throw new Error('請先到「設定」準備好印章。');
   const payload = { v: 1, type: 'postcard-reply', id: item.id, note, createdAt: new Date().toISOString() };
-  try { await item.store.putJSON(`postcard-replies/${item.id}.json`, await signPayload(privateKey, payload), 'reply postcard'); }
+  let why = '';
+  try { why = await whyGone(item); if (why !== 'taken') await item.store.putJSON(`postcard-replies/${item.id}.json`, await signPayload(privateKey, payload), 'reply postcard'); }
   catch (err) { throw new Error(`回覆失敗：${err.message}`); }
+  if (why === 'taken') { closeItem(item, why); throw new Error(`沒有寄出：${item.entry.name}剛剛把這則收回了。`); }
   removeItem(item);
   if ($('postcard-history').open && item.entry.key === current()?.key) void refreshPostcards();
 }
@@ -866,7 +910,7 @@ function renderBatch() {
   delete $('batch-reject').dataset.confirm; $('batch-reject').textContent = '退回';
 }
 function setPicked(on) {
-  for (const i of inboxItems) if (i.kind === 'mission' && (inboxFilter === 'all' || inboxFilter === 'mission')) {
+  for (const i of inboxItems) if (i.kind === 'mission' && !i.closed && (inboxFilter === 'all' || inboxFilter === 'mission')) {
     if (on) selected.add(i.key); else selected.delete(i.key);
     const box = i.li?.querySelector('.pick input'); if (box) box.checked = on; i.li?.classList.toggle('is-picked', on);
   }

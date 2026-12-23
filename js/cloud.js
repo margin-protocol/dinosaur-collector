@@ -30,7 +30,7 @@ const b64decode = (b64) => Uint8Array.from(atob(b64.replace(/\s/g, '')), (c) => 
 const encodePath = (path) => path.split('/').map(encodeURIComponent).join('/');
 
 export class CloudError extends Error {
-  constructor(message, status) { super(message); this.status = status; }
+  constructor(message, status, code = '') { super(message); this.status = status; this.code = code; } // code：後台給的固定錯誤碼，例如信箱滿了的 mailbox-full
 }
 
 // 小湘雲端（Cloudflare Worker）
@@ -44,8 +44,8 @@ function createSiangCloud(config) {
     catch { throw new CloudError('連不上小湘雲端，請確認網路', 0); }
     if (res.status === 404 && ok404) return null;
     if (!res.ok) {
-      const msg = await res.json().then((j) => j.error).catch(() => '');
-      throw new CloudError(res.status === 401 ? '邀請碼不對、過期，或已經被停用' : msg || `小湘雲端回應 ${res.status}`, res.status);
+      const j = await res.json().catch(() => null);
+      throw new CloudError(res.status === 401 ? '邀請碼不對、過期，或已經被停用' : j?.error || `小湘雲端回應 ${res.status}`, res.status, j?.code);
     }
     return res;
   }
@@ -66,6 +66,7 @@ function createSiangCloud(config) {
     // 審核員專用
     async players() { return (await call('GET', '/admin/players')).json(); },
     async guests() { return (await call('GET', '/admin/guests')).json(); },
+    async guestUsage() { return (await call('GET', '/admin/guest-usage')).json(); },
     async playerDays() { return (await call('GET', '/admin/player-days')).json(); },
     async newPlayers() { return (await call('GET', '/admin/new-players')).json(); },
     async claims() { return (await call('GET', '/admin/claims')).json(); },
@@ -89,8 +90,9 @@ export async function reviewerClaimed() {
   return res.ok ? (await res.json()).claimed : null;
 }
 
-// 訪客碼（湘 12/1）：沒有邀請碼的玩家第一次寄照片時跟後台拿一組 GUEST-…，只存在這支手機，只能寄照片、看湘的回覆
+// 訪客碼（湘 12/1）：沒有邀請碼的玩家第一次寄照片時跟後台拿一組 GUEST-…，只存在這支手機，只能寄照片、收回自己寄的、看湘的回覆
 export const GUEST_KEY = 'siang-collector:guest:v1';
+export const GUEST_KEEP_DAYS = 30; // 訪客寄的照片後台放幾天就自動刪（湘 12/23）；要跟 server/worker.js 的 GUEST_LIMITS.keepDays 一樣
 // 領兌換碼時帶的身分：小湘雲端的邀請碼優先，其次訪客碼（舊版 GitHub token 不送到小湘雲端）
 export function claimToken() { const c = cloudConfig(); return c?.kind === 'siang' ? c.token : guestConfig()?.token; }
 export function guestConfig() { const c = cloudConfig(GUEST_KEY); return c?.kind === 'siang' && /^GUEST-/.test(c.token) ? c : null; }
