@@ -1,4 +1,4 @@
-// 主頁會動的居民（湘 12/23 選 C「會回應」，目前只在測試服）：用 WebGL 讓立繪呼吸、眨眼、頭髮衣襬輕輕飄，點了笑瞇瞇。不用任何外部套件。
+// 主頁會動的居民（湘 12/23 選 C「會回應」）：用 WebGL 讓立繪呼吸、眨眼、頭髮衣襬輕輕飄，點了笑瞇瞇。不用任何外部套件。
 // 兩種做法：
 //   大家共用（autoRig）：身體用頁面上那張原立繪，臉和身體不動、越外圍飄越多；眨眼和笑臉是蓋在眼睛上的兩張小補丁。檔案在 assets/rigs/<編號>/，由 tools/home-rig/ 產生。
 //   特別拆圖層的（home-rig-data.js 的 RIGS，目前是 136 沙發告急）：每一層各自彎、晃，還能點貓、點燈。
@@ -96,9 +96,9 @@ async function createRig(canvas, def, base = '') {
   return { draw, free: () => gl.getExtension('WEBGL_lose_context')?.loseContext() };
 }
 
-// 在測試服、沒開「減少動態」才動；其他情況沿用原本的立繪。沒有特別拆圖層的居民用共用的做法（AUTO）
+// 開了「減少動態」就不動，沿用原本的立繪。沒有特別拆圖層的居民用共用的做法（AUTO）
 const AUTO = {};
-export const rigFor = (no) => (globalThis.__SIANG_TEST__ && !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? (Object.hasOwn(RIGS, no) ? RIGS[no] : AUTO) : null);
+export const rigFor = (no) => (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? null : Object.hasOwn(RIGS, no) ? RIGS[no] : AUTO);
 async function autoRig(no, img) {
   const res = await fetch(`assets/rigs/${no}/rig.json`); if (!res.ok) throw Error(`${no} 還沒有動態檔`);
   const r = await res.json();

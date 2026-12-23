@@ -1,5 +1,5 @@
-// 主頁會動的居民（湘 12/23 選 C、「可以大家都有嗎」，測試服）：大家都會呼吸眨眼飄頭髮、點了笑瞇瞇；136 還能點貓甩尾、點燈開關
-// 離開主頁就停；減少動態／不支援 WebGL／沒有動態檔／正式服都維持原立繪
+// 主頁會動的居民（湘 12/23 選 C、「可以大家都有嗎」）：大家都會呼吸眨眼飄頭髮、點了笑瞇瞇；136 還能點貓甩尾、點燈開關
+// 離開主頁就停；減少動態／不支援 WebGL／沒有動態檔都維持原立繪
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const open=async({width=390,test=true,ids=['136'],reduce=false,noGl=false,without=null}={})=>{
@@ -66,9 +66,14 @@ const slot=no=>`.resident-slot[data-character="${no}"]`,lives=(p,n)=>p.waitForFu
  assert.deepEqual(p.errs,[]);await p.context().close();}
 // 還沒做動態檔的居民：維持原立繪，不影響別人
 {const p=await open({ids:['001','002'],without:'001'});await lives(p,1);await p.waitForTimeout(400);assert.equal(await p.locator(`${slot('001')} .doll__live`).count(),0);assert(await p.locator(`${slot('001')} img`).isVisible());assert.deepEqual(p.errs,[]);await p.context().close();}
+// 正式服一樣會動、點了會笑
+{const p=await open({test:false,ids:['136','001']});await lives(p,2);
+ for(const no of ['136','001']){await p.locator(`${slot(no)} .resident-static`).evaluate(e=>e.click());await p.waitForTimeout(150);assert.equal(await p.locator(`${slot(no)} .doll__live`).evaluate(c=>c.dataset.act),'joy',no);}
+ if(process.env.SHOT) await p.screenshot({path:`${process.env.SHOT}-live.png`});
+ assert.deepEqual(p.errs,[]);await p.context().close();}
 // 這幾種都維持原立繪
-for(const o of [{reduce:true},{noGl:true},{test:false}]){const p=await open({...o,ids:['136','001']});await p.waitForTimeout(800);const name=JSON.stringify(o);
+for(const o of [{reduce:true},{noGl:true}]){const p=await open({...o,ids:['136','001']});await p.waitForTimeout(800);const name=JSON.stringify(o);
  assert.equal(await p.locator('.doll__live').count(),0,name);for(const no of ['136','001']) assert(await p.locator(`${slot(no)} img`).isVisible(),`${name} ${no}`);
  await p.locator(`${slot('136')} .resident-static`).click();await p.waitForTimeout(200);assert(await p.locator('.resident-dex').count(),name);
  assert.deepEqual(p.errs,[],name);await p.context().close();}
-console.log('home-rig: everyone moves, lamp/cat/smile taps, scenes stay put, stops off home, falls back, live server untouched PASS');await b.close();})().catch(e=>{console.error(e);process.exit(1)});
+console.log('home-rig: everyone moves, lamp/cat/smile taps, scenes stay put, stops off home, same on the live server, falls back PASS');await b.close();})().catch(e=>{console.error(e);process.exit(1)});
