@@ -4071,7 +4071,7 @@ function applyBackup(data) {
   const before = {};
   for (const k of BACKUP_KEYS) { try { before[k] = localStorage.getItem(k); } catch { before[k] = null; } }
   try {
-    for (const [k, v] of Object.entries(data.keys)) if (BACKUP_KEYS.includes(k)) localStorage.setItem(k, v);
+    for (const [k, v] of Object.entries(data.keys)) if (BACKUP_KEYS.includes(k) && typeof v === 'string') localStorage.setItem(k, v);
   } catch (err) {
     for (const [k, v] of Object.entries(before)) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch {} }
     return `還原失敗：手機的儲存空間好像不夠（${err.name || err.message}）。清出一點空間再試一次，原本的進度沒有動到。`;
@@ -4090,6 +4090,7 @@ $('cloud-restore-confirm').addEventListener('click', () => {
 
 /* ---------- 本機存檔檔案（12/1）：沒有邀請碼也能把進度帶走 ---------- */
 // 檔案格式跟雲端備份一樣（{ app, v, at, keys }），所以還原走同一條路
+const SAVE_FILE_MAX = 20_000_000; // 手機最多存得下五百萬字左右，比這大的一定不是存檔，不讀進來（免得手機卡死）
 function backupData() {
   const keys = {};
   for (const k of BACKUP_KEYS) { try { const v = localStorage.getItem(k); if (v !== null) keys[k] = v; } catch {} }
@@ -4134,6 +4135,7 @@ $('local-import-file').addEventListener('change', async (e) => {
   const direct = pickTell; pickTell = null;
   const tell = direct || (message => { $('cloud-status').textContent = message; });
   if (!file) return;
+  if (file.size > SAVE_FILE_MAX) { tell('這個檔案太大了，不像是頁間居民的存檔。'); return; }
   let data = null;
   try { data = JSON.parse(await file.text()); } catch {}
   const save = data?.app === 'siang-collector' ? data.keys?.['siang-collector:v1'] : null;

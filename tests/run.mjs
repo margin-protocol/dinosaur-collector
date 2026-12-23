@@ -64,6 +64,8 @@ async function runAll(files, n, mark = '沒過') {
   return out;
 }
 // 測試用的網站：回應的時間也跟著測試的日期走（遊戲把伺服器時間當可信時間）
+// 網頁裡的安全規則（CSP）照正式站的跑，只多放行本機後台（dev-server.mjs），所以漏登記的程式或網站在這裡就會紅
+const LIVE_CONNECT = "connect-src 'self'", LOCAL_CONNECT = "connect-src 'self' http://127.0.0.1:* http://localhost:*";
 const TYPES = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webmanifest: 'application/manifest+json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', mp3: 'audio/mpeg', mp4: 'video/mp4', woff2: 'font/woff2', wasm: 'application/wasm' };
 const site = http.createServer((req, res) => {
   const off = Number(/test_day_off=(-?\d+)/.exec(req.headers.cookie || '')?.[1] || 0); res.setHeader('date', new Date(Date.now() + off).toUTCString());
@@ -71,8 +73,10 @@ const site = http.createServer((req, res) => {
   if (st?.isDirectory() && !req.url.split('?')[0].endsWith('/')) { res.writeHead(301, { location: `${req.url.split('?')[0]}/` }); return res.end(); }
   if (st?.isDirectory()) { file = join(file, 'index.html'); st = statSync(file, { throwIfNoEntry: false }); }
   if (!st?.isFile() || !file.startsWith(ROOT)) { res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' }); return res.end('沒有這個檔案'); } // 要有內容，不然瀏覽器會當成開不了
-  res.writeHead(200, { 'content-type': TYPES[extname(file).slice(1)] || 'application/octet-stream', 'content-length': st.size, 'last-modified': st.mtime.toUTCString() });
+  const page = file.endsWith('.html') ? Buffer.from(readFileSync(file, 'utf8').replace(LIVE_CONNECT, LOCAL_CONNECT)) : null;
+  res.writeHead(200, { 'content-type': TYPES[extname(file).slice(1)] || 'application/octet-stream', 'content-length': page ? page.length : st.size, 'last-modified': st.mtime.toUTCString() });
   if (req.method === 'HEAD') return res.end();
+  if (page) return res.end(page);
   createReadStream(file).pipe(res);
 });
 const git = (...a) => { try { return execFileSync('git', ['-C', ROOT, ...a], { encoding: 'utf8' }); } catch { return null; } };

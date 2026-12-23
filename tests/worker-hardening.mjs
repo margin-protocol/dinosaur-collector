@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
-import worker, { PLAYER_LIMITS, TIMER_LIMITS, GIFT_IP_LIMIT, netOf } from '../server/worker.js';
+import worker, { PLAYER_LIMITS, TIMER_LIMITS, GIFT_IP_LIMIT, MAIL_IP_LIMIT, netOf } from '../server/worker.js';
 
 const sqlite = new DatabaseSync(':memory:');
 const toSql = (v) => (v instanceof ArrayBuffer ? new Uint8Array(v) : v);
@@ -65,6 +65,13 @@ for (let i = 0; i < GIFT_IP_LIMIT + 2; i++) assert.equal((await call('POST', `/g
 assert.equal((await (await call('GET', `/giftcode/${gAll}`)).json()).n, GIFT_IP_LIMIT);
 // 帶了停用／亂打的碼：當成沒帶
 assert.equal((await call('POST', `/giftcode/${gAll}/claim`, { token: 'SIANG-not-a-real-invite-xxxx', ip: '7.7.7.7' })).status, 200);
+
+// 全服信的人數：同一個網路一天最多 +MAIL_IP_LIMIT，超過照樣回 ok（禮物不受影響），只是不再加；別的網路照常
+assert.equal((await call('PUT', '/f/shared/broadcast/letter-1.json', { token: reviewer, body: JSON.stringify({ payload: { type: 'broadcast', id: 'letter-1', body: '嗨' }, sig: 'x' }) })).status, 201);
+let seen; for (let i = 0; i < MAIL_IP_LIMIT + 5; i++) { seen = await call('POST', '/broadcast/letter-1/claim', { ip: '1.2.3.4' }); assert.equal(seen.status, 200); }
+assert.equal((await seen.json()).n, MAIL_IP_LIMIT);
+assert.equal((await (await call('POST', '/broadcast/letter-1/claim', { ip: '5.6.7.8' })).json()).n, MAIL_IP_LIMIT + 1);
+assert.equal((await call('GET', '/f/%E0%A4%A', { token: A.invite })).status, 400, '網址編碼壞掉是 400，不是後台出錯');
 
 /* 3. 一次性記號：玩家只能新增，不能覆蓋、不能刪；審核員可以刪 */
 for (const path of ['redeemed/abc123.json', 'used/date-ABC123.json']) {
