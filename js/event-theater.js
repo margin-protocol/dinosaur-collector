@@ -80,7 +80,7 @@ export function buildStories(skin = '') {
       registerStory(id, {
         chapter: 'mo', music: 'mo', skin, title: s.title, subtitle: `${s.label}・${part === 'before' ? '開打前' : '打完後'}`,
         endSmall: `${def.code} · ${s.label} · ${part === 'before' ? '開打前' : '打完後'}`, endTitle: `《${s.title}》${part === 'before' ? '' : '・完'}`,
-        endNote: part === 'before' ? '準備好了就出發吧。這段劇情在關卡頁隨時可以重看。' : '這段劇情在關卡頁隨時可以重看。',
+        endNote: `${part === 'before' ? '準備好了就出發吧。' : ''}這段劇情收在咕咕的故事檔案館，隨時可以重看。`,
         closeLabel: part === 'before' ? '好，出發' : '收下', beats,
       }, { actors, bg });
       ids.push(id);
@@ -93,13 +93,13 @@ export function buildStories(skin = '') {
     const id = `studio:${part}`;
     registerStory(id, {
       chapter: 'mo', music: 'mo', skin, title: st.title, subtitle: '頁邊江湖・隱藏劇情',
-      endSmall: '頁邊江湖 · 隱藏劇情', endTitle: `《${st.title}》・完`, endNote: '這段劇情在討伐頁的頁邊茶肆隨時可以重看。', closeLabel: st.close, beats,
+      endSmall: '頁邊江湖 · 隱藏劇情', endTitle: `《${st.title}》・完`, endNote: '這段劇情收在咕咕的故事檔案館，隨時可以重看。', closeLabel: st.close, beats,
     }, { actors, bg });
     ids.push(id);
   }
   // 信物劇場（湘 11/27）：開場字卡放信物圖＋說明，再演那件的小劇情；收齊那一件另外有一版接「收齊」
   const ks = def.keepsakes;
-  const ksEp = (k, beats, extra = {}) => ({ chapter: 'mo', music: 'mo', skin, title: k.name, subtitle: '信物・小劇情', endSmall: `${def.code} · 信物`, endTitle: `《${k.name}》`, endNote: '這段故事收在討伐頁的信物櫃，點信物就能重看。', closeLabel: '收好', beats, ...extra });
+  const ksEp = (k, beats, extra = {}) => ({ chapter: 'mo', music: 'mo', skin, title: k.name, subtitle: '信物・小劇情', endSmall: `${def.code} · 信物`, endTitle: `《${k.name}》`, endNote: '這段故事收在咕咕的故事檔案館，隨時可以重看。', closeLabel: '收好', beats, ...extra });
   const ksBeats = (title, text, scene, card) => [card, ...stage(text.split('\n').filter(Boolean), { bgKey: `mo:${scene}`, act: title, skin })];
   const all = MO_KEEPSAKE_STORY['收齊'];
   if (all) {
