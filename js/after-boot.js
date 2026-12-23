@@ -7,7 +7,8 @@ import { watchFonts } from './font-fallback.js';
 // 開機分段做：做完一段先讓瀏覽器更新畫面、收點擊，再接下一段。用訊息排隊，分頁在背景時不會像 setTimeout 被拖成一秒一次
 export const breathe = () => new Promise((next) => { const { port1, port2 } = new MessageChannel(); port1.onmessage = () => { port1.close(); next(); }; port2.postMessage(0); });
 
-const quiet = () => new Promise((ok) => (globalThis.requestIdleCallback ? requestIdleCallback(ok, { timeout: 5000 }) : setTimeout(ok, 1500)));
+const quiet = (wait = 1500) => new Promise((ok) => (globalThis.requestIdleCallback ? requestIdleCallback(ok, { timeout: 5000 }) : setTimeout(ok, wait))); // Safari 沒有 requestIdleCallback，用等的
+const frame = () => new Promise((ok) => requestAnimationFrame(() => ok()));
 const saving = () => Boolean(navigator.connection?.saveData); // 玩家開了「節省數據」就不先載
 const firstVisit = () => 'serviceWorker' in navigator && !performance.getEntriesByType('navigation')[0]?.workerStart; // 這次開頁面沒有經過 Service Worker＝第一次來
 
@@ -19,6 +20,26 @@ async function keepLoaded() {
   if (!firstVisit()) return;
   const sw = (await navigator.serviceWorker.ready).active;
   sw?.postMessage({ type: 'keep-loaded', urls: performance.getEntriesByType('resource').map((e) => e.name).filter((u) => u.startsWith(location.origin)) });
+}
+
+// 長清單的格子，畫面外的先不畫（CSS 的 content-visibility: auto），打開才快；可是捲到才畫，會一頓一頓的。所以打開以後再一小批一小批先畫好。
+// 格子簡單的清單（選隊）：一格畫面畫一批，畫好就一直留著，捲的時候不用邊捲邊畫
+export async function drawRest(cells, batch = 40) {
+  for (let i = 0; i < cells.length; i += batch) {
+    await frame(); await breathe(); if (!cells[i].isConnected) return; // 清單重畫了，這一份不用再做
+    for (const c of cells.slice(i, i + batch)) c.style.contentVisibility = 'visible';
+  }
+}
+// 圖鑑的卡片很花（反光、動畫），全部留著反而慢：趁空檔畫過一次就收回去，瀏覽器會記得排好的樣子，捲到時直接拿出來
+export async function warmCards(cards, batch = 6) {
+  for (let i = 0; i < cards.length; i += batch) {
+    await quiet(100); if (!cards[i].isConnected) return;
+    if (!i && getComputedStyle(cards[0]).contentVisibility !== 'auto') return; // 電腦的圖鑑本來就整份畫好
+    const part = cards.slice(i, i + batch);
+    for (const c of part) c.style.contentVisibility = 'visible';
+    await frame(); await frame();
+    for (const c of part) c.style.contentVisibility = '';
+  }
 }
 
 export async function afterBoot({ later = [] } = {}) {
