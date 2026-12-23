@@ -1,0 +1,15 @@
+# 正式站（betweenthepages.pages.dev）送出每個檔案時附上的規則，Cloudflare Pages 會讀這個檔。
+# 程式、連線、圖片能用哪些網站，寫在各頁最上面的 Content-Security-Policy；這裡放網頁自己寫不了的。
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), geolocation=(self), microphone=(), payment=(), usb=(), browsing-topics=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# 換內容時會換檔名或資料夾名稱的，可以一直留在手機裡。其他 assets/ 會同檔名換圖，不能放這裡
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable

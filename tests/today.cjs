@@ -10,12 +10,13 @@ const KEY = 'siang-collector:v1', W = Number(process.env.W || 390), H = Number(p
     await c.addInitScript((theme) => { globalThis.__testGuide = true; localStorage.setItem('siang-collector:hello:v1', 'done'); if (theme) localStorage.setItem('siang-collector:theme:v1', theme); }, process.env.THEME || '');
     const p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && /存檔補齊/.test(m.text())) errs.push(m.text()); });
     await p.goto('http://127.0.0.1:8000'); await p.waitForTimeout(300);
-    await p.evaluate(async ([key, n, edit]) => {
+    await p.evaluate(async ([key, n]) => {
       const g = await import('/js/guide.js'); const s = JSON.parse(localStorage.getItem(key)); const nos = ['001', '003', '005', '008', '012', '016', '021', '030'].slice(0, n);
       s.seenIntro = true; s.tutorial = null; s.hatched = n; s.dex = Object.fromEntries(nos.map((no) => [no, { at: new Date().toISOString() }])); s.energy = 0; s.eggOffer = null; s.egg = { id: 'ordinary', warmth: 20, since: new Date().toISOString() };
-      s.guide = { v: 2, seen: Object.keys(g.FEATURES), unlocked: [] }; g.unlockNew(s); delete s.today; new Function('s', edit)(s);
+      s.guide = { v: 2, seen: Object.keys(g.FEATURES), unlocked: [] }; g.unlockNew(s); delete s.today;
       localStorage.setItem(key, JSON.stringify(s)); localStorage.setItem('siang-collector:residents:v1', JSON.stringify(nos.slice(0, 3)));
-    }, [KEY, n, edit]);
+    }, [KEY, n]);
+    if (edit) await p.evaluate(`(() => { const s = JSON.parse(localStorage.getItem('${KEY}')); ${edit}; localStorage.setItem('${KEY}', JSON.stringify(s)); })()`);
     await p.reload(); await p.waitForTimeout(500); return p;
   }
   const save = (p) => p.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);

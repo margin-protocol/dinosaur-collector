@@ -14,7 +14,7 @@ const DB = { prepare, async batch(l) { return Promise.all(l.map((s) => s.run()))
 
 // VAPID 金鑰（測試用，每次重新產生）
 const vapid = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
-const env = { DB, ADMIN_SETUP_TOKEN: 'setup-test', VAPID_PRIVATE_JWK: JSON.stringify(vapid.privateKey.export({ format: 'jwk' })) };
+const env = { DB, ADMIN_SETUP_TOKEN: 'setup-test', TIMER_ALLOW_LOCAL: '1', VAPID_PRIVATE_JWK: JSON.stringify(vapid.privateKey.export({ format: 'jwk' })) };
 const waits = []; const ctx = { waitUntil: (p) => waits.push(p) };
 const call = async (method, path, { token, player, body, type = 'application/json' } = {}) => {
   const headers = { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(player ? { 'X-Player': player } : {}), ...(body !== undefined ? { 'Content-Type': type } : {}) };
@@ -62,6 +62,7 @@ try {
   // 審核員不能代替玩家開通知；格式不對擋掉
   assert.equal((await call('POST', '/push/subscribe', { token: reviewer, body: JSON.stringify(subOf(phoneA, 'a')) })).status, 403);
   assert.equal((await call('POST', '/push/subscribe', { token: a.invite, body: JSON.stringify({ endpoint: 'javascript:alert(1)', keys: subOf(phoneA, 'a').keys }) })).status, 400);
+  assert.equal((await call('POST', '/push/subscribe', { token: a.invite, body: JSON.stringify({ endpoint: 'https://example.com/hook/xxxxxxxxxxxxxxxxxxxxxxxx', keys: subOf(phoneA, 'a').keys }) })).status, 400, '不是推播服務的網址不收');
   assert.equal((await call('POST', '/push/subscribe', { token: a.invite, body: JSON.stringify(subOf(phoneA, 'a')) })).status, 200);
   assert.equal((await call('POST', '/push/subscribe', { token: b.invite, body: JSON.stringify(subOf(phoneB, 'b')) })).status, 200);
 

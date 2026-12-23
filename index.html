@@ -2,6 +2,8 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<!-- 資安（12/23）：這一頁只跑本站的程式檔，存檔或留言裡夾帶的程式一律不跑。程式寫在 js/ 裡就不用管這行；直接寫在這一頁的 script 要登記指紋（sha256-…），連到新的外部網站要加進 connect-src。改完跑 node tests/run.mjs csp，會告訴你缺什麼 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-LsF4bwkgVzceeaZBB6l114bB1Re0fglrYDGyZuiW6Qw=' 'sha256-ylol5nZtlbiwrPF7uyKFnEbdws+WL7BQ4R6UbgTyKXY=' 'sha256-VRGtNK6KEQip9qg6Unj0RgAW0g3hvSX5eQu57VcH4eI=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://siang-collector-api.a2007014.workers.dev https://api.open-meteo.com https://api.github.com https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151722">
 <script src="js/test-boot.js"></script>

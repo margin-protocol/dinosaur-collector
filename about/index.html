@@ -2,6 +2,8 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<!-- 資安（12/23）：圖片、字型、連線只走這裡列的網站。頁尾的 script 可以照常改；用到新的外部網站才要加 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>頁間居民｜Between the Pages</title>
 <meta name="description" content="故事之外，亦有生活。孵蛋、收集、討伐、料理、出門合照，和書頁之間的居民們一起生活。免下載，手機打開就能玩。">
