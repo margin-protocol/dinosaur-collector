@@ -50,7 +50,8 @@
 .xia-thing.is-lock { cursor: default; } .xia-thing.is-lock > span { border: 1px dashed rgba(255,255,255,.35); color: rgba(255,248,236,.6); }
 .xia-hero.is-arrange .xia-thing { z-index: 4; }
 .xia-bubble { position: absolute; z-index: 5; max-width: 46%; margin: 0; background: #fff7ea; color: #3a2410; font-size: 12px; line-height: 1.5; padding: 6px 10px; border-radius: 13px 13px 13px 4px; box-shadow: 0 4px 10px rgba(0,0,0,.3); }
-.xia-hero__top { position: absolute; z-index: 6; left: 12px; right: 12px; top: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.xia-hero__top { position: absolute; z-index: 6; left: 12px; right: 12px; top: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; }
+.xia-hero__top button { pointer-events: auto; }
 .xia-hero__top h1 { margin: 0; font-size: 28px; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
 .xia-arrange { flex: none; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--x-gold); background: rgba(43,29,20,.85); color: #f2d9a8; font: 600 13px var(--font-display); cursor: pointer; }
 .xia-arrange[aria-pressed="true"] { background: var(--x-gold); color: #2a1a10; }

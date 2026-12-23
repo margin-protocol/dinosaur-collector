@@ -202,8 +202,9 @@ test('settleLeftovers: only after shop closes, once, nothing for empty or untouc
   assert.equal(s.events.mo.tokens, 73);
   assert.deepEqual(settleLeftovers(s, h(21 * 24) + 1), [{ eventId: 'mo', tokens: 73, energy: 73 }]);
   assert.equal(s.energy, 78); assert.equal(s.events.mo.tokens, 0); assert.ok(s.events.mo.leftoverAt);
-  s.events.mo.tokens = 10; // 就算之後又有墨玉也不會再換第二次
-  assert.deepEqual(settleLeftovers(s, h(30 * 24)), []); assert.equal(s.energy, 78);
+  assert.deepEqual(settleLeftovers(s, h(30 * 24)), []); assert.equal(s.energy, 78, '換完就沒有了，不會重複換');
+  s.events.mo.tokens = 10; // 封存後才收到的墨玉（紙條、暗號）下次一樣換掉，不會卡著（12/23）
+  assert.deepEqual(settleLeftovers(s, h(30 * 24)), [{ eventId: 'mo', tokens: 10, energy: 10 }]); assert.equal(s.energy, 88); assert.equal(s.events.mo.tokens, 0);
   const z = { energy: 0 }; ensureEvents(z);
   assert.deepEqual(settleLeftovers(z, h(22 * 24)), []); assert.equal(z.energy, 0);
   const none = { energy: 0 }; assert.deepEqual(settleLeftovers(none, h(22 * 24)), []); assert.equal('events' in none, false, '沒有活動進度不新增');

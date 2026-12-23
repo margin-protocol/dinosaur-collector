@@ -1308,6 +1308,8 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .ks-scroll__foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; white-space: nowrap; margin-top: 10px; font-size: 11.5px; color: #8a6f66; }
 .ks-scroll__foot .epilogue-cta { flex: none; width: auto; margin: 0; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #a4423c66; background: transparent; color: #a4423c; font-family: var(--font-display); font-size: 13px; letter-spacing: .06em; }
 /* 拾得信物演出 */
+.ks-reveal__story { max-width: 320px; max-height: 38vh; overflow-y: auto; font-size: 14px; line-height: 1.75; text-align: left; color: #f6ead9; }
+.ks-reveal__story p { margin: 0 0 8px; color: inherit; }
 .ks-reveal { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: #f6ead9; background: radial-gradient(circle at 50% 38%, #3a1a1a 0%, #0d0809 72%); }
 .ks-reveal::backdrop { background: #000c; }
 .ks-reveal__rays { position: absolute; left: 50%; top: 30%; width: 460px; height: 460px; margin: -230px 0 0 -230px; border-radius: 50%; background: repeating-conic-gradient(from 0deg, #e0a06a24 0 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(circle, #000 18%, transparent 68%); mask: radial-gradient(circle, #000 18%, transparent 68%); animation: ks-spin 40s linear infinite; }

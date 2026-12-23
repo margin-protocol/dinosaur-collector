@@ -79,7 +79,7 @@ import { WISH_REWARD, PASS_RATIO, WISH_POOL, todayKey, analyzePhoto, photoStats,
 import { createMissions } from './missions.js';
 import { createResearch } from './research.js';
 import { createDiceBook } from './dice-ui.js';
-import { diceOn, repairHatchGift, tixLeft as diceTixLeft, storyOpen as diceStoryOpen, DICE_SHOP, TEAM_SIZE as DICE_TEAM } from './dice.js';
+import { diceOn, repairHatchGift, tixLeft as diceTixLeft, storyOpen as diceStoryOpen, settleSupply, DICE_SHOP, TEAM_SIZE as DICE_TEAM } from './dice.js';
 import { BAG as DICE_BAG, BAG_SIZE as DICE_BAG_SIZE } from './dice-data.js';
 import { createQhBook } from './qh-ui.js';
 import { qhOn, urLine as qhUrLine } from './qh.js';
@@ -160,7 +160,7 @@ let saveWarned = false;
 // 活動封存後剩下的代幣（墨玉）也在這裡 1:1 換成能量，只換一次
 // 12/1：這三件事任何一件出錯，整個遊戲都會停在空白首頁，所以各自包起來，出錯就這次先跳過
 const bootStep = (fn, fallback) => { try { return fn(); } catch (e) { console.error('[siang] 開遊戲結算出錯', e); return fallback; } };
-const initialSave = await updateState(current => ({ homeBond: bootStep(() => homeTick(current, residentsFor(current.dex), todayKey()), null), leftover: bootStep(() => events.settleLeftovers(current, events.eventNow(structuredClone({ clock: current.clock }))), []), dragonFix: bootStep(() => (CHARACTERS['DI-001'] ? repairHatchGift(current) : false), false), memorialFix: bootStep(() => [...side.repairLineResidents(current), ...(battle.grantWorkdayResident(current) ? [battle.WORKDAY_RESIDENT] : [])], []) })); // memorialFix：通關紀念蛋漏發的補一顆（湘 12/13）
+const initialSave = await updateState(current => ({ homeBond: bootStep(() => homeTick(current, residentsFor(current.dex), todayKey()), null), leftover: bootStep(() => events.settleLeftovers(current, events.eventNow(structuredClone({ clock: current.clock }))), []), diceSupply: bootStep(() => settleSupply(current, events.eventNow(structuredClone({ clock: current.clock }))), null), dragonFix: bootStep(() => (CHARACTERS['DI-001'] ? repairHatchGift(current) : false), false), memorialFix: bootStep(() => [...side.repairLineResidents(current), ...(battle.grantWorkdayResident(current) ? [battle.WORKDAY_RESIDENT] : [])], []) })); // memorialFix：通關紀念蛋漏發的補一顆（湘 12/13）
 let state = initialSave.state;
 side.setSideClock(() => events.eventNow(structuredClone({ clock: state.clock }))); // 支線開放時間用伺服器校正過的時間
 // 舊存檔搬家（11/25）：存檔裡的照片縮圖搬到手機縮圖倉庫，存檔變小，才不會存不進去、備份也不會超過上限
@@ -1942,7 +1942,8 @@ $('presenter-list').addEventListener('click', event => {
 
 /* ---------- 事件 ---------- */
 
-eggButton.addEventListener('click', onEggTap);
+// 調皮的蛋想被摸摸：點蛋只算摸摸，不花能量（12/23）；「注入能量」按鈕照舊
+eggButton.addEventListener('click', () => { if (!state.eggOffer && currentRequest()?.type === 'pet') petNaughtyEgg(); else void onEggTap(); });
 $('open-eggs').addEventListener('click', () => {
   state = loadState(); sideTarget = null; eggCategory = null; renderEggChoices(); $('egg-picker-feedback').textContent = ''; $('egg-picker').showModal(); syncRoomActivity();
   clearNewEggs();
@@ -3664,12 +3665,11 @@ async function grantRequest(step) {
   state = t.state; eggPets = 0; renderAll();
   if (t.result >= 0) { showGain(`+${t.result}`); toast(`調皮的蛋很滿意！溫度 +${t.result}`); }
 }
-incubator.el.addEventListener('click', () => {
-  const req = currentRequest();
-  if (req?.type !== 'pet') return;
+function petNaughtyEgg() {
+  if (eggPets >= 5) return; // 第五下已經在記了
   eggPets += 1; incubator.press(); renderEggRequest();
-  if (eggPets >= 5) void grantRequest(req.step);
-});
+  if (eggPets >= 5) void grantRequest(currentRequest().step);
+}
 $('egg-request-input').addEventListener('change', async () => {
   const file = $('egg-request-input').files?.[0]; $('egg-request-input').value = '';
   const req = currentRequest(); if (!file || req?.type !== 'color') return;
@@ -3816,7 +3816,7 @@ function renderDiceShop() {
     const buy = el('button', 'shop-buy', !left ? '這週買完了' : full ? '背包滿了' : `${it.price} 化石`); buy.type = 'button'; buy.dataset.shopDice = id; buy.disabled = !left || full || state.fossils < it.price;
     row.append(ic, txt, buy); return row;
   }));
-  $('shop-dice-left').textContent = '每週一補貨。故事收起來（12/31）後就不賣了。';
+  $('shop-dice-left').textContent = '每週一補貨。用到 12/31，故事收起來時沒用完的會照原價退成化石。';
 }
 $('shop-dice-list').addEventListener('click', async event => {
   const b = event.target.closest('[data-shop-dice]'); if (!b || b.disabled) return; const id = b.dataset.shopDice; const it = DICE_SHOP[id];
@@ -5311,6 +5311,13 @@ function leftoverToast(list) {
   toast(list.map(x => { const d = events.EVENT_DEFS[x.eventId]; return `${d?.name ? `「${d.name}」` : '活動'}結束：剩下的 ${x.tokens} ${d?.token?.name || '代幣'}換成 +${x.energy} 能量`; }).join('　'));
 }
 if (initialSave.result?.leftover?.length) setTimeout(() => leftoverToast(initialSave.result.leftover), 1500);
+// 《以龍之名》收起來後，沒用完的冒險卷和補給退成化石（湘 12/23）
+function supplyToast(r) {
+  if (!r) return;
+  renderResources(); restart($('chip-fossil'), 'is-bump');
+  toast(`《以龍之名》收起來了：沒用完的${[r.tix && `冒險卷 ${r.tix} 張`, r.items && `補給 ${r.items} 個`].filter(Boolean).join('、')}換成 +${r.fossils} 化石`);
+}
+if (initialSave.result?.diceSupply) setTimeout(() => supplyToast(initialSave.result.diceSupply), initialSave.result.leftover?.length ? 5000 : 1500);
 if (initialSave.result?.dragonFix) setTimeout(() => toast('🐉 小龍蛋補發了！上次被當成一般蛋孵掉，這次送回蛋架，到培育收下牠吧。'), 2000);
 // 開著遊戲跨過新居民／副本開放時間：自動重整一次，蛋池和圖鑑才會跟上（孵蛋演出中先不重整）
 function tickOpened() { if (openedSinceLoad() && !document.documentElement.dataset.hatchShow) location.reload(); }
@@ -5320,7 +5327,12 @@ function tickLeftover() {
   if (!events.settleLeftovers(probe, events.eventNow(probe)).length) return;
   void updateState(current => events.settleLeftovers(current, events.eventNow(structuredClone({ clock: current.clock })))).then(t => { state = t.state; leftoverToast(t.result); });
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { tickOpened(); tickHomeBond(); tickLeftover(); } });
+function tickSupply() {
+  const now = events.eventNow(structuredClone({ clock: state.clock }));
+  if (!settleSupply({ dice: structuredClone(state.dice) }, now)) return;
+  void updateState(current => settleSupply(current, now)).then(t => { state = t.state; supplyToast(t.result); });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tickOpened(); tickHomeBond(); tickLeftover(); tickSupply(); } });
 // 冬日奇譚・逃跑的聖誕老人（湘 12/7）：活動期間偶爾從畫面跑過去，點到三次就寄一顆 NL-010 的蛋（js/nl-runaway.js）
 const RUNAWAY_OPENED = Date.now(); let runawayEl = null;
 function tickRunaway() {
@@ -6033,7 +6045,7 @@ function keepsakeShelf(def, prog) {
     if (k.perk) scroll.append(el('p', 'ks-scroll__perk', `✦ 加成：${keepsakePerkText(k.perk)}（只在活動關卡）`));
     if (k.story) { const st = el('div', 'ks-scroll__story'); st.append(keepsakeLines(k.story)); scroll.append(st); }
     const foot = el('div', 'ks-scroll__foot'); const d = new Date(owned[k.id]); foot.append(el('span', null, Number.isNaN(d.getTime()) ? '' : `${d.getMonth() + 1}/${d.getDate()} 拾得`));
-    if (epilogue.has(`mo:keepsake:${k.id}`)) foot.append(epilogueButton(`mo:keepsake:${k.id}`, '▶ 用劇場看'));
+    if (epilogue.has(ksStory(def, k.id))) foot.append(epilogueButton(ksStory(def, k.id), '▶ 用劇場看'));
     scroll.append(foot);
     if (!seen[k.id]) { seen[k.id] = 'now'; btn.querySelector('.event-keepsake__new')?.remove(); void updateState(cur => events.markKeepsakeSeen(cur, def.id, k.id)).then(t => { state = t.state; }); }
   };
@@ -6047,9 +6059,11 @@ function keepsakeShelf(def, prog) {
     row.append(b);
   }
   box.append(row, prog_); if (reward) box.append(reward); box.append(note, scroll);
-  if (gotAll && epilogue.has('mo:keepsake:complete')) { const r = el('div', 'event-keepsakes__all'); r.append(epilogueButton('mo:keepsake:complete', '▶ 重看收齊劇情')); box.append(r); }
+  if (gotAll && epilogue.has(ksStory(def, 'complete'))) { const r = el('div', 'event-keepsakes__all'); r.append(epilogueButton(ksStory(def, 'complete'), '▶ 重看收齊劇情')); box.append(r); }
   const ink = studioInk('keepsake'); if (ink) box.append(ink); return box;
 }
+// 信物劇場的編號：每個活動各有自己的（mo:keepsake:…、nl:keepsake:…）
+const ksStory = (def, id) => `${def.id}:keepsake:${id}`;
 // 拾得信物演出（湘 11/27 ①）：收下戰報後全螢幕跳出，再接信物劇場
 function showKeepsakeReveal(def, id, complete) {
   const ks = def.keepsakes; const k = ks.list.find(x => x.id === id); if (!k) return;
@@ -6063,7 +6077,15 @@ function showKeepsakeReveal(def, id, complete) {
   inner.append(el('p', 'ks-reveal__kicker', complete ? '五 件 收 齊' : '拾 得 信 物'), art, el('h3', null, k.name), el('p', 'ks-reveal__perk', k.perk ? `✦ ${keepsakePerkText(k.perk)}` : ''), dots,
     el('p', 'ks-reveal__sum', complete ? `收齊獎勵：${def.token.name} +${ks.completeBonus}・稱號「${def.titles?.[ks.completeTitle] || ''}」` : `已收 ${count} / ${ks.list.length}・收齊得 ${ks.completeBonus} ${def.token.name}＋稱號「${def.titles?.[ks.completeTitle] || ''}」`), go, later);
   dlg.replaceChildren(rays, inner);
-  go.addEventListener('click', () => { dlg.close(); void updateState(cur => events.markKeepsakeSeen(cur, def.id, id)).then(t => { state = t.state; renderBattle(); }); epilogue.play(complete && epilogue.has(`mo:keepsake:${id}:last`) ? `mo:keepsake:${id}:last` : `mo:keepsake:${id}`); });
+  // 這個活動沒有信物劇場（冬日奇譚）：故事直接在這張卡上翻開
+  const last = ksStory(def, `${id}:last`); const story = complete && epilogue.has(last) ? last : ksStory(def, id);
+  go.addEventListener('click', () => {
+    if (!epilogue.has(story) && go.dataset.open !== '1') {
+      const read = el('div', 'ks-reveal__story'); read.append(el('p', null, k.text)); if (k.story) read.append(keepsakeLines(k.story));
+      dots.replaceWith(read); later.hidden = true; go.textContent = '收好'; go.dataset.open = '1'; return;
+    }
+    dlg.close(); void updateState(cur => events.markKeepsakeSeen(cur, def.id, id)).then(t => { state = t.state; renderBattle(); }); if (epilogue.has(story)) epilogue.play(story);
+  });
   later.addEventListener('click', () => dlg.close());
   dlg.showModal(); go.focus({ preventScroll: true });
 }

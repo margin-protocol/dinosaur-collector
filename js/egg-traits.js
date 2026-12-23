@@ -3,11 +3,11 @@ export const FLAVORS = {
   warm: { name: '暖暖的蛋', hint: '摸起來暖暖的、毛茸茸的', tip: '動物小湘比較容易出現', match: (c) => c.series === 'animals', times: 3 },
   pattern: { name: '有花紋的蛋', hint: '殼上有熟悉的花紋', tip: '摯友小湘比較容易出現', match: (c) => c.series === 'friends', times: 3 },
   moving: { name: '會動的蛋', hint: '好像在裡面動來動去', tip: '日常系列比較容易出現', match: (c) => c.series === 'daily', times: 2 },
-  starry: { name: '閃著星光的蛋', hint: '殼上有一點點星光', tip: '稀有的小湘比較容易出現', match: (c) => c.rarity === 'SR' || c.rarity === 'SSR', times: 2 },
+  starry: { name: '閃著星光的蛋', hint: '殼上有一點點星光', tip: '稀有的小湘比較容易出現', match: (c) => ['SR', 'SSR', 'UR'].includes(c.rarity), times: 2 },
 };
 export const SHINY_CHANCE = 0.08;
 export const NAUGHTY_CHANCE = 0.15;
-export const SHINY_BOOST = { SR: 2, SSR: 3 };
+export const SHINY_BOOST = { SR: 2, SSR: 3, UR: 3 };
 export const NAUGHTY_BONUS = 20; // 完成調皮蛋的要求，加這麼多溫度
 
 export function makeOffer(rand = Math.random) {

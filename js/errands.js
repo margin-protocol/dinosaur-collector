@@ -1,6 +1,8 @@
 // 派小湘出門：跑腿、系列加成、遠行帶回縣市蛋、在家幫忙、兩隻一起出門的隱藏故事
 // 出發時就決定好帶回什麼（存進存檔），重新整理不會重抽。
 import { CHARACTERS, COUNTY_CHARACTER } from './eggs.js';
+import { addSnack } from './energy.js';
+import { todayKey } from './wishes.js';
 import { isMoVoice, MO_SERIES_REPORTS, MO_HOME_REPORTS, MO_NOTE_TEXTS } from './world-voice.js';
 import { PLACE_REPORTS, SERIES_REPORTS, CHARACTER_REPORTS, HOME_REPORTS, HOME_SERIES_REPORTS, NOTE_TEXTS, PAIR_STORY_VARIANTS } from './errand-copy.js';
 
@@ -217,8 +219,7 @@ export function collect(state, id, { eggs, now = new Date() } = {}) {
   const { loot } = errand; const gains = []; const names = errand.nos.map((no) => CHARACTERS[no].name).join('和');
   if (loot.energy) { state.energy += loot.energy; gains.push(`+${loot.energy} 能量`); }
   if (loot.fossils) { state.fossils = (state.fossils || 0) + loot.fossils; gains.push(`+${loot.fossils} 化石`); }
-  if (loot.snack && state.bonus?.snacks?.count > 0) { state.bonus.snacks.count -= 1; gains.push('布丁 +1（今天可以多餵一次）'); }
-  else if (loot.snack) gains.push(`一個布丁（${names}自己先吃掉了）`);
+  if (loot.snack) { addSnack(state, todayKey(now)); gains.push('布丁 +1（今天可以多餵一次）'); }
   if (loot.egg === 'wish') { state.wishEgg.stock += 1; gains.push('一顆願望蛋'); }
   if (loot.county) { state.travel.eggs.push(loot.county); gains.push(`一顆${loot.county}的縣市蛋`); }
   if (loot.warmth) {

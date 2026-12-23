@@ -23,8 +23,9 @@ assert.match(await p.textContent('#egg-name'),/調皮的有花紋蛋/);
 await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.egg.warmth=40;localStorage.setItem(k,JSON.stringify(s));},key);await p.reload();await p.evaluate(()=>location.hash='incubate');await p.waitForTimeout(300);
 await p.click('#cultivate');await p.waitForTimeout(500);s=await save();assert.equal(s.egg.warmth,50);
 await p.locator('#egg-request:not([hidden])').waitFor();assert.match(await p.textContent('#egg-request-text'),/摸摸/);
-const w0=(await save()).egg.warmth;for(let i=0;i<5;i++){await p.locator('.incubator').click({position:{x:150,y:120}});await p.waitForTimeout(120);}await p.waitForTimeout(300);
-s=await save();assert.deepEqual(s.egg.asks,[1]);assert(s.egg.warmth>=w0+20+40,String(s.egg.warmth));
+// 想被摸摸的時候，點蛋只算摸摸，不花能量（Phase II 稽核 P2A-13）：摸 5 下＋20 溫度、能量不變
+const {egg:{warmth:w0},energy:e0}=await save();for(let i=0;i<5;i++){await p.locator('.incubator').click({position:{x:150,y:120}});await p.waitForTimeout(120);}await p.waitForTimeout(300);
+s=await save();assert.deepEqual(s.egg.asks,[1]);assert.equal(s.egg.warmth,w0+20);assert.equal(s.energy,e0);
 // to 2/3 → color request; send a matching colour
 await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.egg.warmth=101;localStorage.setItem(k,JSON.stringify(s));},key);await p.reload();await p.evaluate(()=>location.hash='incubate');await p.waitForTimeout(400);
 const req=await p.evaluate(async(k)=>{const {naughtyRequest}=await import('/js/egg-traits.js');const {WISH_POOL}=await import('/js/wishes.js');const s=JSON.parse(localStorage.getItem(k));return naughtyRequest(s.egg,150,WISH_POOL);},key);

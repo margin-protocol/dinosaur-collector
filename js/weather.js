@@ -54,6 +54,9 @@ export async function fetchWeather(lat, lon) {
   } finally { clearTimeout(timer); }
 }
 
+// 遇過下雨天沒有（感應過的天氣種類不會退回去，隔天放晴也算）。下雨那天會送天氣蛋，蛋庫滿了也算遇過
+export const metRain = (state) => WET.some((k) => state.weather?.seen?.includes(k)) || Boolean(state.weather?.rained);
+
 // 在存檔交易裡記錄天氣；今天還沒送過、蛋庫沒滿，就送一顆天氣蛋
 export function recordWeather(state, kind, date) {
   const w = ensureWeather(state);

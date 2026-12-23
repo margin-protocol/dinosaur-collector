@@ -406,16 +406,16 @@ export function applyShopReward(state, reward, { def, now = new Date() } = {}) {
   if (reward.type === 'egg') { gifts.eggs.push({ egg: reward.egg, from: `event:${def.id}`, at: now.toISOString() }); return { egg: reward.egg }; }
   return '這個商品還沒準備好。';
 }
-// 商店關閉後：剩下的墨玉換成能量（只換一次）
+// 商店關閉後：剩下的墨玉換成能量（leftoverAt＝最近一次換的時間）
 export function settleLeftover(state, def, nowMs) {
   const prog = progressOf(state, def.id);
-  if (prog.leftoverAt || schedule(def, nowMs).state !== 'archived' || !prog.tokens) return null;
+  if (schedule(def, nowMs).state !== 'archived' || !prog.tokens) return null; // 換完代幣歸 0，不會重複換；封存後才收到的（紙條、暗號）下次結算再換
   const amount = Math.floor(prog.tokens * (def.leftover?.rate ?? 1));
   if (def.leftover?.type === 'energy') state.energy = (state.energy || 0) + amount;
   const spent = prog.tokens; prog.tokens = 0; prog.leftoverAt = iso(nowMs);
   return { tokens: spent, energy: amount };
 }
-// 開遊戲／切回遊戲時呼叫：每個已封存的活動各換一次（leftoverAt 記著，不會重複發）
+// 開遊戲／切回遊戲時呼叫：把已封存活動手上的代幣換掉（換完歸 0，不會重複發）
 export function settleLeftovers(state, nowMs) {
   const out = [];
   for (const def of Object.values(EVENT_DEFS)) {
