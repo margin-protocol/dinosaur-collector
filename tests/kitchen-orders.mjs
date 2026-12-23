@@ -16,7 +16,8 @@ const make = (nos, n = 40) => { store.clear(); const s = loadState(); for (const
 // 正式服還沒開；測試服打開之後，煮過第一道菜才有人點
 if (!O.ORDERS_LIVE) { const s = make(ALL.slice(0, 10)); assert.deepEqual(O.ensureOrders(s, D), []); assert.equal(s.kitchen.orders, undefined, '還沒開放，存檔不多東西'); }
 globalThis.__SIANG_TEST__ = true;
-{ const s = make(ALL.slice(0, 10)); s.kitchen.cooked = 0; assert.deepEqual(O.ensureOrders(s, D), []); s.kitchen.cooked = 1; store.set('siang-collector:v1', JSON.stringify(s)); assert.equal(loadState().kitchen.orders.list.length, 3, '打開遊戲就寫好今天的三張'); }
+{ const s = make(ALL.slice(0, 10)); s.kitchen.cooked = 0; assert.deepEqual(O.ensureOrders(s, D), []); s.kitchen.cooked = 1; store.set('siang-collector:v1', JSON.stringify(s)); assert.equal(loadState().kitchen.orders.list.length, 3, '打開遊戲就寫好今天的三張');
+  const old = make(ALL.slice(0, 10)); old.kitchen.cooked = 0; old.kitchen.known = { 'milk+strawberry': '2026-11-20T00:00:00Z' }; assert.equal(O.ensureOrders(old, D).length, 3, '還沒開始記份數以前就煮過的人也有'); }
 
 // 每位居民都點得出菜：喜歡的、不洩漏秘密最愛和沒做過的特色料理，愛吃怪味的才點黑暗料理
 for (const no of ALL) {
@@ -32,7 +33,7 @@ for (const n of [0, 1, 3, 6, 15, 60]) { const s = make(ALL.slice(0, 40), n); for
 {
   const s = make(ALL.slice(0, 40)); const a = structuredClone(O.ensureOrders(s, D, rng(1))); assert.equal(a.length, 3); assert.equal(new Set(a.map((o) => o.no)).size, 3); assert.equal(new Set(a.map((o) => o.dish)).size, 3);
   store.set('siang-collector:v1', JSON.stringify(s)); assert.deepEqual(loadState().kitchen.orders, { day: D, list: a }, '存了再讀不變');
-  s.kitchen.ingredients = {}; assert.deepEqual(O.ensureOrders(s, D, rng(9)), a); assert.deepEqual(O.ordersToday(s, NEXT), [], '過了一天，舊的單不能再送');
+  s.kitchen.ingredients = {}; assert.deepEqual(O.ensureOrders(s, D, rng(9)), a); assert.deepEqual(O.ordersToday(s, NEXT), [], '過了一天，舊的單不能再送'); assert(!O.ordersStale(s, D)); assert(O.ordersStale(s, NEXT), '過了午夜要補寫今天的');
   const b = O.ensureOrders(s, NEXT, rng(2)); assert(!b.some((o) => a.some((x) => x.no === o.no)), '昨天點過的先休息');
 }
 // 送過去：做好的先用、不夠的當場煮；好感不佔每天的上限；一張只能送一次

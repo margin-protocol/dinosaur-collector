@@ -113,7 +113,7 @@ const GAIN_ERRAND = BOND_GAIN.errand;
 import * as battle from './battle.js';
 import { siangStatuses, statusCounts } from './siang-status.js';
 import * as kitchen from './kitchen.js';
-import { ordersToday, orderStatus, serveOrder } from './kitchen-orders.js';
+import { ordersToday, ordersStale, orderStatus, serveOrder } from './kitchen-orders.js';
 import { renderOrders } from './kitchen-orders-ui.js';
 import { talkFor } from './luck-talk.js';
 import { residentLine } from './resident-lines.js';
@@ -5450,8 +5450,14 @@ function renderKitchenQty(dish) {
   const num = mk('b', 'kitchen-qty__num', String(kitchenTimes)); num.setAttribute('aria-live', 'polite');
   box.replaceChildren(mk('small', 'kitchen-qty__label', '煮幾份'), minus, num, plus, all);
 }
-// 居民點菜（12/23）：規則在 kitchen-orders.js
-const drawOrders = () => renderOrders($('kitchen-orders'), { state, today: todayKey(), name: no => CHARACTERS[no].name, portrait: no => siangImg(no, 'order__face'), busy: kitchenBusy, onServe: sendOrder });
+// 居民點菜（12/23）：規則在 kitchen-orders.js。單子是讀存檔時寫的，所以剛煮完第一道菜、或開著遊戲過了午夜，先存一次再畫（一天只試一次）
+let ordersAsked = '';
+function drawOrders() {
+  const today = todayKey();
+  renderOrders($('kitchen-orders'), { state, today, name: no => CHARACTERS[no].name, busy: kitchenBusy, onServe: sendOrder });
+  if (ordersAsked === today || !ordersStale(state, today)) return;
+  ordersAsked = today; void updateState(() => null).then(t => { state = t.state; drawOrders(); });
+}
 async function sendOrder(i) {
   if (kitchenBusy) return; kitchenBusy = true;
   try {
