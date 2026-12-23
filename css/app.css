@@ -104,35 +104,35 @@ body:not([data-view="home"]) .scene { filter: brightness(0.4); }
 
 /* ---------- 圖鑑 ---------- */
 .dex__count { margin: 0; text-align: center; font-family: var(--font-display); color: var(--rose-metal); letter-spacing: 0.2em; font-size: 14px; }
-.dex__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-.dex__card { position: relative; overflow: hidden; padding: 10px 8px 12px; text-align: center; }
+/* 圖鑑是收藏冊的一頁：同一張紙上的細線格子（湘 12/23 選 A）。固定三欄，線、書角、外框都畫在格子自己裡面，之後加 content-visibility 也不會被裁掉 */
+.dex__grid { --rule: color-mix(in srgb, var(--t-line) 55%, transparent); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; border-top: 1px solid color-mix(in srgb, var(--t-text) 70%, transparent); border-bottom: 1px solid var(--rule); }
+.dex__card { position: relative; overflow: hidden; padding: 20px 8px 16px; border: 0 solid var(--rule); border-width: 0 1px 1px 0; border-right-color: color-mix(in srgb, var(--t-line) 35%, transparent); color: var(--t-text); text-align: center; cursor: pointer; }
+.dex__card:nth-child(3n) { border-right-color: transparent; } /* 留著一像素，三欄的圖才一樣大 */
+.dex__card:nth-child(3n+1):nth-last-child(-n+3), .dex__card:nth-child(3n+1):nth-last-child(-n+3) ~ .dex__card { border-bottom-width: 0; } /* 最後一排的底線由整頁那條畫，少的格子也接得起來 */
+.dex__card:active { background: color-mix(in srgb, var(--t-text) 9%, transparent); }
+@media (hover: hover) { .dex__card:hover:not(:active) { background: color-mix(in srgb, var(--t-text) 5%, transparent); } }
+.dex__card:focus-visible { outline: 2px solid var(--t-accent, var(--bio-cyan)); outline-offset: -3px; }
+.dex__card.is-shiny::after { content: ""; position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; background: linear-gradient(135deg, transparent 50%, #d9b27c 50%); pointer-events: none; } /* 好感滿級：燙金書角 */
 .dex__img { width: 100%; aspect-ratio: 1; object-fit: contain; }
-.dex__img.is-locked { filter: brightness(0); opacity: 0.75; }
-.dex__no { display: flex; justify-content: center; align-items: baseline; gap: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--rose-metal); letter-spacing: 0.14em; }
-.dex__rarity { font: normal 10px/1 var(--font-body); letter-spacing: 0.04em; color: var(--t-muted, var(--silver)); }
+.dex__img.is-locked { filter: brightness(0) invert(1); opacity: 0.16; } /* 還沒收集的：紙上留一個淡淡的影子（淺色主題在 light-theme.css） */
+.dex__bond, .dex__stars, .dex__tag { position: absolute; z-index: 1; top: 7px; font: 12px/16px var(--font-body); letter-spacing: 0.02em; color: var(--t-muted); }
+.dex__bond, .dex__tag { left: 8px; }
+.dex__stars { right: 8px; color: var(--t-accent); }
+.dex__no { display: flex; justify-content: center; align-items: baseline; gap: 6px; font-family: var(--font-mono); font-size: 12px; color: var(--rose-metal); letter-spacing: 0.08em; }
+.dex__rarity { font: normal 12px/1 var(--font-body); letter-spacing: 0; color: var(--t-muted, var(--silver)); }
 .dex__rarity:is([data-rarity="SR"], [data-rarity="SSR"], [data-rarity="UR"]) { font-weight: 700; }
 .dex__rarity[data-rarity="SR"] { color: #b79be0; }
 .dex__rarity[data-rarity="SSR"] { color: #e0aa4a; }
 .dex__rarity[data-rarity="UR"] { color: transparent; background: linear-gradient(90deg, #f0b650, #ec86ab); -webkit-background-clip: text; background-clip: text; }
-.dex__power { margin-top: 2px; font-size: 11px; font-weight: 700; color: var(--t-accent, var(--rose-metal)); }
+.dex__power { margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--t-accent, var(--rose-metal)); }
 .dex__name { font-family: var(--font-display); font-size: clamp(12px, 3.5vw, 14px); line-height: 1.35; letter-spacing: -0.02em; overflow-wrap: anywhere; word-break: keep-all; margin-inline: -6px; } /* 換行的地方由 app.js dexCard 放 <wbr>，人名不切開；左右各多 6px，七個字放得進一行 */
 .dex__modes { display: flex; justify-content: center; gap: 0; margin: 10px auto 14px; border: 1px solid #ad96b14d; border-radius: 999px; width: max-content; padding: 3px; }
-.dex__modes button { min-height: 36px; min-width: 72px; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: var(--silver); font: 13px var(--font-display); letter-spacing: 0.06em; }
+.dex__modes button { position: relative; min-height: 36px; min-width: min(72px, (100vw - 56px) / 4); padding: 0 clamp(4px, 2.5vw, 10px); border: 0; border-radius: 999px; background: none; color: var(--silver); font: 13px var(--font-display); letter-spacing: 0.06em; }
 .dex__modes button[aria-pressed="true"] { background: #e9e2ee; color: #2a2333; }
-.dex__section + .dex__section { margin-top: 22px; }
-.dex__section-title { display: flex; align-items: baseline; justify-content: space-between; margin: 0 2px 10px; padding-bottom: 6px; border-bottom: 1px solid #ad96b13d; font: 400 15px var(--font-display); letter-spacing: 0.14em; color: var(--ivory); }
-.dex__section-title small { font-family: var(--font-mono); font-size: 11px; color: var(--rose-metal); letter-spacing: 0.1em; }
-.dex__tag { position: absolute; z-index: 2; top: 7px; left: 7px; padding: 2px 6px; border-radius: 999px; font: 10px var(--font-display); letter-spacing: 0.08em; line-height: 1.4; color: #2a2333; background: #d9d2e0; }
-.dex__tag--weather { background: #bcd3ea; }
-.dex__tag--recipe { background: #f0c7a4; }
-.dex__tag--date { background: #f2b8c6; }
-.dex__tag--memorial { background: #f1d98a; }
-.dex__tag--county { background: #b9e0cf; }
-.dex__tag--friends { background: #e8cdb0; }
-.dex__tag--special { background: #f6b6d6; }
-.dex__tag--hero { background: #e3c9a0; }
-.dex__tag--animals { background: #f3d98b; }
-.dex__tag--holiday { background: #f1a7a7; }
+.dex__modes button::after, .dex-realm::after, .dex-world::after { content: ""; position: absolute; inset: -4px 0; } /* 手指點得到的高度補到 44px */
+.dex__section + .dex__section { margin-top: 28px; }
+.dex__section-title { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 8px; font: 400 15px var(--font-display); letter-spacing: 0.14em; color: var(--ivory); }
+.dex__section-title small { font-family: var(--font-mono); font-size: 12px; color: var(--rose-metal); letter-spacing: 0.1em; }
 
 /* ---------- 底部分頁列 ---------- */
 .nav {
@@ -206,8 +206,6 @@ body:not([data-view="home"]) .scene { filter: brightness(0.4); }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
-.dex__card { cursor: pointer; }
-.dex__card:focus-visible { outline: 2px solid var(--t-accent, var(--bio-cyan)); outline-offset: -3px; } /* 外框畫在卡片內側，之後卡片加 content-visibility 也不會被裁掉 */
 .dex-detail { text-align: center !important; }
 .dex-detail__close { position: absolute; top: 12px; right: 12px; }
 .dex-detail__img { display: block; width: min(56vw, 220px, 32svh); aspect-ratio: 1; margin: 4px auto 6px; object-fit: contain; }
@@ -226,14 +224,14 @@ body:not([data-view="home"]) .scene { filter: brightness(0.4); }
 /* ---------- 圖鑑：切換世界（頁間居民 2.0，湘 11/25：跟著主題色，世界多了也放得下） ---------- */
 .dex-realms { display: flex; justify-content: center; width: max-content; max-width: 100%; margin: 0 auto 10px; padding: 3px; border: 1px solid var(--t-line, #ad96b14d); border-radius: 999px; }
 .dex-realms[hidden], .dex-worlds[hidden] { display: none; }
-.dex-realm { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 96px; min-height: 40px; padding: 0 18px; line-height: 1; border: 0; border-radius: 999px; background: none; color: var(--silver); font: 14px var(--font-display); letter-spacing: 0.12em; }
+.dex-realm { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: min(96px, 26vw); min-height: 40px; padding: 0 clamp(8px, (100vw - 268px) / 6.5, 18px); white-space: nowrap; line-height: 1; border: 0; border-radius: 999px; background: none; color: var(--silver); font: 14px var(--font-display); letter-spacing: 0.12em; }
 .dex-realm small { font: 11px var(--font-mono); letter-spacing: 0.04em; color: inherit; }
 .dex-realm[aria-selected="true"] { background: var(--t-light, #e9e2ee); color: var(--t-ink, #2a2333); }
 .dex-realm[aria-selected="true"] small { color: inherit; }
 .dex-worlds { display: flex; gap: 8px; margin: 0 -16px 10px; padding: 2px 16px 4px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
 .dex-worlds::-webkit-scrollbar { display: none; }
 .dex-worlds:has(> :only-child) { justify-content: center; }
-.dex-world { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; line-height: 1; min-height: 38px; padding: 0 14px 0 6px; border: 1px solid var(--t-line, #ad96b14d); border-radius: 999px; background: #ffffff0d; color: var(--silver); scroll-snap-align: start; }
+.dex-world { position: relative; flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; line-height: 1; min-height: 38px; padding: 0 14px 0 6px; border: 1px solid var(--t-line, #ad96b14d); border-radius: 999px; background: #ffffff0d; color: var(--silver); scroll-snap-align: start; }
 .dex-world__seal { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; border: 1px solid currentColor; font: 700 13px var(--font-display); color: var(--t-accent, var(--rose-metal)); }
 .dex-world b { font: 400 13px var(--font-display); letter-spacing: 0.08em; white-space: nowrap; }
 .dex-world small { font: 11px var(--font-mono); color: inherit; }
@@ -246,7 +244,6 @@ body:not([data-view="home"]) .scene { filter: brightness(0.4); }
 .dex-group small { font: 10px var(--font-mono); color: inherit; }
 .dex-group[aria-selected="true"] { border-color: var(--t-accent, var(--rose-metal)); background: var(--t-light, #e9e2ee); color: var(--t-ink, #2a2333); }
 .dex-group[aria-selected="true"] .dex-group__seal { color: inherit; }
-.dex__tag--mohen { background: var(--t-light, #e9e2ee); color: var(--t-ink, #2a2333); box-shadow: inset 0 0 0 1px var(--t-accent, var(--rose-metal)); }
 
 /* 圖鑑：居民檔案／原典 */
 .dex-origin { margin: 14px 0 4px; padding: 12px 14px 14px; border: 1px solid var(--t-line, #ad96b14d); border-radius: 14px; background: #ffffff0f; text-align: left; }

@@ -1,6 +1,6 @@
 /* 特效層：全息反光、破殼前的分析過場 */
 
-.dex__card.is-owned::after, .sheet--reveal::after {
+.sheet--reveal::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: 0.3;
   background: linear-gradient(115deg, transparent 30%, rgba(159, 227, 217, 0.7) 42%, rgba(245, 169, 200, 0.7) 50%, rgba(242, 211, 168, 0.7) 58%, transparent 70%);
   background-size: 250% 100%;

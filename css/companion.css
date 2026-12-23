@@ -456,8 +456,6 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .bond-up.is-story .bond-up__text .para + .para,.bond-unlocks__story .para + .para { margin-top:.75em; }
 .bond-up.is-story .bond-up__text::before { content:'❀'; position:absolute; top:7px; left:50%; transform:translateX(-50%); color:var(--accent); font-size:12px; line-height:14px; opacity:.7; }
 /* 圖鑑卡：♥ 左上、★ 右上，下面整塊留給編號和名字（湘 12/23 選 A） */
-.dex__bond { position:absolute; z-index:3; left:7px; top:7px; padding:0 6px; border-radius:999px; background:#000a; color:#f0a8c0; font-size:10px; line-height:16px; }
-.dex__card.is-shiny { box-shadow:0 0 0 2px #ffd9a8, 0 0 14px #ffd9a866; }
 
 /* 討伐 */
 .errand-tabs { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; margin:0 0 12px; padding:4px; border-radius:14px; background:#00000026; }
@@ -720,10 +718,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .mission-swap:disabled { opacity:.6; border-style:solid; }
 
 /* ---------- 好感 Lv5 閃光卡 ---------- */
-/* 1. 圖鑑卡片：一道金光每隔幾秒斜斜掃過 */
-.dex__card.is-shiny::before { content:""; position:absolute; inset:-40% -60%; z-index:2; pointer-events:none; background:linear-gradient(115deg, transparent 40%, #fff6dc00 42%, #fff6dcaa 48%, #ffffffdd 50%, #fff6dcaa 52%, transparent 58%); transform:translateX(-70%); animation:shiny-sweep 3.8s ease-in-out infinite; mix-blend-mode:screen; }
-@keyframes shiny-sweep { 0%,55% { transform:translateX(-70%); } 85%,100% { transform:translateX(70%); } }
-/* 2. 圖鑑詳細頁：立繪旁邊飄著閃爍的小星星 */
+/* 圖鑑的格子只放燙金書角（app.css .dex__card.is-shiny）。1. 圖鑑詳細頁：立繪旁邊飄著閃爍的小星星 */
 .dex-detail__art { position:relative; }
 .dex-detail__close { z-index:5; }
 .shiny-stars { display:none; position:absolute; inset:0; pointer-events:none; }
@@ -737,7 +732,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .shiny-stars i:nth-child(6) { left:74%; top:84%; animation-delay:2s; }
 .shiny-stars i:nth-child(7) { left:50%; top:2%; width:9px; height:9px; animation-delay:1.4s; }
 @keyframes shiny-twinkle { 0%,100% { opacity:0; transform:scale(.4) rotate(0); } 45% { opacity:1; transform:scale(1) rotate(45deg); } 70% { opacity:.6; transform:scale(.8) rotate(70deg); } }
-/* 3. 首頁：Lv5 的小湘腳邊偶爾冒小閃光 */
+/* 2. 首頁：Lv5 的小湘腳邊偶爾冒小閃光 */
 .maxbond-sparks { position:absolute; left:50%; bottom:2%; width:calc(var(--actor) * .62); height:calc(var(--actor) * .28); transform:translateX(-50%); pointer-events:none; z-index:4; }
 .maxbond-sparks i { position:absolute; bottom:0; width:9px; height:9px; background:#fff1bd; clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%); filter:drop-shadow(0 0 4px #ffd27a); opacity:0; animation:maxbond-rise 4.2s ease-out infinite; }
 .maxbond-sparks i:nth-child(1) { left:8%; animation-delay:0s; }
@@ -747,7 +742,6 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .maxbond-sparks i:nth-child(5) { left:92%; animation-delay:3.3s; width:8px; height:8px; }
 @keyframes maxbond-rise { 0% { opacity:0; transform:translateY(0) scale(.5); } 15% { opacity:1; transform:translateY(-12px) scale(1); } 45% { opacity:0; transform:translateY(-46px) scale(.6) rotate(60deg); } 100% { opacity:0; } }
 @media (prefers-reduced-motion:reduce) {
-  .dex__card.is-shiny::before { animation:none; opacity:0; }
   .shiny-stars i { animation:none; opacity:.8; }
   .maxbond-sparks { display:none; }
 }
@@ -789,8 +783,6 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 @keyframes press-tip-in { from { opacity:0; translate:0 4px; } to { opacity:1; translate:0 0; } }
 
 /* ---------- 星級（重複孵到） ---------- */
-.dex__stars { position:absolute; z-index:3; right:7px; top:7px; padding:0 6px; border-radius:999px; background:#000a; color:#ffd27a; font-size:10px; line-height:16px; }
-.dex__stars.is-full { background:linear-gradient(90deg,#c9902b,#ffd27a); color:#3a2410; font-weight:700; }
 .dex-detail__stars { display:grid; justify-items:center; gap:2px; margin:4px 0 12px; }
 .dex-detail__stars[hidden] { display:none; }
 .dex-detail__stars b { color:#ffd27a; font-size:18px; letter-spacing:.12em; font-weight:400; }

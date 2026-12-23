@@ -1212,7 +1212,7 @@ function renderDexWorlds(current) {
 function dexCard(c) {
   const has = Boolean(state.dex[c.no]);
   const li = document.createElement('div'); // 整張卡就是一顆按鈕，不用 li（li 不能當按鈕，報讀軟體會念亂）
-  li.className = `dex__card card${has ? ' is-owned' : ''}`;
+  li.className = `dex__card${has ? ' is-owned' : ''}`;
   li.dataset.dexNo = c.no; li.tabIndex = 0; li.setAttribute('role', 'button'); li.setAttribute('aria-label', `${noLabel(c.no)} ${has ? `${c.rarity} ${c.name}` : '尚未收集的小湘'}`);
   li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDexDetail(c.no); } });
   const img = document.createElement('img');
@@ -1223,7 +1223,7 @@ function dexCard(c) {
   const series = SERIES[c.series];
   if (series && !has) { // 收集到的左上角放好感，系列點開或選「依系列」看；還沒收集的留著，才知道要孵哪種蛋
     const tag = document.createElement('span');
-    tag.className = `dex__tag dex__tag--${c.series}`;
+    tag.className = 'dex__tag';
     tag.textContent = series.short;
     li.append(tag);
   }
