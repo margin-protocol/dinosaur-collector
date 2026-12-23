@@ -108,7 +108,12 @@ body:not([data-view="home"]) .scene { filter: brightness(0.4); }
 .dex__card { position: relative; overflow: hidden; padding: 10px 8px 12px; text-align: center; }
 .dex__img { width: 100%; aspect-ratio: 1; object-fit: contain; }
 .dex__img.is-locked { filter: brightness(0); opacity: 0.75; }
-.dex__no { font-family: var(--font-mono); font-size: 11px; color: var(--rose-metal); letter-spacing: 0.14em; }
+.dex__no { display: flex; justify-content: center; align-items: baseline; gap: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--rose-metal); letter-spacing: 0.14em; }
+.dex__rarity { font: normal 10px/1 var(--font-body); letter-spacing: 0.04em; color: var(--t-muted, var(--silver)); }
+.dex__rarity:is([data-rarity="SR"], [data-rarity="SSR"], [data-rarity="UR"]) { font-weight: 700; }
+.dex__rarity[data-rarity="SR"] { color: #b79be0; }
+.dex__rarity[data-rarity="SSR"] { color: #e0aa4a; }
+.dex__rarity[data-rarity="UR"] { color: transparent; background: linear-gradient(90deg, #f0b650, #ec86ab); -webkit-background-clip: text; background-clip: text; }
 .dex__power { margin-top: 2px; font-size: 11px; font-weight: 700; color: var(--t-accent, var(--rose-metal)); }
 .dex__name { font-family: var(--font-display); font-size: clamp(12px, 3.5vw, 14px); line-height: 1.35; letter-spacing: -0.02em; overflow-wrap: anywhere; word-break: keep-all; margin-inline: -6px; } /* 換行的地方由 app.js dexCard 放 <wbr>，人名不切開；左右各多 6px，七個字放得進一行 */
 .dex__modes { display: flex; justify-content: center; gap: 0; margin: 10px auto 14px; border: 1px solid #ad96b14d; border-radius: 999px; width: max-content; padding: 3px; }

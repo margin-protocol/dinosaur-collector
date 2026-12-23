@@ -1,4 +1,4 @@
-// 圖鑑「依稀有度」：分成 UR／SSR／SR／R／N 五區，記住選擇，手機寬度不溢出
+// 圖鑑：收集到的卡寫稀有度；「依稀有度」分成 UR／SSR／SR／R／N 五區，記住選擇，手機寬度不溢出
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 for(const width of [360,430]){
@@ -6,6 +6,10 @@ const p=await b.newPage({viewport:{width,height:844},deviceScaleFactor:2});const
 await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.hatched=9;s.dex={'001':{at:'x'},'002':{at:'x'},'010':{at:'x'},'012':{at:'x'},'015':{at:'x'}};localStorage.setItem(k,JSON.stringify(s));});
 await p.reload();await p.waitForTimeout(400);await p.evaluate(()=>location.hash='dex');await p.waitForTimeout(400);
+// 收集到的在編號旁邊寫稀有度，還沒收集的不寫（健檢 E11）；要留在卡片裡，念給看不見的人聽也有
+const tags=await p.evaluate(async()=>{const {CHARACTERS}=await import('/js/eggs.js');return [...document.querySelectorAll('.dex__card')].map(e=>{const no=e.dataset.dexNo,t=e.querySelector('.dex__no .dex__rarity'),box=e.getBoundingClientRect(),r=t?.getBoundingClientRect();return {no,has:e.classList.contains('is-owned'),text:t?.textContent||'',want:CHARACTERS[no].rarity,inside:!t||(r.width>0&&r.right<=box.right-6&&r.left>box.left+6)};});});
+assert.equal(tags.filter(t=>t.has).length,5);assert.deepEqual(tags.filter(t=>t.text!==(t.has?t.want:'')||!t.inside),[],'收集到的寫稀有度、還沒收集的不寫');
+assert.match(await p.getAttribute('[data-dex-no="015"]','aria-label'),/壽星小湘，UR$/);
 await p.click('[data-dex-mode="rarity"]');
 assert.equal(await p.getAttribute('[data-dex-mode="rarity"]','aria-pressed'),'true');
 const titles=await p.locator('.dex__section-title > span').allTextContents();

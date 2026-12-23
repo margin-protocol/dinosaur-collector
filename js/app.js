@@ -1194,7 +1194,7 @@ function dexCard(c) {
   const has = Boolean(state.dex[c.no]);
   const li = document.createElement('li');
   li.className = `dex__card card${has ? ' is-owned' : ''}`;
-  li.dataset.dexNo = c.no; li.tabIndex = 0; li.setAttribute('role', 'button'); li.setAttribute('aria-label', `查看 ${noLabel(c.no)} ${has ? c.name : '尚未收集的小湘'}`);
+  li.dataset.dexNo = c.no; li.tabIndex = 0; li.setAttribute('role', 'button'); li.setAttribute('aria-label', `查看 ${noLabel(c.no)} ${has ? `${c.name}，${c.rarity}` : '尚未收集的小湘'}`);
   li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDexDetail(c.no); } });
   const img = document.createElement('img');
   img.className = `dex__img${has ? '' : ' is-locked'}`;
@@ -1211,6 +1211,11 @@ function dexCard(c) {
   const no = document.createElement('div');
   no.className = 'dex__no';
   no.textContent = noLabel(c.no);
+  if (has) { // 稀有度寫在編號旁邊（健檢 E11，湘 12/23 選 A），跟選陪伴者、選研究搭檔同一種寫法；還沒收集的不寫
+    const rarity = document.createElement('span');
+    rarity.className = 'dex__rarity'; rarity.dataset.rarity = c.rarity; rarity.textContent = c.rarity;
+    no.append(rarity);
+  }
   const name = document.createElement('div');
   name.className = 'dex__name';
   // 名字太長時只在這些地方換行：「・」「，」後面，沒有「・」的在「（」或最後的「小湘」前面（樣式是 keep-all，別處不斷，人名不會切成兩截）
