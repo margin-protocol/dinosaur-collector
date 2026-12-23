@@ -3219,6 +3219,17 @@
         "mushroom",
         "pudding"
       ]
+    },
+    {
+      "no": "160",
+      "name": "缺黃守宮小湘",
+      "like": "果香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "strawberry",
+        "milk",
+        "moon"
+      ]
     }
   ]
 }
