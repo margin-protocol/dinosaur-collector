@@ -727,8 +727,9 @@ export function grantMemorialEgg(state, no, from, now = new Date()) {
 }
 export const openedSinceLoad = (now = Date.now()) => Object.values(TIMED_HIDDEN).some((t) => now >= t);
 const byNo = (a, b) => (typeof a === 'string' && typeof b === 'string' ? Number(a) - Number(b) || a.localeCompare(b) : 0);
+let tableOrder = null; // 居民表在上面就定案了（還沒開放的已經刪掉），排一次就好；光是畫圖鑑就會列出全部居民好幾十遍
 export const CHARACTERS = new Proxy(CHARACTER_TABLE, {
-  ownKeys: (t) => Reflect.ownKeys(t).sort(byNo),
+  ownKeys: (t) => (tableOrder ||= Reflect.ownKeys(t).sort(byNo)),
 });
 // 還沒開放的居民也不留在蛋池裡：每週五上新（湘 12/23），平常先推好、sidePreview 寫那個週五，蛋池照平常寫，時間到才抽得到
 for (const egg of Object.values(EGGS)) for (const no of Object.keys(egg.pool || {})) if (!CHARACTER_TABLE[no]) delete egg.pool[no];

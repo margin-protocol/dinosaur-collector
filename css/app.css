@@ -106,6 +106,8 @@ body:not([data-view="home"]) .scene { filter: brightness(0.4); }
 .dex__count { margin: 0; text-align: center; font-family: var(--font-display); color: var(--rose-metal); letter-spacing: 0.2em; font-size: 14px; }
 .dex__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .dex__card { position: relative; overflow: hidden; padding: 10px 8px 12px; text-align: center; }
+/* 三百張卡同時反光很吃手機：畫面外的卡先不畫、不跑動畫，捲到附近才畫。高度是還沒畫過時的估計值（圖＋編號＋一行名字） */
+.dex__card { content-visibility: auto; contain-intrinsic-height: auto calc(min((100vw - 75px) / 3, 135px) + 26px); }
 .dex__img { width: 100%; aspect-ratio: 1; object-fit: contain; }
 .dex__img.is-locked { filter: brightness(0); opacity: 0.75; }
 .dex__no { display: flex; justify-content: center; align-items: baseline; gap: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--rose-metal); letter-spacing: 0.14em; }
