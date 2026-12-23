@@ -207,6 +207,7 @@ body:not([data-view="home"]) .scene { filter: brightness(0.4); }
 }
 
 .dex__card { cursor: pointer; }
+.dex__card:focus-visible { outline: 2px solid var(--t-accent, var(--bio-cyan)); outline-offset: -3px; } /* 外框畫在卡片內側，之後卡片加 content-visibility 也不會被裁掉 */
 .dex-detail { text-align: center !important; }
 .dex-detail__close { position: absolute; top: 12px; right: 12px; }
 .dex-detail__img { display: block; width: min(56vw, 220px, 32svh); aspect-ratio: 1; margin: 4px auto 6px; object-fit: contain; }
