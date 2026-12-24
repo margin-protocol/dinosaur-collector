@@ -194,6 +194,8 @@
 .xia-day > summary img { object-fit: cover; background: #f3e6d8; border: 1px solid var(--x-gold); }
 .xia-day > summary i { display: grid; place-content: center; border: 1px dashed var(--x-line); color: var(--x-muted); font: 500 13px var(--font-mono); font-style: normal; }
 .xia-day .xia-page { width: calc(100% - 16px); margin: 0 8px 8px; }
+/* 舊家回憶（湘 12/25）：點開是一張米色紙，跟「今天家裡」同一種卡片 */
+.xia-old__page { display: grid; gap: 10px; margin: 0 8px 8px; padding: 12px; border-radius: 12px; background: #fbf3e8; color: #3a2a20; font-size: 14.5px; }
 .xia-more > summary { min-height: 44px; display: flex; align-items: center; margin-top: 6px; cursor: pointer; font: 600 13px var(--font-display); color: var(--x-gold); }
 .xia-more > summary::before { content: "＋"; margin-right: 4px; } .xia-more[open] > summary::before { content: "－"; }
 

@@ -1,5 +1,5 @@
 // 夏宅（棲川夏氏 XS，湘 12/19 企劃，12/24 正式服開放）：正式服走一遍，打工照真實時間 → 前導 → 第一章 → 第一次的解說 → 今天家裡 → 派大哥打工 → 今天的三件事提醒他回來了 → 收東西
-//   → 晚上首頁跳活動卡 → 叫回家吃飯，羈絆滿 100 送卡 → 隔天換一件事、兩個人一起回來 → 測試服才有的「直接看」「直接加滿」「換一件」。預覽：SHOT=檔名開頭 W=390
+//   → 晚上首頁跳活動卡 → 叫回家吃飯，羈絆滿 100 送卡 → 隔天換一件事、兩個人一起回來 → 搬家以後在相簿補寫舊公寓的事 → 測試服才有的「直接看」「直接加滿」「換一件」。預覽：SHOT=檔名開頭 W=390
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const ROOT=path.join(__dirname,'..');
 const TYPES={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.mp3':'audio/mpeg','.woff2':'font/woff2'};
@@ -51,7 +51,7 @@ await p.click('.guide-tip[data-tip="xia"] .guide-tip__ok');await p.waitForTimeou
 let txt=await p.textContent('#xia-root');
 assert.match(txt,/杜今朝/,'大哥入住');assert.equal(await p.locator('.xia-person').count(),2,'小湘＋大哥，二哥還沒回來');
 await shot('home');
-const saved=()=>p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('siang-collector:v1'));return{event:s.xia.event,diary:s.xia.diary,daily:s.xia.daily,mark:s.today?.mark,bond:Object.fromEntries(Object.entries(s.xia.people).map(([k,v])=>[k,v.bond])),dex:Object.keys(s.dex).filter(k=>k.startsWith('XS-')),met:s.dex['XS-002']};});
+const saved=()=>p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('siang-collector:v1'));return{event:s.xia.event,diary:s.xia.diary,daily:s.xia.daily,fund:s.xia.fund,evil:Object.values(s.xia.people).map(v=>v.evil),mark:s.today?.mark,bond:Object.fromEntries(Object.entries(s.xia.people).map(([k,v])=>[k,v.bond])),dex:Object.keys(s.dex).filter(k=>k.startsWith('XS-')),met:s.dex['XS-002']};});
 // 今天家裡（湘 12/24）：一天一件，挑一個人去處理；小湘頭上喊的是今天的事。小湘的卡前導看完就進圖鑑
 await p.waitForSelector('.xia-today');let sv=await saved();assert.deepEqual(sv.dex,['XS-001'],'小湘的卡進圖鑑');assert.equal(sv.event.date,'2026-12-20');
 const cry=await p.evaluate(async(id)=>(await import('/js/xia-events.js')).EVENTS[id].cry,sv.event.id);assert.equal(await p.textContent('.xia-bubble'),cry);
@@ -120,6 +120,16 @@ await p.clock.fastForward('01:01:00');await p.waitForTimeout(1300);await p.click
 for(let i=0;i<20&&!(await isOpen());i++)await p.waitForTimeout(100);await p.click('#chapter-epilogue [data-a="skip"]');await p.waitForTimeout(200);assert.match(await p.textContent('#chapter-epilogue .epi__end-card'),/《大家回來了》夏宅資金 \+\d+、能量 \+20、R 星光糖 \+1/);await shot('back-end',false);await closeTheater();
 assert.equal(await isOpen(),false,'兩個人只演一場');assert.equal(await p.locator('[data-act="collect"]').count(),0);{const d=(await saved()).daily;assert.deepEqual([d.date,d.energy,d.candy],['2026-12-21',20,1]);}
 await p.click('[data-tab="city"]');await p.click('[data-who="xiang"]');assert.match((await p.locator('.xia-job').allTextContents())[6],/能量 \+5、R 星光糖（今天拿滿了）/);await shot('city-2');
+// 舊家回憶（湘 12/25）：搬家以後舊公寓的事不會再發生，沒寫到的在相簿補寫。背景是舊公寓，寫進日記，羈絆、惡值、資金都不動，補完就收起來
+await p.click('[data-tab="album"]');assert.equal(await p.locator('.xia-old').count(),0,'還沒搬家，沒有這一塊');
+await edit((s)=>{const at='2026-12-20T02:00:00Z';s.xia.chapter=5;for(const id of ['cheng','xu','you','lin'])s.xia.people[id]={evil:20,bond:0,meals:0,joined:at};s.xia.event={date:'2026-12-21',id:'roach',pick:'du'};s.xia.diary={noise:{du:at,you:at},landlord:{cheng:at}};});
+await p.reload();await p.waitForSelector('.xia-hero');await p.click('[data-tab="album"]');assert.match(await p.textContent('.xia-old'),/舊家回憶\s*還有 3 篇/);assert.match(await p.textContent('#xia-root'),/小湘的日記\s*3／80/);
+const kept=await saved();await p.click('[data-day="old-landlord"] summary');await p.waitForTimeout(100);assert.equal(await p.locator('[data-recall="landlord"]').count(),2,'只列還沒寫到的人');await shot('old-home');
+for(const [id,who,left] of [['landlord','du',2],['landlord','xu',1],['noise','xiang',0]]){
+  if(!(await p.locator(`[data-recall="${id}"][data-pick="${who}"]`).isVisible()))await p.click(`[data-day="old-${id}"] summary`);
+  await p.click(`[data-recall="${id}"][data-pick="${who}"]`);for(let i=0;i<20&&!(await isOpen());i++)await p.waitForTimeout(100);assert.match(await p.getAttribute('#chapter-epilogue .epi__bg','src'),/bg-room/,'背景是舊公寓');await closeTheater();
+  if(left)assert.match(await p.textContent('.xia-old'),new RegExp(`還有 ${left} 篇`));else assert.equal(await p.locator('.xia-old').count(),0,'補完就收起來');}
+assert.match(await p.textContent('#xia-root'),/小湘的日記\s*6／80/);{const d=await saved();assert.deepEqual([d.bond,d.fund,d.evil,d.dex,d.event],[kept.bond,kept.fund,kept.evil,kept.dex,kept.event],'補寫不給東西');assert.deepEqual(Object.keys(d.diary.noise).sort(),['du','xiang','you']);}
 
 // ── 測試服：打工 60 倍速，多了「直接看」「直接加滿」「換一件」；存檔跟正式服分開
 await p.goto(HOME+'?test');await p.waitForTimeout(1200);

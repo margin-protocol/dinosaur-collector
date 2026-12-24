@@ -7,7 +7,9 @@ import { dayOf, ensureXia, grantCards, houseLevel, outOf } from './xia.js';
 
 export const HANDLE = { bond: 5, evil: 3, xiang: 2 }; // 去處理的人：羈絆 +5（跟一頓家常便飯一樣）、惡值 −3；小湘羈絆 +2。沒處理不扣東西
 const home = (x, id) => Boolean(x.people[id]?.joined);
-export const canHappen = (x, id) => { const e = EVENTS[id]; return Boolean(e) && e.need.every((w) => home(x, w)) && (!e.max || houseLevel(x) <= e.max); };
+const movedOut = (x, id) => houseLevel(x) > (EVENTS[id]?.max || Infinity); // 舊公寓才有的事（max），搬家以後不會再發生
+export const canHappen = (x, id) => { const e = EVENTS[id]; return Boolean(e) && e.need.every((w) => home(x, w)) && !movedOut(x, id); };
+export const houseOf = (x, id) => (movedOut(x, id) ? 1 : houseLevel(x)); // 用哪一間房子當背景：搬家以後重看舊公寓的事，還是舊公寓
 export const seenEnds = (x, id) => Object.keys(x.diary[id] || {}).filter((w) => EVENTS[id]?.picks[w]);
 export const ENDINGS = EVENT_IDS.reduce((n, id) => n + Object.keys(EVENTS[id].picks).length, 0);
 
@@ -49,4 +51,17 @@ export function handle(state, who, now = new Date()) {
   if (p.fund) x.fund += p.fund;
   x.event.pick = who; (x.diary[ev.id] ||= {})[who] = now.toISOString();
   return { id: ev.id, who, bond: HANDLE.bond, evil: x.people[who].evil - before, fund: p.fund || 0, cards: grantCards(state, now) };
+}
+
+// 舊家回憶（湘 12/25：搬家以後日記收不齊，停在 74／80）：舊公寓才有的事，沒寫到的結局在「相簿」補寫。
+// 只收進日記，不加羈絆、不動惡值、不給資金。今天的事剛好是這一件、還沒處理的，先留在「家宅」處理
+export function memories(x, now = new Date()) {
+  const ev = today(x, now);
+  return EVENT_IDS.filter((id) => movedOut(x, id) && !(ev?.id === id && !ev.pick))
+    .map((id) => ({ id, left: Object.keys(EVENTS[id].picks).filter((w) => home(x, w) && !seenEnds(x, id).includes(w)) })).filter((m) => m.left.length);
+}
+export function recall(state, id, who, now = new Date()) {
+  const x = ensureXia(state); if (!memories(x, now).find((m) => m.id === id)?.left.includes(who)) return '這一篇已經在日記裡了。';
+  (x.diary[id] ||= {})[who] = now.toISOString();
+  return { id, who };
 }

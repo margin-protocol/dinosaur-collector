@@ -1,6 +1,6 @@
 // 夏宅「今天家裡」（湘 12/24「補」每日隨機家庭事件）＋羈絆滿 100 送 XS 卡（湘 12/24「好」）
-// 文字：還沒回家的哥哥不能被提到、每件事最少兩個人能選、背景和立繪都在；規則：一天一件、先抽沒發生過的、換人處理才有新結局、滿 100 只送一次卡
-import './_full-roster.mjs'; // XS 居民還沒開放，測試服的名單裡才有
+// 文字：還沒回家的哥哥不能被提到、每件事最少兩個人能選、背景和立繪都在；規則：一天一件、先抽沒發生過的、換人處理才有新結局、80 篇全部收得齊（搬家以後靠舊家回憶）、滿 100 只送一次卡
+import './_full-roster.mjs';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import * as xia from '../js/xia.js';
@@ -61,6 +61,18 @@ all.xia.event = { date: xia.dayOf(T(9)), id: 'rain', pick: null }; const f0 = al
 // 一整年都抽得出來，全部結局都遇得到
 for (let i = 0; i < 400; i++) { const now = new Date(2027, 0, 1 + i, 9); daily.roll(all, now, () => (i * 7 % 10) / 10); const id = all.xia.event.id; const w = Object.keys(EVENTS[id].picks).find((k) => !daily.seenEnds(all.xia, id).includes(k)) || Object.keys(EVENTS[id].picks)[0]; assert.ok(typeof daily.handle(all, w, now) === 'object', `${id} ${w}`); }
 for (const id of EVENT_IDS) if (daily.canHappen(all.xia, id)) assert.equal(daily.seenEnds(all.xia, id).length, Object.keys(EVENTS[id].picks).length, `${EVENTS[id].title}的每個結局都遇得到`);
+// 舊家回憶（湘 12/25：先搬家，日記停在 74／80）：舊公寓才有的事搬家後抽不到，在相簿補寫。補寫不給任何東西，補完整本 80 篇收得齊
+const now = new Date(2028, 1, 10, 9), total = (x) => EVENT_IDS.reduce((n, id) => n + daily.seenEnds(x, id).length, 0); const old2 = EVENT_IDS.filter((id) => EVENTS[id].max);
+assert.deepEqual(daily.memories(s.xia, now), [], '還沒搬家，沒有舊家回憶'); assert.equal(total(all.xia), daily.ENDINGS - old2.reduce((n, id) => n + Object.keys(EVENTS[id].picks).length, 0));
+assert.deepEqual(daily.memories(all.xia, now).map((m) => m.id), old2); assert.equal(daily.houseOf(all.xia, old2[0]), 1, '背景還是舊公寓'); assert.equal(daily.houseOf(all.xia, 'rain'), 4);
+{ // 搬家那天抽到的還沒處理：先在家宅處理（有羈絆），處理完剩下的才放進回憶
+  const mv = structuredClone(all); mv.xia.event = { date: xia.dayOf(now), id: old2[0], pick: null }; assert.ok(!daily.memories(mv.xia, now).some((m) => m.id === old2[0])); assert.equal(typeof daily.recall(mv, old2[0], 'du', now), 'string');
+  assert.equal(daily.handle(mv, 'du', now).bond, daily.HANDLE.bond); assert.ok(!daily.memories(mv.xia, now).find((m) => m.id === old2[0]).left.includes('du'));
+}
+const bare = (st) => { const { diary, ...rest } = structuredClone(st.xia); return { ...structuredClone(st), xia: rest }; }; const beforeRecall = bare(all);
+assert.equal(typeof daily.recall(all, 'fever', 'du', now), 'string', '現在還會發生的事，不能用補的'); assert.equal(typeof daily.recall(all, old2[0], 'nobody', now), 'string');
+for (const { id, left } of daily.memories(all.xia, now)) for (const w of left) { assert.deepEqual(daily.recall(all, id, w, now), { id, who: w }); assert.equal(typeof daily.recall(all, id, w, now), 'string', '同一篇只補一次'); }
+assert.equal(total(all.xia), daily.ENDINGS, '日記收得齊'); assert.deepEqual(daily.memories(all.xia, now), [], '補完就收起來'); assert.deepEqual(bare(all), beforeRecall, '補寫不加羈絆、惡值、資金，也不送卡');
 // 壞存檔不會炸
 const bad = { xia: { chapter: 1, event: { date: 5 }, diary: { roach: 'x', cat: { nobody: 1, du: T(9).toISOString() } } } }; xia.ensureXia(bad); assert.deepEqual(bad.xia.event, { date: '', id: '', pick: null }); assert.deepEqual(Object.keys(bad.xia.diary), ['cat']);
 

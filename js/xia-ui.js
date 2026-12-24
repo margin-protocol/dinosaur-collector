@@ -102,13 +102,13 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
   // 今天家裡（湘 12/24「補」）：每天一件小事，挑一個人去處理，看他怎麼處理。樣式：上面照片、下面米色紙（湘 12/24 選 A）
   const page = (id, w, foot, tag = 'button') => `<${tag} ${tag === 'button' ? 'type="button" ' : ''}class="xia-page" ${tag === 'button' ? `data-event="${id}" data-pick="${w}"` : ''}><img src="${PEOPLE[w].face}" alt="" loading="lazy"><span>${esc(EVENTS[id].picks[w].diary)}<small>${foot}</small></span></${tag}>`;
   const whoWent = (w) => (w === 'xiang' ? '小湘自己去的' : `${PEOPLE[w].short}去的`);
+  const hand = (w, p, attr, no = '') => `<button type="button" class="xia-hand" ${attr} ${no ? 'disabled' : ''}><img src="${PEOPLE[w].face}" alt=""><span><b>${esc(PEOPLE[w].short)}${no ? `<em>${no}</em>` : ''}</b><small>${no === '還沒回家' ? '・・・' : `「${esc(p.say)}」`}</small></span></button>`;
   function todayPanel(s) {
     const ev = daily.today(s, now()); if (!ev) return '';
-    const e = ev.def; const pic = `<div class="xia-today__pic" style="background-image:url('${SCENES[sceneAt(e.scene, xia.houseLevel(s))]}')"><small>今天家裡</small><h2>${esc(e.title)}</h2></div>`;
+    const e = ev.def; const pic = `<div class="xia-today__pic" style="background-image:url('${SCENES[sceneAt(e.scene, daily.houseOf(s, ev.id))]}')"><small>今天家裡</small><h2>${esc(e.title)}</h2></div>`;
     const again = globalThis.__SIANG_TEST__ ? '<button type="button" class="xia-text" data-act="reroll">換一件（測試服才有）</button>' : '';
     const body = ev.pick ? `${page(ev.id, ev.pick, dots('小湘的日記', whoWent(ev.pick), '再看一次'))}<p class="xia-today__ask">明天家裡又會有新的事。日記收在「相簿」。</p>`
-      : `<p class="xia-today__hook">${esc(e.hook)}</p><p class="xia-today__ask">你想交給誰？</p><div class="xia-hands">${Object.entries(e.picks).map(([w, p]) => { const no = daily.cannot(s, w, now());
-        return `<button type="button" class="xia-hand" data-hand="${w}" ${no ? 'disabled' : ''}><img src="${PEOPLE[w].face}" alt=""><span><b>${esc(PEOPLE[w].short)}${no ? `<em>${no}</em>` : ''}</b><small>${no === '還沒回家' ? '・・・' : `「${esc(p.say)}」`}</small></span></button>`; }).join('')}</div>`;
+      : `<p class="xia-today__hook">${esc(e.hook)}</p><p class="xia-today__ask">你想交給誰？</p><div class="xia-hands">${Object.entries(e.picks).map(([w, p]) => hand(w, p, `data-hand="${w}"`, daily.cannot(s, w, now()))).join('')}</div>`;
     return `<section class="xia-today${ev.pick ? ' is-done' : ''}">${pic}<div class="xia-today__body">${body}${again}</div></section>`;
   }
 
@@ -177,17 +177,25 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
 
   function albumTab(s) {
     return `<section class="xia-panel"><h2>家族相簿 <span>${Object.keys(s.album).length}／${Object.keys(ALBUM).length}</span></h2><div class="xia-album">${Object.entries(ALBUM).map(([k, a]) => { const on = s.album[k];
-      return `<div class="xia-photo${on ? ' is-on' : ''}"><b>${on ? esc(a.title) : '・・・'}</b><small>${on ? esc(a.text) : `解鎖：${esc(a.hint)}`}</small></div>`; }).join('')}</div></section>${diaryPanel(s)}`;
+      return `<div class="xia-photo${on ? ' is-on' : ''}"><b>${on ? esc(a.title) : '・・・'}</b><small>${on ? esc(a.text) : `解鎖：${esc(a.hint)}`}</small></div>`; }).join('')}</div></section>${memoryPanel(s)}${diaryPanel(s)}`;
   }
   // 小湘的日記：今天家裡處理過的事都收在這裡，點一篇重看；沒看過的結局是問號
   const openDays = new Set();
+  const faces = (s, id) => { const seen = daily.seenEnds(s, id); return Object.keys(EVENTS[id].picks).map((w) => (seen.includes(w) ? `<img src="${PEOPLE[w].face}" alt="${esc(PEOPLE[w].name)}" loading="lazy">` : '<i>?</i>')).join(''); };
+  // 舊家回憶（湘 12/25）：舊公寓的事搬家後不會再發生，沒寫到的在這裡補寫，都寫完這一塊就收起來
+  function memoryPanel(s) {
+    const list = daily.memories(s, now()); if (!list.length) return '';
+    return `<section class="xia-panel xia-old"><h2>舊家回憶 <span>還有 ${list.reduce((n, m) => n + m.left.length, 0)} 篇</span></h2><p class="xia-note">搬家以後，舊公寓的事不會再發生，小湘都還記得。點開來選一個人，她就補寫進日記。補寫的不會再加羈絆和資金。</p>
+      <div class="xia-days">${list.map(({ id, left }) => `<details class="xia-day" data-day="old-${id}" ${openDays.has(`old-${id}`) ? 'open' : ''}><summary><b>${esc(EVENTS[id].title)}</b><span>${faces(s, id)}</span></summary>
+        <div class="xia-old__page"><p>${esc(EVENTS[id].hook)}</p><p class="xia-today__ask">那天交給誰？</p><div class="xia-hands">${left.map((w) => hand(w, EVENTS[id].picks[w], `data-recall="${id}" data-pick="${w}"`)).join('')}</div></div></details>`).join('')}</div></section>`;
+  }
   function diaryPanel(s) {
     const last = (id) => Object.values(s.diary[id] || {}).sort().pop() || '';
     const days = EVENT_IDS.filter((id) => daily.seenEnds(s, id).length).sort((a, b) => (last(a) < last(b) ? 1 : -1)); const got = days.reduce((n, id) => n + daily.seenEnds(s, id).length, 0);
     const day = (at) => { const d = new Date(at); return `${d.getMonth() + 1}/${d.getDate()}`; };
     return `<section class="xia-panel"><h2>小湘的日記 <span>${got}／${daily.ENDINGS}</span></h2><p class="xia-note">${days.length ? '家裡每天發生的事，小湘都寫下來了。同一件事下次換人去處理，就是另外一篇。' : '還沒有寫。到「家宅」看看今天家裡怎麼了。'}</p>
       ${days.length ? `<div class="xia-days">${days.map((id) => { const seen = daily.seenEnds(s, id);
-        return `<details class="xia-day" data-day="${id}" ${openDays.has(id) ? 'open' : ''}><summary><b>${esc(EVENTS[id].title)}</b><span>${Object.keys(EVENTS[id].picks).map((w) => (seen.includes(w) ? `<img src="${PEOPLE[w].face}" alt="${esc(PEOPLE[w].name)}" loading="lazy">` : '<i>?</i>')).join('')}</span></summary>${seen.map((w) => page(id, w, dots(day(s.diary[id][w]), whoWent(w), '再看一次'))).join('')}</details>`; }).join('')}</div>` : ''}</section>`;
+        return `<details class="xia-day" data-day="${id}" ${openDays.has(id) ? 'open' : ''}><summary><b>${esc(EVENTS[id].title)}</b><span>${faces(s, id)}</span></summary>${seen.map((w) => page(id, w, dots(day(s.diary[id][w]), whoWent(w), '再看一次'))).join('')}</details>`; }).join('')}</div>` : ''}</section>`;
   }
 
   function render() {
@@ -214,11 +222,17 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     if (b.dataset.chapter) { await play(chapterStory(Number(b.dataset.chapter))); return; }
     if (b.dataset.story) { await play(personalStory(b.dataset.story)); return; }
     if (b.dataset.bond) { await play(bondStory(b.dataset.bond, level())); return; }
-    if (b.dataset.event) { await play(eventStory(b.dataset.event, b.dataset.pick, level())); return; }
+    if (b.dataset.event) { await play(eventStory(b.dataset.event, b.dataset.pick, daily.houseOf(view(), b.dataset.event))); return; }
+    if (b.dataset.recall) {
+      const t = await save((st) => ({ r: daily.recall(st, b.dataset.recall, b.dataset.pick, now()) })); const r = resultOf(t, 'r');
+      render(); if (typeof r === 'string') { toast(r); return; }
+      if (r) { await play(eventStory(r.id, r.who, daily.houseOf(view(), r.id))); toast('小湘把這一篇補寫進日記了。'); }
+      return;
+    }
     if (b.dataset.hand) {
       const t = await save((st) => ({ r: daily.handle(st, b.dataset.hand, now()) })); const r = resultOf(t, 'r');
       if (typeof r === 'string') { toast(r); return; }
-      if (r) { render(); await play(eventStory(r.id, r.who, level())); toast(`${PEOPLE[r.who].name}：羈絆 +${r.bond}${r.evil ? `、惡值 ${r.evil}` : ''}${r.fund ? `，夏宅資金 +${r.fund}` : ''}`); await celebrate(r.cards); }
+      if (r) { render(); await play(eventStory(r.id, r.who, daily.houseOf(view(), r.id))); toast(`${PEOPLE[r.who].name}：羈絆 +${r.bond}${r.evil ? `、惡值 ${r.evil}` : ''}${r.fund ? `，夏宅資金 +${r.fund}` : ''}`); await celebrate(r.cards); }
       return;
     }
     if (b.dataset.fill) { // 測試服：真的把羈絆加滿
