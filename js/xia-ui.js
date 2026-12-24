@@ -99,7 +99,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
       <span class="xia-meter">惡值 ${evilBar(p.evil)} <i>${p.evil}</i></span><span class="xia-meter">${bond}</span></div></div>`;
   }
 
-  // 今天家裡（湘 12/24「補」）：每天一件小事，挑一個人去處理，看他怎麼處理。樣式 A 照片＋米色紙／B 深色面板／C 日記頁（湘挑；測試可用 __XIA_TODAY 切換）
+  // 今天家裡（湘 12/24「補」）：每天一件小事，挑一個人去處理，看他怎麼處理。樣式：上面照片、下面米色紙（湘 12/24 選 A）
   const page = (id, w, foot, tag = 'button') => `<${tag} ${tag === 'button' ? 'type="button" ' : ''}class="xia-page" ${tag === 'button' ? `data-event="${id}" data-pick="${w}"` : ''}><img src="${PEOPLE[w].face}" alt="" loading="lazy"><span>${esc(EVENTS[id].picks[w].diary)}<small>${foot}</small></span></${tag}>`;
   const whoWent = (w) => (w === 'xiang' ? '小湘自己去的' : `${PEOPLE[w].short}去的`);
   function todayPanel(s) {
@@ -109,7 +109,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     const body = ev.pick ? `${page(ev.id, ev.pick, dots('小湘的日記', whoWent(ev.pick), '再看一次'))}<p class="xia-today__ask">明天家裡又會有新的事。日記收在「相簿」。</p>`
       : `<p class="xia-today__hook">${esc(e.hook)}</p><p class="xia-today__ask">你想交給誰？</p><div class="xia-hands">${Object.entries(e.picks).map(([w, p]) => { const no = daily.cannot(s, w, now());
         return `<button type="button" class="xia-hand" data-hand="${w}" ${no ? 'disabled' : ''}><img src="${PEOPLE[w].face}" alt=""><span><b>${esc(PEOPLE[w].short)}${no ? `<em>${no}</em>` : ''}</b><small>${no === '還沒回家' ? '・・・' : `「${esc(p.say)}」`}</small></span></button>`; }).join('')}</div>`;
-    return `<section class="xia-today${ev.pick ? ' is-done' : ''}" data-look="${globalThis.__XIA_TODAY || 'a'}">${pic}<div class="xia-today__body">${body}${again}</div></section>`;
+    return `<section class="xia-today${ev.pick ? ' is-done' : ''}">${pic}<div class="xia-today__body">${body}${again}</div></section>`;
   }
 
   function homeTab(s) {

@@ -160,7 +160,7 @@
 .xia-photo:not(.is-on) { background: rgba(0,0,0,.2); color: var(--x-muted); border-left-color: var(--x-line); }
 .xia-photo small { font-size: 12px; line-height: 1.5; }
 
-/* 今天家裡（湘 12/24「補」）：每天一件小事，挑一個人去處理。A 照片＋米色紙（預設）；B、C 給湘挑，選好就把另外兩種拿掉 */
+/* 今天家裡（湘 12/24「補」，樣式選 A）：上面照片、下面米色紙。每天一件小事，挑一個人去處理 */
 .xia-today { border-radius: 16px; overflow: hidden; border: 1px solid #8a6848; background: #fbf3e8; color: #3a2a20; box-shadow: 0 8px 22px rgba(0,0,0,.25); }
 .xia-today__pic { position: relative; display: grid; align-content: end; height: 132px; padding: 12px 14px; background: #3a2a20 center 60%/cover no-repeat; color: #fff8ec; isolation: isolate; }
 .xia-today__pic::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(30,18,10,.05) 20%, rgba(30,18,10,.78)); }
@@ -196,24 +196,6 @@
 .xia-day .xia-page { width: calc(100% - 16px); margin: 0 8px 8px; }
 .xia-more > summary { min-height: 44px; display: flex; align-items: center; margin-top: 6px; cursor: pointer; font: 600 13px var(--font-display); color: var(--x-gold); }
 .xia-more > summary::before { content: "＋"; margin-right: 4px; } .xia-more[open] > summary::before { content: "－"; }
-/* B 深色面板：小張照片在左邊，跟其他面板同一套 */
-.xia-today[data-look="b"] { display: grid; gap: 10px; padding: 14px; border-color: var(--x-line); background: linear-gradient(180deg, var(--x-panel2), var(--x-panel)); color: var(--x-ink); }
-.xia-today[data-look="b"] .xia-today__pic { height: 84px; padding: 10px 12px; border-radius: 12px; }
-.xia-today[data-look="b"] .xia-today__body { padding: 0; }
-.xia-today[data-look="b"] .xia-today__ask, .xia-today[data-look="b"] .xia-text { color: var(--x-gold); }
-.xia-today[data-look="b"] .xia-hand { border-color: rgba(226,184,119,.4); background: rgba(0,0,0,.22); }
-.xia-today[data-look="b"] .xia-hand :is(small, em) { color: var(--x-muted); }
-/* C 日記頁：橫線紙（一行 28px，字坐在線上），人排成一排 */
-.xia-today[data-look="c"] { border-color: #d9c2a2; background: linear-gradient(90deg, transparent 21px, #e5a8a0 21px 22px, transparent 22px), repeating-linear-gradient(180deg, transparent 0 27px, #e2d5c0 27px 28px) 0 12px, #fffaf0; }
-.xia-today[data-look="c"] .xia-today__pic { height: auto; padding: 12px 16px 0 34px; background: none !important; color: #3a2a20; line-height: 28px; }
-.xia-today[data-look="c"] .xia-today__pic::before { display: none; }
-.xia-today[data-look="c"] .xia-today__pic small { color: #9a6a42; text-shadow: none; line-height: 28px; } .xia-today[data-look="c"] .xia-today__pic h2 { text-shadow: none; line-height: 28px; }
-.xia-today[data-look="c"] .xia-today__body { gap: 0; padding: 0 14px 12px 34px; }
-.xia-today[data-look="c"] .xia-today__body > p { line-height: 28px; }
-.xia-today[data-look="c"] .xia-hands { grid-template-columns: repeat(3, 1fr); margin: 14px 0 14px -6px; } .xia-today[data-look="c"] .xia-hands:has(> :nth-child(4)) { grid-template-columns: 1fr 1fr; }
-.xia-today[data-look="c"] .xia-hand { grid-template-columns: 1fr; justify-items: center; align-content: start; padding: 8px 6px; text-align: center; }
-.xia-today[data-look="c"] .xia-hand img { width: 60px; height: 60px; } .xia-today[data-look="c"] .xia-hand b { justify-content: center; flex-wrap: wrap; } .xia-today[data-look="c"] .xia-hand small { font-size: 12px; text-indent: 0; }
-.xia-today[data-look="c"] .xia-page { margin-top: 14px; }
 
 /* 首頁右側捷徑＋傍晚活動卡（湘 12/19 選 B1） */
 .home-event--xia .home-event__seal { background: #6a4a30; color: #fbe3b8; }
