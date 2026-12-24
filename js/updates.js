@@ -33,7 +33,10 @@ export async function loadChangelog() {
 }
 
 // 還沒看過的版本。新玩家不顯示，直接記成已看過；已經在玩、但還沒有紀錄的玩家顯示最新一版
-export function unseen(list, { returning = false, storage = localStorage } = {}) {
+export const unseen = (list, opts) => unseenAll(list, opts).slice(0, 3); // 跳出來的只放最新三筆
+// 大事：寫了 big 的條目（true＝用標題，或寫一句短的）；bigUntil＝過了就不再提（有期限的活動）
+export const bigNews = (list) => list.filter((e) => e.big && !(Date.parse(e.bigUntil || '') <= now()));
+export function unseenAll(list, { returning = false, storage = localStorage } = {}) {
   if (!list.length) return [];
   let seen = null; try { seen = storage.getItem(SEEN_KEY); } catch {}
   if (seen === NEW_PLAYER || (!seen && !returning)) { markSeen(list, storage); return []; }
@@ -41,7 +44,7 @@ export function unseen(list, { returning = false, storage = localStorage } = {})
   const i = list.findIndex((e) => e.version === seen);
   let at = NaN; try { at = Date.parse(storage.getItem(SEEN_AT_KEY) || ''); } catch {}
   const openedSince = (e) => Date.parse(e.from || '') > at; // 上次看的時候還沒出現，後來時間到了
-  return list.filter((e, n) => visibleEntry(e) && (i < 0 || n < i || openedSince(e))).slice(0, 3);
+  return list.filter((e, n) => visibleEntry(e) && (i < 0 || n < i || openedSince(e)));
 }
 const now = () => (serverTime ? serverTime.serverMs + Date.now() - serverTime.deviceMs : Date.now()); // 手機時間不準也照伺服器的
 // 湘 11/27：只有測試服（?test）看得到的更新寫 "test": true，一般玩家的更新公告和更新紀錄都不顯示；正式開放時再另寫一筆

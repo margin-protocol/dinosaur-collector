@@ -89,7 +89,7 @@ import { DAILY_XP, GROWTH_XP, GROWTH_ENERGY, XP_PER_LEVEL, playerLevel, rankTitl
 import * as install from './install.js';
 import { CHARACTER_REPORTS, SERIES_REPORTS } from './errand-copy.js';
 import { PLACES, HOME_TASKS, STORIES, errandSlots, errandSlotHint, depart, collect, recall, busyNos, awayNos, returned, isBack, hasAffinity, storyFor, fmtLeft, tossCard, CARD_RECYCLE } from './errands.js';
-import { watchForUpdates, loadChangelog, unseen, markSeen, noteNewPlayer, serverTime, visibleEntry } from './updates.js';
+import { watchForUpdates, loadChangelog, unseen, unseenAll, bigNews, markSeen, noteNewPlayer, serverTime, visibleEntry } from './updates.js';
 import * as events from './events.js';
 import * as side from './side.js';
 import * as titles from './titles.js';
@@ -4651,11 +4651,12 @@ function renderErrands() {
     const place = errandChoice.place; const max = place ? 2 : 1;
     const info = place ? PLACES[place] : HOME_TASKS[errandChoice.task];
     const fav = place ? info.affinity.map(sr => SERIES[sr]?.short).filter(Boolean).join('、') : '';
+    const busy = new Set([...busyNos(state), ...battle.battleNos(state), ...lab.labNos(state)]); // 研究室調配中的也不能出門
+    errandPicked = errandPicked.filter(no => !busy.has(no)); // 選好之後才派去討伐的，不留著
     const story = storyFor(errandPicked);
     $('errand-pick-hint').textContent = place
       ? `${info.emoji} ${info.name}（${info.hours} 小時）：選 1～2 位。★ 是${fav}系列，特別喜歡這裡，帶回的東西更多。${place === 'faraway' ? '縣市小湘遠行會帶回家鄉明信片，偶爾撿到縣市蛋（先找還沒遇過的縣市，都收齊了就隨機帶一顆；每天最多一顆）。' : ''}${errandPicked.length === 2 ? (story ? (state.errands.stories[story.id] ? `（這組會發生「${story.title}」）` : '（這組好像會發生什麼事…）') : '' ) : ''}`
       : `${info.emoji} ${info.name}（${info.hours} 小時）：${info.desc}。選一位。`;
-    const busy = new Set([...busyNos(state), ...battle.battleNos(state), ...lab.labNos(state)]); // 研究室調配中的也不能出門
     const owned = Object.keys(CHARACTERS).filter(no => state.dex[no]);
     owned.sort((a, b) => (place ? Number(hasAffinity(place, b)) - Number(hasAffinity(place, a)) : 0));
     $('errand-siangs').replaceChildren(...owned.map(no => {
@@ -4830,7 +4831,7 @@ async function collectErrand(id) {
 $('errand-go').addEventListener('click', async () => {
   if (!errandChoice || !errandPicked.length) return;
   const choice = { ...errandChoice, nos: [...errandPicked] };
-  const t = await updateState(current => { const r = depart(current, choice); return typeof r === 'string' ? { error: r } : { errand: r }; });
+  const t = await updateState(current => { const r = depart(current, { ...choice, busy: battle.battleNos(current) }); return typeof r === 'string' ? { error: r } : { errand: r }; });
   state = t.state;
   if (t.result.error) { $('errand-status').textContent = t.result.error; return; }
   const e = t.result.errand; const names = e.nos.map(no => CHARACTERS[no].name).join('和');
@@ -4866,6 +4867,17 @@ function fillWhatsNew(entries, freshVersions = new Set()) {
     box.append(date, h, ul); return box;
   }));
 }
+// 隔很久回來（MASTER AUDIT MA-11）：只跳最新三筆，下面寫還有幾筆，並列出這段時間開的大事（changelog 寫 big 的）
+function fillWhatsMore(list, shown) {
+  const box = $('whats-new-more'); const rest = unseenAll(list, { returning: isReturning() }).filter(e => !shown.includes(e));
+  box.hidden = !rest.length; if (!rest.length) return;
+  const big = bigNews(rest).slice(0, 6);
+  $('whats-new-big').hidden = !big.length;
+  $('whats-new-big').replaceChildren(...big.map(e => Object.assign(document.createElement('li'), { textContent: e.big === true ? e.title : e.big })));
+  $('whats-new-lead').textContent = big.length ? '你不在的時候，還多了這些' : '';
+  $('whats-new-all').textContent = `還有 ${rest.length} 筆更新，全部看看`;
+  $('whats-new-all').onclick = () => { $('whats-new').close(); $('open-updates').click(); };
+}
 async function showWhatsNew(tries = 0, got = null) {
   if (navigator.webdriver && !window.__testWhatsNew && !window.__testBuild) return; // 自動化測試不跳更新內容
   const list = got || await loadChangelog(); // 等別的視窗關掉再試的時候，用剛剛讀到的那份，不要每 4 秒重抓一次整份紀錄
@@ -4877,7 +4889,7 @@ async function showWhatsNew(tries = 0, got = null) {
   if (!fresh.length) return;
   if (!state.seenIntro || popupBusy()) { if (tries < 30) setTimeout(() => void showWhatsNew(tries + 1, list), 4000); return; }
   $('whats-new-title').textContent = '更新了什麼';
-  fillWhatsNew(fresh);
+  fillWhatsNew(fresh); fillWhatsMore(list, fresh);
   $('whats-new').showModal();
   $('whats-new-ok').onclick = () => { markSeen(list); $('updates-new').hidden = true; $('whats-new').close(); };
   $('whats-new').addEventListener('cancel', () => { markSeen(list); $('updates-new').hidden = true; }, { once: true });
@@ -4887,13 +4899,13 @@ $('close-whats-new').addEventListener('click', () => $('whats-new-ok').click());
 $('open-updates').addEventListener('click', async () => {
   $('function-center').close();
   // 先打開視窗再讀紀錄：網路慢的時候不會在別的視窗打開後才突然跳出來
-  $('whats-new-title').textContent = '更新紀錄';
+  $('whats-new-title').textContent = '更新紀錄'; $('whats-new-more').hidden = true;
   $('whats-new-list').replaceChildren(Object.assign(document.createElement('p'), { textContent: '讀取中……' }));
   $('whats-new').showModal(); $('whats-new').scrollTop = 0;
   let list = [];
   try { list = await loadChangelog(); } catch {}
   if (!$('whats-new').open) return;
-  const fresh = new Set(unseen(list, { returning: isReturning() }).map(e => e.version));
+  const fresh = new Set(unseenAll(list, { returning: isReturning() }).map(e => e.version));
   if (list.length) fillWhatsNew(list.filter(visibleEntry), fresh);
   else $('whats-new-list').replaceChildren(Object.assign(document.createElement('p'), { textContent: '更新紀錄暫時讀不到，等一下再試試看。' }));
   const done = () => { if (list.length) markSeen(list); $('updates-new').hidden = true; };
@@ -5517,7 +5529,7 @@ const enemyArt = (id, cls = '') => {
   if (e?.trait) box.append(Object.assign(document.createElement('i'), { className: 'enemy-art__trait', textContent: e.trait.icon }));
   return box;
 };
-const allBusy = () => new Set([...busyNos(state), ...battle.battleNos(state), ...lab.labNos(state)]); // 研究室調配中的也不能討伐
+function allBusy() { return new Set([...busyNos(state), ...battle.battleNos(state), ...lab.labNos(state)]); } // 研究室調配中的也不能討伐
 function showErrandTab(tab) {
   for (const t of ['errand', 'battle', 'kitchen', 'atlas']) { $(`tab-${t}`).setAttribute('aria-selected', String(tab === t)); $(`${t}-pane`).hidden = tab !== t; }
   $('errand-title').textContent = { battle: '討伐', kitchen: '小湘廚房', atlas: '羈絆與插畫圖鑑' }[tab] || '派小湘出門';
@@ -5993,8 +6005,8 @@ function sideSkillShort(skill, eff) {
   if (skill === 'unanswered' && eff.out) return `✉️ ${CHARACTERS[eff.out].name}會被信堆埋住`;
   if (skill === 'fade' && eff.low) return `🖋️ ${CHARACTERS[eff.low].name}會慢慢變淡`;
   if (skill === 'smileFix' && eff.low) return `☺ ${CHARACTERS[eff.low].name}會被帶去校正`;
-  const short = { loudest: ' −15%', signedAway: '：羈絆技能料理稱號不算', rename: ' −10%', noBond: '：羈絆不算', sanction: '：掉落減半', silence: '：技能料理信物不算', price: `：${cutN} 位 −30%`, selective: `：${cutN} 位 −20%`, fad: `：${cutN} 位不算戰力`, clearcut: '：同系列、羈絆不算',
-    retain: `：${cutN} 位戰力減半`, clause: '：羈絆不算', stamp: `：${cutN} 位 −30%`, mass: '：同系列不算、−10%', noanswer: '：技能料理信物不算', nav: ' −15%', dark: ' −20%', role: '：羈絆技能料理信物不算' };
+  const short = { loudest: ' −15%', signedAway: '：羈絆技能料理稱號不算', rename: ' −10%', noBond: '：羈絆不算', sanction: '：掉落減半', silence: '：技能料理稱號不算', price: `：${cutN} 位 −30%`, selective: `：${cutN} 位 −20%`, fad: `：${cutN} 位不算戰力`, clearcut: '：同系列、羈絆不算',
+    retain: `：${cutN} 位戰力減半`, clause: '：羈絆不算', stamp: `：${cutN} 位 −30%`, mass: '：同系列不算、−10%', noanswer: '：技能料理稱號不算', nav: ' −15%', dark: ' −20%', role: '：羈絆技能料理稱號不算' };
   return `⚔️ ${k.name}${short[skill] || ''}`;
 }
 // ── 主線／副本分頁（湘 11/27 選 A）。停在哪一頁只存在這支手機
@@ -6797,7 +6809,7 @@ const epilogue = createEpilogueTheater({dialog:$('chapter-epilogue'),onActivity:
 { const play = epilogue.play; epilogue.play = (...args) => { const ok = play(...args); if (ok) void markStory(); return ok; }; } // 看劇場算今天的「故事」
 // 骰命之書（湘 11/29）：劇場借尾聲劇場的舞台播，關掉劇場就回副本畫面
 diceBook = latePage('dice', './dice-ui.js', (m) => m.createDiceBook({
-  root: $('dice-root'), getState: () => state, toast, goIncubate: () => showView('incubate'), onBond: queueBondUps,
+  root: $('dice-root'), getState: () => state, toast, goIncubate: () => showView('incubate'), goTide: () => showView('tide'), onBond: queueBondUps,
   update: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
   playTheater: (id, done) => { if (!epilogue.play(id)) return done(); $('chapter-epilogue').addEventListener('close', () => done(), { once: true }); },
 }));
@@ -7413,7 +7425,7 @@ function todayItems() {
   if (on('errand') && owned) {
     const back = returned(state).length; const free = errandSlots(state) - (state.errands?.active?.length || 0);
     if (back) add('adventure', 'errand-back', '有人從外面回來了', `${back} 趟，收下帶回來的東西`, openErrands, 'urgent');
-    else if (free > 0) add('adventure', 'errand', '派一位居民出門', `還可以派 ${free} 趟`, openErrands);
+    else if (free > 0 && Object.keys(state.dex).some(no => CHARACTERS[no] && !allBusy().has(no))) add('adventure', 'errand', '派一位居民出門', `還可以派 ${free} 趟`, openErrands);
   }
   if (on('battle') && owned) {
     const backs = (state.battle?.active || []).filter(a => battle.isBack(a)).length; const wildLeft = (state.battle?.wild?.list || []).filter(w => !w.defeated).length;

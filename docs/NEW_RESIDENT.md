@@ -85,6 +85,8 @@ NO=118 W=360,430 SHOT=/mnt/project-files/previews/new-118/dex node tests/residen
 
 （單獨跑 .cjs 要先 `python3 -m http.server 8000`，並設 `CHROMIUM_PATH=/opt/pw-browsers/chromium`；用 `node tests/run.mjs 名字` 跑就都不用管）
 
+**照身分分類的名單**（12/24 健檢，最容易漏）：名字有「ㄊㄧ」→ js/side.js `TI_FRIENDS`；貓、狗、爬蟲 → `ANIMAL_CATS`／`ANIMAL_DOGS`／`ANIMAL_REPTILES`；法律系ㄊㄧ → `LAW_WITNESS`。支線破解和隱藏成就看這些名單，`node tests/content-links.mjs` 會擋ㄊㄧ和爬蟲。
+
 舊角色有些格子放在別的檔案，列在 residents-all.mjs 的 LEGACY 裡；**新角色不要加進 LEGACY**，該填的就填。
 
 ## 6. 給湘看、上線

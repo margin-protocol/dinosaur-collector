@@ -2,7 +2,6 @@
 // @day 2026-12-24
 import assert from 'node:assert/strict';
 import { newSave, reopen } from './_node-save.mjs';
-import { known } from './_known.mjs';
 const { CHARACTERS, EGGS } = await import('../js/eggs.js');
 const battle = await import('../js/battle.js');
 const errands = await import('../js/errands.js');
@@ -37,11 +36,11 @@ const recipe = RECIPES.find((r) => !r.bond && !r.story && r.members.every((n) =>
   assert.equal(typeof battle.startBattle(s, 'mochi', [recipe.members[0], '004', '005'], { rand: () => 0, busy: errands.busyNos(s) }), 'string', '調配中不能討伐');
   await same(s, '調配');
 }
-await known('MA-01', async () => { // 出門沒有擋討伐中的居民
+{ // 討伐中不能出門（MA-01）
   const s = await player(TEAM);
   assert.ok(typeof battle.startBattle(s, 'mochi', TEAM, { rand: () => 0 }) !== 'string');
   assert.equal(typeof errands.depart(s, { place: 'park', nos: ['001'], busy: battle.battleNos(s) }), 'string', '討伐中的居民還能出門');
-});
+}
 
 // ── 討伐 → 食材 → 點菜 → 好感；徽章 → 特訓 ──
 {

@@ -5,6 +5,7 @@ import { IS_TEST } from './test-server.js';
 import { CHARACTERS, thumbSources, loadWithFallback } from './eggs.js';
 import { BOOK, ABILITIES, CLASSES, COVER, ENCOUNTERS, LAYERS, HATCH, FINAL, PAGES, PAGE_ORDER, ITEMS, WITNESS_TITLE, MAP, BAG, BAG_SIZE, SKILLS, FOES, ROOMS, MYSTERY, SCENES, DAILY, DAILY_FOSSILS, SIDES } from './dice-data.js';
 import * as dice from './dice.js';
+import { tideOn } from './tide.js';
 import { bookTogether, walkHome } from './together.js';
 import { todayKey } from './wishes.js';
 import { openingStory, encounterStory, hatchStory, pageStory, libraryStory, noticeStory, interludeFor, interludeStory, sideStory } from './dice-theater.js';
@@ -24,7 +25,7 @@ const OPENING_KEY = 'siang-collector:dice-opening:v1';
 const openingSeen = () => { try { return localStorage.getItem(OPENING_KEY) === '1'; } catch { return false; } };
 const markOpening = () => { try { localStorage.setItem(OPENING_KEY, '1'); } catch {} };
 
-export function createDiceBook({ root, getState, update, playTheater, toast = () => {}, goIncubate = () => {}, onBond = () => {} }) {
+export function createDiceBook({ root, getState, update, playTheater, toast = () => {}, goIncubate = () => {}, goTide = () => {}, onBond = () => {} }) {
   let mode = null; let pick = []; let filter = 'all'; let busy = false; let lastResult = null; let finalNote = ''; let sel = null; let note = ''; let scoutFx = false;
 
   const st = () => getState();
@@ -66,12 +67,12 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     return `<header class="dice-cover">
         <img class="dice-cover__egg" src="assets/eggs/dice/shell.webp" alt="">
         <small>異世 ${BOOK.code}・跑團副本</small><h1>${BOOK.name}《${BOOK.title}》</h1><p class="dice-cover__quote">${esc(BOOK.quote)}</p>
-        <p class="dice-period">${open ? '開放到 12/31（四）23:59' : '《以龍之名》已經闔上了・下一個故事準備中'}</p>
+        <p class="dice-period">${open ? '開放到 12/31（四）23:59' : tideOn() ? '已經闔上了・第二本《潮汐之下》開了' : '《以龍之名》已經闔上了・下一個故事準備中'}</p>
         <button type="button" class="dice-pv" data-act="pv"><span aria-hidden="true">▶</span>看宣傳影片</button>
       </header>
       <section class="dice-panel dice-panel--start">
         ${r ? `<p class="dice-lead">書還翻在<b>${r.at === 'E13' ? '最後一格' : esc(ENCOUNTERS[r.at].title)}</b>。同行：${r.team.map(nameOf).map(esc).join('、')}</p><button type="button" class="dice-primary" data-act="resume">繼續翻頁</button>`
-        : !open ? `<p class="dice-lead">這個故事已經結束了。翻過的命運書頁、遇見的居民和稱號都會一直留著，可以隨時回來重看。</p>`
+        : !open ? `<p class="dice-lead">這個故事已經結束了。翻過的命運書頁、遇見的居民和稱號都會一直留著，可以隨時回來重看。${tideOn() ? '接下來的故事在霧汐鎮。' : ''}</p>${tideOn() ? '<button type="button" class="dice-primary" data-act="tide">翻開《潮汐之下》</button>' : ''}`
         : short ? `<p class="dice-lead"><b class="dice-need">翻開這本書需要 ${dice.TEAM_SIZE} 位居民</b>${short < dice.TEAM_SIZE ? `你現在有 ${dice.TEAM_SIZE - short} 位，` : '你身邊還沒有居民，'}再孵出 ${short} 位就能出發。開場故事現在就能看。</p><button type="button" class="dice-primary" data-act="incubate">去培育</button>`
         : `<p class="dice-lead">選三位同行者，帶${'零一二三四五六七八九'[BOOK.candles]}盞燭火走進地城。每個遭遇選一種做法、擲一顆二十面骰，加上能力加值，大於等於「難度」就成功。失敗會熄掉一盞燭火，全部熄了，這本書就會先闔上。路上可以自己選岔路、進小房間找道具，每位職業還有一招，一趟能用一次。</p>${tixHtml()}<button type="button" class="dice-primary" data-act="start" ${Number.isFinite(dice.tixLeft(st())) && dice.tixLeft(st()) <= 0 ? 'disabled' : ''}>${d().runs ? '再翻一次' : '翻開書'}</button>`}
         ${open && !short ? dailyHtml() : ''}
@@ -80,7 +81,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
       ${sidesHtml()}
       <section class="dice-panel dice-panel--pages"><h2>命運書頁 <span>${seen.length}／${PAGE_ORDER.length}</span></h2>
         <div class="dice-pages">${pages}</div>
-        <p class="dice-note">${all ? `已拿到稱號「${WITNESS_TITLE.name}」。` : `每一頁第一次翻到：化石 ${dice.PAGE_FOSSILS}＋骰命蛋 1 顆。八頁收齊：稱號「${WITNESS_TITLE.name}」＋圖書館劇場。`}每天第一趟走完必給骰命蛋 1 顆（新頁首翻那趟也算，不重複給），之後每走完一趟有 ${pct(dice.EGG_CHANCE)} 機率再拿一顆。</p>
+        <p class="dice-note">${all ? `已拿到稱號「${WITNESS_TITLE.name}」。` : !open ? `翻到過 ${seen.length} 頁。` : `每一頁第一次翻到：化石 ${dice.PAGE_FOSSILS}＋骰命蛋 1 顆。八頁收齊：稱號「${WITNESS_TITLE.name}」＋圖書館劇場。`}${open ? `每天第一趟走完必給骰命蛋 1 顆（新頁首翻那趟也算，不重複給），之後每走完一趟有 ${pct(dice.EGG_CHANCE)} 機率再拿一顆。` : ''}</p>
         <p class="dice-note">走到最後一格的那一刻，會遇見<b>初生之翼・小龍</b>${d().hatched ? '（已相遇）' : ''}。走過 ${d().runs || 0} 趟。</p>
       </section>`;
   }
@@ -537,6 +538,7 @@ export function createDiceBook({ root, getState, update, playTheater, toast = ()
     if (act === 'cover') { mode = 'cover'; lastResult = null; return render(); }
     if (act === 'opening') { const n = lacking(); await theater(openingStory(d().team || [], { closeLabel: '回到封面', ...(n ? { endNote: `再孵出 ${n} 位居民，就能翻開第一頁。` } : {}) })); markOpening(); return; }
     if (act === 'incubate') { goIncubate(); return; }
+    if (act === 'tide') { goTide(); return; }
     if (act === 'pv') { openPv(); return; }
     if (act === 'library') { await theater(libraryStory()); return; }
     if (act === 'notice') { await theater(noticeStory(d().team || [])); return; }

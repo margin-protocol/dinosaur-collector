@@ -820,6 +820,11 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 #residents > :not(#residents-list) { flex-shrink:0; }
 #residents #residents-list { min-height:0; flex:1 1 auto; }
 
+.whats-new__more { margin:4px 0 14px; padding-top:12px; border-top:1px solid var(--t-line, #f6ede61f); text-align:left; font-size:13px; }
+.whats-new__more p { margin:0 0 4px; font-family:var(--font-display); }
+.whats-new__more p:empty { display:none; }
+.whats-new__more ul { margin:0 0 10px; padding-left:1.2em; line-height:1.8; }
+.whats-new__more .btn { width:100%; min-height:44px; }
 .whats-new__heading { position:sticky; top:-24px; z-index:2; padding:12px 0; background:var(--t-panel); text-align:left; }
 .whats-new__heading .close-button { flex:none; min-width:44px; min-height:44px; }
 /* LV5 bonds share opaque theme surfaces, with touch-size actions and wrapping names. */

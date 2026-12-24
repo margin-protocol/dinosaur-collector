@@ -162,7 +162,8 @@ export const isBack = (errand, now = Date.now()) => Date.parse(errand.until) <= 
 export const returned = (state, now = Date.now()) => (state.errands?.active || []).filter((e) => isBack(e, now));
 
 // 出發：回傳錯誤訊息字串，或 errand 物件
-export function depart(state, { place, task, nos }, now = new Date(), rand = Math.random) {
+// busy：正在討伐的居民（battle.js battleNos），這裡不能自己讀 battle.js（會互相 import）
+export function depart(state, { place, task, nos, busy: fighting = [] }, now = new Date(), rand = Math.random) {
   const er = ensureErrands(state);
   const spot = PLACES[place]; const job = HOME_TASKS[task];
   if (!spot && !job) return '要去哪裡呢？';
@@ -170,8 +171,8 @@ export function depart(state, { place, task, nos }, now = new Date(), rand = Mat
   if (!nos.length) return '先選一位小湘。';
   if (nos.length > (job ? 1 : 2)) return job ? '在家幫忙一次一位就好。' : '一次最多兩位一起出門。';
   if (nos.some((no) => !state.dex?.[no])) return '還沒遇見的小湘不能派出去。';
-  const busy = busyNos(state);
-  if (nos.some((no) => busy.has(no))) return '她已經在忙了。';
+  const busy = new Set([...busyNos(state), ...fighting]);
+  const tied = nos.find((no) => busy.has(no)); if (tied) return `${CHARACTERS[tied]?.name || '她'}已經在忙了。`;
   if (er.active.length >= errandSlots(state)) return `同時最多 ${errandSlots(state)} 趟，等她們回來吧。${errandSlotHint(state)}`;
 
   const hours = (spot || job).hours * (spot ? 1 - (Number(state.title?.buff?.errand) || 0) : 1); // 旅行類稱號：出門時間 −5%（顧蛋、寫紙條不算）
