@@ -726,9 +726,10 @@ export function grantMemorialEgg(state, no, from, now = new Date()) {
   return true;
 }
 export const openedSinceLoad = (now = Date.now()) => Object.values(TIMED_HIDDEN).some((t) => now >= t);
-const byNo = (a, b) => (typeof a === 'string' && typeof b === 'string' ? Number(a) - Number(b) || a.localeCompare(b) : 0);
+const byNo = (a, b) => (typeof a === 'string' && typeof b === 'string' ? Number(a) - Number(b) || (a < b ? -1 : Number(a > b)) : 0); // 編號只有大寫英數和 -，直接比就好；localeCompare 第一次用要先載入整套中文排序，開機會慢
+let tableOrder = null; // 居民表在上面就定案了（還沒開放的已經刪掉），排一次就好；光是畫圖鑑就會列出全部居民好幾十遍
 export const CHARACTERS = new Proxy(CHARACTER_TABLE, {
-  ownKeys: (t) => Reflect.ownKeys(t).sort(byNo),
+  ownKeys: (t) => (tableOrder ||= Reflect.ownKeys(t).sort(byNo)),
 });
 // 還沒開放的居民也不留在蛋池裡：每週五上新（湘 12/23），平常先推好、sidePreview 寫那個週五，蛋池照平常寫，時間到才抽得到
 for (const egg of Object.values(EGGS)) for (const no of Object.keys(egg.pool || {})) if (!CHARACTER_TABLE[no]) delete egg.pool[no];
@@ -942,6 +943,8 @@ export function characterSources(image) {
 export function thumbSources(image) {
   return [`assets/characters/thumb/${image}.webp`, ...characterSources(image)];
 }
+// 敵人、首頁活動卡、章節橫幅的小圖（同一支工具做的）：assets/enemies/… → assets/enemies/thumb/…
+export const smallArt = (path) => path.replace(/^assets\/(enemies|events|scene)\/(?!thumb\/)/, '$&thumb/');
 // 點開大圖：先放格子裡已經有的小圖，原圖下載好再換上去，中間不會空一塊
 export function loadFull(img, image) {
   loadWithFallback(img, thumbSources(image));

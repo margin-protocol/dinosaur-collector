@@ -228,12 +228,3 @@ export function setupOcean({ $, getState, commit, todayKey, test = false, toast,
     body.scrollTop = 0;
   };
 }
-
-// 功能中心的小字：今天有沒有瓶子
-export function oceanSub(state, today, test) {
-  const next = nextBottle(state, today, { test });
-  if (next?.ready) return '岸邊漂來一個瓶子';
-  if (next?.wait === 'answer') return '上一封信還沒回';
-  if (!next) return '十三封信都收到了';
-  return '明天會漂來下一封信';
-}

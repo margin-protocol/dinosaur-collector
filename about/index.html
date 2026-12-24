@@ -17,9 +17,20 @@
 <meta name="theme-color" content="#fbf1f3">
 <link rel="icon" href="../assets/icons/siang-icon-v2-192.png" type="image/png">
 <link rel="apple-touch-icon" href="../assets/icons/siang-icon-v2-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&display=swap">
+<!-- FONTS -->
+<link rel="preload" href="fonts/noto-serif-tc.400-1.5431f8bf.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cormorant-garamond.500-600-1.b0660c54.woff2" as="font" type="font/woff2" crossorigin>
+<style>/* tools/build-fonts.py 產生的，不要手改 */
+@font-face{font-family:"Noto Serif TC";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/noto-serif-tc.400-1.5431f8bf.woff2) format("woff2");unicode-range:U+20-7e,U+a0,U+a9,U+b7,U+d7,U+2013-2014,U+2018-2019,U+201c-201d,U+2026,U+2192,U+2197,U+25b6,U+3001-3002,U+3008-3011,U+30fb,U+4e00-4e01,U+4e03,U+4e09-4e0b,U+4e0d,U+4e16,U+4e3b,U+4e4b,U+4e5f,U+4e86,U+4e8b-4e8c,U+4e92,U+4e94,U+4ea6,U+4eab,U+4eba,U+4ec0,U+4ee3,U+4ee5,U+4ef6,U+4efb,U+4f10,U+4f4d,U+4f5c,U+4f60,U+4f86,U+4fbf,U+4fdd,U+4fe1,U+500b,U+5011,U+5019,U+5047,U+505c,U+5098,U+50b3,U+50cf,U+5148-5149,U+514d,U+5152,U+5165,U+5168,U+516b,U+5176,U+518d,U+51ac,U+51dd,U+51fa,U+51fd,U+5206-5207,U+5217,U+521d,U+5225,U+5229,U+5230,U+5236,U+526f,U+5275,U+5287,U+52a0,U+52d5,U+52f5,U+5316,U+5341,U+5354,U+5361,U+5377,U+539f,U+53bb,U+53c8,U+53d7,U+53e3,U+53e6,U+53ea-53ec,U+53ef,U+53f3,U+5403-5404,U+5408,U+540c-540d,U+544a,U+5473,U+547d,U+548c,U+5492,U+5546,U+555f,U+559a,U+559d,U+5668,U+56de,U+5712,U+5716,U+5718,U+5728,U+5730,U+57ce,U+5834,U+58a8,U+5916,U+591a,U+591c,U+5927,U+5929,U+5931,U+593e,U+5979,U+597d,U+5999,U+59cb,U+5b50,U+5b57-5b58,U+5b78,U+5b88-5b89,U+5b8c,U+5b9a,U+5ba3-5ba4,U+5bb6,U+5bc6,U+5be1,U+5beb,U+5bf6,U+5c01,U+5c0f,U+5c31,U+5c40,U+5c45,U+5c6c,U+5c94,U+5de5,U+5df1-5df2,U+5e02-5e03,U+5e2d,U+5e36,U+5e74,U+5e7e,U+5e8f,U+5e97,U+5ea6-5ea7,U+5eda,U+5f0f,U+5f35,U+5f69,U+5f71,U+5f8c,U+5f9e,U+5fc3,U+6025,U+6027,U+606f,U+60a8,U+60c5,U+60f3,U+611b,U+611f,U+6162,U+61c9,U+61f7,U+6210-6211,U+6216,U+6230,U+6232,U+623f-6240,U+6247,U+624b,U+624d,U+6253,U+627e,U+628a,U+6293,U+62cd,U+62db,U+62fe,U+6301,U+6311,U+63a5,U+63a8,U+63db,U+64bf,U+64c1,U+64f2,U+652f,U+6536,U+653e,U+6545,U+6551,U+6558,U+6587,U+65b9,U+65bc,U+65c5,U+65e5,U+661f,U+662f,U+6642,U+6676,U+66f4,U+66f8,U+66ff-6700,U+6703,U+6709,U+672c,U+6750,U+676f,U+6905,U+696d,U+6a02,U+6a23,U+6a5f,U+6b21,U+6b62-6b63,U+6b65,U+6b78,U+6b7b,U+6bba,U+6bcf,U+6c11,U+6c23,U+6c34,U+6c5f,U+6c92,U+6cd5,U+6ce8,U+6d3b,U+6d3e,U+6d77,U+6d88,U+6e56,U+6e58,U+6eab,U+6eff,U+700f,U+7063,U+706b,U+70ba,U+7121,U+7167,U+71b1,U+71d9,U+71ed,U+7247,U+7260,U+7269,U+734e,U+7368,U+73a9,U+73bb,U+73c0,U+73fe,U+7406,U+7425,U+7483,U+74f6,U+751f,U+7528,U+754c,U+7559,U+756b,U+7570,U+75d5,U+767c,U+767e,U+7684,U+76d2,U+76db,U+76de,U+76e1,U+76f8,U+770b,U+77f3,U+79d8,U+7a0b,U+7a2e,U+7acb,U+7ae0,U+7b2c,U+7b46,U+7b49,U+7ba1,U+7bc0,U+7cfb,U+7d44,U+7d46,U+7d50,U+7dda,U+7e23,U+7e7c,U+7e8c,U+7f3a,U+7f88,U+7f8e,U+7ffb-7ffc,U+8001,U+8005,U+800c,U+8056,U+805e,U+8077,U+807d,U+80fd,U+81ea,U+81fa,U+8207,U+8216,U+822c,U+8272,U+8336,U+8349,U+838a,U+8393,U+83ab,U+843d,U+8457,U+85cf,U+8655,U+8679,U+86cb,U+884c,U+885b,U+8863,U+88ab,U+88dd,U+88e1,U+898b,U+89bd,U+89c0,U+89d2,U+89f8,U+8a00,U+8a08,U+8a0a,U+8a0e,U+8a18,U+8a2d,U+8a95,U+8a9e,U+8aaa,U+8acb,U+8b77,U+8b8a,U+8b93,U+8c93,U+8d0f,U+8d70,U+8d77,U+8dd1,U+8ddf,U+8def,U+8f09,U+8fce,U+9001,U+9003,U+9019-901a,U+9023,U+9032,U+9047,U+904a-904b,U+904e,U+9078,U+9080,U+9084,U+908a,U+90a3,U+90fd,U+91cf,U+91d1,U+9304,U+932f,U+93ae,U+9451,U+9577,U+9580,U+958b,U+9593,U+95dc,U+9650,U+966a,U+967d,U+968a,U+96a8,U+96b1,U+96e2,U+96e8,U+96ea,U+96f6-96f7,U+9748,U+9762,U+97f3,U+97ff,U+9801,U+9810,U+982d,U+9846,U+984c,U+98df,U+9935,U+9ab0,U+9b27,U+9b42,U+9cf4,U+9ebc,U+9ede,U+9f8d,U+ff01,U+ff08-ff09,U+ff0b-ff0c,U+ff0e,U+ff1a-ff1b,U+ff1f}
+@font-face{font-family:"Noto Serif TC";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/noto-serif-tc.400-2.2c87e9d6.woff2) format("woff2");unicode-range:U+4e2d,U+5077,U+5200,U+5348,U+56db,U+5947,U+599d,U+5b75,U+6599,U+7a7a,U+7d05,U+8b5a,U+9031,U+96c6,U+ff5c}
+@font-face{font-family:"Noto Serif TC";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/noto-serif-tc.500-1.af4b628b.woff2) format("woff2");unicode-range:U+20-7e,U+a0,U+a9,U+b7,U+d7,U+2013-2014,U+2018-2019,U+201c-201d,U+2026,U+3001-3002,U+3008-3011,U+30fb,U+4e00,U+4e16,U+4e3b,U+4e4b,U+4eba,U+4ee5,U+4f10,U+5011,U+5077,U+5149,U+51ac,U+51fa,U+5200,U+5230,U+52d5,U+5408,U+540d,U+547d,U+548c,U+58a8,U+5916,U+5929,U+5947,U+599d,U+5b75,U+5c0f,U+5c45,U+624b,U+652f,U+6536,U+653e,U+6599,U+65e5,U+66f8,U+6709,U+672c,U+6a5f,U+6c11,U+6d3b,U+6e58,U+7167,U+7406,U+751f,U+754c,U+756b,U+7570,U+7684,U+7a7a,U+7d05,U+7dda,U+8207,U+86cb,U+8863,U+8a0e,U+8b5a,U+8d70,U+8d77,U+9031,U+9084,U+9580,U+9593,U+96c6,U+9762,U+9801,U+9ab0,U+9f8d,U+ff01,U+ff08-ff09,U+ff0c,U+ff0e,U+ff1a-ff1b,U+ff1f}
+@font-face{font-family:"Noto Serif TC";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/noto-serif-tc.500-2.4a6daa35.woff2) format("woff2");unicode-range:U+2192,U+2197,U+25b6,U+4e01,U+4e03,U+4e09-4e0b,U+4e0d,U+4e2d,U+4e5f,U+4e86,U+4e8b-4e8c,U+4e92,U+4e94,U+4ea6,U+4eab,U+4ec0,U+4ee3,U+4ef6,U+4efb,U+4f4d,U+4f5c,U+4f60,U+4f86,U+4fbf,U+4fdd,U+4fe1,U+500b,U+5019,U+5047,U+505c,U+5098,U+50b3,U+50cf,U+5148,U+514d,U+5152,U+5165,U+5168,U+516b,U+5176,U+518d,U+51dd,U+51fd,U+5206-5207,U+5217,U+521d,U+5225,U+5229,U+5236,U+526f,U+5275,U+5287,U+52a0,U+52f5,U+5316,U+5341,U+5348,U+5354,U+5361,U+5377,U+539f,U+53bb,U+53c8,U+53d7,U+53e3,U+53e6,U+53ea-53ec,U+53ef,U+53f3,U+5403-5404,U+540c,U+544a,U+5473,U+5492,U+5546,U+555f,U+559a,U+559d,U+5668,U+56db,U+56de,U+5712,U+5716,U+5718,U+5728,U+5730,U+57ce,U+5834,U+591a,U+591c,U+5927,U+5931,U+593e,U+5979,U+597d,U+5999,U+59cb,U+5b50,U+5b57-5b58,U+5b78,U+5b88-5b89,U+5b8c,U+5b9a,U+5ba3-5ba4,U+5bb6,U+5bc6,U+5be1,U+5beb,U+5bf6,U+5c01,U+5c31,U+5c40,U+5c6c,U+5c94,U+5de5,U+5df1-5df2,U+5e02-5e03,U+5e2d,U+5e36,U+5e74,U+5e7e,U+5e8f,U+5e97,U+5ea6-5ea7,U+5eda,U+5f0f,U+5f35,U+5f69,U+5f71,U+5f8c,U+5f9e,U+5fc3,U+6025,U+6027,U+606f,U+60a8,U+60c5,U+60f3,U+611b,U+611f,U+6162,U+61c9,U+61f7,U+6210-6211,U+6216,U+6230,U+6232,U+623f-6240,U+6247,U+624d,U+6253,U+627e,U+628a,U+6293,U+62cd,U+62db,U+62fe,U+6301,U+6311,U+63a5,U+63a8,U+63db,U+64bf,U+64c1,U+64f2,U+6545,U+6551,U+6558,U+6587,U+65b9,U+65bc,U+65c5,U+661f,U+662f,U+6642,U+6676,U+66f4,U+66ff-6700,U+6703,U+6750,U+676f,U+6905,U+696d,U+6a02,U+6a23,U+6b21,U+6b62-6b63,U+6b65,U+6b78,U+6b7b,U+6bba,U+6bcf,U+6c23,U+6c34,U+6c5f,U+6c92,U+6cd5,U+6ce8,U+6d3e,U+6d77,U+6d88,U+6e56,U+6eab,U+6eff,U+700f,U+7063,U+706b,U+70ba,U+7121,U+71b1,U+71d9,U+71ed,U+7247,U+7260,U+7269,U+734e,U+7368,U+73a9,U+73bb,U+73c0,U+73fe,U+7425,U+7483,U+74f6,U+7528,U+7559,U+75d5,U+767c,U+767e,U+76d2,U+76db,U+76de,U+76e1,U+76f8,U+770b,U+77f3,U+79d8,U+7a0b,U+7a2e,U+7acb,U+7ae0,U+7b2c,U+7b46,U+7b49,U+7ba1,U+7bc0,U+7cfb,U+7d44,U+7d46,U+7d50,U+7e23,U+7e7c,U+7e8c,U+7f3a,U+7f88,U+7f8e,U+7ffb-7ffc,U+8001,U+8005,U+800c,U+8056,U+805e,U+8077,U+807d,U+80fd,U+81ea,U+81fa,U+8216,U+822c,U+8272,U+8336,U+8349,U+838a,U+8393,U+83ab,U+843d,U+8457,U+85cf,U+8655,U+8679,U+884c,U+885b,U+88ab,U+88dd,U+88e1,U+898b,U+89bd,U+89c0,U+89d2,U+89f8,U+8a00,U+8a08,U+8a0a,U+8a18,U+8a2d,U+8a95,U+8a9e,U+8aaa,U+8acb,U+8b77,U+8b8a,U+8b93,U+8c93,U+8d0f,U+8dd1,U+8ddf,U+8def,U+8f09,U+8fce,U+9001,U+9003,U+9019-901a,U+9023,U+9032,U+9047,U+904a-904b,U+904e,U+9078,U+9080,U+908a,U+90a3,U+90fd,U+91cf,U+91d1,U+9304,U+932f,U+93ae,U+9451,U+9577,U+958b,U+95dc,U+9650,U+966a,U+967d,U+968a,U+96a8,U+96b1,U+96e2,U+96e8,U+96ea,U+96f6-96f7,U+9748,U+97f3,U+97ff,U+9810,U+982d,U+9846,U+984c,U+98df,U+9935,U+9b27,U+9b42,U+9cf4,U+9ebc,U+9ede,U+ff0b,U+ff5c}
+@font-face{font-family:"Noto Serif TC";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/noto-serif-tc.700-1.149eea2b.woff2) format("woff2");unicode-range:U+20-7e,U+a0,U+a9,U+b7,U+d7,U+2013-2014,U+2018-2019,U+201c-201d,U+2026,U+3001-3002,U+3008-3011,U+30fb,U+4e0b,U+4e2d,U+4e94,U+5230,U+52d5,U+5377,U+56db,U+652f,U+653e,U+672c,U+6d3b,U+7dda,U+884c,U+9031-9032,U+958b,U+ff01,U+ff08-ff09,U+ff0c,U+ff0e,U+ff1a-ff1b,U+ff1f}
+@font-face{font-family:"Noto Serif TC";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/noto-serif-tc.700-2.dd47a129.woff2) format("woff2");unicode-range:U+2192,U+2197,U+25b6,U+4e00-4e01,U+4e03,U+4e09-4e0a,U+4e0d,U+4e16,U+4e3b,U+4e4b,U+4e5f,U+4e86,U+4e8b-4e8c,U+4e92,U+4ea6,U+4eab,U+4eba,U+4ec0,U+4ee3,U+4ee5,U+4ef6,U+4efb,U+4f10,U+4f4d,U+4f5c,U+4f60,U+4f86,U+4fbf,U+4fdd,U+4fe1,U+500b,U+5011,U+5019,U+5047,U+505c,U+5077,U+5098,U+50b3,U+50cf,U+5148-5149,U+514d,U+5152,U+5165,U+5168,U+516b,U+5176,U+518d,U+51ac,U+51dd,U+51fa,U+51fd,U+5200,U+5206-5207,U+5217,U+521d,U+5225,U+5229,U+5236,U+526f,U+5275,U+5287,U+52a0,U+52f5,U+5316,U+5341,U+5348,U+5354,U+5361,U+539f,U+53bb,U+53c8,U+53d7,U+53e3,U+53e6,U+53ea-53ec,U+53ef,U+53f3,U+5403-5404,U+5408,U+540c-540d,U+544a,U+5473,U+547d,U+548c,U+5492,U+5546,U+555f,U+559a,U+559d,U+5668,U+56de,U+5712,U+5716,U+5718,U+5728,U+5730,U+57ce,U+5834,U+58a8,U+5916,U+591a,U+591c,U+5927,U+5929,U+5931,U+593e,U+5947,U+5979,U+597d,U+5999,U+599d,U+59cb,U+5b50,U+5b57-5b58,U+5b75,U+5b78,U+5b88-5b89,U+5b8c,U+5b9a,U+5ba3-5ba4,U+5bb6,U+5bc6,U+5be1,U+5beb,U+5bf6,U+5c01,U+5c0f,U+5c31,U+5c40,U+5c45,U+5c6c,U+5c94,U+5de5,U+5df1-5df2,U+5e02-5e03,U+5e2d,U+5e36,U+5e74,U+5e7e,U+5e8f,U+5e97,U+5ea6-5ea7,U+5eda,U+5f0f,U+5f35,U+5f69,U+5f71,U+5f8c,U+5f9e,U+5fc3,U+6025,U+6027,U+606f,U+60a8,U+60c5,U+60f3,U+611b,U+611f,U+6162,U+61c9,U+61f7,U+6210-6211,U+6216,U+6230,U+6232,U+623f-6240,U+6247,U+624b,U+624d,U+6253,U+627e,U+628a,U+6293,U+62cd,U+62db,U+62fe,U+6301,U+6311,U+63a5,U+63a8,U+63db,U+64bf,U+64c1,U+64f2,U+6536,U+6545,U+6551,U+6558,U+6587,U+6599,U+65b9,U+65bc,U+65c5,U+65e5,U+661f,U+662f,U+6642,U+6676,U+66f4,U+66f8,U+66ff-6700,U+6703,U+6709,U+6750,U+676f,U+6905,U+696d,U+6a02,U+6a23,U+6a5f,U+6b21,U+6b62-6b63,U+6b65,U+6b78,U+6b7b,U+6bba,U+6bcf,U+6c11,U+6c23,U+6c34,U+6c5f,U+6c92,U+6cd5,U+6ce8,U+6d3e,U+6d77,U+6d88,U+6e56,U+6e58,U+6eab,U+6eff,U+700f,U+7063,U+706b,U+70ba,U+7121,U+7167,U+71b1,U+71d9,U+71ed,U+7247,U+7260,U+7269,U+734e,U+7368,U+73a9,U+73bb,U+73c0,U+73fe,U+7406,U+7425,U+7483,U+74f6,U+751f,U+7528,U+754c,U+7559,U+756b,U+7570,U+75d5,U+767c,U+767e,U+7684,U+76d2,U+76db,U+76de,U+76e1,U+76f8,U+770b,U+77f3,U+79d8,U+7a0b,U+7a2e,U+7a7a,U+7acb,U+7ae0,U+7b2c,U+7b46,U+7b49,U+7ba1,U+7bc0,U+7cfb,U+7d05,U+7d44,U+7d46,U+7d50,U+7e23,U+7e7c,U+7e8c,U+7f3a,U+7f88,U+7f8e,U+7ffb-7ffc,U+8001,U+8005,U+800c,U+8056,U+805e,U+8077,U+807d,U+80fd,U+81ea,U+81fa,U+8207,U+8216,U+822c,U+8272,U+8336,U+8349,U+838a,U+8393,U+83ab,U+843d,U+8457,U+85cf,U+8655,U+8679,U+86cb,U+885b,U+8863,U+88ab,U+88dd,U+88e1,U+898b,U+89bd,U+89c0,U+89d2,U+89f8,U+8a00,U+8a08,U+8a0a,U+8a0e,U+8a18,U+8a2d,U+8a95,U+8a9e,U+8aaa,U+8acb,U+8b5a,U+8b77,U+8b8a,U+8b93,U+8c93,U+8d0f,U+8d70,U+8d77,U+8dd1,U+8ddf,U+8def,U+8f09,U+8fce,U+9001,U+9003,U+9019-901a,U+9023,U+9047,U+904a-904b,U+904e,U+9078,U+9080,U+9084,U+908a,U+90a3,U+90fd,U+91cf,U+91d1,U+9304,U+932f,U+93ae,U+9451,U+9577,U+9580,U+9593,U+95dc,U+9650,U+966a,U+967d,U+968a,U+96a8,U+96b1,U+96c6,U+96e2,U+96e8,U+96ea,U+96f6-96f7,U+9748,U+9762,U+97f3,U+97ff,U+9801,U+9810,U+982d,U+9846,U+984c,U+98df,U+9935,U+9ab0,U+9b27,U+9b42,U+9cf4,U+9ebc,U+9ede,U+9f8d,U+ff0b,U+ff5c}
+@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/cormorant-garamond.500-600-1.b0660c54.woff2) format("woff2");unicode-range:U+20-7e,U+a0-b4,U+b6-ff,U+131,U+152-153,U+2bb-2bc,U+2c6,U+2da,U+2dc,U+304,U+308,U+2000-200d,U+2010-2015,U+2018-201a,U+201c-201e,U+2020-2022,U+2026-2029,U+202f-2030,U+2032-2033,U+2039-203a,U+2042-2044,U+205f-2060,U+2063,U+20ac,U+2122,U+2191,U+2193,U+2212,U+feff}
+@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/cormorant-garamond.500-600-1.b0660c54.woff2) format("woff2");unicode-range:U+20-7e,U+a0-b4,U+b6-ff,U+131,U+152-153,U+2bb-2bc,U+2c6,U+2da,U+2dc,U+304,U+308,U+2000-200d,U+2010-2015,U+2018-201a,U+201c-201e,U+2020-2022,U+2026-2029,U+202f-2030,U+2032-2033,U+2039-203a,U+2042-2044,U+205f-2060,U+2063,U+20ac,U+2122,U+2191,U+2193,U+2212,U+feff}
+</style>
+<!-- /FONTS -->
 <style>
 :root{
   --bg:#fbf1f3; --bg2:#f6e3e8; --card:#fffafb; --ink:#4a2b35; --soft:#815d69; --line:#ecd0d8;
@@ -186,9 +197,9 @@ footer .latin{font-family:var(--latin);letter-spacing:.2em}
     <p class="hero__en">BETWEEN THE PAGES</p>
   </div>
   <div class="hero__cast" aria-hidden="true">
-    <img class="c1" src="../assets/characters/mo-001-wen-zhishui.webp" alt="" width="1024" height="1024">
-    <img class="c2" src="../assets/characters/siang-001-hd/idle-open.webp" alt="" width="1254" height="1254">
-    <img class="c3" src="../assets/characters/siang-117-haitang-bride.webp" alt="" width="1024" height="1024">
+    <img class="c1" src="cast/wen-zhishui.webp" alt="" width="680" height="680">
+    <img class="c2" src="cast/siang.webp" alt="" width="860" height="860" fetchpriority="high">
+    <img class="c3" src="cast/haitang-bride.webp" alt="" width="680" height="680">
   </div>
   <div class="wrap hero__lead">
     <p class="quote">故事之外，亦有生活。</p>
@@ -244,16 +255,16 @@ footer .latin{font-family:var(--latin);letter-spacing:.2em}
         <h3>小湘們</h3>
         <p>草莓、雨傘、夜貓、臺灣每個縣市、各種天氣和節日……一百多位小湘，各有各的個性和小故事。</p>
         <div class="strip" aria-hidden="true">
-          <span><img src="../assets/characters/siang-002-strawberry.webp" alt="" loading="lazy" width="1024" height="1024"></span>
-          <span><img src="../assets/characters/siang-003-umbrella.webp" alt="" loading="lazy" width="1024" height="1024"></span>
-          <span><img src="../assets/characters/siang-044-cat.webp" alt="" loading="lazy" width="1024" height="1024"></span>
-          <span><img src="../assets/characters/siang-004-nightowl.webp" alt="" loading="lazy" width="1024" height="1024"></span>
-          <span><img src="../assets/characters/siang-025-nantou.webp" alt="" loading="lazy" width="1024" height="1024"></span>
-          <span><img src="../assets/characters/siang-055-bunny.webp" alt="" loading="lazy" width="1024" height="1024"></span>
-          <span><img src="../assets/characters/siang-051-dino.webp" alt="" loading="lazy" width="1024" height="1024"></span>
-          <span><img src="../assets/characters/siang-016-taipei.webp" alt="" loading="lazy" width="1024" height="1024"></span>
-          <span><img src="../assets/characters/siang-076-starry-library.webp" alt="" loading="lazy" width="1024" height="1024"></span>
-          <span><img src="../assets/characters/siang-049-fox.webp" alt="" loading="lazy" width="1024" height="1024"></span>
+          <span><img src="../assets/characters/thumb/siang-002-strawberry.webp" alt="" loading="lazy" width="300" height="300"></span>
+          <span><img src="../assets/characters/thumb/siang-003-umbrella.webp" alt="" loading="lazy" width="300" height="300"></span>
+          <span><img src="../assets/characters/thumb/siang-044-cat.webp" alt="" loading="lazy" width="300" height="300"></span>
+          <span><img src="../assets/characters/thumb/siang-004-nightowl.webp" alt="" loading="lazy" width="300" height="300"></span>
+          <span><img src="../assets/characters/thumb/siang-025-nantou.webp" alt="" loading="lazy" width="300" height="300"></span>
+          <span><img src="../assets/characters/thumb/siang-055-bunny.webp" alt="" loading="lazy" width="300" height="300"></span>
+          <span><img src="../assets/characters/thumb/siang-051-dino.webp" alt="" loading="lazy" width="300" height="300"></span>
+          <span><img src="../assets/characters/thumb/siang-016-taipei.webp" alt="" loading="lazy" width="300" height="300"></span>
+          <span><img src="../assets/characters/thumb/siang-076-starry-library.webp" alt="" loading="lazy" width="300" height="300"></span>
+          <span><img src="../assets/characters/thumb/siang-049-fox.webp" alt="" loading="lazy" width="300" height="300"></span>
         </div>
       </article>
       <article class="world world--mo">
@@ -261,12 +272,12 @@ footer .latin{font-family:var(--latin);letter-spacing:.2em}
         <h3>墨衣、紅妝與刀光</h3>
         <p>第一扇被推開的門。寡言的墨衣護衛聞止水，和江湖裡各懷心事的人們，正在書頁的另一邊。</p>
         <div class="strip" aria-hidden="true">
-          <span><img src="../assets/characters/mo-003-you-weichi.webp" alt="" loading="lazy" width="1024" height="1024"></span>
-          <span><img src="../assets/characters/mo-004-xu-tingyun.webp" alt="" loading="lazy" width="1024" height="1024"></span>
-          <span><img src="../assets/characters/mo-005-du-jinzhao.webp" alt="" loading="lazy" width="1024" height="1024"></span>
-          <span><img src="../assets/characters/mo-006-cheng-buyan.webp" alt="" loading="lazy" width="1024" height="1024"></span>
-          <span><img src="../assets/characters/mo-007-lin-yanhui.webp" alt="" loading="lazy" width="1024" height="1024"></span>
-          <span><img src="../assets/characters/mo-008-jian-muyang.webp" alt="" loading="lazy" width="1024" height="1024"></span>
+          <span><img src="../assets/characters/thumb/mo-003-you-weichi.webp" alt="" loading="lazy" width="300" height="300"></span>
+          <span><img src="../assets/characters/thumb/mo-004-xu-tingyun.webp" alt="" loading="lazy" width="300" height="300"></span>
+          <span><img src="../assets/characters/thumb/mo-005-du-jinzhao.webp" alt="" loading="lazy" width="300" height="300"></span>
+          <span><img src="../assets/characters/thumb/mo-006-cheng-buyan.webp" alt="" loading="lazy" width="300" height="300"></span>
+          <span><img src="../assets/characters/thumb/mo-007-lin-yanhui.webp" alt="" loading="lazy" width="300" height="300"></span>
+          <span><img src="../assets/characters/thumb/mo-008-jian-muyang.webp" alt="" loading="lazy" width="300" height="300"></span>
         </div>
       </article>
     </div>
@@ -281,7 +292,7 @@ footer .latin{font-family:var(--latin);letter-spacing:.2em}
       <p class="lede">主線之外，書頁之間也正發生別的故事。</p>
     </div>
     <article class="event event--winter" id="event-nl">
-      <img class="event__kv" src="../assets/events/nl/key-visual.webp" alt="冬日奇譚 主視覺：聖誕小湘坐在郵筒旁吃布丁" loading="lazy" width="1600" height="900" style="object-position:62% 42%">
+      <img class="event__kv" src="../assets/events/nl/key-visual.webp" srcset="events/winter-1120.webp 1120w, ../assets/events/nl/key-visual.webp 1672w" sizes="(max-width:719px) 92vw, 1000px" alt="冬日奇譚 主視覺：聖誕小湘坐在郵筒旁吃布丁" loading="lazy" width="1600" height="900" style="object-position:62% 42%">
       <div class="event__body">
         <span class="event__status" id="nl-status">12/20（日）中午 12:00 開跑</span>
         <h3>冬日奇譚<span class="event__tag">EVENT 002</span></h3>
@@ -298,7 +309,7 @@ footer .latin{font-family:var(--latin);letter-spacing:.2em}
       </div>
     </article>
     <article class="event event--weather" id="event-weather">
-      <img class="event__kv" src="../assets/events/side/weather-key.webp" alt="本週支線《偷走天空的人》主視覺" loading="lazy" width="1600" height="900">
+      <img class="event__kv" src="../assets/events/side/weather-key.webp" srcset="events/weather-1120.webp 1120w, ../assets/events/side/weather-key.webp 1600w" sizes="(max-width:719px) 92vw, 1000px" alt="本週支線《偷走天空的人》主視覺" loading="lazy" width="1600" height="900">
       <div class="event__body">
         <span class="event__status" id="weather-status">12/21（一）開放</span>
         <h3>偷走天空的人<span class="event__tag">本週支線</span></h3>
@@ -314,7 +325,7 @@ footer .latin{font-family:var(--latin);letter-spacing:.2em}
       </div>
     </article>
     <article class="event event--dragon" id="event-dragon">
-      <img class="event__kv" src="../assets/scene/dice/lair.webp" alt="異世・骰命之書《以龍之名》的龍穴" loading="lazy" width="1200" height="900">
+      <img class="event__kv" src="../assets/scene/dice/lair.webp" srcset="events/lair-1120.webp 1120w, ../assets/scene/dice/lair.webp 1200w" sizes="(max-width:719px) 92vw, 1000px" alt="異世・骰命之書《以龍之名》的龍穴" loading="lazy" width="1200" height="900">
       <div class="event__body">
         <span class="event__status" id="dragon-status">開放到 12/31（四）23:59</span>
         <h3>以龍之名<span class="event__tag">異世・骰命之書</span></h3>
@@ -354,9 +365,9 @@ footer .latin{font-family:var(--latin);letter-spacing:.2em}
     <!-- 贊助（請寶寶工作室喝杯茶）：跟遊戲裡的入口一起打開（拿掉 hidden） -->
     <div id="support" class="support" hidden>
       <div class="support__faces" aria-hidden="true">
-        <span><img src="../assets/characters/siang-078-cat-cafe.webp" alt="" loading="lazy"></span>
-        <span><img src="../assets/characters/siang-086-overtime-pibao.webp" alt="" loading="lazy"></span>
-        <span><img src="../assets/characters/siang-087-crashing-debao.webp" alt="" loading="lazy"></span>
+        <span><img src="../assets/characters/thumb/siang-078-cat-cafe.webp" alt="" loading="lazy" width="300" height="300"></span>
+        <span><img src="../assets/characters/thumb/siang-086-overtime-pibao.webp" alt="" loading="lazy" width="300" height="300"></span>
+        <span><img src="../assets/characters/thumb/siang-087-crashing-debao.webp" alt="" loading="lazy" width="300" height="300"></span>
       </div>
       <p class="support__title">請寶寶工作室喝杯茶</p>
       <p class="support__sub">支持我們繼續寫下一頁</p>
@@ -410,5 +421,7 @@ footer .latin{font-family:var(--latin);letter-spacing:.2em}
     links.forEach(function (a) { var s = document.getElementById(a.dataset.sec); if (s) io.observe(s); });
   })();
 </script>
+<!-- 之後換活動加了新的字、還沒重做字型檔時（python3 tools/build-fonts.py fonts-about），用同一套字型補上 -->
+<script type="module">import { watchFonts } from '../js/font-fallback.js'; addEventListener('load', () => setTimeout(() => watchFonts(document.querySelector('main')), 500));</script>
 </body>
 </html>

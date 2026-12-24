@@ -16,6 +16,10 @@ const FADE_IN = 1.6, FADE_OUT = 0.7;
 
 let ctx = null, gain = null, source = null, current = null, want = null;
 const buffers = {};
+// 一首解開來佔 22～67 MB，九首全留著超過 400 MB，手機記憶體不夠時會把整頁重新載入。只留正在播的那首，停了一分鐘也放掉；
+// 檔案還在快取裡，再播只是重新解開一次（淡入蓋得過去）
+const keepOnly = (id) => { for (const k of Object.keys(buffers)) if (k !== id) delete buffers[k]; };
+let idle = 0;
 
 export function musicOn() { try { return localStorage.getItem(KEY) !== 'off'; } catch { return true; } }
 export function setMusicOn(on) {
@@ -36,6 +40,7 @@ function load(id) {
     .catch((err) => { delete buffers[id]; throw err; });
 }
 function stopSource() {
+  clearTimeout(idle); idle = setTimeout(() => { if (!source) keepOnly(current); }, 60000);
   if (!source || !ctx) { source = null; current = null; return; }
   const s = source, t = ctx.currentTime; source = null; current = null;
   gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(0, t + FADE_OUT);
@@ -50,7 +55,7 @@ export function startTheaterMusic(id) {
   const ac = context(); if (!ac) return;
   if (ac.state === 'suspended') ac.resume().catch(() => {});
   if (current === id && source) return;
-  stopSource(); current = id;
+  stopSource(); current = id; keepOnly(id);
   load(id).then((buffer) => {
     if (current !== id || want !== id || source) return;
     const s = ac.createBufferSource(); s.buffer = buffer; s.loop = true; s.connect(gain);
@@ -64,7 +69,7 @@ export function stopTheaterMusic() { want = null; stopSource(); }
 export function nudgeTheaterMusic() { if (ctx && ctx.state === 'suspended' && want && musicOn()) ctx.resume().catch(() => {}); }
 export function pauseForHidden(hidden) { if (!ctx) return; if (hidden) ctx.suspend().catch(() => {}); else if (want && musicOn()) ctx.resume().catch(() => {}); }
 // 測試用：看現在有沒有在播
-export const musicDebug = () => ({ playing: Boolean(source), want, ctx: ctx?.state || null, gain: gain ? gain.gain.value : null });
+export const musicDebug = () => ({ playing: Boolean(source), want, kept: Object.keys(buffers), ctx: ctx?.state || null, gain: gain ? gain.gain.value : null });
 
 // 短音效（12/10 潮汐之下心神檢定）：跟配樂共用開關，播的時候把配樂壓小 3 秒
 const SFX = { tideSanity: 'assets/music/tide-sanity-sting.mp3', tideKnock: 'assets/music/tide-knock.mp3', tideTick: 'assets/music/tide-tick.mp3', tideDoor: 'assets/music/tide-door.mp3', tideBell: 'assets/music/tide-bell.mp3', tideWaves: 'assets/music/tide-waves.mp3', tideChair: 'assets/music/tide-chair.mp3', tideOrgan: 'assets/music/tide-organ.mp3', tidePiano: 'assets/music/tide-piano.mp3', tideGramo: 'assets/music/tide-gramo.mp3', tideBreath: 'assets/music/tide-breath.mp3', tideHeart: 'assets/music/tide-heart.mp3', tideShopBell: 'assets/music/tide-shopbell.mp3', tideGlass: 'assets/music/tide-glass.mp3', tideKids: 'assets/music/tide-kids.mp3', tideHum: 'assets/music/tide-hum.mp3' }; // 潮汐之下劇場音效（湘 12/11 給的 Pixabay，原檔 dice-book-2/promo/sfx/）

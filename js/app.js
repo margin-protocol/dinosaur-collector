@@ -11,10 +11,10 @@ import { XU_BDAY_THEATER } from './xu-birthday-theater.js';
 import { XU_CARD_THEATER } from './xu-card-theater.js'; // CH-019 徐汀云生日卡好感 Lv.5 劇場（湘 12/3）
 import * as xuBday from './xu-birthday.js'; // 徐汀云生日（湘 12/3）
 import * as tiBday from './ti-birthday.js'; // ㄊㄧ生日特別篇（湘 12/7）
-import { openBureau } from './ti-bureau.js';
 import * as ribbon from './ribbon-day.js'; // 世界愛滋日紀念《與你同席》（湘 12/1）
 import { SIANG_100_THEATER } from './siang-100-theater.js'; // No.100 一萬天小湘好感 Lv.5 劇場（湘 11/29）
 const EVENT_THEATER_SKIN = 'b'; // 活動劇情劇場外觀（湘選；a 劇場／b 水墨卷軸／c 說書頭像）
+await breathe(); // 開機要做的事分成幾小段，中間讓載入畫面和點擊有空回應（12/23）
 buildStories(EVENT_THEATER_SKIN);
 buildNlStories(''); // 冬日奇譚用一般劇場外觀（不是水墨卷軸）
 import { buildSideStories } from './side-theater.js';
@@ -32,7 +32,7 @@ import * as shop from './shop.js';
 import { createTutorial, startTutorial } from './tutorial.js';
 import { createFirstRun, wanted as firstTime, clockText, LETTER_ENERGY } from './first-run.js';
 import { DEFAULT_NAME, playerName, setPlayerName, withName } from './player-name.js';
-import { EGGS, eggDef, SHELF_MAX, CHARACTERS, SERIES, DUPLICATE_FOSSILS, rollFor, limitedTimes, isRandomEgg, isHigh, activePool, JOIN_WHEN_OWNED, NEW_FACE_TIMES, DUP_PITY, SR_PITY, COUNTY_CHARACTER, characterSources, thumbSources, loadFull, loadWithFallback, eggLayerSources, WORLDS, REALMS, pronoun, worldOf, worldLabel, noLabel, timedHidden, dexGroups, dexKeyOf, openedSinceLoad, dexVisible } from './eggs.js';
+import { EGGS, eggDef, SHELF_MAX, CHARACTERS, SERIES, DUPLICATE_FOSSILS, rollFor, limitedTimes, isRandomEgg, isHigh, activePool, JOIN_WHEN_OWNED, NEW_FACE_TIMES, DUP_PITY, SR_PITY, COUNTY_CHARACTER, characterSources, thumbSources, smallArt, loadFull, loadWithFallback, eggLayerSources, WORLDS, REALMS, pronoun, worldOf, worldLabel, noLabel, timedHidden, dexGroups, dexKeyOf, openedSinceLoad, dexVisible } from './eggs.js';
 import { createIncubator, createEggView, stageOf, restart, reducedMotion } from './egg-view.js';
 import { loadState, updateState, resetState, newEgg, onSave, saveGuarded, unreadableSave, clearUnreadableSave, checkSaveText, noteBuild } from './state.js';
 import { RESET_KEY as MIRROR_RESET_KEY, RESCUED_KEY as MIRROR_RESCUED_KEY } from './save-mirror.js';
@@ -40,7 +40,8 @@ import { WISH_STAMPS_PER_EGG } from './wish-egg.js';
 import { unlockedMilestones, allLetters, unreadCount, lockedMilestones, stampLetters, starredLetters, isStarred, toggleStar } from './letters.js';
 import { chatterLine, canOffer, makeTask, taskProgress, completeTask, TASK_REWARD } from './dino.js';
 import { activeHolidays, HOLIDAYS, TAIWAN_NO, EVENTS, activeEvents, VOTE_DAYS } from './holidays.js';
-import { INTROS, MYSTERY_INTROS } from './intros.js';
+import { later, laterPart } from './later.js';
+import { afterBoot, breathe, drawRest, loadAhead, quiet, warmCards } from './after-boot.js';
 import { HERO_SHOP } from './badge-heroes.js';
 import { createAmbience, startChats, attachSnackDrag } from './home-life.js';
 import { photoHash, similarPhoto } from './photo-hash.js';
@@ -68,7 +69,6 @@ import { WEATHER_LINES } from './weather-lines.js';
 import { RECIPE_LINES } from './recipe-lines.js';
 import { FRIEND_LINES } from './friend-lines.js';
 import { NAP_LINES } from './nap-lines.js';
-import { createPhotoBooth } from './photo-booth.js';
 import { DEVTEAM_LINES, DUCK_DROP_LINE, DEVTEAM_EVENT } from './devteam-lines.js';
 import * as devteam from './devteam.js';
 import { EXTRA_LINES } from './extra-lines.js';
@@ -77,15 +77,10 @@ import { loadCounties, countyAt, spotAt, offshoreAt, MAIN_ISLAND, currentPositio
 import { createRoom, residentsFor, saveResidents, welcomeResident, ROOM_KEY, ROOM_LIMIT, autoSwapOn, setAutoSwap } from './room.js';
 import { WISH_REWARD, PASS_RATIO, WISH_POOL, todayKey, analyzePhoto, photoStats, judge, actProgress, quizReply, isPhotoWish, inWindow, wishById, lookReply, TELL_REPLY } from './wishes.js';
 import { createMissions } from './missions.js';
-import { createResearch } from './research.js';
-import { createDiceBook } from './dice-ui.js';
 import { diceOn, repairHatchGift, tixLeft as diceTixLeft, storyOpen as diceStoryOpen, settleSupply, DICE_SHOP, TEAM_SIZE as DICE_TEAM } from './dice.js';
 import { BAG as DICE_BAG, BAG_SIZE as DICE_BAG_SIZE } from './dice-data.js';
-import { createQhBook } from './qh-ui.js';
 import { qhOn, urLine as qhUrLine } from './qh.js';
-import { createXiaBook } from './xia-ui.js';
 import { xiaOn, ensureXia as xiaState, isNight as xiaNight, notHome as xiaNotHome, brothersIn as xiaBrothers } from './xia.js';
-import { createTideBook } from './tide-ui.js';
 import { tideOn, chapterOpen as tideChapterOpen, openLabel as tideOpenLabel } from './tide.js';
 import { CHAPTERS as TIDE_CHAPTERS } from './tide-data.js';
 import { studyPair } from './research-notes.js';
@@ -104,10 +99,9 @@ import { IS_TEST, TEST_EVENT_HOURS_IN } from './test-server.js';
 if (IS_TEST) for (const def of Object.values(events.EVENT_DEFS)) if (def.start || def.testStart) def.start = new Date(Date.now() - (def.testHoursIn ?? TEST_EVENT_HOURS_IN) * 3600e3).toISOString(); // testStart：還沒排正式時間的活動，測試服照樣開
 try { if (navigator.webdriver) for (const id of Object.keys(events.EVENT_DEFS)) { const v = localStorage.getItem(`siang-collector:test-event-start:${id}`); if (v) { events.EVENT_DEFS[id].start = v === 'null' ? null : v; events.EVENT_DEFS[id].retired = false; } } } catch {}
 import { SEGMENTS, STAKES, WHEEL_SPINS, spin as spinWheel, spinsLeft } from './wheel.js';
-import { setupSudoku, sudokuOn } from './sudoku-ui.js';
-import { setupOcean, oceanSub } from './ocean-ui.js';
-import { nextBottle } from './ocean.js';
-import { levelOf, gain as gainBond, homeTick, bondInfo, bondText, LEVELS, MAX_LEVEL, UNLOCK_LABEL, DAILY_CAP, GAIN as BOND_GAIN, describeLevelReward, cookLeft, COOK_CAP, capLeft, capLeftAll } from './affection.js';
+import { sudokuOn } from './sudoku.js';
+import { nextBottle, oceanSub } from './ocean.js';
+import { levelOf, gain as gainBond, homeTick, bondInfo, bondText, bondCopy, LEVELS, MAX_LEVEL, UNLOCK_LABEL, DAILY_CAP, GAIN as BOND_GAIN, describeLevelReward, cookLeft, COOK_CAP, capLeft, capLeftAll } from './affection.js';
 import { noteTogether, tripEntry, pickRecall, markRecalled, relayLine, togetherRows } from './together.js';
 const GAIN_ERRAND = BOND_GAIN.errand;
 import * as battle from './battle.js';
@@ -116,7 +110,6 @@ import * as kitchen from './kitchen.js';
 import { ordersToday, ordersStale, orderStatus, serveOrder, ORDERS_CHANGED } from './kitchen-orders.js';
 import { renderOrders } from './kitchen-orders-ui.js';
 import { talkFor } from './luck-talk.js';
-import { residentLine } from './resident-lines.js';
 import { isMoVoice, MO_PET_LINES, MO_POKE_LINES, MO_SNACK_LINES } from './world-voice.js';
 import { SCENES as UNLUCKY_SCENES, unluckyDue, grantUnlucky } from './unlucky.js';
 import { CHECKIN_REWARDS, ensureCheckin, checkIn as monthlyCheckIn, checkedToday, daysInMonth } from './checkin.js';
@@ -163,6 +156,7 @@ let saveWarned = false;
 // 12/1：這三件事任何一件出錯，整個遊戲都會停在空白首頁，所以各自包起來，出錯就這次先跳過
 const bootStep = (fn, fallback) => { try { return fn(); } catch (e) { console.error('[siang] 開遊戲結算出錯', e); return fallback; } };
 const initialSave = await updateState(current => ({ homeBond: bootStep(() => homeTick(current, residentsFor(current.dex), todayKey()), null), leftover: bootStep(() => events.settleLeftovers(current, events.eventNow(structuredClone({ clock: current.clock }))), []), diceSupply: bootStep(() => settleSupply(current, events.eventNow(structuredClone({ clock: current.clock }))), null), dragonFix: bootStep(() => (CHARACTERS['DI-001'] ? repairHatchGift(current) : false), false), memorialFix: bootStep(() => [...side.repairLineResidents(current), ...(battle.grantWorkdayResident(current) ? [battle.WORKDAY_RESIDENT] : [])], []) })); // memorialFix：通關紀念蛋漏發的補一顆（湘 12/13）
+await breathe();
 let state = initialSave.state;
 side.setSideClock(() => events.eventNow(structuredClone({ clock: state.clock }))); // 支線開放時間用伺服器校正過的時間
 // 舊存檔搬家（11/25）：存檔裡的照片縮圖搬到手機縮圖倉庫，存檔變小，才不會存不進去、備份也不會超過上限
@@ -198,6 +192,22 @@ let tideBook = null; // 骰命之書 II《潮汐之下》（12/9 試玩版，測
 let xiaBook = null; // 夏宅（棲川夏氏 XS，湘 12/19，測試服）
 let qhBook = null; // 權衡之書《千金之重》（湘 12/1，測試服）
 let diceBook = null; // 骰命之書（湘 11/29，測試服），劇場建好之後才掛上
+// 一整塊玩法：第一次打開才載入程式（12/23 效能，開機少抓 130 KB）。首頁好了 after-boot.js 會先抓起來放，平常點了就開。
+// 新的整頁玩法照這樣掛：有自己那一頁（data-view）的用 latePage，開視窗的用 latePart＋usePart
+const lateParts = [];
+function latePart(file, make) { const part = laterPart(file, make); lateParts.push(part); return part; }
+async function usePart(part, use) {
+  if (part.now) return use(part.now);
+  const slow = setTimeout(() => toast('正在翻開這一頁…'), 400); let it;
+  try { it = await part.open(); } catch (e) { console.error(e); toast('這一頁沒有載好。看看網路再點一次，還是不行就重新整理。'); return; } finally { clearTimeout(slow); }
+  return use(it);
+}
+const bureau = latePart('./ti-bureau.js', (m) => m.openBureau);
+const residentTalk = later('./resident-lines.js'); lateParts.push(residentTalk); // 點首頁居民說的話；還沒載好就先說她自己那句
+function latePage(view, file, make) {
+  const part = latePart(file, make);
+  return { update: (then) => usePart(part, (book) => { if (document.body.dataset.view !== view) return; book.update(); then?.(); }), stop: () => part.now?.stop?.() }; // 還沒載好就換到別頁：不用畫
+}
 const STAGE_NAMES = ['', '蛋有動靜了', '蛋殼裂開了', '就快出來了', '可以破殼了'];
 
 const incubator = createIncubator();
@@ -269,7 +279,7 @@ const room = createRoom($('resident-lanes'), character => {
   }
   const talk = talkFor(character.no, room.residents());
   if (talk && Date.now() - (luckTalkAt.get(talk.pair.join()) || 0) > 10 * 60 * 1000) playLuckTalk(talk); // 歐非彩蛋：同一對 10 分鐘演一次
-  else say(residentLine(character.no, { level: bondInfo(state, character.no, todayKey()).level, residents: room.residents(), idleMs: Date.now() - lastTapAt }) || character.line, 'happy', 4000);
+  else say(residentTalk.now?.residentLine(character.no, { level: bondInfo(state, character.no, todayKey()).level, residents: room.residents(), idleMs: Date.now() - lastTapAt }) || character.line, 'happy', 4000);
   lastTapAt = Date.now();
   room.peek(character.no, no => openDexDetail(no));
   // 點一下 = 打招呼，也算摸摸頭一次（很多人是用點的，不是用滑的）
@@ -300,7 +310,7 @@ const room = createRoom($('resident-lanes'), character => {
     if (bond.up.length) queueBondUps([{ no: character.no, up: bond.up }]);
   });
 });
-const research = createResearch({
+const research = latePage('research', './research.js', (m) => m.createResearch({
   root: $('research-root'), getState: loadState,
   getAway: current => ({ errand: new Set((current.errands?.active || []).flatMap(e => e.nos)), battle: battle.battleNos(current) }),
   onCollect: () => showView('incubate'),
@@ -328,7 +338,7 @@ const research = createResearch({
     toast('🧪 第二個研究欄位開好了！現在可以同時調配兩組配方。');
     return null;
   },
-});
+}));
 
 const tutorial = createTutorial({
   getState: () => state,
@@ -350,8 +360,10 @@ const firstRun = createFirstRun({
   collectTrip: collectErrand, busy: overlayOpen, onOpen: syncRoomActivity, onSkip: () => { showView('home', { replace: true }); toast('功能都打開了，蛋在培育室等你。'); void syncFromCloud(true); },
 });
 
+// 有視窗蓋在上面：居民停下來，首頁的雪和發光（companion.css）也一起停，視窗裡捲動才順
 function syncRoomActivity() {
-  room.setActive(document.body.dataset.view === 'home' && !document.hidden && !document.querySelector('dialog[open]'));
+  const active = document.body.dataset.view === 'home' && !document.hidden && !document.querySelector('dialog[open]');
+  room.setActive(active); $('companion-room').dataset.active = active;
 }
 
 /* ---------- 願望 ---------- */
@@ -1177,7 +1189,10 @@ function dexMembers(key) {
 const bookName = (id) => dexGroups().flatMap((g) => g.books).find((b) => b.id === id)?.name || '';
 const sectionOf = (c) => { const id = dexKeyOf(c); return dexGroups().some((g) => g.books.some((b) => b.id === id && b.nos)) ? `book:${id}` : c.series; };
 function renderDexWorlds(current) {
-  const tally = (key) => { const m = dexMembers(key); return [m.filter((c) => state.dex[c.no]).length, m.length]; };
+  // 每一本收了幾位、共幾位：全部居民走一遍就數完，不用每個分頁各找一次（12/23 效能）
+  const count = {};
+  for (const c of Object.values(CHARACTERS)) if (dexVisible(c, state.dex)) { const n = count[dexKeyOf(c)] ||= [0, 0]; if (state.dex[c.no]) n[0] += 1; n[1] += 1; }
+  const tally = (key) => (key.startsWith('all:') ? dexGroups().find((x) => `all:${x.id}` === key).books.map((b) => b.id) : [key]).reduce(([g, n], k) => (count[k] ? [g + count[k][0], n + count[k][1]] : [g, n]), [0, 0]);
   const sum = (keys) => keys.reduce((a, k) => { const [g, n] = tally(k); return [a[0] + g, a[1] + n]; }, [0, 0]);
   // 異世：有居民的大類、每類有居民的本
   const groups = dexGroups().filter((g) => tally(`all:${g.id}`)[1]);
@@ -1209,7 +1224,12 @@ function renderDexWorlds(current) {
   }));
 }
 
+// 卡片做好就留著：好感、星級沒變就用原本那張，換分頁、再進來都不用重做（12/23 效能）。卡上加了會變的東西，dexLook 要一起加
+const dexCards = new Map();
+const dexLook = (c) => { if (!state.dex[c.no]) return ''; const { level, max } = bondInfo(state, c.no, todayKey()); return `♥${level}${max ? '滿' : ''}★${state.dex[c.no].dup || 0}`; };
 function dexCard(c) {
+  const look = dexLook(c), kept = dexCards.get(c.no);
+  if (kept?.look === look && !/_placeholder/.test(kept.card.querySelector('img').src)) { kept.card.querySelector('.dex__power')?.remove(); return kept.card; } // 網路斷過、只剩佔位圖的那張重做，圖才會再載一次
   const has = Boolean(state.dex[c.no]);
   const li = document.createElement('div'); // 整張卡就是一顆按鈕，不用 li（li 不能當按鈕，報讀軟體會念亂）
   li.className = `dex__card${has ? ' is-owned' : ''}`;
@@ -1249,6 +1269,8 @@ function dexCard(c) {
     li.classList.toggle('is-shiny', b.max);
     li.setAttribute('aria-label', `${li.getAttribute('aria-label')}，好感 Lv.${b.level}${stars ? `，星級 ${stars}` : ''}`);
   }
+  if (kept?.card.isConnected) { kept.card.replaceWith(li); dexAhead.unobserve(kept.card); if (has && shownView() === 'dex') dexAhead.observe(li); } // 圖鑑裡已經有這張：就地換掉，捲到哪裡不會跑掉
+  dexCards.set(c.no, { look, card: li });
   return li;
 }
 
@@ -1259,7 +1281,21 @@ function dexList(characters) {
   return ul;
 }
 
+const dexAhead = loadAhead(); // 快捲到的卡先把圖載好
+const dexOwned = () => [...$('dex-grid').querySelectorAll('.dex__card.is-owned')];
+// 開著圖鑑的時候才盯著卡片：盯幾百張，瀏覽器每一格都要全部算一次，圖鑑關了還盯著，選隊、戰鬥、首頁都會跟著變慢
+function watchDex() {
+  dexAhead.disconnect();
+  if (shownView() !== 'dex') return;
+  const cards = dexOwned(); cards.forEach((card) => dexAhead.observe(card)); void warmCards(cards);
+}
+function showDex(...parts) {
+  $('dex-grid').replaceChildren(...parts);
+  if (shownView() === 'dex') watchDex(); // 還沒走進圖鑑就先排好的，等 showView 再做
+}
+let dexLaid = '';
 function renderDex() {
+  dexStale = false;
   const world = dexWorld();
   renderDexWorlds(world);
   const all = dexMembers(world);
@@ -1267,7 +1303,10 @@ function renderDex() {
   $('dex-count').textContent = `已收集 ${owned.length} / ${all.length}`;
   const mode = dexMode();
   document.querySelectorAll('[data-dex-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dexMode === mode)));
-  if (mode === 'all') { $('dex-grid').replaceChildren(dexList(all)); return; }
+  const laid = [todayKey(), world, mode, ...all.map((c) => (state.dex[c.no] ? '+' : '-') + c.no)].join('');
+  if (laid === dexLaid && mode !== 'power') { all.forEach(dexCard); return; } // 順序跟上次一樣：只換有變的那幾張，不用整本重排（戰力會一直變，照舊重排）
+  dexLaid = laid;
+  if (mode === 'all') { showDex(dexList(all)); return; }
   if (mode === 'power') {
     // 依戰力：已收集的照戰力高到低（同分照編號），還沒收集的放後面照編號（湘 11/22）
     const power = new Map(owned.map((c) => [c.no, battle.siangPower(state, c.no).power]));
@@ -1276,14 +1315,14 @@ function renderDex() {
     const ul = dexList([...sorted, ...rest]);
     ul.classList.add('is-power');
     ul.querySelectorAll('[data-dex-no]').forEach((li) => { if (power.has(li.dataset.dexNo)) li.querySelector('.dex__name').after(Object.assign(document.createElement('div'), { className: 'dex__power', textContent: `戰力 ${power.get(li.dataset.dexNo)}` })); });
-    $('dex-grid').replaceChildren(ul); return;
+    showDex(ul); return;
   }
   const groups = mode === 'rarity'
     ? RARITY_ORDER.map((r) => [r, { name: r }])
     : world.startsWith('all:') ? [...new Map(all.map((c) => { const k = sectionOf(c); return [k, [k, { name: k.startsWith('book:') ? bookName(k.slice(5)) : SERIES[c.series]?.name || '' }]]; })).values()] // 異世大類：照本的順序；指定居民收進來的本（本日壽星）用本名當小標
     : Object.entries(SERIES).filter(([id]) => all.some((c) => c.series === id));
   const key = mode === 'rarity' ? 'rarity' : 'series';
-  $('dex-grid').replaceChildren(...groups.map(([id, series]) => {
+  showDex(...groups.map(([id, series]) => {
     const members = all.filter((c) => (key === 'series' && world.startsWith('all:') ? sectionOf(c) : c[key]) === id);
     if (mode === 'rarity' && world === 'origin') members.sort((a, b) => a.no.localeCompare(b.no));
     if (!members.length) return '';
@@ -1298,6 +1337,12 @@ function renderDex() {
     return section;
   }));
 }
+// 下一步常常是翻圖鑑：還在看選單的時候先排好，點了就開。一次做一小疊，才不會擋到點擊
+async function readyDex() {
+  const left = dexMembers(dexWorld()), waiting = () => dexStale && $('function-center').open;
+  while (left.length && waiting()) { await quiet(40); left.splice(0, 30).forEach(dexCard); }
+  if (waiting()) renderDex();
+}
 
 // 不在家的小湘：出門中或討伐中，這段時間不能安排入住（已經入住的可以先讓她休息）
 function awayReasons() {
@@ -1307,6 +1352,7 @@ function awayReasons() {
   for (const no of lab.labNos(state)) map.set(no, '調配中');
   return map;
 }
+const residentsAhead = loadAhead($('residents-list'));
 function renderResidents() {
   const selected = residentsFor(state.dex);
   const owned = Object.values(CHARACTERS).filter(character => state.dex[character.no]);
@@ -1334,7 +1380,7 @@ function renderResidents() {
   const groups = Object.keys(SERIES).map(id => [id, owned.filter(c => c.series === id)]).filter(([, list]) => list.length);
   $('residents-list').replaceChildren(...groups.flatMap(([id, list]) => {
     const head = document.createElement('p'); head.className = 'residents-series'; head.textContent = `${SERIES[id].name} · ${list.length}`;
-    const grid = document.createElement('div'); grid.className = 'residents-grid';
+    const grid = document.createElement('div'); grid.className = 'residents-grid'; grid.style.setProperty('--rows', Math.ceil(list.length / 4));
     grid.append(...list.map(character => {
       const inRoom = selected.includes(character.no); const why = away.get(character.no);
       const button = document.createElement('button'); button.type = 'button';
@@ -1350,7 +1396,7 @@ function renderResidents() {
       daily.append(featureIcon('bond'), document.createTextNode(label));
       button.setAttribute('aria-label', `${character.name}${inRoom ? '，入住中' : ''}${why ? `，${why}` : ''}${bond.max ? '，好感度滿級' : ''}，今日首頁互動 ${earned} / ${DAILY_CAP} 點，${label}`);
       if (why && !inRoom) button.disabled = true;
-      const image = document.createElement('img'); image.alt = ''; loadWithFallback(image, thumbSources(character.image));
+      const image = document.createElement('img'); image.alt = ''; image.loading = 'lazy'; loadWithFallback(image, thumbSources(character.image));
       const name = document.createElement('span'); name.className = 'resident-choice__name'; name.textContent = character.name.replace(/小湘$/, '') || character.name;
       button.append(image, name, daily);
       if (inRoom) button.append(Object.assign(document.createElement('i'), { className: 'resident-choice__check', textContent: '✓' }));
@@ -1359,6 +1405,7 @@ function renderResidents() {
     }));
     return [head, grid];
   }));
+  residentsAhead.disconnect(); for (const grid of $('residents-list').querySelectorAll('.residents-grid')) residentsAhead.observe(grid);
   if (!owned.length) {
     const text = document.createElement('p');
     text.textContent = '第一位小湘還在等待孵化，先去培育室迎接她吧。';
@@ -1382,7 +1429,11 @@ function renderMaxBondResidents() {
     } else if (!max) slot.querySelector('.maxbond-sparks')?.remove();
   });
 }
-function renderAll() {
+let dexStale = true; // 圖鑑畫面跟存檔對不上，下次走進圖鑑要重畫
+const shownView = () => document.body.dataset.view;
+// 畫面分兩段畫：先入口和小紅點，再頁面內容。平常一次畫完；開機時兩段中間讓瀏覽器喘口氣（12/23）
+function renderAll() { renderBadges(); renderPages(); }
+function renderBadges() {
   if ($('open-dice')) $('open-dice').hidden = !diceOn(state);
   if ($('home-dice')) $('home-dice').hidden = !diceOn(state) && !tideOn();
   if (typeof renderHomeSudoku === 'function') try { renderHomeSudoku(); } catch {}
@@ -1400,14 +1451,17 @@ function renderAll() {
   if (document.getElementById('letter-badge')) renderLetterBadge();
   if (document.getElementById('errand-badge')) renderErrandBadge();
   if (document.getElementById('wheel-badge')) renderWheelBadge();
+}
+function renderPages() {
   applyGates(); renderHomeXia(); renderToday();
   if (document.getElementById('snap-count')) renderSnap();
   if (document.getElementById('explore')) $('explore').hidden = !(state.hatched > 0 || Boolean(state.dex['001']));
   renderResources();
   renderHome();
   renderWishes();
-  renderDex();
-  research.update();
+  // 圖鑑和研究室內容多，沒在看就先不畫，走進去的時候 showView 會畫（每次領獎勵、出發都會跑到這裡）
+  if (shownView() === 'dex') renderDex(); else dexStale = true;
+  if (shownView() === 'research') void research.update();
   if ($('residents').open) renderResidents();
   tutorial.render();
   firstRun.render();
@@ -1419,6 +1473,7 @@ function showView(name, options = {}) {
   if (!VIEWS.includes(name) || (name === 'dice' && !diceOn(state)) || (name === 'qh' && !qhOn()) || (name === 'xia' && !xiaOn()) || (name === 'tide' && !tideOn())) name = 'home';
   if (name === 'dice' && diceBetaPending()) { location.hash = '#dice'; location.reload(); return; }
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+  if (name === 'dex' && dexStale) renderDex();
   for (const view of document.querySelectorAll('.view')) view.hidden = view.dataset.view !== name;
   for (const item of document.querySelectorAll('.nav__item')) {
     if (item.dataset.view === name) item.setAttribute('aria-current', 'page');
@@ -1433,13 +1488,14 @@ function showView(name, options = {}) {
   $('header').hidden = !TITLES[name];
   $('page-title').textContent = TITLES[name] || '';
   document.body.dataset.view = name;
-  if (name === 'research') { research.update(); setTimeout(() => showTip('research', $('research-root')), 50); }
-  if (name === 'dice') diceBook?.update();
+  watchDex();
+  if (name === 'research') void research.update(() => setTimeout(() => showTip('research', $('research-root')), 50));
+  if (name === 'dice') void diceBook?.update();
   // 骰命之書整頁會重畫，解說放在頁面外面；離開就收起來
   if (name === 'dice') setTimeout(() => showTip('dice', $('dice-root'), 'before'), 50); else document.querySelector('.guide-tip[data-tip="dice"]')?.remove();
-  if (name === 'qh') qhBook?.update();
-  if (name === 'xia') xiaBook?.update(); else xiaBook?.stop?.();
-  if (name === 'tide') tideBook?.update();
+  if (name === 'qh') void qhBook?.update();
+  if (name === 'xia') void xiaBook?.update(); else xiaBook?.stop();
+  if (name === 'tide') void tideBook?.update();
   if (name === 'incubate') setTimeout(showEggOffer, 60);
   if (name === 'home' && globalThis.__siangBooted) queueRecall(); // 居民記得你：回到首頁再看一次有沒有要說的
   window.scrollTo(0, 0);
@@ -2045,10 +2101,14 @@ $('residents-list').addEventListener('click', event => {
   renderHome(); renderResidents(); tutorial.render();
   $('residents-list').querySelector(`[data-no="${no}"]`)?.focus({ preventScroll: true });
 });
-for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', syncRoomActivity);
+// 視窗打開、關掉都在這裡抓（12/23）：稱號小卡、巡邏寶箱這些臨時做的視窗，關掉就整張拿走，不會來說一聲，首頁會一直停著
+new MutationObserver(syncRoomActivity).observe(document.body, { subtree: true, attributeFilter: ['open'] });
 $('residents-auto').addEventListener('click', () => { const on = !autoSwapOn(); setAutoSwap(on); $('residents-auto').setAttribute('aria-checked', String(on)); });
 $('back-home').addEventListener('click', () => showView('home'));
-$('open-center').addEventListener('click', () => { $('function-center').showModal(); syncRoomActivity(); if (state.firstRun) showTip('you', $('nav'), 'before'); });
+$('open-center').addEventListener('click', () => {
+  $('function-center').showModal(); syncRoomActivity(); if (state.firstRun) showTip('you', $('nav'), 'before');
+  void readyDex();
+});
 $('close-center').addEventListener('click', () => $('function-center').close());
 $('function-center').addEventListener('click', (event) => { if (event.target === $('function-center')) { const r = event.target.getBoundingClientRect(); if (event.clientY < r.top || event.clientX < r.left || event.clientX > r.right) event.target.close(); } });
 addEventListener('popstate', () => { const view = location.hash.slice(1); showView(VIEWS.includes(view) ? view : 'home', { replace: true }); });
@@ -2293,15 +2353,15 @@ document.addEventListener('click', e => { const el = e.target.closest('.cookbook
 document.addEventListener('click', e => { const el = e.target.closest('.train-tile[data-siang]'); if (!el || pressShown || e.target.closest('button')) return; showPressTip(el); setTimeout(hidePressTip, 2200); });
 
 /* ---------- 外出合照 ---------- */
-const photoBooth = createPhotoBooth({ dialog: $('photo-dialog'), getState: () => state, onTaken: no => {
+const photoBooth = latePart('./photo-booth.js', (m) => m.createPhotoBooth({ dialog: $('photo-dialog'), getState: () => state, onTaken: no => {
   void updateState(current => { current.player.stats.photos = (current.player.stats.photos || 0) + 1; noteTogether(current, [no], { k: 'photo' }, todayKey()); return gainBond(current, no, 'photo', todayKey()); }).then(t => {
     state = t.state; const bond = t.result;
     if (bond.added) toast(`和${CHARACTERS[no].name}拍了合照！♡+${bond.added}`);
     if (bond.up.length) queueBondUps([{ no, up: bond.up }]);
   });
-} });
-$('open-photo').addEventListener('click', () => { $('function-center').close(); photoBooth.open(); });
-$('dex-photo').addEventListener('click', () => { const no = $('dex-photo').dataset.no; $('dex-detail').close(); photoBooth.open(no); });
+} }));
+$('open-photo').addEventListener('click', () => { $('function-center').close(); void usePart(photoBooth, (booth) => booth.open()); });
+$('dex-photo').addEventListener('click', () => { const no = $('dex-photo').dataset.no; $('dex-detail').close(); void usePart(photoBooth, (booth) => booth.open(no)); });
 $('dex-ribbon').addEventListener('click', async () => {
   if (!state.dex[ribbon.RIBBON_NO]) {
     const t = await updateState(current => ribbon.grantCard(current)); state = t.state;
@@ -2310,7 +2370,7 @@ $('dex-ribbon').addEventListener('click', async () => {
   }
   $('dex-detail').close(); ribbonTable.open();
 });
-$('dex-story-anim').addEventListener('click', async () => { $('dex-detail').close(); if ($('dex-story-anim').dataset.no === '100') { epilogue.play(SIANG_100_THEATER); return; } if ($('dex-story-anim').dataset.no === 'CH-019') { epilogue.play(XU_CARD_THEATER); return; } await playTaiwanStory({ text: INTROS[TAIWAN_NO] }); openDexDetail(TAIWAN_NO); });
+$('dex-story-anim').addEventListener('click', async () => { $('dex-detail').close(); if ($('dex-story-anim').dataset.no === '100') { epilogue.play(SIANG_100_THEATER); return; } if ($('dex-story-anim').dataset.no === 'CH-019') { epilogue.play(XU_CARD_THEATER); return; } const t = await introText.load().catch(() => null); if (t) await playTaiwanStory({ text: t.INTROS[TAIWAN_NO] }); else toast('故事沒有載到，等網路穩一點再試一次。'); openDexDetail(TAIWAN_NO); });
 
 /* ---------- 焦點框：手指點不畫、鍵盤才畫 ---------- */
 document.addEventListener('pointerdown', () => { document.documentElement.dataset.input = 'pointer'; }, { capture: true, passive: true });
@@ -2439,7 +2499,7 @@ function checkRecipes() {
   if (recipeBusy || !state.seenIntro || !lab.anyReady(state)) return;
   recipeBusy = true;
   void updateState(current => lab.finishBrews(current)).then(t => {
-    state = t.state; recipeBusy = false; renderAll(); research.update();
+    state = t.state; recipeBusy = false; renderAll();
     const done = t.result || [];
     if (done.length) void showLabDone(done);
   }).catch(() => { recipeBusy = false; });
@@ -2778,6 +2838,13 @@ $('dex-candy-feed').addEventListener('click', async () => {
   toast(`${CHARACTERS[no].name} 升到 ${starText(t.result.stars)}！（${t.result.rarity} 糖剩 ${t.result.left} 顆）`);
   renderAll(); openDexDetail(no);
 });
+// 兩百多位的長介紹約 93 KB，開機時不載入（js/after-boot.js 會先帶進來）；還沒到就先空著，到了再補上
+const introText = later('./intros.js');
+function fillIntro(no, owned) {
+  const box = $('dex-detail-intro'), t = introText.now; box.dataset.no = no;
+  if (!t) void introText.load().then(() => { if (box.dataset.no === no) fillIntro(no, owned); }).catch(() => {});
+  setParas(box, !t ? '' : owned ? (t.INTROS[no] || '') : (t.MYSTERY_INTROS[no] || '遠處好像有誰探了一下頭。再靠近一點，下次也許就能打個招呼。'), 90, true); // 長介紹照句子分段（11/21）
+}
 function openDexDetail(no) {
   const c = CHARACTERS[no];
   const owned = Boolean(state.dex[no]);
@@ -2818,7 +2885,7 @@ function openDexDetail(no) {
     $('dex-origin-quote').textContent = c.quote || '';
     $('dex-origin-quote').hidden = !c.quote;
   }
-  setParas($('dex-detail-intro'), owned ? (INTROS[no] || '') : (MYSTERY_INTROS[no] || '遠處好像有誰探了一下頭。再靠近一點，下次也許就能打個招呼。'), 90, true); // 長介紹照句子分段（11/21）
+  fillIntro(no, owned);
   $('dex-detail-how').textContent = `取得方式：${howToGet(c)}`;
   const at = state.dex[no]?.at;
   const story = owned ? storyText(c, state.dex[no]) : '';
@@ -2830,7 +2897,7 @@ function openDexDetail(no) {
   renderTaste(no, owned);
   if (owned) showTip('bond', $('dex-detail-bond'));
   $('dex-detail').classList.toggle('is-shiny', owned && bondInfo(state, no, todayKey()).max);
-  if (!$('dex-detail').open) $('dex-detail').showModal();
+  if (!$('dex-detail').open) { $('dex-detail').showModal(); syncRoomActivity(); }
 }
 // 我們一起做過的事（健檢 E9，湘 12/23）：每種第一次的日期，加上最近答過的兩題
 function renderTogether(no, owned) {
@@ -3482,9 +3549,11 @@ function paintMemoryBack(m, { gone = false, thumb = false } = {}) {
     act: () => takeBackMemory(m),
   }));
 }
+// 看完的大圖要放掉：blob: 網址沒收回，那張圖會一直佔著記憶體，直到關掉遊戲
+function freeBlob(img) { if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src); }
 // 每次打開、原圖到了，都換一個新的 <img>：比較晚到的小圖（或上一份的原圖）只會寫到已經拿掉的那個，清楚的照片不會又變糊
 async function openMemory(m) {
-  const img = $('memory-view-img').cloneNode(); img.removeAttribute('src'); $('memory-view-img').replaceWith(img);
+  const old = $('memory-view-img'), img = old.cloneNode(); img.removeAttribute('src'); freeBlob(old); old.replaceWith(img);
   void showMemoryThumb(img, m);
   $('memory-view').dataset.id = m.id; paintMemoryBack(m);
   $('memory-view-date').textContent = `${m.kind === 'postcard' && m.feedback === 'bug' ? '回報給湘的問題' : { date: '約會紀念', postcard: m.photo ? '寄給湘的照片' : '寄給湘的話' }[m.kind] || '委託'} · ${new Date(m.at).toLocaleDateString('zh-TW')}`;
@@ -3498,8 +3567,9 @@ async function openMemory(m) {
     try {
       const bytes = await store.getBytes(m.photo);
       if (!bytes) { const thumb = Boolean(m.thumb || await getThumb(m.photo)); if (img.isConnected) paintMemoryBack(m, { gone: true, thumb }); return; }
-      const big = img.cloneNode(); big.src = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' })); await big.decode();
-      if (img.isConnected) img.replaceWith(big); // 已經改看別份就不換
+      const big = img.cloneNode(); big.src = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }));
+      const ok = await big.decode().then(() => true, () => false);
+      if (ok && img.isConnected) img.replaceWith(big); else freeBlob(big); // 已經改看別份就不換
     } catch {} // 抓不到或打不開：留著小圖
   }
 }
@@ -3576,7 +3646,7 @@ $('postcard-input').addEventListener('change', () => {
   const file = $('postcard-input').files?.[0]; $('postcard-input').value = '';
   if (!file) return;
   postcardFile = file;
-  const url = URL.createObjectURL(file); $('postcard-preview').src = url; $('postcard-preview').hidden = false; $('postcard-pick-text').hidden = true;
+  freeBlob($('postcard-preview')); const url = URL.createObjectURL(file); $('postcard-preview').src = url; $('postcard-preview').hidden = false; $('postcard-pick-text').hidden = true;
 });
 $('postcard-form').addEventListener('submit', event => { event.preventDefault(); void sendPostcard(); });
 $('postcard-text-only').addEventListener('click', () => void sendPostcard(true));
@@ -4323,9 +4393,14 @@ attachSnackDrag($('snack'), {
 setupThemes({ onOpen: syncRoomActivity, owned: () => new Set([...events.ownedThemes(state), ...(state.shop?.themes || [])]), visible: t => !t.shop || shop.themeOpen(state, t.id) || (state.shop?.themes || []).includes(t.id) });
 const notifyUI = setupNotify({ getState: loadState, onOpen: syncRoomActivity });
 for (const id of ['home-errand', 'open-errands']) $(id).querySelector('svg')?.replaceWith(featureIcon('errand'));
-renderAll();
+await breathe();
+renderBadges();
+await breathe();
+renderPages();
+await breathe();
 renderExplore();
 globalThis.__siangBootDone ? globalThis.__siangBootDone() : (globalThis.__siangBooted = true); // index.html 的開機守門員看這個：首頁畫好了（12/1）
+void afterBoot({ later: [introText, ...lateParts] }).catch(() => {}); // 下一步用得到的圖和文字先準備好（12/23）
 // 開遊戲後不久，如果今天有相遇紀念日、首頁也沒有別的視窗，就先講紀念日（12/1）
 setTimeout(async () => {
   const free = !document.hidden && document.body.dataset.view === 'home' && !document.querySelector('dialog[open]') && !$('bubble').classList.contains('is-open');
@@ -4481,8 +4556,8 @@ var errandChoice = null; // { place } 或 { task }
 var errandPicked = [];
 var recallAsk = null; // 正在問「要叫回來嗎？」的那趟 id
 var announcedBack; // var：renderAll 在檔案尾端宣告之前就會跑
-function siangImg(no, cls = '', big = false) { // 格子裡用小圖；旅行照片、明信片這種大張的 big
-  const img = document.createElement('img'); img.alt = CHARACTERS[no].name; img.draggable = false; if (cls) img.className = cls;
+function siangImg(no, cls = '', big = false, lazy = false) { // 格子裡用小圖；旅行照片、明信片這種大張的 big；一次列出全部居民的清單用 lazy，捲到附近才載圖
+  const img = document.createElement('img'); img.alt = CHARACTERS[no].name; img.draggable = false; if (cls) img.className = cls; if (lazy) img.loading = 'lazy';
   loadWithFallback(img, (big ? characterSources : thumbSources)(CHARACTERS[no].image)); return img;
 }
 function tripCard(entry) {
@@ -4574,7 +4649,7 @@ function renderErrands() {
       btn.disabled = busy.has(no);
       const bondMax = bondInfo(state, no, todayKey()).max; btn.classList.toggle('is-shiny', bondMax); // 好感滿級標示（湘 12/3 選 A）
       if (bondMax) btn.setAttribute('aria-label', `${CHARACTERS[no].name}，好感度滿級`);
-      btn.append(siangImg(no), Object.assign(document.createElement('span'), { textContent: busy.has(no) ? '忙碌中' : CHARACTERS[no].name.replace(/小湘.*/, '') || CHARACTERS[no].name }));
+      btn.append(siangImg(no, '', false, true), Object.assign(document.createElement('span'), { textContent: busy.has(no) ? '忙碌中' : CHARACTERS[no].name.replace(/小湘.*/, '') || CHARACTERS[no].name }));
       if (place && hasAffinity(place, no)) btn.append(Object.assign(document.createElement('i'), { className: 'star', textContent: '★' }));
       btn.addEventListener('click', () => {
         if (errandPicked.includes(no)) errandPicked = errandPicked.filter(x => x !== no);
@@ -4776,16 +4851,16 @@ function fillWhatsNew(entries, freshVersions = new Set()) {
     box.append(date, h, ul); return box;
   }));
 }
-async function showWhatsNew(tries = 0) {
+async function showWhatsNew(tries = 0, got = null) {
   if (navigator.webdriver && !window.__testWhatsNew && !window.__testBuild) return; // 自動化測試不跳更新內容
-  const list = await loadChangelog();
+  const list = got || await loadChangelog(); // 等別的視窗關掉再試的時候，用剛剛讀到的那份，不要每 4 秒重抓一次整份紀錄
   noteBuild(list[0]?.version); // 12/16：記下這頁的版本，舊版分頁存檔前會發現自己過期（state.js staleBuild）
   if (navigator.webdriver && !window.__testWhatsNew) return;
   if (serverTime) { const t = serverTime; void updateState(c => { noteServerTime(c, t.serverMs, t.deviceMs); }); }
   const fresh = unseen(list, { returning: isReturning() });
   $('updates-new').hidden = !fresh.length;
   if (!fresh.length) return;
-  if (!state.seenIntro || popupBusy()) { if (tries < 30) setTimeout(() => void showWhatsNew(tries + 1), 4000); return; }
+  if (!state.seenIntro || popupBusy()) { if (tries < 30) setTimeout(() => void showWhatsNew(tries + 1, list), 4000); return; }
   $('whats-new-title').textContent = '更新了什麼';
   fillWhatsNew(fresh);
   $('whats-new').showModal();
@@ -4843,7 +4918,7 @@ async function settleWish(wish, reply, onAwarded = null, remember = null) {
 let shareFile = null;
 async function openShare() {
   $('function-center').close();
-  $('share-status').textContent = '畫圖中…'; $('share-img').removeAttribute('src'); $('share-send').disabled = true;
+  $('share-status').textContent = '畫圖中…'; freeBlob($('share-img')); $('share-img').removeAttribute('src'); $('share-send').disabled = true;
   $('share-dialog').showModal(); syncRoomActivity();
   try {
     const today = todayKey();
@@ -4940,19 +5015,21 @@ $('wheel-spin').addEventListener('click', async () => {
 });
 $('open-wheel').addEventListener('click', () => { $('function-center').close(); openWheel(); });
 // 每日數獨（湘 12/7，12/8 直接上正式服）
-const openSudoku = setupSudoku({
+const sudoku = latePart('./sudoku-ui.js', (m) => m.setupSudoku({
   $, getState: () => state, todayKey, showTip, onOpenChange: syncRoomActivity,
   commit: async (fn) => { const t = await updateState(fn); state = t.state; return t; },
   onReward: () => { renderResources(); restart($('chip-energy'), 'is-bump'); },
-});
+}));
+const openSudoku = () => void usePart(sudoku, (open) => open());
 // 深海綺譚｜瓶中信（湘 12/15）：先只開測試服（oceanOn），湘說「上」再開正式服
 const OCEAN_LIVE = true; // 湘 12/15 21:30 說「上」
 const oceanOn = () => IS_TEST || OCEAN_LIVE;
-const openOcean = setupOcean({
+const oceanBook = latePart('./ocean-ui.js', (m) => m.setupOcean({
   $, getState: () => state, todayKey, test: IS_TEST, toast, onOpenChange: () => { syncRoomActivity(); renderOceanEntry(); },
   commit: async (fn) => { const t = await updateState(fn); state = t.state; return t; },
   onReward: () => { renderResources(); },
-});
+}));
+const openOcean = (n) => void usePart(oceanBook, (open) => open(n));
 function renderOceanEntry() { $('open-ocean').hidden = !oceanOn(); if (oceanOn()) $('ocean-sub').textContent = oceanSub(state, todayKey(), IS_TEST); renderHomeOcean(); }
 // 首頁瓶中信入口（湘 12/15 系統名「頁外來信」，深海綺譚是第一個故事；湘畫的瓶子在頁外來信裡）：12/23 起是書架上的一本，有新瓶子時抽出來、夾書籤
 function renderHomeOcean() {
@@ -5002,7 +5079,7 @@ $('home-ribbon').addEventListener('click', () => ribbonTable.open());
 function openEventHub(id) {
   // 12/2：討伐分成主線／活動／支線分頁之後，要先切到「活動」分頁，不然會停在主線、看不到活動區
   try { localStorage.setItem(BATTLE_TAB_KEY, 'event'); } catch {}
-  openErrands(); showErrandTab('battle'); battleEnemy = null; eventView = null; $('battle-train').hidden = true; renderBattle();
+  battleEnemy = null; eventView = null; $('battle-train').hidden = true; openErrands(); showErrandTab('battle');
   requestAnimationFrame(() => document.querySelector(`.event-hub[data-event="${id}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
 }
 function renderHomeEvent() {
@@ -5028,7 +5105,7 @@ function homeEventCards(el, add) {
     || events.teaserEvents(nowMs).find(x => x.sch.startMs - nowMs <= 14 * 24 * 3600e3) || list.find(x => x.sch.state === 'shop');
   if (!live) return;
   const { def, sch } = live; const name = def.name.replace(/^異世・/, ''); const soon = sch.state === 'upcoming';
-  const btn = el('button', `home-event home-event--c home-event--${def.id}`); btn.type = 'button'; btn.dataset.event = def.id; if (def.keyArt) { btn.classList.add('has-art'); btn.style.setProperty('--key-art', `url("${new URL(def.keyArt, document.baseURI).href}")`); } btn.setAttribute('aria-label', `前往活動：${name}`);
+  const btn = el('button', `home-event home-event--c home-event--${def.id}`); btn.type = 'button'; btn.dataset.event = def.id; if (def.keyArt) { btn.classList.add('has-art'); btn.style.setProperty('--key-art', `url("${new URL(smallArt(def.keyArt), document.baseURI).href}")`); } btn.setAttribute('aria-label', `前往活動：${name}`);
   const seal = el('i', `home-event__seal${def.postmark ? ' is-postmark' : ''}`, def.postmark ? '✉' : '墨'); seal.setAttribute('aria-hidden', 'true');
   const sub = soon ? '活動預告' : sch.state === 'shop' ? `${def.shopName || '墨玉閣'}開放中` : '活動進行中';
   const txt = el('span', 'home-event__text'); txt.append(el('small', null, `${name} · ${sub}`), el('b', null, def.subtitle));
@@ -5085,7 +5162,7 @@ function homeTiBday(el, add) {
   const txt = el('span', 'home-event__text'); txt.append(el('small', null, '頁間居民幸福管理局・來文'), el('b', null, '本日壽星，\n依法不得上班'), el('small', 'home-bday__tip', '今天ㄊㄧ生日，公文卻卡住了'));
   btn.append(q, txt, el('span', 'home-bday__go', '審公文'));
   add(btn);
-  btn.addEventListener('click', () => openBureau({ getState: () => state, update: async (fn) => { const t = await updateState(fn); state = t.state; return t; }, toast, characters: CHARACTERS, onChange: () => renderAll() }));
+  btn.addEventListener('click', () => void usePart(bureau, (open) => open({ getState: () => state, update: async (fn) => { const t = await updateState(fn); state = t.state; return t; }, toast, characters: CHARACTERS, onChange: () => renderAll() })));
 }
 // 支線預告片（島嶼 湘 11/28；萬物不標價 湘 12/9）：開放前首頁放預告卡、開放後變入口再留一週；影片壓小放 assets/video
 // 函式（renderAll 很早就跑，const 還沒初始化）
@@ -5121,7 +5198,7 @@ function homeSidePvCard(el, add, nowMs, SIDE_PV) {
   const noPv = !SIDE_PV.src; // 沒預告片的線：開放前顯示日期，點了一樣進支線頁
   const art = SIDE_PV.card || SIDE_PV.poster; // 主視覺還沒交的線（無名親屬）就不放底圖
   const btn = el('button', `home-event home-event--c home-event--pv${art ? ' has-art' : ''}`); btn.type = 'button'; btn.dataset.sidePv = SIDE_PV.line;
-  if (art) btn.style.setProperty('--key-art', `url("${new URL(art, document.baseURI).href}")`);
+  if (art) btn.style.setProperty('--key-art', `url("${new URL(smallArt(art), document.baseURI).href}")`);
   // 湘 12/5：開放後這張卡改成遊戲入口（點了直接進討伐頁的支線），宣傳影片移到支線卡上
   if (open) btn.classList.add('is-open');
   btn.setAttribute('aria-label', locked ? `系列支線：${line.name}，打完第 2 章開放` : open ? `前往系列支線：${line.name}` : `${line.name}宣傳影片`);
@@ -5135,7 +5212,7 @@ function homeSidePvCard(el, add, nowMs, SIDE_PV) {
 // 首頁直接進支線：切到討伐頁「支線」分頁，捲到那條線
 function openSideHub(id) {
   try { localStorage.setItem(BATTLE_TAB_KEY, 'side'); } catch {}
-  openErrands(); showErrandTab('battle'); battleEnemy = null; eventView = null; $('battle-train').hidden = true; renderBattle();
+  battleEnemy = null; eventView = null; $('battle-train').hidden = true; openErrands(); showErrandTab('battle');
   requestAnimationFrame(() => document.querySelector(`.side-line[data-side-line="${id}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
 }
 function openSidePv(lineId, open) {
@@ -5172,16 +5249,18 @@ $('close-wheel').addEventListener('click', () => $('wheel-dialog').close());
 $('wheel-dialog').addEventListener('close', syncRoomActivity);
 
 // ── 小湘好感度
-function renderBond(no, owned) {
-  const box = $('dex-detail-bond'); box.hidden = !owned;
+function renderBond(no, owned, waited = false) {
+  const box = $('dex-detail-bond'); box.hidden = !owned; box.dataset.no = no;
   if (!owned) return;
+  const ready = Boolean(bondCopy.now) || waited; // 她自己的文案還沒載入：先不寫，到了再補（真的載不到才用系列的通用文案）
+  if (!ready) void bondCopy.load().catch(() => {}).then(() => { if (box.dataset.no === no) renderBond(no, owned, true); });
   const b = bondInfo(state, no, todayKey());
   const pct = b.max ? 100 : Math.round(((b.pts - b.prev) / (b.next - b.prev)) * 100);
   $('bond-hearts').textContent = '♥'.repeat(b.level) + '♡'.repeat(MAX_LEVEL - b.level);
   $('bond-level').textContent = b.max ? `好感度 Lv.${b.level} · 滿級` : `好感度 Lv.${b.level} · ${b.pts} / ${b.next}`;
   $('bond-bar').style.setProperty('--p', `${pct}%`);
   $('bond-today').textContent = b.max ? '已經是最好的朋友了！' : b.left ? `今天在首頁還能增加 ${b.left} 點（點她、摸摸頭、餵布丁）· 一起出門 +${BOND_GAIN.errand}` : `今天在首頁的好感度滿了（每天 ${DAILY_CAP} 點），可以帶她出門，或明天再來。`;
-  const texts = bondText(no);
+  const texts = ready ? bondText(no) : { 2: '……', 3: '……', 4: '……', 5: '……' };
   $('bond-unlocks').replaceChildren(...[2, 3, 4, 5].map(lv => {
     const li = document.createElement('li'); const open = b.level >= lv;
     li.className = open ? 'is-open' : '';
@@ -5217,11 +5296,12 @@ function queueBondUps(list) {
   for (const { no, up } of list) for (const u of up) bondQueue.push({ no, ...u });
   showNextBondUp();
 }
-function showNextBondUp(tries = 0) {
+function showNextBondUp(tries = 0, waited = false) {
   if (!bondQueue.length || $('bond-up').open) return;
+  if (!bondCopy.now && !waited) { void bondCopy.load().catch(() => {}).then(() => showNextBondUp(tries, true)); return; } // 她自己的文案到了再講
   if (document.documentElement.dataset.hatchShow) return; // 孵化演出中：相遇畫面關掉時會再叫一次
   if (popupBusy()) { if (tries < 40) setTimeout(() => showNextBondUp(tries + 1), 1500); return; }
-  const { no, level, reward, unlock, text } = bondQueue.shift();
+  const { no, level, reward, unlock } = bondQueue.shift(), text = bondText(no)[level];
   const c = CHARACTERS[no];
   loadWithFallback($('bond-up-img'), characterSources(c.image)); $('bond-up-img').alt = c.name;
   $('bond-up').querySelector('.county-call__eyebrow').textContent = 'BOND LEVEL UP'; $('bond-up-ok').textContent = '好開心';
@@ -5409,8 +5489,11 @@ const enemyArt = (id, cls = '') => {
   const e = battle.enemyFor(state, id) || battle.ENEMIES[id];
   const box = document.createElement('div'); box.className = `enemy-art ${cls}${e?.trait?.shiny ? ' is-shiny' : ''}`;
   if (e?.trait) { box.style.setProperty('--hue', `${e.trait.hue}deg`); box.style.setProperty('--scale', e.trait.scale); }
-  const img = document.createElement('img'); img.alt = e.name; img.src = battle.enemyArtPath(id, state);
-  img.onerror = () => { img.remove(); const em = document.createElement('span'); em.className = 'enemy-art__emoji'; em.textContent = e.emoji; box.prepend(em); };
+  const img = document.createElement('img'); img.alt = e.name; const full = battle.enemyArtPath(id, state);
+  const toEmoji = () => { img.remove(); const em = document.createElement('span'); em.className = 'enemy-art__emoji'; em.textContent = e.emoji; box.prepend(em); };
+  const useFull = () => { img.onerror = toEmoji; img.src = full; };
+  img.onerror = useFull; img.src = smallArt(full); // 地圖、檔案館的小圖示用小圖；沒有小圖就用原圖，再沒有就顯示 emoji
+  if (cls === 'is-big') { const hd = new Image(); hd.onload = () => (hd.decode?.() ?? Promise.resolve()).catch(() => {}).then(useFull); hd.src = full; } // 關卡頁的大圖：原圖下載好才換上去，中間不會空一塊
   box.append(img);
   if (e?.trait) box.append(Object.assign(document.createElement('i'), { className: 'enemy-art__trait', textContent: e.trait.icon }));
   return box;
@@ -5515,7 +5598,7 @@ function renderKitchen() {
       const r = k.tasted[no]?.[d.id]; const left = cookLeft(state, no, todayKey());
       const guess = r === undefined ? kitchen.guessRating(state, no, d) : null; // 口味筆記猜得出來就先提示（秘密最愛猜不到，所以說「應該」）
       const hint = guess === 2 ? '😋 喜歡？' : guess === 0 ? '🤢 討厭？' : '';
-      btn.append(siangImg(no));
+      btn.append(siangImg(no, '', false, true));
       const c = CHARACTERS[no]; btn.append(Object.assign(document.createElement('b'), { className: 'errand-siang__name', textContent: c.name.replace(/小湘.*/, '') || c.name }));
       btn.append(Object.assign(document.createElement('span'), { textContent: r !== undefined ? `${kitchen.RATINGS[r].icon} ${kitchen.RATINGS[r].label}` : [hint, left ? `今天還能 +${left}` : '今天料理好感已滿'].filter(Boolean).join('\n') }));
       if (k.buffs[no]) {
@@ -5751,7 +5834,7 @@ function renderBattle() {
     const chapterSecs = battle.CHAPTERS.map(ch => {
       const sec = document.createElement('section'); sec.className = 'battle-chapter';
       const h = document.createElement('h3'); h.className = 'egg-choices__heading'; h.textContent = `第 ${ch.id} 章 · ${ch.name}`;
-      const chScene = sceneOf(ch); if (chScene) { sec.classList.add('has-scene'); sec.style.setProperty('--scene', `url("${chScene}")`); }
+      const chScene = sceneOf(ch, smallArt); if (chScene) { sec.classList.add('has-scene'); sec.style.setProperty('--scene', `url("${chScene}")`); }
       const grid = document.createElement('div'); grid.className = 'battle-stages';
       grid.append(...ch.stages.map(id => {
         const e = battle.ENEMIES[id]; const st = b.stages[id]; const open = battle.unlocked(state, id);
@@ -5925,7 +6008,7 @@ function sideFaces(series) {
 }
 function sideLineSection(line, now, { weekly = null, preview = false } = {}) {
   const sec = el('section', 'battle-chapter side-line'); sec.dataset.group = 'side'; sec.dataset.sideLine = line.id;
-  const hero = el('div', `side-line__hero${line.keyArt ? ' has-key' : ''}`); const heroArt = line.keyArt || line.scene; if (heroArt) hero.style.setProperty('--scene', `url("${new URL(heroArt, document.baseURI).href}")`);
+  const hero = el('div', `side-line__hero${line.keyArt ? ' has-key' : ''}`); const heroArt = line.keyArt ? smallArt(line.keyArt) : line.scene; if (heroArt) hero.style.setProperty('--scene', `url("${new URL(heroArt, document.baseURI).href}")`);
   const time = weekly ? `剩 ${leftText(weekly.endsMs - now)} · 每週一換系列` : preview ? '測試服預覽 · 正式服照輪替日期開' : '常駐 · 隨時都能打';
   hero.append(el('small', null, line.kicker), el('b', null, line.name), el('span', null, time));
   if (line.disclaimer) hero.append(el('em', 'side-line__note', line.disclaimer));
@@ -6413,7 +6496,7 @@ function rosterGrid(items) {
       const tile = document.createElement('div'); tile.className = `siang-roster__tile is-${s.kind}`; tile.dataset.siang = s.no;
       const name = CHARACTERS[s.no].name.replace(/小湘.*/, '') || CHARACTERS[s.no].name;
       // 第二行是狀態，休息／忙碌有倒數就再多一行時間（360px 寬也不會擠出格子）
-      tile.append(siangImg(s.no), el('span', 'siang-roster__name', name), el('small', 'siang-roster__state', s.kind === 'ready' ? `戰力 ${s.power}` : s.kind === 'rest' ? `還要 ${shortLeft(s.left)}` : s.label));
+      tile.append(siangImg(s.no, '', false, true), el('span', 'siang-roster__name', name), el('small', 'siang-roster__state', s.kind === 'ready' ? `戰力 ${s.power}` : s.kind === 'rest' ? `還要 ${shortLeft(s.left)}` : s.label));
       if (s.kind === 'busy' && s.left) tile.append(el('small', 'siang-roster__state', shortLeft(s.left)));
       return tile;
     }));
@@ -6423,7 +6506,7 @@ function rosterGrid(items) {
 // 注意：CSS 變數裡的 url() 會以 css/ 資料夾為起點解析，所以要給完整網址
 function placeUrl(key) { return new URL(`assets/places/${key}.webp`, document.baseURI).href; } // function：renderAll 可能在這行之前就跑
 // 章節自己有 scene 圖就用它（第 3 章玩具星球），不然借用同名的出門地點圖（第 1 章便利商店、第 2 章山上）
-function sceneOf(ch) { return ch?.scene ? new URL(ch.scene, document.baseURI).href : ch && PLACES[ch.bg] ? placeUrl(ch.bg) : null; }
+function sceneOf(ch, size = (path) => path) { return ch?.scene ? new URL(size(ch.scene), document.baseURI).href : ch && PLACES[ch.bg] ? placeUrl(ch.bg) : null; } // 章節橫幅傳 smallArt，關卡和劇場用原圖
 function mainTheaterOn() { return IS_TEST || MAIN_THEATER_LIVE; } // 主線小劇場（MAIN_THEATER_LIVE 關掉就只剩測試服）
 function chapterScene(id) { return sceneOf(battle.CHAPTERS.find(c => c.stages.includes(id))); }
 const BOOST_STYLE = 'c'; // 選隊加成樣式（湘 11/28）：a 角落金牌、b 下方小標、c 分區＋金牌
@@ -6490,6 +6573,8 @@ function renderBondTeams(on, id, e, grid) {
   if (rest.length) { const more = el('details', 'battle-bond-teams__more'); more.append(el('summary', null, `有人休息或忙碌 · ${rest.length} 組`), ...rest.map(row)); box.append(more); }
   host.replaceChildren(box);
 }
+let stageState = null; // 關卡畫面是照哪一份存檔畫的：存檔換了，選人時就整頁重畫
+const sameStage = (t) => { if (state === stageState) stageState = t.state; state = t.state; }; // 只多記一筆「看過劇情」的存檔：關卡畫面沒有東西會變，不用重畫
 function renderBattleStage() {
   const id = battleEnemy; const e = battle.enemyFor(state, id);
   if (!e) { battleEnemy = null; renderBattle(); return; }
@@ -6511,7 +6596,7 @@ function renderBattleStage() {
     const seenKey = `${e.eventStage}:before`;
     if (epilogue.has(`${base}:before`) && !state.events?.[e.event]?.story?.[seenKey] && !document.querySelector('dialog.epilogue[open]')) {
       epilogue.play(`${base}:before`);
-      void updateState(cur => { events.progressOf(cur, e.event).story[seenKey] ||= new Date().toISOString(); }).then(t => { state = t.state; });
+      void updateState(cur => { events.progressOf(cur, e.event).story[seenKey] ||= new Date().toISOString(); }).then(sameStage);
     }
   }
   if (e.story && e.side) { // 系列支線（皮寶 11/27 劇本）：第一次點進這關自動播開打前，看過記在 state.side.seen
@@ -6521,7 +6606,7 @@ function renderBattleStage() {
     if (row.children.length) $('battle-story').prepend(row);
     if (epilogue.has(`${base}:before`) && !state.side?.seen?.[`${e.sideStage}:before`] && !document.querySelector('dialog.epilogue[open]')) {
       epilogue.play(`${base}:before`);
-      void updateState(cur => { side.ensureSide(cur).seen[`${e.sideStage}:before`] ||= new Date().toISOString(); }).then(t => { state = t.state; });
+      void updateState(cur => { side.ensureSide(cur).seen[`${e.sideStage}:before`] ||= new Date().toISOString(); }).then(sameStage);
     }
   }
   const mainBase = mainTheaterOn() && !e.wild && !e.event && !e.side && !e.extra ? `main:${id}` : null; // 主線小劇場（湘 12/8）：每關開打前＋打完後
@@ -6534,7 +6619,7 @@ function renderBattleStage() {
     $('battle-story').replaceChildren(row); $('battle-story').hidden = false; // Boss 開場長文改用劇場看
     if (!state.battle.story?.[`${mainBase}:before`] && !document.querySelector('dialog.epilogue[open]')) { // 第一次點進這關自動播，看過記在 battle.story['main:<關>:before']
       epilogue.play(`${mainBase}:before`);
-      void updateState(cur => { cur.battle.story ||= {}; cur.battle.story[`${mainBase}:before`] ||= new Date().toISOString(); }).then(t => { state = t.state; });
+      void updateState(cur => { cur.battle.story ||= {}; cur.battle.story[`${mainBase}:before`] ||= new Date().toISOString(); }).then(sameStage);
     }
   }
   { // 湘 11/28：點進關卡也能直接收這一關的戰報（不用回最上面找）
@@ -6592,12 +6677,12 @@ function renderBattleStage() {
     }));
   }
   if (sealedCell) grid.prepend(siangCell(e.sealed));
-  renderBondTeams(sort === 'bond', id, e, grid);
+  void drawRest([...grid.querySelectorAll('.errand-siang')]);
   function siangCell(no) {
     const p = battle.siangPower(state, no); const rest = battle.restLeft(state, no, now); const sealed = e.sealed === no; const off = busy.has(no) || rest > 0 || sealed;
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = `errand-siang${sealed ? ' is-sealed' : ''}`; btn.dataset.siang = no; btn.disabled = off;
     btn.setAttribute('aria-pressed', String(battlePicked.includes(no)));
-    btn.append(siangImg(no), el('b', 'errand-siang__name', pickName(no)), ...(tags[no] ? [el('small', 'errand-siang__who', tags[no])] : []), Object.assign(document.createElement('span'), { textContent: sealed ? '⛓ 已封存' : off ? (rest > 0 ? `休息 ${battle.fmtMinutes(rest)}` : '忙碌中') : `戰力 ${p.power}` }));
+    btn.append(siangImg(no, '', false, true), el('b', 'errand-siang__name', pickName(no)), ...(tags[no] ? [el('small', 'errand-siang__who', tags[no])] : []), Object.assign(document.createElement('span'), { textContent: sealed ? '⛓ 已封存' : off ? (rest > 0 ? `休息 ${battle.fmtMinutes(rest)}` : '忙碌中') : `戰力 ${p.power}` }));
     const bo = boosts[no] || battle.stageBoosts(state, no, id);
     if (bo.tags.length) { // 這一關的加成：角落小牌（總加成）＋格子下面一排小標
       btn.classList.add('has-boost'); btn.title = bo.tags.map(t => t.t).join('\n');
@@ -6608,33 +6693,41 @@ function renderBattleStage() {
     if (meal) btn.append(Object.assign(document.createElement('em'), { className: 'errand-siang__food', textContent: kitchen.buffShort(meal) }));
     btn.addEventListener('click', () => {
       battlePicked = battlePicked.includes(no) ? battlePicked.filter(x => x !== no) : [...battlePicked, no].slice(-battle.TEAM_MAX);
-      renderBattleStage();
+      repaint();
     });
     return btn;
   }
-  const fc = battlePicked.length ? battle.forecast(state, battlePicked, id) : null;
-  $('battle-forecast').innerHTML = '';
-  if (fc) {
-    const bonus = [fc.weakHit && '剋制 +30%', fc.sameSeries && '同系列 +15%', !fc.bond && fc.heroParty && '勇者小隊 +50%', fc.bond && (fc.bond.id==='general'||state.teamBonds?.unlocked[fc.bond.id] ? effectText(fc.bond) : '未知的 LV5 默契'), fc.food && `🍳 ${CHARACTERS[fc.food.no].name}的料理：${kitchen.buffText(fc.food)}${fc.foodPower ? `（+${fc.foodPower}）` : ''}`, fc.keepsakes?.list.length && `信物 +${Math.round(fc.keepsakes.power * 100)}%（${fc.keepsakes.list.map(k => k.name).join('、')}）`, fc.sideBonus?.n && `🏝️ 主場 +${Math.round(fc.sideBonus.power * 100)}%`, fc.plain?.n && `🍚 平凡 ${fc.plain.n} 位 +${Math.round(fc.plain.per * 100)}%`, fc.titlePower && `🎖️ 稱號 +${Math.round(fc.titlePower * 100)}%`, fc.sideSkill && e.skill && sideSkillShort(e.skill, fc.sideSkill)].filter(Boolean).join(' · ');
-    $('battle-forecast').innerHTML = `<b></b><span></span>`;
-    $('battle-forecast').querySelector('b').textContent = `隊伍戰力 ${fc.total} vs ${e.power} · ${fc.label}`;
-    $('battle-forecast').querySelector('span').textContent = bonus || '沒有加成（排在最前面、有小標的居民有加成）';
-    $('battle-forecast').dataset.level = fc.ratio >= 1.2 ? 'good' : fc.ratio >= 1 ? 'ok' : 'risk';
-  }
   const free = battle.available(state, now, busy);
-  const comparison = battle.compareTeams(state, id, free);
-  const teamCtx = {state,free,picked:[...battlePicked],comparison,
-    onChoose:nos=>{ const currentFree=battle.available(state,Date.now(),allBusy());if(nos.some(n=>!currentFree.includes(n))){toast('有人正在忙或休息，請重新選隊。');return;}battlePicked=[...nos];renderBattleStage(); },
+  // 點居民只換選取、預估和按鈕；存檔變了、有人休息好或出門了、過了一分鐘（休息倒數），才整頁重排
+  stageState = state; const stillFresh = () => { const t = Date.now(); return state === stageState && Math.floor(t / 60e3) === Math.floor(now / 60e3) && battle.available(state, t, allBusy()).join() === free.join(); };
+  const repaint = () => { if (stillFresh()) paintPicked(); else renderBattleStage(); };
+  const teamCtx = {state,free,compare:()=>battle.compareTeamsInSteps(state,id,free),
+    onChoose:nos=>{ const currentFree=battle.available(state,Date.now(),allBusy());if(nos.some(n=>!currentFree.includes(n))){toast('有人正在忙或休息，請重新選隊。');return;}battlePicked=[...nos];repaint(); },
     onSave:async(slot,nos,name)=>{const t=await updateState(current=>savePreset(current,slot,nos,name));state=t.state;toast(t.result?'隊伍已儲存':'請選三位已收集的小湘');renderBattleStage();},
     onDelete:async slot=>{state=(await updateState(current=>{ensureTeamBonds(current).presets[slot]=null;})).state;renderBattleStage();}
   };
   renderTeamTools($('team-tools'), teamCtx);
   $('team-presets-glance').hidden = true; // 關卡裡改顯示在選小湘下面，上面那份收起來
-  { const g = el('div', 'team-glance-stage'); renderPresetGlance(g, teamCtx); $('team-tools').prepend(g); }
-  const full = battle.slotFull(state, id);
-  const night = renderBattleNight(id, e, fc, full);
-  $('battle-go').disabled = !battlePicked.length || full;
-  $('battle-go').textContent = full ? '隊伍都派出去了' : night ? `🌙 出發連戰 8 小時` : `出發討伐${fc ? (IS_TEST ? `（測試服 15 秒・正式 ${fc.minutes} 分鐘）` : `（約 ${fc.minutes} 分鐘）`) : ''}`;
+  const glance = el('div', 'team-glance-stage'); $('team-tools').prepend(glance);
+  paintPicked();
+  function paintPicked() {
+    for (const cell of grid.querySelectorAll('.errand-siang')) { const on = String(battlePicked.includes(cell.dataset.siang)); if (cell.getAttribute('aria-pressed') !== on) cell.setAttribute('aria-pressed', on); }
+    renderBondTeams(sort === 'bond', id, e, grid);
+    renderPresetGlance(glance, { ...teamCtx, picked: [...battlePicked] });
+    const fc = battlePicked.length ? battle.forecast(state, battlePicked, id) : null;
+    $('battle-forecast').innerHTML = '';
+    if (fc) {
+      const bonus = [fc.weakHit && '剋制 +30%', fc.sameSeries && '同系列 +15%', !fc.bond && fc.heroParty && '勇者小隊 +50%', fc.bond && (fc.bond.id==='general'||state.teamBonds?.unlocked[fc.bond.id] ? effectText(fc.bond) : '未知的 LV5 默契'), fc.food && `🍳 ${CHARACTERS[fc.food.no].name}的料理：${kitchen.buffText(fc.food)}${fc.foodPower ? `（+${fc.foodPower}）` : ''}`, fc.keepsakes?.list.length && `信物 +${Math.round(fc.keepsakes.power * 100)}%（${fc.keepsakes.list.map(k => k.name).join('、')}）`, fc.sideBonus?.n && `🏝️ 主場 +${Math.round(fc.sideBonus.power * 100)}%`, fc.plain?.n && `🍚 平凡 ${fc.plain.n} 位 +${Math.round(fc.plain.per * 100)}%`, fc.titlePower && `🎖️ 稱號 +${Math.round(fc.titlePower * 100)}%`, fc.sideSkill && e.skill && sideSkillShort(e.skill, fc.sideSkill)].filter(Boolean).join(' · ');
+      $('battle-forecast').innerHTML = `<b></b><span></span>`;
+      $('battle-forecast').querySelector('b').textContent = `隊伍戰力 ${fc.total} vs ${e.power} · ${fc.label}`;
+      $('battle-forecast').querySelector('span').textContent = bonus || '沒有加成（排在最前面、有小標的居民有加成）';
+      $('battle-forecast').dataset.level = fc.ratio >= 1.2 ? 'good' : fc.ratio >= 1 ? 'ok' : 'risk';
+    }
+    const full = battle.slotFull(state, id);
+    const night = renderBattleNight(id, e, fc, full);
+    $('battle-go').disabled = !battlePicked.length || full;
+    $('battle-go').textContent = full ? '隊伍都派出去了' : night ? `🌙 出發連戰 8 小時` : `出發討伐${fc ? (IS_TEST ? `（測試服 15 秒・正式 ${fc.minutes} 分鐘）` : `（約 ${fc.minutes} 分鐘）`) : ''}`;
+  }
 }
 // 連戰到天亮（湘 11/28 選 A、樣式 A 開關卡）：打贏過的主線／活動關卡，一天一次。回傳這次出發是不是連戰
 let battleNight = null; // 開著連戰的關卡 id
@@ -6684,31 +6777,31 @@ const battleTheater = createBattleTheater({root:$('battle-theater'),details:$('b
 const epilogue = createEpilogueTheater({dialog:$('chapter-epilogue'),onActivity:syncRoomActivity});
 { const play = epilogue.play; epilogue.play = (...args) => { const ok = play(...args); if (ok) void markStory(); return ok; }; } // 看劇場算今天的「故事」
 // 骰命之書（湘 11/29）：劇場借尾聲劇場的舞台播，關掉劇場就回副本畫面
-diceBook = createDiceBook({
+diceBook = latePage('dice', './dice-ui.js', (m) => m.createDiceBook({
   root: $('dice-root'), getState: () => state, toast, goIncubate: () => showView('incubate'), onBond: queueBondUps,
   update: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
   playTheater: (id, done) => { if (!epilogue.play(id)) return done(); $('chapter-epilogue').addEventListener('close', () => done(), { once: true }); },
-});
-if (document.body.dataset.view === 'dice') diceBook.update();
-qhBook = createQhBook({
+}));
+if (document.body.dataset.view === 'dice') void diceBook.update();
+qhBook = latePage('qh', './qh-ui.js', (m) => m.createQhBook({
   root: $('qh-root'), getState: () => state, toast, onBond: queueBondUps,
   update: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
   playTheater: (id, done) => { if (!epilogue.play(id)) return done(); $('chapter-epilogue').addEventListener('close', () => done(), { once: true }); },
-});
-if (document.body.dataset.view === 'qh') qhBook.update();
-xiaBook = createXiaBook({
+}));
+if (document.body.dataset.view === 'qh') void qhBook.update();
+xiaBook = latePage('xia', './xia-ui.js', (m) => m.createXiaBook({
   root: $('xia-root'), getState: () => state, toast, speed: globalThis.__SIANG_TEST__ ? 60 : 1, // 測試服：打工時間 60 倍速，好試玩
   update: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
   playTheater: (id, done) => { if (!epilogue.play(id)) return done(); $('chapter-epilogue').addEventListener('close', () => done(), { once: true }); },
-});
-if (document.body.dataset.view === 'xia') xiaBook.update();
+}));
+if (document.body.dataset.view === 'xia') void xiaBook.update();
 if (globalThis.__SIANG_TEST__) globalThis.__epilogue = epilogue; // 測試服：給劇場樣式截圖用
-tideBook = createTideBook({
+tideBook = latePage('tide', './tide-ui.js', (m) => m.createTideBook({
   root: $('tide-root'), getState: () => state, toast, onBond: queueBondUps,
   playTheater: (id, done) => { if (!epilogue.play(id)) return done(); $('chapter-epilogue').addEventListener('close', () => done(), { once: true }); },
   update: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
-});
-if (document.body.dataset.view === 'tide') tideBook.update();
+}));
+if (document.body.dataset.view === 'tide') void tideBook.update();
 let pendingEpilogue = null; let pendingKeepsake = null; let pendingWildChest = null; // 今日巡邏寶箱：收下戰報後播開箱演出（湘 12/20 選 A）
 $('battle-result').addEventListener('close', () => { const id = pendingEpilogue; pendingEpilogue = null; const ks = pendingKeepsake; pendingKeepsake = null; const wc = pendingWildChest; pendingWildChest = null; if (wc) { playWildChest({ chest: wc, ING: kitchen.ING, count: battle.WILD_PER_DAY }); return; } if (id) epilogue.play(id); else if (ks && events.EVENT_DEFS[ks.event]) showKeepsakeReveal(events.EVENT_DEFS[ks.event], ks.id, ks.complete); });
 // 尾聲後面接著的那幾齣（EPILOGUES 的 sequel 一路接下去）
@@ -6772,7 +6865,7 @@ $('battle-again').addEventListener('click', () => {
   const free = battle.available(state, Date.now(), allBusy()); const last = ($('battle-again').dataset.nos || '').split(',').filter(Boolean);
   const resting = last.filter(no => !free.includes(no));
   battleEnemy = key; battlePicked = last.filter(no => free.includes(no));
-  if (!$('errand-dialog').open) openErrands(); showErrandTab('battle'); renderBattle();
+  if (!$('errand-dialog').open) openErrands(); showErrandTab('battle'); // 這裡面就會畫關卡，不用再畫一次
   $('battle-status').textContent = resting.length === last.length && last.length ? `剛剛那隊要休息 ${battle.REST_MINUTES} 分鐘，先換其他小湘上場吧。` : resting.length ? `${resting.map(no => CHARACTERS[no].name).join('、')}還在休息，其他人先幫你選好了。` : '';
   $('battle-stage').scrollIntoView({ block: 'start' });
 });
@@ -6864,7 +6957,7 @@ function renderTrain() {
       const tile = el('div', `train-tile${ready ? ' is-can' : ''}${s.cost === null ? ' is-max' : ''}`);
       tile.dataset.siang = s.no;
       const name = c.name.replace(/小湘.*/, '') || c.name;
-      tile.append(siangImg(s.no), el('span', 'train-tile__name', name), el('small', 'train-tile__power', `戰力 ${s.power}`), trainPips(s.train));
+      tile.append(siangImg(s.no, '', false, true), el('span', 'train-tile__name', name), el('small', 'train-tile__power', `戰力 ${s.power}`), trainPips(s.train));
       tile.append(trainButton(s.no, s.cost));
       return tile;
     }));
@@ -7085,6 +7178,7 @@ function eventBook(ev, first) {
 const tpeDay = ms => new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric' }).format(ms);
 function lockedCard(text) { const c = el('div', 'archive-card is-locked'); c.append(el('b', '', '🔒 ？？？'), el('small', '', text)); return c; }
 function renderArchive() {
+  if (archiveTab === 'bond' && !bondCopy.now) void bondCopy.load().then(() => { if (archiveTab === 'bond') renderArchive(); }).catch(() => {});
   const ba = battleArchive(state); const bo = bondArchive(state); const tr = travelArchive(state); const sa = sideArchive(state, side.sideNowMs()); const ev = pastEvents();
   $('archive-count-battle').textContent = `${ba.collected}/${ba.total}`;
   $('archive-count-event').textContent = `${ev.read}/${ev.total}`;
@@ -7362,7 +7456,7 @@ function todayStrip() {
   return todayUI;
 }
 // 看劇場、重讀檔案館：算今天的「故事」
-async function markStory() { if (doneToday(state).story) return; state = (await updateState(current => markToday(current, 'story'))).state; renderToday(); }
+async function markStory() { if (doneToday(state).story) return; sameStage(await updateState(current => markToday(current, 'story'))); renderToday(); }
 $('archive-body').addEventListener('toggle', e => { if (e.target.open && e.target.matches?.('.archive-story')) void markStory(); }, true);
 $('close-today').addEventListener('click', () => $('today-dialog').close());
 $('today-dialog').addEventListener('close', syncRoomActivity);

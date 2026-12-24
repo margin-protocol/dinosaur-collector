@@ -90,7 +90,7 @@ NO=118 W=360,430 SHOT=/mnt/project-files/previews/new-118/dex node tests/residen
 ## 6. 給湘看、上線
 
 1. 截圖（360、430 各一張）貼給湘，附一句：稀有度／系列／蛋池／口頭禪剩幾處／隱藏最愛是什麼。
-2. 湘說 OK → `node tests/run.mjs --only=mjs` 加相關的瀏覽器測試（`node tests/run.mjs 名字`，跑完會自己還原 docs/review）→ changelog.json 最上面加一筆（玩家口吻）→ rebase origin/main → 作者「德寶 (Claude)」推 main。
+2. 湘說 OK → `node tests/run.mjs --only=mjs` 加相關的瀏覽器測試（`node tests/run.mjs 名字`，跑完會自己還原 docs/review）→ changelog.json 最上面加一筆（玩家口吻）→ `python3 tools/build-fonts.py`（名字、文案有新的字才會動到字型檔）→ rebase origin/main → 作者「德寶 (Claude)」推 main。
    等週五開的，公告多寫 `from`，`date` 寫那個週五。那天 00:00 居民、蛋池、配方、公告會一起出現，不用再推一次（tests/friday-release.mjs）：
 
    ```json

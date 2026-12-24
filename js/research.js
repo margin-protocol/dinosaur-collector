@@ -17,7 +17,7 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
     <div class="research-workspace">
       <div class="research-stage" role="group" aria-label="選擇兩位研究搭檔">
         <button type="button" class="research-slot" data-slot="0"><span class="research-slot-art"></span><span class="research-slot-name"></span><span class="research-slot-action"></span></button>
-        <div class="research-specimen" aria-hidden="true"><img src="${asset('assets/eggs/ordinary/shell.webp')}" alt=""></div>
+        <div class="research-specimen" aria-hidden="true"><img src="${asset('assets/eggs/ordinary/shell.webp')}" alt="" loading="lazy"></div>
         <button type="button" class="research-slot" data-slot="1"><span class="research-slot-art"></span><span class="research-slot-name"></span><span class="research-slot-action"></span></button>
       </div>
       <p class="research-pair-status" role="status"></p>

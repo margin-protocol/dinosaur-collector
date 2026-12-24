@@ -13,7 +13,8 @@
     ],
     "offsetY": 0.0,
     "scale": 1,
-    "bytes": 619728
+    "bytes": 176854,
+    "lossless": "idle-open-lossless.webp"
   },
   "idle-closed": {
     "source": "idle-closed.png",

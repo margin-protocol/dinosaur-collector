@@ -44,7 +44,7 @@ await p.evaluate(()=>document.getElementById('music-test').close());await p.wait
 const ani=await p.request.get('http://127.0.0.1:8000/assets/music/animals-little-story.mp3');assert.equal(ani.status(),200);assert.ok((await ani.body()).length<1500*1024,'萬物配樂要小於 1.5MB');
 await open('side:animals:ani-1:before');assert.ok(await btn.isVisible(),'萬物支線劇情有 ♪');
 await p.waitForFunction(async()=>(await import('/js/theater-music.js')).musicDebug().playing,null,{timeout:8000});
-m=await M();assert.equal(m.want,'animals');
+m=await M();assert.equal(m.want,'animals');assert.deepEqual(m.kept,['animals'],'只留正在播的那首，換歌就把上一首放掉');
 await p.evaluate(()=>document.getElementById('music-test').close());await p.waitForTimeout(100);assert.equal((await M()).playing,false);
 // 一般章節劇場：沒有 ♪、不播
 await p.evaluate(()=>{window.__next=window.__plain;document.getElementById('go').click();});

@@ -104,7 +104,7 @@ body:not([data-view="home"]) .scene { filter: brightness(0.4); }
 
 /* ---------- 圖鑑 ---------- */
 .dex__count { margin: 0; text-align: center; font-family: var(--font-display); color: var(--rose-metal); letter-spacing: 0.2em; font-size: 14px; }
-/* 圖鑑是收藏冊的一頁：同一張紙上的細線格子（湘 12/23 選 A）。固定三欄，線、書角、外框都畫在格子自己裡面，之後加 content-visibility 也不會被裁掉 */
+/* 圖鑑是收藏冊的一頁：同一張紙上的細線格子（湘 12/23 選 A）。固定三欄，線、書角、外框都畫在格子自己裡面，content-visibility 才不會裁掉 */
 .dex__grid { --rule: color-mix(in srgb, var(--t-line) 55%, transparent); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; border-top: 1px solid color-mix(in srgb, var(--t-text) 70%, transparent); border-bottom: 1px solid var(--rule); }
 .dex__card { position: relative; overflow: hidden; padding: 20px 8px 16px; border: 0 solid var(--rule); border-width: 0 1px 1px 0; border-right-color: color-mix(in srgb, var(--t-line) 35%, transparent); color: var(--t-text); text-align: center; cursor: pointer; }
 .dex__card:nth-child(3n) { border-right-color: transparent; } /* 留著一像素，三欄的圖才一樣大 */
@@ -113,6 +113,10 @@ body:not([data-view="home"]) .scene { filter: brightness(0.4); }
 @media (hover: hover) { .dex__card:hover:not(:active) { background: color-mix(in srgb, var(--t-text) 5%, transparent); } }
 .dex__card:focus-visible { outline: 2px solid var(--t-accent, var(--bio-cyan)); outline-offset: -3px; }
 .dex__card.is-shiny::after { content: ""; position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; background: linear-gradient(135deg, transparent 50%, #d9b27c 50%); pointer-events: none; } /* 好感滿級：燙金書角 */
+/* 收過的格子比較花，幾百格全畫出來很吃手機：畫面外的先不畫，捲到附近才畫（12/23 效能）。高度是還沒畫過時的估計值（圖＋編號＋一行名字）。
+   還沒收的只是一個影子，直接畫比較快（剛開始玩的人幾乎整頁都是）。
+   只給手機寬度：電腦和平板兩側看得到整頁的背景圖，格子一畫出來、頁面高度跟著變一點，那張大圖就要整張重畫，捲起來反而卡 */
+@media (max-width: 480px) { .dex__card.is-owned { content-visibility: auto; contain-intrinsic-height: auto calc((100vw - 103px) / 3 + 27.8px + 1.35 * clamp(12px, 3.5vw, 14px)); } }
 .dex__img { width: 100%; aspect-ratio: 1; object-fit: contain; }
 .dex__img.is-locked { filter: brightness(0) invert(1); opacity: 0.16; } /* 還沒收集的：紙上留一個淡淡的影子（淺色主題在 light-theme.css） */
 .dex__bond, .dex__stars, .dex__tag { position: absolute; z-index: 1; top: 7px; font: 12px/16px var(--font-body); letter-spacing: 0.02em; color: var(--t-muted); }

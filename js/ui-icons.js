@@ -24,7 +24,9 @@ const PATHS = {
   share: '<path d="M5 4h14v16H5zM8 15l3-3 2 2 3-4M8 8h3"/>',
   bingo: '<path d="M4 4h16v16H4zM9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16"/>',
 };
-export function featureIcon(name) {
+const drawn = {}; // 同一個圖示只解析一次，之後複製（入住安排一次要放三百個）
+export function featureIcon(name) { return (drawn[name] ||= drawIcon(name)).cloneNode(true); }
+function drawIcon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.classList.add('feature-icon');
   svg.setAttribute('viewBox', '0 0 24 24');

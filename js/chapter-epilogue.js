@@ -395,12 +395,11 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
   dialog.setAttribute('aria-labelledby', 'epilogue-title');
   const q = (s) => dialog.querySelector(s);
   const stage = q('.epi__stage'), bg = q('.epi__bg'), cam = q('.epi__cam'), castBox = q('.epi__cast'), box = q('.epi__box'), text = q('.epi__text');
-  const actors = {};
-  for (const [key, a] of Object.entries(ACTORS)) {
-    const node = el('div', 'epi__actor is-out'); node.dataset.key = key;
-    const img = el('img'); img.alt = a.name; img.decoding = 'async'; node.append(img); castBox.append(node); actors[key] = { node, img, loaded: false };
-  }
-  function ensureActor(key) { if (!actors[key] && ACTORS[key]) { const node = el('div', 'epi__actor is-out'); node.dataset.key = key; const img = el('img'); img.alt = ACTORS[key].name; img.decoding = 'async'; node.append(img); if (ACTORS[key].ghost) { const g = el('img', 'epi__ghost'); g.alt = ''; g.decoding = 'async'; node.append(g); } castBox.append(node); actors[key] = { node, img, loaded: false }; } return actors[key]; } // ghost：同一張圖疊半透明錯位分身（潮汐之下理智低）
+  // 輪到上場的演員才放進舞台：一百多位全部先站好的話，每次開劇場都要多排三百多個看不到的東西（12/23 效能）。
+  // 照角色表的順序插進去，誰站在誰前面才固定；後來才登記的（潮汐、夏宅）照上場順序排最後
+  const actors = {}, order = Object.keys(ACTORS), rank = (key) => (order.includes(key) ? order.indexOf(key) : Infinity);
+  const place = (node) => castBox.insertBefore(node, [...castBox.children].find((n) => rank(n.dataset.key) > rank(node.dataset.key)) || null);
+  function ensureActor(key) { if (!actors[key] && ACTORS[key]) { const node = el('div', 'epi__actor is-out'); node.dataset.key = key; const img = el('img'); img.alt = ACTORS[key].name; img.decoding = 'async'; node.append(img); if (ACTORS[key].ghost) { const g = el('img', 'epi__ghost'); g.alt = ''; g.decoding = 'async'; node.append(g); } place(node); actors[key] = { node, img, loaded: false }; } return actors[key]; } // ghost：同一張圖疊半透明錯位分身（潮汐之下理智低）
   function loadActor(key) { const a = ensureActor(key); if (a && !a.loaded && ACTORS[key].src?.length) { loadWithFallback(a.img, ACTORS[key].src); const g = a.node.querySelector('.epi__ghost'); if (g) loadWithFallback(g, ACTORS[key].src); a.loaded = true; } }
   let ep = null, beats = [], index = 0, typing = null, autoTimer = null, auto = false, full = '', panTimer = null, playing = null, reading = null;
 

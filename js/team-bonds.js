@@ -46,8 +46,12 @@ export function ensureTeamBonds(state) {
 const maxed=(state,n)=>Boolean(state.dex?.[n])&&(state.affection?.[n]?.pts||0)>=LEVELS[LEVELS.length-1];
 export function teamBond(state,nos) {
   if(nos.length<2||new Set(nos).size!==nos.length)return null;
-  const hits=TEAM_BONDS.filter(b=>(b.nos.length>=3?nos.length===3:true)&&b.nos.every(n=>nos.includes(n)&&maxed(state,n))&&(!b.runs||(state.teamBonds?.runs?.[b.id]||0)>=b.runs));
-  if(hits.length)return hits.reduce((a,b)=>(b.power+b.speed)>(a.power+a.speed)?b:a);
+  let hit=null;
+  for(const b of TEAM_BONDS){ // 第一位不在隊上的羈絆直接跳過；一樣好的留前面那組
+    if(!nos.includes(b.nos[0])||(b.nos.length>=3&&nos.length!==3)||(b.runs&&(state.teamBonds?.runs?.[b.id]||0)<b.runs))continue;
+    if(b.nos.every(n=>nos.includes(n)&&maxed(state,n))&&(!hit||(b.power+b.speed)>(hit.power+hit.speed)))hit=b;
+  }
+  if(hit)return hit;
   return nos.length===3&&nos.every(n=>maxed(state,n))?{id:'general',name:'一起長大的默契',power:.10,speed:0}:null;
 }
 // 有 runs 條件的羈絆：這幾位一起出戰（不論好感）就記一次
