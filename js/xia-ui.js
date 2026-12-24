@@ -82,7 +82,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
   }
 
   function cover() {
-    return `<section class="xia-cover"><img class="xia-egg" src="assets/xia/egg.webp" alt=""><small>異世・${XIA.world}｜${XIA.theme}</small><h1>${XIA.name}</h1><p>${['在棲川市開始畏懼', '他們的名字以前，', '他們不過是一群', '連飯都吃不起的小孩子。'].map((t, i) => `<span class="xia-nb">${t}</span>${i === 1 ? '<br>' : ''}`).join('')}</p>
+    return `<section class="xia-cover"><img class="xia-egg" src="assets/xia/egg-v2.webp" alt=""><small>異世・${XIA.world}｜${XIA.theme}</small><h1>${XIA.name}</h1><p>${['在棲川市開始畏懼', '他們的名字以前，', '他們不過是一群', '連飯都吃不起的小孩子。'].map((t, i) => `<span class="xia-nb">${t}</span>${i === 1 ? '<br>' : ''}`).join('')}</p>
       <button type="button" class="xia-primary" data-act="prologue">翻開前導</button><p class="xia-note">他們小時候過得不好。故事裡有家暴、打架和流血的段落，先跟你說一聲。</p></section>`;
   }
 
