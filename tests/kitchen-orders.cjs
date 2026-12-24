@@ -30,7 +30,7 @@ for(const width of [360,430]){const {p,read,kitchen,done}=await phone(width);awa
   // 手上有 1 份，再煮 2 份；好感加上去，她說的話留在單子上
   await row(0).locator('button').click();await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).kitchen.orders.list[0].done,KEY);
   let s=await read();assert.equal(s.affection['MO-001'].pts,14);assert.equal(s.kitchen.ingredients.caramel,6);assert.equal(s.kitchen.meals['caramel+moon+rainbow'],undefined);assert.equal(s.kitchen.cooked,5);
-  await row(0).locator('.order__end').waitFor();assert.match(await row(0).innerText(),/送到了[\s\S]*「.+」/);assert.match(await p.textContent('.orders__head small'),/好感 \+14/,'加了多少寫在右上角（toast 會被視窗擋住）');
+  await row(0).locator('.order__end').waitFor();assert.match(await row(0).innerText(),/送到了[\s\S]*「.+」/);assert.match(await p.textContent('.orders__head small'),/好感 \+14/,'加了多少寫在右上角，留著慢慢看');
   // 好感滿的回送能量；同一時間按兩下只算一次
   const e0=s.energy;await row(1).locator('button').evaluate(x=>{x.click();x.click();});await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).kitchen.orders.list[1].done,KEY);await p.waitForTimeout(300);
   s=await read();assert.equal(s.energy,e0+18);assert.match(await p.textContent('.orders__head small'),/回送了 18 能量/);assert.equal(s.kitchen.ingredients.cloud,12);assert.equal(s.kitchen.served,2);await shot(p,`orders-done-${width}`);
