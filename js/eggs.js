@@ -676,6 +676,15 @@ const CHARACTER_TABLE = {
   'OC-010': { no: 'OC-010', name: '踏浪海熊・ㄊㄧ', rarity: 'R', line: "「吵完了沒？吵完了過來吃東西，我有多帶。」", image: 'oc-010-dolphin-ti', series: 'ocean', origin: { id: 'ti', world: '棲川市', role: '公務員' }, worldRole: '康氏海豚｜踏浪海熊', he: true },
   'OC-011': { no: 'OC-011', name: '滄溟蛇君・小蝰', rarity: 'SR', line: "「界線是我畫的。要為妳挪一點，也是我說了算。」", image: 'oc-011-seasnake-kuikui', series: 'ocean', origin: { id: 'kuikui', world: '創始系列', role: '小湘的蝰蝰' }, worldRole: '海蛇｜滄溟蛇君', he: true },
   'OC-012': { no: 'OC-012', name: '歸潮之約・小湘＆聞止水', rarity: 'SSR', line: "小湘：「我回來了！在潮水轉向之前喔！」止水：「嗯。燈一直亮著。」", image: 'oc-012-return-tide', series: 'ocean', worldRole: '歸潮之約', pron: '她們' },
+  // 夏宅（湘 12/19 定名「棲川夏氏」代碼 XS＝Xia Siang）：七個人的童年打工版。拿法不靠蛋：小湘在前導看完送，哥哥在夏宅羈絆滿 100 送（xia.js grantCards，湘 12/24「好」）；
+  // 圖鑑有了才進普通蛋（JOIN_WHEN_OWNED，湘 12/19，同深海綺譚）。sidePreview: true＝先只在測試服，湘說「上」再拿掉。立繪湘畫，文案德寶 12/24。
+  'XS-001': { no: 'XS-001', name: '等哥哥回家・小湘', rarity: 'SR', line: "「哥哥們又沒回家吃飯了。……沒關係，我再等一下。」", image: 'xs-001-xiang', series: 'xia', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '妹妹・負責等門', sidePreview: true },
+  'XS-002': { no: 'XS-002', name: '賭場茶童・杜今朝', rarity: 'SR', line: "「茶給您放這裡。您坐的那張椅子，我先看看。」", image: 'xs-002-du', series: 'xia', origin: { id: 'du-jinzhao', world: '棲川市', role: '刑警' }, worldRole: '大哥・梁九爺賭場跑腿', he: true, sidePreview: true },
+  'XS-003': { no: 'XS-003', name: '代筆先生・程不言', rarity: 'SR', line: "「您說，我寫。寫完我念一遍，您聽對了再寄。」", image: 'xs-003-cheng', series: 'xia', origin: { id: 'cheng-buyan', world: '棲川市', role: '刑事辯護律師' }, worldRole: '二哥・替鄰居代寫書信', he: true, sidePreview: true },
+  'XS-004': { no: 'XS-004', name: '鉛筆小老闆・徐汀云', rarity: 'SR', line: "「鉛筆一枝一塊，兩枝一塊五。看可以，不要摸。」", image: 'xs-004-xu', series: 'xia', origin: { id: 'xu-tingyun', world: '棲川市', role: '犯罪與人類行為學者' }, worldRole: '三哥・跳蚤市場顧攤', he: true, sidePreview: true },
+  'XS-005': { no: 'XS-005', name: '拳館陪練・游未遲', rarity: 'SR', line: "「今天？今天沒輸啊。……好啦，膝蓋這個是跌倒。」", image: 'xs-005-you', series: 'xia', origin: { id: 'you-weichi', world: '棲川市', role: '法醫' }, worldRole: '四哥・老拳館陪練', he: true, sidePreview: true },
+  'XS-006': { no: 'XS-006', name: '巷口消息通・林晏洄', rarity: 'SR', line: "「這一則收五塊。聽完會睡不著，我先跟你說。」", image: 'xs-006-lin', series: 'xia', origin: { id: 'lin-yanhui', world: '棲川市', role: '環境顧問' }, worldRole: '五哥・在巷口賣消息', he: true, sidePreview: true },
+  'XS-007': { no: 'XS-007', name: '診所小幫手・簡牧陽', rarity: 'SR', line: "「坐好。哪裡痛，用手指給我看。」", image: 'xs-007-jian', series: 'xia', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '六哥・許醫師診所打雜', he: true, sidePreview: true },
   // 十二生肖（湘 12/7）：異世「十二生肖」SX。角色版 SX-001～012 照生肖順序（001／004／011 是 R，其他 SR），SX-013 是越南生肖的貓（特例）。worldRole＝「丑牛｜厚土承歲」。湘 12/7「直接上正式服」
   'SX-001': { no: 'SX-001', name: '銀鼠・小蝰', rarity: 'R', line: "「算計？親愛的，我只是恰好知道妳會喜歡什麼。」", image: 'sx-001-kuikui-rat', series: 'zodiac', origin: { id: 'kuikui', world: '創始系列', role: '小湘的蝰蝰' }, worldRole: '子鼠｜藏巧於心', he: true },
   'SX-002': { no: 'SX-002', name: '玄牛・杜今朝', rarity: 'SR', line: "「慢慢來，值得的事，從來不必急於一時。」", image: 'sx-002-du-jinzhao-ox', series: 'zodiac', origin: { id: 'du-jinzhao', world: '棲川市', role: '刑警' }, worldRole: '丑牛｜厚土承歲', he: true },
@@ -789,6 +798,7 @@ export const SERIES = {
   urban: { name: '城市漫遊', short: '漫遊', world: 'ch', theme: '每一位居民，都有自己抵達幸福的方式。' }, // 原典・棲川市 Urban Journey（湘 12/7）：居民×微縮交通工具，CH-020～028
   chbday: { name: '生日紀念', short: '生日', world: 'ch', theme: '十二月三日' }, // 原典・棲川市的生日卡（湘 12/3：徐汀云 CH-019） // 原典・棲川市（湘 11/28）：墨痕居民 7～10 歲的童年版，CH-001～
   ocean: { name: '深海綺譚', short: '深海', world: 'oc', theme: '海洋所收藏的事物' }, // 異世・深海綺譚 Ocean Letters（湘 12/15）：OC-001～012
+  xia: { name: '夏宅', short: '夏宅', world: 'xs', theme: '棲川市的地下世界' }, // 異世・棲川夏氏（湘 12/19）：XS-001～007 小時候的七個人
   zodiac: { name: '十二生肖', short: '生肖', world: 'sx', theme: '十二生肖' }, // 異世・十二生肖（湘 12/7）：SX-001～012 照生肖順序；老鼠／兔兔／狗狗小湘用 label 搬進來
   noel: { name: '冬日奇譚', short: '冬日', world: 'nl', theme: '聖誕老人離職了！' }, // 異世・冬日奇譚（湘 12/7）：NL-001～009 冬日限定居民
   qh: { name: '權衡系列', short: '權衡', world: 'qh', theme: '千金之重' }, // 異世・權衡之書（湘 12/1）：QH-001～008
@@ -805,6 +815,7 @@ export const WORLDS = {
   oc: { name: '深海綺譚', short: '深海', realm: '異世', code: 'OC', seal: '海' }, // 湘 12/15：瓶中信英文連載
   di: { name: '骰命之書', short: '骰命', realm: '異世', code: 'DI', seal: '骰' }, // 湘 11/29：《以龍之名》跑團副本的世界
   qh: { name: '權衡之書', short: '權衡', realm: '異世', code: 'QH', seal: '衡' },
+  xs: { name: '棲川夏氏', short: '夏氏', realm: '異世', code: 'XS', seal: '夏' }, // 湘 12/19：夏宅（家族經營）的世界，故事站《第七席》
   sx: { name: '十二生肖', short: '生肖', realm: '異世', code: 'SX', seal: '肖' }, // 湘 12/7
   nl: { name: '冬日奇譚', short: '冬日', realm: '異世', code: 'NL', seal: '雪' }, // 湘 12/7：EVENT 002 的世界「諾耶爾」 // 湘 12/1：《千金之重》企業決策副本的世界
   mw: { name: '潮汐之下', short: '潮汐', realm: '異世', code: 'MW', seal: '潮' }, // 湘 12/10：骰命之書 II《潮汐之下》調查副本的世界（霧汐鎮，1926）；MW-001～015 是劇本 NPC／深海居民，收藏卡從 MW-016 開始
@@ -819,7 +830,7 @@ export const DEX_GROUPS = [
   { id: 'event', name: '特殊活動', seal: '慶', books: [{ id: 'mo', name: '墨痕江湖', worlds: ['mo'] }, { id: 'tibday', name: '本日壽星', nos: ['130', '131', '132', '133'] }, { id: 'nl', name: '冬日奇譚', worlds: ['nl'] }] },
   { id: 'dice', name: '骰命之書', seal: '骰', books: [{ id: 'di', name: '以龍之名', worlds: ['di'] }, { id: 'mw', name: '潮汐之下', worlds: ['mw'] }] }, // 之後的新本加在這（湘 12/10：《潮汐之下》）
   { id: 'qh', name: '權衡之書', seal: '衡', books: [{ id: 'qh', name: '千金之重', worlds: ['qh'] }] },
-  { id: 'collect', name: '系列收藏', seal: '藏', books: [{ id: 'sx', name: '十二生肖', worlds: ['sx'] }, { id: 'oc', name: '深海綺譚', worlds: ['oc'], intro: '海洋把人類弄丟的東西都收了起來。瓶中信一天漂來一封。' }] },
+  { id: 'collect', name: '系列收藏', seal: '藏', books: [{ id: 'sx', name: '十二生肖', worlds: ['sx'] }, { id: 'oc', name: '深海綺譚', worlds: ['oc'], intro: '海洋把人類弄丟的東西都收了起來。瓶中信一天漂來一封。' }, { id: 'xs', name: '夏宅', worlds: ['xs'], intro: '六個哥哥和一個妹妹，住在南區一間漏風的公寓。白天各自出門打工，晚上回家吃飯。' }] },
 ];
 // 這位居民在圖鑑哪一本（沒有就 null，照 worldOf 放在創始／原典）
 export const dexBookOf = (c) => { if (!c) return null; for (const g of DEX_GROUPS) for (const b of g.books) if (b.nos?.includes(c.no) || b.worlds?.includes(worldOf(c))) return b.id; return null; };
@@ -853,8 +864,8 @@ const localDay = (now = new Date()) => `${now.getFullYear()}-${String(now.getMon
 // 拿到之後才進蛋池（湘 11/21 選「普通蛋＋星光蛋」）：加班皮寶、崩潰德寶、非酋／歐皇三部曲
 // 湘 11/23：勇者小隊（062–064，徽章兌換）也照同樣規則
 // 只有自己圖鑑裡已經有的才會出現，權重跟該蛋同稀有度的小湘一樣
-export const JOIN_WHEN_OWNED = ['062', '063', '064', '086', '087', '101', '102', '103', '104', '105', '106', 'MO-009', 'MO-010', 'MO-011', ...Array.from({ length: 11 }, (_, i) => `OC-${String(i + 1).padStart(3, '0')}`)]; // 頁邊江湖三寶（湘 11/26）也是拿到就進；深海綺譚 OC-001～011（湘 12/15：先只在深海蛋，拿到後才進普通蛋，不進星光蛋）
-const ORDINARY_ONLY = (no) => no.startsWith('OC-');
+export const JOIN_WHEN_OWNED = ['062', '063', '064', '086', '087', '101', '102', '103', '104', '105', '106', 'MO-009', 'MO-010', 'MO-011', ...Array.from({ length: 11 }, (_, i) => `OC-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 7 }, (_, i) => `XS-00${i + 1}`)]; // 頁邊江湖三寶（湘 11/26）也是拿到就進；深海綺譚 OC-001～011（湘 12/15：先只在深海蛋，拿到後才進普通蛋，不進星光蛋）；夏宅 XS-001～007（湘 12/19）也是，而且不在任何蛋池裡，只有夏宅送
+const ORDINARY_ONLY = (no) => /^(OC|XS)-/.test(no);
 export const OWNED_WEIGHT = { ordinary: { R: 3, SR: 2, SSR: 0.6, UR: 0.3 }, star: { SR: 3, SSR: 1, UR: 1 } };
 // 這位居民現在在不在卡池時間內（poolFrom 可寫日期或精確時間；poolUntil 限時卡池）。蛋池和化石交換所「指定居民」共用（12/3 湘抓到兩邊不同步）
 export function poolOpen(c, now = new Date()) {

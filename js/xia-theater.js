@@ -3,6 +3,7 @@
 import { registerStory } from './chapter-epilogue.js';
 import { characterSources, CHARACTERS } from './eggs.js';
 import { PEOPLE, SCENES, JOBS, CHAPTERS, PROLOGUE, CALL_LINES, DECOR, STORIES, XIA, NPC_ART, GROWN_ART } from './xia-data.js';
+import { EVENTS, BOND_SCENES } from './xia-events.js';
 
 const BG = Object.fromEntries(Object.entries(SCENES).map(([k, v]) => [`xia:${k}`, v]));
 const NAME_KEY = Object.fromEntries(Object.entries(PEOPLE).map(([id, p]) => [p.name, `xia_${id}`]));
@@ -144,4 +145,22 @@ export function personalStory(who) {
     beats.push(...st);
   });
   return play('xia:story', { title: s.title, subtitle: `${PEOPLE[who].name}的過去`, endTitle: `《${s.title}》`, endNote: '一起吃了五次飯，他才說起這件事。', beats }, acts);
+}
+
+// 今天家裡（湘 12/24）：前半段是發生什麼事，後半段是你交給誰、他怎麼處理。scene 'home'＝照家宅階段換：Lv.1 公寓、Lv.2 起客廳
+export const sceneAt = (key = 'home', lv = 1) => (key === 'home' ? (lv > 1 ? 'living' : 'room') : key);
+export function eventStory(id, who, lv = 1) {
+  const e = EVENTS[id]; const p = e?.picks[who]; if (!p) return null; const acts = actors();
+  const open = stage(e.lines.map((l) => parse(l)), `xia:${sceneAt(e.scene, lv)}`, e.title, acts);
+  const then = stage(p.lines.map((l) => parse(l)), `xia:${sceneAt(p.scene || e.scene, lv)}`, who === 'xiang' ? '小湘自己來' : `交給${PEOPLE[who].short}`, acts, `xia_${who}`, NAME_KEY, true);
+  open[0].tone = then[0].tone = e.tone || '';
+  return play('xia:event', { title: e.title, subtitle: '今天家裡', endTitle: `《${e.title}》`, endNote: `小湘的日記：${p.diary}`, beats: [...open, ...then] }, acts);
+}
+
+// 羈絆滿 100 那天（湘 12/24）：送卡前演一小段，之後在「起源」重看
+export function bondStory(who, lv = 1) {
+  const s = BOND_SCENES[who]; if (!s) return null; const acts = actors(); const name = PEOPLE[who].name;
+  const st = stage(s.lines.map((l) => parse(l)), `xia:${sceneAt(s.scene, lv)}`, s.title, acts, `xia_${who}`, NAME_KEY, true);
+  st[0].tone = s.tone || '';
+  return play('xia:bond', { title: s.title, subtitle: `${name}・羈絆滿 100`, endTitle: `《${s.title}》`, endNote: `那天，${name}的卡片進了圖鑑。`, beats: [{ card: name, sub: s.title }, ...st] }, acts);
 }

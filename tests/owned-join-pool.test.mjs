@@ -1,16 +1,19 @@
+import './_full-roster.mjs'; // 還沒開放的也一起檢查
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EGGS, CHARACTERS, activePool, rollFor, JOIN_WHEN_OWNED, OWNED_WEIGHT } from '../js/eggs.js';
+const { EGGS, CHARACTERS, activePool, rollFor, JOIN_WHEN_OWNED, OWNED_WEIGHT } = await import('../js/eggs.js');
 
 // 湘 11/21：加班皮寶、崩潰德寶、非酋／歐皇三部曲拿到之後才進普通蛋＋星光蛋
 // 湘 12/15：深海綺譚 OC-001～011 平常只在深海蛋，拿到後只進普通蛋、不進星光蛋
-const ocean = (no) => no.startsWith('OC-');
+// 湘 12/19：棲川夏氏 XS-001～007 只從夏宅拿，拿到後也只進普通蛋（同深海綺譚）
+const ocean = (no) => no.startsWith('OC-'), xia = (no) => no.startsWith('XS-');
 test('specials stay out of every pool until owned (ocean residents only live in the ocean egg)', () => {
   for (const egg of Object.values(EGGS)) {
     const pool = activePool(egg, new Date(), {}) || {};
     for (const no of JOIN_WHEN_OWNED) if (!(ocean(no) && egg.id === 'ocean')) assert.equal(pool[no], undefined, `${egg.id} ${no}`);
   }
   for (const no of JOIN_WHEN_OWNED.filter(ocean)) assert.ok(EGGS.ocean.pool[no] > 0, `深海蛋 ${no}`);
+  assert.equal(JOIN_WHEN_OWNED.filter(xia).length, 7, '夏氏七位都要收過才進普通蛋');
 });
 test('once owned they join ordinary and star eggs only, at same-rarity weights', () => {
   const dex = Object.fromEntries(JOIN_WHEN_OWNED.map((no) => [no, { at: '2026-11-21' }]));
@@ -19,7 +22,7 @@ test('once owned they join ordinary and star eggs only, at same-rarity weights',
   assert.deepEqual(OWNED_WEIGHT, want);
   for (const no of JOIN_WHEN_OWNED) {
     assert.equal(ord[no], want.ordinary[CHARACTERS[no].rarity], no);
-    assert.equal(star[no], ocean(no) ? undefined : want.star[CHARACTERS[no].rarity], no);
+    assert.equal(star[no], ocean(no) || xia(no) ? undefined : want.star[CHARACTERS[no].rarity], no);
   }
   for (const id of ['wish', 'cipher', 'weather', 'date']) for (const no of JOIN_WHEN_OWNED) assert.equal(activePool(EGGS[id], new Date(), dex)[no], undefined);
   assert.equal(Object.keys(EGGS.ordinary.pool).some((no) => JOIN_WHEN_OWNED.includes(no)), false, 'static pool untouched');

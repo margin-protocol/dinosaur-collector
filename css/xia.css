@@ -88,8 +88,14 @@
 .xia-person em { font-style: normal; font-size: 12px; color: var(--x-gold); }
 .xia-person em.is-back { color: var(--x-green); }
 .xia-person em.is-fed { color: var(--x-green); }
+.xia-state { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.xia-state small { font-size: 12px; color: var(--x-muted); }
+.xia-person em.is-card { color: var(--x-gold); font-weight: 600; }
+.xia-panel h3 { margin: 6px 0 0; padding-top: 14px; border-top: 1px dashed var(--x-line); font: 700 15px var(--font-display); }
 .xia-meter { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--x-muted); }
 .xia-meter i { font-style: normal; font-family: var(--font-mono); color: var(--x-ink); }
+.xia-meter > i { min-width: 46px; text-align: right; } .xia-meter > i:only-of-type:nth-child(1) { min-width: 0; }
+.xia-person .xia-bar { max-width: none; height: 7px; }
 .xia-bar { flex: 1; max-width: 140px; height: 6px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; display: block; }
 .xia-bar i { display: block; height: 100%; background: linear-gradient(90deg, #c9a070, #e08a74); }
 .xia-bar.is-hot i { background: linear-gradient(90deg, #e08a74, #ff5a4a); }
@@ -154,6 +160,61 @@
 .xia-photo:not(.is-on) { background: rgba(0,0,0,.2); color: var(--x-muted); border-left-color: var(--x-line); }
 .xia-photo small { font-size: 12px; line-height: 1.5; }
 
+/* 今天家裡（湘 12/24「補」）：每天一件小事，挑一個人去處理。A 照片＋米色紙（預設）；B、C 給湘挑，選好就把另外兩種拿掉 */
+.xia-today { border-radius: 16px; overflow: hidden; border: 1px solid #8a6848; background: #fbf3e8; color: #3a2a20; box-shadow: 0 8px 22px rgba(0,0,0,.25); }
+.xia-today__pic { position: relative; display: grid; align-content: end; height: 132px; padding: 12px 14px; background: #3a2a20 center 60%/cover no-repeat; color: #fff8ec; isolation: isolate; }
+.xia-today__pic::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(30,18,10,.05) 20%, rgba(30,18,10,.78)); }
+.xia-today__pic small { font: 500 12px var(--font-mono); letter-spacing: .12em; color: #ffe2a8; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+.xia-today__pic h2 { font-size: 22px; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+.xia-today__body { display: grid; gap: 10px; padding: 14px; }
+.xia-today__hook { font-size: 15px; }
+.xia-today__ask { font-size: 13px; color: #7a5c40; }
+.xia-today .xia-text { justify-self: end; color: #8a5a2a; }
+.xia-hands { display: grid; gap: 8px; }
+.xia-hand { display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: center; text-align: left; min-height: 62px; padding: 6px 12px 6px 6px; border: 1px solid #d9c2a2; border-radius: 14px; background: #fffaf2; color: inherit; font: 500 14px var(--font-display); cursor: pointer; }
+.xia-hand img { width: 48px; height: 48px; object-fit: cover; border-radius: 11px; background: #f3e6d8; }
+.xia-hand span { display: grid; gap: 1px; min-width: 0; }
+.xia-hand b { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; }
+.xia-hand b em { font: 500 12px var(--font-display); font-style: normal; color: #8a6a4c; }
+.xia-hand small { font-size: 13px; line-height: 1.5; color: #6a5140; text-indent: -.5em; }
+.xia-hand:disabled { cursor: default; opacity: .6; }
+.xia-hand:disabled img { filter: grayscale(.8); }
+/* 小湘的日記：一篇一張米色紙，點了重看 */
+.xia-page { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: start; width: 100%; margin: 0; padding: 10px 12px 10px 10px; text-align: left; border: 0; border-left: 5px solid #c9a070; border-radius: 4px 12px 12px 4px; background: #fffaf0; color: #3a2a20; font: 500 14.5px/1.75 var(--font-display); cursor: pointer; box-shadow: 0 2px 6px rgba(60,40,20,.18); }
+.xia-page img { width: 44px; height: 44px; object-fit: cover; border-radius: 10px; background: #f3e6d8; }
+.xia-nb { white-space: nowrap; }
+.xia-page small { display: block; margin-top: 2px; font-size: 12px; color: #8a6440; }
+.xia-days { display: grid; gap: 8px; }
+.xia-day { border-radius: 12px; background: rgba(0,0,0,.18); }
+.xia-day > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 6px 12px; cursor: pointer; list-style: none; }
+.xia-day > summary::-webkit-details-marker { display: none; }
+.xia-day > summary b { font-size: 14.5px; }
+.xia-day > summary span { display: flex; flex: none; gap: 4px; }
+.xia-day > summary :is(img, i) { width: 30px; height: 30px; border-radius: 50%; }
+.xia-day > summary img { object-fit: cover; background: #f3e6d8; border: 1px solid var(--x-gold); }
+.xia-day > summary i { display: grid; place-content: center; border: 1px dashed var(--x-line); color: var(--x-muted); font: 500 13px var(--font-mono); font-style: normal; }
+.xia-day .xia-page { width: calc(100% - 16px); margin: 0 8px 8px; }
+.xia-more > summary { min-height: 44px; display: flex; align-items: center; margin-top: 6px; cursor: pointer; font: 600 13px var(--font-display); color: var(--x-gold); }
+.xia-more > summary::before { content: "＋"; margin-right: 4px; } .xia-more[open] > summary::before { content: "－"; }
+/* B 深色面板：小張照片在左邊，跟其他面板同一套 */
+.xia-today[data-look="b"] { display: grid; gap: 10px; padding: 14px; border-color: var(--x-line); background: linear-gradient(180deg, var(--x-panel2), var(--x-panel)); color: var(--x-ink); }
+.xia-today[data-look="b"] .xia-today__pic { height: 84px; padding: 10px 12px; border-radius: 12px; }
+.xia-today[data-look="b"] .xia-today__body { padding: 0; }
+.xia-today[data-look="b"] .xia-today__ask, .xia-today[data-look="b"] .xia-text { color: var(--x-gold); }
+.xia-today[data-look="b"] .xia-hand { border-color: rgba(226,184,119,.4); background: rgba(0,0,0,.22); }
+.xia-today[data-look="b"] .xia-hand :is(small, em) { color: var(--x-muted); }
+/* C 日記頁：橫線紙（一行 28px，字坐在線上），人排成一排 */
+.xia-today[data-look="c"] { border-color: #d9c2a2; background: linear-gradient(90deg, transparent 21px, #e5a8a0 21px 22px, transparent 22px), repeating-linear-gradient(180deg, transparent 0 27px, #e2d5c0 27px 28px) 0 12px, #fffaf0; }
+.xia-today[data-look="c"] .xia-today__pic { height: auto; padding: 12px 16px 0 34px; background: none !important; color: #3a2a20; line-height: 28px; }
+.xia-today[data-look="c"] .xia-today__pic::before { display: none; }
+.xia-today[data-look="c"] .xia-today__pic small { color: #9a6a42; text-shadow: none; line-height: 28px; } .xia-today[data-look="c"] .xia-today__pic h2 { text-shadow: none; line-height: 28px; }
+.xia-today[data-look="c"] .xia-today__body { gap: 0; padding: 0 14px 12px 34px; }
+.xia-today[data-look="c"] .xia-today__body > p { line-height: 28px; }
+.xia-today[data-look="c"] .xia-hands { grid-template-columns: repeat(3, 1fr); margin: 14px 0 14px -6px; } .xia-today[data-look="c"] .xia-hands:has(> :nth-child(4)) { grid-template-columns: 1fr 1fr; }
+.xia-today[data-look="c"] .xia-hand { grid-template-columns: 1fr; justify-items: center; align-content: start; padding: 8px 6px; text-align: center; }
+.xia-today[data-look="c"] .xia-hand img { width: 60px; height: 60px; } .xia-today[data-look="c"] .xia-hand b { justify-content: center; flex-wrap: wrap; } .xia-today[data-look="c"] .xia-hand small { font-size: 12px; text-indent: 0; }
+.xia-today[data-look="c"] .xia-page { margin-top: 14px; }
+
 /* 首頁右側捷徑＋傍晚活動卡（湘 12/19 選 B1） */
 .home-event--xia .home-event__seal { background: #6a4a30; color: #fbe3b8; }
 .xia-cover p { text-wrap: balance; }
@@ -165,6 +226,9 @@
 .xia-job__text { display: grid; gap: 3px; min-width: 0; }
 .xia-job__pic { width: 56px; height: 56px; border-radius: 12px; background: #fbf3e8 center/cover no-repeat; }
 .xia-job__pic.is-icon { background-size: 120%; }
+
+/* 晚上、停電的背景（今天家裡、羈絆滿 100 那天） */
+.epi__stage[data-chapter="xia"][data-skin=""][data-tone="night"] .epi__bg { filter: brightness(.5) saturate(.65) hue-rotate(-10deg); }
 
 /* ───── 夏宅前導劇場（湘 12/19 選 A 名片登場＋C 反差收尾、毛筆字）───── */
 /* 毛筆字：Yuji Boku（SIL OFL 1.1），只裁出前導會用到的字（assets/fonts/xia-brush.woff2，換字要重裁） */

@@ -6,6 +6,7 @@
   python3 tools/build-fonts.py fonts-about   介紹頁 about/ 的（設定在 fonts-about.json），下面兩個選項一樣可以加
   python3 tools/build-fonts.py --check    只檢查有沒有字沒收進來（有的話列出來，結束碼 1）
   python3 tools/build-fonts.py --regroup  重新照出現次數分檔（平常不用：新的字會接在最後面，其他檔案不動）
+  python3 tools/build-fonts.py --all      字沒變的檔案也重裁（改了 fonts.json 的字重、行高，或上面的 OpenType 功能才用）
 
 字型檔跟 Google Fonts 用的是同一版原始檔、同樣的 OpenType 功能，畫面不會變，只是把用不到的字拿掉。
 什麼時候要重做：網站加了新的字。忘了重做也不會壞：沒收到的字由 js/font-fallback.js 去 Google Fonts 補，只是慢一點。
@@ -184,11 +185,14 @@ def main():
         sys.exit(0 if ok else 1)
     os.makedirs(out_dir, exist_ok=True)
     # 上次怎麼分的照舊，新的字接在最後面：只有最後一個檔會變，回訪的人不用重抓其他的。--regroup 才照出現次數重新分
-    before = {}
+    # 字一樣的檔案直接沿用（made）：每台機器的 fontTools 版本不同，重裁一次內容會差幾個位元組，檔名就全部換掉，回訪的人要整套重抓
+    before, made = {}, {}
     if '--regroup' not in sys.argv:
         css = ''.join(open(p, encoding='utf8').read() for p in [css_path] + files_of(conf.get('pages', []))[:1] if os.path.exists(p))
-        for fam, w, n, rng in re.findall(r'font-family:"([^"]+)"[^}]*?font-weight:(\d+)[^}]*?/[a-z-]+\.[0-9-]*?-(\d+)\.[0-9a-f]{8}\.woff2\)[^}]*?unicode-range:([^;}]+)', css):
+        for fam, w, fn, n, rng in re.findall(r'font-family:"([^"]+)"[^}]*?font-weight:(\d+)[^}]*?/([a-z-]+\.[0-9-]*?-(\d+)\.[0-9a-f]{8}\.woff2)\)[^}]*?unicode-range:([^;}]+)', css):
             before.setdefault((fam, int(w)), {})[int(n)] = parse_range(rng)
+            if '--all' not in sys.argv and os.path.exists(os.path.join(out_dir, fn)):
+                made[fam, int(w), int(n)] = fn
     old = {p for p in os.listdir(out_dir) if re.fullmatch(r'[a-z-]+\.[0-9a-z-]+\.[0-9a-f]{8}\.woff2', p)}
     rules, first, preload, kept, report = [], [], {}, set(), []
 
@@ -241,7 +245,10 @@ def main():
                 for i in range(0, len(chars), size):
                     part = chars[i:i + size]; n += 1
                     weight = ws[0] if len(ws) == 1 else (min(ws), max(ws))
-                    fn = save(f"{slug}.{'-'.join(map(str, [ws[0]] if len(ws) == 1 else [min(ws), max(ws)]))}-{n}", subset(name, weight, part, fam.get('line')))
+                    same = made.get((name, ws[0], n)) if before.get((name, ws[0]), {}).get(n) == set(map(ord, part)) else None
+                    if same:
+                        kept.add(same); report.append((same, os.path.getsize(os.path.join(out_dir, same))))
+                    fn = same or save(f"{slug}.{'-'.join(map(str, [ws[0]] if len(ws) == 1 else [min(ws), max(ws)]))}-{n}", subset(name, weight, part, fam.get('line')))
                     for w in ws:
                         rule(name, w, fn, as_range(part), g.get('preload') and i == 0)
     with open(os.path.join(out_dir, 'OFL.txt'), 'w', encoding='utf8') as f:

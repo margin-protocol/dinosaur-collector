@@ -3134,6 +3134,81 @@
       ]
     },
     {
+      "no": "XS-001",
+      "name": "等哥哥回家・小湘",
+      "like": "滑順",
+      "dislike": "怪味",
+      "secret_combo": [
+        "pudding",
+        "strawberry"
+      ]
+    },
+    {
+      "no": "XS-002",
+      "name": "賭場茶童・杜今朝",
+      "like": "菇香",
+      "dislike": "怪味",
+      "secret_combo": [
+        "lightning",
+        "moon",
+        "mushroom"
+      ]
+    },
+    {
+      "no": "XS-003",
+      "name": "代筆先生・程不言",
+      "like": "清涼",
+      "dislike": "濃甜",
+      "secret_combo": [
+        "matcha",
+        "milk"
+      ]
+    },
+    {
+      "no": "XS-004",
+      "name": "鉛筆小老闆・徐汀云",
+      "like": "濃甜",
+      "dislike": "怪味",
+      "secret_combo": [
+        "caramel",
+        "redbean",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "XS-005",
+      "name": "拳館陪練・游未遲",
+      "like": "果香",
+      "dislike": "綿軟",
+      "secret_combo": [
+        "caramel",
+        "strawberry",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "XS-006",
+      "name": "巷口消息通・林晏洄",
+      "like": "奶香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "cloud",
+        "milk",
+        "mushroom"
+      ]
+    },
+    {
+      "no": "XS-007",
+      "name": "診所小幫手・簡牧陽",
+      "like": "滑順",
+      "dislike": "刺激",
+      "secret_combo": [
+        "cloud",
+        "pudding",
+        "tangyuan"
+      ]
+    },
+    {
       "no": "152",
       "name": "永晝小湘",
       "like": "濃甜",

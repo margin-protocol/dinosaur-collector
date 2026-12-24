@@ -38,7 +38,7 @@ export function presenterCopy(wish, date, stage, id, dex = {}) {
   } else if (id === '004') {
     copy.line = `再讓我看一點${wish.color}就好……你不准陪我熬夜喔。`;
   } else if (voice.color) {
-    copy.line = voice.color.replace('{color}', wish.color);
+    copy.line = voice.color.replaceAll('{color}', wish.color);
   }
   return copy;
 }

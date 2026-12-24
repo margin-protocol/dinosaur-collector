@@ -16,6 +16,7 @@ add 的其他選項：
 
 每次都會出檢查圖 /tmp/home-rig/check-*.png（原圖｜眨眼｜笑瞇瞇｜會飄的地方塗藍），一定要放大看過：
 眼睛有沒有殘留、眼鏡框有沒有斷、瀏海有沒有破。眼睛怪就重讀 --eyes 再 add 一次；救不了的用 --closed。
+半睜的眼睛、戴眼鏡的，上下緣常常量錯：直接改 people.json 的 at／top／bottom，框壓在眼睛上的再加 rim（沿著框的座標），然後只跑編號重做。
 需要 python 套件 opencv-python-headless、numpy、pillow，還有 node（讀 js/eggs.js 的名單）。
 """
 import argparse, base64, json, math, os, subprocess, sys, zlib
@@ -174,6 +175,8 @@ def close_eye(o, mode, e, he):
     wide = .97 if span else 1.08; c0, c2, tall = (b0 - .10, -.13, .8) if mode == 'shut' else (t0 + np.clip(b0 - t0, .34, 1.7) * .70, .36, 1); slope = (o['top'][1] + o['bottom'][1]) * .5
     S = (V - (c0 + c2 * Uc ** 2 + slope * Uc)) / wide / tall; s = cv2.remap(STAMP[mode + ('L' if o['side'] < 0 else 'R')], ((Uc / wide + 1.25) / 2.5 * 299).astype(np.float32), ((S + .75) / 1.2 * 159).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
     al = s[..., 3] / 255 * (ramp(S, -.30, -.24) if he else 1) * .96 * (1 - np.clip(hair * 1.2, 0, 1) * .9)
+    if e.get('rim'):  # 眼鏡框壓在眼睛上：沿著框留一條原圖，閉眼時框才不會斷
+        q = (np.array(e['rim']) - o['M'][:, 2]) @ np.linalg.inv(o['M'][:, :2]).T; line = np.zeros((H, W), np.uint8); cv2.polylines(line, [np.int32(q * 8)], False, 255, int(1.3 * K), cv2.LINE_AA, 3); keep = 1 - blur(line.astype(np.float32) / 255, .6); zone = zone * keep; al = al * keep; img = p * (1 - zone[..., None]) + fill * zone[..., None]
     core = (np.abs(Uc) < .8) & (V > vt) & (V < vt + .2); Lc = o['lab'][..., 0]; dark = np.median(p[core & (Lc <= np.percentile(Lc[core], 40))], axis=0) if core.sum() > 20 else np.array([45, 38, 55.])  # 線的顏色往她自己的睫毛靠
     ink = np.clip(s[..., :3] * (np.minimum(dark, 120) + 18) / (np.array([50, 42, 68.]) + 18), 0, 255) * .6 + s[..., :3] * .4
     img = img * (1 - al[..., None]) + ink * al[..., None]; mask = np.maximum(zone, al)

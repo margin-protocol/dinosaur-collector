@@ -44,7 +44,7 @@ python3 tools/home-rig/make.py look 160      # 放大臉、附座標格線，讀
 python3 tools/home-rig/make.py add 160 --eyes 左眼頭x,y,左眼尾x,y,右眼頭x,y,右眼尾x,y   # 左右是畫面上的左右；圖裡有沙發、車子、背景的加 --scene
 ```
 
-做完打開 `/tmp/home-rig/check-0.png` 看眨眼和笑臉乾不乾淨，跟 `assets/rigs/160/`、`tools/home-rig/people.json` 一起推。閉著眼的、動物、只露一隻眼的怎麼寫，看 make.py 開頭。
+做完打開 `/tmp/home-rig/check-0.png` 看眨眼和笑臉乾不乾淨，跟 `assets/rigs/160/`、`tools/home-rig/people.json` 一起推。閉著眼的、動物、只露一隻眼的、半睜眼、戴眼鏡的怎麼寫，看 make.py 開頭。
 沒做不會壞，主頁會用原本的立繪。同一位換了立繪，跑 `make.py 160` 重做；臉的位置變了就重新 look、add。忘了的話 tests/home-rig-files.mjs 會擋。
 
 ## 3. 要填的格子（12 個檔）

@@ -6,7 +6,9 @@ import { PEOPLE, BROTHERS, JOBS, JOB_ORDER, KINDS, CHAPTERS, DECOR, DECOR_ORDER,
 const JOB_ICON = { casino: 'icon-casino', letters: 'icon-letters', flea: 'icon-market', gym: 'icon-gym', rumor: 'icon-alley', clinic: 'icon-clinic', street: 'icon-street', books: 'icon-books' };
 const jobPic = (jid) => JOB_ICON[jid] ? `<span class="xia-job__pic is-icon" style="background-image:url('assets/xia/${JOB_ICON[jid]}.webp')"></span>` : `<span class="xia-job__pic" style="background-image:url('${SCENES[JOBS[jid].scene]}')"></span>`;
 import * as xia from './xia.js';
-import { prologueStory, chapterStory, jobStory, dinnerStory, decorStory, personalStory } from './xia-theater.js';
+import * as daily from './xia-daily.js';
+import { EVENTS, EVENT_IDS, BOND_SCENES } from './xia-events.js';
+import { prologueStory, chapterStory, jobStory, dinnerStory, decorStory, personalStory, eventStory, bondStory, sceneAt } from './xia-theater.js';
 import { dishById } from './kitchen.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -18,13 +20,32 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
   let tab = 'home'; let who = null; let arrange = false; let seats = {}; let busy = false; let timer = null;
   async function save(fn) { if (busy) return null; busy = true; try { return await update(fn); } finally { busy = false; } }
   const resultOf = (t, key) => t?.result?.[key]; // updateState 回 { state, result }
+  const view = () => xia.ensureXia({ xia: structuredClone(getState().xia || {}) }); // 只拿來看，不會動到存檔
+  const level = () => xia.houseLevel(view());
+
+  // 打開夏宅、或開著的時候換日：抽今天家裡的事；羈絆早就滿 100 的，卡片補進圖鑑
+  let woke = '';
+  async function wake() {
+    const s = view(); if (!s.chapter) return;
+    const due = xia.cardsDue(getState(), s); const need = daily.today(s, now()) ? '' : xia.dayOf(now());
+    const key = `${need}|${due.join()}`; if (key === '|' || key === woke) return;
+    const t = await save((st) => ({ r: { cards: xia.grantCards(st, now()), rolled: daily.roll(st, now()) } })); const r = resultOf(t, 'r');
+    if (!r) return; // 正在存別的，下一秒再來
+    woke = key; render();
+    const names = r.cards.filter((id) => id !== 'xiang').map((id) => PEOPLE[id].name);
+    if (names.length) toast(`${names.join('、')}的羈絆滿了，卡片進了圖鑑。到「起源」看那天的事。`);
+  }
+  // 剛滿 100：先演那天的事，圖鑑登錄的小卡片等劇場關掉會自己跳
+  async function celebrate(cards = []) {
+    for (const id of cards.filter((c) => BOND_SCENES[c])) { await play(bondStory(id, level())); toast(`${PEOPLE[id].name}的羈絆滿了，卡片進了圖鑑。`); }
+  }
 
   // 家宅＝整頁房間（湘 12/20 選 A＋C）：家宅階段的房間圖當背景，回家的人站在房間裡、出門的人縮在左下角，
   // 買了的擺設放在固定位置（點了重看那一段）；右上「擺設」進擺設模式：房間暗下來、空位亮出來，點空位直接買。
   function hero(s) {
     const h = xia.house(s); const night = xia.isNight(now()); const t = now().getTime();
     const out = xia.notHome(s, now()); const ate = xia.dinnerDone(s, now());
-    const say = !s.chapter ? '……' : ate ? '今天大家都吃飽了。' : out.length ? (night ? '哥哥們又沒回家吃飯了！幫我叫他回家～' : '哥哥們出門了，晚上要記得回來吃飯喔。') : '今天要煮什麼呢？';
+    const ev = daily.today(s, now()); const say = !s.chapter ? '……' : ev && !ev.pick ? ev.def.cry : ate ? '今天大家都吃飽了。' : out.length ? (night ? '哥哥們又沒回家吃飯了！幫我叫他回家～' : '哥哥們出門了，晚上要記得回來吃飯喔。') : '今天要煮什麼呢？';
     const away = xia.joined(s).filter((id) => { const j = xia.jobOf(s, id); return j && j.end > t; });
     const home = xia.joined(s).filter((id) => !away.includes(id)).sort((a, b) => (a === 'xiang' ? -1 : b === 'xiang' ? 1 : 0));
     const fossils = getState().fossils || 0;
@@ -65,18 +86,36 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
       <button type="button" class="xia-primary" data-act="prologue">翻開前導</button><p class="xia-note">測試服骨架：圖和大部分文案都是暫用的。</p></section>`;
   }
 
+  // 用「・」接起來的短句：要換行就換在「・」後面，不把一截字拆成兩行
+  const dots = (...list) => list.map((t) => `<span class="xia-nb">${t}</span>`).join('・');
   const evilBar = (v) => `<span class="xia-bar${v >= 70 ? ' is-hot' : ''}" title="惡值 ${v}"><i style="width:${v}%"></i></span>`;
   function personCard(s, id) {
     const p = s.people[id]; const j = xia.jobOf(s, id); const ate = xia.ateToday(s, now()).includes(id);
-    const st = j ? (j.end <= now().getTime() ? '<em class="is-back">回來了</em>' : `<em>${esc(JOBS[j.job].name)}・<span data-end="${j.end}">${left(j.end - now().getTime())}</span></em>`) : ate ? '<em class="is-fed">吃飽了</em>' : id === 'xiang' ? '<em>在家等</em>' : '<em>在外面晃</em>';
-    return `<div class="xia-person"><img src="${PEOPLE[id].face}" alt="" loading="lazy"><div><b>${esc(PEOPLE[id].name)}<small>${id === 'xiang' ? PEOPLE[id].no : `${PEOPLE[id].short}・${PEOPLE[id].no}`}</small></b>${st}
-      <span class="xia-meter">惡值 ${evilBar(p.evil)} <i>${p.evil}</i></span><span class="xia-meter">羈絆 <i>${p.bond}</i>・吃飯 ${p.meals} 次</span></div></div>`;
+    const st = j ? (j.end <= now().getTime() ? '<em class="is-back">回來了</em>' : `<em>${esc(JOBS[j.job].name)}・<span data-end="${j.end}">${left(j.end - now().getTime())}</span></em>`) : ate ? '<em class="is-fed">吃飽了</em>' : id === 'xiang' ? '<em>在家等</em>' : xia.isNight(now()) ? '<em>還沒回家吃飯</em>' : '<em>在家</em>';
+    // 羈絆滿 100 送卡（湘 12/24）：滿之前是金色的條，滿了寫已進圖鑑。小湘的卡前導就有了，只寫數字
+    const bond = id === 'xiang' ? `羈絆 <i>${p.bond}</i>` : xia.bondFull(s, id) ? `羈絆 <i>${p.bond}</i><em class="is-card">✦ 已進圖鑑</em>`
+      : `羈絆 <span class="xia-bar is-gold"><i style="width:${p.bond / xia.BOND_CARD * 100}%"></i></span> <i>${p.bond}／${xia.BOND_CARD}</i>`;
+    return `<div class="xia-person"><img src="${PEOPLE[id].face}" alt="" loading="lazy"><div><b>${esc(PEOPLE[id].name)}<small>${id === 'xiang' ? PEOPLE[id].no : `${PEOPLE[id].short}・${PEOPLE[id].no}`}</small></b><span class="xia-state">${st}<small>吃過 ${p.meals} 頓晚餐</small></span>
+      <span class="xia-meter">惡值 ${evilBar(p.evil)} <i>${p.evil}</i></span><span class="xia-meter">${bond}</span></div></div>`;
+  }
+
+  // 今天家裡（湘 12/24「補」）：每天一件小事，挑一個人去處理，看他怎麼處理。樣式 A 照片＋米色紙／B 深色面板／C 日記頁（湘挑；測試可用 __XIA_TODAY 切換）
+  const page = (id, w, foot, tag = 'button') => `<${tag} ${tag === 'button' ? 'type="button" ' : ''}class="xia-page" ${tag === 'button' ? `data-event="${id}" data-pick="${w}"` : ''}><img src="${PEOPLE[w].face}" alt="" loading="lazy"><span>${esc(EVENTS[id].picks[w].diary)}<small>${foot}</small></span></${tag}>`;
+  const whoWent = (w) => (w === 'xiang' ? '小湘自己去的' : `${PEOPLE[w].short}去的`);
+  function todayPanel(s) {
+    const ev = daily.today(s, now()); if (!ev) return '';
+    const e = ev.def; const pic = `<div class="xia-today__pic" style="background-image:url('${SCENES[sceneAt(e.scene, xia.houseLevel(s))]}')"><small>今天家裡</small><h2>${esc(e.title)}</h2></div>`;
+    const again = globalThis.__SIANG_TEST__ ? '<button type="button" class="xia-text" data-act="reroll">換一件（測試服才有）</button>' : '';
+    const body = ev.pick ? `${page(ev.id, ev.pick, dots('小湘的日記', whoWent(ev.pick), '再看一次'))}<p class="xia-today__ask">明天家裡又會有新的事。日記收在「相簿」。</p>`
+      : `<p class="xia-today__hook">${esc(e.hook)}</p><p class="xia-today__ask">你想交給誰？</p><div class="xia-hands">${Object.entries(e.picks).map(([w, p]) => { const no = daily.cannot(s, w, now());
+        return `<button type="button" class="xia-hand" data-hand="${w}" ${no ? 'disabled' : ''}><img src="${PEOPLE[w].face}" alt=""><span><b>${esc(PEOPLE[w].short)}${no ? `<em>${no}</em>` : ''}</b><small>${no === '還沒回家' ? '・・・' : `「${esc(p.say)}」`}</small></span></button>`; }).join('')}</div>`;
+    return `<section class="xia-today${ev.pick ? ' is-done' : ''}" data-look="${globalThis.__XIA_TODAY || 'a'}">${pic}<div class="xia-today__body">${body}${again}</div></section>`;
   }
 
   function homeTab(s) {
     const back = xia.doneJobs(s, now());
     const owned = Object.keys(s.decor).length;
-    return `${back.length ? `<button type="button" class="xia-primary xia-back" data-act="collect">${back.map((j) => PEOPLE[j.who].name).join('、')}回來了，看看帶了什麼</button>` : ''}
+    return `${back.length ? `<button type="button" class="xia-primary xia-back" data-act="collect">${back.map((j) => PEOPLE[j.who].name).join('、')}回來了，看看帶了什麼</button>` : ''}${todayPanel(s)}
       <section class="xia-panel"><h2>家人 <span>${xia.joined(s).length}／7</span></h2><div class="xia-people">${xia.joined(s).map((id) => personCard(s, id)).join('')}</div>
       ${BROTHERS.filter((b) => !s.people[b]?.joined).length ? `<p class="xia-note">還有 ${BROTHERS.filter((b) => !s.people[b]?.joined).length} 個哥哥沒回家。存夠夏宅資金，到「起源」翻下一章。</p>` : ''}</section>
       <section class="xia-panel"><h2>家裡的擺設 <span>${owned}／${DECOR_ORDER.filter((id) => (DECOR[id].house || 1) <= xia.houseLevel(s)).length}</span></h2><p class="xia-note">按房間右上的「🪑 擺設」，空位會在房間裡亮出來，點一下用化石買。擺上去就一直有效；點房間裡的擺設可以重看那一段，搬家以後每樣東西都會多一段新的。</p>
@@ -84,11 +123,14 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
   }
 
   // 測試服專用：湘看圖、看台詞不用等存錢和吃飯；只播劇場，不寫存檔
-  function peekPanel() {
+  function peekPanel(s) {
     if (!globalThis.__SIANG_TEST__) return '';
     const row = (label, list) => `<div class="xia-peek"><b>${label}</b>${list.map(([attr, text]) => `<button type="button" ${attr}>${esc(text)}</button>`).join('')}</div>`;
     return `<section class="xia-panel"><h2>直接看 <span>測試服才有</span></h2><p class="xia-note">不用存錢、不用等吃飯，點了就播。只是先看，進度不會變。</p>
-      ${row('章節', CHAPTERS.map((c) => [`data-chapter="${c.n}"`, `${c.n}　${c.title}`]))}${row('過去', BROTHERS.map((b) => [`data-story="${b}"`, PEOPLE[b].name]))}${row('打工', JOB_ORDER.map((j) => [`data-peek-job="${j}"`, JOBS[j].name]))}</section>`;
+      ${row('章節', CHAPTERS.map((c) => [`data-chapter="${c.n}"`, `${c.n}　${c.title}`]))}${row('過去', BROTHERS.map((b) => [`data-story="${b}"`, PEOPLE[b].name]))}${row('羈絆滿 100 的那天', BROTHERS.map((b) => [`data-bond="${b}"`, BOND_SCENES[b].title]))}${row('打工', JOB_ORDER.map((j) => [`data-peek-job="${j}"`, JOBS[j].name]))}
+      <details class="xia-more"><summary>今天家裡：${EVENT_IDS.length} 件事、${daily.ENDINGS} 種結局</summary>${EVENT_IDS.map((id) => row(EVENTS[id].title, Object.keys(EVENTS[id].picks).map((w) => [`data-event="${id}" data-pick="${w}"`, PEOPLE[w].short]))).join('')}</details></section>
+      <section class="xia-panel"><h2>羈絆直接加滿 <span>測試服才有</span></h2><p class="xia-note">這一排會真的改測試服的進度：羈絆加到 ${xia.BOND_CARD}，演那天的事，卡片進圖鑑。</p>
+      <div class="xia-peek">${xia.brothersIn(s).map((b) => `<button type="button" data-fill="${b}" ${xia.bondFull(s, b) ? 'disabled' : ''}>${esc(PEOPLE[b].name)}${xia.bondFull(s, b) ? '（滿了）' : ''}</button>`).join('')}</div></section>`;
   }
 
   function originTab(s) {
@@ -98,7 +140,9 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
       ${ch ? `<div class="xia-next"><p>下一章要存到 <b>${ch.cost}</b> 夏宅資金（現在 ${s.fund}）</p><span class="xia-bar is-gold"><i style="width:${Math.min(100, Math.round(s.fund / ch.cost * 100))}%"></i></span>
         <button type="button" class="xia-primary" data-act="advance" ${info.ok ? '' : 'disabled'}>${info.ok ? `翻開第 ${ch.n} 章` : esc(info.why)}</button></div>` : '<p class="xia-note">童年篇看完了。第二季《第七席》之後開。</p>'}</section>
       <section class="xia-panel"><h2>他們的過去</h2><p class="xia-note">跟哥哥一起吃 ${STORY_MEALS} 次晚餐，他才會說起自己的事。</p>
-        <div class="xia-stories">${BROTHERS.filter((b) => s.people[b]?.joined).map((b) => { const open = xia.storyOpen(s, b); return `<button type="button" class="xia-story${open ? ' is-on' : ''}" ${open ? `data-story="${b}"` : 'disabled'}><img src="${PEOPLE[b].face}" alt=""><span><b>${esc(PEOPLE[b].name)}</b><small>${open ? `《${esc(STORIES[b].title)}》` : `一起吃飯 ${s.people[b].meals}／${STORY_MEALS}`}</small></span></button>`; }).join('')}</div></section>${peekPanel()}`;
+        <div class="xia-stories">${BROTHERS.filter((b) => s.people[b]?.joined).map((b) => { const open = xia.storyOpen(s, b); return `<button type="button" class="xia-story${open ? ' is-on' : ''}" ${open ? `data-story="${b}"` : 'disabled'}><img src="${PEOPLE[b].face}" alt=""><span><b>${esc(PEOPLE[b].name)}</b><small>${open ? `《${esc(STORIES[b].title)}》` : `一起吃飯 ${s.people[b].meals}／${STORY_MEALS}`}</small></span></button>`; }).join('')}</div>
+        <h3>羈絆滿 ${xia.BOND_CARD} 的那天</h3><p class="xia-note">一起吃飯、交給他家裡的事，羈絆都會增加。滿 ${xia.BOND_CARD}，他的卡片會進圖鑑。</p>
+        <div class="xia-stories">${xia.brothersIn(s).map((b) => { const open = xia.bondFull(s, b); return `<button type="button" class="xia-story${open ? ' is-on' : ''}" ${open ? `data-bond="${b}"` : 'disabled'}><img src="${PEOPLE[b].face}" alt=""><span><b>${esc(PEOPLE[b].name)}</b><small>${open ? `《${esc(BOND_SCENES[b].title)}》` : `羈絆 ${s.people[b].bond}／${xia.BOND_CARD}`}</small></span></button>`; }).join('')}</div></section>${peekPanel(s)}`;
   }
 
   function cityTab(s) {
@@ -110,7 +154,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
       ${back.length ? `<p class="xia-note">${back.map((j) => esc(PEOPLE[j.who].name)).join('、')}回來了。先到「家宅」收下帶回來的東西，才能再派出門。</p>` : ''}</section>
       ${who ? `<section class="xia-panel"><h2>${esc(PEOPLE[who].name)}今天去哪裡？</h2><div class="xia-jobs">${JOB_ORDER.map((jid) => { const j = JOBS[jid]; const k = KINDS[j.kind]; const err = xia.canTake(s, who, jid, now()); const risk = xia.riskOf(s, who, jid);
         return `<button type="button" class="xia-job is-${j.kind}" data-job="${jid}" ${err ? 'disabled' : ''}>${jobPic(jid)}<span class="xia-job__text"><b>${esc(j.name)}<em>${k.label}</em>${j.best === who ? '<em class="is-best">最擅長</em>' : ''}</b>
-          <small>${xia.minutesOf(s, jid)} 分鐘・資金 ${k.fund[0]}～${k.fund[1]}${j.best === who ? ' ×1.5' : ''}・惡值 ${k.evil > 0 ? '+' : ''}${k.evil}</small><small>副獎：${esc(j.extraText)}</small>
+          <small>${dots(`${xia.minutesOf(s, jid)} 分鐘`, `資金 ${k.fund[0]}～${k.fund[1]}${j.best === who ? ' ×1.5' : ''}`, `惡值 ${k.evil > 0 ? '+' : ''}${k.evil}`)}</small><small>副獎：${esc(j.extraText)}</small>
           ${f.odds && k.risk ? `<small class="xia-risk">出事機率 ${Math.round(risk * 100)}%</small>` : risk > 0 ? '<small class="xia-risk">惡值偏高，可能會出事</small>' : ''}${err ? `<small>${esc(err)}</small>` : ''}</span></button>`; }).join('')}</div></section>` : ''}`;
   }
 
@@ -130,11 +174,21 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
 
   function albumTab(s) {
     return `<section class="xia-panel"><h2>家族相簿 <span>${Object.keys(s.album).length}／${Object.keys(ALBUM).length}</span></h2><div class="xia-album">${Object.entries(ALBUM).map(([k, a]) => { const on = s.album[k];
-      return `<div class="xia-photo${on ? ' is-on' : ''}"><b>${on ? esc(a.title) : '・・・'}</b><small>${on ? esc(a.text) : `解鎖：${esc(a.hint)}`}</small></div>`; }).join('')}</div></section>`;
+      return `<div class="xia-photo${on ? ' is-on' : ''}"><b>${on ? esc(a.title) : '・・・'}</b><small>${on ? esc(a.text) : `解鎖：${esc(a.hint)}`}</small></div>`; }).join('')}</div></section>${diaryPanel(s)}`;
+  }
+  // 小湘的日記：今天家裡處理過的事都收在這裡，點一篇重看；沒看過的結局是問號
+  const openDays = new Set();
+  function diaryPanel(s) {
+    const last = (id) => Object.values(s.diary[id] || {}).sort().pop() || '';
+    const days = EVENT_IDS.filter((id) => daily.seenEnds(s, id).length).sort((a, b) => (last(a) < last(b) ? 1 : -1)); const got = days.reduce((n, id) => n + daily.seenEnds(s, id).length, 0);
+    const day = (at) => { const d = new Date(at); return `${d.getMonth() + 1}/${d.getDate()}`; };
+    return `<section class="xia-panel"><h2>小湘的日記 <span>${got}／${daily.ENDINGS}</span></h2><p class="xia-note">${days.length ? '家裡每天發生的事，小湘都寫下來了。同一件事下次換人去處理，就是另外一篇。' : '還沒有寫。到「家宅」看看今天家裡怎麼了。'}</p>
+      ${days.length ? `<div class="xia-days">${days.map((id) => { const seen = daily.seenEnds(s, id);
+        return `<details class="xia-day" data-day="${id}" ${openDays.has(id) ? 'open' : ''}><summary><b>${esc(EVENTS[id].title)}</b><span>${Object.keys(EVENTS[id].picks).map((w) => (seen.includes(w) ? `<img src="${PEOPLE[w].face}" alt="${esc(PEOPLE[w].name)}" loading="lazy">` : '<i>?</i>')).join('')}</span></summary>${seen.map((w) => page(id, w, dots(day(s.diary[id][w]), whoWent(w), '再看一次'))).join('')}</details>`; }).join('')}</div>` : ''}</section>`;
   }
 
   function render() {
-    const s = xia.ensureXia({ xia: structuredClone(getState().xia || {}) });
+    const s = view();
     if (!s.chapter) { root.innerHTML = `<div class="xia">${cover()}</div>`; return; }
     const body = { home: homeTab, origin: originTab, city: cityTab, table: tableTab, album: albumTab }[tab](s);
     root.innerHTML = `<div class="xia">${hero(s)}<nav class="xia-tabs" role="tablist">${TABS.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}">${t}</button>`).join('')}</nav><div class="xia-body">${body}</div></div>`;
@@ -144,21 +198,36 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     let back = false;
     root.querySelectorAll('[data-end]').forEach((n) => { const ms = Number(n.dataset.end) - now().getTime(); if (ms <= 0) back = true; else n.textContent = left(ms); });
     if (back) render();
+    if (getState().xia?.chapter && getState().xia.event?.date !== xia.dayOf(now())) void wake(); // 開著的時候過了半夜
   }
 
+  root.addEventListener('toggle', (e) => { const id = e.target.dataset?.day; if (id) openDays[e.target.open ? 'add' : 'delete'](id); }, true);
   root.addEventListener('change', (e) => { const sel = e.target.closest('[data-dish]'); if (sel) { seats[sel.dataset.dish] = sel.value || null; render(); } });
   root.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.dataset.tab) { tab = b.dataset.tab; render(); return; }
     if (b.dataset.who) { who = who === b.dataset.who ? null : b.dataset.who; render(); return; }
-    if (b.dataset.call) { const id = b.dataset.call; const s = xia.ensureXia({ xia: structuredClone(getState().xia || {}) }); if (id in seats) delete seats[id]; else if (Object.keys(seats).length >= xia.portions(s)) toast(`今天只準備得出 ${xia.portions(s)} 份。`); else seats[id] = null; render(); return; }
+    if (b.dataset.call) { const id = b.dataset.call; const s = view(); if (id in seats) delete seats[id]; else if (Object.keys(seats).length >= xia.portions(s)) toast(`今天只準備得出 ${xia.portions(s)} 份。`); else seats[id] = null; render(); return; }
     if (b.dataset.chapter) { await play(chapterStory(Number(b.dataset.chapter))); return; }
     if (b.dataset.story) { await play(personalStory(b.dataset.story)); return; }
+    if (b.dataset.bond) { await play(bondStory(b.dataset.bond, level())); return; }
+    if (b.dataset.event) { await play(eventStory(b.dataset.event, b.dataset.pick, level())); return; }
+    if (b.dataset.hand) {
+      const t = await save((st) => ({ r: daily.handle(st, b.dataset.hand, now()) })); const r = resultOf(t, 'r');
+      if (typeof r === 'string') { toast(r); return; }
+      if (r) { render(); await play(eventStory(r.id, r.who, level())); toast(`${PEOPLE[r.who].name}：羈絆 +${r.bond}${r.evil ? `、惡值 ${r.evil}` : ''}${r.fund ? `，夏宅資金 +${r.fund}` : ''}`); await celebrate(r.cards); }
+      return;
+    }
+    if (b.dataset.fill) { // 測試服：真的把羈絆加滿
+      const id = b.dataset.fill; const t = await save((st) => { const x = xia.ensureXia(st); if (!globalThis.__SIANG_TEST__ || !x.people[id]) return { r: null }; x.people[id].bond = Math.max(x.people[id].bond, xia.BOND_CARD); return { r: xia.grantCards(st, now()) }; });
+      const cards = resultOf(t, 'r'); if (cards) { render(); await celebrate([id]); }
+      return;
+    }
     if (b.dataset.peekJob) { const j = JOBS[b.dataset.peekJob]; await play(jobStory({ job: b.dataset.peekJob, who: j.best, fund: KINDS[j.kind].fund[1], gains: [], accident: false })); return; }
-    if (b.dataset.decorSee) { await play(decorStory(b.dataset.decorSee, xia.houseLevel(xia.ensureXia({ xia: structuredClone(getState().xia || {}) })))); return; }
+    if (b.dataset.decorSee) { await play(decorStory(b.dataset.decorSee, level())); return; }
     if (b.dataset.decor) {
       const t = await save((st) => ({ r: xia.buyDecor(st, b.dataset.decor, now()) })); const r = resultOf(t, 'r');
-      if (typeof r === 'string') toast(r); else if (r) { render(); await play(decorStory(r.id, xia.houseLevel(xia.ensureXia({ xia: structuredClone(getState().xia || {}) })))); toast(`擺上了${r.decor.name}：${r.decor.fxText}`); }
+      if (typeof r === 'string') toast(r); else if (r) { render(); await play(decorStory(r.id, level())); toast(`擺上了${r.decor.name}：${r.decor.fxText}`); }
       return;
     }
     if (b.dataset.job) {
@@ -169,11 +238,12 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     const act = b.dataset.act;
     if (act === 'replay-prologue') { await play(prologueStory()); return; } // 湘 12/21：前導看完要能重看
     if (act === 'arrange') { arrange = !arrange; render(); return; }
+    if (act === 'reroll') { if (globalThis.__SIANG_TEST__) { await save((st) => ({ r: daily.reroll(st, now()) })); render(); } return; }
     if (act === 'prologue') {
       await play(prologueStory());
       const t = await save((st) => ({ r: xia.begin(st, now()) }));
       if (resultOf(t, 'r')) { await play(chapterStory(1)); toast('小湘和大哥住進了漏風的公寓。'); }
-      tab = 'home'; render(); return;
+      tab = 'home'; render(); void wake(); return;
     }
     if (act === 'collect') {
       const t = await save((st) => ({ r: xia.collect(st, now()) })); const list = resultOf(t, 'r') || [];
@@ -182,19 +252,19 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     if (act === 'advance') {
       const t = await save((st) => ({ r: xia.advance(st, now()) })); const r = resultOf(t, 'r');
       if (typeof r === 'string') { toast(r); return; }
-      if (r) { render(); await play(chapterStory(r.chapter.n)); toast(r.joined ? `${PEOPLE[r.joined].name}回家了（拿到 ${PEOPLE[r.joined].no} 的卡）${r.houseUp ? `，家宅升級成「${r.houseUp.name}」，點點看搬過來的擺設` : ''}` : '童年篇・完'); render(); }
+      if (r) { render(); await play(chapterStory(r.chapter.n)); toast(r.joined ? `${PEOPLE[r.joined].name}回家了${r.houseUp ? `，家宅升級成「${r.houseUp.name}」，點點看搬過來的擺設` : ''}` : '童年篇・完'); render(); }
       return;
     }
     if (act === 'dinner') {
       const picks = Object.entries(seats).map(([w, dish]) => ({ who: w, dish }));
       const t = await save((st) => ({ r: xia.dinner(st, picks, now()) })); const r = resultOf(t, 'r');
       if (typeof r === 'string') { toast(r); return; }
-      if (r) { seats = {}; render(); await play(dinnerStory(r)); const story = r.seats.find((x) => x.storyReady); if (story) toast(`${PEOPLE[story.who].name}好像有話想說：到「起源」看他的過去。`); if (r.unlocked.length) toast(`相簿多了一張：${r.unlocked.map((k) => ALBUM[k].title).join('、')}`); render(); }
+      if (r) { seats = {}; render(); await play(dinnerStory(r)); await celebrate(r.cards); const story = r.seats.find((x) => x.storyReady); if (story) toast(`${PEOPLE[story.who].name}好像有話想說：到「起源」看他的過去。`); if (r.unlocked.length) toast(`相簿多了一張：${r.unlocked.map((k) => ALBUM[k].title).join('、')}`); render(); }
     }
   });
 
   return {
-    update() { render(); clearInterval(timer); timer = setInterval(tick, 1000); },
+    update() { render(); void wake(); clearInterval(timer); timer = setInterval(tick, 1000); },
     stop() { clearInterval(timer); },
     open(t) { if (t) tab = t; render(); },
   };

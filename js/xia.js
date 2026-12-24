@@ -1,15 +1,19 @@
 // 夏宅（棲川夏氏 XS，湘 12/19）的規則：前導 → 第一章（小湘＋大哥）→ 白天派人打工（真實時間）→ 晚上叫回家吃飯 →
 // 存夏宅資金升級播下一章（每章回來一個哥哥）→ 吃飯次數解鎖個人故事 → 組合解鎖相簿 → 化石買擺設拿加成。
-// 只動 state.xia（加上副獎寫到 fossils／energy／battle.badges／wishEgg.stock），所有函式都在 updateState 的同一筆交易裡呼叫。
+// 羈絆滿 100 送那位哥哥的 XS 卡（湘 12/24「好」）；每天一件家裡的小事（湘 12/24「補」）規則在 xia-daily.js。
+// 只動 state.xia（加上副獎寫到 fossils／energy／battle.badges／wishEgg.stock、送卡寫到 dex），所有函式都在 updateState 的同一筆交易裡呼叫。
 // 存檔 state.xia：{ chapter 0＝還沒看前導, fund, people{id:{evil,bond,meals,joined}}, jobs[{who,job,start,end}], dinner{date,ate[],dish{}},
-//   decor{id:時間}, album{id:時間}, stories{id:時間}, seen{章:時間}, daily{date,fossils,first,candy}, frag, log{date:{who:[job]}} }
+//   decor{id:時間}, album{id:時間}, stories{id:時間}, seen{章:時間}, daily{date,fossils,first,candy}, frag, log{date:{who:[job]}},
+//   event{date,id,pick＝誰去處理}, diary{事件id:{處理的人:時間}} }
 import { PEOPLE, BROTHERS, HOUSES, KINDS, JOBS, CHAPTERS, DECOR, ALBUM, STORY_MEALS } from './xia-data.js';
 import { dishById } from './kitchen.js';
+import { CHARACTERS } from './eggs.js';
 import { ensureWishEgg } from './wish-egg.js';
 
 export const xiaOn = () => Boolean(globalThis.__SIANG_TEST__); // 先只開測試服
 export const DAILY_FOSSIL_CAP = 30;
 export const FRAG_PER_EGG = 3;
+export const BOND_CARD = 100; // 羈絆滿 100，那位哥哥的 XS 卡進圖鑑（數字德寶提，湘可改）；小湘的卡前導看完就有
 export const NIGHT_FROM = 17; // 傍晚 5 點後算晚上（只換畫面和台詞，不鎖功能，湘 12/19）
 export const NIGHT_UNTIL = 5;
 const p2 = (n) => String(n).padStart(2, '0');
@@ -38,6 +42,8 @@ export function ensureXia(state) {
     daily: o.daily && typeof o.daily.date === 'string' ? { date: o.daily.date, fossils: num(o.daily.fossils), first: Boolean(o.daily.first), candy: Boolean(o.daily.candy) } : { date: '', fossils: 0, first: false, candy: false },
     frag: Math.max(0, Math.floor(num(o.frag))),
     log: obj(o.log),
+    event: o.event && typeof o.event.date === 'string' && typeof o.event.id === 'string' ? { date: o.event.date, id: o.event.id, pick: PEOPLE[o.event.pick] ? o.event.pick : null } : { date: '', id: '', pick: null },
+    diary: Object.fromEntries(Object.entries(obj(o.diary)).map(([k, v]) => [k, Object.fromEntries(Object.entries(obj(v)).filter(([w, at]) => PEOPLE[w] && typeof at === 'string'))]).filter(([, v]) => Object.keys(v).length)),
   };
   return state.xia;
 }
@@ -58,7 +64,26 @@ export function begin(state, now = new Date()) {
   const x = ensureXia(state);
   if (x.chapter) return null;
   x.chapter = 1; join(x, 'xiang', now); join(x, 'du', now); x.seen[1] = now.toISOString();
-  return { chapter: CHAPTERS[0] };
+  return { chapter: CHAPTERS[0], cards: grantCards(state, now) };
+}
+
+// ── XS 卡進圖鑑 ── 小湘：前導看完就送（湘 12/19）；哥哥：羈絆滿 BOND_CARD。圖鑑登錄的小卡片 app.js 看到 dex 多了人會自己跳
+export const bondFull = (x, id) => id !== 'xiang' && (x.people[id]?.bond || 0) >= BOND_CARD;
+const cardDue = (x, id) => (id === 'xiang' ? x.chapter > 0 : bondFull(x, id));
+export const cardsDue = (state, x = ensureXia(state)) => Object.keys(PEOPLE).filter((id) => CHARACTERS[PEOPLE[id].no] && !state.dex?.[PEOPLE[id].no] && cardDue(x, id));
+export function grantCards(state, now = new Date()) {
+  const x = ensureXia(state); const due = cardsDue(state, x);
+  for (const id of due) (state.dex ||= {})[PEOPLE[id].no] = { at: now.toISOString(), from: 'xia', story: { from: 'xia', meals: x.people[id]?.meals || 0 } };
+  return due;
+}
+const idOfCard = (no) => Object.keys(PEOPLE).find((id) => PEOPLE[id].no === no) || null;
+// 圖鑑裡「怎麼拿」「怎麼遇見的」兩行字
+export function cardHow(state, no) {
+  const id = idOfCard(no); if (!id) return '';
+  return id === 'xiang' ? '夏宅：看完前導，她就在家裡等哥哥們回來' : `夏宅：他回家以後，羈絆滿 ${BOND_CARD} 就會進圖鑑（目前 ${Math.min(state.xia?.people?.[id]?.bond || 0, BOND_CARD)} / ${BOND_CARD}）`;
+}
+export function cardMet(no, date, meals) {
+  return idOfCard(no) === 'xiang' ? `${date}，你翻開夏宅，她坐在餐桌旁邊等哥哥們回家。` : `${date}，他在夏宅的羈絆滿了 ${BOND_CARD}，那時候已經回家吃過 ${meals} 頓晚餐。`;
 }
 
 // ── 擺設加成 ──
@@ -170,7 +195,7 @@ export function dinner(state, picks, now = new Date()) {
   }
   x.dinner = { date: dayOf(now), ate: out.map((r) => r.who), dish: Object.fromEntries(list.map((p) => [p.who, p.dish || null])) };
   const unlocked = albumCheck(x, now);
-  return { seats: out, unlocked };
+  return { seats: out, unlocked, cards: grantCards(state, now) };
 }
 
 // ── 相簿 ──

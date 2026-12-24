@@ -24,6 +24,7 @@ const SPECIAL = {
   'NL-010': '冬日活動抓三次', 'DI-001': '骰命之書孵化',
   '101': '非酋：重複次數', '102': '非酋：重複次數', '103': '非酋：重複次數', '104': '歐皇：新面孔次數', '105': '歐皇：新面孔次數', '106': '歐皇：新面孔次數',
   'MW-010': '潮汐結局孵化', 'MW-011': '潮汐結局孵化', 'MW-012': '潮汐結局孵化', 'MW-013': '潮汐結局孵化', 'MW-014': '潮汐結局孵化', 'MW-015': '潮汐結局孵化', 'MW-024': '潮汐裡遇到', 'MW-025': '潮汐裡遇到', 'QH-001': '權衡之書走完',
+  'XS-001': '夏宅前導看完', 'XS-002': '夏宅羈絆 100', 'XS-003': '夏宅羈絆 100', 'XS-004': '夏宅羈絆 100', 'XS-005': '夏宅羈絆 100', 'XS-006': '夏宅羈絆 100', 'XS-007': '夏宅羈絆 100',
 };
 const from = new Set([...Object.values(EGGS).flatMap((e) => Object.keys(e.pool || {})), ...ALL_RECIPES.map((r) => r.target), ...Object.values(COUNTY_CHARACTER), ...Object.values(BADGE_HEROES).map((h) => h.no || h), ...Object.keys(SPECIAL)]);
 const lost = Object.keys(CHARACTERS).filter((no) => !from.has(no));

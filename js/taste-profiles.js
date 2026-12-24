@@ -219,6 +219,13 @@ export const TASTES = {
   'OC-010': { like: '酥脆', dislike: '怪味', secret: ["gear", "pudding", "rainbow"] }, // 防水小包裡的固定班底。別的點心他都分給別人，只有這一組，他會替自己留一份。
   'OC-011': { like: '清涼', dislike: '濃甜', secret: ["glitch", "matcha", "moon"] }, // 深海泡的茶：抹茶的苦、月光露的涼，最後那一滴故障糖漿，是他替自己加的條款。
   'OC-012': { like: '滑順', dislike: '怪味', secret: ["caramel", "moon", "tangyuan"] }, // 兩個杯子的味道：焦糖是那杯很難喝的咖啡，湯圓是杯子裡裝滿的小珍珠，月光露是門外那盞在水裡燒的燈。
+  'XS-001': { like: '滑順', dislike: '怪味', secret: ["pudding", "strawberry"] }, // 三哥帶她去巷口小店，第一次買給她的那個草莓布丁。
+  'XS-002': { like: '菇香', dislike: '怪味', secret: ["lightning", "moon", "mushroom"] }, // 他愛喝放很多薑的湯：蘑菇是湯，雷電糖是薑的辣，月光露是散場走回家那段路。
+  'XS-003': { like: '清涼', dislike: '濃甜', secret: ["matcha", "milk"] }, // 醬汁不要太甜的二哥：抹茶加牛奶，一顆糖都不放。
+  'XS-004': { like: '濃甜', dislike: '怪味', secret: ["caramel", "redbean", "tangyuan"] }, // 喜歡燉到化開的東西：紅豆煮爛、湯圓煮軟，焦糖算他偷偷加價的那一匙。
+  'XS-005': { like: '果香', dislike: '綿軟', secret: ["caramel", "strawberry", "tangyuan"] }, // 他最愛的糖醋排骨：草莓是酸、焦糖是甜，湯圓假裝是肉。
+  'XS-006': { like: '奶香', dislike: '刺激', secret: ["cloud", "milk", "mushroom"] }, // 奶油燉菜：牛奶、蘑菇，再加一朵煮化的棉花糖。
+  'XS-007': { like: '滑順', dislike: '刺激', secret: ["cloud", "pudding", "tangyuan"] }, // 滑嫩的蒸蛋：布丁、湯圓、棉花糖，三樣都不用咬。
   'SX-001': { like: '星光', dislike: '清涼', secret: ["glitch", "star", "strawberry"] }, // 錦囊裡藏的星星糖
   'SX-004': { like: '綿軟', dislike: '怪味', secret: ["cloud", "moon", "sakura"] }, // 月宮的味道
   'SX-011': { like: '濃甜', dislike: '清涼', secret: ["caramel", "star", "tangyuan"] }, // 過年吃的好運湯圓

@@ -81,7 +81,7 @@ import { createMissions } from './missions.js';
 import { diceOn, repairHatchGift, tixLeft as diceTixLeft, storyOpen as diceStoryOpen, settleSupply, DICE_SHOP, TEAM_SIZE as DICE_TEAM } from './dice.js';
 import { BAG as DICE_BAG, BAG_SIZE as DICE_BAG_SIZE } from './dice-data.js';
 import { qhOn, urLine as qhUrLine } from './qh.js';
-import { xiaOn, ensureXia as xiaState, isNight as xiaNight, notHome as xiaNotHome, brothersIn as xiaBrothers } from './xia.js';
+import { xiaOn, ensureXia as xiaState, isNight as xiaNight, notHome as xiaNotHome, brothersIn as xiaBrothers, cardHow as xiaCardHow, cardMet as xiaCardMet } from './xia.js';
 import { tideOn, chapterOpen as tideChapterOpen, openLabel as tideOpenLabel } from './tide.js';
 import { CHAPTERS as TIDE_CHAPTERS } from './tide-data.js';
 import { studyPair } from './research-notes.js';
@@ -1680,6 +1680,7 @@ function storyText(c, entry, now = new Date()) {
   const metDay = Math.max(1, Math.round((midnight(now) - midnight(when)) / 864e5) + 1);
   const met = metDay === 1 ? '今天是你們相遇的第一天。' : `今天是你們相遇的第 ${metDay} 天。`;
   if (st.from === 'badge') return `${date}，你用 ${st.cost} 枚討伐徽章，把${ta}迎進了隊伍。${met}`;
+  if (st.from === 'xia') return `${xiaCardMet(c.no, date, st.meals || 0)}${met}`;
   // 蛋陪伴：從拿到蛋到破殼（滿 24 小時才算 1 天）
   const days = st.since && !Number.isNaN(Date.parse(st.since)) ? Math.max(0, Math.floor((Date.parse(entry.at) - Date.parse(st.since)) / 864e5)) : null;
   const source = st.county ? `在${st.county}探索時收到的縣市蛋`
@@ -2804,6 +2805,7 @@ function howToGet(c) {
   if (c.no === ribbon.RIBBON_NO) return '世界愛滋日（12/1）紀念：不必孵化、不必抽卡，隨時都能在這裡免費領取。關懷沒有期限。';
   if (c.no === 'DI-001') return '異世副本「骰命之書」：走到最後一格、小龍孵化的那一刻相遇';
   if (c.no === 'QH-001') return '異世副本「權衡之書」：走到董事會的最後一票時相遇';
+  if (/^XS-/.test(c.no)) return xiaCardHow(state, c.no);
   if (/^MW-01[0-5]$/.test(c.no)) return '異世副本「潮汐之下」：走到結局之後，那隻盒子裡孵出的生命（照護的方式決定是哪一種）';
   if (c.no === 'MW-024' || c.no === 'MW-025') return state.dex[c.no] ? '異世副本「潮汐之下」：在霧汐鎮偶然遇見他' : '異世副本「潮汐之下」：霧汐鎮裡，好像有人一直在休假……';
   if (c.no === nlRun.RUNAWAY_NO) return '異世活動「冬日奇譚」：活動期間她會突然從畫面跑過去，抓到三次就會來你家';
