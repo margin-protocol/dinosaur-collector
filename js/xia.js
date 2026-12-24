@@ -3,7 +3,7 @@
 // 羈絆滿 100 送那位哥哥的 XS 卡（湘 12/24「好」）；每天一件家裡的小事（湘 12/24「補」）規則在 xia-daily.js。
 // 只動 state.xia（加上副獎寫到 fossils／energy／battle.badges／wishEgg.stock／candy、送卡寫到 dex、今天的三件事 markToday），所有函式都在 updateState 的同一筆交易裡呼叫。
 // 存檔 state.xia：{ chapter 0＝還沒看前導, fund, people{id:{evil,bond,meals,joined}}, jobs[{who,job,start,end}], dinner{date,ate[],dish{}},
-//   decor{id:時間}, album{id:時間}, stories{id:時間}, seen{章:時間}, daily{date,first＝今天第一趟領過了,shelf＝布丁架今天給過了,今天拿了多少副獎 fossils…candy}, frag, log{date:{who:[job]}},
+//   decor{id:時間}＝買了, stowed{id:'new' 買了還沒擺過｜'away' 擺過又收起來}（沒列在這裡的就是擺著）, album{id:時間}, stories{id:時間}, seen{章:時間}, daily{date,first＝今天第一趟領過了,shelf＝布丁架今天給過了,今天拿了多少副獎 fossils…candy}, frag, log{date:{who:[job]}},
 //   event{date,id,pick＝誰去處理}, diary{事件id:{處理的人:時間}} }
 import { PEOPLE, BROTHERS, HOUSES, KINDS, JOBS, DAILY_CAP, EXTRA_NAME, CHAPTERS, DECOR, ALBUM, STORY_MEALS } from './xia-data.js';
 import { dishById } from './kitchen.js';
@@ -40,13 +40,14 @@ export function ensureXia(state) {
     if (p && typeof p === 'object') people[id] = { evil: clamp(num(p.evil, PEOPLE[id].evil)), bond: Math.max(0, Math.round(num(p.bond))), meals: Math.max(0, Math.floor(num(p.meals))), joined: typeof p.joined === 'string' ? p.joined : null };
   }
   const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+  const decor = Object.fromEntries(Object.entries(obj(o.decor)).filter(([k]) => DECOR[k]));
   state.xia = {
     chapter: Math.max(0, Math.min(CHAPTERS.length, Math.floor(num(o.chapter)))),
     fund: Math.max(0, Math.floor(num(o.fund))),
     people,
     jobs: Array.isArray(o.jobs) ? o.jobs.filter((j) => j && PEOPLE[j.who] && JOBS[j.job] && Number.isFinite(j.end)) : [],
     dinner: o.dinner && typeof o.dinner.date === 'string' ? { date: o.dinner.date, ate: (o.dinner.ate || []).filter((x) => PEOPLE[x]), dish: obj(o.dinner.dish) } : { date: '', ate: [], dish: {} },
-    decor: Object.fromEntries(Object.entries(obj(o.decor)).filter(([k]) => DECOR[k])),
+    decor, stowed: Object.fromEntries(Object.entries(obj(o.stowed)).filter(([k, v]) => decor[k] && (v === 'new' || v === 'away'))),
     album: Object.fromEntries(Object.entries(obj(o.album)).filter(([k]) => ALBUM[k])),
     stories: obj(o.stories), seen: obj(o.seen),
     daily: newDaily(o.daily && typeof o.daily.date === 'string' ? o.daily : {}),
@@ -96,7 +97,7 @@ export function cardMet(no, date, meals) {
   return idOfCard(no) === 'xiang' ? `${date}，你翻開夏宅，她坐在餐桌旁邊等哥哥們回家。` : `${date}，他在夏宅的羈絆滿了 ${BOND_CARD}，那時候已經回家吃過 ${meals} 頓晚餐。`;
 }
 
-// ── 擺設加成 ──
+// ── 擺設加成 ──（買了就算，收著也有）
 export function fx(x) {
   const f = { bond: [], calm: 0, time: 0, dinnerEvil: 0, xiangFund: 0, firstFund: 0, fundOf: {}, frag: 0, fundAll: 0, evilOf: {}, odds: false, safe: 0, candy: false };
   for (const id of Object.keys(x.decor)) {
@@ -257,13 +258,22 @@ export function homeNow(state, now = new Date()) {
 export const storyOpen = (x, who) => (x.people[who]?.meals || 0) >= STORY_MEALS;
 
 // ── 擺設 ──
+// 買了就一直有效果，要不要擺出來自己選（湘 12/25「讓他們選他們要放還是不要放」）：收著只是房間裡看不到
+export const placed = (x, id) => Boolean(x.decor[id]) && !x.stowed[id];
 export function buyDecor(state, id, now = new Date()) {
   const x = ensureXia(state); const d = DECOR[id];
   if (!d) return '沒有這樣東西。';
-  if (x.decor[id]) return '已經擺上去了。';
+  if (x.decor[id]) return '已經買過了。';
   if ((d.house || 1) > houseLevel(x)) return `要搬到${HOUSES[d.house].name}才擺得下。`;
   if (d.owner && !x.people[d.owner]?.joined) return `等${PEOPLE[d.owner].name}回家再買。`;
   if ((state.fossils || 0) < d.cost) return `化石不夠（要 ${d.cost}）。`;
-  state.fossils -= d.cost; x.decor[id] = now.toISOString();
+  state.fossils -= d.cost; x.decor[id] = now.toISOString(); x.stowed[id] = 'new'; // 還沒選之前先收著，畫面關掉也不會不見
   return { id, decor: d };
+}
+// on：true 擺出來、false 收起來。first＝第一次擺出來（要播那一段）
+export function placeDecor(state, id, on) {
+  const x = ensureXia(state); if (!x.decor[id]) return '還沒有這樣東西。';
+  const first = on && x.stowed[id] === 'new';
+  if (on) delete x.stowed[id]; else x.stowed[id] ||= 'away';
+  return { id, decor: DECOR[id], on, first };
 }

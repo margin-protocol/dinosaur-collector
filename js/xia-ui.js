@@ -1,7 +1,7 @@
 // 夏宅的畫面（湘 12/19 企劃，12/24 正式服開放）：像培育室一樣獨立一頁。上面是家宅（背景跟著家宅階段換、傍晚 5 點後夜景），
 // 下面五個分頁：家宅（家人狀態＋擺設）／起源（章節＋個人故事）／棲川（派人打工）／餐桌（叫回家吃飯）／相簿。
 // 規則在 xia.js，文字在 xia-data.js，劇場在 xia-theater.js。存檔一律走 update(fn)。
-import { PEOPLE, BROTHERS, JOBS, JOB_ORDER, KINDS, CHAPTERS, DECOR, DECOR_ORDER, DECOR_SPOT, DECOR_ART, PEOPLE_SPOT, ROOM_LAYERS, ROOM_PEOPLE, ON_TABLE, ALBUM, STORIES, STORY_MEALS, XIA, SCENES } from './xia-data.js';
+import { PEOPLE, BROTHERS, JOBS, JOB_ORDER, KINDS, CHAPTERS, DECOR, DECOR_ORDER, DECOR_SPOT, DECOR_ART, DECOR_PHOTO, PEOPLE_SPOT, ROOM_LAYERS, ROOM_PEOPLE, ON_TABLE, ALBUM, STORIES, STORY_MEALS, XIA, SCENES } from './xia-data.js';
 // 打工小圖：湘 12/19 畫的八個地點小圖示（沒有的就裁劇場背景）
 const JOB_ICON = { casino: 'icon-casino', letters: 'icon-letters', flea: 'icon-market', gym: 'icon-gym', rumor: 'icon-alley', clinic: 'icon-clinic', street: 'icon-street', books: 'icon-books' };
 const jobPic = (jid) => JOB_ICON[jid] ? `<span class="xia-job__pic is-icon" style="background-image:url('assets/xia/${JOB_ICON[jid]}.webp')"></span>` : `<span class="xia-job__pic" style="background-image:url('${SCENES[JOBS[jid].scene]}')"></span>`;
@@ -12,6 +12,10 @@ import { prologueStory, chapterStory, jobStory, dinnerStory, decorStory, persona
 import { dishById } from './kitchen.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// 擺設視窗用的圖：湘 12/21 畫的單張圖；小湘的畫每一階段都不一樣，一階段一張；沒有單張圖的、搬家以後換了樣子的，用湘房間圖的那一角當照片（DECOR_PHOTO）
+const HANG = new Set(['name', 'mirror']); // 掛在牆上的，圖放中間
+const isPhoto = (id, lv) => Boolean(DECOR_PHOTO[id]?.includes(lv));
+const decorPic = (id, lv) => (isPhoto(id, lv) ? `assets/xia/photo-${id}-${lv}.webp` : `assets/xia/item-${id}${id === 'name' ? `-${lv}` : ''}.webp`);
 const TABS = [['home', '家宅'], ['origin', '起源'], ['city', '棲川'], ['table', '餐桌'], ['album', '相簿']];
 const left = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60); return h ? `${h} 小時 ${m} 分` : m ? `${m} 分 ${s % 60} 秒` : `${s} 秒`; };
 
@@ -41,7 +45,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
   }
 
   // 家宅＝整頁房間（湘 12/20 選 A＋C）：家宅階段的房間圖當背景，回家的人站在房間裡、出門的人縮在左下角，
-  // 買了的擺設放在固定位置（點了重看那一段）；右上「擺設」進擺設模式：房間暗下來、空位亮出來，點空位直接買。
+  // 擺出來的擺設放在固定位置（點了重看那一段）；右上「擺設」進擺設模式：房間暗下來、空位亮出來，點了先跳視窗（openBox）看圖和效果再買；收著的、擺好的也從這裡換。
   function hero(s) {
     const h = xia.house(s); const night = xia.isNight(now()); const t = now().getTime();
     const out = xia.notHome(s, now()); const ate = xia.dinnerDone(s, now());
@@ -52,18 +56,19 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     // 有分層圖的階段（ROOM_LAYERS）：家具照原圖位置疊上去，人跟家具一起依腳的高低排前後；沒有的照舊用固定位置＋單張圖
     const lv = xia.houseLevel(s); const room = ROOM_LAYERS[lv]; const shown = DECOR_ORDER.filter((id) => (DECOR[id].house || 1) <= lv); const spots = room ? room.people || ROOM_PEOPLE : PEOPLE_SPOT;
     const tableZ = room ? Math.round(room.layers.table[1] + room.layers.table[3]) : 0;
-    const decor = DECOR_ORDER.map((id) => { const d = DECOR[id]; const p = DECOR_SPOT[id]; const on = s.decor[id]; const lock = d.owner && !s.people[d.owner]?.joined;
-      const L = room?.layers[id]; const base = ON_TABLE.includes(id) ? 'table' : room?.needs?.[id]; const needTable = room && base && !s.decor[base]; // 桌上小物要先有餐桌、棉被要先有沙發
+    const decor = DECOR_ORDER.map((id) => { const d = DECOR[id]; const p = DECOR_SPOT[id]; const on = xia.placed(s, id); const lock = d.owner && !s.people[d.owner]?.joined;
+      const L = room?.layers[id]; const base = ON_TABLE.includes(id) ? 'table' : room?.needs?.[id]; const needTable = room && base && !xia.placed(s, base); // 桌上小物要先有餐桌、棉被要先有沙發
       if ((d.house || 1) > lv) return ''; // 還沒到那一階段的家宅
       if (L && on) { const z = ON_TABLE.includes(id) ? tableZ + 1 : L[4] ?? Math.round(L[1] + L[3]);
         return needTable ? '' : `<button type="button" class="xia-thing is-on is-layer" style="left:${L[0]}%;top:${L[1]}%;width:${L[2]}%;z-index:${z}" data-decor-see="${id}" aria-label="${esc(d.name)}：看那一段"><img src="${room.dir}decor-${id}.webp" alt=""></button>`; }
       const sp = room?.slots[id]; const pos = sp ? `left:${sp[0]}%;top:${sp[1]}%`
         : `left:${p.x}%;top:${p.y}%;z-index:${Math.round(p.y)};${on && DECOR_ART.has(id) ? `width:${p.w}%` : `min-width:${p.w}%`}`; // 越下面越前面；有圖照比例畫，名牌和空位用最小寬度
-      if (on) return `<button type="button" class="xia-thing is-on${DECOR_ART.has(id) ? ' has-art' : ''}" style="${pos}" data-decor-see="${id}" aria-label="${esc(d.name)}：看那一段">${DECOR_ART.has(id) ? `<img src="assets/xia/decor-${id}.webp" alt="">` : `<span>${esc(p.short)}</span>`}</button>`;
+      if (on) return `<button type="button" class="xia-thing is-on${DECOR_ART.has(id) ? ' has-art' : ''}" style="${pos}" data-decor-see="${id}" aria-label="${esc(d.name)}：看那一段">${DECOR_ART.has(id) ? `<img src="assets/xia/item-${id}.webp" alt="">` : `<span>${esc(p.short)}</span>`}</button>`;
       if (!arrange || needTable) return ''; // 桌上的小物等餐桌擺好才亮
+      if (s.decor[id]) return `<button type="button" class="xia-thing is-kept" style="${pos}" data-decor="${id}"><span>${esc(p.short)}<small>收著</small></span></button>`;
       return lock ? `<span class="xia-thing is-lock" style="${pos}"><span>${esc(p.short)}<small>等${esc(PEOPLE[d.owner].short)}</small></span></span>`
         : `<button type="button" class="xia-thing is-empty" style="${pos}" data-decor="${id}"><span>${esc(p.short)}<small>${d.cost} 化石</small></span></button>`; }).join('');
-    const extra = room?.extra ? Object.entries(room.extra).filter(([, e]) => s.decor[e.with]).map(([k, e]) => `<span class="xia-thing is-layer is-flat" style="left:${e.at[0]}%;top:${e.at[1]}%;width:${e.at[2]}%;z-index:${e.at[4]}"><img src="${room.dir}decor-${k}.webp" alt=""></span>`).join('') : ''; // 地毯這種跟著別樣東西出現的
+    const extra = room?.extra ? Object.entries(room.extra).filter(([, e]) => xia.placed(s, e.with)).map(([k, e]) => `<span class="xia-thing is-layer is-flat" style="left:${e.at[0]}%;top:${e.at[1]}%;width:${e.at[2]}%;z-index:${e.at[4]}"><img src="${room.dir}decor-${k}.webp" alt=""></span>`).join('') : ''; // 地毯這種跟著別樣東西出現的
     const people = home.map((id, i) => { const [x, bt] = spots[i % spots.length]; const z = room ? Math.round(100 - bt) : 20 - Math.floor(bt);
       return `<span class="xia-dweller" style="left:${x}%;bottom:${bt}%;z-index:${z}"><img src="${PEOPLE[id].art}" alt="${esc(PEOPLE[id].name)}在家" loading="lazy"></span>`; }).join('');
     const xi = home.indexOf('xiang'); const [sx, sb] = spots[Math.max(0, xi)];
@@ -75,8 +80,8 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
           <button type="button" class="xia-arrange" data-act="arrange" aria-pressed="${arrange}">${arrange ? '✓ 擺好了' : '🪑 擺設'}</button></div>
         ${!arrange && away.length ? `<div class="xia-away"><small>出門中</small><div>${away.map((id) => `<img src="${PEOPLE[id].face}" alt="${esc(PEOPLE[id].name)}出門中">`).join('')}</div></div>` : ''}
       </div>
-      ${arrange ? '<p class="xia-note xia-arrange-hint">點亮著的空位，用化石買下來擺上去，每樣都有一段小劇場。虛線淡的要等那位哥哥回家；桌上的小東西要先擺好餐桌，搬家以後還會多出新的東西。</p>' : ''}
-      <dl class="xia-stats">${arrange ? `<div><dt>化石</dt><dd>${fossils}</dd></div><div><dt>已擺</dt><dd>${shown.filter((id) => s.decor[id]).length}／${shown.length}</dd></div><div><dt>夏宅資金</dt><dd>${s.fund}</dd></div>`
+      ${arrange ? '<p class="xia-note xia-arrange-hint">點亮著的空位，先看它的樣子和效果，再決定要不要買。擺好的點一下可以收起來，收著也有效果。虛線淡的要等那位哥哥回家；桌上的小東西要先擺好餐桌，搬家以後還會多出新的東西。</p>' : ''}
+      <dl class="xia-stats">${arrange ? `<div><dt>化石</dt><dd>${fossils}</dd></div><div><dt>已擺</dt><dd>${shown.filter((id) => xia.placed(s, id)).length}／${shown.length}</dd></div><div><dt>夏宅資金</dt><dd>${s.fund}</dd></div>`
         : `<div><dt>夏宅資金</dt><dd>${s.fund}</dd></div><div><dt>今晚</dt><dd>${ate ? '吃過了' : `${xia.portions(s)} 份`}</dd></div><div><dt>${night ? '🌙 晚上' : '☀ 白天'}</dt><dd>${night ? '叫回家' : '出門打工'}</dd></div>`}</dl>
     </header>`;
   }
@@ -118,8 +123,8 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     return `${back.length ? `<button type="button" class="xia-primary xia-back" data-act="collect">${back.map((j) => PEOPLE[j.who].name).join('、')}回來了，看看帶了什麼</button>` : ''}${todayPanel(s)}
       <section class="xia-panel"><h2>家人 <span>${xia.joined(s).length}／7</span></h2><div class="xia-people">${xia.joined(s).map((id) => personCard(s, id)).join('')}</div>
       ${BROTHERS.filter((b) => !s.people[b]?.joined).length ? `<p class="xia-note">還有 ${BROTHERS.filter((b) => !s.people[b]?.joined).length} 個哥哥沒回家。存夠夏宅資金，到「起源」翻下一章。</p>` : ''}</section>
-      <section class="xia-panel"><h2>家裡的擺設 <span>${owned}／${DECOR_ORDER.filter((id) => (DECOR[id].house || 1) <= xia.houseLevel(s)).length}</span></h2><p class="xia-note">按房間右上的「🪑 擺設」，空位會在房間裡亮出來，點一下用化石買。擺上去就一直有效；點房間裡的擺設可以重看那一段，搬家以後每樣東西都會多一段新的。</p>
-        ${owned ? `<ul class="xia-owned">${DECOR_ORDER.filter((id) => s.decor[id]).map((id) => `<li><b>${esc(DECOR[id].name)}</b><small>${esc(DECOR[id].fxText)}</small></li>`).join('')}</ul>` : ''}</section>`;
+      <section class="xia-panel"><h2>家裡的擺設 <span>${owned}／${DECOR_ORDER.filter((id) => (DECOR[id].house || 1) <= xia.houseLevel(s)).length}</span></h2><p class="xia-note">按房間右上的「🪑 擺設」，空位會在房間裡亮出來，點一下看圖和效果，用化石買。買了就一直有效，要擺出來還是先收著都可以；點房間裡的擺設可以重看那一段，搬家以後每樣東西都會多一段新的。</p>
+        ${owned ? `<ul class="xia-owned">${DECOR_ORDER.filter((id) => s.decor[id]).map((id) => `<li><b>${esc(DECOR[id].name)}${xia.placed(s, id) ? '' : '<em>收著</em>'}</b><small>${esc(DECOR[id].fxText)}</small></li>`).join('')}</ul>` : ''}</section>`;
   }
 
   // 測試服專用：湘看圖、看台詞不用等存錢和吃飯；只播劇場，不寫存檔
@@ -212,6 +217,43 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     if (getState().xia?.chapter && getState().xia.event?.date !== xia.dayOf(now())) void wake(); // 開著的時候過了半夜
   }
 
+  // 擺設的視窗（湘 12/25「買家具先跳出一個視窗，有家具的立繪，下面寫獲得了什麼、有什麼效果」「讓他們選要放還是不要放」）：
+  // 空位 → 圖、效果、價錢，按了才扣化石 → 同一張變成「獲得」，擺上去或先收著。擺好的從這裡收起來。頁面常常整塊重畫，所以視窗放在 body 底下
+  let box = null; let boxId = ''; let got = false;
+  function boxHtml(s, id) {
+    const d = DECOR[id]; const own = s.decor[id]; const on = xia.placed(s, id); const have = getState().fossils || 0; const lack = d.cost - have; const lv = xia.houseLevel(s);
+    const withIt = id === 'table' ? (ON_TABLE.some((k) => xia.placed(s, k)) ? '桌上的東西會跟著收，桌子擺回來就都回來。' : '') : Object.entries(ROOM_LAYERS[lv]?.needs || {}).filter(([k, v]) => v === id && xia.placed(s, k)).map(([k]) => `上面的${DECOR_SPOT[k].short}會跟著收，${DECOR_SPOT[id].short}擺回來就回來。`).join('');
+    const tag = got ? '獲得' : on ? '擺在家裡' : own ? '收著' : '還沒買';
+    const note = got ? '要擺出來嗎？先收著也有效果，之後按「🪑 擺設」再拿出來。' : on ? (withIt ? `收起來以後效果還在。${withIt}` : '收起來以後效果還在，隨時可以再擺。') : own ? '收著也有效果，想看到它就擺出來。' : '買了就一直有效果，要不要擺出來都可以。';
+    const btn = (act, text, sub = '', off = false) => `<button type="button" class="xia-box__btn${sub ? ' is-sub' : ''}" data-box="${act}" ${off ? 'disabled' : ''}>${text}</button>`;
+    return `<div class="xia-box__card"><button type="button" class="xia-box__x" data-box="close" aria-label="關掉">×</button><small class="xia-box__tag">${tag}</small>
+      <div class="xia-box__pic${isPhoto(id, lv) ? ' is-photo' : HANG.has(id) ? ' is-hang' : ''}" style="--house:url('${new URL(xia.house(s).bg, document.baseURI).href}')"><img src="${decorPic(id, lv)}" alt="${esc(d.name)}"></div>
+      <div class="xia-box__body"><h2>${esc(d.name)}</h2><p class="xia-box__fx"><b>效果</b><span>${esc(d.fxText)}</span></p>
+        ${own ? '' : `<p class="xia-box__fx is-cost"><b>價錢</b><span>${d.cost} 化石<small>你有 ${have.toLocaleString()}</small></span></p>`}<p class="xia-box__note">${note}</p>
+        <div class="xia-box__btns">${got ? btn('place', '擺上去') + btn('keep', '先收著', 1) : on ? btn('stow', '收起來') + btn('see', '看那一段', 1) : own ? btn('place', '擺上去') + btn('close', '先不要', 1) : (lack > 0 ? btn('buy', `化石還差 ${lack}`, '', true) : btn('buy', '買下來')) + btn('close', '先不要', 1)}</div></div></div>`;
+  }
+  function openBox(id) {
+    if (!DECOR[id]) return;
+    if (!box) { box = document.createElement('dialog'); box.className = 'xia-box'; box.addEventListener('click', onBox); box.addEventListener('close', () => { if (got) { got = false; toast('先收著了，想擺的時候按「🪑 擺設」。'); } }); document.body.append(box); }
+    boxId = id; got = false; drawBox(); if (!box.open) box.showModal();
+  }
+  function drawBox() { box.classList.toggle('is-got', got); box.setAttribute('aria-label', DECOR[boxId].name); box.innerHTML = boxHtml(view(), boxId); }
+  async function onBox(e) {
+    if (e.target === box) { box.close(); return; }
+    const act = e.target.closest('[data-box]')?.dataset.box; const id = boxId; if (!act) return;
+    if (act === 'close' || act === 'keep') { box.close(); return; }
+    if (act === 'see') { box.close(); await play(decorStory(id, level())); return; }
+    if (act === 'buy') {
+      const t = await save((st) => ({ r: xia.buyDecor(st, id, now()) })); const r = resultOf(t, 'r'); if (!r) return;
+      if (typeof r === 'string') { toast(r); return; }
+      got = true; render(); drawBox(); return;
+    }
+    const t = await save((st) => ({ r: xia.placeDecor(st, id, act === 'place') })); const r = resultOf(t, 'r'); if (!r) return;
+    got = false; box.close(); render(); if (typeof r === 'string') { toast(r); return; }
+    if (r.first) await play(decorStory(id, level())); // 第一次擺出來才播那一段，之後點房間裡的它重看
+    toast(r.on ? `擺上了${r.decor.name}：${r.decor.fxText}` : `${r.decor.name}收起來了，效果還在。`);
+  }
+
   root.addEventListener('toggle', (e) => { const id = e.target.dataset?.day; if (id) openDays[e.target.open ? 'add' : 'delete'](id); }, true);
   root.addEventListener('change', (e) => { const sel = e.target.closest('[data-dish]'); if (sel) { seats[sel.dataset.dish] = sel.value || null; render(); } });
   root.addEventListener('click', async (e) => {
@@ -241,12 +283,8 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
       return;
     }
     if (b.dataset.peekJob) { const j = JOBS[b.dataset.peekJob]; await play(jobStory([{ job: b.dataset.peekJob, who: j.best, fund: KINDS[j.kind].fund[1], gains: [], full: [], accident: false }])); return; }
-    if (b.dataset.decorSee) { await play(decorStory(b.dataset.decorSee, level())); return; }
-    if (b.dataset.decor) {
-      const t = await save((st) => ({ r: xia.buyDecor(st, b.dataset.decor, now()) })); const r = resultOf(t, 'r');
-      if (typeof r === 'string') toast(r); else if (r) { render(); await play(decorStory(r.id, level())); toast(`擺上了${r.decor.name}：${r.decor.fxText}`); }
-      return;
-    }
+    if (b.dataset.decorSee && !arrange) { await play(decorStory(b.dataset.decorSee, level())); return; }
+    if (b.dataset.decor || b.dataset.decorSee) { openBox(b.dataset.decor || b.dataset.decorSee); return; }
     if (b.dataset.job) {
       const t = await save((st) => ({ r: xia.dispatch(st, who, b.dataset.job, now(), speed) })); const r = resultOf(t, 'r');
       if (typeof r === 'string') toast(r); else if (r) { toast(`${PEOPLE[r.job.who].name}出門了，${left(r.job.end - now().getTime())}後回來。`); who = null; render(); }

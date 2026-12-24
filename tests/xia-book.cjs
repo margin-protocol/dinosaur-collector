@@ -63,9 +63,24 @@ await p.click('.xia-today .xia-page');await closeTheater();assert.deepEqual((awa
 assert.ok(await p.locator('.xia-room .xia-dweller').count()>=1,'房間裡有人');
 await p.click('[data-act="arrange"]');await p.waitForTimeout(200);
 assert.ok(await p.locator('.xia-thing.is-empty').count()>=5,'擺設模式亮出空位');await shot('arrange',false);
-await p.evaluate(()=>document.querySelector('.xia-thing.is-empty[data-decor="scallion"]').click());
-await closeTheater();await p.waitForTimeout(300);
-assert.equal(await p.locator('.xia-thing.is-on[data-decor-see="scallion"]').count(),1,'買了的蔥擺進房間');
+// 買家具先跳一個視窗（湘 12/25 選 A 米色紙卡）：圖、效果、價錢 → 按了才扣化石 → 變成「獲得」→ 自己選要擺上去還是先收著
+const tapThing=(id)=>p.evaluate(i=>document.querySelector(`.xia-thing[data-decor="${i}"],.xia-thing[data-decor-see="${i}"]`).click(),id);
+const box=()=>p.evaluate(()=>{const b=document.querySelector('.xia-box');if(!b?.open)return null;const im=b.querySelector('.xia-box__pic img');return{tag:b.querySelector('.xia-box__tag').textContent,name:b.querySelector('h2').textContent,text:b.textContent,pic:im.naturalWidth,btns:[...b.querySelectorAll('.xia-box__btn')].map(x=>[x.textContent,x.disabled,x.offsetHeight>=44]),fits:b.scrollWidth<=b.clientWidth+1&&b.getBoundingClientRect().bottom<=innerHeight};});
+const stuff=()=>p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('siang-collector:v1'));return{fossils:s.fossils,decor:Object.keys(s.xia.decor),stowed:s.xia.stowed};});
+const had=(await stuff()).fossils;await tapThing('scallion');await p.waitForTimeout(400);let bx=await box();
+assert.equal(bx.tag,'還沒買');assert.equal(bx.name,'窗台種的蔥');assert.match(bx.text,/效果小湘打工資金 \+10%/);assert.match(bx.text,/價錢40 化石/);assert.ok(bx.pic>100,'有家具的圖');assert.ok(bx.fits,'視窗放得進手機');assert.deepEqual(bx.btns.map(x=>x[0]),['買下來','先不要']);assert.ok(bx.btns.every(x=>x[2]),'按鈕夠大');await shot('box-ask',false);
+await p.click('.xia-box__btn.is-sub');await p.waitForTimeout(150);assert.equal(await box(),null);assert.equal((await stuff()).fossils,had,'先不要：不扣化石');
+await tapThing('scallion');await p.click('[data-box="buy"]');await p.waitForTimeout(300);bx=await box();
+assert.equal(bx.tag,'獲得');assert.deepEqual(bx.btns.map(x=>x[0]),['擺上去','先收著']);let own=await stuff();assert.deepEqual([own.fossils,own.decor,own.stowed],[had-40,['scallion'],{scallion:'new'}]);await shot('box-got',false);
+await p.click('[data-box="keep"]');await p.waitForTimeout(250);assert.equal(await isOpen(),false,'先收著不播那一段');assert.equal(await p.locator('.xia-thing.is-kept[data-decor="scallion"]').count(),1,'擺設模式看得到收著的');await shot('arrange-kept',false);
+await tapThing('scallion');await p.waitForTimeout(200);bx=await box();assert.equal(bx.tag,'收著');assert.deepEqual(bx.btns.map(x=>x[0]),['擺上去','先不要']);await p.click('[data-box="place"]');
+await closeTheater();await p.waitForTimeout(300);assert.deepEqual((await stuff()).stowed,{});
+assert.equal(await p.locator('.xia-thing.is-on[data-decor-see="scallion"]').count(),1,'蔥擺進房間');
+await tapThing('scallion');await p.waitForTimeout(200);bx=await box();assert.equal(bx.tag,'擺在家裡');assert.deepEqual(bx.btns.map(x=>x[0]),['收起來','看那一段']);await p.click('[data-box="stow"]');await p.waitForTimeout(250);
+assert.equal(await p.locator('.xia-thing.is-on[data-decor-see="scallion"]').count(),0,'收起來房間裡就看不到');assert.equal((await stuff()).stowed.scallion,'away');assert.match(await p.textContent('.xia-owned'),/窗台種的蔥收著/);
+await tapThing('scallion');await p.click('[data-box="place"]');await p.waitForTimeout(400);assert.equal(await isOpen(),false,'第二次擺不再播');assert.equal(await p.locator('.xia-thing.is-on[data-decor-see="scallion"]').count(),1);
+// 化石不夠：看得到圖和效果，按鈕寫還差多少
+await tapThing('table');await p.waitForTimeout(300);own=await stuff();if(own.fossils<300){bx=await box();assert.deepEqual(bx.btns[0].slice(0,2),[`化石還差 ${300-own.fossils}`,true]);}await p.click('[data-box="close"].xia-box__x');await p.waitForTimeout(150);assert.equal(await box(),null);
 await p.click('[data-tab="origin"]');await p.click('[data-act="replay-prologue"]');await closeTheater();await p.click('[data-tab="home"]');
 await p.click('[data-act="arrange"]');await p.waitForTimeout(200);
 assert.equal(await p.locator('.xia-thing.is-empty').count(),0,'離開擺設模式不顯示空位');

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import * as xia from '../js/xia.js';
 import { existsSync, readFileSync } from 'node:fs';
-import { CHAPTERS, BROTHERS, DAILY_CAP, DECOR, EXTRA_NAME, GROWN_ART, JOBS, KINDS, NPC_ART, PEOPLE, SCENES, STORIES } from '../js/xia-data.js';
+import { CHAPTERS, BROTHERS, DAILY_CAP, DECOR, DECOR_ORDER, DECOR_PHOTO, EXTRA_NAME, GROWN_ART, JOBS, KINDS, NPC_ART, PEOPLE, SCENES, STORIES } from '../js/xia-data.js';
 import { CHARACTERS } from '../js/eggs.js';
 import { doneToday, restartToday } from '../js/today.js';
 import { FEATURES } from '../js/guide.js';
@@ -90,7 +90,22 @@ const ownerItem = Object.keys(DECOR).find((id) => DECOR[id].owner && DECOR[id].o
 assert.match(xia.buyDecor(s2, ownerItem, T(10)), /回家再買/);
 const free = Object.keys(DECOR).find((id) => !DECOR[id].owner);
 assert.ok(xia.buyDecor(s2, free, T(10)).id); assert.equal(s2.fossils, 1000 - DECOR[free].cost);
-assert.equal(xia.buyDecor(s2, free, T(10)), '已經擺上去了。');
+assert.equal(xia.buyDecor(s2, free, T(10)), '已經買過了。'); assert.equal(s2.fossils, 1000 - DECOR[free].cost, '不會扣第二次');
+// 湘 12/25「讓他們選他們要放還是不要放」：剛買的先收著，擺不擺自己選；加成只看有沒有買，收著也一樣
+{
+  const x = s2.xia; const bonus = JSON.stringify(xia.fx(x)); assert.equal(x.stowed[free], 'new'); assert.equal(xia.placed(x, free), false, '還沒選之前不會自己跑進房間');
+  let r = xia.placeDecor(s2, free, true); assert.deepEqual([r.on, r.first, xia.placed(s2.xia, free)], [true, true, true], '第一次擺出來要播那一段');
+  r = xia.placeDecor(s2, free, false); assert.deepEqual([r.on, r.first, xia.placed(s2.xia, free), s2.xia.stowed[free]], [false, false, false, 'away']);
+  assert.equal(JSON.stringify(xia.fx(s2.xia)), bonus, '收起來加成不變'); assert.notEqual(bonus, JSON.stringify(xia.fx({ decor: {} })), '這一樣本來就有加成');
+  r = xia.placeDecor(s2, free, true); assert.equal(r.first, false, '第二次擺不再播'); assert.deepEqual(s2.xia.stowed, {});
+  const kept = { fossils: 500 }; xia.begin(kept, T(10)); xia.buyDecor(kept, free, T(10)); xia.placeDecor(kept, free, false); assert.equal(kept.xia.stowed[free], 'new', '先收著的，以後第一次擺還是會播'); assert.equal(xia.placeDecor(kept, free, true).first, true);
+  assert.equal(xia.placeDecor(s2, 'mirror', true), '還沒有這樣東西。'); assert.equal(s2.xia.decor.mirror, undefined);
+  // 舊存檔沒有 stowed：買過的都還擺著；亂寫的 stowed 會清掉
+  const old = { xia: { chapter: 3, decor: { table: 'x', fan: 'x', shoes: 'x' }, stowed: { fan: 'away', shoes: 'maybe', mirror: 'new', ghost: 'new' } } }; xia.ensureXia(old); assert.deepEqual(old.xia.stowed, { fan: 'away' });
+  const older = { xia: { chapter: 3, decor: { table: 'x' } } }; xia.ensureXia(older); assert.equal(xia.placed(older.xia, 'table'), true);
+}
+// 買家具的視窗：每一樣在買得到的每個家宅階段都有圖
+for (const id of DECOR_ORDER) for (let lv = DECOR[id].house || 1; lv <= 4; lv += 1) { const f = DECOR_PHOTO[id]?.includes(lv) ? `photo-${id}-${lv}` : `item-${id}${id === 'name' ? `-${lv}` : ''}`; assert.ok(existsSync(new URL(`../assets/xia/${f}.webp`, import.meta.url)), `${DECOR[id].name} Lv.${lv} 要有圖 ${f}`); }
 assert.match(xia.buyDecor(s2, 'chandelier', T(10)), /要搬到夏氏宅邸/, 'Lv.3 才有的擺設，前面買不到');
 // 湘 12/22：每章三幕、約 30 句；舊擺設搬家後每級一句新的
 for (const ch of CHAPTERS) { assert.equal(ch.acts.length, 3, `第 ${ch.n} 章三幕`); assert.ok(ch.lines.length >= 30, `第 ${ch.n} 章至少 30 句`); }

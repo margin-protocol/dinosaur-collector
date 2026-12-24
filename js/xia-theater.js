@@ -142,7 +142,7 @@ export function decorLine(d, lv = 1) {
 export function decorStory(id, lv = 1) {
   const d = DECOR[id]; const acts = actors();
   const lines = decorLine(d, lv).split(/(?<=」)|(?=旁白：)|(?<=[。！？])(?=[^：「」。！？]{1,6}：「)/).map((l) => l.trim()).filter(Boolean).map((l) => parse(l));
-  return play('xia:decor', { title: d.name, subtitle: '家裡多了一樣東西', endTitle: `《${d.name}》`, endNote: d.fxText, beats: stage(lines, 'xia:room', d.name, acts) }, acts);
+  return play('xia:decor', { title: d.name, subtitle: '家裡多了一樣東西', endTitle: `《${d.name}》`, endNote: d.fxText, beats: stage(lines, `xia:${sceneAt('home', lv)}`, d.name, acts) }, acts); // 背景跟著現在住的房子
 }
 
 // 個人故事（湘 12/23 要完整的）：一幕一個地方、中間不出幕卡；換地方就重新上台，主角一直站在左邊（away 的那幕不在）

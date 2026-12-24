@@ -776,7 +776,7 @@ export const DECOR = {
   lily: { name: '一瓶百合', cost: 150, house: 4, fx: { calm: 5 }, fxText: '叫惡值高的哥哥回家，再少頂一點嘴', line: '旁白：程不言每週一換水，換完把花瓶轉一下，讓開得最好的那朵朝著門口。' },
   puddings: { name: '布丁杯收藏架', cost: 80, owner: 'xiang', fx: { candy: true }, fxText: '小湘打工多帶回 1 顆 R 星光糖（每天 1 次）', line: '小湘：「老闆現在想吃布丁。」', lines: { 2: '旁白：架子上的布丁杯洗乾淨排好，最左邊那個，是三哥第一次買給她的草莓布丁。', 3: '旁白：布丁架換成玻璃櫃，小湘照吃掉的日期排。徐汀云：「妳記這個做什麼？」小湘：「跟三哥記帳一樣啊。」', 4: '旁白：玻璃櫃擺滿了，三哥又訂了一個。程不言：「這筆記哪一欄？家具？」徐汀云：「私人需求。」' } },
 };
-// 家宅房間裡的位置（湘 12/20 選 A 整頁房間＋C 擺設模式）：x／y＝中心點佔房間寬高的 %，w＝寬度 %；家具圖 assets/xia/decor-<id>.webp 畫好再列進 DECOR_ART
+// 家宅房間裡的位置（湘 12/20 選 A 整頁房間＋C 擺設模式）：x／y＝中心點佔房間寬高的 %，w＝寬度 %；單張的家具圖 assets/xia/item-<id>.webp（買家具的視窗用）列在 DECOR_ART
 export const DECOR_SPOT = {
   name: { x: 58, y: 29, w: 14, short: '小湘的畫' }, mirror: { x: 78, y: 27, w: 10, short: '鏡子' }, scallion: { x: 21, y: 43, w: 8, short: '窗台的蔥' },
   puddings: { x: 42, y: 47, w: 12, short: '布丁架' }, firstaid: { x: 8, y: 56, w: 12, short: '急救箱' }, note: { x: 87, y: 50, w: 21, short: '冰箱紙條' },
@@ -785,7 +785,9 @@ export const DECOR_SPOT = {
   quilt: { x: 20, y: 86, w: 27, short: '兩床棉被' }, copybook: { x: 50, y: 90, w: 16, short: '練字簿' }, textbook: { x: 76, y: 88, w: 15, short: '國文課本' },
 };
 // 湘 12/21 交的家具圖（兩張拼圖切開去背，原圖 xia-mansion/art-from-siang/decor/）；沒有圖的會顯示名牌
-export const DECOR_ART = new Set(['table', 'note', 'name', 'shoes', 'quilt', 'scallion', 'fan', 'osmanthus', 'textbook', 'musicbox', 'mirror', 'copybook', 'firstaid', 'puddings']);
+export const DECOR_ART = new Set(['table', 'note', 'shoes', 'quilt', 'scallion', 'fan', 'osmanthus', 'textbook', 'musicbox', 'mirror', 'copybook', 'firstaid', 'puddings']);
+// 買家具的視窗用照片的（assets/xia/photo-<id>-<家宅階段>.webp，從湘那一階段的房間圖取一角）：後來加的六樣還沒有單張圖；餐桌、鞋櫃、布丁架、冰箱在 Lv.3、4 換了樣子，看照片才跟擺出來的一樣
+export const DECOR_PHOTO = { chandelier: [3, 4], sofa: [3, 4], painting: [4], horse: [4], lamp: [4], lily: [4], table: [3, 4], shoes: [3, 4], puddings: [3, 4], note: [3, 4] };
 // 湘 12/21：每個家宅階段畫「空房間」＋同構圖「擺滿的房間」，德寶比對切出每樣家具一層（[左, 上, 寬, 高, 前後順序(可省，預設＝底邊)]，佔房間 %），買了就疊上去，位置跟角度都對。
 // 原圖 /mnt/project-files/between-pages/xia-mansion/art-from-siang/room-lv1/；切圖做法：GrabCut＋跟空房間的差異，地上的家具邊緣羽化接地板。
 // 房間圖 3:4，畫面要剛好 3:4 才對得上。沒有這份的階段照舊用 DECOR_SPOT＋單張家具圖。

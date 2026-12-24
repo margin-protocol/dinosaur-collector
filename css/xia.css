@@ -199,6 +199,33 @@
 .xia-more > summary { min-height: 44px; display: flex; align-items: center; margin-top: 6px; cursor: pointer; font: 600 13px var(--font-display); color: var(--x-gold); }
 .xia-more > summary::before { content: "＋"; margin-right: 4px; } .xia-more[open] > summary::before { content: "－"; }
 
+/* 擺設的視窗（湘 12/25，三款選 A 米色紙卡，跟「今天家裡」同一套）：上面是家具的圖，下面米色紙寫獲得了什麼、有什麼效果，要擺還是先收著 */
+.xia-box { box-sizing: border-box; width: min(340px, calc(100vw - 36px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 0; border-radius: 22px; background: #fbf3e8; box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 0 0 1px #8a6848; color: #3a2a20; font-family: var(--font-display); overflow: hidden auto; }
+.xia-box::backdrop { background: rgba(14, 9, 6, .7); }
+.xia-box :is(h2, p) { margin: 0; }
+.xia-box__card { position: relative; display: grid; }
+.xia-box__x { position: absolute; z-index: 4; top: 4px; right: 4px; width: 44px; height: 44px; border: 0; background: none; color: #4a3222; font: 500 24px/1 var(--font-display); cursor: pointer; }
+.xia-box__pic { position: relative; display: grid; place-items: end center; box-sizing: border-box; height: 226px; padding: 24px 20px 18px; isolation: isolate; overflow: hidden; }
+.xia-box__pic::before { content: ""; position: absolute; inset: -18px; z-index: -2; background: var(--house) 50% 62%/210% no-repeat #c9a87e; filter: blur(6px) saturate(.85); }
+.xia-box__pic::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(62% 78% at 50% 56%, rgba(255,245,225,.92), rgba(255,240,214,.35) 72%, rgba(255,240,214,.06)); }
+.xia-box__pic img { display: block; max-width: 82%; max-height: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(0 9px 7px rgba(70,36,12,.34)); }
+.xia-box__pic.is-hang { place-items: center; }
+.xia-box__pic.is-photo { padding: 16px 20px 26px; place-items: center; }
+.xia-box__pic.is-photo img { box-sizing: border-box; border: 6px solid #fffaf0; border-bottom-width: 14px; border-radius: 3px; filter: none; box-shadow: 0 9px 20px rgba(50,25,8,.42); transform: rotate(-1.4deg); }
+.xia-box__tag { position: absolute; z-index: 3; top: 211px; left: 18px; padding: 5px 14px; border-radius: 99px; background: #8d6f4e; color: #fff4dc; font: 600 13px/1.5 var(--font-display); letter-spacing: .08em; }
+.xia-box.is-got .xia-box__tag { background: #a8452f; }
+.xia-box__body { display: grid; gap: 10px; padding: 26px 18px 18px; border-top: 1px solid #d9c2a2; }
+.xia-box__body h2 { font-size: 22px; }
+.xia-box__fx { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: baseline; padding: 9px 12px; border-radius: 12px; background: #f3e5cf; font-size: 15px; line-height: 1.6; }
+.xia-box__fx b { color: #9a6a32; font-weight: 600; font-size: 13px; } .xia-box__fx small { margin-left: 8px; color: #8a6a4c; font-size: 12.5px; }
+.xia-box__note { color: #7a5c40; font-size: 13px; line-height: 1.65; }
+.xia-box__btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.xia-box__btn { min-height: 48px; border: 1px solid transparent; border-radius: 999px; background: linear-gradient(180deg, #7a5233, #5c3c25); color: #ffeccb; font: 700 16px var(--font-display); cursor: pointer; }
+.xia-box__btn.is-sub { background: #fffaf2; border-color: #cdae86; color: #5c3c25; }
+.xia-box__btn:disabled { opacity: .55; cursor: default; font-size: 14px; }
+.xia-thing.is-kept > span { border: 1px solid #e2b877; background: #fbf3e8; color: #3a2a20; text-shadow: none; } .xia-thing.is-kept > span small { color: #9a6a32; }
+.xia-owned em { margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: rgba(255,255,255,.1); font: 500 11px var(--font-display); font-style: normal; color: var(--x-muted); }
+
 /* 首頁右側捷徑＋傍晚活動卡（湘 12/19 選 B1） */
 .home-event--xia .home-event__seal { background: #6a4a30; color: #fbe3b8; }
 /* 小湘的臉要露出來（原本只看得到肩膀以下）；箭頭移到最右邊，不要壓在臉上 */
