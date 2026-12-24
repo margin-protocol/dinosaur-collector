@@ -149,6 +149,7 @@
 - **推到 main，GitHub 會自動跑全部**（.github/workflows/check.yml，約 11 分鐘；自己的分支想先跑一遍：`gh api -X POST repos/margin-protocol/dinosaur-collector/actions/workflows/check.yml/dispatches -f ref=<分支>`）。推完看 `gh api repos/margin-protocol/dinosaur-collector/commits/<sha>/check-runs`，沒過的原因在那個 check run 的 `annotations`。現在全部都會過，紅了就是這次弄壞的，或規則改了測試沒跟著改：先修好再推別的。重跑才過的（看運氣的測試）會標成黃色提醒，寫著第一次是怎麼沒過的。
 - 開機測試 boot-dates.cjs 每次都用真的今天、一個月前、明天、一週後、一個月後各開一次，快到的活動有問題會先紅。
 - 居民圖有兩種：一次排很多位的格子（圖鑑、選隊、選搭檔、餵食名單）用 `thumbSources` 的 300px 小圖，點開和大張的用 `characterSources` 原圖（圖鑑點開用 `loadFull`：先小圖再換原圖）。換立繪後跑 `python3 tools/resident-thumbs.py` 和 `python3 tools/home-rig/make.py 編號`（主頁會動用的眼睛小圖），tests/resident-thumbs.mjs、home-rig-files.mjs 會檢查（12/23 健檢 E17，收滿的圖鑑捲到底從 32 MB 降到 3 MB）。
+- 討伐頁「活動」「支線」分頁：內容先出現，出勤狀態、常用隊伍、檔案館排最下面；主線分頁這些在上面（湘 12/24 選 A，app.js `placeBattleExtras`）。
 - 敵人、活動主視覺、章節橫幅也有小圖（12/23 效能）：討伐地圖和故事檔案館的敵人圖示、首頁活動卡、支線頁和檔案館封面、章節橫幅用 `smallArt(路徑)`，關卡頁和劇場用原圖。新的敵人圖、`keyArt`、首頁支線卡的 `card`、章節 `scene` 放好後，一樣跑 `python3 tools/resident-thumbs.py` 再推，tests/resident-thumbs.mjs 會檢查。這些地方以前直接載 1024px 原圖，打開討伐地圖一次要抓 7.9 MB，現在 1.4 MB。
 - 會自己跳出來的東西（全螢幕卡、節日紀念蛋）要在自動化測試時跳過（`navigator.webdriver`），自己的測試再打開 `window.__testXxx`（節日蛋是 `__testHoliday`）。
 - 檢查「每位居民都有○○」的測試，第一行 `import './_full-roster.mjs';` 拿完整名單（含還沒開放的），不然會隨日期一下過一下不過。

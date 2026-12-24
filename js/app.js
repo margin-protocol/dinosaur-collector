@@ -5897,14 +5897,15 @@ function renderBattle() {
     });
     // 分頁（湘 12/1）：📖 主線＝野外巡邏＋章節＋EX；🏮 活動＝異世活動；🗺️ 支線＝系列支線（12/5 島嶼開放後才出現）
     const tab = battleTab();
+    placeBattleExtras(tab !== 'main');
     $('battle-tabbar').replaceChildren(battleTabs(tab)); // 分頁放在最上面（湘 12/1：不要被擠到下面）
     $('open-archive-battle').querySelector('small').textContent = tab === 'side' ? '看過的支線，收攤之後也能重讀' : tab === 'event' ? eventEntryText() : '重讀解鎖過的故事、看討伐紀錄';
     if (tab === 'event') {
       const hubs = evList.map(x => eventHub(x.def, x.sch, evNow));
       if (!hubs.length) { const empty = el('p', 'residents-intro battle-tab-empty', '現在沒有進行中的活動。下一個活動開跑時，會出現在這裡。'); hubs.push(empty); }
-      $('battle-map').replaceChildren(siangRoster(), ...hubs); return;
+      $('battle-map').replaceChildren(...hubs, ...battleExtras()); return;
     }
-    if (tab === 'side') { $('battle-map').replaceChildren(siangRoster(), ...sideSections(evNow)); return; }
+    if (tab === 'side') { $('battle-map').replaceChildren(...sideSections(evNow), ...battleExtras()); return; }
     $('battle-map').replaceChildren(siangRoster(), wildSec, ...chapterSecs);
     // 特殊關卡（EX）：還沒解鎖時整區不出現，避免劇透
     for (const x of battle.EXTRA_STAGES) {
@@ -6014,6 +6015,14 @@ const BATTLE_TAB_KEY = 'siang-collector:battle-tab:v1';
 const TRIPS_KEY = 'siang-collector:battle-trips-open:v1';
 const tripsOpen = () => { try { return localStorage.getItem(TRIPS_KEY) === '1'; } catch { return false; } };
 function battleTab() { let t = 'main'; try { t = localStorage.getItem(BATTLE_TAB_KEY) || 'main'; } catch {} return t === 'event' || (t === 'side' && side.sideOn()) ? t : 'main'; }
+// 活動、支線分頁：內容先出現，常用隊伍、檔案館、出勤狀態排在最下面（湘 12/24 選 A）；主線照舊放上面
+function placeBattleExtras(below) {
+  const map = $('battle-map'); const archive = $('open-archive-battle'); const presets = $('team-presets-glance');
+  if (below === (map.nextElementSibling === presets)) return; // 已經在對的位置就不搬，焦點才不會跑掉
+  if (below) map.after(presets, archive);
+  else { $('battle-tabbar').after(archive); map.before(presets); }
+}
+const battleExtras = () => [el('h3', 'egg-choices__heading', '隊伍和紀錄'), siangRoster()];
 function battleTabs(cur) {
   const bar = el('div', 'battle-tabs'); bar.setAttribute('role', 'tablist');
   const now = events.eventNow(structuredClone({ clock: state.clock }));

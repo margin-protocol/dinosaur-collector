@@ -1,4 +1,4 @@
-// node tests/run.mjs audit-master-ui — MASTER AUDIT 12/24 的畫面修正：出門擋討伐中（MA-01）、骰命頁接到潮汐（MA-05）、沒人可派不叫你派（MA-07）、隔很久回來看得到還有幾筆（MA-11）
+// node tests/run.mjs audit-master-ui — MASTER AUDIT 12/24 的畫面修正：出門擋討伐中（MA-01）、骰命頁接到潮汐（MA-05）、沒人可派不叫你派（MA-07）、隔很久回來看得到還有幾筆（MA-11）、活動和支線分頁的內容排前面（MA-09）
 // @day 2026-12-24
 const { chromium } = require('playwright'), assert = require('node:assert/strict');
 const KEY = 'siang-collector:v1', W = Number(process.env.W || 360);
@@ -40,5 +40,16 @@ const KEY = 'siang-collector:v1', W = Number(process.env.W || 360);
   assert.equal(await p.locator('.whats-new__entry').count(), 3); assert.match(await p.locator('#whats-new-all').innerText(), /還有 \d{3} 筆/); assert.ok(await p.locator('#whats-new-big li').count() >= 4); await p.locator('#whats-new-more').scrollIntoViewIfNeeded(); await shot(p, 'news');
   await p.locator('#whats-new-all').click(); await p.waitForFunction(() => document.querySelectorAll('.whats-new__entry').length > 100); assert.ok(await p.locator('.whats-new__entry.is-new').count() > 100); assert.ok(await p.locator('#whats-new-more').isHidden());
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), false); await p.context().close();
+  // MA-09：活動、支線分頁內容先出現，常用隊伍、檔案館、出勤在下面；切回主線回到原本的位置
+  p = await open(['001', '002', '003', '004']); await p.locator('#home-errand').click(); await p.locator('#tab-battle').click();
+  const top = (sel) => p.locator(sel).evaluate((n) => n.getBoundingClientRect().top); const tab = (t) => p.locator('.battle-tabs button', { hasText: t }).click();
+  const aboveMap = async () => (await top('#open-archive-battle')) < (await top('#battle-map')) && (await top('#team-presets-glance')) <= (await top('#battle-map'));
+  await tab('主線'); assert.ok(await aboveMap());
+  for (const t of ['活動', '支線']) {
+    await tab(t); await p.waitForTimeout(500); await shot(p, `tab-${t}`);
+    assert.equal(await aboveMap(), false, t); assert.ok((await top('#battle-map > :first-child')) < (await top('#siang-roster')), t); assert.ok((await top('#siang-roster')) < (await top('#open-archive-battle')), t);
+    if (process.env.SHOT) { await p.locator('#open-archive-battle').scrollIntoViewIfNeeded(); await shot(p, `tab-${t}-end`); }
+  }
+  await tab('主線'); assert.ok(await aboveMap(), '切回主線'); await p.context().close();
   assert.deepEqual(errs, []); await b.close(); console.log('audit-master-ui PASS');
 })().catch((e) => { console.error(e); process.exit(1); });
