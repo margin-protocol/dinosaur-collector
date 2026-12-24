@@ -27,6 +27,7 @@ import { renderAtlas, renderTeamTools, presetActions } from './team-ui.js';
 import { openBondStory } from './bond-art.js';
 import { TEAM_BONDS, savePreset, ensureTeamBonds, effectText, teamBond } from './team-bonds.js';
 import { featureIcon } from './ui-icons.js';
+import { createToast } from './toast.js';
 import { setupThemes, THEME_KEY, THEMES, applyTheme, saveTheme, readTheme } from './themes.js';
 import * as shop from './shop.js';
 import { createTutorial, startTutorial } from './tutorial.js';
@@ -134,6 +135,9 @@ import { queueTimerSync, syncTimers } from './push-timers.js';
 import { PRESENTER_KEY, selectedPresenter, presenterCopy, recentPresenters, rememberPresenter } from './wish-presenter.js';
 
 const $ = (id) => document.getElementById(id);
+// 正在演的（孵化、出貨、劇場、影片、開箱）：小提示不插進去，等演完再出來
+const SHOWS = '.hfx, .mo-fx, .lfx, .twx, .tws, .tide-endfx, #chapter-epilogue[open], .side-pv[open], .ks-reveal[open], .wcx[open]';
+const toast = createToast($('toast'), { playing: () => Boolean(document.documentElement.dataset.hatchShow || document.querySelector(SHOWS)) });
 const TAP_ENERGY = 10; // 每點一下蛋，注入多少能量
 const BPM = [48, 64, 82, 104, 120]; // 各階段的心跳，跟蛋的脈動同步
 const TITLES = { dex: '圖鑑' }; // 願望頁有自己的書名頁首
@@ -183,7 +187,6 @@ let exploring = false;
 let lastChat = '';
 let taskBusy = false;
 let busy = false;
-let toastTimer = 0;
 let sayTimer = 0;
 let bubbleTimer = 0;
 let sayOverride = null; // 小恐龍暫時要說的話（提醒、歡呼），幾秒後回到平常的提示
@@ -198,8 +201,9 @@ const lateParts = [];
 function latePart(file, make) { const part = laterPart(file, make); lateParts.push(part); return part; }
 async function usePart(part, use) {
   if (part.now) return use(part.now);
-  const slow = setTimeout(() => toast('正在翻開這一頁…'), 400); let it;
+  const opening = '正在翻開這一頁…', slow = setTimeout(() => toast(opening), 400); let it;
   try { it = await part.open(); } catch (e) { console.error(e); toast('這一頁沒有載好。看看網路再點一次，還是不行就重新整理。'); return; } finally { clearTimeout(slow); }
+  toast.clear(opening);
   return use(it);
 }
 const bureau = latePart('./ti-bureau.js', (m) => m.openBureau);
@@ -1511,14 +1515,6 @@ function showView(name, options = {}) {
   }
 }
 
-function toast(text) {
-  const el = $('toast');
-  el.textContent = text;
-  el.classList.add('is-on');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('is-on'), 2600);
-}
-
 function showGain(text) {
   const el = $('float-gain');
   el.textContent = text;
@@ -2157,7 +2153,8 @@ $('reveal-ok').addEventListener('click', () => {
   showView($('reveal').dataset.next);
   if ($('reveal').dataset.kind === 'gift') { $('reveal').dataset.kind = ''; return; } // 非酋小湘這類直接加入收藏的，不是蛋孵出來的
   const here = $('reveal').dataset.next === 'incubate';
-  toast(state.egg.warmth > 0 ? '暫放的蛋回到培養架上了，繼續加油！' : state.eggOffer ? (here ? '小恐龍找到三顆新蛋，點「選擇蛋」挑一顆吧！' : '小恐龍找到三顆新蛋，到培育室挑一顆吧！') : (here ? '新的蛋放上培養架了。' : '新的蛋已送達培育室。'));
+  if (here && state.eggOffer) { setTimeout(() => { if (!$('egg-offer').open) toast('小恐龍找到三顆新蛋，點「選擇蛋」挑一顆吧！'); }, 120); return; } // 挑蛋的視窗自己打開了就不用再說
+  toast(state.egg.warmth > 0 ? '暫放的蛋回到培養架上了，繼續加油！' : state.eggOffer ? '小恐龍找到三顆新蛋，到培育室挑一顆吧！' : (here ? '新的蛋放上培養架了。' : '新的蛋已送達培育室。'));
 });
 $('reset-btn').addEventListener('click', () => {
   state = resetState();
@@ -5537,7 +5534,7 @@ function renderKitchenQty(dish) {
   box.replaceChildren(mk('small', 'kitchen-qty__label', '煮幾份'), minus, num, plus, all);
 }
 // 居民點菜（12/23）：規則在 kitchen-orders.js。單子是讀存檔時寫的，所以剛煮完第一道菜、或開著遊戲過了午夜，先存一次再畫（一天只試一次）
-let ordersAsked = ''; let ordersNote = ''; // ordersNote：點菜單右上角的一句話。視窗開著的時候，toast 會被擋在後面看不到
+let ordersAsked = ''; let ordersNote = ''; // ordersNote：點菜單右上角的一句話，留著慢慢看（小提示兩秒多就不見了）
 function drawOrders() {
   const today = todayKey();
   renderOrders($('kitchen-orders'), { state, today, name: no => CHARACTERS[no].name, busy: kitchenBusy, note: ordersNote, onServe: sendOrder });

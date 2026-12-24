@@ -115,7 +115,8 @@ button:active, .mission-shoot:active { transform: scale(.97); }
 @media(min-height: 780px) { .stage { min-height: 330px; } }
 @media(max-width:374px) { .topbar__brand { display: block; font-size: 14px; } .back-button { width: 36px; } .chip__k { display: none; } }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
-.toast { top: auto; width: max-content; max-width: min(86vw,400px); border-radius: 14px; }
+/* right、margin、overflow：蓋掉瀏覽器給 popover 的預設。陰影：浮在淺色主題的視窗上，邊邊才分得出來（12/24） */
+.toast { top: auto; right: auto; margin: 0; overflow: visible; width: max-content; max-width: min(86vw,400px); border-radius: 14px; box-shadow: 0 6px 22px #0000003d; }
 /* Keep the art container measurable even when browser chrome reduces height. */
 .view--incubate { flex: 1 0 auto; }
 .stage { flex: none; height: clamp(265px, 40svh, 380px); }

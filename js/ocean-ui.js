@@ -212,7 +212,7 @@ export function setupOcean({ $, getState, commit, todayKey, test = false, toast,
       if (!res) return;
       if (!res.ok) { wrongPick = i; rerender(); return; }
       wrongPick = -1; rerender();
-      if (res.first && (res.egg || res.recipe)) onReward?.(); // 拿到什麼直接寫在閱讀題下面（.oc-gain／配方那行）；toast 在讀信視窗後面看不到
+      if (res.first && (res.egg || res.recipe)) onReward?.(); // 拿到什麼直接寫在閱讀題下面（.oc-gain／配方那行），留著慢慢看，不用小提示
       (dlg.querySelector('.oc-gain') || dlg.querySelector('.oc-reply'))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
