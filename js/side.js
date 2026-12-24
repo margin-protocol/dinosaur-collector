@@ -91,7 +91,7 @@ Object.assign(SKILL_INFO, {
   noday: { name: '沒有這一天', text: '隊上戰力最低的一位整天被擦掉，不算戰力', counter: '隊上有 N 居民：普通的日子也算一天' },
   oneline: { name: '一句話說完', text: '只留戰力最高的一位，其他人被摘要掉，戰力 −30%', counter: '三位都是日常小湘：剩下的紙，我們分兩次搬' },
 });
-export const TI_FRIENDS = ['037', '115', '116', '120', '130', '131', '132', '133']; // ㄊㄧ相關（十五年的朋友）
+export const TI_FRIENDS = ['037', '115', '116', '120', '130', '131', '132', '133', '162', '163']; // ㄊㄧ相關（十五年的朋友）
 export const LAW_WITNESS = ['115', '116', '120']; // 律師ㄊㄧ、檢察官ㄊㄧ、法官ㄊㄧ
 const SEVEN = ['聞止水', '徐汀云', '游未遲', '杜今朝', '程不言', '林晏洄', '簡牧陽'];
 const hasWho = (nos, who) => nos.some((no) => (CHARACTERS[no]?.name || '').includes(who));

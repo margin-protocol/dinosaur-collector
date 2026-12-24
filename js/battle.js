@@ -580,7 +580,7 @@ export const nightRuns = (minutes) => Math.max(1, Math.min(NIGHT.maxRuns, Math.f
 export function startBattle(state, enemyId, nos, { now = new Date(), rand = Math.random, busy = new Set(), night = false } = {}) {
   const b = ensureBattle(state);
   const enemy = enemyFor(state, enemyId);
-  if (!enemy) return '找不到這個對手。';
+  if (!enemy) return String(enemyId).startsWith('wild:') ? '過了午夜，野生小怪換了一批。隊伍還沒出發，回關卡列表看看今天的吧。' : '找不到這個對手。';
   const wildEntry = enemy.wild ? b.wild.list.find((x) => x.key === enemyId) : null;
   const ev = enemy.event ? parseStageKey(enemyId) : null;
   const sd = enemy.side ? parseSideKey(enemyId) : null;

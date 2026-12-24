@@ -3230,6 +3230,39 @@
         "milk",
         "moon"
       ]
+    },
+    {
+      "no": "161",
+      "name": "爬爬抱緊處理・小湘",
+      "like": "果香",
+      "dislike": "怪味",
+      "secret_combo": [
+        "milk",
+        "sakura",
+        "strawberry"
+      ]
+    },
+    {
+      "no": "162",
+      "name": "守宮家長會・小湘＆ㄊㄧ",
+      "like": "酥脆",
+      "dislike": "刺激",
+      "secret_combo": [
+        "gear",
+        "pudding",
+        "star"
+      ]
+    },
+    {
+      "no": "163",
+      "name": "攀那見面會・小湘＆ㄊㄧ",
+      "like": "滑順",
+      "dislike": "刺激",
+      "secret_combo": [
+        "milk",
+        "pudding",
+        "strawberry"
+      ]
     }
   ]
 }

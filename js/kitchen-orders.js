@@ -9,11 +9,12 @@ import { BASE_INGREDIENTS, dishOf, dishById, rate, eat, cook, reaction } from '.
 import { ingredientPool } from './shop.js';
 import { IS_TEST } from './test-server.js';
 
-export const ORDERS_LIVE = false; // 先放測試服；湘挑好樣式、說「上」再改 true
+export const ORDERS_LIVE = true; // 湘 12/23 選好樣式，正式服開放（改 false 就只剩測試服看得到）
 export const ordersOn = () => ORDERS_LIVE || IS_TEST || Boolean(globalThis.__SIANG_TEST__);
 export const ORDERS_A_DAY = 3;
 const SIZES = [[40, 1], [120, 2], [300, 3], [700, 4], [Infinity, 5]]; // 冰箱裡不到幾份食材 → 一張單最多點幾份
-export const ordersOpen = (state) => ordersOn() && (IS_TEST || (state.kitchen?.cooked || 0) > 0); // 測試服不用先煮過
+const hasCooked = (k) => (k?.cooked || 0) > 0 || Object.keys(k?.known || {}).length > 0; // 總份數比較晚才開始記，更早煮過的看料理小書
+export const ordersOpen = (state) => ordersOn() && (IS_TEST || hasCooked(state.kitchen)); // 測試服不用先煮過
 export const fridge = (state) => BASE_INGREDIENTS.reduce((n, i) => n + (state.kitchen?.ingredients?.[i.id] || 0), 0);
 export const orderSize = (total) => SIZES.find(([max]) => total < max)[1];
 const isFull = (state, no) => (state.affection?.[no]?.pts || 0) >= LEVELS[LEVELS.length - 1];
@@ -43,22 +44,25 @@ function pickDish(state, no, size, used, rand) {
   return { no, dish: d.id, n: Math.max(1, Math.min(size, Math.floor(least(d) / 2))), done: false };
 }
 function makeOrders(state, last, rand) {
-  let pool = Object.keys(state.dex || {}).filter((no) => CHARACTERS[no] && TASTES[no]);
-  const rest = pool.filter((no) => !last.includes(no)); if (rest.length >= ORDERS_A_DAY) pool = rest; // 昨天點過的先讓別人點
+  const all = Object.keys(state.dex || {}).filter((no) => CHARACTERS[no] && TASTES[no]);
   const size = orderSize(fridge(state)); const used = new Set(); const list = [];
-  while (pool.length && list.length < ORDERS_A_DAY) {
-    const w = pool.map((no) => (isFull(state, no) ? 1 : 3)); let x = rand() * w.reduce((a, b) => a + b, 0); // 好感還沒滿的比較常點
-    const i = Math.max(0, w.findIndex((v) => (x -= v) < 0)); const [no] = pool.splice(i, 1);
-    const o = pickDish(state, no, size, used, rand); if (o) { list.push(o); used.add(o.dish); }
+  // 昨天點過的先讓別人點；居民還少、或別人愛吃的食材還拿不到，點不滿三張才又輪到他們
+  for (const pool of [all.filter((no) => !last.includes(no)), all.filter((no) => last.includes(no))]) {
+    while (pool.length && list.length < ORDERS_A_DAY) {
+      const w = pool.map((no) => (isFull(state, no) ? 1 : 3)); let x = rand() * w.reduce((a, b) => a + b, 0); // 好感還沒滿的比較常點
+      const i = Math.max(0, w.findIndex((v) => (x -= v) < 0)); const [no] = pool.splice(i, 1);
+      const o = pickDish(state, no, size, used, rand); if (o) { list.push(o); used.add(o.dish); }
+    }
   }
   return list;
 }
-// 今天的點菜單：每天第一次整理存檔時寫好，那一天就固定不變
+// 今天的點菜單：每天第一次讀存檔時寫好，那一天就固定不變
 export function ensureOrders(state, today, rand = Math.random) {
   const k = state.kitchen; if (!k || !ordersOpen(state)) return [];
   if (k.orders?.day !== today || !k.orders.list.length) k.orders = { day: today, list: makeOrders(state, (k.orders?.list || []).map((o) => o.no), rand) };
   return k.orders.list;
 }
+export const ordersStale = (state, today) => ordersOpen(state) && state.kitchen.orders?.day !== today; // 剛煮完第一道菜、或開著遊戲過了午夜：今天的還沒寫
 export const ordersToday = (state, today) => (ordersOpen(state) && state.kitchen.orders?.day === today ? state.kitchen.orders.list : []);
 
 // 這張單還差什麼：手上做好的先用，不夠的才開煮
@@ -72,9 +76,11 @@ export function orderReward(state, order) {
   return isFull(state, order.no) ? { bond: 0, energy: 2 * ings * order.n } : { bond: 8 + 2 * order.n, energy: 0 };
 }
 // 煮好送過去。回傳錯誤字串或結果（跟餵食的結果同一種樣子）
-export function serveOrder(state, i, today, now = new Date()) {
-  const order = ordersToday(state, today)[i];
-  if (!order) return '今天的點菜單換過了。';
+// seen＝玩家按的那張單 { day, no, dish, n }。不能只看第幾格：存檔一讀就會換成今天的單，開著廚房過了午夜會送出別人的菜（湘 12/24 抓到）
+export const ORDERS_CHANGED = '換成今天的了，食材沒有動';
+export function serveOrder(state, seen, today, now = new Date()) {
+  const order = seen.day === today && ordersToday(state, today).find((o) => o.no === seen.no && o.dish === seen.dish && o.n === seen.n);
+  if (!order) return ORDERS_CHANGED;
   if (order.done) return '這一份已經送到了。';
   if (!state.dex?.[order.no]) return '還沒遇見這位居民。';
   const st = orderStatus(state, order); const { dish } = st; const k = state.kitchen;
