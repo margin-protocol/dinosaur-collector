@@ -81,7 +81,7 @@ import { createMissions } from './missions.js';
 import { diceOn, repairHatchGift, tixLeft as diceTixLeft, storyOpen as diceStoryOpen, settleSupply, DICE_SHOP, TEAM_SIZE as DICE_TEAM } from './dice.js';
 import { BAG as DICE_BAG, BAG_SIZE as DICE_BAG_SIZE } from './dice-data.js';
 import { qhOn, urLine as qhUrLine } from './qh.js';
-import { xiaOn, ensureXia as xiaState, isNight as xiaNight, notHome as xiaNotHome, brothersIn as xiaBrothers, cardHow as xiaCardHow, cardMet as xiaCardMet } from './xia.js';
+import { xiaOn, homeNow as xiaHome, cardHow as xiaCardHow, cardMet as xiaCardMet } from './xia.js';
 import { tideOn, chapterOpen as tideChapterOpen, openLabel as tideOpenLabel } from './tide.js';
 import { CHAPTERS as TIDE_CHAPTERS } from './tide-data.js';
 import { studyPair } from './research-notes.js';
@@ -192,7 +192,7 @@ let bubbleTimer = 0;
 let sayOverride = null; // 小恐龍暫時要說的話（提醒、歡呼），幾秒後回到平常的提示
 const VIEWS = ['home', 'incubate', 'wish', 'dex', 'research', 'dice', 'qh', 'tide', 'xia'];
 let tideBook = null; // 骰命之書 II《潮汐之下》（12/9 試玩版，測試服）
-let xiaBook = null; // 夏宅（棲川夏氏 XS，湘 12/19，測試服）
+let xiaBook = null; // 夏宅（棲川夏氏 XS，湘 12/19 企劃，12/24 正式服開放）
 let qhBook = null; // 權衡之書《千金之重》（湘 12/1，測試服）
 let diceBook = null; // 骰命之書（湘 11/29，測試服），劇場建好之後才掛上
 // 一整塊玩法：第一次打開才載入程式（12/23 效能，開機少抓 130 KB）。首頁好了 after-boot.js 會先抓起來放，平常點了就開。
@@ -210,7 +210,7 @@ const bureau = latePart('./ti-bureau.js', (m) => m.openBureau);
 const residentTalk = later('./resident-lines.js'); lateParts.push(residentTalk); // 點首頁居民說的話；還沒載好就先說她自己那句
 function latePage(view, file, make) {
   const part = latePart(file, make);
-  return { update: (then) => usePart(part, (book) => { if (document.body.dataset.view !== view) return; book.update(); then?.(); }), stop: () => part.now?.stop?.() }; // 還沒載好就換到別頁：不用畫
+  return { update: (then) => usePart(part, (book) => { if (document.body.dataset.view !== view) return; book.update(); then?.(book); }), stop: () => part.now?.stop?.() }; // 還沒載好就換到別頁：不用畫
 }
 const STAGE_NAMES = ['', '蛋有動靜了', '蛋殼裂開了', '就快出來了', '可以破殼了'];
 
@@ -1517,6 +1517,7 @@ function showView(name, options = {}) {
   if (name === 'dice') setTimeout(() => showTip('dice', $('dice-root'), 'before'), 50); else document.querySelector('.guide-tip[data-tip="dice"]')?.remove();
   if (name === 'qh') void qhBook?.update();
   if (name === 'xia') void xiaBook?.update(); else xiaBook?.stop();
+  if (name === 'xia' && state.xia?.chapter) setTimeout(xiaTip, 50); else document.querySelector('.guide-tip[data-tip="xia"]')?.remove(); // 還在封面就先不解說，看完第一章再講
   if (name === 'tide') void tideBook?.update();
   if (name === 'incubate') setTimeout(showEggOffer, 60);
   if (name === 'home' && globalThis.__siangBooted) queueRecall(); // 居民記得你：回到首頁再看一次有沒有要說的
@@ -5165,12 +5166,10 @@ function renderHomeXia() {
 }
 function homeXia(el, add) {
   if (!xiaOn()) return;
-  const x = xiaState(structuredClone({ xia: state.xia })); if (!x.chapter || !xiaNight()) return;
-  const away = xiaNotHome(x); if (!away.length) return;
-  const all = 1 + xiaBrothers(x).length;
+  const { started, night, away, family } = xiaHome(state); if (!started || !night || !away.length) return;
   const btn = el('button', 'home-event home-event--c home-event--xia has-art'); btn.type = 'button'; btn.style.setProperty('--key-art', `url("${new URL('assets/xia/xs-001-xiang.webp', document.baseURI).href}")`); btn.setAttribute('aria-label', '前往夏宅：叫哥哥們回家吃飯');
   const seal = el('i', 'home-event__seal', '夏'); seal.setAttribute('aria-hidden', 'true');
-  const txt = el('span', 'home-event__text'); txt.append(el('small', null, '夏宅・傍晚'), el('b', null, '哥哥們又沒回家吃飯了'), el('small', 'home-event__when', `今晚 ${all - away.length}／${all} 人回家`));
+  const txt = el('span', 'home-event__text'); txt.append(el('small', null, '夏宅・傍晚'), el('b', null, '哥哥們又沒回家吃飯了'), el('small', 'home-event__when', `今晚 ${family - away.length}／${family} 人回家`));
   btn.append(seal, txt, el('span', 'home-event__go', '⟶'));
   add(btn);
   btn.addEventListener('click', () => showView('xia'));
@@ -6832,11 +6831,12 @@ qhBook = latePage('qh', './qh-ui.js', (m) => m.createQhBook({
 }));
 if (document.body.dataset.view === 'qh') void qhBook.update();
 xiaBook = latePage('xia', './xia-ui.js', (m) => m.createXiaBook({
-  root: $('xia-root'), getState: () => state, toast, speed: globalThis.__SIANG_TEST__ ? 60 : 1, // 測試服：打工時間 60 倍速，好試玩
+  root: $('xia-root'), getState: () => state, toast, onBegin: () => xiaTip(), speed: globalThis.__SIANG_TEST__ ? 60 : 1, // 測試服：打工時間 60 倍速，好試玩
   update: async (fn) => { const t = await updateState(fn); state = t.state; renderAll(); return t; },
   playTheater: (id, done) => { if (!epilogue.play(id)) return done(); $('chapter-epilogue').addEventListener('close', () => done(), { once: true }); },
 }));
 if (document.body.dataset.view === 'xia') void xiaBook.update();
+function xiaTip() { if (document.body.dataset.view === 'xia') showTip('xia', $('xia-root'), 'before'); } // 夏宅整頁會重畫，解說放在頁面外面
 if (globalThis.__SIANG_TEST__) globalThis.__epilogue = epilogue; // 測試服：給劇場樣式截圖用
 tideBook = latePage('tide', './tide-ui.js', (m) => m.createTideBook({
   root: $('tide-root'), getState: () => state, toast, onBond: queueBondUps,
@@ -7372,6 +7372,7 @@ function applyGates() {
   const fresh = !state.guide?.full && !automatedGuide(); // 剛開始玩的人：湘的委託、記憶檔案、化石有東西了才放
   lock('open-missions', fresh && !(state.missions.list.length && on('wheel')));
   lock('open-memories', fresh && !state.memories.length);
+  lock('open-xia', fresh && !state.xia?.chapter && !on('battle')); // 夏宅首頁右邊就有；手記第一天只放 8 個入口，翻開過或認識 3 位才放進來
   lock('chip-fossil', fresh && !state.fossils && !on('fossils'));
   // 討伐分頁鎖著時，出門視窗的分頁列整個收起來
   $('errand-dialog').querySelector('.errand-tabs').hidden = !on('battle');
@@ -7448,10 +7449,20 @@ function todayItems() {
   if (owned && state.bonus?.explored !== today) add('adventure', 'explore', '探索附近', '每天第一次會送一顆蛋', () => { showView('home'); $('explore').click(); });
   if (owned >= DICE_TEAM && diceOn(state) && diceStoryOpen()) { const tix = diceTixLeft(state); if (tix > 0 && tix !== Infinity) add('adventure', 'dice', '翻開《以龍之名》', `冒險卷還有 ${tix} 張，開放到 12/31`, () => showView('dice')); }
   if (tideOn() && owned && state.tide?.eggDay !== today) add('adventure', 'tide', '翻開《潮汐之下》', '今天讀完第一章，送一顆潮汐蛋', () => showView('tide'));
+  // 夏宅：照顧＝叫回家吃飯（白天沒別的事才提）、冒險＝打工、故事＝今天家裡的事
+  const xs = xiaHome(state); const toXia = (tab) => () => { showView('xia'); if (tab) void xiaBook.update((book) => book.open(tab)); };
+  if (xs.started) {
+    if (xs.eat) add('care', 'xia-dinner', '叫哥哥們回家吃飯', `夏宅，${xs.night ? '今晚' : '今天'} ${xs.family - xs.away.length}／${xs.family} 人上桌`, toXia('table'), xs.night ? '' : 'spare');
+    if (xs.back.length) add('adventure', 'xia-back', '有人打工回來了', `夏宅，${xs.back.length} 個人，看看帶了什麼`, toXia('home'), 'urgent');
+    else if (xs.free.length) add('adventure', 'xia-job', '派哥哥出門打工', `夏宅，${xs.free.length} 個人在家`, toXia('city'));
+    if (xs.next) add('story', 'xia-next', '夏宅可以翻下一章了', '夏宅資金存夠了', toXia('origin'));
+    else if (xs.event) add('story', 'xia-event', '今天夏宅有一件小事', '挑一個人去處理', toXia('home'));
+  }
   // 故事
   if (on('ocean') && !$('home-ocean').hidden && $('home-ocean').classList.contains('is-ready')) add('story', 'ocean', '撿今天的瓶中信', '首頁左邊的漂流瓶', () => openOcean());
   const unread = unreadCount(state, CHARACTERS); if (unread) add('story', 'letter', '讀一張新紙條', `還有 ${unread} 張沒讀`, () => { const next = allLetters(state, CHARACTERS).find(x => x.kind !== 'intro' && !state.letters.read.includes(x.id)); openLetterBox(); if (next) readLetter(next); });
   if (owned < DICE_TEAM && diceOn(state) && diceStoryOpen()) add('story', 'dice-open', '看《以龍之名》的開場', `認識 ${DICE_TEAM} 位就能出發`, () => showView('dice'));
+  if (!xs.started) add('story', 'xia-open', '翻開《夏宅》', '六個哥哥還小的時候', toXia());
   if (on('archive') && archiveTabToRead()) add('story', 'archive', '重讀一篇看過的故事', '都收在故事檔案館', () => openArchive(archiveTabToRead()), 'spare');
   // 其他
   const growth = growthReady(); if (growth) add('', 'growth', `成長願望可以領 ${growth.energy} 能量`, '做完的目標還沒領', () => openGrowth(growth.chapter));

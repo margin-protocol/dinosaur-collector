@@ -1,11 +1,19 @@
-// 夏宅（棲川夏氏 XS，湘 12/19）規則：前導開局、打工（時間／資金／惡值／出事）、副獎（化石每日上限、碎片換願望蛋）、
+// 夏宅（棲川夏氏 XS，湘 12/19 企劃，12/24 正式服開放）規則：前導開局、打工（時間／資金／惡值／出事）、副獎（每樣每天有上限、碎片換願望蛋）、
 // 晚餐（份數、廚房料理、喜歡的菜加倍、一天一次）、章節（資金、哥哥回家、家宅升級、第七章全員吃過）、擺設（化石、哥哥回家才買得到）
 import assert from 'node:assert/strict';
 import * as xia from '../js/xia.js';
-import { existsSync } from 'node:fs';
-import { CHAPTERS, BROTHERS, DECOR, GROWN_ART, JOBS, KINDS, NPC_ART, PEOPLE, SCENES, STORIES } from '../js/xia-data.js';
+import { existsSync, readFileSync } from 'node:fs';
+import { CHAPTERS, BROTHERS, DAILY_CAP, DECOR, EXTRA_NAME, GROWN_ART, JOBS, KINDS, NPC_ART, PEOPLE, SCENES, STORIES } from '../js/xia-data.js';
+import { CHARACTERS } from '../js/eggs.js';
+import { doneToday, restartToday } from '../js/today.js';
+import { FEATURES } from '../js/guide.js';
 
 const T = (h, d = 20) => new Date(2026, 11, d, h, 0, 0);
+// 正式服（這裡沒有 __SIANG_TEST__）：開著、七張卡都在、給玩家看的字不提測試服
+assert.equal(globalThis.__SIANG_TEST__, undefined); assert.equal(xia.xiaOn(), true);
+for (const p of Object.values(PEOPLE)) assert.ok(CHARACTERS[p.no], `${p.no} 正式服要有`);
+assert.doesNotMatch(JSON.stringify([JOBS, DECOR, EXTRA_NAME]), /測試服|之後換|之後接|暫用/);
+assert.match(readFileSync(new URL('../index.html', import.meta.url), 'utf8'), /id="open-xia"[\s\S]{0,260}<small class="nav__sub">棲川市的地下世界<\/small>/); assert.doesNotMatch(FEATURES.xia.first + FEATURES.xia.tip, /測試/);
 const s = { fossils: 0, energy: 0, kitchen: { meals: { 'pudding+milk': 1 } } };
 assert.equal(xia.ensureXia(s).chapter, 0);
 assert.equal(xia.advance(s, T(10)), '先看前導');
@@ -23,15 +31,36 @@ const got = xia.collect(s, T(13, 20), () => 0.99);
 assert.equal(got.length, 1); assert.equal(got[0].accident, false);
 const k = KINDS.harsh; assert.equal(got[0].fund, Math.round(k.fund[1] * 1.5), '最擅長 ×1.5');
 assert.equal(s.xia.people.du.evil, PEOPLE.du.evil + k.evil); assert.equal(s.fossils, JOBS.casino.extra.fossils);
-// 化石每日上限
+// 化石每日上限（湘 12/19 定 30）
 for (let i = 0; i < 10; i++) { xia.dispatch(s, 'du', 'casino', T(14)); xia.collect(s, T(18), () => 0.99); }
-assert.equal(s.fossils, xia.DAILY_FOSSIL_CAP, '一天最多 30 化石');
+assert.equal(DAILY_CAP.fossils, 30); assert.equal(s.fossils, 30, '一天最多 30 化石');
 // 惡值太高會出事：資金減半、惡值 +5
 s.xia.people.du.evil = 90; const before = s.xia.fund;
 xia.dispatch(s, 'du', 'casino', T(19)); const bad = xia.collect(s, T(23), () => 0);
 assert.equal(bad[0].accident, true); assert.equal(s.xia.fund - before, Math.round(k.fund[0] * 1.5 * 0.5));
 assert.equal(s.xia.people.du.evil, 100);
 assert.ok(xia.backtalk(s.xia, 'du'), '惡值高會頂嘴');
+
+// 副獎每一樣每天都有上限，拿滿了照實說；隔天重新算。碎片滿 3 片換一顆願望蛋；星光糖進糖罐
+{ const a = { fossils: 0, energy: 0 }; xia.begin(a, T(8)); xia.ensureXia(a); for (const id of BROTHERS) a.xia.people[id] = { evil: 0, bond: 0, meals: 0, joined: 'x' };
+  const bag = () => ({ fossils: a.fossils, energy: a.energy, badges: a.battle?.badges || 0, frag: (a.wishEgg?.stock || 0) * xia.FRAG_PER_EGG + a.xia.frag, candy: a.candy?.R || 0 });
+  const once = (day) => { for (const jid of Object.keys(JOBS)) { const who = JOBS[jid].kind === 'gentle' ? 'xiang' : 'you'; a.xia.people.you.evil = 0; assert.ok(xia.dispatch(a, who, jid, T(8, day)).job); const [r] = xia.collect(a, T(12, day), () => 0.99);
+    assert.deepEqual([...r.gains.map((g) => g.key), ...r.full].sort(), Object.keys(JOBS[jid].extra).sort(), `${jid} 每樣副獎不是拿到就是寫拿滿了`); } };
+  once(20); assert.deepEqual(bag(), { fossils: 9, energy: 35, badges: 2, frag: 1, candy: 1 }, '八個工作各一趟');
+  assert.deepEqual(xia.dailyExtras(a.xia, T(12)).map((e) => `${e.name} ${e.got}/${e.cap}`), ['化石 9/30', '能量 35/90', '討伐徽章 2/10', '願望蛋碎片 1/3', 'R 星光糖 1/1']);
+  assert.deepEqual(xia.extrasOf(a.xia, 'street', T(12)).map((e) => e.n), [5, 0], '菜市場：能量還有、糖今天拿過了'); assert.deepEqual(xia.extrasOf(a.xia, 'street', T(12, 21)).map((e) => e.n), [5, 1], '隔天又有');
+  for (let i = 0; i < 12; i++) once(20); assert.deepEqual(bag(), DAILY_CAP, '一整天一直派也只到上限'); assert.equal(a.wishEgg.stock, 1, '一天最多一顆願望蛋'); assert.ok(a.xia.fund > 0);
+  assert.ok(xia.extrasOf(a.xia, 'clinic', T(13)).every((e) => e.n === 0)); once(21); assert.deepEqual(bag(), { fossils: 39, energy: 125, badges: 12, frag: 4, candy: 2 }, '隔天重新算');
+  // 布丁杯收藏架：小湘那天第一趟多一顆，不佔菜市場那顆；國文課本：代寫書信多一片，一樣不會超過上限
+  a.xia.decor.puddings = 'x'; a.xia.decor.textbook = 'x'; const shelf = [1, 2].map(() => { xia.dispatch(a, 'xiang', 'books', T(13, 22)); return xia.collect(a, T(15, 22), () => 0.99)[0].gains.some((g) => g.shelf); }); assert.deepEqual(shelf, [true, false]); assert.equal(a.candy.R, 3); assert.equal(a.xia.daily.candy, 0);
+  const frags = [1, 2, 3].map(() => { xia.dispatch(a, 'cheng', 'letters', T(15, 22)); const [r] = xia.collect(a, T(17, 22), () => 0.99); return r.gains.find((g) => g.key === 'frag')?.n || 0; }); assert.deepEqual(frags, [2, 1, 0]);
+  a.xia.daily = { date: '2026-12-22', fossils: 12, first: true, candy: true }; assert.deepEqual(xia.ensureXia(a).daily, { date: '2026-12-22', first: true, shelf: false, fossils: 12, energy: 0, badges: 0, frag: 0, candy: 0 }, '測試服以前的存檔'); }
+// 今天的三件事：派人出門算「冒險」、一起吃飯算「照顧」；首頁問得到現在能做什麼
+{ const a = { kitchen: { meals: {} } }; assert.deepEqual(xia.homeNow(a, T(10)), { started: false, night: false, away: [], family: 1, back: [], eat: false, free: [], event: true, next: false }); assert.equal(a.xia, undefined, '只看不存');
+  restartToday(a); xia.begin(a, T(10)); assert.deepEqual(xia.homeNow(a, T(10)).free, ['du']); assert.deepEqual(doneToday(a), { care: false, adventure: false, story: false });
+  xia.dispatch(a, 'du', 'casino', T(10)); assert.deepEqual(doneToday(a), { care: false, adventure: true, story: false }); { const h = xia.homeNow(a, T(11)); assert.deepEqual([h.free, h.back, h.eat], [[], [], false], '大哥在外面：不催打工，也還不能叫他吃飯'); }
+  { const h = xia.homeNow(a, T(18)); assert.deepEqual([h.back, h.eat, h.night, h.away.length, h.family], [['du'], true, true, 1, 2]); } xia.collect(a, T(18)); assert.deepEqual(xia.homeNow(a, T(18)).free, [], '晚上先吃飯，不催人出門');
+  xia.dinner(a, [{ who: 'du' }], T(18)); assert.deepEqual(doneToday(a), { care: true, adventure: true, story: false }); { const h = xia.homeNow(a, T(18)); assert.deepEqual([h.eat, h.away, h.free], [false, [], ['du']]); } }
 
 // 晚餐
 assert.deepEqual(xia.notHome(s.xia, T(19)), ['du']);

@@ -1,4 +1,4 @@
-// 夏宅（異世：棲川夏氏 XS，湘 12/19 企劃，測試服骨架）的資料：人、打工、章節、家宅、擺設、相簿、前導劇情。
+// 夏宅（異世：棲川夏氏 XS，湘 12/19 企劃，12/24 正式服開放）的資料：人、打工、章節、家宅、擺設、相簿、前導劇情。
 // 規則在 xia.js，畫面在 xia-ui.js，劇場在 xia-theater.js。故事來源：湘的故事站《第七席》（起源篇、惡人線）。
 // 劇本、立繪、背景 12/22 湘都看過；背景是湘畫的，指令在專案檔 xia-mansion/SCENE-PROMPTS.md。
 
@@ -45,30 +45,35 @@ export const SCENES = {
 };
 
 // 打工：kind harsh 狠（錢多、惡值漲、可能出事）／mid 中／gentle 溫和（錢少、惡值降；小湘只能接這種）
-// best＝最擅長的人（資金 ×1.5）；extra＝主遊戲副獎（湘 12/19 同意的分法）
+// best＝最擅長的人（資金 ×1.5）；extra＝主遊戲副獎（湘 12/19 同意的分法），名字和每天上限在下面。
+// 還沒做的兩樣先用現成的頂著：跳蚤市場的「化石小舖折價券」給化石、賣消息的「骰命冒險卷＋下一顆蛋的提示」給能量（《以龍之名》12/31 收，多的冒險卷一張會退 60 化石，不能拿來當副獎）
 export const KINDS = {
   harsh: { label: '狠', minutes: 180, fund: [100, 150], evil: 10, risk: true },
   mid: { label: '普通', minutes: 120, fund: [60, 90], evil: 4, risk: true },
   gentle: { label: '溫和', minutes: 60, fund: [30, 50], evil: -5, risk: false },
 };
 export const JOBS = {
-  casino: { name: '梁九爺賭場跑腿', kind: 'harsh', best: 'du', scene: 'casino', extra: { fossils: 6 }, extraText: '化石',
+  casino: { name: '梁九爺賭場跑腿', kind: 'harsh', best: 'du', scene: 'casino', extra: { fossils: 6 },
     lines: ['梁九爺：「小子，茶倒好了沒？」', '{who}：「好了。」', '旁白：包廂裡的客人輸了錢，桌子翻了兩次。{who}一直站到散場。'] },
-  letters: { name: '替鄰居代寫書信', kind: 'gentle', best: 'cheng', scene: 'desk', extra: { frag: 1 }, extraText: '願望蛋碎片',
+  letters: { name: '替鄰居代寫書信', kind: 'gentle', best: 'cheng', scene: 'desk', extra: { frag: 1 },
     lines: ['旁白：巷尾的阿婆不識字，想寫信給在外地的兒子。', '{who}：「您說，我寫。寫錯的地方，我們再改。」'] },
-  flea: { name: '跳蚤市場顧攤', kind: 'mid', best: 'xu', scene: 'market', extra: { fossils: 3 }, extraText: '化石小舖折價券（測試服先換成化石）',
+  flea: { name: '跳蚤市場顧攤', kind: 'mid', best: 'xu', scene: 'market', extra: { fossils: 3 },
     lines: ['旁白：一枝鉛筆收一塊錢，兩枝算一塊五。', '{who}：「下個星期考試，到時候會有人來買。」'] },
-  gym: { name: '老拳館陪練', kind: 'harsh', best: 'you', scene: 'gym', extra: { badges: 2 }, extraText: '討伐徽章',
+  gym: { name: '老拳館陪練', kind: 'harsh', best: 'you', scene: 'gym', extra: { badges: 2 },
     lines: ['教練：「你這小子有病。」', '{who}：「明天再痛啊。」', '旁白：回家的路上，膝蓋又多了兩塊瘀青。'] },
-  rumor: { name: '在巷口賣消息', kind: 'mid', best: 'lin', scene: 'alley', extra: { energy: 10, hint: true }, extraText: '骰命冒險卷＋下一顆蛋的提示（測試服先給能量＋提示）',
+  rumor: { name: '在巷口賣消息', kind: 'mid', best: 'lin', scene: 'alley', extra: { energy: 10 },
     lines: ['旁白：誰家的狗走丟了、誰下個月要搬走，巷子裡的事他都記在本子上。', '{who}：「這一則比較貴。知道了，你會不太開心。」'] },
-  clinic: { name: '許醫師診所打雜', kind: 'gentle', best: 'jian', scene: 'clinic', extra: { energy: 15 }, extraText: '能量',
+  clinic: { name: '許醫師診所打雜', kind: 'gentle', best: 'jian', scene: 'clinic', extra: { energy: 15 },
     lines: ['許醫師：「紗布要這樣摺。」', '{who}：「我記住了。四哥下次受傷可以用。」'] },
-  street: { name: '菜市場幫忙收攤', kind: 'gentle', best: 'xiang', scene: 'street', extra: { energy: 5, candy: true }, extraText: '星光糖（測試服先換成能量）',
+  street: { name: '菜市場幫忙收攤', kind: 'gentle', best: 'xiang', scene: 'street', extra: { energy: 5, candy: 1 },
     lines: ['菜販阿姨：「拿去，碰傷的，不影響。」', '旁白：一顆蘋果被小心地塞進衣服下襬，要帶回家分。'] },
-  books: { name: '舊書攤顧店', kind: 'gentle', best: 'xiang', scene: 'books', extra: { energy: 5 }, extraText: '能量',
+  books: { name: '舊書攤顧店', kind: 'gentle', best: 'xiang', scene: 'books', extra: { energy: 5 },
     lines: ['舊書攤阿伯：「這個字念『湘』。」', '旁白：她把那張寫著字的紙摺好，放進口袋。'] },
 };
+// 副獎每一樣一天拿到上限為止。化石 30 是湘 12/19 定的；其他四樣德寶 12/24 開正式服時補，大約是七個人都出門三趟的量
+// （沒有上限的話，一小時一趟的溫和工作可以整天換能量和願望蛋）
+export const EXTRA_NAME = { fossils: '化石', energy: '能量', badges: '討伐徽章', frag: '願望蛋碎片', candy: 'R 星光糖' };
+export const DAILY_CAP = { fossils: 30, energy: 90, badges: 10, frag: 3, candy: 1 };
 export const JOB_ORDER = ['casino', 'letters', 'flea', 'gym', 'rumor', 'clinic', 'street', 'books'];
 
 // 劇場配角立繪（湘 12/22 畫，assets/xia/npc-*.webp）。NPC_ART＝名字固定的人；爸爸／媽媽每章不同人，寫在 NPC_BY_CHAPTER。
@@ -769,7 +774,7 @@ export const DECOR = {
   horse: { name: '壁爐上的金馬', cost: 400, house: 4, fx: { firstFund: 0.1 }, fxText: '每天第一趟打工資金 +10%', line: '游未遲：「誰買的？」徐汀云：「別人送的。」游未遲：「那可以拿來壓紙嗎？」' },
   lamp: { name: '檯燈', cost: 200, house: 4, fx: { safe: 0.1 }, fxText: '打工出事機率 −10%', line: '旁白：簡牧陽晚上在這盞燈下寫病歷。小湘睡不著的時候，會搬椅子坐到他旁邊。' },
   lily: { name: '一瓶百合', cost: 150, house: 4, fx: { calm: 5 }, fxText: '叫惡值高的哥哥回家，再少頂一點嘴', line: '旁白：程不言每週一換水，換完把花瓶轉一下，讓開得最好的那朵朝著門口。' },
-  puddings: { name: '布丁杯收藏架', cost: 80, owner: 'xiang', fx: { candy: true }, fxText: '小湘打工多帶回 5 能量（之後換星光糖，每天 1 次）', line: '小湘：「老闆現在想吃布丁。」', lines: { 2: '旁白：架子上的布丁杯洗乾淨排好，最左邊那個，是三哥第一次買給她的草莓布丁。', 3: '旁白：布丁架換成玻璃櫃，小湘照吃掉的日期排。徐汀云：「妳記這個做什麼？」小湘：「跟三哥記帳一樣啊。」', 4: '旁白：玻璃櫃擺滿了，三哥又訂了一個。程不言：「這筆記哪一欄？家具？」徐汀云：「私人需求。」' } },
+  puddings: { name: '布丁杯收藏架', cost: 80, owner: 'xiang', fx: { candy: true }, fxText: '小湘打工多帶回 1 顆 R 星光糖（每天 1 次）', line: '小湘：「老闆現在想吃布丁。」', lines: { 2: '旁白：架子上的布丁杯洗乾淨排好，最左邊那個，是三哥第一次買給她的草莓布丁。', 3: '旁白：布丁架換成玻璃櫃，小湘照吃掉的日期排。徐汀云：「妳記這個做什麼？」小湘：「跟三哥記帳一樣啊。」', 4: '旁白：玻璃櫃擺滿了，三哥又訂了一個。程不言：「這筆記哪一欄？家具？」徐汀云：「私人需求。」' } },
 };
 // 家宅房間裡的位置（湘 12/20 選 A 整頁房間＋C 擺設模式）：x／y＝中心點佔房間寬高的 %，w＝寬度 %；家具圖 assets/xia/decor-<id>.webp 畫好再列進 DECOR_ART
 export const DECOR_SPOT = {

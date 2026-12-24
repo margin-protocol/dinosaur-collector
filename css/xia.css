@@ -1,4 +1,4 @@
-/* 夏宅（棲川夏氏 XS，湘 12/19，測試服骨架）：舊公寓的暖木色＋米白紙。自己帶底色，亮色主題也看得清楚。手機 360～430 寬為主 */
+/* 夏宅（棲川夏氏 XS，湘 12/19）：舊公寓的暖木色＋米白紙。自己帶底色，亮色主題也看得清楚。手機 360～430 寬為主 */
 .view--xia { padding: 10px 0 28px; }
 .xia {
   --x-ink: #f6ecdf; --x-muted: #cdbba6; --x-gold: #e2b877; --x-red: #e08a74; --x-green: #9fcf9f;
@@ -69,7 +69,7 @@
 .xia-say p { background: #fbf3e8; color: #3a2a20; border-radius: 14px 14px 14px 4px; padding: 8px 12px; font-size: 14px; line-height: 1.5; }
 .xia-say p small { display: block; font-size: 11px; color: #9a6a42; }
 .xia-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; }
-.xia-stats div { background: rgba(0,0,0,.42); border-radius: 10px; padding: 6px 8px; text-align: center; }
+.xia-stats div { background: var(--x-panel); border: 1px solid var(--x-line); border-radius: 10px; padding: 6px 8px; text-align: center; }
 .xia-stats dt { font-size: 11px; color: var(--x-muted); }
 .xia-stats dd { margin: 0; font: 700 16px var(--font-mono); color: #fbe3b8; }
 
@@ -77,7 +77,7 @@
 .xia-tabs button { min-height: 40px; border: 0; border-radius: 999px; background: none; color: var(--x-muted); font: 600 14px var(--font-display); cursor: pointer; }
 .xia-tabs button[aria-selected="true"] { background: #fbf3e8; color: #3a2a20; }
 .xia-body { display: grid; gap: 12px; }
-.xia-back { width: 100%; font-size: 15px; }
+.xia-back { width: 100%; font-size: 15px; text-wrap: balance; }
 
 .xia-people { display: grid; gap: 8px; }
 .xia-person { display: grid; grid-template-columns: 56px 1fr; gap: 10px; align-items: center; background: rgba(0,0,0,.18); border-radius: 12px; padding: 8px; }
@@ -199,6 +199,9 @@
 
 /* 首頁右側捷徑＋傍晚活動卡（湘 12/19 選 B1） */
 .home-event--xia .home-event__seal { background: #6a4a30; color: #fbe3b8; }
+/* 小湘的臉要露出來（原本只看得到肩膀以下）；箭頭移到最右邊，不要壓在臉上 */
+.home-event--xia.home-event--c.has-art { background: linear-gradient(90deg, #f6ece2 0%, #f6ece2 50%, #f6ece2cc 60%, #f6ece200 76%), var(--key-art) 96% 8%/auto 190% no-repeat, #f3e6d8; }
+.home-event--xia.home-event--c.has-art .home-event__text { flex: 1 1 auto; max-width: none; }
 .xia-cover p { text-wrap: balance; }
 .xia-egg { width: 132px; height: 132px; object-fit: contain; filter: drop-shadow(0 0 18px rgba(255,214,150,.45)) drop-shadow(0 8px 12px rgba(0,0,0,.4)) brightness(1.12); }
 /* 湘 12/19 交圖：地圖放棲川分頁最上面、打工按鈕左邊小圖 */

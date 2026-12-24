@@ -6,7 +6,7 @@ import { FEATURES, GATED, ensureGuide, freshOf, isUnlocked, met, moreFor, nextUn
 const TABLE = { errand: 1, wheel: 2, achievements: 2, checkin: 2, battle: 3, atlas: 3, photo: 3, share: 3, kitchen: 4, ocean: 5, sudoku: 6, fossils: 7, research: 10, bingo: 15 }; // 湘 12/23 看過的位數，要改先問她
 assert.deepEqual(Object.fromEntries(GATED.filter((id) => FEATURES[id].at).map((id) => [id, FEATURES[id].at])), TABLE);
 assert.deepEqual(GATED.filter((id) => !FEATURES[id].at), ['archive'], '故事檔案館看過故事才開，其他都照位數');
-for (const id of ['wish', 'incubate', 'dex', 'bond', 'dice', 'titles', 'feedback']) assert.ok(!GATED.includes(id), `${id} 一開始就能用`);
+for (const id of ['wish', 'incubate', 'dex', 'bond', 'dice', 'xia', 'titles', 'feedback']) assert.ok(!GATED.includes(id), `${id} 一開始就能用`);
 
 // ── 新玩家一位一位認識：每次只跳一個「新功能」，其他跟著出現的寫在同一張
 const save = (n) => ({ seenIntro: true, hatched: n, dex: Object.fromEntries(Array.from({ length: n }, (_, i) => [String(i + 1).padStart(3, '0'), { at: 'x' }])) });
@@ -41,6 +41,6 @@ const open = app.match(/const OPEN_FEATURE = \{([\s\S]*?)\n\};|const OPEN_FEATUR
 for (const id of GATED.filter((x) => !FEATURES[x].quiet)) assert.match(open, new RegExp(`\\b${id}: `), `「新功能」的「去看看」沒有寫 ${id} 要去哪裡`);
 
 // ── 第一次打開的說明：一眼看得完
-for (const [id, f] of Object.entries(FEATURES)) { const text = f.first || (id === 'xia' ? '' : f.tip); // 夏宅還在測試服
+for (const [id, f] of Object.entries(FEATURES)) { const text = f.first || f.tip;
   if (GATED.includes(id) || f.first) assert.ok(text.length <= 80, `${id} 第一次的說明 ${text.length} 字，太長`); assert.doesNotMatch(text, /不是.{1,14}而是|晒|熊貓|→|——/, id); }
 console.log('unlock-table ok');

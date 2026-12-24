@@ -2,7 +2,7 @@
 // 只演出，不讀寫存檔。主角立繪在 PEOPLE.art、配角在 NPC_ART／章節 npc、前導的八席用 ADULT_ART。
 import { registerStory } from './chapter-epilogue.js';
 import { characterSources, CHARACTERS } from './eggs.js';
-import { PEOPLE, SCENES, JOBS, CHAPTERS, PROLOGUE, CALL_LINES, DECOR, STORIES, XIA, NPC_ART, GROWN_ART } from './xia-data.js';
+import { PEOPLE, SCENES, JOBS, EXTRA_NAME, CHAPTERS, PROLOGUE, CALL_LINES, DECOR, STORIES, XIA, NPC_ART, GROWN_ART } from './xia-data.js';
 import { EVENTS, BOND_SCENES } from './xia-events.js';
 
 const BG = Object.fromEntries(Object.entries(SCENES).map(([k, v]) => [`xia:${k}`, v]));
@@ -105,12 +105,23 @@ export function chapterStory(n) {
   return play('xia:chapter', { title: ch.title, subtitle: `童年篇・第 ${n} 章`, endTitle: `《${ch.title}》`, endNote: ch.who ? `${PEOPLE[ch.who].name}回家了。` : '童年篇・完', beats }, acts);
 }
 
-export function jobStory(r) {
-  const job = JOBS[r.job]; const acts = actors(); const who = PEOPLE[r.who].name;
-  const lines = job.lines.map((l) => parse(l, { who }));
-  if (r.accident) lines.push({ text: `回家的時候，${who}身上多了幾道傷。今天的錢只拿到一半。` });
-  lines.push({ text: `帶回夏宅資金 ${r.fund}${r.gains.length ? `，還有${r.gains.join('、')}` : ''}。` });
-  return play('xia:job', { title: job.name, subtitle: `${who}・打工`, endTitle: `《${job.name}》`, endNote: `夏宅資金 +${r.fund}`, beats: stage(lines, `xia:${job.scene}`, job.name, acts, `xia_${r.who}`) }, acts);
+// 打工回來（xia.js collect 的結果）：一個人一段，好幾個人一起回來就連著演成一場，不用一場一場關；同一份工第二個人只講他帶了什麼
+const gainText = (gains) => gains.map((g) => `${g.shelf ? '布丁杯收藏架的 ' : ''}${EXTRA_NAME[g.key]} +${g.n}`).join('、');
+export function jobStory(list) {
+  const acts = actors(); const beats = []; const told = new Set(); const sum = {};
+  for (const r of list) {
+    const job = JOBS[r.job]; const who = PEOPLE[r.who].name;
+    const lines = told.has(r.job) ? [{ text: `${who}今天也接了這份工。` }] : job.lines.map((l) => parse(l, { who })); told.add(r.job);
+    if (r.accident) lines.push({ text: `回家的時候，${who}身上多了幾道傷。今天的錢只拿到一半。` });
+    lines.push({ text: `帶回夏宅資金 ${r.fund}${r.gains.length ? `，還有${gainText(r.gains)}` : ''}。` });
+    if (r.eggs) lines.push({ text: `碎片湊滿了，換到 ${r.eggs} 顆願望蛋。` });
+    if (r.full.length) lines.push({ text: `今天的${r.full.map((k) => EXTRA_NAME[k]).join('、')}已經拿滿了，明天才會再有。` });
+    for (const g of r.gains) sum[g.key] = (sum[g.key] || 0) + g.n;
+    beats.push(...stage(lines, `xia:${job.scene}`, job.name, acts, `xia_${r.who}`));
+  }
+  const one = list.length === 1 && JOBS[list[0].job]; const extra = gainText(Object.entries(sum).map(([key, n]) => ({ key, n })));
+  return play('xia:job', { title: one ? one.name : '打工回來了', subtitle: one ? `${PEOPLE[list[0].who].name}・打工` : `${list.length} 個人・打工`, endTitle: one ? `《${one.name}》` : '《大家回來了》',
+    endNote: `夏宅資金 +${list.reduce((n, r) => n + r.fund, 0)}${extra ? `、${extra}` : ''}`, beats }, acts);
 }
 
 export function dinnerStory(res) {

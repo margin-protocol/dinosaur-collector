@@ -677,14 +677,14 @@ const CHARACTER_TABLE = {
   'OC-011': { no: 'OC-011', name: '滄溟蛇君・小蝰', rarity: 'SR', line: "「界線是我畫的。要為妳挪一點，也是我說了算。」", image: 'oc-011-seasnake-kuikui', series: 'ocean', origin: { id: 'kuikui', world: '創始系列', role: '小湘的蝰蝰' }, worldRole: '海蛇｜滄溟蛇君', he: true },
   'OC-012': { no: 'OC-012', name: '歸潮之約・小湘＆聞止水', rarity: 'SSR', line: "小湘：「我回來了！在潮水轉向之前喔！」止水：「嗯。燈一直亮著。」", image: 'oc-012-return-tide', series: 'ocean', worldRole: '歸潮之約', pron: '她們' },
   // 夏宅（湘 12/19 定名「棲川夏氏」代碼 XS＝Xia Siang）：七個人的童年打工版。拿法不靠蛋：小湘在前導看完送，哥哥在夏宅羈絆滿 100 送（xia.js grantCards，湘 12/24「好」）；
-  // 圖鑑有了才進普通蛋（JOIN_WHEN_OWNED，湘 12/19，同深海綺譚）。sidePreview: true＝先只在測試服，湘說「上」再拿掉。立繪湘畫，文案德寶 12/24。
-  'XS-001': { no: 'XS-001', name: '等哥哥回家・小湘', rarity: 'SR', line: "「哥哥們又沒回家吃飯了。……沒關係，我再等一下。」", image: 'xs-001-xiang', series: 'xia', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '妹妹・負責等門', sidePreview: true },
-  'XS-002': { no: 'XS-002', name: '賭場茶童・杜今朝', rarity: 'SR', line: "「茶給您放這裡。您坐的那張椅子，我先看看。」", image: 'xs-002-du', series: 'xia', origin: { id: 'du-jinzhao', world: '棲川市', role: '刑警' }, worldRole: '大哥・梁九爺賭場跑腿', he: true, sidePreview: true },
-  'XS-003': { no: 'XS-003', name: '代筆先生・程不言', rarity: 'SR', line: "「您說，我寫。寫完我念一遍，您聽對了再寄。」", image: 'xs-003-cheng', series: 'xia', origin: { id: 'cheng-buyan', world: '棲川市', role: '刑事辯護律師' }, worldRole: '二哥・替鄰居代寫書信', he: true, sidePreview: true },
-  'XS-004': { no: 'XS-004', name: '鉛筆小老闆・徐汀云', rarity: 'SR', line: "「鉛筆一枝一塊，兩枝一塊五。看可以，不要摸。」", image: 'xs-004-xu', series: 'xia', origin: { id: 'xu-tingyun', world: '棲川市', role: '犯罪與人類行為學者' }, worldRole: '三哥・跳蚤市場顧攤', he: true, sidePreview: true },
-  'XS-005': { no: 'XS-005', name: '拳館陪練・游未遲', rarity: 'SR', line: "「今天？今天沒輸啊。……好啦，膝蓋這個是跌倒。」", image: 'xs-005-you', series: 'xia', origin: { id: 'you-weichi', world: '棲川市', role: '法醫' }, worldRole: '四哥・老拳館陪練', he: true, sidePreview: true },
-  'XS-006': { no: 'XS-006', name: '巷口消息通・林晏洄', rarity: 'SR', line: "「這一則收五塊。聽完會睡不著，我先跟你說。」", image: 'xs-006-lin', series: 'xia', origin: { id: 'lin-yanhui', world: '棲川市', role: '環境顧問' }, worldRole: '五哥・在巷口賣消息', he: true, sidePreview: true },
-  'XS-007': { no: 'XS-007', name: '診所小幫手・簡牧陽', rarity: 'SR', line: "「坐好。哪裡痛，用手指給我看。」", image: 'xs-007-jian', series: 'xia', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '六哥・許醫師診所打雜', he: true, sidePreview: true },
+  // 圖鑑有了才進普通蛋（JOIN_WHEN_OWNED，湘 12/19，同深海綺譚）。湘 12/24 說「上」，正式服開放。立繪湘畫，文案德寶 12/24。
+  'XS-001': { no: 'XS-001', name: '等哥哥回家・小湘', rarity: 'SR', line: "「哥哥們又沒回家吃飯了。……沒關係，我再等一下。」", image: 'xs-001-xiang', series: 'xia', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '妹妹・負責等門' },
+  'XS-002': { no: 'XS-002', name: '賭場茶童・杜今朝', rarity: 'SR', line: "「茶給您放這裡。您坐的那張椅子，我先看看。」", image: 'xs-002-du', series: 'xia', origin: { id: 'du-jinzhao', world: '棲川市', role: '刑警' }, worldRole: '大哥・梁九爺賭場跑腿', he: true },
+  'XS-003': { no: 'XS-003', name: '代筆先生・程不言', rarity: 'SR', line: "「您說，我寫。寫完我念一遍，您聽對了再寄。」", image: 'xs-003-cheng', series: 'xia', origin: { id: 'cheng-buyan', world: '棲川市', role: '刑事辯護律師' }, worldRole: '二哥・替鄰居代寫書信', he: true },
+  'XS-004': { no: 'XS-004', name: '鉛筆小老闆・徐汀云', rarity: 'SR', line: "「鉛筆一枝一塊，兩枝一塊五。看可以，不要摸。」", image: 'xs-004-xu', series: 'xia', origin: { id: 'xu-tingyun', world: '棲川市', role: '犯罪與人類行為學者' }, worldRole: '三哥・跳蚤市場顧攤', he: true },
+  'XS-005': { no: 'XS-005', name: '拳館陪練・游未遲', rarity: 'SR', line: "「今天？今天沒輸啊。……好啦，膝蓋這個是跌倒。」", image: 'xs-005-you', series: 'xia', origin: { id: 'you-weichi', world: '棲川市', role: '法醫' }, worldRole: '四哥・老拳館陪練', he: true },
+  'XS-006': { no: 'XS-006', name: '巷口消息通・林晏洄', rarity: 'SR', line: "「這一則收五塊。聽完會睡不著，我先跟你說。」", image: 'xs-006-lin', series: 'xia', origin: { id: 'lin-yanhui', world: '棲川市', role: '環境顧問' }, worldRole: '五哥・在巷口賣消息', he: true },
+  'XS-007': { no: 'XS-007', name: '診所小幫手・簡牧陽', rarity: 'SR', line: "「坐好。哪裡痛，用手指給我看。」", image: 'xs-007-jian', series: 'xia', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '六哥・許醫師診所打雜', he: true },
   // 十二生肖（湘 12/7）：異世「十二生肖」SX。角色版 SX-001～012 照生肖順序（001／004／011 是 R，其他 SR），SX-013 是越南生肖的貓（特例）。worldRole＝「丑牛｜厚土承歲」。湘 12/7「直接上正式服」
   'SX-001': { no: 'SX-001', name: '銀鼠・小蝰', rarity: 'R', line: "「算計？親愛的，我只是恰好知道妳會喜歡什麼。」", image: 'sx-001-kuikui-rat', series: 'zodiac', origin: { id: 'kuikui', world: '創始系列', role: '小湘的蝰蝰' }, worldRole: '子鼠｜藏巧於心', he: true },
   'SX-002': { no: 'SX-002', name: '玄牛・杜今朝', rarity: 'SR', line: "「慢慢來，值得的事，從來不必急於一時。」", image: 'sx-002-du-jinzhao-ox', series: 'zodiac', origin: { id: 'du-jinzhao', world: '棲川市', role: '刑警' }, worldRole: '丑牛｜厚土承歲', he: true },

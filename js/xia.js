@@ -1,17 +1,26 @@
 // 夏宅（棲川夏氏 XS，湘 12/19）的規則：前導 → 第一章（小湘＋大哥）→ 白天派人打工（真實時間）→ 晚上叫回家吃飯 →
 // 存夏宅資金升級播下一章（每章回來一個哥哥）→ 吃飯次數解鎖個人故事 → 組合解鎖相簿 → 化石買擺設拿加成。
 // 羈絆滿 100 送那位哥哥的 XS 卡（湘 12/24「好」）；每天一件家裡的小事（湘 12/24「補」）規則在 xia-daily.js。
-// 只動 state.xia（加上副獎寫到 fossils／energy／battle.badges／wishEgg.stock、送卡寫到 dex），所有函式都在 updateState 的同一筆交易裡呼叫。
+// 只動 state.xia（加上副獎寫到 fossils／energy／battle.badges／wishEgg.stock／candy、送卡寫到 dex、今天的三件事 markToday），所有函式都在 updateState 的同一筆交易裡呼叫。
 // 存檔 state.xia：{ chapter 0＝還沒看前導, fund, people{id:{evil,bond,meals,joined}}, jobs[{who,job,start,end}], dinner{date,ate[],dish{}},
-//   decor{id:時間}, album{id:時間}, stories{id:時間}, seen{章:時間}, daily{date,fossils,first,candy}, frag, log{date:{who:[job]}},
+//   decor{id:時間}, album{id:時間}, stories{id:時間}, seen{章:時間}, daily{date,first＝今天第一趟領過了,shelf＝布丁架今天給過了,今天拿了多少副獎 fossils…candy}, frag, log{date:{who:[job]}},
 //   event{date,id,pick＝誰去處理}, diary{事件id:{處理的人:時間}} }
-import { PEOPLE, BROTHERS, HOUSES, KINDS, JOBS, CHAPTERS, DECOR, ALBUM, STORY_MEALS } from './xia-data.js';
+import { PEOPLE, BROTHERS, HOUSES, KINDS, JOBS, DAILY_CAP, EXTRA_NAME, CHAPTERS, DECOR, ALBUM, STORY_MEALS } from './xia-data.js';
 import { dishById } from './kitchen.js';
 import { CHARACTERS } from './eggs.js';
 import { ensureWishEgg } from './wish-egg.js';
+import { candyOf } from './candy.js';
+import { markToday } from './today.js';
 
-export const xiaOn = () => Boolean(globalThis.__SIANG_TEST__); // 先只開測試服
-export const DAILY_FOSSIL_CAP = 30;
+export const xiaOn = () => true; // 湘 12/24 說「上」：正式服開放
+// 打工副獎放進哪裡（名字和每天上限在 xia-data.js）
+const GIVE = {
+  fossils: (state, x, n) => { state.fossils = (state.fossils || 0) + n; },
+  energy: (state, x, n) => { state.energy = (state.energy || 0) + n; },
+  badges: (state, x, n) => { state.battle ||= {}; state.battle.badges = (state.battle.badges || 0) + n; },
+  frag: (state, x, n) => { x.frag += n; },
+  candy: (state, x, n) => { candyOf(state).R += n; },
+};
 export const FRAG_PER_EGG = 3;
 export const BOND_CARD = 100; // 羈絆滿 100，那位哥哥的 XS 卡進圖鑑（數字德寶提，湘可改）；小湘的卡前導看完就有
 export const NIGHT_FROM = 17; // 傍晚 5 點後算晚上（只換畫面和台詞，不鎖功能，湘 12/19）
@@ -21,6 +30,7 @@ export const dayOf = (d = new Date()) => `${d.getFullYear()}-${p2(d.getMonth() +
 export const isNight = (d = new Date()) => d.getHours() >= NIGHT_FROM || d.getHours() < NIGHT_UNTIL;
 const clamp = (v, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, Math.round(v)));
 const num = (v, d = 0) => (Number.isFinite(v) ? v : d);
+const newDaily = (o) => ({ date: o.date || '', first: Boolean(o.first), shelf: Boolean(o.shelf), ...Object.fromEntries(Object.keys(DAILY_CAP).map((k) => [k, Math.max(0, num(o[k]))])) });
 
 export function ensureXia(state) {
   const o = state.xia && typeof state.xia === 'object' ? state.xia : {};
@@ -39,7 +49,7 @@ export function ensureXia(state) {
     decor: Object.fromEntries(Object.entries(obj(o.decor)).filter(([k]) => DECOR[k])),
     album: Object.fromEntries(Object.entries(obj(o.album)).filter(([k]) => ALBUM[k])),
     stories: obj(o.stories), seen: obj(o.seen),
-    daily: o.daily && typeof o.daily.date === 'string' ? { date: o.daily.date, fossils: num(o.daily.fossils), first: Boolean(o.daily.first), candy: Boolean(o.daily.candy) } : { date: '', fossils: 0, first: false, candy: false },
+    daily: newDaily(o.daily && typeof o.daily.date === 'string' ? o.daily : {}),
     frag: Math.max(0, Math.floor(num(o.frag))),
     log: obj(o.log),
     event: o.event && typeof o.event.date === 'string' && typeof o.event.id === 'string' ? { date: o.event.date, id: o.event.id, pick: PEOPLE[o.event.pick] ? o.event.pick : null } : { date: '', id: '', pick: null },
@@ -125,12 +135,17 @@ export function dispatch(state, who, jobId, now = new Date(), speed = 1) {
   const err = canTake(x, who, jobId, now); if (err) return err;
   const ms = minutesOf(x, jobId) * 60e3 / speed;
   const j = { who, job: jobId, start: now.getTime(), end: now.getTime() + ms };
-  x.jobs.push(j);
+  x.jobs.push(j); markToday(state, 'adventure');
   return { job: j };
 }
 export const doneJobs = (x, now = new Date()) => x.jobs.filter((j) => j.end <= now.getTime());
 
-function rollDaily(x, now) { const d = dayOf(now); if (x.daily.date !== d) x.daily = { date: d, fossils: 0, first: false, candy: false }; return x.daily; }
+function rollDaily(x, now) { const d = dayOf(now); if (x.daily.date !== d) x.daily = newDaily({ date: d }); return x.daily; }
+// 副獎今天拿了多少、這份工還拿得到多少（棲川分頁用）
+const gotToday = (x, now) => (x.daily.date === dayOf(now) ? x.daily : newDaily({}));
+export const dailyExtras = (x, now = new Date()) => { const d = gotToday(x, now); return Object.entries(DAILY_CAP).map(([key, cap]) => ({ key, name: EXTRA_NAME[key], got: Math.min(cap, d[key]), cap })); };
+const extraOf = (jobId, f) => Object.entries(JOBS[jobId].extra).map(([key, n]) => [key, n + (key === 'frag' ? f.frag : 0)]);
+export const extrasOf = (x, jobId, now = new Date()) => { const d = gotToday(x, now); return extraOf(jobId, fx(x)).map(([key, n]) => ({ key, name: EXTRA_NAME[key], n: Math.max(0, Math.min(n, DAILY_CAP[key] - d[key])) })); };
 
 // 收回來的人：資金、惡值、副獎、可能出事。rand 給測試用
 export function collect(state, now = new Date(), rand = Math.random) {
@@ -149,17 +164,18 @@ export function collect(state, now = new Date(), rand = Math.random) {
     if (accident) evil += 5;
     const before = p.evil; p.evil = clamp(p.evil + evil);
     x.fund += fund;
-    const gains = []; const e = job.extra || {};
-    if (e.fossils) { const n = Math.max(0, Math.min(e.fossils, DAILY_FOSSIL_CAP - daily.fossils)); if (n) { state.fossils = (state.fossils || 0) + n; daily.fossils += n; gains.push(`化石 +${n}`); } else gains.push('今天的化石拿滿了'); }
-    if (e.energy) { state.energy = (state.energy || 0) + e.energy; gains.push(`能量 +${e.energy}`); }
-    if (e.badges) { state.battle ||= {}; state.battle.badges = (state.battle.badges || 0) + e.badges; gains.push(`討伐徽章 +${e.badges}`); }
-    if (e.frag) { x.frag += e.frag + f.frag; gains.push(`願望蛋碎片 +${e.frag + f.frag}`); while (x.frag >= FRAG_PER_EGG) { x.frag -= FRAG_PER_EGG; ensureWishEgg(state).stock += 1; gains.push('碎片湊滿，換到一顆願望蛋'); } }
-    if (e.hint) gains.push('拿到一則消息：下一顆蛋的提示（之後接）');
-    if (j.who === 'xiang' && f.candy && !daily.candy) { daily.candy = true; state.energy = (state.energy || 0) + 5; gains.push('布丁杯收藏架：能量 +5'); }
+    const gains = []; const full = []; // gains＝[{ key, n }]；full＝今天已經拿滿、這趟沒有的
+    for (const [key, want] of extraOf(j.job, f)) {
+      const n = Math.max(0, Math.min(want, DAILY_CAP[key] - daily[key]));
+      if (!n) { full.push(key); continue; }
+      daily[key] += n; GIVE[key](state, x, n); gains.push({ key, n });
+    }
+    if (j.who === 'xiang' && f.candy && !daily.shelf) { daily.shelf = true; GIVE.candy(state, x, 1); gains.push({ key: 'candy', n: 1, shelf: true }); } // 布丁杯收藏架：不算在上限裡
+    let eggs = 0; while (x.frag >= FRAG_PER_EGG) { x.frag -= FRAG_PER_EGG; ensureWishEgg(state).stock += 1; eggs += 1; }
     const d = dayOf(now); x.log[d] ||= {}; (x.log[d][j.who] ||= []).push(j.job);
     for (const old of Object.keys(x.log)) if (old < dayOf(new Date(now.getTime() - 7 * 864e5))) delete x.log[old];
     albumCheck(x, now);
-    return { who: j.who, job: j.job, fund, accident, evil: p.evil - before, gains };
+    return { who: j.who, job: j.job, fund, accident, evil: p.evil - before, gains, full, eggs };
   });
 }
 
@@ -194,7 +210,7 @@ export function dinner(state, picks, now = new Date()) {
     out.push({ who: p.who, dish: dish?.name || '家常便飯', liked, talk, evil: person.evil - before, bond: bondUp, storyReady: p.who !== 'xiang' && person.meals === STORY_MEALS });
   }
   x.dinner = { date: dayOf(now), ate: out.map((r) => r.who), dish: Object.fromEntries(list.map((p) => [p.who, p.dish || null])) };
-  const unlocked = albumCheck(x, now);
+  const unlocked = albumCheck(x, now); markToday(state, 'care');
   return { seats: out, unlocked, cards: grantCards(state, now) };
 }
 
@@ -226,6 +242,15 @@ export function advance(state, now = new Date()) {
   x.fund -= info.ch.cost; x.chapter = info.ch.n; x.seen[info.ch.n] = now.toISOString();
   if (info.ch.who) join(x, info.ch.who, now);
   return { chapter: info.ch, joined: info.ch.who, houseUp: houseLevel(x) > oldHouse ? HOUSES[houseLevel(x)] : null };
+}
+
+// 首頁要問的（只看不存）：傍晚的活動卡、今天的三件事
+export function homeNow(state, now = new Date()) {
+  const x = ensureXia({ xia: structuredClone(state.xia || {}) }); const away = notHome(x, now); const night = isNight(now);
+  return { started: x.chapter > 0, night, away, family: 1 + brothersIn(x).length, back: doneJobs(x, now).map((j) => j.who),
+    eat: away.some((id) => !outOf(x, id, now)), // 有人在家可以叫來吃飯
+    free: night && away.length ? [] : brothersIn(x).filter((id) => !jobOf(x, id)), // 可以派出門的哥哥；晚上還沒吃飯就先不催人出門
+    event: !(x.event.date === dayOf(now) && x.event.pick), next: advanceInfo(x).ok };
 }
 
 // ── 個人故事 ──

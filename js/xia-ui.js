@@ -1,4 +1,4 @@
-// 夏宅的畫面（湘 12/19，測試服骨架）：像培育室一樣獨立一頁。上面是家宅（背景跟著家宅階段換、傍晚 5 點後夜景），
+// 夏宅的畫面（湘 12/19 企劃，12/24 正式服開放）：像培育室一樣獨立一頁。上面是家宅（背景跟著家宅階段換、傍晚 5 點後夜景），
 // 下面五個分頁：家宅（家人狀態＋擺設）／起源（章節＋個人故事）／棲川（派人打工）／餐桌（叫回家吃飯）／相簿。
 // 規則在 xia.js，文字在 xia-data.js，劇場在 xia-theater.js。存檔一律走 update(fn)。
 import { PEOPLE, BROTHERS, JOBS, JOB_ORDER, KINDS, CHAPTERS, DECOR, DECOR_ORDER, DECOR_SPOT, DECOR_ART, PEOPLE_SPOT, ROOM_LAYERS, ROOM_PEOPLE, ON_TABLE, ALBUM, STORIES, STORY_MEALS, XIA, SCENES } from './xia-data.js';
@@ -15,7 +15,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const TABS = [['home', '家宅'], ['origin', '起源'], ['city', '棲川'], ['table', '餐桌'], ['album', '相簿']];
 const left = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60); return h ? `${h} 小時 ${m} 分` : m ? `${m} 分 ${s % 60} 秒` : `${s} 秒`; };
 
-export function createXiaBook({ root, getState, update, playTheater = (id, done) => done(), toast = () => {}, speed = 1, now = () => new Date() }) {
+export function createXiaBook({ root, getState, update, playTheater = (id, done) => done(), toast = () => {}, onBegin = () => {}, speed = 1, now = () => new Date() }) {
   const play = (id) => new Promise((res) => (id ? playTheater(id, res) : res()));
   let tab = 'home'; let who = null; let arrange = false; let seats = {}; let busy = false; let timer = null;
   async function save(fn) { if (busy) return null; busy = true; try { return await update(fn); } finally { busy = false; } }
@@ -82,8 +82,8 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
   }
 
   function cover() {
-    return `<section class="xia-cover"><img class="xia-egg" src="assets/xia/egg.webp" alt=""><small>異世・${XIA.world}｜${XIA.theme}</small><h1>${XIA.name}</h1><p>在棲川市開始畏懼他們的名字以前，<br>他們不過是一群連飯都吃不起的小孩子。</p>
-      <button type="button" class="xia-primary" data-act="prologue">翻開前導</button><p class="xia-note">測試服骨架：圖和大部分文案都是暫用的。</p></section>`;
+    return `<section class="xia-cover"><img class="xia-egg" src="assets/xia/egg.webp" alt=""><small>異世・${XIA.world}｜${XIA.theme}</small><h1>${XIA.name}</h1><p>${['在棲川市開始畏懼', '他們的名字以前，', '他們不過是一群', '連飯都吃不起的小孩子。'].map((t, i) => `<span class="xia-nb">${t}</span>${i === 1 ? '<br>' : ''}`).join('')}</p>
+      <button type="button" class="xia-primary" data-act="prologue">翻開前導</button><p class="xia-note">他們小時候過得不好。故事裡有家暴、打架和流血的段落，先跟你說一聲。</p></section>`;
   }
 
   // 用「・」接起來的短句：要換行就換在「・」後面，不把一截字拆成兩行
@@ -145,16 +145,19 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
         <div class="xia-stories">${xia.brothersIn(s).map((b) => { const open = xia.bondFull(s, b); return `<button type="button" class="xia-story${open ? ' is-on' : ''}" ${open ? `data-bond="${b}"` : 'disabled'}><img src="${PEOPLE[b].face}" alt=""><span><b>${esc(PEOPLE[b].name)}</b><small>${open ? `《${esc(BOND_SCENES[b].title)}》` : `羈絆 ${s.people[b].bond}／${xia.BOND_CARD}`}</small></span></button>`; }).join('')}</div></section>${peekPanel(s)}`;
   }
 
+  // 這份工今天還帶得回什麼：拿滿的寫拿滿了；碎片寫手上有幾片
+  const extraText = (s, jid) => xia.extrasOf(s, jid, now()).map((e) => (e.n ? `${e.name} +${e.n}` : `${e.name}（今天拿滿了）`) + (e.key === 'frag' ? `（有 ${s.frag} 片，滿 ${xia.FRAG_PER_EGG} 片換一顆願望蛋）` : '')).join('、');
   function cityTab(s) {
     const free = xia.joined(s).filter((id) => !xia.jobOf(s, id)); const back = xia.doneJobs(s, now());
     if (who && !free.includes(who)) who = null;
     const f = xia.fx(s);
     return `<figure class="xia-map"><img src="assets/xia/map.webp" alt="棲川地圖：賭場、拳館、市場、巷口、診所、菜市場、書攤" loading="lazy"></figure><section class="xia-panel"><h2>派誰出門</h2><p class="xia-note">照真實時間出門，回來帶夏宅資金和一小段故事。狠的工作錢多，但惡值會漲；惡值太高的人派出去容易出事。小湘只能接溫和的工作。</p>
       <div class="xia-who">${free.length ? free.map((id) => `<button type="button" class="xia-pick${who === id ? ' is-on' : ''}" data-who="${id}" aria-pressed="${who === id}"><img src="${PEOPLE[id].face}" alt=""><span>${esc(PEOPLE[id].short)}</span><i>惡 ${s.people[id].evil}</i></button>`).join('') : back.length ? '' : '<p class="xia-note">大家都出門了。</p>'}</div>
-      ${back.length ? `<p class="xia-note">${back.map((j) => esc(PEOPLE[j.who].name)).join('、')}回來了。先到「家宅」收下帶回來的東西，才能再派出門。</p>` : ''}</section>
+      ${back.length ? `<p class="xia-note">${back.map((j) => esc(PEOPLE[j.who].name)).join('、')}回來了。先到「家宅」收下帶回來的東西，才能再派出門。</p>` : ''}
+      <p class="xia-note">今天的副獎：${dots(...xia.dailyExtras(s, now()).map((e) => `${e.name} ${e.got}／${e.cap}`))}</p></section>
       ${who ? `<section class="xia-panel"><h2>${esc(PEOPLE[who].name)}今天去哪裡？</h2><div class="xia-jobs">${JOB_ORDER.map((jid) => { const j = JOBS[jid]; const k = KINDS[j.kind]; const err = xia.canTake(s, who, jid, now()); const risk = xia.riskOf(s, who, jid);
         return `<button type="button" class="xia-job is-${j.kind}" data-job="${jid}" ${err ? 'disabled' : ''}>${jobPic(jid)}<span class="xia-job__text"><b>${esc(j.name)}<em>${k.label}</em>${j.best === who ? '<em class="is-best">最擅長</em>' : ''}</b>
-          <small>${dots(`${xia.minutesOf(s, jid)} 分鐘`, `資金 ${k.fund[0]}～${k.fund[1]}${j.best === who ? ' ×1.5' : ''}`, `惡值 ${k.evil > 0 ? '+' : ''}${k.evil}`)}</small><small>副獎：${esc(j.extraText)}</small>
+          <small>${dots(`${xia.minutesOf(s, jid)} 分鐘`, `資金 ${k.fund[0]}～${k.fund[1]}${j.best === who ? ' ×1.5' : ''}`, `惡值 ${k.evil > 0 ? '+' : ''}${k.evil}`)}</small><small>副獎：${extraText(s, jid)}</small>
           ${f.odds && k.risk ? `<small class="xia-risk">出事機率 ${Math.round(risk * 100)}%</small>` : risk > 0 ? '<small class="xia-risk">惡值偏高，可能會出事</small>' : ''}${err ? `<small>${esc(err)}</small>` : ''}</span></button>`; }).join('')}</div></section>` : ''}`;
   }
 
@@ -223,7 +226,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
       const cards = resultOf(t, 'r'); if (cards) { render(); await celebrate([id]); }
       return;
     }
-    if (b.dataset.peekJob) { const j = JOBS[b.dataset.peekJob]; await play(jobStory({ job: b.dataset.peekJob, who: j.best, fund: KINDS[j.kind].fund[1], gains: [], accident: false })); return; }
+    if (b.dataset.peekJob) { const j = JOBS[b.dataset.peekJob]; await play(jobStory([{ job: b.dataset.peekJob, who: j.best, fund: KINDS[j.kind].fund[1], gains: [], full: [], accident: false }])); return; }
     if (b.dataset.decorSee) { await play(decorStory(b.dataset.decorSee, level())); return; }
     if (b.dataset.decor) {
       const t = await save((st) => ({ r: xia.buyDecor(st, b.dataset.decor, now()) })); const r = resultOf(t, 'r');
@@ -243,11 +246,11 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
       await play(prologueStory());
       const t = await save((st) => ({ r: xia.begin(st, now()) }));
       if (resultOf(t, 'r')) { await play(chapterStory(1)); toast('小湘和大哥住進了漏風的公寓。'); }
-      tab = 'home'; render(); void wake(); return;
+      tab = 'home'; render(); void wake(); if (view().chapter) onBegin(); return;
     }
     if (act === 'collect') {
       const t = await save((st) => ({ r: xia.collect(st, now()) })); const list = resultOf(t, 'r') || [];
-      render(); for (const r of list) await play(jobStory(r)); render(); return;
+      render(); if (list.length) await play(jobStory(list)); render(); return;
     }
     if (act === 'advance') {
       const t = await save((st) => ({ r: xia.advance(st, now()) })); const r = resultOf(t, 'r');
