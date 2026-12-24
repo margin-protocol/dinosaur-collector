@@ -17,7 +17,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     room.append(sky); for (const id of ['daily-gift', 'home-errand', 'explore', 'home-ocean', 'guide-alert']) document.getElementById(id).hidden = false;
     document.getElementById('home-errand').classList.add('is-back'); document.getElementById('explore').classList.add('is-fresh'); document.getElementById('home-ocean').classList.add('is-ready');
   });
-  const home = await until('#companion-room', true, '首頁的裝飾要會動'); assert(home.length >= 10, home.join('、'));
+  const home = await until('#companion-room', true, '首頁的裝飾要會動'); assert(home.length >= 9, home.join('、')); // 六種天氣、居民呼吸、好感滿級的星星、小恐龍的驚嘆號
   for (const id of ['open-residents', 'open-battle']) {
     await p.evaluate((x) => document.getElementById(x).click(), id); await until('#companion-room', false, `${id} 打開時，後面還在動`);
     await close(); await until('#companion-room', true, '視窗關掉要接著動');
@@ -26,11 +26,9 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
   await p.evaluate(() => { const d = document.createElement('dialog'); d.id = 'made-now'; document.body.append(d); d.showModal(); }); await until('#companion-room', false, '臨時做的視窗打開時，後面還在動');
   await p.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); const d = document.getElementById('made-now'); d.close(); d.remove(); }); await until('#companion-room', true, '臨時做的視窗拿走以後，首頁要接著動');
 
-  // 圖鑑：看得到的卡才反光，打開居民檔案時先停住；離開圖鑑就不再盯著
-  await p.evaluate(() => document.querySelector('button[data-view="dex"]').click()); await close();
-  await until('#dex-grid', true, '圖鑑的反光要會動'); const near = await p.locator('.dex__card.is-near').count(); assert(near > 5 && near < 40, `反光的有 ${near} 張`);
-  await p.evaluate(() => document.querySelector('.dex__card.is-owned').click()); await until('#dex-grid', false, '居民檔案打開時，圖鑑還在動');
-  await close(); await until('#dex-grid', true, '居民檔案關掉要接著動');
-  await p.evaluate(() => document.getElementById('back-home').click()); assert.equal(await p.locator('.dex__card.is-near').count(), 0, '離開圖鑑就不該再有反光的卡');
-  assert.deepEqual(errs, []); console.log(`首頁 ${home.length} 種裝飾、圖鑑 ${near} 張反光，視窗打開都會停 PASS`); await b.close();
+  // 書架和照顧那兩排不在房間裡，停不到，所以不放一直在動的東西；圖鑑的格子也是
+  for (const row of ['#home-care', '#home-shelf']) assert.deepEqual(await moving(row), [], `${row} 有東西一直在動`);
+  await p.evaluate(() => document.querySelector('button[data-view="dex"]').click()); await close(); await p.waitForTimeout(300);
+  assert(await p.locator('.dex__card.is-owned').count() > 5); assert.deepEqual(await moving('#dex-grid'), [], '圖鑑的格子有東西一直在動');
+  assert.deepEqual(errs, []); console.log(`首頁 ${home.length} 種裝飾，視窗打開都會停；書架和圖鑑沒有一直在動的東西 PASS`); await b.close();
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -1,5 +1,5 @@
 // 每日探索禮物看得出來（11/23 湘問「隔天為什麼領不到縣市蛋」，11/25 選 C）：
-// 開遊戲自動探索拿到的禮物會記在 travel.gift，首頁探索圓鈕旁邊有小標籤，再按探索會寫清楚今天收過什麼
+// 開遊戲自動探索拿到的禮物會記在 travel.gift，首頁書架上「探索附近」那本會寫收到什麼，再按探索會寫清楚今天收過什麼
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const W=Number(process.env.W||390);
@@ -23,13 +23,14 @@ assert.match(await p.locator('#county-note').textContent(),/願望蛋/);
 const g=(await save()).travel.gift;assert.equal(g.kind,'wish');assert.equal(g.auto,true);
 await p.locator('#county-ok').click();
 const skip=p.getByText('先自己逛逛');if(await skip.count())await skip.first().click();await p.waitForTimeout(300);
-// 首頁：剛收到時圓鈕旁邊的小標籤
-assert(await p.locator('#explore').evaluate(e=>e.classList.contains('is-compact')&&e.classList.contains('is-gifted')));
-assert(await p.locator('#explore-tag').isVisible());assert.equal(await p.locator('#explore-tag').textContent(),'願望蛋 ✓');
-const tag=await p.locator('#explore-tag').boundingBox();assert(tag.x+tag.width<=W,'標籤不超出畫面');
+// 首頁：剛收到時，書名換成收到什麼
+const tall=()=>p.locator('#explore').evaluate(e=>e.offsetHeight);
+assert(await p.locator('#explore').evaluate(e=>!e.classList.contains('is-fresh')&&e.classList.contains('is-gifted')));const out=await tall();
+assert(await p.locator('#explore-tag').isVisible());assert.equal(await p.locator('#explore-tag').textContent(),'願望蛋✓');assert(await p.locator('#explore-label').isHidden());
+const tag=await p.locator('#explore-tag').boundingBox(),spine=await p.locator('#explore').boundingBox();assert(tag.x>=spine.x&&tag.x+tag.width<=spine.x+spine.width&&tag.y>=spine.y&&tag.y+tag.height<=spine.y+spine.height,'字都在書背裡');
 assert.match(await p.locator('#explore').getAttribute('aria-label'),/願望蛋/);
 // 標籤亮 8 秒就收起，不擋畫面（湘 11/25 選 B）
-await p.waitForTimeout(8500);assert(await p.locator('#explore-tag').isHidden(),'8 秒後標籤收起');
+await p.waitForTimeout(8500);assert(await p.locator('#explore-tag').isHidden(),'8 秒後換回書名');assert(await p.locator('#explore-label').isVisible());assert(await tall()<out,'書放回去');
 assert(await p.locator('#explore').evaluate(e=>e.classList.contains('is-gifted')&&!e.classList.contains('is-flash')));
 // 再按一次：寫清楚今天收過什麼
 await p.locator('#explore').click();await p.locator('#county-call[open]').waitFor();

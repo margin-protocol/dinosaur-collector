@@ -1,12 +1,11 @@
 /* 特效層：全息反光、破殼前的分析過場 */
 
-.dex__card.is-owned.is-near::after, .sheet--reveal::after { /* is-near：看得到的卡才反光（app.js dexShine） */
+.sheet--reveal::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: 0.3;
   background: linear-gradient(115deg, transparent 30%, rgba(159, 227, 217, 0.7) 42%, rgba(245, 169, 200, 0.7) 50%, rgba(242, 211, 168, 0.7) 58%, transparent 70%);
   background-size: 250% 100%;
-  animation: holo 4.5s ease-in-out infinite; animation-delay: var(--beat, 0s);
+  animation: holo 4.5s ease-in-out infinite;
 }
-#dex-grid.is-still .dex__card::before, #dex-grid.is-still .dex__card::after { animation-play-state: paused; } /* 捲動時、有視窗蓋著時先停住，捲起來才順（app.js holdShine） */
 @keyframes holo { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
 .sheet--reveal { position: fixed; overflow: hidden; } /* 必須 fixed：relative 會讓彈窗跟著頁面捲動，捲到下面再破殼時卡片會跑到螢幕外 */
 

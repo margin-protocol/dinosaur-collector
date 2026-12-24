@@ -12,7 +12,7 @@ const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
 const css=await p.locator('#snack').evaluate(e=>{const s=getComputedStyle(e);return [s.touchAction,s.userSelect||s.webkitUserSelect]});
 assert.equal(css[0],'none');assert.equal(css[1],'none');
 const cdp=await c.newCDPSession(p);const touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
-const pts=async()=>{const a=await p.locator('#snack').boundingBox();const t=await p.locator('.resident-slot[data-character="MO-008"] .resident-static').boundingBox();return [a.x+a.width/2,a.y+a.height/2,t.x+t.width/2,t.y+t.height*0.45];};
+const pts=async()=>{await p.locator('#snack').scrollIntoViewIfNeeded();const a=await p.locator('#snack').boundingBox();const t=await p.locator('.resident-slot[data-character="MO-008"] .resident-static').boundingBox();return [a.x+a.width/2,a.y+a.height/2,t.x+t.width/2,t.y+t.height*0.45];};
 // 1. 真的手指拖過去
 let [x0,y0,x1,y1]=await pts();
 await touch('touchStart',x0,y0);for(let k=1;k<=10;k++){await touch('touchMove',x0+(x1-x0)*k/10,y0+(y1-y0)*k/10);}await touch('touchEnd');await p.waitForTimeout(400);

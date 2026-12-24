@@ -137,19 +137,15 @@ export function createRoom(host, onGreet, onPet = () => {}) {
     b.style.animation = 'none'; // 彈出來的動畫一開始是縮小的，先量好位置再播
     l.lane.append(b);
     // 後排小湘站得比較高，對話框會往上頂到標題區、被「今天的事」按鈕蓋住：往下挪到看得到的地方，左右也不超出螢幕
-    // 左右先收進螢幕內，再看上方有沒有被「今天的事」「探索附近」按鈕和牆上的照片蓋住
+    // 左右先收進螢幕內，再看上方有沒有被「今天的事」、小恐龍的委託和牆上的照片蓋住
     const vw = document.documentElement.clientWidth;
-    let from = 8, to = vw - 8;
-    if (cls === 'is-recall') { // 字多的那種：放在左邊點心和右邊選單中間，不蓋到按鈕
-      const edge = (sel) => [...document.querySelectorAll(sel)].map((el) => el.getBoundingClientRect()).filter((o) => o.width);
-      from = Math.max(from, ...edge('.room-snack').map((o) => o.right + 6)); to = Math.min(to, ...edge('.room-letter').map((o) => o.left - 4));
-      b.style.maxWidth = `${Math.min(250, to - from)}px`;
-    }
+    const from = 8, to = vw - 8;
+    if (cls === 'is-recall') b.style.maxWidth = `${Math.min(250, to - from)}px`; // 字多的那種
     let r = b.getBoundingClientRect();
     if (r.left < from) b.style.left = `${parseFloat(b.style.left) + (from - r.left)}px`;
     else if (r.right > to) b.style.left = `${parseFloat(b.style.left) - (r.right - to)}px`;
     r = b.getBoundingClientRect();
-    const blockers = ['today-strip', 'explore', 'home-subtitle', 'wall-photo'].map((id) => document.getElementById(id)).filter((el) => el && !el.hidden)
+    const blockers = ['today-strip', 'dino-task', 'home-subtitle', 'wall-photo'].map((id) => document.getElementById(id)).filter((el) => el && !el.hidden)
       .map((el) => el.getBoundingClientRect()).filter((o) => o.width && o.right > r.left && o.left < r.right && o.top < r.bottom);
     const safeTop = Math.max(8, ...blockers.map((o) => o.bottom + 6));
     if (r.top < safeTop) b.style.bottom = `${parseFloat(b.style.bottom) - (safeTop - r.top)}px`;
@@ -167,8 +163,8 @@ export function createRoom(host, onGreet, onPet = () => {}) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'resident-dex'; b.dataset.character = no;
     b.textContent = '看圖鑑 ›'; b.setAttribute('aria-label', `打開${CHARACTERS[no].name}的圖鑑`);
     const anchor = l.portrait.getBoundingClientRect(); const box = host.getBoundingClientRect();
-    // 放在小湘腳邊、置中；避開右邊那排選單
-    b.style.left = `${Math.max(48, Math.min(box.width * 0.6, anchor.left - box.left + anchor.width / 2))}px`;
+    // 放在小湘腳邊、置中，不超出房間
+    b.style.left = `${Math.max(48, Math.min(box.width - 48, anchor.left - box.left + anchor.width / 2))}px`;
     b.style.top = `${anchor.top - box.top + anchor.height * 0.72}px`;
     b.addEventListener('click', (e) => { e.stopPropagation(); b.remove(); onOpen(no); });
     host.append(b);
