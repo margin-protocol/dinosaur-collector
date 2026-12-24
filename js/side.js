@@ -99,7 +99,7 @@ const hasWho = (nos, who) => nos.some((no) => (CHARACTERS[no]?.name || '').inclu
 export const ANIMAL_CATS = ['044', '095']; // 貓咪小湘、Koda 小湘（Koda 是虎斑貓）
 export const ANIMAL_DOGS = ['048', '122']; // 狗狗小湘、柴犬小湘
 export const WEATHER_RESCUED = ['068', '071', '067', '072']; // 天氣支線前四章救回的居民
-export const ANIMAL_REPTILES = ['051', '052', '096', '146', '160']; // 恐龍、守宮、爬爬、蜥蜴、缺黃守宮（恐龍算不算等湘確認）
+export const ANIMAL_REPTILES = ['051', '052', '096', '146', '160', '161']; // 恐龍、守宮、爬爬、蜥蜴、缺黃守宮、抱著爬爬的小湘（湘 12/24：算）
 
 // 支線打贏給的徽章（湘 12/6：特訓開到 10 級，支線有專屬 3 隊，多給徽章不搶主線；原本跟主線一樣 1／王 3）
 export const SIDE_BADGES = { win: 3, boss: 5, full: 2 }; // full：三位都是這條線的加成小湘（主場系列），打贏再 +2（湘 12/7）

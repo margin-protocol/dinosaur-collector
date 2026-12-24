@@ -15,12 +15,16 @@ export function ensureCheckin(state, now = new Date()) {
   const old = state.checkin && typeof state.checkin === 'object' ? state.checkin : {};
   const month = monthKey(now);
   if (old.month !== month) {
-    state.checkin = { month, days: [], claimed: [], total: Number.isSafeInteger(old.total) ? old.total : 0, months: Number.isSafeInteger(old.months) ? old.months : 0 };
+    // 手機日期被調過：調回來的那個月照原本的紀錄接著簽，不會清空、也不會再領一次（MA-36）
+    const was = old.prev?.month === month ? old.prev : null;
+    const prev = old.month ? { month: old.month, days: old.days || [], claimed: old.claimed || [] } : undefined;
+    if (was) return ensureCheckin(Object.assign(state, { checkin: { ...old, ...was, prev } }), now);
+    state.checkin = { month, days: [], claimed: [], total: Number.isSafeInteger(old.total) ? old.total : 0, months: Number.isSafeInteger(old.months) ? old.months : 0, ...(prev ? { prev } : {}) };
     return state.checkin;
   }
   const days = [...new Set((Array.isArray(old.days) ? old.days : []).filter((d) => Number.isSafeInteger(d) && d >= 1 && d <= 31))].sort((a, b) => a - b);
   const claimed = [...new Set((Array.isArray(old.claimed) ? old.claimed : []).filter((d) => CHECKIN_REWARDS.some((r) => r.days === d)))];
-  state.checkin = { month, days, claimed, total: Number.isSafeInteger(old.total) ? old.total : days.length, months: Number.isSafeInteger(old.months) ? old.months : 0 };
+  state.checkin = { month, days, claimed, total: Number.isSafeInteger(old.total) ? old.total : days.length, months: Number.isSafeInteger(old.months) ? old.months : 0, ...(old.prev?.month ? { prev: old.prev } : {}) };
   return state.checkin;
 }
 

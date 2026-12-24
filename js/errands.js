@@ -172,8 +172,8 @@ export function depart(state, { place, task, nos, busy: fighting = [] }, now = n
   if (nos.length > (job ? 1 : 2)) return job ? '在家幫忙一次一位就好。' : '一次最多兩位一起出門。';
   if (nos.some((no) => !state.dex?.[no])) return '還沒遇見的小湘不能派出去。';
   const busy = new Set([...busyNos(state), ...fighting]);
-  const tied = nos.find((no) => busy.has(no)); if (tied) return `${CHARACTERS[tied]?.name || '她'}已經在忙了。`;
-  if (er.active.length >= errandSlots(state)) return `同時最多 ${errandSlots(state)} 趟，等她們回來吧。${errandSlotHint(state)}`;
+  const tied = nos.find((no) => busy.has(no)); if (tied) return `${CHARACTERS[tied]?.name || '有一位'}已經在忙了。`;
+  if (er.active.length >= errandSlots(state)) return `同時最多 ${errandSlots(state)} 趟，等有人回來吧。${errandSlotHint(state)}`;
 
   const hours = (spot || job).hours * (spot ? 1 - (Number(state.title?.buff?.errand) || 0) : 1); // 旅行類稱號：出門時間 −5%（顧蛋、寫紙條不算）
   const loot = {};

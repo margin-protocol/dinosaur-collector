@@ -957,7 +957,7 @@ function renderEggChoices() {
   else if (['keepsake', 'date'].includes(eggCategory) && state.gifts.eggs.some(g => g.egg === eggCategory)) fresh = [...(mainHere(eggCategory) ? [eggCard(egg)] : []), ...giftCards(eggCategory)];
   else fresh = [eggCard(egg)];
   if (!fresh.length) fresh = [eggCard(egg)];
-  const detailText = { ordinary: '隨時都能培育的蛋，隨機遇見各種小湘。', wish: '三個願望全部完成的日子各得一枚願望印記，集滿 3 枚換一顆。', weather: '每天第一次感應到天氣時取得（需允許定位），每天最多一顆、最多存 2 顆。孵化時，當天的天氣會讓對應的天氣小湘更容易出現：晴天、陰天、下雨、打雷、起霧、大風、下雪、冰雹；雨後放晴有彩虹、黃昏有夕陽；感應過 4 種天氣後，天氣觀測師也會來。', county: '每天第一次按「探索附近」都會收到一顆蛋，大多是當地的縣市蛋（固定孵出當地的小湘），偶爾是願望蛋或天氣蛋。第一次到新縣市一定是縣市蛋。', cipher: '輸入湘給的暗號、完成她的委託時取得。', keepsake: '節日、小湘生日、走遍臺灣或徽章兌換時收到，固定孵出蛋裡指定的小湘。', mohen: '異世活動「墨痕江湖」的活動卡池：在墨玉閣用墨玉兌換，會遇見墨痕江湖的居民。', nl: '異世活動「冬日奇譚」的活動卡池：在冬日小舖用星火兌換，會遇見穿上冬裝的諾耶爾居民。', dice: '異世副本「骰命之書」：第一次翻到某一頁命運書頁時收到，之後每走完一趟也有機會拿到。會遇見穿上職業裝的封面八位。', date: '見面時掃描湘的約會 QR Code，或到化石交換所用 500 化石換（每週 2 顆），會遇見約會小湘或蝰蝰♡。', star: '月簽到同一個月累積 28 天就會收到，裡面一定是 SR 以上的小湘。' }[eggCategory];
+  const detailText = { ordinary: '隨時都能培育的蛋，隨機遇見各種小湘。', wish: '三個願望全部完成的日子各得一枚願望印記，集滿 3 枚換一顆。', weather: '每天第一次感應到天氣時取得（需允許定位），每天最多一顆、最多存 2 顆。孵化時，當天的天氣會讓對應的天氣小湘更容易出現：晴天、陰天、下雨、打雷、起霧、大風、下雪、冰雹；雨後放晴有彩虹、黃昏有夕陽；感應過 4 種天氣後，天氣觀測師也會來。', county: '每天第一次按「探索附近」都會收到一顆蛋，大多是當地的縣市蛋（固定孵出當地的小湘），偶爾是願望蛋或天氣蛋。第一次到新縣市一定是縣市蛋。', cipher: '輸入湘給的暗號、完成她的委託時取得；化石交換所用 15 化石也買得到，或拿別的蛋來換。', keepsake: '節日、小湘生日、走遍臺灣或徽章兌換時收到，固定孵出蛋裡指定的小湘。', mohen: '異世活動「墨痕江湖」的活動卡池：活動期間在墨玉閣用墨玉兌換，會遇見墨痕江湖的居民。活動已結束，手上的蛋照樣能孵，也能拿去換。', nl: '異世活動「冬日奇譚」的活動卡池：在冬日小舖用星火兌換，會遇見穿上冬裝的諾耶爾居民。', dice: `異世副本「骰命之書」：${diceStoryOpen() ? '每天第一趟走完必給一顆，第一次翻到新的命運書頁也有，之後每走完一趟還有機會。' : '《以龍之名》的故事已經闔上，手上的蛋照樣能孵，也能拿去換。'}會遇見穿上職業裝的封面八位。`, tide: '骰命之書 II《潮汐之下》：每天讀完第一章必給一顆，之後每讀完一章也有機會。會遇見穿 1926 年裝束的旅人和霧汐鎮的鎮民。', ocean: '頁外來信《深海綺譚》：讀到哪一位海洋居民的信，就收到那一位的蛋。', qh: '異世副本「權衡之書」：第一次翻到某個終局時收到。', date: '見面時掃描湘的約會 QR Code，或到化石交換所用 500 化石換（每週 2 顆），會遇見約會小湘或蝰蝰♡。', star: '月簽到同一個月累積 28 天就會收到，裡面一定是 SR 以上的小湘。' }[eggCategory];
   $('egg-picker-note').textContent = detailText;
   const odds = egg.pool ? Object.assign(document.createElement('button'), { type: 'button', className: 'egg-odds-link', textContent: '📊 看這種蛋的機率表' }) : null;
   if (odds) odds.dataset.odds = egg.id;
@@ -1055,11 +1055,11 @@ function eggCard(egg) {
       own.textContent = egg.id === 'wish'
         ? `持有 ${stock} 顆 · 願望印記 ${state.wishEgg?.stamps || 0} / ${WISH_STAMPS_PER_EGG}（三個願望全部完成的日子各得一枚）`
         : egg.id === 'weather' ? `持有 ${stock} 顆（每天第一次感應到天氣時取得）`
-        : egg.id === 'cipher' ? `持有 ${stock} 顆（輸入湘給的暗號、完成她的委託時取得）`
+        : egg.id === 'cipher' ? `持有 ${stock} 顆（湘的暗號、委託，或化石交換所 15 化石）`
         : egg.id === 'star' ? `持有 ${stock} 顆（月簽到滿 28 天取得，一定是 SR 以上）`
         : egg.id === 'mohen' ? `持有 ${stock} 顆（墨痕江湖活動已結束，手上的蛋照樣能孵，也能拿去換）`
         : egg.id === 'nl' ? `持有 ${stock} 顆（冬日奇譚活動期間，在冬日小舖用星火兌換）`
-        : egg.id === 'dice' ? `持有 ${stock} 顆（骰命之書：第一次翻到命運書頁時收到）`
+        : egg.id === 'dice' ? `持有 ${stock} 顆${diceStoryOpen() ? '（骰命之書：每天第一趟必給，翻到新書頁也有）' : '（《以龍之名》已闔上，手上的蛋照樣能孵，也能拿去換）'}`
         : egg.id === 'qh' ? `持有 ${stock} 顆（權衡之書：第一次翻到終局時收到）`
         : egg.id === 'tide' ? `持有 ${stock} 顆（潮汐之下：讀完一章有機會收到，每天第一章必給）`
         : egg.id === 'ocean' ? `持有 ${stock} 顆（頁外來信：讀到誰的信，就收到誰的蛋）`
@@ -2774,10 +2774,10 @@ setInterval(() => showVoteDay(), 4000); // 別的視窗開很久、或過了午�
 /* ---------- 圖鑑：小湘介紹 ---------- */
 function howToGet(c) {
   if (c.no === '001') return '從小湘本源蛋孵出';
-  if (c.county) return `到${c.county}探索，收到縣市蛋後孵出`;
+  if (c.county) return `到${c.county}探索，或派居民遠行，收到縣市蛋後孵出`;
   if (c.no === TAIWAN_NO) return '集滿 19 位縣市小湘時收到紀念蛋';
   const sideLine = Object.values(side.SIDE_LINES).find(l => l.resident === c.no);
-  if (sideLine) return `討伐「副本」的「${sideLine.name}」五關全部打贏、五件信物收齊時收到紀念蛋${sideLine.retired ? '（支線限定，活動已結束）' : ''}`;
+  if (sideLine) return `討伐「支線」的「${sideLine.name}」五關全部打贏、五件信物收齊時收到紀念蛋${sideLine.retired ? '（支線限定，活動已結束）' : '（支線每週換一條，輪到的那週才能打）'}`;
   if (c.no === battle.WORKDAY_RESIDENT) return '主線第五章「沒有下班的國度」五關全部打贏、五件信物收齊時收到紀念蛋';
   if (Object.values(tiBday.REWARD_NOS).includes(c.no)) return `ㄊㄧ生日特別篇《本日壽星，依法不得上班》限定${tiBday.bdayOn() ? '：在首頁的公文裡走到結局就能遇見' : '（12/16～12/19，今年的活動已結束）'}`;
   const ev = EVENTS.find(x => x.no === c.no);
@@ -3821,7 +3821,7 @@ $('night-shop-buy').addEventListener('click', async () => {
 let candyBatch = 1; // 1、5 份，或 'spare'＝多的全部（留下讓認識的居民都 ★5 要用的）
 const candyTimes = (r, per) => Math.min(candyBatch === 'spare' ? Infinity : candyBatch, Math.floor((candyBatch === 'spare' ? spareCandy(state, CHARACTERS, r) : candyCount(state, r)) / per));
 function renderCandyJar() {
-  $('candy-jar-note').textContent = `已經 ★5 的居民再遇見，會變成 2 顆同稀有度的糖，可以在圖鑑餵給同稀有度的居民升星。${MERGE_CANDY} 顆可以合成 1 顆高一階；認識的 UR 都 ★5 之後，UR 糖可以換化石。`;
+  $('candy-jar-note').textContent = `這裡的「R 糖、SR 糖…」就是星光糖。已經 ★5 的居民再遇見，會變成 2 顆同稀有度的糖，可以在圖鑑餵給同稀有度的居民升星。${MERGE_CANDY} 顆可以合成 1 顆高一階；認識的 UR 都 ★5 之後，UR 糖可以換化石。`;
   for (const b of $('candy-jar-batch').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.batch === String(candyBatch)));
   $('candy-jar-spare').hidden = candyBatch !== 'spare';
   // 湘 11/26：原本一列塞三樣太擠 → A 一種一列：上面糖名＋持有，下面合成／買兩顆一樣大的按鈕
@@ -3891,7 +3891,7 @@ function renderShop() {
     Object.assign($('shop-tryon-buy'), { textContent: state.fossils < shop.THEME_PRICE ? `還差 ${shop.THEME_PRICE - state.fossils} 化石` : `${shop.THEME_PRICE} 化石買下`, disabled: state.fossils < shop.THEME_PRICE });
   } else $('shop-tryon').hidden = true;
   const sendable = Object.keys(state.dex || {}).filter(no => shop.canBouquet(state, no, today));
-  $('shop-bouquet-note').textContent = `送一位居民，好感 +${BOND_GAIN.gift}。每位每天 1 束${sendable.length ? `，今天還能送 ${sendable.length} 位` : '，今天大家都收到了'}。`;
+  $('shop-bouquet-note').textContent = `送一位居民，好感 +${BOND_GAIN.gift}。每位每天 1 束${sendable.length ? `，今天還能送 ${sendable.length} 位` : Object.keys(state.dex || {}).some(no => CHARACTERS[no] && !bondInfo(state, no, today).max) ? '，今天大家都收到了' : '。大家的好感都滿級了，不用再送'}。`;
   Object.assign($('shop-bouquet'), { textContent: `${shop.BOUQUET.cost} 化石`, disabled: false }); // 湘 11/23：灰掉卻不知道為什麼 → 都能點開名單，看是誰、為什麼不能送
   $('shop-bouquet-pick').hidden = !bouquetOpen;
   if (bouquetOpen) {
@@ -3957,7 +3957,7 @@ $('shop-tryon-buy').addEventListener('click', async () => {
 $('shop-bouquet').addEventListener('click', () => { bouquetOpen = !bouquetOpen; renderShop(); if (bouquetOpen) $('shop-bouquet-pick').scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' }); });
 $('shop-bouquet-list').addEventListener('click', async event => {
   const b = event.target.closest('[data-bouquet]'); if (!b || b.disabled) return; const no = b.dataset.bouquet; const name = CHARACTERS[no].name;
-  await shopDo(current => shop.sendBouquet(current, no, todayKey()), r => `${name}收下花束了！好感 +${r.added}${r.up.length ? `，升到 Lv.${r.level}` : ''}♡`, '化石不夠，或她今天已經收過了。');
+  await shopDo(current => shop.sendBouquet(current, no, todayKey()), r => `${name}收下花束了！好感 +${r.added}${r.up.length ? `，升到 Lv.${r.level}` : ''}♡`, `化石不夠，或${pronoun(no)}今天已經收過了。`);
 });
 $('shop-ings').addEventListener('click', async event => {
   const b = event.target.closest('[data-shop-ing]'); if (!b || b.disabled) return; const i = kitchen.ING[b.dataset.shopIng];
@@ -4597,7 +4597,7 @@ function renderErrandBadge() {
     if (announcedBack.has(e.id)) continue; announcedBack.add(e.id);
     if (firstRun.isFirstTrip(e.id)) { setTimeout(firstRun.welcomeBack, 900); continue; } // 新玩家的第一趟：直接打開伴手禮卡
     const names = e.nos.map(no => CHARACTERS[no].name).join('和');
-    toast(e.place ? `${names}從${PLACES[e.place].name}回來了！點「出門」收下她帶的東西。` : `${names}的「${HOME_TASKS[e.task].name}」做好了！`);
+    toast(e.place ? `${names}從${PLACES[e.place].name}回來了！點「出門」收下帶回來的東西。` : `${names}的「${HOME_TASKS[e.task].name}」做好了！`);
   }
 }
 function renderErrands() {
@@ -4644,7 +4644,7 @@ function renderErrands() {
   };
   $('errand-places').replaceChildren(...Object.entries(PLACES).map(([k, v]) => placeBtn(k, v, 'place')));
   $('errand-tasks').replaceChildren(...Object.entries(HOME_TASKS).map(([k, v]) => placeBtn(k, v, 'task')));
-  $('errand-status').textContent = full && !$('errand-status').textContent ? `同時最多 ${slots} 趟，等她們回來再派吧。${errandSlotHint(state)}` : $('errand-status').textContent;
+  $('errand-status').textContent = full && !$('errand-status').textContent ? `同時最多 ${slots} 趟，等有人回來再派吧。${errandSlotHint(state)}` : $('errand-status').textContent;
   // 選小湘
   const pick = $('errand-pick'); pick.hidden = !errandChoice || full;
   if (errandChoice && !full) {
@@ -4758,10 +4758,10 @@ function renderCardBox() {
     open.append(siangImg(COUNTY_CHARACTER[county]), mkEl('b', '', county), mkEl('small', '', n ? `重複 ${n} 張` : '收藏中'));
     open.addEventListener('click', () => showPostcard(county)); card.append(open);
     if (n) {
-      const toss = mkEl('button', 'card-box__toss', `丟掉 1 張 +${CARD_RECYCLE}🦴`); toss.type = 'button';
+      const toss = mkEl('button', 'card-box__toss', `丟掉 1 張 +${CARD_RECYCLE} 化石`); toss.type = 'button';
       toss.addEventListener('click', async () => { toss.disabled = true; await doToss(county, 1); });
       card.append(toss);
-      if (n > 1) { const all = mkEl('button', 'card-box__toss', `全部丟掉 +${n * CARD_RECYCLE}🦴`); all.type = 'button'; all.addEventListener('click', async () => { all.disabled = true; await doToss(county, n); }); card.append(all); }
+      if (n > 1) { const all = mkEl('button', 'card-box__toss', `全部丟掉 +${n * CARD_RECYCLE} 化石`); all.type = 'button'; all.addEventListener('click', async () => { all.disabled = true; await doToss(county, n); }); card.append(all); }
     }
     return card;
   }));
@@ -5290,7 +5290,7 @@ function renderBond(no, owned, waited = false) {
   $('bond-hearts').textContent = '♥'.repeat(b.level) + '♡'.repeat(MAX_LEVEL - b.level);
   $('bond-level').textContent = b.max ? `好感度 Lv.${b.level} · 滿級` : `好感度 Lv.${b.level} · ${b.pts} / ${b.next}`;
   $('bond-bar').style.setProperty('--p', `${pct}%`);
-  $('bond-today').textContent = b.max ? '已經是最好的朋友了！' : b.left ? `今天在首頁還能增加 ${b.left} 點（點她、摸摸頭、餵布丁）· 一起出門 +${BOND_GAIN.errand}` : `今天在首頁的好感度滿了（每天 ${DAILY_CAP} 點），可以帶她出門，或明天再來。`;
+  $('bond-today').textContent = b.max ? '已經是最好的朋友了！' : b.left ? `今天在首頁還能增加 ${b.left} 點（點${pronoun(no)}、摸摸頭、餵布丁）· 一起出門 +${BOND_GAIN.errand}` : `今天在首頁的好感度滿了（每天 ${DAILY_CAP} 點），可以帶她出門，或明天再來。`;
   const texts = ready ? bondText(no) : { 2: '……', 3: '……', 4: '……', 5: '……' };
   $('bond-unlocks').replaceChildren(...[2, 3, 4, 5].map(lv => {
     const li = document.createElement('li'); const open = b.level >= lv;
@@ -5700,7 +5700,7 @@ function renderKitchen() {
     const row = document.createElement('div'); row.className = 'kitchen-secret';
     row.append(siangImg(no), Object.assign(document.createElement('span'), { textContent: `💖 ${CHARACTERS[no].name}：${d.name}` }));
     return row;
-  }) : [Object.assign(document.createElement('p'), { className: 'residents-intro', textContent: '還沒找到任何一位的秘密最愛。找到的時候，她會把那道料理畫成小愛心貼在這裡。' })]));
+  }) : [Object.assign(document.createElement('p'), { className: 'residents-intro', textContent: '還沒找到任何一位的秘密最愛。找到的時候，那位居民會把那道料理畫成小愛心貼在這裡。' })]));
 }
 // 料理小書：做過的每一道，一頁 6 道，新做的在前
 const COOKBOOK_PER_PAGE = 6;
@@ -5813,7 +5813,7 @@ function renderBattle() {
   const b = state.battle; const now = Date.now();
   $('battle-badges').textContent = b.badges;
   const su = battle.slotUse(state);
-  $('battle-slots').textContent = `隊伍 ${su.used} / ${battle.teamSlots(state)}${su.extra ? ` · 副本 ${su.sideUsed} / ${su.extra}` : ''}`;
+  $('battle-slots').textContent = `隊伍 ${su.used} / ${battle.teamSlots(state)}${su.extra ? ` · 支線 ${su.sideUsed} / ${su.extra}` : ''}`;
   { const nx = battle.nextTeamSlot(state); const hint = $('battle-slot-hint'); hint.hidden = !nx || su.used < battle.teamSlots(state); hint.textContent = nx ? `隊伍都派出去了。收集 ${nx.need} 位小湘可以開第 ${nx.slots} 隊（還差 ${nx.left} 位）。` : ''; }
   $('battle-active').classList.toggle('is-compact', b.active.length >= 4); // 4 隊以上改精簡列，手機上不把關卡地圖擠下去
   $('battle-active').replaceChildren(...b.active.map(a => battleTripRow(a, now)));
@@ -5950,10 +5950,10 @@ function openTitleSheet() {
   let d = $('title-sheet');
   if (!d) { d = el('dialog', 'residents-dialog sheet title-sheet'); d.id = 'title-sheet'; d.setAttribute('aria-labelledby', 'title-sheet-h'); document.body.append(d); d.addEventListener('click', ev => { if (ev.target === d) d.close(); }); }
   const close = el('button', 'close-button', '×'); close.type = 'button'; close.setAttribute('aria-label', '關閉'); close.addEventListener('click', () => d.close());
-  const h = el('h2', null, '我的稱號'); h.id = 'title-sheet-h';
+  const h = el('h2', null, '我的稱號'); h.id = 'title-sheet-h'; const heading = el('div', 'drawer-heading'); heading.append(h, close);
   const worn = titles.wornTitle(state); const list = titles.ownedTitles(state);
   const buffNow = state.title?.buff;
-  const body = [close, h, el('p', 'residents-intro', '點一下戴上，再點一次拿下來。戴著的稱號會顯示在研究者等級旁邊，一次只能戴一個，戴著才有加成。')];
+  const body = [heading, el('p', 'residents-intro', '點一下戴上，再點一次拿下來。戴著的稱號會顯示在研究者等級旁邊，一次只能戴一個，戴著才有加成。')];
   const wearing = el('div', 'title-sheet__worn'); wearing.append(el('small', null, '戴著'), el('b', null, worn ? `「${worn.name}」` : '還沒戴'), el('span', null, buffNow ? `✦ 戴著效果：${buffNow.text}` : worn ? '這個稱號只是紀念，沒有加成' : '戴上稱號就有小加成'));
   const wornT = worn && list.find(t => t.key === worn.key); if (wornT) wearing.append(el('em', null, titleHow(wornT)));
   body.push(wearing);
@@ -6051,7 +6051,7 @@ function sideLineSection(line, now, { weekly = null, preview = false } = {}) {
   if (line.mechanic) body.push(el('p', 'side-line__mechanic', `${line.mechanic.icon || '⛓'} ${line.mechanic.name}：${line.mechanic.text}`)); // 天氣支線（湘 12/10）
   const sn = SERIES[line.series]?.short || '';
   const bonus = line.countyBonus || line.seriesBonus;
-  const box = el('div', 'side-line__bonus'); box.append(el('span', null, `🏝️ ${sn}小湘出戰：每位戰力 +${Math.round(bonus.per * 100)}%（最多 +${Math.round(bonus.cap * 100)}%），其他居民也能上${side.homeFossilOn() ? `；打贏時每位${sn}小湘再 +${side.HOME_FOSSIL} 化石` : ''}`), sideFaces(line.series)); body.push(box);
+  const box = el('div', 'side-line__bonus'); box.append(el('span', null, `🏠 ${sn}小湘出戰：每位戰力 +${Math.round(bonus.per * 100)}%（最多 +${Math.round(bonus.cap * 100)}%），其他居民也能上${side.homeFossilOn() ? `；打贏時每位${sn}小湘再 +${side.HOME_FOSSIL} 化石` : ''}`), sideFaces(line.series)); body.push(box);
   let rw; { // 湘 12/5：讓玩家知道打支線有什麼獎勵（放在主視覺下面，收起來也看得到）
     const res = CHARACTERS[line.resident]; const nKs = line.stages.filter(s => s.keepsake).length;
     rw = el('div', 'side-line__rewards'); rw.append(el('b', null, '🎁 通關獎勵'));
@@ -6436,7 +6436,7 @@ function openNlLetter(def, no) {
     if (pick) {
       box.append(el('p', 'nl-letter-dlg__mine', `你的回信：${l[pick]}`), el('p', 'nl-letter-dlg__echo', l.echo));
       if (res?.tokens) box.append(el('p', 'nl-letter-dlg__gain', `✦ ${def.token.name} +${res.tokens}`));
-      if (res?.energy) box.append(el('p', 'nl-letter-dlg__gain', `⚡ 能量 +${res.energy}（冬日小舖已關，星火直接換成能量）`));
+      if (res?.energy) box.append(el('p', 'nl-letter-dlg__gain', `能量 +${res.energy}（冬日小舖已關，星火直接換成能量）`));
       if (l.forYou && res) box.append(el('p', 'nl-letter-dlg__gain', '✦ 一顆星火亮了起來。'));
     } else {
       for (const k of ['a', 'b']) { const b = el('button', 'btn nl-letter-dlg__pick', l[k]); b.type = 'button'; b.addEventListener('click', async () => { const t = await updateState(cur => nlx.replyLetter(cur, no, k)); state = t.state; render(t.result); renderBattle(); }); box.append(b); }
@@ -6973,7 +6973,7 @@ function renderTrain() {
     const b = el('button', null, label); b.type = 'button'; b.setAttribute('aria-pressed', String(trainGroup === k));
     b.addEventListener('click', () => { trainGroup = k; try { localStorage.setItem(TRAIN_GROUP_KEY, k); } catch {} renderTrain(); }); seg.append(b);
   }
-  bar.append(seg, el('small', 'train-groups__can', can ? `現在能特訓 ${can} 位` : '徽章還不夠特訓'));
+  bar.append(seg, el('small', 'train-groups__can', can ? `現在能特訓 ${can} 位` : owned.length && owned.every(s => s.cost === null) ? '每一位都練到滿級了' : '徽章還不夠特訓'));
   const list = $('train-list'); list.className = 'train-grid-wrap';
   const out = [bar];
   const groups = trainGroup === 'rarity'

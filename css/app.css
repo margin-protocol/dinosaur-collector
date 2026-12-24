@@ -231,6 +231,8 @@ body:not([data-view="home"]) .scene { filter: brightness(0.4); }
 .dex-realms { display: flex; justify-content: center; width: max-content; max-width: 100%; margin: 0 auto 10px; padding: 3px; border: 1px solid var(--t-line, #ad96b14d); border-radius: 999px; }
 .dex-realms[hidden], .dex-worlds[hidden] { display: none; }
 .dex-realm { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 96px; min-height: 40px; padding: 0 18px; line-height: 1; border: 0; border-radius: 999px; background: none; color: var(--silver); font: 14px var(--font-display); letter-spacing: 0.12em; }
+.dex-realm { white-space: nowrap; }
+@media (max-width: 400px) { .dex-realm { min-width: 0; padding: 0 12px; letter-spacing: .06em; } }
 .dex-realm small { font: 11px var(--font-mono); letter-spacing: 0.04em; color: inherit; }
 .dex-realm[aria-selected="true"] { background: var(--t-light, #e9e2ee); color: var(--t-ink, #2a2333); }
 .dex-realm[aria-selected="true"] small { color: inherit; }

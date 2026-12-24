@@ -573,7 +573,7 @@ export const slotFull = (state, enemyId) => { const u = slotUse(state); return S
 // 這一關現在能不能連戰：回傳 { ok, reason, runs(minutes) }
 export function nightStatus(state, enemyId, now = new Date()) {
   const enemy = enemyFor(state, enemyId);
-  if (!enemy || enemy.wild || enemy.side) return { ok: false, reason: '野外和副本不能連戰' };
+  if (!enemy || enemy.wild || enemy.side) return { ok: false, reason: '野外和支線不能連戰' };
   const ev = enemy.event ? parseStageKey(enemyId) : null;
   const clears = ev ? progressOf(state, ev.eventId).stages[ev.stageId]?.clears : state.battle?.stages?.[enemyId]?.clears;
   if (!clears) return { ok: false, reason: '先打贏這關一次才能連戰' };
@@ -595,7 +595,7 @@ export function startBattle(state, enemyId, nos, { now = new Date(), rand = Math
   nos = [...new Set(nos || [])];
   if (!nos.length) return '先選一位小湘。';
   if (nos.length > TEAM_MAX) return `一隊最多 ${TEAM_MAX} 位。`;
-  if (slotFull(state, enemyId)) { const nx = nextTeamSlot(state); return `同時最多 ${teamSlots(state)} 隊，等她們回來吧。${nx ? `收集 ${nx.need} 位小湘可以開第 ${nx.slots} 隊。` : ''}`; }
+  if (slotFull(state, enemyId)) { const nx = nextTeamSlot(state); return `同時最多 ${teamSlots(state)} 隊，等有人回來吧。${nx ? `收集 ${nx.need} 位小湘可以開第 ${nx.slots} 隊。` : ''}`; }
   const free = available(state, now.getTime(), busy);
   if (nos.some((no) => !free.includes(no))) return '有小湘正在忙或休息中。';
   if (enemy.sealed && nos.includes(enemy.sealed)) return `${CHARACTERS[enemy.sealed]?.name || '這位小湘'}被收藏家封存了，這一關不能出戰。`;
@@ -610,7 +610,7 @@ export function startBattle(state, enemyId, nos, { now = new Date(), rand = Math
   if (f.weakHit) log.push(`✦ 效果拔群${enemy.weakTag ? `｜${enemy.weakTag.replace(/[！!]+$/, '')}` : ''}！${enemy.weakHit}`);
   if (f.bond) log.push(`♡ ${f.bond.name}｜${effectText(f.bond)}${discovered ? '｜三人合照閃卡已收藏！' : ''}`);
   if (f.sideSkill && enemy.skill) log.push(...skillLines(enemy.skill, f.sideSkill, nos));
-  if (f.sideBonus?.n) log.push(`🏝️ 主場加成｜${SERIES[enemy.weak?.[0]]?.short || ''}居民 ${f.sideBonus.n} 位，戰力 +${Math.round(f.sideBonus.power * 100)}%`);
+  if (f.sideBonus?.n) log.push(`🏠 主場加成｜${SERIES[enemy.weak?.[0]]?.short || ''}居民 ${f.sideBonus.n} 位，戰力 +${Math.round(f.sideBonus.power * 100)}%`);
   if (f.plain?.n) log.push(`🍚 平凡加成｜N、R 居民 ${f.plain.n} 位，每位戰力 +${Math.round(f.plain.per * 100)}%`);
   for (const s of f.skills?.list || []) log.push(`✧ ${CHARACTERS[s.no].name}｜${s.name}：${s.text}`);
   if (f.food) { log.push(`🍳 ${CHARACTERS[f.food.no].name}吃過的料理發揮作用｜${buffText(f.food)}`); useFood(state, f.food); }

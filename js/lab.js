@@ -51,14 +51,14 @@ export function startBrew(state, recipeId, { now = Date.now(), busy = new Set() 
   ensureRecipes(state);
   if (labStatusFor(state, recipe.id, now)) return '這個配方已經在研究室調配中了。';
   const slot = freeSlot(state);
-  if (slot < 0) return labSlots(state) > 1 ? '研究室兩格都在調配，等其中一組完成再來吧。' : '研究室正在調配另一組，等她們完成再來吧。';
+  if (slot < 0) return labSlots(state) > 1 ? '研究室兩格都在調配，等其中一組完成再來吧。' : '研究室正在調配另一組，等他們調配完再來吧。';
   if (!recipe.members.every((no) => state.dex?.[no])) return '還沒遇見這組配方的兩位小湘。';
   if (!bondReady(state, recipe)) return `兩位的好感都要到 Lv.${recipe.bond}，才能一起放進研究室。`;
   if (!storyReady(state, recipe)) return '要先讀完深海綺譚的十二封信。';
   const inLab = new Set(labNos(state));
-  if (recipe.members.some((no) => inLab.has(no))) return '有一位小湘正在研究室調配另一組，等她完成再來吧。';
+  if (recipe.members.some((no) => inLab.has(no))) return '其中一位正在研究室調配另一組，等那邊完成再來吧。';
   const out = recipe.members.find((no) => busy.has(no));
-  if (out) return '有一位小湘正在出門或討伐，等她回來再放進研究室。';
+  if (out) return '其中一位正在出門或討伐，回來之後才能放進研究室。';
   const repeat = recipeDone(state, recipe), days = brewDays(state, recipe);
   state[LAB_KEYS[slot]] = { recipe: recipe.id, members: [...recipe.members], start: new Date(now).toISOString(), until: new Date(now + days * DAY_MS).toISOString(), days, ...(repeat ? { repeat: true } : {}) };
   return { recipe, slot, days, repeat };

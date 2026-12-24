@@ -487,7 +487,7 @@ const CHARACTER_TABLE = {
   'MO-010': { no: 'MO-010', name: '千機巧匠・德寶', rarity: 'SSR', line: '「可以做。但今日的內力已經用完了。」', image: 'mo-010-qianji-debao', series: 'studio', worldRole: '千機巧匠', quote: '可解天下千重機關，唯獨解不完掌櫃的需求。', special: true },
   'MO-011': { no: 'MO-011', name: '頁邊教主・湘寶', rarity: 'UR', line: '「寶寶！我突然有個小小的想法！」', image: 'mo-011-margin-chief', series: 'studio', worldRole: '頁邊教主', quote: '天下萬物皆可創造，唯獨待辦清單不可消滅。', special: true },
   // 此生護卿（湘 11/26 選 B、自己畫立繪）：海棠新娘小湘（117／MO-002）＋墨衣護衛・聞止水 的研究室配方雙人卡，不進任何蛋池。原稿 docs/event-001/residents/MO-012-cisheng-huqing.md
-  'MO-012': { no: 'MO-012', name: '此生護卿・湘與止水', rarity: 'UR', line: '止水：「站我身後。」小湘：「不要，我要站妳旁邊！」', image: 'mo-012-cisheng-huqing', series: 'mohen', worldRole: '此生護卿', quote: '不渡厄，不換命，妳情我願。' },
+  'MO-012': { no: 'MO-012', name: '此生護卿・湘與止水', rarity: 'UR', line: '止水：「站我身後。」小湘：「不要，我要站妳旁邊！」', image: 'mo-012-cisheng-huqing', series: 'mohen', pron: '她們', worldRole: '此生護卿', quote: '不渡厄，不換命，妳情我願。' },
   // 再接再厲小湘（原名落榜小湘，11/19 玩家許願改名）：湘研究所沒上時用暗號送給大家（考上就送 089 研究所小湘）。台詞：data/characters/academic-087-dialogue.json（皮寶暫編 087，實際 090）
   // 島嶼守望・小湘（湘 11/27 畫）：系列支線「島嶼不歸檔」五關全通的獎勵，不進任何蛋池。文案暫稿（德寶），皮寶可改。
   '118': { no: '118', name: '島嶼守望・小湘', rarity: 'SSR', line: '「這裡不是誰遺失的一頁。這裡是我們自己寫成的故事。」', image: 'siang-118-island-watch', series: 'county', sidePreview: '2026-12-05T12:00:00+08:00' },
@@ -608,7 +608,7 @@ const CHARACTER_TABLE = {
   '127': { no: '127', name: '紅絲帶・小湘', rarity: 'SSR', line: '「我們可以共享一張餐桌，也可以共享一個明天。」', image: 'siang-127-red-ribbon', series: 'memorial', special: true },
   // 異世・骰命之書《以龍之名》（湘 11/29，皮寶文案、湘畫）：DI-001 初生之翼・小龍＝走到 E13 孵化那一刻送（不進任何蛋池）；DI-002～009 封面八位職業卡。
   // 骰命之書 2026-12-01 00:00 正式開放（湘 11/30「推上去」）：sidePreview＝DICE_OPEN，時間到正式服就看得到。開放／內測時改這裡（見 js/dice.js DICE_OPEN_AT）。文案原稿 /mnt 專案資料夾 dice-book/copy/
-  'DI-001': { no: 'DI-001', name: '初生之翼・小龍', rarity: 'SSR', line: "「我剛剛出生，可以先抱抱我嗎？」", image: 'di-001-dragonling-v3', series: 'dice', worldRole: '古龍族・剛出生', quote: "牠出生以前，世界就已經替牠決定了無數種用途。牠出生以後，第一件想做的事情，只是活著。", special: true, sidePreview: DICE_OPEN },
+  'DI-001': { no: 'DI-001', name: '初生之翼・小龍', rarity: 'SSR', line: "「我剛剛出生，可以先抱抱我嗎？」", image: 'di-001-dragonling-v3', series: 'dice', pron: '牠', worldRole: '古龍族・剛出生', quote: "牠出生以前，世界就已經替牠決定了無數種用途。牠出生以後，第一件想做的事情，只是活著。", special: true, sidePreview: DICE_OPEN },
   'DI-002': { no: 'DI-002', name: '遊俠・聞止水', rarity: 'SSR', line: "「跟著我的腳印走。我確認過了，安全。」", image: 'di-002-wen-zhishui-ranger-v3', series: 'dice', origin: { id: 'wen-zhishui', world: '棲川市', role: '紀實攝影師' }, worldRole: '遊俠', quote: "她習慣觀察世界，而不是急著介入世界。", sidePreview: DICE_OPEN },
   'DI-003': { no: 'DI-003', name: '法師・徐汀云', rarity: 'SSR', line: "「魔法並不違背理性，只是我們還不知道它的規則。」", image: 'di-003-xu-tingyun-wizard-v3', series: 'dice', origin: { id: 'xu-tingyun', world: '棲川市', role: '犯罪與人類行為學者' }, worldRole: '法師', quote: "他依然相信理性。只是後來，他的每一份計畫裡，都多了一個需要認真考量的人。", he: true, sidePreview: DICE_OPEN },
   'DI-004': { no: 'DI-004', name: '死靈法師・游未遲', rarity: 'SSR', line: "「別急著死，我今天不想加班。」", image: 'di-004-you-weichi-necromancer-v3', series: 'dice', origin: { id: 'you-weichi', world: '棲川市', role: '法醫' }, worldRole: '死靈法師', quote: "他研究了那麼久的死亡，卻有一個始終不希望取得的研究樣本。", he: true, sidePreview: DICE_OPEN },

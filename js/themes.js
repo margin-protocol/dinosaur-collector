@@ -20,9 +20,11 @@ export const THEMES = [
   // 骰命之書 II《潮汐之下》（湘 12/11 選 A＋C）
   { id: 'mistharbor', name: '霧港燈火', caption: '霧汐鎮的港口，燈還亮著', color: '#151b24', locked: '化石小舖・200 化石', shop: true },
   { id: 'seawindow', name: '海底之窗', caption: 'Five for my friend beneath the sea', color: '#071820', locked: '化石小舖・200 化石', shop: true },
-  { id: 'yanyu', name: '煙雨渡口', caption: '江湖有盡，書頁無涯', color: '#eceee9', locked: '墨痕江湖・墨玉閣兌換' },
-  { id: 'noel', name: '雪夜小鎮', caption: '郵筒旁的燈，今晚也亮著', color: '#121a2b', locked: '冬日奇譚・冬日小舖兌換' },
+  { id: 'yanyu', name: '煙雨渡口', caption: '江湖有盡，書頁無涯', color: '#eceee9', locked: '墨痕江湖・墨玉閣兌換', over: '2026-12-10T00:00:00+08:00' },
+  { id: 'noel', name: '雪夜小鎮', caption: '郵筒旁的燈，今晚也亮著', color: '#121a2b', locked: '冬日奇譚・冬日小舖兌換', over: '2027-01-04T12:00:00+08:00' },
 ];
+// 活動主題：小舖關了（over）以後寫「活動已結束」，不要再叫人去兌換（MA-15）
+export const themeOver = (t, now = Date.now()) => Boolean(t?.over) && now >= Date.parse(t.over);
 export const validTheme = id => THEMES.some(theme => theme.id === id) ? id : 'lilac';
 // 存不進手機時（空間滿了、私密瀏覽），這次選的主題先記在記憶體，同一次開遊戲裡重開選色畫面或試穿結束都還是它（12/2）
 let sessionTheme = null;
@@ -65,7 +67,7 @@ export function setupThemes({ onOpen = () => {}, owned = () => new Set(), visibl
     for (const button of choices.children) {
       button.hidden = !visible(THEMES.find(t => t.id === button.dataset.palette));
       const active = button.dataset.palette === theme.id;
-      const lock = THEMES.find(t => t.id === button.dataset.palette)?.locked; const locked = Boolean(lock) && !have.has(button.dataset.palette);
+      const info = THEMES.find(t => t.id === button.dataset.palette); const lock = info?.locked && themeOver(info) ? `${info.locked.split('・')[0]}限定・活動已結束` : info?.locked; const locked = Boolean(lock) && !have.has(button.dataset.palette);
       button.classList.toggle('is-locked', locked); button.setAttribute('aria-disabled', String(locked));
       button.setAttribute('aria-pressed', String(active));
       button.querySelector('.theme-choice__state').textContent = active ? '✓ 使用中' : locked ? `🔒 ${lock}` : '點選套用';
@@ -75,7 +77,7 @@ export function setupThemes({ onOpen = () => {}, owned = () => new Set(), visibl
   choices.addEventListener('click', event => {
     const button = event.target.closest('[data-palette]'); if (!button) return;
     const id = validTheme(button.dataset.palette);
-    if (THEMES.find(t => t.id === id)?.locked && !owned().has(id)) { render(`「${THEMES.find(t => t.id === id).name}」要在${THEMES.find(t => t.id === id).locked}才能使用。`); return; }
+    if (THEMES.find(t => t.id === id)?.locked && !owned().has(id)) { const t = THEMES.find(x => x.id === id); render(themeOver(t) ? `「${t.name}」是${t.locked.split('・')[0]}的限定配色，活動已經結束了。` : `「${t.name}」要在${t.locked}才能使用。`); return; }
     selected = id;
     if (rememberTheme(id)) render(`已換成${THEMES.find(t => t.id === id).name}，下次回來也會記得。`);
     else render('已套用；目前無法儲存配色，下次開啟可能需要再選一次。');

@@ -20,7 +20,7 @@
 | 每日願望 | 每天三個願望（照片、小測驗、行動）；要拍照的願望都能按「現在不方便拍」（湘 12/23 選 A）：顏色類改成看看四周挑一個顏色，主題願望改成寫一句話（最多 30 字），能量、XP、一天三個、成長願望的計算都跟拍照一樣，走同一個 `completeDaily` | missions.js（畫面）、wishes.js（`LOOK_COLORS`／`lookAsk`／`lookReply`）、app.js `settleWish`、wish-copy.js、wish-presenter.js、wish-voice-*.js | wishes |
 | 願望印記 | 三個願望都完成拿一枚，集滿 3 枚換一顆願望蛋 | wish-egg.js | wishEgg |
 | 研究者等級／成長願望 | 等級、章節目標、領取已完成的願望 | progression.js | player |
-| 月簽到 | 7／14／21／28 天各有獎勵，28 天送星光蛋。12/23 起跟每日見面禮一次領完（首頁右邊的禮物、小恐龍的話、清單都走 app.js `collectGift`），領完小恐龍只問要不要轉轉盤，不自動轉 | checkin.js | checkin |
+| 月簽到 | （手機月份被調過再調回來，照 `checkin.prev` 記的那個月接著簽，12/24）7／14／21／28 天各有獎勵，28 天送星光蛋。12/23 起跟每日見面禮一次領完（首頁右邊的禮物、小恐龍的話、清單都走 app.js `collectGift`），領完小恐龍只問要不要轉轉盤，不自動轉 | checkin.js | checkin |
 | 今天的三件事（健檢 E15，湘 12/23 選 A 一句話） | 首頁標題下面一句話 `#today-strip`：一次提一件，前面三段線是照顧、冒險、故事，做過的會亮；三件都做完寫「今天到這裡就好」，下面接還想玩的下一件；點線段開清單 `#today-dialog`（三件在上面、其他能做的都在下面）。**首頁不寫還有幾件**。每一類做一件就好，做哪一件都算：照顧＝餵蛋、破殼、願望、摸摸、點她、餵布丁、煮菜；冒險＝出門、討伐出發、探索、骰命跑完一趟、讀完《潮汐之下》今天的第一章；故事＝讀紙條、頁外來信、看任何劇場（`epilogue.play`）、展開檔案館的一篇。挑哪一件：急的先（蛋可以破殼、有人回來、有戰報），其他每天換著挑，認識不到 5 位照順序帶，`spare` 沒別的才輪到。**新玩法要讓它出現在這裡：app.js `todayItems()` 加一筆，會往上加的累計數字放進 today.js `tally`，沒有數字的在做完時呼叫 `markToday`**。能量用完時，培育頁的大按鈕換成現在最近的一條路（`energyWay`：見面禮 → 成長願望可以領的 → 成就可以領的 → 今日願望 → 隨手收藏），都拿完了寫培養架每小時加多少 | today.js（規則）、today-ui.js（畫面）、css/today.css、app.js `todayItems`／`energyWay`；測試 tests/today.mjs、tests/today.cjs | today `{ date, base 當天第一次打開時的累計數字, mark 沒有數字的類別 }` |
 | 每週賓果 | 3×3 小任務，連成一線領獎 | bingo.js | bingo |
 | 小恐龍轉盤 | 每天 3 次，用能量押注轉盤 | wheel.js、dino.js | wheel、dino |

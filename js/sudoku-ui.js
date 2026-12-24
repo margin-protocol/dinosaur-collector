@@ -239,8 +239,8 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
     const p = play();
     const stars = r.book ? r.book.stars : r.stars || 0;
     const gifts = [];
-    if (r.reward) gifts.push({ icon: '⚡', text: `能量 +${r.reward}`, note: r.book ? '今天第一頁' : r.stars ? `地獄 ${r.stars} 星` : `${LEVELS[level].label}・第 ${q} 題` });
-    for (const g of r.book?.gifts || []) gifts.push({ icon: g.title ? '🏅' : g.wishEgg ? '🥚' : g.fossils ? '🦴' : '⚡', text: g.label, note: `集滿 ${g.stars}★` });
+    if (r.reward) gifts.push({ icon: '🔥', text: `能量 +${r.reward}`, note: r.book ? '今天第一頁' : r.stars ? `地獄 ${r.stars} 星` : `${LEVELS[level].label}・第 ${q} 題` });
+    for (const g of r.book?.gifts || []) gifts.push({ icon: g.title ? '🏅' : g.wishEgg ? '🥚' : g.fossils ? '🦴' : '🔥', text: g.label, note: `集滿 ${g.stars}★` });
     const ups = (r.bond || []).filter((x) => x.up?.length);
     const next = nextStep();
     const el = document.createElement('div'); el.id = 'sudoku-done'; el.className = 'sdk-done sdk-done--a'; // 湘 12/8 選 A 置中獎勵卡 el.setAttribute('role', 'status');

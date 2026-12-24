@@ -33,6 +33,5 @@ for (const no of Object.keys(SPECIAL)) real(no, 'SPECIAL');
 // ── 照名字判斷身分的名單：新居民上架後要補進去 ──
 const named = (re) => Object.values(CHARACTERS).filter((c) => re.test(c.name)).map((c) => c.no);
 { const miss = named(/ㄊㄧ/).filter((no) => !side.TI_FRIENDS.includes(no)); assert.deepEqual(miss, [], `「任何一版ㄊㄧ」漏了 ${miss.join('、')}（js/side.js TI_FRIENDS）`); }
-// 161 抱著爬爬的小湘算不算：12/24 等湘決定
-{ const miss = named(/守宮|蜥蜴|恐龍小湘|爬爬/).filter((no) => /^\d+$/.test(no) && CHARACTERS[no].series === 'animals' && no !== '161' && !side.ANIMAL_REPTILES.includes(no)); assert.deepEqual(miss, [], `爬蟲名單漏了 ${miss.join('、')}（js/side.js ANIMAL_REPTILES）`); }
+{ const miss = named(/守宮|蜥蜴|恐龍小湘|爬爬/).filter((no) => /^\d+$/.test(no) && CHARACTERS[no].series === 'animals' && !side.ANIMAL_REPTILES.includes(no)); assert.deepEqual(miss, [], `爬蟲名單漏了 ${miss.join('、')}（js/side.js ANIMAL_REPTILES）`); }
 console.log(`內容連結 PASS（${Object.keys(CHARACTERS).length} 位居民、${ALL_RECIPES.length} 個配方、${TEAM_BONDS.length} 組羈絆）`);

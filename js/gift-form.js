@@ -4,7 +4,7 @@
 import { MAX_REWARDS } from './gifts.js';
 
 const KINDS = [
-  { key: 'energy', label: '能量', icon: '⚡', max: 9999, quick: [100, 500], make: (n) => ({ type: 'energy', amount: n }) },
+  { key: 'energy', label: '能量', icon: '🔥', max: 9999, quick: [100, 500], make: (n) => ({ type: 'energy', amount: n }) },
   { key: 'fossils', label: '化石', icon: '🦴', max: 9999, quick: [10, 50], make: (n) => ({ type: 'fossils', amount: n }) },
   { key: 'badges', label: '討伐徽章', icon: '🛡️', max: 999, quick: [5, 20], make: (n) => ({ type: 'badges', amount: n }) },
 ];
