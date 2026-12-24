@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import * as xia from '../js/xia.js';
 import { existsSync, readFileSync } from 'node:fs';
-import { CHAPTERS, BROTHERS, DAILY_CAP, DECOR, DECOR_ORDER, DECOR_PHOTO, EXTRA_NAME, GROWN_ART, JOBS, KINDS, NPC_ART, PEOPLE, SCENES, STORIES } from '../js/xia-data.js';
+import { CHAPTERS, BROTHERS, DAILY_CAP, DECOR, DECOR_ORDER, DECOR_PHOTO, EXTRA_NAME, GROWN_ART, JOBS, KINDS, NPC_ART, PEOPLE, ROOM_LAYERS, SCENES, STORIES } from '../js/xia-data.js';
 import { CHARACTERS } from '../js/eggs.js';
 import { doneToday, restartToday } from '../js/today.js';
 import { FEATURES } from '../js/guide.js';
@@ -106,6 +106,18 @@ assert.equal(xia.buyDecor(s2, free, T(10)), '已經買過了。'); assert.equal(
 }
 // 買家具的視窗：每一樣在買得到的每個家宅階段都有圖
 for (const id of DECOR_ORDER) for (let lv = DECOR[id].house || 1; lv <= 4; lv += 1) { const f = DECOR_PHOTO[id]?.includes(lv) ? `photo-${id}-${lv}` : `item-${id}${id === 'name' ? `-${lv}` : ''}`; assert.ok(existsSync(new URL(`../assets/xia/${f}.webp`, import.meta.url)), `${DECOR[id].name} Lv.${lv} 要有圖 ${f}`); }
+// 房間裡疊的那一層：每個階段買得到的都有圖，圖的比例跟寫的位置要對得上（換了圖沒改位置，擺出來會歪）
+const sizeOf = (f) => { const b = readFileSync(new URL(`../${f}`, import.meta.url)); const k = b.toString('latin1', 12, 16);
+  if (k === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+  if (k === 'VP8L') { const n = b.readUInt32LE(21); return [1 + (n & 0x3fff), 1 + ((n >>> 14) & 0x3fff)]; }
+  return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff]; };
+for (const [lv, room] of Object.entries(ROOM_LAYERS)) {
+  for (const id of DECOR_ORDER) if ((DECOR[id].house || 1) <= lv) assert.ok(room.layers[id], `Lv.${lv} 房間裡要有${DECOR[id].name}`);
+  for (const [id, at] of [...Object.entries(room.layers), ...Object.entries(room.extra || {}).map(([k, e]) => [k, e.at])]) {
+    const f = `${room.dir}cut-${id}.webp`; assert.ok(existsSync(new URL(`../${f}`, import.meta.url)), `${f} 要在`); const [w, h] = sizeOf(f);
+    assert.ok(Math.abs((w / h) / ((at[2] * 3) / (at[3] * 4)) - 1) < 0.02, `${f} 是 ${w}×${h}，跟 ROOM_LAYERS 寫的寬高對不上`); }
+  for (const [id, base] of Object.entries(room.needs || {})) assert.ok(room.layers[id] && room.layers[base], `Lv.${lv} ${id} 要放在 ${base} 上面，兩樣都要有`);
+}
 assert.match(xia.buyDecor(s2, 'chandelier', T(10)), /要搬到夏氏宅邸/, 'Lv.3 才有的擺設，前面買不到');
 // 湘 12/22：每章三幕、約 30 句；舊擺設搬家後每級一句新的
 for (const ch of CHAPTERS) { assert.equal(ch.acts.length, 3, `第 ${ch.n} 章三幕`); assert.ok(ch.lines.length >= 30, `第 ${ch.n} 章至少 30 句`); }
