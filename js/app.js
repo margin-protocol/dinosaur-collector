@@ -5203,8 +5203,8 @@ function sidePvList() {
     { line: 'animals', src: 'assets/video/animals-pv.mp4', poster: 'assets/video/animals-pv-poster.jpg', card: 'assets/events/side/animals-key.webp', openMs: side.WEEKLY_ANCHOR, showMs: Date.parse('2026-12-09T00:00:00+08:00'), seal: '萬', when: '12/14（一）00:00 開放', go: '五關等你挑戰 · 本週支線' },
     // 天氣（湘 12/10 要入口卡）：萬物開跑那天起掛，測試服一直掛；湘 12/15 宣傳片（收藏目錄＋碎裂上色，44 秒）接上 → 開放前點了播預告
     { line: 'weather', src: 'assets/video/weather-pv.mp4', poster: 'assets/video/weather-pv-poster.jpg', card: 'assets/events/side/weather-key.webp', openMs: side.WEEKLY_ANCHOR + 7 * 24 * 3600e3, showMs: globalThis.__SIANG_TEST__ ? 0 : side.WEEKLY_ANCHOR, seal: '天', when: '12/21（一）00:00 開放', go: '五座收藏室等你解封' },
-    // 摯友《無名親屬》（湘 12/21 劇本）：testOnly 時只有測試服掛；沒圖、沒預告片先用印章字
-    { line: 'friends', card: 'assets/events/side/friends-cast.webp', openMs: side.WEEKLY_ANCHOR + 14 * 24 * 3600e3, showMs: globalThis.__SIANG_TEST__ ? 0 : side.WEEKLY_ANCHOR + 7 * 24 * 3600e3, seal: '親', when: '12/28（一）00:00 開放', go: '五場討伐，同一群居民' },
+    // 摯友《無名親屬》（湘 12/21 劇本）：12/25 宣傳片「寫在頁邊」（配樂 Dear Friends，50 秒）接上 → 開放前點了播預告
+    { line: 'friends', src: 'assets/video/friends-pv.mp4', poster: 'assets/video/friends-pv-poster.jpg', card: 'assets/events/side/friends-cast.webp', openMs: side.WEEKLY_ANCHOR + 14 * 24 * 3600e3, showMs: globalThis.__SIANG_TEST__ ? 0 : side.WEEKLY_ANCHOR + 7 * 24 * 3600e3, seal: '親', when: '12/28（一）00:00 開放', go: '五場討伐，同一群居民' },
     // 日常《今天沒什麼》（湘 12/22 主視覺）
     { line: 'daily', card: 'assets/events/side/daily-key.webp', openMs: side.WEEKLY_ANCHOR + 21 * 24 * 3600e3, showMs: globalThis.__SIANG_TEST__ ? 0 : side.WEEKLY_ANCHOR + 14 * 24 * 3600e3, seal: '日', when: '1/4（一）00:00 開放', go: '一通四十秒的電話' },
     { line: 'island', src: 'assets/video/island-pv.mp4', poster: 'assets/video/island-pv-poster.jpg', openMs: side.SIDE_OPEN_MS, showMs: 0, seal: '島', when: '12/5 中午 12:00 開放', go: '五位將軍等你挑戰 · 常駐', home: false }, // 湘 12/14：島嶼下了，首頁不再放入口（影片仍留在支線卡）
