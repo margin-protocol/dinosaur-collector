@@ -21,7 +21,9 @@ const LATIN = '"Cormorant Garamond",Georgia,serif';
 
 // info: { residents: [{ no, name, image }], met, total, level, rank, title, days, date }
 export async function drawShareCard(info) {
-  try { await document.fonts?.load?.(`500 40px ${SERIF}`); await document.fonts?.load?.(`600 40px ${LATIN}`); } catch {}
+  // 畫在圖上的字不會自己等字型：把會寫到的字都交代清楚，那幾個字的字型檔先到再畫
+  const words = ['頁間居民', '我的書頁', '書頁還在等第一位居民', '「」的書頁／位居民天的相遇研究者', '© 頁邊協定 Margin Protocol', info.title, info.rank, info.date, ...info.residents.map((r) => r.name)].join('');
+  try { await Promise.all([`400 40px ${SERIF}`, `500 40px ${SERIF}`, `600 40px ${LATIN}`].map((font) => document.fonts.load(font, words))); } catch {}
   const c = document.createElement('canvas'); c.width = CARD_W; c.height = CARD_H;
   const g = c.getContext('2d');
 

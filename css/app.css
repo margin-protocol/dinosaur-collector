@@ -106,6 +106,10 @@ body:not([data-view="home"]) .scene { filter: brightness(0.4); }
 .dex__count { margin: 0; text-align: center; font-family: var(--font-display); color: var(--rose-metal); letter-spacing: 0.2em; font-size: 14px; }
 .dex__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .dex__card { position: relative; overflow: hidden; padding: 10px 8px 12px; text-align: center; }
+/* 收過的卡比較花，幾百張全畫出來很吃手機：畫面外的先不畫，捲到附近才畫。高度是還沒畫過時的估計值（圖＋編號＋一行名字）。
+   還沒收的卡只是一個剪影，直接畫比較快（剛開始玩的人幾乎整頁都是）。
+   只給手機寬度：電腦和平板兩側看得到整頁的背景圖，卡片一畫出來、頁面高度跟著變一點，那張大圖就要整張重畫，捲起來反而卡 */
+@media (max-width: 480px) { .dex__card.is-owned { content-visibility: auto; contain-intrinsic-height: auto calc(min((100vw - 76px) / 3, 134.67px) + 8.2px + 1.35 * clamp(12px, 3.5vw, 14px)); } }
 .dex__img { width: 100%; aspect-ratio: 1; object-fit: contain; }
 .dex__img.is-locked { filter: brightness(0); opacity: 0.75; }
 .dex__no { display: flex; justify-content: center; align-items: baseline; gap: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--rose-metal); letter-spacing: 0.14em; }

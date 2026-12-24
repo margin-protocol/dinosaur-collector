@@ -5,7 +5,7 @@ import { CHARACTERS } from './eggs.js';
 const faceSrc = (no) => `assets/characters/${CHARACTERS[no].image}.webp`;
 // 每張立繪臉的位置（tools/sudoku-faces.py 算的 [中心 x, 中心 y, 邊長]，都是佔圖寬的比例）
 let FACES = {};
-fetch('data/sudoku-faces.json').then((r) => (r.ok ? r.json() : {})).then((j) => { FACES = j || {}; }).catch(() => {});
+const facesReady = fetch('data/sudoku-faces.json').then((r) => (r.ok ? r.json() : {})).then((j) => { FACES = j || {}; }).catch(() => {});
 function faceImg(no) {
   const im = document.createElement('img'); im.src = faceSrc(no); im.alt = ''; im.decoding = 'async';
   const [x, y, s] = FACES[CHARACTERS[no].image] || [0.5, 0.25, 0.42];
@@ -22,7 +22,6 @@ const LINES = {
 };
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const BOOK_LINES = ['咕咕：「這頁我出的，別說太簡單。」', '咕咕：「慢慢來，書不會跑掉。」', '咕咕：「填錯了我會在旁邊嘆氣，你自己小心。」'];
-export const sudokuOn = () => true; // 湘 12/8：直接上正式服
 
 export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, onOpenChange }) {
   const dlg = $('sudoku-dialog');
@@ -335,6 +334,7 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
   dlg.addEventListener('close', () => { $('sudoku-done')?.remove(); stopClock(); void saveTime().finally(() => { if (!dlg.open) { day = null; holdDay(null); } }); onOpenChange?.(); });
 
   return async function openSudoku() {
+    if (faceOn()) await facesReady; // 頭像模式：臉的位置到了再畫，才不會先歪一下
     day = todayKey(); holdDay(day);
     level = getState().sudoku?.level || level; q = firstOpen();
     if (tab === 'page') tab = 'book';

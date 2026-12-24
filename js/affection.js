@@ -2,7 +2,7 @@
 // 在首頁點她、摸摸頭、餵布丁（每位每天上限 15 點）、住在首頁、一起出門、重複孵到她都會增加。
 // 升級送獎勵，並解鎖新台詞、小故事；滿級在圖鑑變成閃亮卡。
 import { CHARACTERS } from './eggs.js';
-import { BOND_STORIES, BOND_LINES } from './bond-copy.js';
+import { later } from './later.js';
 
 export const LEVELS = [0, 15, 45, 90, 150]; // Lv.1～Lv.5 需要的累計點數（11/20 小湘廚房上線，從 0/10/30/60/100 放大 1.5 倍，舊存檔的點數同步 ×1.5）
 export const BOND_SCALE = 2; // 存檔裡記這個版本，舊點數只換算一次
@@ -63,7 +63,10 @@ const SERIES_TEXT = {
 const FALLBACK = SERIES_TEXT.daily;
 const fill = (text, no) => text.replaceAll('{name}', CHARACTERS[no]?.name || '小湘');
 
+// 每位居民自己的文案約 97 KB，開機時不載入（js/after-boot.js 會在首頁好了以後帶進來）；還沒到之前是系列的通用文案
+export const bondCopy = later('./bond-copy.js');
 export function bondText(no) {
+  const { BOND_STORIES = {}, BOND_LINES = {} } = bondCopy.now || {};
   const t = SERIES_TEXT[CHARACTERS[no]?.series] || FALLBACK;
   const lines = BOND_LINES[no] || {};
   return { 2: fill(lines[2] || t.lines[0], no), 3: fill(BOND_STORIES[no] || t.story, no), 4: fill(lines[4] || t.lines[1], no), 5: fill(lines[5] || t.lines[2], no) };
@@ -140,7 +143,7 @@ export function gain(state, no, kind, today, times = 1) {
     const r = LEVEL_REWARDS[lv] || {};
     if (r.energy) state.energy += r.energy;
     if (r.fossils) state.fossils = (state.fossils || 0) + r.fossils;
-    up.push({ level: lv, reward: r, unlock: UNLOCK_LABEL[lv], text: bondText(no)[lv] });
+    up.push({ level: lv, reward: r, unlock: UNLOCK_LABEL[lv] });
   }
   return { added: amount, level: after, up };
 }

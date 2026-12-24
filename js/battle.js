@@ -456,15 +456,17 @@ export function available(state, now = Date.now(), busy = new Set()) {
   return Object.keys(state.dex || {}).filter((no) => CHARACTERS[no] && !busy.has(no) && !(Date.parse(rest[no] || 0) > now));
 }
 
-// 最強隊伍（從可派的小湘裡挑）。選隊畫面每點一次就會問一次，所以：
+// 最強隊伍（從可派的小湘裡挑）。選隊畫面打開「最佳隊伍比較」就會問一次，所以：
 // 1. 跟上次一樣的關卡、名單、養成狀態就直接用上次的結果；2. 先估這一隊「最多能到多少」，比不過目前最好的就不細算（結果跟全部算一次相同，tests/compare-teams.mjs 會比對）
 let lastCompare = null;
 const compareKey = (state, enemyId, pool) => JSON.stringify([enemyId, enemyFor(state, enemyId), pool, pool.map((no) => [siangPower(state, no), metDays(state, no), state.kitchen?.buffs?.[no] || 0]), state.teamBonds?.unlocked, state.teamBonds?.runs, state.title?.buff, Object.values(state.events || {}).map((e) => e?.keepsakes), state.side?.ran]);
-export function compareTeams(state, enemyId, pool) {
+// 畫面用這個：比一小段就 yield 一次，中間可以讓畫面先動（js/team-ui.js）；要一次算完用下面的 compareTeams
+export function* compareTeamsInSteps(state, enemyId, pool) {
   const key = compareKey(state, enemyId, pool);
-  if (lastCompare?.key !== key) lastCompare = { key, result: findTeams(state, enemyId, pool) };
+  if (lastCompare?.key !== key) lastCompare = { key, result: yield* findTeams(state, enemyId, pool) };
   return lastCompare.result;
 }
+export function compareTeams(state, enemyId, pool) { const steps = compareTeamsInSteps(state, enemyId, pool); let r; do r = steps.next(); while (!r.done); return r.value; }
 const SKILL_MULT_MAX = 1.1; // 敵人規則被破解時最多的倍率（side.js skillEffect 的 smileFix）；以後有更高的要一起改
 const up2 = (v) => Math.ceil(v * 100 - 1e-6) / 100;
 // 一隊在這一關「最多」能到多少，給 findTeams 估上限用（只會高估，不會低估）。rule＝敵人規則對這一隊的影響，沒帶就先當作破解了
@@ -488,7 +490,7 @@ function teamCeiling(state, ctx, candidates) {
     return { total: Math.round(total * 10 + 1e-6) / 10, minutes: minutesOf(enemy, weak, 0, Math.max(x.foodSpeed, y.foodSpeed, z.foodSpeed) + up2(x.speed + y.speed + z.speed)) };
   };
 }
-function findTeams(state, enemyId, pool) {
+function* findTeams(state, enemyId, pool) {
   const ctx = teamCtx(state, enemyId); const { enemy, member } = ctx; const inPool = new Set(pool);
   const owned = [...inPool].filter((n) => state.dex?.[n] && CHARACTERS[n]).sort((a, b) => member(b).power - member(a).power);
   const buckets = new Map();
@@ -518,9 +520,12 @@ function findTeams(state, enemyId, pool) {
     const special = (trio) => trio.some((no) => bonds.get(no)?.some((rest) => rest.every((n) => trio.includes(n))));
     const ceiling = teamCeiling(state, ctx, candidates);
     const beats = (max) => max.total > strength.total || (fastest.chance === 1 ? max.total >= enemy.power && faster(max, fastest) : max.total >= enemy.power || faster(max, fastest));
-    for (let a = 0; a < candidates.length; a++) for (let b = a + 1; b < candidates.length; b++) for (let c = b + 1; c < candidates.length; c++) {
-      const hope = !strength || !fastest || beats(ceiling(a, b, c)); const trio = [candidates[a], candidates[b], candidates[c]];
-      if (special(trio) || (hope && (!strength || !fastest || !enemy.skill || beats(ceiling(a, b, c, ruleFor(state, trio, ctx)))))) add(trio);
+    for (let a = 0; a < candidates.length; a++) for (let b = a + 1; b < candidates.length; b++) {
+      for (let c = b + 1; c < candidates.length; c++) {
+        const hope = !strength || !fastest || beats(ceiling(a, b, c)); const trio = [candidates[a], candidates[b], candidates[c]];
+        if (special(trio) || (hope && (!strength || !fastest || !enemy.skill || beats(ceiling(a, b, c, ruleFor(state, trio, ctx)))))) add(trio);
+      }
+      yield;
     }
   }
   for (const bond of TEAM_BONDS) add(bond.nos);

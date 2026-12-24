@@ -1,7 +1,7 @@
 // 咕咕的故事檔案館：只「讀」現有存檔整理出要顯示的內容，自己不存任何東西。
 // 討伐 ← state.battle（stages / story / pages）；活動 ← state.events；支線 ← state.side；小湘 ← state.affection；旅行 ← state.errands。
 // 沒解鎖的內容只回傳 locked，不帶標題和內文，避免劇透。
-import { CHARACTERS } from './eggs.js';
+import { CHARACTERS, smallArt } from './eggs.js';
 import { ENEMIES, CHAPTERS, EXTRA_STAGES, SPECIAL_PAGES, unlocked } from './battle.js';
 import { guguOn, GUGU_PAGES } from './gugu.js';
 import { levelOf, bondText } from './affection.js';
@@ -97,7 +97,7 @@ export function sideArchive(state, nowMs) {
     const finale = past ? grown : Boolean(prog.doneAt);
     const parts = chapters.flatMap((c, i) => { const id = `side:${line.id}:${line.stages[i].id}`; return [{ id: `${id}:before`, open: c.before }, { id: `${id}:after`, open: c.after }]; });
     if (line.finale) parts.push({ id: `side:${line.id}:finale`, open: finale });
-    return { id: line.id, name: line.name, tagline: line.tagline, art: line.keyArt || line.scene, past, chapters, finale: line.finale ? { open: finale, title: finale ? line.finale.title : null } : null,
+    return { id: line.id, name: line.name, tagline: line.tagline, art: line.keyArt ? smallArt(line.keyArt) : line.scene, past, chapters, finale: line.finale ? { open: finale, title: finale ? line.finale.title : null } : null,
       parts, read: parts.filter((x) => x.open).length, total: parts.length,
       now: weeklyNow(nowMs)?.line?.id === line.id, nextMs: past ? null : nextTurnMs(line.id, nowMs) };
   };
@@ -126,7 +126,7 @@ export function eventArchive(state, nowMs, has = () => true) {
     const hidden = def.id !== STUDIO_EVENT ? [] : Object.entries(STUDIO_STORY).filter(([k]) => state.studioJh?.seen?.[k] && has(`studio:${k}`)).map(([k, s]) => ({ label: '茶肆', title: s.title, play: `studio:${k}` }));
     const parts = phases.flatMap((ph) => ph.chapters.flatMap((c) => c.parts)); const keep = all.length ? [...all.map((k) => k.id), 'complete'].filter(theater).length : 0;
     const read = parts.filter((x) => x.open).length + keepsakes.list.filter((k) => k.play).length + (keepsakes.complete ? 1 : 0) + hidden.length;
-    return { id: def.id, name: def.name.replace(/^異世・/, ''), title: def.subtitle, tagline: def.tagline, art: def.keyArt || '', over, state: sch.state, startMs: sch.startMs || 0, endMs: sch.battleEndMs || 0,
+    return { id: def.id, name: def.name.replace(/^異世・/, ''), title: def.subtitle, tagline: def.tagline, art: smallArt(def.keyArt || ''), over, state: sch.state, startMs: sch.startMs || 0, endMs: sch.battleEndMs || 0,
       phases, keepsakes, hidden, parts, read, total: parts.length + keep + hidden.length };
   };
   const list = Object.values(EVENT_DEFS).map(file).filter((e) => e.read || (!e.over && (e.state === 'battle' || e.state === 'shop')));

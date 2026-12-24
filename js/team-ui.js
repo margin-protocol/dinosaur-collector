@@ -61,11 +61,31 @@ export function presetActions({p,i,free,picked,name,onChoose,onSave,onDelete}){
   if(p)box.append(mini('清除',()=>onDelete(i)));
   return box;
 }
-export function renderTeamTools(host,{state,comparison,onChoose}){
-  const compare=el('details',null,'team-compare');compare.open=host.querySelector('.team-compare')?.open||false;compare.append(el('summary','最佳隊伍比較'),el('p','依目前可出發的角色與已發現的羈絆比較（勇者隊也會列出）。三星需戰力達對手 1.6 倍，僅在必勝時標示門檻。'));
-  const seen=new Set();for(const [label,t] of [['最高戰力',comparison.strength],['最快必勝',comparison.fastest],['勇者隊',comparison.heroes]]){if(!t)continue;const key=[...t.nos].sort().join();if(seen.has(key)&&label!=='勇者隊')continue;seen.add(key);
+// 最佳隊伍比較：收集多的玩家要比七萬多隊，手機要算一兩秒，所以點開才算；分成小段算，中間讓畫面先更新，不會卡住選隊
+async function inSlices(steps,wanted){
+  for(let until=performance.now()+8;;){
+    const r=steps.next();if(r.done)return r.value;
+    if(performance.now()<until)continue;
+    await new Promise(next=>setTimeout(next));if(!wanted())return null;until=performance.now()+8;
+  }
+}
+export function renderTeamTools(host,{state,compare,onChoose}){
+  const old=host.querySelector('.team-compare');
+  const box=el('details',null,'team-compare');box.open=old?.open||false;
+  box.append(el('summary','最佳隊伍比較'),el('p','依目前可出發的角色與已發現的羈絆比較（勇者隊也會列出）。三星需戰力達對手 1.6 倍，僅在必勝時標示門檻。'));
+  const list=el('div',null,'team-compare__rows');list.append(...(old?.open?old.querySelector('.team-compare__rows').childNodes:[el('p','正在比較隊伍…')]));box.append(list);
+  let run=null; // 開著的時候整頁重畫：先留著上一次的結果，算好再換，畫面不會跳
+  box.addEventListener('toggle',async()=>{
+    if(!box.open||run)return;
+    const mine=run={};const best=await inSlices(compare(),()=>box.open&&box.isConnected&&run===mine);
+    if(best)list.replaceChildren(...teamRows(state,best,onChoose));else run=null;
+  });
+  host.replaceChildren(box);
+}
+function teamRows(state,comparison,onChoose){
+  const rows=[],seen=new Set();for(const [label,t] of [['最高戰力',comparison.strength],['最快必勝',comparison.fastest],['勇者隊',comparison.heroes]]){if(!t)continue;const key=[...t.nos].sort().join();if(seen.has(key)&&label!=='勇者隊')continue;seen.add(key);
     const row=el('article',null,'team-compare-row');const heading=label==='最高戰力'&&comparison.fastest&&[...comparison.fastest.nos].sort().join()===key&&t.chance===1?'最高戰力／最快必勝':label;row.append(el('b',label==='最快必勝'&&t.chance<1?'最快候選（未保證勝利）':heading),el('p',t.nos.map(n=>CHARACTERS[n].name).join('、')),el('small',`約 ${t.minutes} 分鐘 · 戰力 ${t.total} · ${t.chance===1?`${t.stars} 星門檻達成`:`勝率約 ${Math.round(t.chance*100)}%`}`));
     if(t.bond)row.append(el('small',t.bond.id==='general'?effectText(t.bond):state.teamBonds?.unlocked[t.bond.id]?`${t.bond.name} · ${effectText(t.bond)}`:'未知的 LV5 默契正在共鳴'));
-    row.append(action('選用這一隊',()=>onChoose(t.nos)));compare.append(row);
-  }if(!comparison.strength)compare.append(el('p','目前沒有可以出發的小湘。'));host.replaceChildren(compare);
+    row.append(action('選用這一隊',()=>onChoose(t.nos)));rows.push(row);
+  }if(!comparison.strength)rows.push(el('p','目前沒有可以出發的小湘。'));return rows;
 }
