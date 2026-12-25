@@ -34,6 +34,9 @@ await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.clos
 await p.click('#open-eggs');await p.click('[data-cat="ordinary"]');await p.click('[data-odds="ordinary"]');await p.locator('#egg-odds[open]').waitFor();
 const odds=await p.textContent('#egg-odds-body');assert.match(odds,/SSR/);assert.match(odds,/原味小湘/);assert.match(odds,/？？？（No\.\d+）/);assert.match(odds,/沒出 SR 以上/);
 const sum=await p.evaluate(()=>[...document.querySelectorAll('.egg-odds__rarity span')].map(s=>parseFloat(s.textContent.match(/基本 ([\d.]+)%/)[1])).reduce((a,b)=>a+b));assert.ok(Math.abs(sum-100)<1.5,'稀有度加總約 100% '+sum);
+// 混池的蛋：說明和保底寫自己的世界，不能寫成別的活動（12/25 冬日蛋寫成墨痕江湖）
+const mixed=await p.evaluate(async()=>{const m=await import('/js/eggs.js');const out=[];for(const e of Object.values(m.EGGS).filter(e=>e.mix)){document.getElementById('egg-odds').close();await new Promise(r=>setTimeout(r,150));const b=document.createElement('button');b.dataset.odds=e.id;document.getElementById('egg-choices').append(b);b.click();b.remove();out.push({id:e.id,world:m.WORLDS[e.world].name,others:Object.values(m.WORLDS).map(w=>w.name).filter(n=>n!==m.WORLDS[e.world].name),text:document.querySelector('#egg-odds-body .residents-intro').textContent+document.querySelector('.egg-odds__luck').textContent});}return out;});
+assert.ok(mixed.length>=5);for(const x of mixed){assert.ok(x.text.includes(`其中「${x.world}」的居民合計 30%`)&&x.text.includes(`下一顆必定是「${x.world}」居民`),x.id+' 寫自己的世界：'+x.text);assert.ok(!x.others.some(n=>x.text.includes(n)),x.id+' 沒寫到別的世界：'+x.text);}
 if(process.env.SHOT)await p.screenshot({path:process.env.SHOT});
 await p.click('#close-egg-odds');await p.locator('#egg-picker[open]').waitFor();assert.equal(await p.textContent('#egg-picker-title'),'普通蛋','關掉機率表回到原本的分類');
 assert.equal(errs.length,0,errs.join('\n'));

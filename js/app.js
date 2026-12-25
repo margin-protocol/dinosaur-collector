@@ -1007,9 +1007,10 @@ function openEggOdds(id) {
   const mineTotal = Object.values(mine).reduce((a, b) => a + b, 0);
   const pct = (v) => { const x = v * 100; return x >= 10 ? `${x.toFixed(0)}%` : x >= 1 ? `${x.toFixed(1)}%` : `${x.toFixed(2)}%`; };
   const body = $('egg-odds-body');
-  const intro = el('p', 'residents-intro', `${egg.name}裡共有 ${Object.keys(pool).length} 位小湘。${egg.mix ? `其中墨痕江湖的居民合計 ${Math.round(egg.mix.share * 100)}%，其他小湘合計 ${Math.round((1 - egg.mix.share) * 100)}%。` : ''}「你現在」已經算進沒遇過的小湘 ×${NEW_FACE_TIMES}${Object.keys(pool).some(no => limitedTimes(no, egg, state.dex) > 1) ? '，限定居民還沒遇過的話再加倍' : ''}；蛋的個性、天氣和時間的加成另外算。`);
+  const world = WORLDS[egg.world]?.name || '活動'; // 混池的蛋各寫各的世界（12/25 湘抓到冬日蛋寫成墨痕江湖）
+  const intro = el('p', 'residents-intro', `${egg.name}裡共有 ${Object.keys(pool).length} 位居民。${egg.mix ? `其中「${world}」的居民合計 ${Math.round(egg.mix.share * 100)}%，其他居民合計 ${Math.round((1 - egg.mix.share) * 100)}%。` : ''}「你現在」已經算進沒遇過的居民 ×${NEW_FACE_TIMES}${Object.keys(pool).some(no => limitedTimes(no, egg, state.dex) > 1) ? '，限定居民還沒遇過的話再加倍' : ''}；蛋的個性、天氣和時間的加成另外算。`);
   const luck = el('div', 'egg-odds__luck');
-  if (egg.mix?.pity) luck.append(el('span', '', `沒出墨痕江湖居民 ${Math.min(state.mixStreak?.[egg.id] || 0, egg.mix.pity - 1)} / ${egg.mix.pity - 1}（到了下一顆必定是墨痕江湖居民）`));
+  if (egg.mix?.pity) luck.append(el('span', '', `沒出「${world}」居民 ${Math.min(state.mixStreak?.[egg.id] || 0, egg.mix.pity - 1)} / ${egg.mix.pity - 1}（到了下一顆必定是「${world}」居民）`));
   luck.append(el('span', '', `連續重複 ${Math.min(state.dupStreak || 0, DUP_PITY)} / ${DUP_PITY}（到了下一顆必定是新面孔）`), el('span', '', `沒出 SR 以上 ${Math.min(state.srStreak || 0, SR_PITY - 1)} / ${SR_PITY - 1}（到了下一顆必定 SR 以上）`));
   const sections = RARITY_ORDER.map(r => {
     const list = Object.keys(pool).filter(no => CHARACTERS[no]?.rarity === r);
