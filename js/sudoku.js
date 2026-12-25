@@ -1,6 +1,7 @@
 // 數獨小遊戲：題目產生（固定種子＝同一天大家同一題）與檢查。純函式，不碰畫面。
 import { CHARACTERS } from './eggs.js';
 import { gain as gainBond } from './affection.js';
+import { markToday } from './today.js';
 export const sudokuOn = () => true; // 湘 12/8：直接上正式服
 export const LEVELS = {
   easy: { label: '簡單', clues: 40 },
@@ -246,6 +247,7 @@ function finishIfSolved(state, level, date, play) {
   play.done = Date.now(); play.h = []; play.n = {};
   const t = state.sudoku.total;
   const lv = lvOf(level);
+  markToday(state, 'adventure'); // 今天的三件事：每日、練習、地獄、謎題本都算「冒險」（湘 12/25）
   t.solved += 1; t[lv] = (t[lv] | 0) + 1;
   const stars = isHell(lv) ? hellStars(play) : 0;
   if (!t.best[lv] || play.sec < t.best[lv]) t.best[lv] = play.sec;

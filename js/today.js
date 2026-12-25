@@ -1,5 +1,5 @@
 // 今天的三件事（12/22 健檢 E15）：首頁不寫「還有 13 件事」，只挑三件：一件照顧、一件冒險、一件故事。
-// 當天做過同一類的任何一件就算完成；三件都完成就寫「今天到這裡就好」，旁邊接著寫下一件可以玩的。
+// 當天做過同一類的任何一件就算完成；三件都完成就寫「如果還想玩 >」（點了開清單），下面接著寫下一件可以玩的。
 // 這裡只管「今天做過沒有」和「挑哪一件」。有哪些事、點了去哪裡在 app.js todayItems()，畫面在 js/today-ui.js。測試 tests/today.mjs
 import { todayKey } from './wishes.js';
 
@@ -24,7 +24,7 @@ export function ensureToday(s, date = todayKey()) {
     : { date, base: tally(s), mark: [] };
   return s.today;
 }
-// 新玩家走完第一次的流程：剛剛那些不算，三件事從這裡開始（不然一孵出第一位就寫「今天到這裡就好」）
+// 新玩家走完第一次的流程：剛剛那些不算，三件事從這裡開始（不然一孵出第一位三件就都亮了）
 export function restartToday(s, date = todayKey()) { s.today = { date, base: tally(s), mark: [] }; }
 // 沒有累計數字的事（看劇場、重讀檔案館）做了就直接記一筆
 export function markToday(s, kind) { const t = ensureToday(s); if (KINDS.includes(kind) && !t.mark.includes(kind)) t.mark.push(kind); }

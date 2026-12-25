@@ -3,7 +3,7 @@ import { KIND_NAME } from './today.js';
 
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; if (tag === 'button') n.type = 'button'; return n; };
 const arrow = () => { const i = el('i', 'today-arrow'); i.setAttribute('aria-hidden', 'true'); return i; };
-const REST = '今天到這裡就好';
+const MORE = '如果還想玩'; // 湘 12/25：原本寫「今天到這裡就好」，像在叫人收工
 
 // 三段進度線：照顧、冒險、故事，做過的那段會亮
 function bar(three) { const b = el('span', 'today-bar'); b.setAttribute('aria-hidden', 'true'); b.append(...three.map((x) => el('i', x.done ? 'is-done' : ''))); return b; }
@@ -19,9 +19,9 @@ export function createToday({ host, dialog, onOpen }) {
   function strip({ three, finished, lead }) {
     const see = all(bar(three)); see.setAttribute('aria-label', `今天的三件事，${spoken(three)}。看全部`);
     const line = el('div', 'today-line'); line.append(see);
-    if (finished) { const rest = el('button', 'today-rest', REST); rest.addEventListener('click', openList); line.append(rest); }
+    if (finished) { const rest = el('button', 'today-rest'); rest.append(el('span', '', MORE), arrow()); rest.addEventListener('click', openList); line.append(rest); }
     else if (lead) line.append(go(lead, 'today-go', el('small', '', KIND_NAME[lead.kind]), el('span', '', lead.label)));
-    return [line, ...(finished && lead ? [go(lead, 'today-more', el('small', '', '還想玩'), el('span', '', lead.label))] : [])];
+    return [line, ...(finished && lead ? [go(lead, 'today-more', el('span', '', lead.label))] : [])];
   }
 
   // 清單：三件排在最上面，做過的打勾；下面是其他也可以做的

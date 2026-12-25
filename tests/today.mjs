@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { KINDS, tally, ensureToday, restartToday, markToday, doneToday, threeOf } from '../js/today.js';
 import { hydrateProgression } from '../js/progression.js';
+import { todayKey } from '../js/wishes.js';
+import { ensureSudoku, openPage, playOf, puzzleOf, enter } from '../js/sudoku.js';
 
 const DAY = '2026-12-23', NEXT = '2026-12-24';
 const none = { care: false, adventure: false, story: false };
@@ -18,6 +20,13 @@ for (const [kind, what, act] of [
 ]) {
   const s = start(); assert.deepEqual(doneToday(s, DAY), none, '剛打開什麼都還沒做'); act(s);
   assert.deepEqual(doneToday(s, DAY), { ...none, [kind]: true }, `${what}算${kind}`);
+}
+// 解完數獨算冒險（每日題、謎題本都算），填到一半不算
+for (const level of ['easy1', 'book']) {
+  const s = start(); s.today.date = todayKey(); const day = todayKey(); ensureSudoku(s, day); if (level === 'book') openPage(s, 1, day);
+  const { solution } = puzzleOf(playOf(s, level, day), level); const blanks = [...playOf(s, level, day).g].flatMap((ch, i) => (ch === '0' ? [i] : [])); const last = blanks.pop();
+  for (const i of blanks) enter(s, level, day, i, solution[i], 1);
+  assert.deepEqual(doneToday(s, day), none, '還差一格不算'); assert.equal(enter(s, level, day, last, solution[last], 1).solved, true); assert.deepEqual(doneToday(s, day), { ...none, adventure: true }, `${level} 解完算冒險`);
 }
 // 昨天做過的不算今天；同一天再打開不會重算；換日換新的
 { const s = start(); s.player.stats.fed += 30; ensureToday(s, DAY); assert.equal(doneToday(s, DAY).care, true, '同一天重開，做過的還在');

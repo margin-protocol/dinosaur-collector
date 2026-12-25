@@ -45,9 +45,9 @@ const KEY = 'siang-collector:v1', W = Number(process.env.W || 390), H = Number(p
   await p.locator('#daily-gift').click(); await p.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).energy === 30, KEY); let s = await save(p); assert.equal(s.checkin.days.length, 1); assert.match(await p.locator('#toast').innerText(), /^見面禮 \+30 能量$/, '月簽到還沒打開：不提簽到，可是照樣算一天'); assert.equal(await p.locator('#daily-gift').isVisible(), false);
   // 有能量了：餵蛋算「照顧」，那一段亮起來，首頁換下一件
   await p.locator('#enter-incubator').click(); await p.locator('#feed-all').click(); await p.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).energy === 0, KEY); await calm(p); await p.waitForTimeout(250); assert.equal(await lit(p), '101'); assert.match(await strip(p), /冒險 派一位居民出門/);
-  // 派她出門算「冒險」；三件都做完：寫今天到這裡就好，旁邊接下一件
+  // 派她出門算「冒險」；三件都做完：寫如果還想玩，下面接下一件
   await p.evaluate(async () => { const { updateState } = await import('/js/state.js'); const { depart } = await import('/js/errands.js'); await updateState((c) => depart(c, { place: 'conv', nos: ['001'] })); }); await p.reload(); await p.waitForTimeout(500);
-  assert.equal(await lit(p), '111'); assert.match(await strip(p), /^今天到這裡就好 還想玩 .+/); await p.locator('#today-strip .today-rest').click(); await p.locator('#today-dialog[open]').waitFor(); assert.match(await p.locator('#today-intro').innerText(), /三件都做過了/); await p.keyboard.press('Escape'); await p.context().close();
+  assert.equal(await lit(p), '111'); assert.match(await strip(p), /^如果還想玩 .+/); await p.locator('#today-strip .today-rest').click(); await p.locator('#today-dialog[open]').waitFor(); assert.match(await p.locator('#today-intro').innerText(), /三件都做過了/); await p.keyboard.press('Escape'); await p.context().close();
 
   // ── 隔天打開：三段重新開始
   p = await open(1, "s.today = { date: '2026-12-01', base: { care: 0, adventure: 0, story: 0 }, mark: ['care', 'adventure', 'story'] };"); assert.equal(await lit(p), '000'); await p.context().close();
@@ -57,7 +57,7 @@ const KEY = 'siang-collector:v1', W = Number(process.env.W || 390), H = Number(p
   p = await open(3, "const t = (h) => new Date(Date.now() - h * 36e5).toISOString(); s.errands = { ...(s.errands || {}), active: [{ id: 'x1', place: 'conv', nos: ['003'], at: t(3), until: t(2), loot: { energy: 5, fossils: 1 } }], departed: 1 };"); assert.match(await strip(p), /冒險 有人從外面回來了/); await p.context().close();
 
   // ── 玩了一陣子：點開看得到完整清單，每一件都有地方去
-  p = await open(8, "s.energy = 60; s.battle = { ...(s.battle || {}) };"); await list(p); const all = await p.locator('#today-dialog .today-item b').allTextContents(); for (const x of ['轉一次小恐龍轉盤', '討伐野生小怪', '幫蛋保溫', '翻開《以龍之名》', '撿今天的瓶中信']) assert.ok(all.includes(x), `清單少了「${x}」：${all}`);
+  p = await open(8, "s.energy = 60; s.battle = { ...(s.battle || {}) };"); await list(p); const all = await p.locator('#today-dialog .today-item b').allTextContents(); for (const x of ['轉一次小恐龍轉盤', '討伐野生小怪', '幫蛋保溫', '翻開《以龍之名》', '撿今天的瓶中信', '解一題數獨']) assert.ok(all.includes(x), `清單少了「${x}」：${all}`);
   for (const [i, name] of all.entries()) { if (name === '探索附近') continue; // 會問定位，另外一支測（tests/explore.cjs）
     if (!(await p.locator('#today-dialog[open]').count())) await list(p); const before = await save(p); const row = p.locator('#today-dialog .today-item', { has: p.locator('b', { hasText: name }) }).first(); if (!(await row.count())) continue; await row.click(); await p.waitForTimeout(250);
     const where = await at(p); const moved = where !== 'home' || (await save(p)).energy !== before.energy || /摸摸/.test(name); assert.ok(moved, `「${name}」點了沒有反應（${where}）`); await calm(p); void i; }

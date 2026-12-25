@@ -100,7 +100,7 @@ import { IS_TEST, TEST_EVENT_HOURS_IN } from './test-server.js';
 if (IS_TEST) for (const def of Object.values(events.EVENT_DEFS)) if (def.start || def.testStart) def.start = new Date(Date.now() - (def.testHoursIn ?? TEST_EVENT_HOURS_IN) * 3600e3).toISOString(); // testStart：還沒排正式時間的活動，測試服照樣開
 try { if (navigator.webdriver) for (const id of Object.keys(events.EVENT_DEFS)) { const v = localStorage.getItem(`siang-collector:test-event-start:${id}`); if (v) { events.EVENT_DEFS[id].start = v === 'null' ? null : v; events.EVENT_DEFS[id].retired = false; } } } catch {}
 import { SEGMENTS, STAKES, WHEEL_SPINS, spin as spinWheel, spinsLeft } from './wheel.js';
-import { sudokuOn } from './sudoku.js';
+import { sudokuOn, dailyDone, DAILY_Q } from './sudoku.js';
 import { nextBottle, oceanSub } from './ocean.js';
 import { levelOf, gain as gainBond, homeTick, bondInfo, bondText, bondCopy, LEVELS, MAX_LEVEL, UNLOCK_LABEL, DAILY_CAP, GAIN as BOND_GAIN, describeLevelReward, cookLeft, COOK_CAP, capLeft, capLeftAll } from './affection.js';
 import { noteTogether, tripEntry, pickRecall, markRecalled, relayLine, togetherRows } from './together.js';
@@ -7450,6 +7450,7 @@ function todayItems() {
   if (owned && state.bonus?.explored !== today) add('adventure', 'explore', '探索附近', '每天第一次會送一顆蛋', () => { showView('home'); $('explore').click(); });
   if (owned >= DICE_TEAM && diceOn(state) && diceStoryOpen()) { const tix = diceTixLeft(state); if (tix > 0 && tix !== Infinity) add('adventure', 'dice', '翻開《以龍之名》', `冒險卷還有 ${tix} 張，開放到 12/31`, () => showView('dice')); }
   if (tideOn() && owned && state.tide?.eggDay !== today) add('adventure', 'tide', '翻開《潮汐之下》', '今天讀完第一章，送一顆潮汐蛋', () => showView('tide'));
+  if (on('sudoku') && sudokuOn()) { const left = DAILY_Q - dailyDone(state, today); if (left > 0) add('adventure', 'sudoku', '解一題數獨', `今天還有 ${left} 題，解完送能量`, () => openSudoku()); }
   // 夏宅：照顧＝叫回家吃飯（白天沒別的事才提）、冒險＝打工、故事＝今天家裡的事
   const xs = xiaHome(state); const toXia = (tab) => () => { showView('xia'); if (tab) void xiaBook.update((book) => book.open(tab)); };
   if (xs.started) {
