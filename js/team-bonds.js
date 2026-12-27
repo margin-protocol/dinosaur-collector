@@ -1,6 +1,7 @@
 // LV5 隱藏羈絆：每個收藏版本只參與一組；power 是取代通用 +10% 的隊伍倍率。
 import { CHARACTERS } from './eggs.js';
 import { LEVELS } from './affection.js';
+import { FIRST_STORIES } from './team-bonds-v1-stories.js';
 import { SECOND_BONDS } from './team-bonds-v2.js';
 import { THIRD_BONDS } from './team-bonds-v3.js';
 export const TEAM_BONDS = [
@@ -20,6 +21,7 @@ export const TEAM_BONDS = [
   ...SECOND_BONDS,
   ...THIRD_BONDS,
 ];
+for (const b of TEAM_BONDS) if (FIRST_STORIES[b.id]) b.story = FIRST_STORIES[b.id];
 export const BOND_ALBUMS = [
   {id:'v1',name:'第一輯・一起長大的默契'},
   {id:'v2-daily',name:'第二輯・小湘日常'},

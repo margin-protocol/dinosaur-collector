@@ -849,6 +849,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .bond-lightbox { width:min(94vw,960px); padding:20px; background:var(--t-panel); color:var(--t-text); }
 .bond-lightbox__heading { position:sticky; top:-20px; z-index:2; background:var(--t-panel); padding:8px 0; }
 .bond-lightbox .close-button { flex:none; min-width:44px; min-height:44px; }
+.bond-lightbox .bond-lightbox__new { width:fit-content; margin:0 auto 10px; padding:3px 14px; border-radius:99px; font-size:12.5px; line-height:1.6; color:var(--t-text, var(--rose-light)); border:1px solid var(--rose-metal); }
 .bond-lightbox__heading h2 { font-size:clamp(18px,5vw,26px); overflow-wrap:anywhere; }
 .bond-lightbox__image .bond-story-art { display:block; width:100%; height:auto; border-radius:10px; }
 .bond-lightbox__image .bond-story-art.is-top { aspect-ratio:1072/940; object-fit:cover; object-position:top; } /* 第五章插畫下半張是寫字用的紙，只看上半張 */

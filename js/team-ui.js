@@ -8,6 +8,8 @@ const action=(text,fn)=>{const b=el('button',text,'btn btn--quiet');b.type='butt
 let atlasTab='bond';
 let selectedAlbum='all';
 export const atlasSummary=(state)=>{const known=state.teamBonds?.unlocked||{};return `羈絆合照 ${TEAM_BONDS.filter(b=>known[b.id]).length} / ${TEAM_BONDS.length} · 特別插畫 ${cgCount(state)} / ${CG_TOTAL}`;};
+// 解鎖小卡的「去看」用：翻到指定的分頁
+export function setAtlasTab(id){atlasTab=id;}
 export function renderAtlas(host,state){
   const known=state.teamBonds?.unlocked||{};
   const tabs=el('div',null,'collection-tabs');tabs.setAttribute('role','tablist');
@@ -47,7 +49,7 @@ export function renderAtlas(host,state){
   select.onchange=()=>{selectedAlbum=select.value;fillBonds();};fillBonds();bondPane.append(pages);
   // 特別插畫（湘 12/1 選 B）：主線尾聲插畫＋活動插畫，不算羈絆、沒有加成（js/cg-gallery.js）
   cgPane.append(el('p','主線故事和活動裡的特別插畫。打倒每章 Boss、看完活動劇場就會收進來，點一下放大。'));
-  for(const g of CG_GROUPS){const got=g.got(state);const card=el('article',null,'team-bond-card cg-card');card.append(el('small',got?`已收藏 ${g.items.length} 張`:'尚未收藏'),el('h3',got?g.name:'未揭曉的插畫'),el('p',g.clue));
+  for(const g of CG_GROUPS){const got=g.got(state);const card=el('article',null,'team-bond-card cg-card');card.dataset.cgId=g.id;card.append(el('small',got?`已收藏 ${g.items.length} 張`:'尚未收藏'),el('h3',got?g.name:'未揭曉的插畫'),el('p',g.clue));
     if(got){const grid=el('div',null,'cg-grid');for(const it of g.items){const b=el('button',null,'cg-thumb');b.type='button';b.setAttribute('aria-label',`放大${g.name}的插畫`);b.setAttribute('aria-haspopup','dialog');const img=el('img');img.dataset.src=it.thumb||it.src;img.alt='';img.loading='eager';b.append(img);b.onclick=()=>openBondPhoto({id:it.id,name:g.name,cast:g.cast||'',nos:[]},b);grid.append(b);}card.append(grid);}
     cgPane.append(card);}
   host.replaceChildren(tabs,bondPane,cgPane);show();

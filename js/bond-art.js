@@ -34,20 +34,21 @@ function getViewer(){
  if(viewer)return viewer;
  viewer=document.createElement('dialog');viewer.id='bond-photo-viewer';viewer.className='residents-dialog sheet bond-lightbox';viewer.setAttribute('aria-labelledby','bond-photo-title');
  const heading=document.createElement('div');heading.className='drawer-heading bond-lightbox__heading';const title=document.createElement('h2');title.id='bond-photo-title';const close=document.createElement('button');close.type='button';close.className='close-button';close.setAttribute('aria-label','關閉羈絆合照');close.textContent='×';close.onclick=()=>viewer.close();heading.append(title,close);
+ const fresh=document.createElement('p');fresh.className='bond-lightbox__new';fresh.hidden=true;
  const image=document.createElement('div');image.className='bond-lightbox__image';const caption=document.createElement('p');caption.id='bond-photo-caption';const members=document.createElement('p');members.className='bond-lightbox__members';const story=document.createElement('section');story.className='bond-photo-story';story.hidden=true;story.setAttribute('aria-label','合照小故事');
  const line=document.createElement('p');line.className='bond-photo-story__line';line.setAttribute('aria-live','polite');
  const progress=document.createElement('small');progress.className='bond-photo-story__progress';const next=document.createElement('button');next.type='button';next.className='btn';
  const skip=document.createElement('button');skip.type='button';skip.className='btn btn--quiet';skip.textContent='直接看合照';
  const actions=document.createElement('div');actions.className='bond-photo-story__actions';actions.append(next,skip);story.append(line,progress,actions);
  const replay=document.createElement('button');replay.type='button';replay.className='btn btn--quiet bond-photo-replay';replay.textContent='重看合照小故事';replay.hidden=true;
- viewer.append(heading,image,story,caption,members,replay);
+ viewer.append(heading,fresh,image,story,caption,members,replay);
  viewer.addEventListener('close',()=>{image.replaceChildren();story.hidden=true;replay.onclick=null;if(opener?.isConnected)opener.focus({preventScroll:true});});
  viewer.addEventListener('click',e=>{if(e.target!==viewer)return;const r=viewer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)viewer.close();});
  document.body.append(viewer);return viewer;
 }
 export function openBondPhoto(bond,button){
  const dialog=getViewer();opener=button;
- dialog.querySelector('h2').textContent=bond.name;
+ dialog.querySelector('h2').textContent=bond.name;dialog.querySelector('.bond-lightbox__new').hidden=true;
  dialog.querySelector('.bond-lightbox__image').replaceChildren(bondImage(bond,{lazy:false}));
  dialog.querySelector('#bond-photo-caption').textContent=BOND_ART[bond.id]?.caption || bond.clue;
  dialog.querySelector('.bond-lightbox__members').textContent=bond.cast||bond.nos.map(n=>CHARACTERS[n].name).join(' · ');
@@ -64,5 +65,6 @@ function startStory(dialog,bond){
  next.onclick=()=>{if(index<bond.story.length-1){index++;draw();}else finish();};skip.onclick=finish;
  box.hidden=false;dialog.querySelector('#bond-photo-caption').hidden=true;dialog.querySelector('.bond-photo-replay').hidden=true;draw();next.focus({preventScroll:true});
 }
-export function openBondStory(bond,button){openBondPhoto(bond,button);if(bond.story?.length)startStory(getViewer(),bond);}
+// note：剛解鎖時寫在合照上面的提示（湘 12/27）
+export function openBondStory(bond,button,note=''){openBondPhoto(bond,button);const fresh=getViewer().querySelector('.bond-lightbox__new');fresh.textContent=note;fresh.hidden=!note;if(bond.story?.length)startStory(getViewer(),bond);}
 export function bondPhotoButton(bond){const photo=document.createElement('button');photo.type='button';photo.className='team-bond-photo';photo.dataset.bondArt=bond.id;photo.setAttribute('aria-label',`查看${bond.name}${bond.cast?'紀念插畫':'三人合照閃卡'}`);photo.setAttribute('aria-haspopup','dialog');photo.append(bondImage(bond,{thumb:true}));const label=document.createElement('span');label.className='bond-photo-action';label.textContent=bond.cast?'查看完整插畫 ↗':'查看完整合照 ↗';photo.append(label);photo.onclick=()=>openBondPhoto(bond,photo);return photo;}

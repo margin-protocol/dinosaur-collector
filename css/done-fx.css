@@ -11,6 +11,11 @@
 .dfx-card__halo { position: absolute; inset: 8px; border-radius: 50%; background: radial-gradient(circle, #ffe7cf66 0%, #ffd9c42e 40%, transparent 70%); }
 .dfx-card__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 10px #00000055); }
 .dfx-card__icon { position: absolute; inset: 0; display: grid; place-items: center; font-size: 76px; filter: drop-shadow(0 6px 12px #00000066); }
+/* 特別插畫：圖是整張畫面，像一張剛洗好的相片 */
+.dfx-card.is-cg .dfx-card__stage { width: 232px; height: 184px; margin-top: 12px; }
+.dfx-card.is-cg .dfx-card__img { inset: 6px 10px; width: calc(100% - 20px); height: calc(100% - 12px); box-sizing: border-box; padding: 6px 6px 16px; background: #fbf3ec; border-radius: 4px;
+  object-fit: cover; filter: none; box-shadow: 0 8px 18px #00000066; rotate: -2deg; }
+.dfx-card.is-cg .dfx-card__img { object-position: 50% 20%; }
 .dfx-card__sp { position: absolute; color: #ffe3c2; font-style: normal; font-size: 14px; text-shadow: 0 0 8px #ffd9c4; }
 .dfx-card__sp.s1 { left: 6px; top: 30px; } .dfx-card__sp.s2 { right: 4px; top: 54px; font-size: 18px; } .dfx-card__sp.s3 { right: 26px; bottom: 14px; font-size: 11px; }
 .dfx-card__tag { display: inline-block; margin-top: 2px; padding: 2px 10px; border-radius: 99px; font: 600 11px/1.6 var(--font-mono); letter-spacing: .12em;

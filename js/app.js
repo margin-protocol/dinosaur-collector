@@ -23,8 +23,9 @@ import { buildMainStories, MAIN_THEATER_LIVE } from './main-story-theater.js';
 buildMainStories();
 import { buildPocketStories } from './pocket-theater.js';
 buildPocketStories();
-import { renderAtlas, renderTeamTools, presetActions } from './team-ui.js';
+import { renderAtlas, renderTeamTools, presetActions, setAtlasTab } from './team-ui.js';
 import { openBondStory } from './bond-art.js';
+import { CG_GROUPS } from './cg-gallery.js';
 import { TEAM_BONDS, savePreset, ensureTeamBonds, effectText, teamBond } from './team-bonds.js';
 import { featureIcon } from './ui-icons.js';
 import { createToast } from './toast.js';
@@ -2473,8 +2474,7 @@ const ribbonTable = ribbon.initRibbonTable({
 });
 $('chapter-epilogue').addEventListener('epilogue-end', async (e) => {
   if (e.detail?.chapter !== 'ribbon-day' || state.ribbon?.cg) return;
-  const t = await updateState(current => ribbon.grantCg(current)); state = t.state; renderAll();
-  if (t.result) toast('紀念插畫《故事牆上的七張紙條》收進了討伐的「隱藏羈絆圖鑑」');
+  const t = await updateState(current => ribbon.grantCg(current)); state = t.state; renderAll(); // 收進特別插畫的提示：setupDoneFx 那段比對存檔後會跳
 });
 function checkDevteam() {
   if (devteamBusy || !state.seenIntro) return;
@@ -4436,13 +4436,15 @@ onSave(() => queueTimerSync(loadState));
 // 收到蛋的提示（湘 11/28）：任何地方發了蛋都會跳出來，並在「研究者手記／培育／選擇蛋」標新蛋數
 const EGG_NOTICE_STYLE = globalThis.__EGG_STYLE || (() => { try { return localStorage.getItem('siang-collector:egg-style') || 'a'; } catch { return 'a'; } })();
 // 完成時刻的回饋（湘 12/6）：圖鑑新登錄、拿到稱號跳 A 小卡；研究者升級蓋 B 章（成就在 renderAchievementBadge）
+// 12/27 湘「解鎖圖鑑的話跳個提示」：特別插畫也跳 A 小卡。羈絆合照不在這裡：出發那一刻直接打開合照演小劇情（goBattle）
 // 每次存檔後比對：開遊戲時記基準，只提示這次玩的時候發生的；一次多一大堆（雲端換存檔、測試服全滿存檔）不跳
 // 副本裡（選隊、遭遇、終局）也先排隊，回到封面或離開副本才跳（12/22 健檢 E2，湘選做）。只管完成時刻的卡片，popupBusy 不動：等新功能、好感升級那些只試幾十次，算忙會漏掉
 const IN_RUN = { dice: '.dice-cover', qh: '.qh-cover', tide: '.tide-cover' };
 const inRun = () => { const view = document.body.dataset.view; return Boolean(IN_RUN[view]) && !document.querySelector(`.view--${view} ${IN_RUN[view]}`); };
 setupDoneFx({ busy: () => popupBusy() || inRun() });
 {
-  const snap = s => ({ dex: new Set(Object.keys(s.dex || {})), titles: new Set(titles.ownedTitles(s).filter(t => t.owned).map(t => t.key)), lv: playerLevel(s) });
+  const snap = s => ({ dex: new Set(Object.keys(s.dex || {})), titles: new Set(titles.ownedTitles(s).filter(t => t.owned).map(t => t.key)), lv: playerLevel(s),
+    cgs: new Set(CG_GROUPS.filter(g => g.got(s)).map(g => g.id)) });
   let base = null; let timer = 0;
   try { base = snap(loadState()); } catch {}
   onSave(() => { clearTimeout(timer); timer = setTimeout(() => {
@@ -4453,13 +4455,20 @@ setupDoneFx({ busy: () => popupBusy() || inRun() });
     const newDex = [...now.dex].filter(no => !before.dex.has(no) && CHARACTERS[no]);
     const newTitles = titles.ownedTitles(s).filter(t => t.owned && now.titles.has(t.key) && !before.titles.has(t.key));
     const tutoring = s.tutorial?.status === 'active' || !s.seenIntro || firstRun.quiet();
-    if (newDex.length && newDex.length <= 6 && !tutoring) {
+    // 第一位在相遇的流程裡介紹；第二位起，教學卡片還沒按完也要提示（12/27）
+    const dexQuiet = tutoring && (!s.seenIntro || firstRun.quiet() || guide.met(s) < 2);
+    if (newDex.length && newDex.length <= 6 && !dexQuiet) {
       const c = CHARACTERS[newDex[0]]; const w = worldOf(c);
       const all = Object.values(CHARACTERS).filter(x => worldOf(x) === w && dexVisible(x, s.dex));
       const owned = all.filter(x => s.dex[x.no]).length;
       showDone(newDex.length > 1
         ? { kind: 'dex', img: characterSources(c.image).filter(u => !/_placeholder/.test(u)), title: `${newDex.length} 位居民收進圖鑑了`, sub: newDex.map(no => CHARACTERS[no].name).join('、'), go: () => showView('dex') }
         : { kind: 'dex', img: characterSources(c.image).filter(u => !/_placeholder/.test(u)), tag: `${noLabel(c.no)} · ${c.rarity}`, title: `${c.name} 收進圖鑑了`, sub: `圖鑑 ${owned} / ${all.length} ·「相遇的故事」打開了`, go: () => { showView('dex'); setTimeout(() => openDexDetail(c.no), 80); } }, 'a');
+    }
+    const newCgs = CG_GROUPS.filter(g => now.cgs.has(g.id) && !before.cgs.has(g.id));
+    if (!tutoring && newDex.length <= 6 && newCgs.length <= 2) { // 一次多一大堆＝換了存檔
+      for (const g of newCgs) showDone({ kind: 'cg', img: [(g.items[1] || g.items[0]).thumb, (g.items[1] || g.items[0]).src], title: `${g.name.startsWith('第') ? g.name : `《${g.name}》`}的插畫收進圖鑑了`, sub: `特別插畫多了 ${g.items.length} 張，隨時可以翻出來看`,
+        go: () => { state = loadState(); setAtlasTab('cg'); openErrands(); showErrandTab('atlas'); document.querySelector(`#team-bond-atlas [data-cg-id="${g.id}"]`)?.scrollIntoView({ block: 'start' }); } }, 'a');
     }
     if (newTitles.length && newTitles.length <= 6 && !tutoring) {
       showDone({ kind: 'title', title: newTitles.length > 1 ? `獲得 ${newTitles.length} 個稱號` : `獲得稱號「${newTitles[0].name}」`, sub: newTitles.length > 1 ? newTitles.map(t => `「${t.name}」`).join('') : '到研究者手記的「稱號櫃」戴上，戴著才有加成', go: openTitleSheet }, 'a');
@@ -6812,7 +6821,7 @@ async function goBattle(night) {
   renderAll(); renderBattle();
   toast(`${night ? '🌙 連戰' : '出發討伐'}${battle.enemyFor(state, id).name}！${battle.fmtMinutes(Date.parse(t.result.battle.until) - Date.now())}後回來。${night ? '晚安～' : ''}`);
   const photo=TEAM_BONDS.find(b=>b.id===t.result.battle.report.discovered);
-  if(photo?.story?.length)openBondStory(photo,$('tab-battle'));
+  if(photo?.story?.length)openBondStory(photo,$('tab-battle'),`📷 新合照收進圖鑑了 · ${TEAM_BONDS.filter(b=>state.teamBonds?.unlocked?.[b.id]).length} / ${TEAM_BONDS.length}`);
 }
 const battleTheater = createBattleTheater({root:$('battle-theater'),details:$('battle-result-details'),dialog:$('battle-result'),replay:$('battle-replay'),onActivity:syncRoomActivity});
 // 章節尾聲劇場：第一次打倒章節 Boss，收下戰報後自動播；故事檔案館可以重看（只演出，不動存檔）

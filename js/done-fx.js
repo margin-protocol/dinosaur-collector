@@ -2,12 +2,13 @@
 // 圖鑑新登錄、成就達成、拿到稱號、研究者升級／章節完成…原本只有 2.6 秒的 toast，這裡換成一致的「完成」演出。
 // 三種樣式給湘挑：A 解鎖小卡（要按）、B 書頁蓋章（自己收起、點了去看）、C 頂部書籤條（不擋畫面）。
 // showDone({ kind, eyebrow, title, sub, img, icon, stamp, goLabel, go }, style)
-//   kind：dex 圖鑑｜ach 成就｜title 稱號｜level 升級；img 有圖就放圖（居民立繪），沒有就放 icon（emoji）
+//   kind：dex 圖鑑｜cg 特別插畫｜ach 成就｜title 稱號｜level 升級；img 有圖就放圖（居民立繪），沒有就放 icon（emoji）
 //   fill()：輪到這張跳出來時才呼叫，回傳 { title, sub }；回傳 null 就不跳（排隊時內容會變的用這個，例如成就）
 // 不用紅點：只有演出本身，不在入口留角標。
 
 const KIND = {
   dex: { eyebrow: 'NEW ENTRY · 圖鑑登錄', stamp: '收錄', icon: '📖', goLabel: '翻開圖鑑' },
+  cg: { eyebrow: 'NEW ART · 特別插畫', stamp: '收藏', icon: '🖼️', goLabel: '去看插畫' },
   ach: { eyebrow: 'ACHIEVEMENT · 成就達成', stamp: '達成', icon: '🏆', goLabel: '去領獎' },
   title: { eyebrow: 'NEW TITLE · 獲得稱號', stamp: '授予', icon: '🎖️', goLabel: '戴上看看' },
   level: { eyebrow: 'LEVEL UP · 研究者升級', stamp: '升級', icon: '✦', goLabel: '看看新願望' },
