@@ -880,7 +880,7 @@ export const ROOM_LAYERS = {
   } },
 };
 // 有分層圖的房間，人站在地板空著的地方（[中心左右 %, 腳離底部 %]），第一個是小湘
-export const ROOM_PEOPLE = [[16, 24], [66, 2], [86, 31], [33, 53], [70, 42], [12, 6], [38, 1]];
+export const ROOM_PEOPLE = [[16, 25], [66, 2], [86, 31], [33, 53], [70, 42], [12, 2], [38, 1]];
 // 回家的人站的位置（x＝中心 %、b＝離底 %），照回家順序排；小湘固定第一位
 export const PEOPLE_SPOT = [[34, 4], [64, 3], [86, 8], [14, 9], [50, 14], [76, 17], [26, 19]];
 export const DECOR_ORDER = ['table', 'note', 'name', 'shoes', 'quilt', 'scallion', 'fan', 'osmanthus', 'textbook', 'musicbox', 'mirror', 'copybook', 'firstaid', 'puddings', 'chandelier', 'sofa', 'painting', 'horse', 'lamp', 'lily'];

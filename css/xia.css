@@ -226,6 +226,25 @@
 .xia-thing.is-kept > span { border: 1px solid #e2b877; background: #fbf3e8; color: #3a2a20; text-shadow: none; } .xia-thing.is-kept > span small { color: #9a6a32; }
 .xia-owned em { margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: rgba(255,255,255,.1); font: 500 11px var(--font-display); font-style: normal; color: var(--x-muted); }
 
+/* 展示哪一間家（湘 12/27）：點房子的名字，跳出每一間的照片 */
+.xia-room { transition: opacity .2s; } .xia-room.is-moving { opacity: .4; }
+.xia-room.is-moved { animation: xia-moved .5s ease both; } @keyframes xia-moved { from { opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .xia-room.is-moved { animation: none; } }
+.xia-chip.is-btn { position: relative; display: inline-flex; align-items: center; gap: 5px; min-height: 34px; margin-top: 2px; padding: 0 10px 0 13px; background: rgba(43,29,20,.85); border-color: var(--x-gold); color: #fbe3b8; font: 600 12.5px var(--font-display); cursor: pointer; }
+.xia-chip.is-btn::after { content: ''; position: absolute; inset: -6px; }
+.xia-chip.is-btn svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.xia-homes__card { position: relative; display: grid; gap: 10px; padding: 20px 18px 18px; }
+.xia-homes__card h2 { font-size: 21px; padding-right: 34px; }
+.xia-homes__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 14px; margin-top: 4px; }
+.xia-home { display: grid; justify-items: center; align-content: start; gap: 1px; min-width: 0; padding: 0; border: 0; background: none; color: #3a2a20; font: 600 14.5px/1.5 var(--font-display); text-align: center; cursor: pointer; }
+.xia-home small { font-weight: 500; font-size: 12px; color: #8a6a4c; }
+.xia-home__pic { position: relative; display: block; box-sizing: border-box; width: 100%; aspect-ratio: 1; margin-bottom: 6px; padding: 5px 5px 12px; border-radius: 4px; background: #fffaf0; box-shadow: 0 6px 14px rgba(50,25,8,.3); }
+.xia-home__pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; border-radius: 2px; }
+.xia-home__pic em { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); padding: 2px 12px; border-radius: 99px; background: #a8452f; color: #fff4dc; font: 600 12px/1.6 var(--font-display); font-style: normal; white-space: nowrap; }
+.xia-home.is-on .xia-home__pic { box-shadow: 0 0 0 2px #b98a4a, 0 6px 14px rgba(50,25,8,.3); }
+.xia-homes .xia-home:nth-child(odd) .xia-home__pic { transform: rotate(-1.4deg); } .xia-homes .xia-home:nth-child(even) .xia-home__pic { transform: rotate(1.2deg); }
+.xia-home.is-lock { cursor: default; color: #a58a6c; } .xia-home.is-lock .xia-home__pic { display: grid; place-items: center; padding: 6px; background: none; border: 2px dashed #cdae86; box-shadow: none; } .xia-home__pic i { font: 500 13px/1.7 var(--font-display); font-style: normal; color: #8a6a4c; }
+
 /* 首頁右側捷徑＋傍晚活動卡（湘 12/19 選 B1） */
 .home-event--xia .home-event__seal { background: #6a4a30; color: #fbe3b8; }
 /* 小湘的臉要露出來（原本只看得到肩膀以下）；箭頭移到最右邊，不要壓在臉上 */

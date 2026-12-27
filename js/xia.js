@@ -4,7 +4,7 @@
 // 只動 state.xia（加上副獎寫到 fossils／energy／battle.badges／wishEgg.stock／candy、送卡寫到 dex、今天的三件事 markToday），所有函式都在 updateState 的同一筆交易裡呼叫。
 // 存檔 state.xia：{ chapter 0＝還沒看前導, fund, people{id:{evil,bond,meals,joined}}, jobs[{who,job,start,end}], dinner{date,ate[],dish{}},
 //   decor{id:時間}＝買了, stowed{id:'new' 買了還沒擺過｜'away' 擺過又收起來}（沒列在這裡的就是擺著）, album{id:時間}, stories{id:時間}, seen{章:時間}, daily{date,first＝今天第一趟領過了,shelf＝布丁架今天給過了,今天拿了多少副獎 fossils…candy}, frag, log{date:{who:[job]}},
-//   event{date,id,pick＝誰去處理}, diary{事件id:{處理的人:時間}} }
+//   event{date,id,pick＝誰去處理}, diary{事件id:{處理的人:時間}}, show＝展示以前住過的哪一間（1～3；0＝現在住的那間） }
 import { PEOPLE, BROTHERS, HOUSES, KINDS, JOBS, DAILY_CAP, EXTRA_NAME, CHAPTERS, DECOR, ALBUM, STORY_MEALS } from './xia-data.js';
 import { dishById } from './kitchen.js';
 import { CHARACTERS } from './eggs.js';
@@ -41,8 +41,10 @@ export function ensureXia(state) {
   }
   const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
   const decor = Object.fromEntries(Object.entries(obj(o.decor)).filter(([k]) => DECOR[k]));
+  const chapter = Math.max(0, Math.min(CHAPTERS.length, Math.floor(num(o.chapter))));
   state.xia = {
-    chapter: Math.max(0, Math.min(CHAPTERS.length, Math.floor(num(o.chapter)))),
+    chapter,
+    show: Number.isInteger(o.show) && o.show > 0 && o.show < houseLevel({ chapter }) ? o.show : 0,
     fund: Math.max(0, Math.floor(num(o.fund))),
     people,
     jobs: Array.isArray(o.jobs) ? o.jobs.filter((j) => j && PEOPLE[j.who] && JOBS[j.job] && Number.isFinite(j.end)) : [],
@@ -64,6 +66,15 @@ export const joined = (x) => Object.keys(PEOPLE).filter((id) => x.people[id]?.jo
 export const brothersIn = (x) => BROTHERS.filter((id) => x.people[id]?.joined);
 export const houseLevel = (x) => (x.chapter ? CHAPTERS[x.chapter - 1].house : 1);
 export const house = (x) => HOUSES[houseLevel(x)];
+// 展示哪一間家（湘 12/27「可以讓他們自己選擇要展示 lv 幾的家嗎」）：住過的都能選，只換看得到的（房間、站的位置、擺設的圖和那一段）；份數、買得到的擺設、章節都照 houseLevel
+export const shownLevel = (x) => x.show || houseLevel(x);
+export function showHouse(state, lv) {
+  const x = ensureXia(state); const real = houseLevel(x);
+  if (!x.chapter || !HOUSES[lv]) return '沒有這一間家。';
+  if (lv > real) return '還沒搬到這一間。';
+  x.show = lv === real ? 0 : lv;
+  return { lv, house: HOUSES[lv] };
+}
 export const jobOf = (x, who) => x.jobs.find((j) => j.who === who) || null;
 // 人還在外面的打工。時間到了、只是還沒收他帶回來的東西，算已經回家，可以坐下來吃飯
 export const outOf = (x, who, now = new Date()) => { const j = jobOf(x, who); return j && j.end > now.getTime() ? j : null; };
@@ -244,6 +255,7 @@ export function advance(state, now = new Date()) {
   const oldHouse = houseLevel(x);
   x.fund -= info.ch.cost; x.chapter = info.ch.n; x.seen[info.ch.n] = now.toISOString();
   if (info.ch.who) join(x, info.ch.who, now);
+  if (houseLevel(x) > oldHouse) x.show = 0; // 搬家了，先看新家
   return { chapter: info.ch, joined: info.ch.who, houseUp: houseLevel(x) > oldHouse ? HOUSES[houseLevel(x)] : null };
 }
 

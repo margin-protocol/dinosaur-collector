@@ -3,10 +3,11 @@
 import assert from 'node:assert/strict';
 import * as xia from '../js/xia.js';
 import { existsSync, readFileSync } from 'node:fs';
-import { CHAPTERS, BROTHERS, DAILY_CAP, DECOR, DECOR_ORDER, DECOR_PHOTO, EXTRA_NAME, GROWN_ART, JOBS, KINDS, NPC_ART, PEOPLE, ROOM_LAYERS, SCENES, STORIES } from '../js/xia-data.js';
+import { CHAPTERS, BROTHERS, DAILY_CAP, DECOR, DECOR_ORDER, DECOR_PHOTO, EXTRA_NAME, GROWN_ART, HOUSES, JOBS, KINDS, NPC_ART, PEOPLE, ROOM_LAYERS, SCENES, STORIES } from '../js/xia-data.js';
 import { CHARACTERS } from '../js/eggs.js';
 import { doneToday, restartToday } from '../js/today.js';
 import { FEATURES } from '../js/guide.js';
+import { houseOf } from '../js/xia-daily.js';
 
 const T = (h, d = 20) => new Date(2026, 11, d, h, 0, 0);
 // 正式服（這裡沒有 __SIANG_TEST__）：開著、七張卡都在、給玩家看的字不提測試服
@@ -121,6 +122,19 @@ for (const [lv, room] of Object.entries(ROOM_LAYERS)) {
   for (const [id, base] of Object.entries(room.needs || {})) assert.ok(room.layers[id] && room.layers[base], `Lv.${lv} ${id} 要放在 ${base} 上面，兩樣都要有`);
 }
 assert.match(xia.buyDecor(s2, 'chandelier', T(10)), /要搬到夏氏宅邸/, 'Lv.3 才有的擺設，前面買不到');
+// 湘 12/27「讓他們自己選擇要展示 lv 幾的家」：住過的都能選，只換看得到的；份數、買得到的擺設、章節都照現在住的那一間，搬家就換成新家
+{
+  assert.equal(xia.showHouse({}, 1), '沒有這一間家。', '還沒看前導'); const h = { fossils: 9999 }; xia.begin(h, T(10));
+  assert.equal(xia.showHouse(h, 2), '還沒搬到這一間。'); assert.equal(xia.showHouse(h, 9), '沒有這一間家。'); assert.deepEqual([h.xia.show, xia.shownLevel(h.xia)], [0, 1]);
+  h.xia.chapter = 4; for (const id of ['cheng', 'xu', 'you']) h.xia.people[id] = { evil: 0, bond: 0, meals: 1, joined: 'x' }; h.xia.fund = 99999;
+  assert.equal(xia.shownLevel(h.xia), 2); assert.equal(xia.showHouse(h, 1).house, HOUSES[1]); assert.deepEqual([h.xia.show, xia.shownLevel(h.xia), xia.houseLevel(h.xia), xia.portions(h.xia)], [1, 1, 2, HOUSES[2].portions], '只換樣子，份數照現在住的');
+  assert.equal(houseOf(h.xia, 'roach'), 1, '今天家裡的背景跟著展示的家'); xia.showHouse(h, 2); assert.equal(h.xia.show, 0, '選回現在住的，以後搬家會跟著走'); assert.equal(houseOf(h.xia, 'roach'), 2);
+  xia.showHouse(h, 1); const up = xia.advance(h, T(10)); assert.equal(up.houseUp, HOUSES[3]); assert.deepEqual([h.xia.show, xia.shownLevel(h.xia)], [0, 3], '搬家了先看新家');
+  xia.showHouse(h, 2); xia.advance(h, T(10)); assert.deepEqual([h.xia.chapter, xia.shownLevel(h.xia)], [6, 2], '沒有搬家的那一章，選的不動');
+  xia.showHouse(h, 1); assert.ok(xia.buyDecor(h, 'chandelier', T(10)).id, '展示舊家的時候，買得到的還是照現在住的'); assert.equal(xia.ensureXia(structuredClone(h)).show, 1, '存檔記得住');
+  for (const bad of [3, 4, -1, 1.5, '1', null]) assert.equal(xia.ensureXia({ xia: { chapter: 5, show: bad } }).show, 0, `show: ${bad} 要清掉`);
+  for (const lv of Object.keys(HOUSES)) { const [w, k] = sizeOf(`assets/xia/home-${lv}.webp`); assert.ok(Math.abs(w / k - 0.75) < 0.01, `home-${lv} 要是 3:4`); }
+}
 // 湘 12/22：每章三幕、約 30 句；舊擺設搬家後每級一句新的
 for (const ch of CHAPTERS) { assert.equal(ch.acts.length, 3, `第 ${ch.n} 章三幕`); assert.ok(ch.lines.length >= 30, `第 ${ch.n} 章至少 30 句`); }
 for (const id of ['table', 'note', 'name', 'shoes', 'quilt', 'scallion', 'fan', 'osmanthus', 'textbook', 'musicbox', 'mirror', 'copybook', 'firstaid', 'puddings']) for (const lv of [2, 3, 4]) assert.ok(DECOR[id].lines?.[lv], `${id} Lv.${lv} 要有搬家台詞`);

@@ -3,13 +3,13 @@
 // 存檔：state.xia.event { date, id, pick }、state.xia.diary { 事件id: { 處理的人: 時間 } }（都在 ensureXia 裡整理）
 import { PEOPLE } from './xia-data.js';
 import { EVENTS, EVENT_IDS } from './xia-events.js';
-import { dayOf, ensureXia, grantCards, houseLevel, outOf } from './xia.js';
+import { dayOf, ensureXia, grantCards, houseLevel, outOf, shownLevel } from './xia.js';
 
 export const HANDLE = { bond: 5, evil: 3, xiang: 2 }; // 去處理的人：羈絆 +5（跟一頓家常便飯一樣）、惡值 −3；小湘羈絆 +2。沒處理不扣東西
 const home = (x, id) => Boolean(x.people[id]?.joined);
 const movedOut = (x, id) => houseLevel(x) > (EVENTS[id]?.max || Infinity); // 舊公寓才有的事（max），搬家以後不會再發生
 export const canHappen = (x, id) => { const e = EVENTS[id]; return Boolean(e) && e.need.every((w) => home(x, w)) && !movedOut(x, id); };
-export const houseOf = (x, id) => (movedOut(x, id) ? 1 : houseLevel(x)); // 用哪一間房子當背景：搬家以後重看舊公寓的事，還是舊公寓
+export const houseOf = (x, id) => (movedOut(x, id) ? 1 : shownLevel(x)); // 用哪一間房子當背景：跟著展示的家；搬家以後重看舊公寓的事，還是舊公寓
 export const seenEnds = (x, id) => Object.keys(x.diary[id] || {}).filter((w) => EVENTS[id]?.picks[w]);
 export const ENDINGS = EVENT_IDS.reduce((n, id) => n + Object.keys(EVENTS[id].picks).length, 0);
 

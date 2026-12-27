@@ -60,6 +60,7 @@ await p.click('.xia-hand[data-hand="xiang"], .xia-hand:not([disabled])');await c
 sv=await saved();assert.ok(sv.event.pick,'記下誰去處理');assert.equal(await p.locator('.xia-today.is-done .xia-page').count(),1,'換成小湘的日記');await shot('today-done');
 await p.click('.xia-today .xia-page');await closeTheater();assert.deepEqual((await saved()).diary,sv.diary,'再看一次不會多記');
 // 整頁房間＋擺設模式（湘 12/20 選 A＋C）：回家的人站在房間裡；按擺設亮出空位，點空位買
+assert.equal(await p.locator('[data-act="homes"]').count(),0,'還沒搬過家，沒得選要展示哪一間');
 assert.ok(await p.locator('.xia-room .xia-dweller').count()>=1,'房間裡有人');
 await p.click('[data-act="arrange"]');await p.waitForTimeout(200);
 assert.ok(await p.locator('.xia-thing.is-empty').count()>=5,'擺設模式亮出空位');await shot('arrange',false);
@@ -153,6 +154,20 @@ for(const [id,who,left] of [['landlord','du',2],['landlord','xu',1],['noise','xi
   await p.click(`[data-recall="${id}"][data-pick="${who}"]`);for(let i=0;i<20&&!(await isOpen());i++)await p.waitForTimeout(100);assert.match(await p.getAttribute('#chapter-epilogue .epi__bg','src'),/bg-room/,'背景是舊公寓');await closeTheater();
   if(left)assert.match(await p.textContent('.xia-old'),new RegExp(`還有 ${left} 篇`));else assert.equal(await p.locator('.xia-old').count(),0,'補完就收起來');}
 assert.match(await p.textContent('#xia-root'),/小湘的日記\s*6／80/);{const d=await saved();assert.deepEqual([d.bond,d.fund,d.evil,d.dex,d.event],[kept.bond,kept.fund,kept.evil,kept.dex,kept.event],'補寫不給東西');assert.deepEqual(Object.keys(d.diary.noise).sort(),['du','xiang','you']);}
+
+// 展示哪一間家（湘 12/27「讓他們自己選擇要展示 lv 幾的家」）：點房子的名字跳出照片，住過的都能選；只換樣子，份數照現在住的；重新打開還是那一間
+await p.click('[data-tab="home"]');const room=()=>p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('siang-collector:v1'));return{chip:document.querySelector('.xia-chip').textContent,bg:getComputedStyle(document.querySelector('.xia-room')).getPropertyValue('--house').match(/xia\/(.+?)'?\)/)?.[1].replace(/"$/,''),plate:document.querySelector('.xia-stats div:nth-child(2) dd').textContent,show:s.xia.show,here:document.querySelectorAll('.xia-dweller').length};});
+const now=await room();assert.deepEqual([now.chip,now.bg,now.show,now.here],['夏氏宅邸・Lv.3','room3/house.webp',0,6]);
+const pick=async(lv)=>{await p.click('[data-act="homes"]');await p.waitForTimeout(350);await p.click(`.xia-homes [data-show="${lv}"]`);await p.waitForFunction(n=>document.querySelector('.xia-chip').textContent.endsWith('Lv.'+n),lv);await p.waitForTimeout(150);};
+await p.click('[data-act="homes"]');await p.waitForTimeout(400);
+const homes=await p.evaluate(()=>{const d=document.querySelector('.xia-homes');return{open:d.open,cards:[...d.querySelectorAll('.xia-home')].map(n=>[n.tagName,n.querySelector('b').textContent,n.querySelector('small').textContent,n.classList.contains('is-on')]),pics:[...d.querySelectorAll('img')].every(i=>i.naturalWidth>=300),big:[...d.querySelectorAll('button')].every(b=>b.offsetHeight>=40&&b.offsetWidth>=40),fits:d.scrollWidth<=d.clientWidth+1&&d.getBoundingClientRect().height<=innerHeight,note:d.textContent};});
+assert.ok(homes.open&&homes.pics&&homes.big&&homes.fits,JSON.stringify(homes));assert.deepEqual(homes.cards,[['BUTTON','漏風的公寓','Lv.1',false],['BUTTON','第一個家','Lv.2',false],['BUTTON','夏氏宅邸','Lv.3・現在住',true],['SPAN','・・・','Lv.4・還沒搬',false]]);assert.match(homes.note,/都照現在住的 Lv\.3/);assert.match(homes.note,/翻開第 7 章就搬過去/);await shot('homes',false);
+await p.click('.xia-homes .xia-box__x');await p.waitForTimeout(150);assert.deepEqual(await room(),now,'關掉就沒換');
+await pick(1);let rm=await room();assert.deepEqual([rm.chip,rm.bg,rm.plate,rm.show,rm.here],['漏風的公寓・Lv.1','house-1.webp',now.plate,1,6],'房間換成舊公寓，今晚幾份不變');await shot('homes-old');
+await p.click('.xia-thing[data-decor-see="scallion"]');await closeTheater();assert.match(await p.getAttribute('#chapter-epilogue .epi__bg','src'),/bg-room/,'擺設說的是那間家的那一段');
+await p.click('[data-act="arrange"]');await p.waitForTimeout(150);assert.equal(await p.locator('.xia-thing[data-decor="sofa"]').count(),0,'舊公寓沒有沙發的位子');assert.match(await p.textContent('.xia-arrange-hint'),/吊燈、沙發要 Lv\.3 以上的家才擺得下。/);await p.click('[data-act="arrange"]');
+await p.reload();await p.waitForSelector('.xia-hero');assert.deepEqual(await room(),rm,'重新打開還是那一間');
+await pick(3);assert.deepEqual(await room(),now,'換回現在住的');
 
 // ── 測試服：打工 60 倍速，多了「直接看」「直接加滿」「換一件」；存檔跟正式服分開
 await p.goto(HOME+'?test');await p.waitForTimeout(1200);
