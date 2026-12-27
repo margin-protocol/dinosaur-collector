@@ -247,7 +247,7 @@ html { background:var(--t-bg); }
 .bond-up__unlock,.dex-bond__unlocks b { color:var(--t-accent); }
 /* Travel labels must stay readable on light palettes as well. */
 .errand-place small,.errand-trip small,.postcard-kind small { color:var(--t-muted); }
-.errand-story b,.room-errand.is-back { color:var(--t-accent); }
+.errand-story b,.room-errand.is-back,.room-xia.is-back { color:var(--t-accent); }
 .errand-story,.errand-pick { background:var(--t-raised); border-color:var(--t-line); }
 .errand-place[aria-pressed="true"],.errand-siang[aria-pressed="true"] { background:var(--t-selected); border-color:var(--t-accent); }
 

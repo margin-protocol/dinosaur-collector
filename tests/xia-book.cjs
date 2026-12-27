@@ -97,11 +97,15 @@ await p.clock.fastForward('02:55:00');await p.waitForTimeout(1300);assert.equal(
 await p.clock.fastForward('06:00');await p.waitForTimeout(1300);
 assert.equal(await p.locator('[data-act="collect"]').count(),1,'回來了');
 // 首頁「今天的三件事」先提他回來了，點一下就到
-await p.evaluate(()=>{location.hash='#home';});await p.waitForTimeout(400);await p.locator('#today-strip .today-all').click();await p.locator('#today-dialog[open]').waitFor();
+await p.evaluate(()=>{location.hash='#home';});await p.waitForTimeout(400);
+// 首頁的夏宅按鈕寫出幾個人打工回來（湘 12/27「有個小小的數字之類的不然玩家不知道」）
+const xiaBtn=()=>p.evaluate(()=>{const b=document.getElementById('home-xia'),n=document.getElementById('xia-badge');return[n.hidden?'':n.textContent,b.classList.contains('is-back'),b.getAttribute('aria-label')];});
+assert.deepEqual(await xiaBtn(),['1',true,'夏宅：1 個人打工回來了']);await shot('home-badge',false);
+await p.locator('#today-strip .today-all').click();await p.locator('#today-dialog[open]').waitFor();
 const todos=()=>p.locator('#today-dialog .today-item').allTextContents();assert.ok((await todos()).some(t=>/有人打工回來了/.test(t)),(await todos()).join('｜'));await shot('today-list',false);
 await p.locator('#today-dialog .today-item',{hasText:'有人打工回來了'}).click();await p.waitForSelector('.xia-back');await p.waitForTimeout(200);
 const fund0=await p.evaluate(()=>Number(document.querySelector('.xia-stats dd').textContent));
-await p.click('[data-act="collect"]');await closeTheater();
+await p.click('[data-act="collect"]');await closeTheater();assert.deepEqual(await xiaBtn(),['',false,'夏宅'],'收下以後數字就不見');
 const fund1=await p.evaluate(()=>Number(document.querySelector('.xia-stats dd').textContent));
 assert.ok(fund1>=fund0+50,`賭場跑腿有資金 ${fund0}→${fund1}`);{const d=(await saved()).daily;assert.deepEqual([d.date,d.fossils,d.energy],['2026-12-20',6,0]);}
 // 晚上：首頁跳「哥哥們又沒回家吃飯了」
@@ -131,7 +135,11 @@ assert.match(await p.evaluate(()=>[...document.querySelectorAll('#dex-grid [data
 // 隔天：換一件沒發生過的事；小湘和大哥一起出門、一起回來，連著演成一場
 await p.clock.setSystemTime(new Date('2026-12-21T09:00:00+08:00'));await p.goto(HOME+'#xia');await p.reload();await p.waitForSelector('.xia-today .xia-hand');{const next=(await saved()).event;assert.equal(next.date,'2026-12-21');assert.notEqual(next.id,sv.event.id);}
 await p.click('[data-tab="city"]');for(const [who,job] of [['xiang','street'],['du','clinic']]){await p.click(`[data-who="${who}"]`);await p.click(`[data-job="${job}"]`);await p.waitForTimeout(200);}
-await p.clock.fastForward('01:01:00');await p.waitForTimeout(1300);await p.click('[data-tab="home"]');assert.match(await p.textContent('.xia-back'),/回來了/);await p.click('[data-act="collect"]');
+// 停在首頁等：時間到了數字自己跳出來，講一次誰回來了；點進去直接翻到「家宅」（剛剛停在棲川）
+await p.evaluate(()=>{location.hash='#home';});await p.waitForTimeout(300);assert.deepEqual(await xiaBtn(),['',false,'夏宅']);
+const heard=()=>p.evaluate(()=>document.getElementById('toast').textContent);await p.clock.fastForward('01:01:00');await p.waitForTimeout(1300);assert.deepEqual(await xiaBtn(),['2',true,'夏宅：2 個人打工回來了']);
+for(let i=0;i<40&&!/打工/.test(await heard());i++){await p.clock.fastForward(1000);await p.waitForTimeout(50);}assert.equal(await heard(),'小湘和杜今朝打工回來了！點「夏宅」收下帶回來的東西。');await shot('home-badge-2',false);
+await p.click('#home-xia');await p.waitForTimeout(300);assert.equal(await p.getAttribute('[data-tab="home"]','aria-selected'),'true');assert.match(await p.textContent('.xia-back'),/回來了/);await p.click('[data-act="collect"]');
 for(let i=0;i<20&&!(await isOpen());i++)await p.waitForTimeout(100);await p.click('#chapter-epilogue [data-a="skip"]');await p.waitForTimeout(200);assert.match(await p.textContent('#chapter-epilogue .epi__end-card'),/《大家回來了》夏宅資金 \+\d+、能量 \+20、R 星光糖 \+1/);await shot('back-end',false);await closeTheater();
 assert.equal(await isOpen(),false,'兩個人只演一場');assert.equal(await p.locator('[data-act="collect"]').count(),0);{const d=(await saved()).daily;assert.deepEqual([d.date,d.energy,d.candy],['2026-12-21',20,1]);}
 await p.click('[data-tab="city"]');await p.click('[data-who="xiang"]');assert.match((await p.locator('.xia-job').allTextContents())[6],/能量 \+5、R 星光糖（今天拿滿了）/);await shot('city-2');

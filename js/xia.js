@@ -140,6 +140,8 @@ export function dispatch(state, who, jobId, now = new Date(), speed = 1) {
   return { job: j };
 }
 export const doneJobs = (x, now = new Date()) => x.jobs.filter((j) => j.end <= now.getTime());
+// 打工回來、東西還沒收的人（只看不存）：首頁「夏宅」按鈕的小數字，湘 12/27。key＝哪一趟，講過一次就不再講
+export const backFromWork = (state, now = new Date()) => doneJobs(ensureXia({ xia: structuredClone(state.xia || {}) }), now).map((j) => ({ key: `${j.who}-${j.end}`, name: PEOPLE[j.who].name }));
 
 function rollDaily(x, now) { const d = dayOf(now); if (x.daily.date !== d) x.daily = newDaily({ date: d }); return x.daily; }
 // 副獎今天拿了多少、這份工還拿得到多少（棲川分頁用）

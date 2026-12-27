@@ -82,7 +82,7 @@ import { createMissions } from './missions.js';
 import { diceOn, repairHatchGift, tixLeft as diceTixLeft, storyOpen as diceStoryOpen, settleSupply, DICE_SHOP, TEAM_SIZE as DICE_TEAM } from './dice.js';
 import { BAG as DICE_BAG, BAG_SIZE as DICE_BAG_SIZE } from './dice-data.js';
 import { qhOn, urLine as qhUrLine } from './qh.js';
-import { xiaOn, homeNow as xiaHome, cardHow as xiaCardHow, cardMet as xiaCardMet } from './xia.js';
+import { xiaOn, homeNow as xiaHome, backFromWork, cardHow as xiaCardHow, cardMet as xiaCardMet } from './xia.js';
 import { tideOn, chapterOpen as tideChapterOpen, openLabel as tideOpenLabel } from './tide.js';
 import { CHAPTERS as TIDE_CHAPTERS } from './tide-data.js';
 import { studyPair } from './research-notes.js';
@@ -1474,6 +1474,7 @@ function renderBadges() {
   if (document.getElementById('dino-task')) renderDinoTask();
   if (document.getElementById('letter-badge')) renderLetterBadge();
   if (document.getElementById('errand-badge')) renderErrandBadge();
+  if (document.getElementById('xia-badge')) renderXiaBadge();
   if (document.getElementById('wheel-badge')) renderWheelBadge();
 }
 function renderPages() {
@@ -4613,6 +4614,16 @@ function renderErrandBadge() {
     toast(e.place ? `${names}從${PLACES[e.place].name}回來了！點「出門」收下帶回來的東西。` : `${names}的「${HOME_TASKS[e.task].name}」做好了！`);
   }
 }
+// 夏宅按鈕的小數字（湘 12/27「他們回來了可以在首頁給個提示嗎」「有個小小的數字」）：幾個人打工回來、東西還沒收。跟「出門」同一套：寫數字、按鈕亮、講一次誰回來了
+var announcedXia; // var：理由同 announcedBack
+function renderXiaBadge() {
+  const back = xiaOn() ? backFromWork(state) : [];
+  $('xia-badge').hidden = !back.length; $('xia-badge').textContent = back.length;
+  $('home-xia').classList.toggle('is-back', back.length > 0); $('home-xia').setAttribute('aria-label', back.length ? `夏宅：${back.length} 個人打工回來了` : '夏宅');
+  announcedXia ||= new Set(); const fresh = back.filter((j) => !announcedXia.has(j.key)); fresh.forEach((j) => announcedXia.add(j.key));
+  if (!fresh.length || shownView() === 'xia') return; // 就在夏宅裡：那一頁自己會跳出收東西的按鈕
+  toast(`${fresh.length > 2 ? `${fresh[0].name}等 ${fresh.length} 個人` : fresh.map((j) => j.name).join('和')}打工回來了！點「夏宅」收下帶回來的東西。`);
+}
 function renderErrands() {
   const er = state.errands;
   const now = Date.now();
@@ -4859,7 +4870,8 @@ $('open-kitchen').addEventListener('click', () => { $('function-center').close()
 $('close-errands').addEventListener('click', () => $('errand-dialog').close());
 $('errand-dialog').addEventListener('close', syncRoomActivity);
 $('errand-result-ok').addEventListener('click', () => $('errand-result').close());
-setInterval(() => { if (!document.hidden) { renderErrandBadge(); if ($('errand-dialog').open) renderErrands(); } }, 30 * 1000);
+const tickBack = () => { if (!document.hidden) { renderErrandBadge(); renderXiaBadge(); if ($('errand-dialog').open) renderErrands(); } };
+setInterval(tickBack, 30 * 1000); document.addEventListener('visibilitychange', tickBack); // 切回遊戲就先看一次，不用等 30 秒
 
 // ── 更新通知
 // 更新提示（湘 12/10 試玩：一直貼在頂端遮住能量／化石）：出現 8 秒後收起，下次切回遊戲再提醒；右邊 × 也能關
@@ -5094,7 +5106,9 @@ function renderHomeSudoku() {
 }
 renderHomeSudoku();
 $('home-sudoku').addEventListener('click', () => openSudoku());
-$('home-xia')?.addEventListener('click', () => showView('xia'));
+// 有人打工回來就直接翻到「家宅」：收東西的按鈕在那一頁最上面
+const goXia = (tab) => { showView('xia'); if (tab) void xiaBook.update((book) => book.open(tab)); };
+$('home-xia')?.addEventListener('click', () => goXia(backFromWork(state).length ? 'home' : ''));
 $('sudoku-dialog').addEventListener('close', renderHomeSudoku);
 $('open-sudoku').addEventListener('click', () => { $('function-center').close(); openSudoku(); });
 $('home-wheel').addEventListener('click', openWheel);
@@ -7461,7 +7475,7 @@ function todayItems() {
   if (tideOn() && owned && state.tide?.eggDay !== today) add('adventure', 'tide', '翻開《潮汐之下》', '今天讀完第一章，送一顆潮汐蛋', () => showView('tide'));
   if (on('sudoku') && sudokuOn()) { const left = DAILY_Q - dailyDone(state, today); if (left > 0) add('adventure', 'sudoku', '解一題數獨', `今天還有 ${left} 題，解完送能量`, () => openSudoku()); }
   // 夏宅：照顧＝叫回家吃飯（白天沒別的事才提）、冒險＝打工、故事＝今天家裡的事
-  const xs = xiaHome(state); const toXia = (tab) => () => { showView('xia'); if (tab) void xiaBook.update((book) => book.open(tab)); };
+  const xs = xiaHome(state); const toXia = (tab) => () => goXia(tab);
   if (xs.started) {
     if (xs.eat) add('care', 'xia-dinner', '叫哥哥們回家吃飯', `夏宅，${xs.night ? '今晚' : '今天'} ${xs.family - xs.away.length}／${xs.family} 人上桌`, toXia('table'), xs.night ? '' : 'spare');
     if (xs.back.length) add('adventure', 'xia-back', '有人打工回來了', `夏宅，${xs.back.length} 個人，看看帶了什麼`, toXia('home'), 'urgent');

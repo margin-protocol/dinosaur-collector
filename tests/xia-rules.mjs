@@ -59,7 +59,9 @@ assert.ok(xia.backtalk(s.xia, 'du'), '惡值高會頂嘴');
 { const a = { kitchen: { meals: {} } }; assert.deepEqual(xia.homeNow(a, T(10)), { started: false, night: false, away: [], family: 1, back: [], eat: false, free: [], event: true, next: false }); assert.equal(a.xia, undefined, '只看不存');
   restartToday(a); xia.begin(a, T(10)); assert.deepEqual(xia.homeNow(a, T(10)).free, ['du']); assert.deepEqual(doneToday(a), { care: false, adventure: false, story: false });
   xia.dispatch(a, 'du', 'casino', T(10)); assert.deepEqual(doneToday(a), { care: false, adventure: true, story: false }); { const h = xia.homeNow(a, T(11)); assert.deepEqual([h.free, h.back, h.eat], [[], [], false], '大哥在外面：不催打工，也還不能叫他吃飯'); }
-  { const h = xia.homeNow(a, T(18)); assert.deepEqual([h.back, h.eat, h.night, h.away.length, h.family], [['du'], true, true, 1, 2]); } xia.collect(a, T(18)); assert.deepEqual(xia.homeNow(a, T(18)).free, [], '晚上先吃飯，不催人出門');
+  { const h = xia.homeNow(a, T(18)); assert.deepEqual([h.back, h.eat, h.night, h.away.length, h.family], [['du'], true, true, 1, 2]); }
+  assert.deepEqual([xia.backFromWork(a, T(11)), xia.backFromWork(a, T(18)).map((j) => j.name), xia.backFromWork({})], [[], ['杜今朝'], []], '首頁夏宅按鈕的小數字'); assert.equal(a.xia.jobs.length, 1, '只看不存');
+  xia.collect(a, T(18)); assert.deepEqual(xia.homeNow(a, T(18)).free, [], '晚上先吃飯，不催人出門');
   xia.dinner(a, [{ who: 'du' }], T(18)); assert.deepEqual(doneToday(a), { care: true, adventure: true, story: false }); { const h = xia.homeNow(a, T(18)); assert.deepEqual([h.eat, h.away, h.free], [false, [], ['du']]); } }
 
 // 晚餐
