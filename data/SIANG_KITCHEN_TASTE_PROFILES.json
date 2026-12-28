@@ -3379,6 +3379,16 @@
         "gear",
         "sakura"
       ]
+    },
+    {
+      "no": "168",
+      "name": "冬眠小湘",
+      "like": "綿軟",
+      "dislike": "清涼",
+      "secret_combo": [
+        "caramel",
+        "cloud"
+      ]
     }
   ]
 }
