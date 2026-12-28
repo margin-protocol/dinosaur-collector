@@ -226,6 +226,9 @@
 .xia-thing.is-kept > span { border: 1px solid #e2b877; background: #fbf3e8; color: #3a2a20; text-shadow: none; } .xia-thing.is-kept > span small { color: #9a6a32; }
 .xia-owned em { margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: rgba(255,255,255,.1); font: 500 11px var(--font-display); font-style: normal; color: var(--x-muted); }
 
+.xia-box__tops { display: grid; gap: 6px; } .xia-box__tops b { font-size: 13px; color: #8a6a4c; } .xia-box__tops > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.xia-box__tops button { min-height: 44px; padding: 4px 14px; border-radius: 12px; border: 1px solid #cdae86; background: #fffaf0; color: #3a2a20; font: 600 14px/1.35 var(--font-display); cursor: pointer; } .xia-box__tops small { display: block; font-size: 11.5px; font-weight: 500; color: #9a6a32; }
+
 /* 展示哪一間家（湘 12/27）：點房子的名字，跳出每一間的照片 */
 .xia-room { transition: opacity .2s; } .xia-room.is-moving { opacity: .4; }
 .xia-room.is-moved { animation: xia-moved .5s ease both; } @keyframes xia-moved { from { opacity: .4; } }

@@ -254,14 +254,22 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     const d = DECOR[id]; const own = s.decor[id]; const on = xia.placed(s, id); const have = getState().fossils || 0; const lack = d.cost - have; const lv = xia.shownLevel(s);
     const above = standsOn(lv, id).filter((k) => xia.placed(s, k));
     const withIt = id === 'table' ? (ON_TABLE.some((k) => xia.placed(s, k)) ? '桌上的東西會跟著收，桌子擺回來就都回來。' : '') : above.length ? `上面的${shorts(above)}會跟著收，${DECOR_SPOT[id].short}擺回來就回來。` : '';
+    // 底下那樣的視窗也能直接拿上面的來擺（玩家 12/28 回報：要放百合，一直跳出鞋櫃）
+    const can = on ? (id === 'table' ? ON_TABLE : standsOn(lv, id)).filter((k) => !xia.placed(s, k) && (s.decor[k] || ((DECOR[k].house || 1) <= lv && (!DECOR[k].owner || s.people[DECOR[k].owner]?.joined)))) : [];
+    const tops = can.length ? `<div class="xia-box__tops"><b>還能放在上面</b><div>${can.map((k) => `<button type="button" data-box="top" data-top="${k}">${esc(DECOR_SPOT[k].short)}<small>${s.decor[k] ? '收著' : `${DECOR[k].cost} 化石`}</small></button>`).join('')}</div></div>` : '';
     const tag = got ? '獲得' : on ? '擺在家裡' : own ? '收著' : '還沒買';
     const note = got ? '要擺出來嗎？先收著也有效果，之後按「🪑 擺設」再拿出來。' : on ? (withIt ? `收起來以後效果還在。${withIt}` : '收起來以後效果還在，隨時可以再擺。') : own ? '收著也有效果，想看到它就擺出來。' : '買了就一直有效果，要不要擺出來都可以。';
     const btn = (act, text, sub = '', off = false) => `<button type="button" class="xia-box__btn${sub ? ' is-sub' : ''}" data-box="${act}" ${off ? 'disabled' : ''}>${text}</button>`;
     return `<div class="xia-box__card"><button type="button" class="xia-box__x" data-box="close" aria-label="關掉">×</button><small class="xia-box__tag">${tag}</small>
       <div class="xia-box__pic${isPhoto(id, lv) ? ' is-photo' : HANG.has(id) ? ' is-hang' : ''}" style="--house:url('${new URL(HOUSES[lv].bg, document.baseURI).href}')"><img src="${decorPic(id, lv)}" alt="${esc(d.name)}"></div>
       <div class="xia-box__body"><h2>${esc(d.name)}</h2><p class="xia-box__fx"><b>效果</b><span>${esc(d.fxText)}</span></p>
-        ${own ? '' : `<p class="xia-box__fx is-cost"><b>價錢</b><span>${d.cost} 化石<small>你有 ${have.toLocaleString()}</small></span></p>`}<p class="xia-box__note">${note}</p>
+        ${own ? '' : `<p class="xia-box__fx is-cost"><b>價錢</b><span>${d.cost} 化石<small>你有 ${have.toLocaleString()}</small></span></p>`}<p class="xia-box__note">${note}</p>${tops}
         <div class="xia-box__btns">${got ? btn('place', '擺上去') + btn('keep', '先收著', 1) : on ? btn('stow', '收起來') + btn('see', '看那一段', 1) : own ? btn('place', '擺上去') + btn('close', '先不要', 1) : (lack > 0 ? btn('buy', `化石還差 ${lack}`, '', true) : btn('buy', '買下來')) + btn('close', '先不要', 1)}</div></div></div>`;
+  }
+  // 點到家具、但手指就在名牌上或旁邊 8px 內：算點名牌
+  function labelNear(e) {
+    const hit = [...root.querySelectorAll('.xia-thing[data-decor]')].map((n) => { const r = n.getBoundingClientRect(); return [Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)), n.dataset.decor]; }).sort((a, b) => a[0] - b[0])[0];
+    return hit && e.detail && hit[0] <= 8 ? hit[1] : '';
   }
   function openBox(id) {
     if (!DECOR[id]) return;
@@ -273,6 +281,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     if (e.target === box) { box.close(); return; }
     const act = e.target.closest('[data-box]')?.dataset.box; const id = boxId; if (!act) return;
     if (act === 'close' || act === 'keep') { box.close(); return; }
+    if (act === 'top') { openBox(e.target.closest('[data-top]').dataset.top); return; }
     if (act === 'see') { box.close(); await play(decorStory(id, level())); return; }
     if (act === 'buy') {
       const t = await save((st) => ({ r: xia.buyDecor(st, id, now()) })); const r = resultOf(t, 'r'); if (!r) return;
@@ -316,7 +325,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     }
     if (b.dataset.peekJob) { const j = JOBS[b.dataset.peekJob]; await play(jobStory([{ job: b.dataset.peekJob, who: j.best, fund: KINDS[j.kind].fund[1], gains: [], full: [], accident: false }])); return; }
     if (b.dataset.decorSee && !arrange) { await play(decorStory(b.dataset.decorSee, level())); return; }
-    if (b.dataset.decor || b.dataset.decorSee) { openBox(b.dataset.decor || b.dataset.decorSee); return; }
+    if (b.dataset.decor || b.dataset.decorSee) { openBox(b.dataset.decor || labelNear(e) || b.dataset.decorSee); return; }
     if (b.dataset.job) {
       const t = await save((st) => ({ r: xia.dispatch(st, who, b.dataset.job, now(), speed) })); const r = resultOf(t, 'r');
       if (typeof r === 'string') toast(r); else if (r) { toast(`${PEOPLE[r.job.who].name}出門了，${left(r.job.end - now().getTime())}後回來。`); who = null; render(); }
