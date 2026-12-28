@@ -17,6 +17,7 @@ add 的其他選項：
 每次都會出檢查圖 /tmp/home-rig/check-*.png（原圖｜眨眼｜笑瞇瞇｜會飄的地方塗藍），一定要放大看過：
 眼睛有沒有殘留、眼鏡框有沒有斷、瀏海有沒有破。眼睛怪就重讀 --eyes 再 add 一次；救不了的用 --closed。
 半睜的眼睛、戴眼鏡的，上下緣常常量錯：直接改 people.json 的 at／top／bottom，框壓在眼睛上的再加 rim（沿著框的座標），然後只跑編號重做。
+檢查圖塗藍的地方連背景都算進去（深色葉子、屋頂）：在 people.json 加 hairbox [x0,y0,x1,y1] 框住頭髮（例：167）。
 需要 python 套件 opencv-python-headless、numpy、pillow，還有 node（讀 js/eggs.js 的名單）。
 """
 import argparse, base64, json, math, os, subprocess, sys, zlib
@@ -212,7 +213,7 @@ def lids(rgb, r, he):  # → {'shut': (顏色, 透明度), 'joy': …}，1024 �
 
 
 # ---------- 帶場景的圖：頭髮在哪 ----------
-def hair_map(im, faces):  # 耳朵兩側最常見的顏色＝髮色，只留跟頭連在一起的那一大片（256²，0～1）
+def hair_map(im, faces, within=None):  # 耳朵兩側最常見的顏色＝髮色，只留跟頭連在一起的那一大片（256²，0～1）
     lab = cv2.cvtColor(cv2.resize(flat(im), (256, 256), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2LAB).astype(np.float32); lab[..., 1:] -= 128; A = cv2.resize(im[..., 3].astype(np.float32) / 255, (256, 256), interpolation=cv2.INTER_AREA)
     V, U = np.mgrid[0:256, 0:256].astype(np.float32) * 4 + 2; out = np.zeros((256, 256), np.float32); light = np.array([.4, 1, 1], np.float32); skin = lambda q: (q[..., 0] > 168) & (q[..., 1] > 3) & (q[..., 2] > 3); box = np.ones((3, 3), np.uint8)
     for fx, fy, d, tilt in faces:
@@ -223,6 +224,7 @@ def hair_map(im, faces):  # 耳朵兩側最常見的顏色＝髮色，只留跟�
         keep = np.array([c for c, s in zip(ce, part) if s > .06 and np.sqrt(((main - c) ** 2 * np.array([.45, 1, 1])).sum(-1)).min() < 20])
         m = ((np.sqrt(((lab[:, :, None] * light - keep[None, None]) ** 2).sum(-1)).min(-1) < 11) & (A > .6) & ~skin(lab)).astype(np.uint8); m = cv2.morphologyEx(cv2.morphologyEx(m, cv2.MORPH_CLOSE, box), cv2.MORPH_OPEN, box)
         n, l = cv2.connectedComponents(m); h = np.bincount(l[side], minlength=n); h[0] = 0; out = np.maximum(out, (m & (h > max(6, h.max() * .10))[l]).astype(np.float32))
+    if within: x0, y0, x1, y1 = within; out *= (U > x0) & (U < x1) & (V > y0) & (V < y1)  # 背景顏色跟頭髮太像時，只留頭髮那一框
     return blur(out, 5)
 
 
@@ -237,7 +239,7 @@ def pack(hair):  # 每個格點 0～15，兩個一組塞進一個位元組
 def make(job):
     no, r, c = job; im = load(c['file']); rgb = flat(im); d = OUT / no; d.mkdir(parents=True, exist_ok=True); rig = {'art': c['file'].stat().st_size, 'people': [[round(float(v)) for v in f[:3]] for f in r['faces']]}; view = [rgb]
     if r.get('scene'):
-        rig['still'] = True; hair = None if r.get('nohair') else pack(hair_map(im, r['faces']))
+        rig['still'] = True; hair = None if r.get('nohair') else pack(hair_map(im, r['faces'], r.get('hairbox')))
         if hair: rig['hair'] = hair
     for k in ('reach', 'puff', 'tilt'):
         if k in r: rig[k] = r[k]
@@ -251,7 +253,7 @@ def make(job):
     (d / 'rig.json').write_text(json.dumps(rig, separators=(',', ':')) + '\n')
     fx, fy, w = r['faces'][0][:3]; w = int(np.clip(w * 2.4, 170, 420)); x0, y0 = int(np.clip(fx - w / 2, 0, 1024 - w)), int(np.clip(fy - w * .45, 0, 1024 - w)); cell = lambda v: cv2.resize(v, (300, 300), interpolation=cv2.INTER_CUBIC)
     row = [cell(v[y0:y0 + w, x0:x0 + w]) for v in view]; row += [row[0]] * (3 - len(row)); body = cv2.resize(rgb, (300, 300), interpolation=cv2.INTER_AREA).astype(np.float32)
-    if rig.get('hair'): h = cv2.resize(np.clip((hair_map(im, r['faces']) - .12) / .42, 0, 1), (300, 300))[..., None]; body = body * (1 - .6 * h) + np.array([255, 200, 0.]) * .6 * h
+    if rig.get('hair'): h = cv2.resize(np.clip((hair_map(im, r['faces'], r.get('hairbox')) - .12) / .42, 0, 1), (300, 300))[..., None]; body = body * (1 - .6 * h) + np.array([255, 200, 0.]) * .6 * h
     out = np.hstack([*row, body.astype(np.uint8)]); cv2.putText(out, no, (8, 290), 0, .7, (0, 0, 0), 4, cv2.LINE_AA); cv2.putText(out, no, (8, 290), 0, .7, (255, 255, 255), 1, cv2.LINE_AA); return out
 
 

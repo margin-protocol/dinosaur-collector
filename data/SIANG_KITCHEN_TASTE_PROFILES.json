@@ -3338,6 +3338,47 @@
         "pudding",
         "strawberry"
       ]
+    },
+    {
+      "no": "164",
+      "name": "橘子小湘",
+      "like": "果香",
+      "dislike": "怪味",
+      "secret_combo": [
+        "sakura",
+        "strawberry"
+      ]
+    },
+    {
+      "no": "165",
+      "name": "香蕉小湘",
+      "like": "滑順",
+      "dislike": "刺激",
+      "secret_combo": [
+        "caramel",
+        "moon",
+        "strawberry"
+      ]
+    },
+    {
+      "no": "166",
+      "name": "番茄小湘",
+      "like": "濃甜",
+      "dislike": "果香",
+      "secret_combo": [
+        "cloud",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "167",
+      "name": "鳳梨小湘",
+      "like": "酥脆",
+      "dislike": "怪味",
+      "secret_combo": [
+        "gear",
+        "sakura"
+      ]
     }
   ]
 }

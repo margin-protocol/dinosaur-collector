@@ -148,6 +148,10 @@ export const TASTES = {
   '161': { like: '果香', dislike: '怪味', secret: ["milk", "sakura", "strawberry"] }, // 爬爬抱緊處理・小湘：草莓牛奶果泥淋櫻花蜜
   '162': { like: '酥脆', dislike: '刺激', secret: ["gear", "pudding", "star"] }, // 守宮家長會・小湘＆ㄊㄧ：家長會的點心，布丁配餅乾、撒星星糖
   '163': { like: '滑順', dislike: '刺激', secret: ["milk", "pudding", "strawberry"] }, // 攀那見面會・小湘＆ㄊㄧ：草莓奶酪（panna cotta），名字唸起來像攀那
+  '164': { like: '果香', dislike: '怪味', secret: ["sakura", "strawberry"] }, // 橘子小湘：水果加花蜜一起煮＝果醬
+  '165': { like: '滑順', dislike: '刺激', secret: ["caramel", "moon", "strawberry"] }, // 香蕉小湘：焦糖淋在冰冰的水果上＝香蕉船
+  '166': { like: '濃甜', dislike: '果香', secret: ["cloud", "tangyuan"] }, // 番茄小湘：白湯圓＋棉花糖，全部都是白的，一點紅色都沒有
+  '167': { like: '酥脆', dislike: '怪味', secret: ["gear", "sakura"] }, // 鳳梨小湘：餅乾皮＋花果內餡＝鳳梨酥
   '155': { like: '酥脆', dislike: '怪味', secret: ["gear", "milk", "sakura"] }, // 無名親屬・小湘（德寶暫稿 12/21）：愛吃餅乾、配茶；隱藏最愛＝旅人第一次來家裡做的櫻花蜜牛奶餅乾
   '158': { like: '滑順', dislike: '刺激', secret: ["milk", "mushroom", "pudding"] }, // 沒什麼事・小湘（德寶暫稿 12/22）：冰箱上放著布丁；隱藏最愛＝冰箱裡剩下的三樣
   '133': { like: '奶香', dislike: '刺激', secret: ["glitch", "milk", "moon"] }, // 奇怪的公文又增加了・ㄊㄧ：重開機熱飲＝故障晶片＋牛奶＋月光露

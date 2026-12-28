@@ -59,6 +59,7 @@ export const EGGS = {
       '146': 5, '147': 5, // R 蜥蜴小湘・松鼠小湘（湘 12/14，動物）
       '160': 5, // R 缺黃守宮小湘（湘 12/23，動物）
       '161': 2, '162': 2, '163': 0.6, // SR 爬爬抱緊處理・SR 守宮家長會・SSR 攀那見面會（湘 12/23，週五 12/25 開）
+      '164': 8, '165': 8, '166': 8, '167': 8, // N 橘子・香蕉・番茄・鳳梨小湘（湘 12/28，日常）
     },
     // 正式三層素材：assets/eggs/ordinary/{shell,glow,cracks}.webp
   },
@@ -163,6 +164,7 @@ export const EGGS = {
       '146': 8, '147': 8, // R 蜥蜴小湘・松鼠小湘（湘 12/14，動物）
       '160': 8, // R 缺黃守宮小湘（湘 12/23，動物）
       '161': 5, '162': 5, '163': 1.5, // SR 爬爬抱緊處理・SR 守宮家長會・SSR 攀那見面會
+      '164': 6, '165': 6, '166': 6, '167': 6, // N 橘子・香蕉・番茄・鳳梨小湘（湘 12/28，日常）
     },
     // 正式三層素材：assets/eggs/cipher/{shell,glow,cracks}.webp
   },
@@ -594,6 +596,11 @@ const CHARACTER_TABLE = {
   '161': { no: '161', name: '爬爬抱緊處理・小湘', rarity: 'SR', line: "「爬爬今天自己走到我手上耶！我現在一動都不敢動，你講話小聲一點。」", image: 'siang-161-papa-hug', series: 'animals', sidePreview: '2026-12-25T00:00:00+08:00' },
   '162': { no: '162', name: '守宮家長會・小湘＆ㄊㄧ', rarity: 'SR', line: '小湘：「爬爬今天吃了三口果泥，還會自己擦嘴巴！」ㄊㄧ：「牠是蹭到碗。攀那今天也吃了三口。」', image: 'siang-162-gecko-parents', series: 'friends', pair: true, sidePreview: '2026-12-25T00:00:00+08:00' },
   '163': { no: '163', name: '攀那見面會・小湘＆ㄊㄧ', rarity: 'SSR', line: '小湘：「攀那！姊姊來看你了！」ㄊㄧ：「妳先洗手，牠在這裡等妳，不會跑。」', image: 'siang-163-panna-meet', series: 'friends', pair: true, sidePreview: '2026-12-25T00:00:00+08:00' },
+  // 水果四位（湘 12/28 交立繪，說「都給你寫 日常系列」「可以特別寫我超討厭蕃茄」）：N 日常（比照 125、126），普通 8／暗號 6；名字文案德寶寫，docs/SIANG_164-167_FRUIT.md
+  '164': { no: '164', name: '橘子小湘', rarity: 'N', line: '「你先不要走，再攪十分鐘就好了。第一口要給你試。」', image: 'siang-164-orange', series: 'daily' },
+  '165': { no: '165', name: '香蕉小湘', rarity: 'N', line: '「喂！那串是我的！……好啦，你先把這根吃完再說。」', image: 'siang-165-banana', series: 'daily' },
+  '166': { no: '166', name: '番茄小湘', rarity: 'N', line: '「我種番茄，不代表我要吃番茄！這片給你，盤子裡那些也給你！」', image: 'siang-166-tomato', series: 'daily' },
+  '167': { no: '167', name: '鳳梨小湘', rarity: 'N', line: '「來，這塊是中間最甜的。吃完會旺喔，旺一整天！」', image: 'siang-167-pineapple', series: 'daily' },
   '155': { no: '155', name: '無名親屬・小湘', rarity: 'UR', line: '「不用急著替我們取名字呀，我們還有好多故事可以一起寫。」', image: 'siang-155-unregistered-kin', series: 'friends', sidePreview: '2026-12-28T00:00:00+08:00' }, // 摯友支線《無名親屬》通關送（湘 12/21 立繪；不進任何蛋池；湘 12/21 說「上」，跟支線同時出現）
   // 幕後金主・ㄊㄧ（湘 12/10 交立繪＋代表台詞＋介紹＋稱號，其他台詞德寶寫，docs/SIANG_140_SPONSOR_TI.md）：UR 開發團隊系列。
   // 只給贊助（課金）玩家，不進任何蛋池。贊助系統上線前由湘從營運後台「指定居民」寄（gifts.js 會換成贊助紀念蛋）。
