@@ -83,7 +83,7 @@ export const JOBS = {
 // （沒有上限的話，一小時一趟的溫和工作可以整天換能量和願望蛋）
 export const EXTRA_NAME = { fossils: '化石', energy: '能量', badges: '討伐徽章', frag: '願望蛋碎片', candy: 'R 星光糖' };
 export const DAILY_CAP = { fossils: 30, energy: 90, badges: 10, frag: 3, candy: 1 };
-export const JOB_ORDER = ['casino', 'gym', 'debt', 'pawn', 'tail', 'stitch', 'flea', 'rumor', 'letters', 'clinic', 'street', 'books'].filter((id) => !JOBS[id].test || globalThis.__SIANG_TEST__);
+export const JOB_ORDER = ['casino', 'debt', 'letters', 'pawn', 'flea', 'gym', 'tail', 'rumor', 'stitch', 'clinic', 'street', 'books'].filter((id) => !JOBS[id].test || globalThis.__SIANG_TEST__);
 
 // 劇場配角立繪（湘 12/22 畫，assets/xia/npc-*.webp）。NPC_ART＝名字固定的人；爸爸／媽媽每章不同人，寫在 NPC_BY_CHAPTER。
 // has＝這張圖裡已經畫了的主角（林媽那張有小小的林晏洄）：同一幕就不再站第二個他。

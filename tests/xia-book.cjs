@@ -179,7 +179,7 @@ await p.goto(HOME+'?test');await p.waitForTimeout(1200);
 await p.evaluate(async()=>{const {updateState}=await import('/js/state.js');const x=await import('/js/xia.js');await updateState(s=>{delete s.xia;x.begin(s);});});await p.goto(HOME+'?test#xia');await p.reload();await p.waitForSelector('.xia-today');
 assert.equal(await p.locator('[data-act="reroll"]').count(),1);const was=(await saved()).event.id;await p.click('[data-act="reroll"]');await p.waitForTimeout(300);assert.notEqual((await saved()).event.id,was,'換一件');await p.click('[data-tab="origin"]');
 // 測試服「直接看」：不用存錢、不用等吃飯就能播，存檔不變
-assert.equal(await p.locator('.xia-peek button:is([data-chapter],[data-story],[data-bond],[data-peek-job])').count(),27,'七章＋六段過去＋六段羈絆滿 100＋八個打工');assert.equal(await p.locator('.xia-more [data-event]').count(),80,'今天家裡的每種結局');
+assert.equal(await p.locator('.xia-peek button:is([data-chapter],[data-story],[data-bond],[data-peek-job])').count(),31,'七章＋六段過去＋六段羈絆滿 100＋十二個打工（四個狠的還在測試服）');assert.equal(await p.locator('.xia-more [data-event]').count(),80,'今天家裡的每種結局');
 const book=()=>p.evaluate(()=>[...document.querySelectorAll('.xia-stats dd')].map(n=>n.textContent).join());const before=await book();
 await p.click('.xia-more summary');
 for(const sel of ['[data-peek-job="gym"]','.xia-peek [data-story="lin"]','.xia-peek [data-chapter="7"]','.xia-peek [data-bond="jian"]','.xia-more [data-event="fever"][data-pick="jian"]']){await p.click(sel);await closeTheater();}
