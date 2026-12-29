@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import * as xia from '../js/xia.js';
 import { existsSync, readFileSync } from 'node:fs';
-import { CHAPTERS, BROTHERS, DAILY_CAP, DECOR, DECOR_ORDER, DECOR_PHOTO, EXTRA_NAME, GROWN_ART, HOUSES, JOBS, KINDS, NPC_ART, PEOPLE, ROOM_LAYERS, SCENES, STORIES } from '../js/xia-data.js';
+import { CALL_LINES, CHAPTERS, BROTHERS, DAILY_CAP, DECOR, DECOR_ORDER, DECOR_PHOTO, EXTRA_NAME, GROWN_ART, HOUSES, JOBS, KINDS, NPC_ART, PEOPLE, ROOM_LAYERS, SCENES, STORIES } from '../js/xia-data.js';
 import { CHARACTERS } from '../js/eggs.js';
 import { doneToday, restartToday } from '../js/today.js';
 import { FEATURES } from '../js/guide.js';
@@ -41,6 +41,8 @@ xia.dispatch(s, 'du', 'casino', T(19)); const bad = xia.collect(s, T(23), () => 
 assert.equal(bad[0].accident, true); assert.equal(s.xia.fund - before, Math.round(k.fund[0] * 1.5 * 0.5));
 assert.equal(s.xia.people.du.evil, 100);
 assert.ok(xia.backtalk(s.xia, 'du'), '惡值高會頂嘴');
+// 六個哥哥都有：頂嘴不回來、小湘哭哭、投降、坐上餐桌（湘 12/30）
+for (const id of BROTHERS) for (const k of ['ok', 'no', 'cry', 'back', 'sit']) assert.match(CALL_LINES[id]?.[k] || '', /^「.+」$/, `${id} 少了 ${k}`);
 
 // 副獎每一樣每天都有上限，拿滿了照實說；隔天重新算。碎片滿 3 片換一顆願望蛋；星光糖進糖罐
 { const a = { fossils: 0, energy: 0 }; xia.begin(a, T(8)); xia.ensureXia(a); for (const id of BROTHERS) a.xia.people[id] = { evil: 0, bond: 0, meals: 0, joined: 'x' };

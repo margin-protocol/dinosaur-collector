@@ -113,14 +113,19 @@ assert.ok(fund1>=fund0+50,`賭場跑腿有資金 ${fund0}→${fund1}`);{const d=
 await p.clock.setSystemTime(new Date('2026-12-20T18:30:00+08:00'));
 await p.evaluate(()=>{location.hash='#home';});await p.waitForTimeout(400);
 await p.evaluate(()=>document.querySelector('[data-view="home"]')&&window.dispatchEvent(new Event('focus')));
-await edit((s)=>{s.xia.people.du.bond=96;s.kitchen={...(s.kitchen||{}),meals:{'pudding+milk':1}};}); // 差一頓飯就滿 100
+await edit((s)=>{s.xia.people.du.bond=96;s.xia.people.du.evil=90;s.kitchen={...(s.kitchen||{}),meals:{'pudding+milk':1}};}); // 差一頓飯就滿 100
 await p.reload();await p.waitForTimeout(1500);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
 assert.equal(await p.locator('.home-event--xia').count(),1,'傍晚有哥哥沒回家 → 活動卡');
 assert.match(await p.textContent('.home-event--xia'),/今晚 1／2 人回家/);
 await p.evaluate(()=>{const m=document.getElementById('home-events-more');if(!m.hidden&&m.getAttribute('aria-expanded')!=='true')m.click();});await p.locator('.home-event--xia').scrollIntoViewIfNeeded();await shot('evening-card',false);
 await p.click('.home-event--xia');await p.waitForSelector('.xia-hero');await p.waitForTimeout(300);
 assert.ok(await p.evaluate(()=>document.querySelector('.xia-hero').classList.contains('is-night')),'晚上的家宅');
-await p.click('[data-tab="table"]');await p.click('[data-call="du"]');await shot('table');
+await p.click('[data-tab="table"]');await p.click('[data-call="du"]');
+// 惡值高：第一次叫不回來，再點他也不會坐下；小湘哭哭就回來（湘 12/30）
+assert.match(await p.textContent('.xia-call[data-call="du"]'),/他說不回來/);assert.equal(await p.locator('.xia-seat.is-on').count(),0);await shot('sulk');
+await p.click('[data-call="du"]');assert.equal(await p.locator('.xia-seat.is-on').count(),0);assert.ok(await p.locator('[data-act="dinner"]').isDisabled());
+assert.ok((await p.locator('[data-cry="du"]').boundingBox()).height>=44);await p.click('[data-cry="du"]');assert.equal(await p.locator('.xia-seat.is-on').count(),1,'哭哭就回來');assert.match(await p.textContent('.xia-sulk'),/哥哥在路上了/);
+await p.click('[data-call="du"]');await p.click('[data-call="du"]');assert.equal(await p.locator('.xia-seat.is-on').count(),1,'哭過一次就不用再哭');await shot('table');
 // 一起吃飯：晚餐 → 羈絆滿 100，接著演那天的事，卡片進圖鑑，起源可以重看
 assert.deepEqual((await saved()).dex,['XS-001']);await p.click('[data-act="dinner"]');await closeTheater();await closeTheater();
 assert.match(await p.textContent('#xia-root'),/明天再一起吃飯/);sv=await saved();assert.ok(sv.bond.du>=100);assert.deepEqual(sv.dex,['XS-001','XS-002']);assert.equal(sv.met.from,'xia');assert.ok(sv.mark.includes('care'),'算今天的「照顧」');

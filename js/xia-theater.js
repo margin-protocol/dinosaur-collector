@@ -127,7 +127,7 @@ export function jobStory(list) {
 export function dinnerStory(res) {
   const acts = actors(); const lines = [{ name: '小湘', text: '「開飯囉！」' }];
   for (const s of res.seats.filter((x) => x.who !== 'xiang')) {
-    const c = CALL_LINES[s.who]; lines.push({ name: PEOPLE[s.who].name, text: s.talk ? c.rude : c.ok });
+    const c = CALL_LINES[s.who]; lines.push({ name: PEOPLE[s.who].name, text: s.talk ? c.sit : c.ok });
   }
   for (const s of res.seats.filter((x) => x.who !== 'xiang' && x.liked)) lines.push({ text: `${PEOPLE[s.who].name}吃到喜歡的${s.dish}，多添了一碗。` });
   lines.push({ text: `今晚有 ${res.seats.length} 個人坐在桌邊。` });

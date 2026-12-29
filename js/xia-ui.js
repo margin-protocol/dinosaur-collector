@@ -1,7 +1,7 @@
 // 夏宅的畫面（湘 12/19 企劃，12/24 正式服開放）：像培育室一樣獨立一頁。上面是家宅（背景跟著家宅階段換、傍晚 5 點後夜景），
 // 下面五個分頁：家宅（家人狀態＋擺設）／起源（章節＋個人故事）／棲川（派人打工）／餐桌（叫回家吃飯）／相簿。
 // 規則在 xia.js，文字在 xia-data.js，劇場在 xia-theater.js。存檔一律走 update(fn)。
-import { PEOPLE, BROTHERS, HOUSES, JOBS, JOB_ORDER, KINDS, CHAPTERS, DECOR, DECOR_ORDER, DECOR_SPOT, DECOR_ART, DECOR_PHOTO, PEOPLE_SPOT, ROOM_LAYERS, ROOM_PEOPLE, ON_TABLE, ALBUM, STORIES, STORY_MEALS, XIA, SCENES } from './xia-data.js';
+import { PEOPLE, BROTHERS, HOUSES, JOBS, JOB_ORDER, KINDS, CHAPTERS, DECOR, DECOR_ORDER, DECOR_SPOT, DECOR_ART, DECOR_PHOTO, PEOPLE_SPOT, ROOM_LAYERS, ROOM_PEOPLE, ON_TABLE, ALBUM, CALL_LINES, STORIES, STORY_MEALS, XIA, SCENES } from './xia-data.js';
 // 打工小圖：湘 12/19 畫的八個地點小圖示（沒有的就裁劇場背景）
 const JOB_ICON = { casino: 'icon-casino', letters: 'icon-letters', flea: 'icon-market', gym: 'icon-gym', rumor: 'icon-alley', clinic: 'icon-clinic', street: 'icon-street', books: 'icon-books' };
 const jobPic = (jid) => JOB_ICON[jid] ? `<span class="xia-job__pic is-icon" style="background-image:url('assets/xia/${JOB_ICON[jid]}.webp')"></span>` : `<span class="xia-job__pic" style="background-image:url('${SCENES[JOBS[jid].scene]}')"></span>`;
@@ -23,7 +23,7 @@ const left = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); const h = Ma
 
 export function createXiaBook({ root, getState, update, playTheater = (id, done) => done(), toast = () => {}, onBegin = () => {}, speed = 1, now = () => new Date() }) {
   const play = (id) => new Promise((res) => (id ? playTheater(id, res) : res()));
-  let tab = 'home'; let who = null; let arrange = false; let seats = {}; let busy = false; let timer = null;
+  let tab = 'home'; let who = null; let arrange = false; let seats = {}; let sulk = {}; let busy = false; let timer = null;
   async function save(fn) { if (busy) return null; busy = true; try { return await update(fn); } finally { busy = false; } }
   const resultOf = (t, key) => t?.result?.[key]; // updateState 回 { state, result }
   const view = () => xia.ensureXia({ xia: structuredClone(getState().xia || {}) }); // 只拿來看，不會動到存檔
@@ -196,16 +196,21 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
           ${f.odds && k.risk ? `<small class="xia-risk">出事機率 ${Math.round(risk * 100)}%</small>` : risk > 0 ? '<small class="xia-risk">惡值偏高，可能會出事</small>' : ''}${err ? `<small>${esc(err)}</small>` : ''}</span></button>`; }).join('')}</div></section>` : ''}`;
   }
 
+  // 惡值高的哥哥叫不回來（湘 12/30）：頂嘴 → 小湘哭哭 → 投降回家
+  const sulkBox = (id, on) => { const c = CALL_LINES[id]; const say = (w, line) => `<p class="xia-say${w === 'xiang' ? ' is-me' : ''}"><img src="${PEOPLE[w].face}" alt="${esc(PEOPLE[w].name)}"><span>${esc(line)}</span></p>`;
+    if (sulk[id] === 'no') return `<div class="xia-sulk">${say(id, c.no)}<button type="button" class="xia-cry" data-cry="${id}">小湘哭哭</button></div>`;
+    return sulk[id] === 'back' && on ? `<div class="xia-sulk">${say('xiang', c.cry)}${say(id, c.back)}</div>` : ''; };
   function tableTab(s) {
     const today = xia.ateToday(s, now());
     if (xia.dinnerDone(s, now())) return `<section class="xia-panel"><h2>今天的晚餐</h2><div class="xia-ate">${today.map((id) => `<span><img src="${PEOPLE[id].face}" alt="">${esc(PEOPLE[id].short)}${s.dinner.dish[id] ? `・${esc(dishById(s.dinner.dish[id])?.name || '')}` : ''}</span>`).join('')}</div><p class="xia-note">明天再一起吃飯。</p></section>`;
     const bros = xia.brothersIn(s); const meals = Object.entries(getState().kitchen?.meals || {}).filter(([, c]) => c > 0);
     for (const k of Object.keys(seats)) if (!bros.includes(k) || xia.outOf(s, k, now())) delete seats[k];
+    for (const k of Object.keys(sulk)) if (!xia.backtalk(s, k) || xia.outOf(s, k, now())) delete sulk[k];
     const used = (id) => Object.values(seats).filter((d) => d === id).length;
     return `<section class="xia-panel"><h2>叫誰回家吃飯 <span>${Object.keys(seats).length}／${xia.portions(s)} 份</span></h2>
       <p class="xia-note">點名字＝叫他回家。每個人面前放一道廚房煮好的菜（沒有就是家常便飯，效果少一點）。吃到喜歡的菜，惡值和羈絆效果加倍。</p>
       <div class="xia-seats">${bros.map((id) => { const on = id in seats; const j = xia.outOf(s, id, now()); const dish = seats[id] ? dishById(seats[id]) : null; const liked = dish && dish.ings.some((i) => PEOPLE[id].likes.includes(i));
-        return `<div class="xia-seat${on ? ' is-on' : ''}"><button type="button" class="xia-call" data-call="${id}" ${j ? 'disabled' : ''} aria-pressed="${on}"><img src="${PEOPLE[id].face}" alt=""><span><b>${esc(PEOPLE[id].short)}</b><small>${j ? `還在打工・<span data-end="${j.end}">${left(j.end - now().getTime())}</span>` : on ? '回家了' : xia.jobOf(s, id) ? '打工回來了' : xia.backtalk(s, id) ? '惡值很高，會先頂嘴' : '在外面晃'}</small></span></button>
+        return `<div class="xia-seat${on ? ' is-on' : ''}"><button type="button" class="xia-call" data-call="${id}" ${j ? 'disabled' : ''} aria-pressed="${on}"><img src="${PEOPLE[id].face}" alt=""><span><b>${esc(PEOPLE[id].short)}</b><small>${j ? `還在打工・<span data-end="${j.end}">${left(j.end - now().getTime())}</span>` : on ? '回家了' : sulk[id] === 'no' ? '他說不回來' : xia.jobOf(s, id) ? '打工回來了' : xia.backtalk(s, id) && !sulk[id] ? '惡值很高，可能叫不回來' : '在外面晃'}</small></span></button>${sulkBox(id, on)}
           ${on ? `<label class="xia-dish"><span>放什麼菜</span><select data-dish="${id}"><option value="">家常便飯</option>${meals.map(([mid, c]) => `<option value="${mid}" ${seats[id] === mid ? 'selected' : ''} ${c - used(mid) + (seats[id] === mid ? 1 : 0) <= 0 ? 'disabled' : ''}>${esc(dishById(mid)?.name || mid)}（${c}）</option>`).join('')}</select></label>${liked ? '<small class="xia-like">♥ 他喜歡</small>' : `<small class="xia-hint">他喜歡：${esc(PEOPLE[id].dish)}</small>`}` : ''}</div>`; }).join('')}</div>
       <button type="button" class="xia-primary" data-act="dinner" ${Object.keys(seats).length ? '' : 'disabled'}>一起吃飯</button></section>`;
   }
@@ -301,7 +306,8 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     if (b.dataset.tab) { tab = b.dataset.tab; render(); return; }
     if (b.dataset.act === 'homes') { openHomes(); return; }
     if (b.dataset.who) { who = who === b.dataset.who ? null : b.dataset.who; render(); return; }
-    if (b.dataset.call) { const id = b.dataset.call; const s = view(); if (id in seats) delete seats[id]; else if (Object.keys(seats).length >= xia.portions(s)) toast(`今天只準備得出 ${xia.portions(s)} 份。`); else seats[id] = null; render(); return; }
+    if (b.dataset.cry) { const id = b.dataset.cry; if (Object.keys(seats).length >= xia.portions(view())) return toast('今天的份數滿了，先空一個位子給他。'); sulk[id] = 'back'; seats[id] = null; render(); return; }
+    if (b.dataset.call) { const id = b.dataset.call; const s = view(); if (id in seats) delete seats[id]; else if (Object.keys(seats).length >= xia.portions(s)) toast(`今天只準備得出 ${xia.portions(s)} 份。`); else if (xia.backtalk(s, id) && !sulk[id]) sulk[id] = 'no'; else if (sulk[id] !== 'no') seats[id] = null; render(); return; }
     if (b.dataset.chapter) { await play(chapterStory(Number(b.dataset.chapter))); return; }
     if (b.dataset.story) { await play(personalStory(b.dataset.story)); return; }
     if (b.dataset.bond) { await play(bondStory(b.dataset.bond, level())); return; }
@@ -355,7 +361,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
       const picks = Object.entries(seats).map(([w, dish]) => ({ who: w, dish }));
       const t = await save((st) => ({ r: xia.dinner(st, picks, now()) })); const r = resultOf(t, 'r');
       if (typeof r === 'string') { toast(r); return; }
-      if (r) { seats = {}; render(); await play(dinnerStory(r)); await celebrate(r.cards); const story = r.seats.find((x) => x.storyReady); if (story) toast(`${PEOPLE[story.who].name}好像有話想說：到「起源」看他的過去。`); if (r.unlocked.length) toast(`相簿多了一張：${r.unlocked.map((k) => ALBUM[k].title).join('、')}`); render(); }
+      if (r) { seats = {}; sulk = {}; render(); await play(dinnerStory(r)); await celebrate(r.cards); const story = r.seats.find((x) => x.storyReady); if (story) toast(`${PEOPLE[story.who].name}好像有話想說：到「起源」看他的過去。`); if (r.unlocked.length) toast(`相簿多了一張：${r.unlocked.map((k) => ALBUM[k].title).join('、')}`); render(); }
     }
   });
 
