@@ -4,6 +4,7 @@ import { LEVELS } from './affection.js';
 import { FIRST_STORIES } from './team-bonds-v1-stories.js';
 import { SECOND_BONDS } from './team-bonds-v2.js';
 import { THIRD_BONDS } from './team-bonds-v3.js';
+import { FOURTH_BONDS } from './team-bonds-v4.js';
 export const TEAM_BONDS = [
   {id:'dessert',name:'布丁保衛戰',nos:['001','002','005'],clue:'一位把日常裝進口袋，一位摘草莓，一位總帶著甜點。',power:.16,speed:0},
   {id:'rainbow',name:'雨後的捷徑',nos:['003','071','074'],clue:'撐傘的人、踩水坑的人，和雨停後才出現的那道光。',power:0,speed:.20},
@@ -20,6 +21,7 @@ export const TEAM_BONDS = [
   {id:'gallery',name:'留給明天的光',nos:['076','077','080'],clue:'星夜的書房、日落的底片，和月光下還沒關門的花園。',power:.12,speed:.08},
   ...SECOND_BONDS,
   ...THIRD_BONDS,
+  ...FOURTH_BONDS,
 ];
 for (const b of TEAM_BONDS) if (FIRST_STORIES[b.id]) b.story = FIRST_STORIES[b.id];
 export const BOND_ALBUMS = [
@@ -30,6 +32,10 @@ export const BOND_ALBUMS = [
   {id:'v2-childhood',name:'第二輯・棲川往昔'},
   {id:'v3-animals',name:'第三輯・動物小湘'},
   {id:'v3-weather',name:'第三輯・天氣與時間'},
+  {id:'v4-xia',name:'第四輯・夏宅'},
+  {id:'v4-daily',name:'第四輯・小湘日常'},
+  {id:'v4-weather',name:'第四輯・天氣'},
+  {id:'v4-dice',name:'第四輯・骰命之書'},
 ];
 // 由原有發現日期推導集滿紀念，不另發獎、不新增或重置存檔欄位。
 export function albumProgress(state,id) {

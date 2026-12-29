@@ -20,7 +20,7 @@ const fs = require('node:fs');
       const { BOND_ART, bondArtSrc } = await import('./js/bond-art.js');
       const { loadState } = await import('./js/state.js');
       const state = loadState(), at = '2026-12-15T04:00:00Z';
-      const discovered = b => !b.album?.startsWith('v3-') || ['sofa-snow', 'snow-hat'].includes(b.id);
+      const discovered = b => !/^v[34]-/.test(b.album||'') || ['sofa-snow', 'snow-hat'].includes(b.id);
       state.dex = Object.fromEntries(TEAM_BONDS.flatMap(b => b.nos).map(no => [no, { at }]));
       state.affection = Object.fromEntries(Object.keys(state.dex).map(no => [no, { pts: 150 }]));
       state.hatched = 99;
@@ -37,7 +37,7 @@ const fs = require('node:fs');
     const save = () => page.evaluate(() => localStorage.getItem('siang-collector:v1'));
     const before = await save();
     const select = page.getByRole('combobox', { name: '翻閱羈絆相簿' });
-    assert.match(await select.textContent(), /全部合照 27\/33/);
+    assert.match(await select.textContent(), /全部合照 27\/40/);
     const shot = process.env.SHOT;
     if (shot) fs.mkdirSync(shot, { recursive: true });
     for (const [id, count, photo, theme] of [['animals', 6, 'sofa-snow', 'sakura'], ['weather', 2, 'snow-hat', 'blue']]) {
