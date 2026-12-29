@@ -47,7 +47,7 @@ for (const id of BROTHERS) for (const k of ['ok', 'no', 'cry', 'back', 'sit']) a
 // 副獎每一樣每天都有上限，拿滿了照實說；隔天重新算。碎片滿 3 片換一顆願望蛋；星光糖進糖罐
 { const a = { fossils: 0, energy: 0 }; xia.begin(a, T(8)); xia.ensureXia(a); for (const id of BROTHERS) a.xia.people[id] = { evil: 0, bond: 0, meals: 0, joined: 'x' };
   const bag = () => ({ fossils: a.fossils, energy: a.energy, badges: a.battle?.badges || 0, frag: (a.wishEgg?.stock || 0) * xia.FRAG_PER_EGG + a.xia.frag, candy: a.candy?.R || 0 });
-  const once = (day) => { for (const jid of Object.keys(JOBS)) { const who = JOBS[jid].kind === 'gentle' ? 'xiang' : 'you'; a.xia.people.you.evil = 0; assert.ok(xia.dispatch(a, who, jid, T(8, day)).job); const [r] = xia.collect(a, T(12, day), () => 0.99);
+  const once = (day) => { for (const jid of Object.keys(JOBS).filter((id) => !JOBS[id].test)) { const who = JOBS[jid].kind === 'gentle' ? 'xiang' : 'you'; a.xia.people.you.evil = 0; assert.ok(xia.dispatch(a, who, jid, T(8, day)).job); const [r] = xia.collect(a, T(12, day), () => 0.99);
     assert.deepEqual([...r.gains.map((g) => g.key), ...r.full].sort(), Object.keys(JOBS[jid].extra).sort(), `${jid} 每樣副獎不是拿到就是寫拿滿了`); } };
   once(20); assert.deepEqual(bag(), { fossils: 9, energy: 35, badges: 2, frag: 1, candy: 1 }, '八個工作各一趟');
   assert.deepEqual(xia.dailyExtras(a.xia, T(12)).map((e) => `${e.name} ${e.got}/${e.cap}`), ['化石 9/30', '能量 35/90', '討伐徽章 2/10', '願望蛋碎片 1/3', 'R 星光糖 1/1']);
@@ -152,6 +152,7 @@ for (const id of BROTHERS) { const s = STORIES[id]; const name = PEOPLE[id].name
   for (const n of speakers(s.lines)) { const a = s.npc?.[n] || NPC_ART[n]; if (a) assert.ok(has(a.src || a), `${n}的立繪要在`); else noArt.add(n); } }
 assert.deepEqual([...noArt].sort(), ['爸爸', '院長'].sort());
 for (const f of Object.values(GROWN_ART)) assert.ok(has(f), `${f} 要在`);
+for (const id of BROTHERS) assert.ok(Object.values(JOBS).some((j) => j.best === id && j.kind === 'harsh'), `${id} 要有一個狠的工作`);
 for (const j of Object.values(JOBS)) for (const n of speakers(j.lines)) assert.ok(has(NPC_ART[n] || ''), `${j.name}的${n}要有立繪`);
 // 壞存檔不會炸
 const s3 = { xia: { chapter: 'x', people: 5, jobs: [{ who: 'nobody' }], decor: [] } }; xia.ensureXia(s3); assert.equal(s3.xia.chapter, 0); assert.deepEqual(s3.xia.jobs, []);
