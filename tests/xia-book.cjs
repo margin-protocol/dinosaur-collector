@@ -88,8 +88,8 @@ assert.equal(await p.locator('.xia-thing.is-empty').count(),0,'離開擺設模�
 // 派大哥去賭場跑腿：照真實時間 180 分鐘；每份工寫得出帶回什麼，今天拿了多少副獎寫在上面
 for(const tab of ['home','origin','city','table','album']){await p.click(`[data-tab="${tab}"]`);await live(tab);}
 assert.equal(await p.locator('[data-act="reroll"],.xia-peek,[data-fill]').count(),0,'測試服的按鈕不會出現');
-await p.click('[data-tab="city"]');await p.click('[data-who="du"]');await shot('city');const jobs=await p.locator('.xia-job').allTextContents();assert.equal(jobs.length,8);
-for(const [i,want] of [[0,/180 分鐘.*副獎：化石 \+6/],[1,/60 分鐘.*願望蛋碎片 \+1（有 0 片，滿 3 片換一顆願望蛋）/],[2,/化石 \+3/],[3,/討伐徽章 \+2/],[4,/120 分鐘.*能量 \+10/],[5,/能量 \+15/],[6,/能量 \+5、R 星光糖 \+1/],[7,/能量 \+5/]])assert.match(jobs[i],want);
+await p.click('[data-tab="city"]');await p.click('[data-who="du"]');await shot('city');const jobs=await p.locator('.xia-job').allTextContents();assert.equal(jobs.length,12);
+for(const [i,want] of [[0,/180 分鐘.*副獎：化石 \+6/],[1,/180 分鐘.*願望蛋碎片 \+1/],[2,/60 分鐘.*願望蛋碎片 \+1（有 0 片，滿 3 片換一顆願望蛋）/],[3,/化石 \+6/],[4,/化石 \+3/],[5,/討伐徽章 \+2/],[6,/能量 \+15/],[7,/120 分鐘.*能量 \+10/],[8,/討伐徽章 \+2/],[9,/能量 \+15/],[10,/能量 \+5、R 星光糖 \+1/],[11,/能量 \+5/]])assert.match(jobs[i],want);
 assert.match(await p.textContent('.xia-panel:has(.xia-who)'),/今天的副獎：化石 0／30・能量 0／90・討伐徽章 0／10・願望蛋碎片 0／3・R 星光糖 0／1/);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'沒有左右捲動');
 await p.click('[data-job="casino"]');await p.waitForTimeout(250);assert.ok((await saved()).mark.includes('adventure'),'算今天的「冒險」');
 assert.equal(await p.locator('[data-who="du"]').count(),0,'大哥出門了');
@@ -148,7 +148,7 @@ for(let i=0;i<40&&!/打工/.test(await heard());i++){await p.clock.fastForward(1
 await p.click('#home-xia');await p.waitForTimeout(300);assert.equal(await p.getAttribute('[data-tab="home"]','aria-selected'),'true');assert.match(await p.textContent('.xia-back'),/回來了/);await p.click('[data-act="collect"]');
 for(let i=0;i<20&&!(await isOpen());i++)await p.waitForTimeout(100);await p.click('#chapter-epilogue [data-a="skip"]');await p.waitForTimeout(200);assert.match(await p.textContent('#chapter-epilogue .epi__end-card'),/《大家回來了》夏宅資金 \+\d+、能量 \+20、R 星光糖 \+1/);await shot('back-end',false);await closeTheater();
 assert.equal(await isOpen(),false,'兩個人只演一場');assert.equal(await p.locator('[data-act="collect"]').count(),0);{const d=(await saved()).daily;assert.deepEqual([d.date,d.energy,d.candy],['2026-12-21',20,1]);}
-await p.click('[data-tab="city"]');await p.click('[data-who="xiang"]');assert.match((await p.locator('.xia-job').allTextContents())[6],/能量 \+5、R 星光糖（今天拿滿了）/);await shot('city-2');
+await p.click('[data-tab="city"]');await p.click('[data-who="xiang"]');assert.match((await p.locator('.xia-job').allTextContents())[10],/能量 \+5、R 星光糖（今天拿滿了）/);await shot('city-2');
 // 舊家回憶（湘 12/25）：搬家以後舊公寓的事不會再發生，沒寫到的在相簿補寫。背景是舊公寓，寫進日記，羈絆、惡值、資金都不動，補完就收起來
 await p.click('[data-tab="album"]');assert.equal(await p.locator('.xia-old').count(),0,'還沒搬家，沒有這一塊');
 await edit((s)=>{const at='2026-12-20T02:00:00Z';s.xia.chapter=5;for(const id of ['cheng','xu','you','lin'])s.xia.people[id]={evil:20,bond:0,meals:0,joined:at};s.xia.event={date:'2026-12-21',id:'roach',pick:'du'};s.xia.diary={noise:{du:at,you:at},landlord:{cheng:at}};});
@@ -179,7 +179,7 @@ await p.goto(HOME+'?test');await p.waitForTimeout(1200);
 await p.evaluate(async()=>{const {updateState}=await import('/js/state.js');const x=await import('/js/xia.js');await updateState(s=>{delete s.xia;x.begin(s);});});await p.goto(HOME+'?test#xia');await p.reload();await p.waitForSelector('.xia-today');
 assert.equal(await p.locator('[data-act="reroll"]').count(),1);const was=(await saved()).event.id;await p.click('[data-act="reroll"]');await p.waitForTimeout(300);assert.notEqual((await saved()).event.id,was,'換一件');await p.click('[data-tab="origin"]');
 // 測試服「直接看」：不用存錢、不用等吃飯就能播，存檔不變
-assert.equal(await p.locator('.xia-peek button:is([data-chapter],[data-story],[data-bond],[data-peek-job])').count(),31,'七章＋六段過去＋六段羈絆滿 100＋十二個打工（四個狠的還在測試服）');assert.equal(await p.locator('.xia-more [data-event]').count(),80,'今天家裡的每種結局');
+assert.equal(await p.locator('.xia-peek button:is([data-chapter],[data-story],[data-bond],[data-peek-job])').count(),31,'七章＋六段過去＋六段羈絆滿 100＋十二個打工');assert.equal(await p.locator('.xia-more [data-event]').count(),80,'今天家裡的每種結局');
 const book=()=>p.evaluate(()=>[...document.querySelectorAll('.xia-stats dd')].map(n=>n.textContent).join());const before=await book();
 await p.click('.xia-more summary');
 for(const sel of ['[data-peek-job="gym"]','.xia-peek [data-story="lin"]','.xia-peek [data-chapter="7"]','.xia-peek [data-bond="jian"]','.xia-more [data-event="fever"][data-pick="jian"]']){await p.click(sel);await closeTheater();}

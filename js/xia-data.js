@@ -69,21 +69,21 @@ export const JOBS = {
     lines: ['菜販阿姨：「拿去，碰傷的，不影響。」', '旁白：一顆蘋果被小心地塞進衣服下襬，要帶回家分。'] },
   books: { name: '舊書攤顧店', kind: 'gentle', best: 'xiang', scene: 'books', extra: { energy: 5 },
     lines: ['舊書攤阿伯：「這個字念『湘』。」', '旁白：她把那張寫著字的紙摺好，放進口袋。'] },
-  // 湘 12/30「任務很少惡的」：二、三、五、六哥各一個狠的。test＝只有測試服看得到，湘說「上」再拿掉
-  debt: { test: true, name: '替討債公司寫通知單', kind: 'harsh', best: 'cheng', scene: 'loan', extra: { frag: 1 },
+  // 湘 12/30「任務很少惡的」：二、三、五、六哥各一個狠的
+  debt: { name: '替討債公司寫通知單', kind: 'harsh', best: 'cheng', scene: 'loan', extra: { frag: 1 },
     lines: ['旁白：欠錢的人拿著單子追出來，說上面又沒有寫會砸店。', '{who}：「第三行。字寫得比較小。」', '旁白：第二天早上，錢裝在信封裡，從鐵門下面塞出來，一張都沒有少。', '{who}：「少一張也沒關係。第四行有寫。」'] },
-  pawn: { test: true, name: '當鋪壓價', kind: 'harsh', best: 'xu', scene: 'loan', extra: { fossils: 6 },
+  pawn: { name: '當鋪壓價', kind: 'harsh', best: 'xu', scene: 'loan', extra: { fossils: 6 },
     lines: ['旁白：賭輸的人把結婚戒指放在櫃台上，說這是他太太的。', '{who}：「我知道，裡面有刻名字。刻了字的比較便宜。」', '旁白：那個人在門口站到天黑，還是進來把錢領走了。', '{who}：「明天也會開。手錶記得帶來。」'] },
-  tail: { test: true, name: '替梁九爺盯人', kind: 'harsh', best: 'lin', scene: 'alley', extra: { energy: 15 },
+  tail: { name: '替梁九爺盯人', kind: 'harsh', best: 'lin', scene: 'alley', extra: { energy: 15 },
     lines: ['旁白：有人跟梁九爺說，他這幾天都在醫院照顧媽媽。', '{who}：「他媽媽過世三年了。花是真的有買，送到東街二樓。」', '旁白：梁九爺聽完，叫人去東街二樓按門鈴。', '{who}：「按兩下就好。他會以為是送便當的。」'] },
-  stitch: { test: true, name: '半夜縫傷口', kind: 'harsh', best: 'jian', scene: 'clinic', extra: { badges: 2 },
+  stitch: { name: '半夜縫傷口', kind: 'harsh', best: 'jian', scene: 'clinic', extra: { badges: 2 },
     lines: ['旁白：半夜兩點，有人從診所後門進來，襯衫上都是血，不肯說名字。', '{who}：「麻藥用完了。你要咬毛巾，還是咬皮帶？」', '旁白：縫到第九針，整條巷子的狗都跟著他叫。', '{who}：「麻藥？有啊。你剛剛說你打小孩，我就忘記了。」'] },
 };
 // 副獎每一樣一天拿到上限為止。化石 30 是湘 12/19 定的；其他四樣德寶 12/24 開正式服時補，大約是七個人都出門三趟的量
 // （沒有上限的話，一小時一趟的溫和工作可以整天換能量和願望蛋）
 export const EXTRA_NAME = { fossils: '化石', energy: '能量', badges: '討伐徽章', frag: '願望蛋碎片', candy: 'R 星光糖' };
 export const DAILY_CAP = { fossils: 30, energy: 90, badges: 10, frag: 3, candy: 1 };
-export const JOB_ORDER = ['casino', 'debt', 'letters', 'pawn', 'flea', 'gym', 'tail', 'rumor', 'stitch', 'clinic', 'street', 'books'].filter((id) => !JOBS[id].test || globalThis.__SIANG_TEST__);
+export const JOB_ORDER = ['casino', 'debt', 'letters', 'pawn', 'flea', 'gym', 'tail', 'rumor', 'stitch', 'clinic', 'street', 'books'];
 
 // 劇場配角立繪（湘 12/22 畫，assets/xia/npc-*.webp）。NPC_ART＝名字固定的人；爸爸／媽媽每章不同人，寫在 NPC_BY_CHAPTER。
 // has＝這張圖裡已經畫了的主角（林媽那張有小小的林晏洄）：同一幕就不再站第二個他。

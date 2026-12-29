@@ -47,13 +47,13 @@ for (const id of BROTHERS) for (const k of ['ok', 'no', 'cry', 'back', 'sit']) a
 // 副獎每一樣每天都有上限，拿滿了照實說；隔天重新算。碎片滿 3 片換一顆願望蛋；星光糖進糖罐
 { const a = { fossils: 0, energy: 0 }; xia.begin(a, T(8)); xia.ensureXia(a); for (const id of BROTHERS) a.xia.people[id] = { evil: 0, bond: 0, meals: 0, joined: 'x' };
   const bag = () => ({ fossils: a.fossils, energy: a.energy, badges: a.battle?.badges || 0, frag: (a.wishEgg?.stock || 0) * xia.FRAG_PER_EGG + a.xia.frag, candy: a.candy?.R || 0 });
-  const once = (day) => { for (const jid of Object.keys(JOBS).filter((id) => !JOBS[id].test)) { const who = JOBS[jid].kind === 'gentle' ? 'xiang' : 'you'; a.xia.people.you.evil = 0; assert.ok(xia.dispatch(a, who, jid, T(8, day)).job); const [r] = xia.collect(a, T(12, day), () => 0.99);
+  const once = (day) => { for (const jid of Object.keys(JOBS)) { const who = JOBS[jid].kind === 'gentle' ? 'xiang' : 'you'; a.xia.people.you.evil = 0; assert.ok(xia.dispatch(a, who, jid, T(8, day)).job); const [r] = xia.collect(a, T(12, day), () => 0.99);
     assert.deepEqual([...r.gains.map((g) => g.key), ...r.full].sort(), Object.keys(JOBS[jid].extra).sort(), `${jid} 每樣副獎不是拿到就是寫拿滿了`); } };
-  once(20); assert.deepEqual(bag(), { fossils: 9, energy: 35, badges: 2, frag: 1, candy: 1 }, '八個工作各一趟');
-  assert.deepEqual(xia.dailyExtras(a.xia, T(12)).map((e) => `${e.name} ${e.got}/${e.cap}`), ['化石 9/30', '能量 35/90', '討伐徽章 2/10', '願望蛋碎片 1/3', 'R 星光糖 1/1']);
+  once(20); assert.deepEqual(bag(), { fossils: 15, energy: 50, badges: 4, frag: 2, candy: 1 }, '十二個工作各一趟');
+  assert.deepEqual(xia.dailyExtras(a.xia, T(12)).map((e) => `${e.name} ${e.got}/${e.cap}`), ['化石 15/30', '能量 50/90', '討伐徽章 4/10', '願望蛋碎片 2/3', 'R 星光糖 1/1']);
   assert.deepEqual(xia.extrasOf(a.xia, 'street', T(12)).map((e) => e.n), [5, 0], '菜市場：能量還有、糖今天拿過了'); assert.deepEqual(xia.extrasOf(a.xia, 'street', T(12, 21)).map((e) => e.n), [5, 1], '隔天又有');
   for (let i = 0; i < 12; i++) once(20); assert.deepEqual(bag(), DAILY_CAP, '一整天一直派也只到上限'); assert.equal(a.wishEgg.stock, 1, '一天最多一顆願望蛋'); assert.ok(a.xia.fund > 0);
-  assert.ok(xia.extrasOf(a.xia, 'clinic', T(13)).every((e) => e.n === 0)); once(21); assert.deepEqual(bag(), { fossils: 39, energy: 125, badges: 12, frag: 4, candy: 2 }, '隔天重新算');
+  assert.ok(xia.extrasOf(a.xia, 'clinic', T(13)).every((e) => e.n === 0)); once(21); assert.deepEqual(bag(), { fossils: 45, energy: 140, badges: 14, frag: 5, candy: 2 }, '隔天重新算');
   // 布丁杯收藏架：小湘那天第一趟多一顆，不佔菜市場那顆；國文課本：代寫書信多一片，一樣不會超過上限
   a.xia.decor.puddings = 'x'; a.xia.decor.textbook = 'x'; const shelf = [1, 2].map(() => { xia.dispatch(a, 'xiang', 'books', T(13, 22)); return xia.collect(a, T(15, 22), () => 0.99)[0].gains.some((g) => g.shelf); }); assert.deepEqual(shelf, [true, false]); assert.equal(a.candy.R, 3); assert.equal(a.xia.daily.candy, 0);
   const frags = [1, 2, 3].map(() => { xia.dispatch(a, 'cheng', 'letters', T(15, 22)); const [r] = xia.collect(a, T(17, 22), () => 0.99); return r.gains.find((g) => g.key === 'frag')?.n || 0; }); assert.deepEqual(frags, [2, 1, 0]);
