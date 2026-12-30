@@ -3389,6 +3389,27 @@
         "caramel",
         "cloud"
       ]
+    },
+    {
+      "no": "169",
+      "name": "頭獎小湘",
+      "like": "星光",
+      "dislike": "怪味",
+      "secret_combo": [
+        "caramel",
+        "sakura",
+        "star"
+      ]
+    },
+    {
+      "no": "170",
+      "name": "發票中獎小湘",
+      "like": "滑順",
+      "dislike": "刺激",
+      "secret_combo": [
+        "pudding",
+        "redbean"
+      ]
     }
   ]
 }
