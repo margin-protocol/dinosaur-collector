@@ -82,7 +82,7 @@ import { createMissions } from './missions.js';
 import { diceOn, repairHatchGift, tixLeft as diceTixLeft, storyOpen as diceStoryOpen, settleSupply, DICE_SHOP, TEAM_SIZE as DICE_TEAM } from './dice.js';
 import { BAG as DICE_BAG, BAG_SIZE as DICE_BAG_SIZE } from './dice-data.js';
 import { qhOn, urLine as qhUrLine } from './qh.js';
-import { xiaOn, homeNow as xiaHome, backFromWork, cardHow as xiaCardHow, cardMet as xiaCardMet } from './xia.js';
+import { xiaOn, homeNow as xiaHome, backFromWork, cardHow as xiaCardHow, cardMet as xiaCardMet, grantEggs as xiaEggs } from './xia.js';
 import { tideOn, chapterOpen as tideChapterOpen, openLabel as tideOpenLabel } from './tide.js';
 import { CHAPTERS as TIDE_CHAPTERS } from './tide-data.js';
 import { studyPair } from './research-notes.js';
@@ -160,7 +160,7 @@ let saveWarned = false;
 // 活動封存後剩下的代幣（墨玉）也在這裡 1:1 換成能量，只換一次
 // 12/1：這三件事任何一件出錯，整個遊戲都會停在空白首頁，所以各自包起來，出錯就這次先跳過
 const bootStep = (fn, fallback) => { try { return fn(); } catch (e) { console.error('[siang] 開遊戲結算出錯', e); return fallback; } };
-const initialSave = await updateState(current => ({ homeBond: bootStep(() => homeTick(current, residentsFor(current.dex), todayKey()), null), leftover: bootStep(() => events.settleLeftovers(current, events.eventNow(structuredClone({ clock: current.clock }))), []), diceSupply: bootStep(() => settleSupply(current, events.eventNow(structuredClone({ clock: current.clock }))), null), dragonFix: bootStep(() => (CHARACTERS['DI-001'] ? repairHatchGift(current) : false), false), memorialFix: bootStep(() => [...side.repairLineResidents(current), ...(battle.grantWorkdayResident(current) ? [battle.WORKDAY_RESIDENT] : [])], []) })); // memorialFix：通關紀念蛋漏發的補一顆（湘 12/13）
+const initialSave = await updateState(current => ({ homeBond: bootStep(() => homeTick(current, residentsFor(current.dex), todayKey()), null), leftover: bootStep(() => events.settleLeftovers(current, events.eventNow(structuredClone({ clock: current.clock }))), []), diceSupply: bootStep(() => settleSupply(current, events.eventNow(structuredClone({ clock: current.clock }))), null), dragonFix: bootStep(() => (CHARACTERS['DI-001'] ? repairHatchGift(current) : false), false), memorialFix: bootStep(() => [...side.repairLineResidents(current), ...(battle.grantWorkdayResident(current) ? [battle.WORKDAY_RESIDENT] : [])], []), xiaEggs: bootStep(() => (current.xia ? xiaEggs(current, events.eventNow(structuredClone({ clock: current.clock }))) : 0), 0) })); // xiaEggs：夏宅蛋補發（湘 12/30）； memorialFix：通關紀念蛋漏發的補一顆（湘 12/13）
 await breathe();
 let state = initialSave.state;
 side.setSideClock(() => events.eventNow(structuredClone({ clock: state.clock }))); // 支線開放時間用伺服器校正過的時間
@@ -715,7 +715,7 @@ function renderGrowth() {
 }
 
 // 存在 gifts.eggs 裡的蛋（暗號、紀念、約會、星光、墨痕）
-const GIFT_EGGS = ['cipher', 'keepsake', 'date', 'star', 'mohen', 'dice', 'qh', 'nl', 'tide', 'ocean']; // ocean：深海蛋（瓶中信，湘 12/15） // tide：潮汐蛋（湘 12/10）；dice：骰命蛋（命運書頁送，湘 11/29）
+const GIFT_EGGS = ['cipher', 'keepsake', 'date', 'star', 'mohen', 'dice', 'qh', 'nl', 'tide', 'ocean', 'xia']; // xia：夏宅蛋（湘 12/30）；ocean：深海蛋（瓶中信，湘 12/15） // tide：潮汐蛋（湘 12/10）；dice：骰命蛋（命運書頁送，湘 11/29）
 // 從蛋庫取出的蛋（願望蛋、縣市蛋）
 function eggStock(s, id) {
   if (id === 'wish') return s.wishEgg?.stock || 0;
@@ -776,7 +776,7 @@ function canChooseEgg(current, id) {
 // 選擇蛋：先選六個分類（普通、願望、天氣、縣市、暗號、紀念），再選那一類裡的蛋
 const EGG_CATEGORIES = ['ordinary', 'wish', 'weather', 'county', 'cipher', 'keepsake', 'date', 'star'];
 // 異世活動的蛋：有排活動、或手上／架上有這種蛋才顯示分類
-const eggCategories = () => EGG_CATEGORIES.concat(['mohen', 'nl', 'dice', 'qh', 'tide', 'ocean'].filter(id => eggStock(state, id) || state.egg.id === id || state.shelf.some(x => x.id === id) || events.activeEvents(state, Date.now()).some(x => x.def.world === EGGS[id].world)));
+const eggCategories = () => EGG_CATEGORIES.concat(['mohen', 'nl', 'dice', 'qh', 'tide', 'ocean', 'xia'].filter(id => eggStock(state, id) || state.egg.id === id || state.shelf.some(x => x.id === id) || events.activeEvents(state, Date.now()).some(x => x.def.world === EGGS[id].world)));
 let eggCategory = null;
 const eggArt = (egg, pct = 0) => { const art = document.createElement('div'); art.className = 'egg-choice__art'; art.setAttribute('aria-hidden', 'true'); const v = createEggView(egg); v.setProgress(pct); art.append(v.el); return art; };
 const swapLabel = () => sideTarget !== null ? (pickBlocked() ? '暫放架滿了，先孵完一顆' : state.shelf[sideTarget] ? '換進這一格副架' : '放進這一格副架') : shelfFull(state) ? '暫放架滿了，先孵完一顆' : state.egg.warmth > 0 ? '換這顆（目前的蛋會暫放）' : '選擇這顆蛋';
@@ -1065,6 +1065,7 @@ function eggCard(egg) {
         : egg.id === 'qh' ? `持有 ${stock} 顆（權衡之書：第一次翻到終局時收到）`
         : egg.id === 'tide' ? `持有 ${stock} 顆（潮汐之下：讀完一章有機會收到，每天第一章必給）`
         : egg.id === 'ocean' ? `持有 ${stock} 顆（頁外來信：讀到誰的信，就收到誰的蛋）`
+        : egg.id === 'xia' ? `持有 ${stock} 顆（夏宅：前導和每一章看完各 1 顆，之後每週第一次全家到齊吃晚餐再 1 顆）`
         : egg.id === 'date' ? (stock ? `持有 ${stock} 顆：${state.gifts.eggs.filter(e => e.egg === 'date').map(e => CHARACTERS[e.character]?.name || '隨機').join('、')}` : '見面時掃描湘的約會 QR Code，或到化石交換所用 500 化石換')
         : egg.id === 'keepsake' ? (stock ? `持有 ${stock} 顆：${state.gifts.eggs.filter(e => e.egg === 'keepsake').map(e => CHARACTERS[e.character]?.name || '紀念蛋').join('、')}` : '節日、小湘生日、走遍臺灣時會收到')
         : stock ? `另外還有 ${stock} 顆，列在下面，可以自己選` : '到新的縣市按「探索」，那裡的小湘就會想出現';

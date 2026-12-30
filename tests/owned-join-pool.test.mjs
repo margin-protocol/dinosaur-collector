@@ -10,10 +10,11 @@ const ocean = (no) => no.startsWith('OC-'), xia = (no) => no.startsWith('XS-');
 test('specials stay out of every pool until owned (ocean residents only live in the ocean egg)', () => {
   for (const egg of Object.values(EGGS)) {
     const pool = activePool(egg, new Date(), {}) || {};
-    for (const no of JOIN_WHEN_OWNED) if (!(ocean(no) && egg.id === 'ocean')) assert.equal(pool[no], undefined, `${egg.id} ${no}`);
+    for (const no of JOIN_WHEN_OWNED) if (!(ocean(no) && egg.id === 'ocean') && !(egg.id === 'xia' && EGGS.xia.pool[no])) assert.equal(pool[no], undefined, `${egg.id} ${no}`);
   }
   for (const no of JOIN_WHEN_OWNED.filter(ocean)) assert.ok(EGGS.ocean.pool[no] > 0, `深海蛋 ${no}`);
-  assert.equal(JOIN_WHEN_OWNED.filter(xia).length, 7, '夏氏七位都要收過才進普通蛋');
+  assert.equal(JOIN_WHEN_OWNED.filter(xia).length, 22, '夏氏小時候七位＋夏宅蛋 15 位都要收過才進普通蛋');
+  assert.deepEqual(Object.keys(EGGS.xia.pool).sort(), JOIN_WHEN_OWNED.filter((no) => xia(no) && no > 'XS-008'), '夏宅蛋剛好這 15 位'); // 湘 12/30
 });
 test('once owned they join ordinary and star eggs only, at same-rarity weights', () => {
   const dex = Object.fromEntries(JOIN_WHEN_OWNED.map((no) => [no, { at: '2026-11-21' }]));

@@ -38,8 +38,8 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
   async function wake() {
     const s = view(); if (!s.chapter) return;
     const due = xia.cardsDue(getState(), s); const need = daily.today(s, now()) ? '' : xia.dayOf(now());
-    const key = `${need}|${due.join()}`; if (key === '|' || key === woke) return;
-    const t = await save((st) => ({ r: { cards: xia.grantCards(st, now()), rolled: daily.roll(st, now()) } })); const r = resultOf(t, 'r');
+    const eggs = xia.eggsDue(s); const key = `${need}|${due.join()}|${eggs || ''}`; if (key === '||' || key === woke) return;
+    const t = await save((st) => ({ r: { cards: xia.grantCards(st, now()), rolled: daily.roll(st, now()), eggs: xia.grantEggs(st, now()) } })); const r = resultOf(t, 'r');
     if (!r) return; // 正在存別的，下一秒再來
     woke = key; render();
     const names = r.cards.filter((id) => id !== 'xiang').map((id) => PEOPLE[id].name);
@@ -151,12 +151,22 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     return `<section class="xia-today${ev.pick ? ' is-done' : ''}">${pic}<div class="xia-today__body">${body}${again}</div></section>`;
   }
 
+  // 夏宅蛋（湘 12/30）：手上幾顆、怎麼拿、收到幾張
+  function eggPanel(s) {
+    if (!xia.eggOn()) return '';
+    const st = getState(); const have = (st.gifts?.eggs || []).filter((e) => e.egg === 'xia').length; const { got, all } = xia.eggCards(st);
+    const more = s.chapter < CHAPTERS.length ? '每翻完一章送 1 顆。' : '每一章的都送完了。';
+    return `<section class="xia-panel"><h2>夏宅蛋 <span>${got}／${all}</span></h2><div class="xia-eggs"><img src="assets/xia/egg-v2.webp" alt="" loading="lazy"><p><b>手上有 ${have} 顆</b>${more}每週第一次六個哥哥都回家吃晚餐，再送 1 顆。<small>${xia.weekEggDone(s, now()) ? '這週的已經送了，下週一再來。' : '這週還沒送。'}到培育室的「選擇蛋」就能孵。</small></p></div>
+      ${globalThis.__SIANG_TEST__ ? '<button type="button" class="xia-text" data-act="test-eggs">拿 10 顆（測試服才有）</button>' : ''}</section>`;
+  }
+
   function homeTab(s) {
     const back = xia.doneJobs(s, now());
     const owned = Object.keys(s.decor).length;
     return `${back.length ? `<button type="button" class="xia-primary xia-back" data-act="collect">${back.map((j) => PEOPLE[j.who].name).join('、')}回來了，看看帶了什麼</button>` : ''}${todayPanel(s)}
       <section class="xia-panel"><h2>家人 <span>${xia.joined(s).length}／7</span></h2><div class="xia-people">${xia.joined(s).map((id) => personCard(s, id)).join('')}</div>
       ${BROTHERS.filter((b) => !s.people[b]?.joined).length ? `<p class="xia-note">還有 ${BROTHERS.filter((b) => !s.people[b]?.joined).length} 個哥哥沒回家。存夠夏宅資金，到「起源」翻下一章。</p>` : ''}</section>
+      ${eggPanel(s)}
       <section class="xia-panel"><h2>家裡的擺設 <span>${owned}／${DECOR_ORDER.filter((id) => (DECOR[id].house || 1) <= xia.houseLevel(s)).length}</span></h2><p class="xia-note">按房間右上的「🪑 擺設」，空位會在房間裡亮出來，點一下看圖和效果，用化石買。買了就一直有效，要擺出來還是先收著都可以；點房間裡的擺設可以重看那一段，搬家以後每樣東西都會多一段新的。${xia.houseLevel(s) > 1 ? '想看以前的家，點房間左上房子的名字就能換，擺設也會說那時候的那一段。' : ''}</p>
         ${owned ? `<ul class="xia-owned">${DECOR_ORDER.filter((id) => s.decor[id]).map((id) => `<li><b>${esc(DECOR[id].name)}${xia.placed(s, id) ? '' : '<em>收著</em>'}</b><small>${esc(DECOR[id].fxText)}</small></li>`).join('')}</ul>` : ''}</section>`;
   }
@@ -347,6 +357,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     if (act === 'replay-prologue') { await play(prologueStory()); return; } // 湘 12/21：前導看完要能重看
     if (act === 'arrange') { arrange = !arrange; render(); return; }
     if (act === 'reroll') { if (globalThis.__SIANG_TEST__) { await save((st) => ({ r: daily.reroll(st, now()) })); render(); } return; }
+    if (act === 'test-eggs') { if (globalThis.__SIANG_TEST__) { await save((st) => { st.gifts ||= {}; st.gifts.eggs ||= []; for (let i = 0; i < 10; i += 1) st.gifts.eggs.push({ egg: 'xia', from: 'xia-test', at: now().toISOString() }); return { r: true }; }); render(); } return; }
     if (act === 'prologue') {
       await play(prologueStory());
       const t = await save((st) => ({ r: xia.begin(st, now()) }));

@@ -5,10 +5,11 @@
 // 存檔 state.xia：{ chapter 0＝還沒看前導, fund, people{id:{evil,bond,meals,joined}}, jobs[{who,job,start,end}], dinner{date,ate[],dish{}},
 //   decor{id:時間}＝買了, stowed{id:'new' 買了還沒擺過｜'away' 擺過又收起來}（沒列在這裡的就是擺著）, album{id:時間}, stories{id:時間}, seen{章:時間}, daily{date,first＝今天第一趟領過了,shelf＝布丁架今天給過了,今天拿了多少副獎 fossils…candy}, frag, log{date:{who:[job]}},
 //   love＝第二季的進度（js/xia-love-rules.js）, memory＝大哥的記憶修復（js/xia-memory-rules.js）,
+//   eggs{n＝章節的夏宅蛋已經送了幾顆, week＝這週（週一的日期）到齊那顆送過了},
 //   event{date,id,pick＝誰去處理}, diary{事件id:{處理的人:時間}}, show＝展示以前住過的哪一間（1～3；0＝現在住的那間） }
 import { PEOPLE, BROTHERS, HOUSES, KINDS, JOBS, DAILY_CAP, EXTRA_NAME, CHAPTERS, DECOR, ALBUM, STORY_MEALS } from './xia-data.js';
 import { dishById } from './kitchen.js';
-import { CHARACTERS } from './eggs.js';
+import { CHARACTERS, EGGS, XIA_EGG } from './eggs.js';
 import { ensureWishEgg } from './wish-egg.js';
 import { candyOf } from './candy.js';
 import { markToday } from './today.js';
@@ -60,6 +61,7 @@ export function ensureXia(state) {
     log: obj(o.log),
     ...(o.love ? { love: ensureLove(o.love) } : {}), // 第二季（js/xia-love-rules.js），還沒翻開就沒有這一欄
     ...(o.memory ? { memory: ensureMemory(o.memory) } : {}), // 大哥的記憶修復（js/xia-memory-rules.js）
+    ...(o.eggs && typeof o.eggs === 'object' ? { eggs: { n: Math.max(0, Math.floor(num(o.eggs.n))), week: typeof o.eggs.week === 'string' ? o.eggs.week : '' } } : {}), // 夏宅蛋，還沒送過就沒有這一欄
     event: o.event && typeof o.event.date === 'string' && typeof o.event.id === 'string' ? { date: o.event.date, id: o.event.id, pick: PEOPLE[o.event.pick] ? o.event.pick : null } : { date: '', id: '', pick: null },
     diary: Object.fromEntries(Object.entries(obj(o.diary)).map(([k, v]) => [k, Object.fromEntries(Object.entries(obj(v)).filter(([w, at]) => PEOPLE[w] && typeof at === 'string'))]).filter(([, v]) => Object.keys(v).length)),
   };
@@ -91,7 +93,7 @@ export function begin(state, now = new Date()) {
   const x = ensureXia(state);
   if (x.chapter) return null;
   x.chapter = 1; join(x, 'xiang', now); join(x, 'du', now); x.seen[1] = now.toISOString();
-  return { chapter: CHAPTERS[0], cards: grantCards(state, now) };
+  return { chapter: CHAPTERS[0], cards: grantCards(state, now), eggs: grantEggs(state, now) };
 }
 
 // ── XS 卡進圖鑑 ── 小湘：前導看完就送（湘 12/19）；哥哥：羈絆滿 BOND_CARD。圖鑑登錄的小卡片 app.js 看到 dex 多了人會自己跳
@@ -103,9 +105,28 @@ export function grantCards(state, now = new Date()) {
   for (const id of due) (state.dex ||= {})[PEOPLE[id].no] = { at: now.toISOString(), from: 'xia', story: { from: 'xia', meals: x.people[id]?.meals || 0 } };
   return due;
 }
+// ── 夏宅蛋 ──（湘 12/30）前導＋每章結局各 1 顆，以前看過的一次補齊；每週第一次六個哥哥都回家吃晚餐再 1 顆。開不開看 eggs.js XIA_EGG
+export const eggOn = () => XIA_EGG !== true || Boolean(globalThis.__SIANG_TEST__);
+export const weekOf = (now = new Date()) => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate()); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return dayOf(d); };
+const eggsOwed = (x) => (x.chapter ? x.chapter + 1 : 0); // 前導 1 顆＋翻開過的每一章 1 顆
+export const eggsDue = (x) => (eggOn() ? Math.max(0, eggsOwed(x) - (x.eggs?.n || 0)) : 0);
+export const weekEggDone = (x, now = new Date()) => x.eggs?.week === weekOf(now);
+const giveEgg = (state, from, now) => { state.gifts ||= {}; (state.gifts.eggs ||= []).push({ egg: 'xia', from, at: now.toISOString() }); };
+export function grantEggs(state, at = new Date(), full = false) {
+  const now = new Date(at); // 開遊戲時給的是毫秒
+  const x = ensureXia(state); const n = eggsDue(x); const week = eggOn() && full && !weekEggDone(x, now);
+  if (!n && !week) return 0;
+  x.eggs ||= { n: 0, week: '' };
+  for (let i = 0; i < n; i += 1) giveEgg(state, 'xia-chapter', now);
+  x.eggs.n += n;
+  if (week) { x.eggs.week = weekOf(now); giveEgg(state, 'xia-week', now); }
+  return n + (week ? 1 : 0);
+}
+export const eggCards = (state) => { const all = Object.keys(EGGS.xia.pool); return { got: all.filter((no) => state.dex?.[no]).length, all: all.length }; };
 const idOfCard = (no) => Object.keys(PEOPLE).find((id) => PEOPLE[id].no === no) || null;
 // 圖鑑裡「怎麼拿」「怎麼遇見的」兩行字
 export function cardHow(state, no) {
+  if (EGGS.xia.pool[no]) return '夏宅蛋可能孵出：夏宅的前導和每一章看完各送 1 顆，之後每週第一次全家到齊吃晚餐，再送 1 顆';
   const id = idOfCard(no); if (!id) return '';
   return id === 'xiang' ? '夏宅：看完前導，她就在家裡等哥哥們回來' : `夏宅：他回家以後，羈絆滿 ${BOND_CARD} 就會進圖鑑（目前 ${Math.min(state.xia?.people?.[id]?.bond || 0, BOND_CARD)} / ${BOND_CARD}）`;
 }
@@ -230,7 +251,7 @@ export function dinner(state, picks, now = new Date()) {
   }
   x.dinner = { date: dayOf(now), ate: out.map((r) => r.who), dish: Object.fromEntries(list.map((p) => [p.who, p.dish || null])) };
   const unlocked = albumCheck(x, now); markToday(state, 'care');
-  return { seats: out, unlocked, cards: grantCards(state, now) };
+  return { seats: out, unlocked, cards: grantCards(state, now), eggs: grantEggs(state, now, BROTHERS.every((w) => x.dinner.ate.includes(w))) };
 }
 
 // ── 相簿 ──
@@ -261,7 +282,7 @@ export function advance(state, now = new Date()) {
   x.fund -= info.ch.cost; x.chapter = info.ch.n; x.seen[info.ch.n] = now.toISOString();
   if (info.ch.who) join(x, info.ch.who, now);
   if (houseLevel(x) > oldHouse) x.show = 0; // 搬家了，先看新家
-  return { chapter: info.ch, joined: info.ch.who, houseUp: houseLevel(x) > oldHouse ? HOUSES[houseLevel(x)] : null };
+  return { eggs: grantEggs(state, now), chapter: info.ch, joined: info.ch.who, houseUp: houseLevel(x) > oldHouse ? HOUSES[houseLevel(x)] : null };
 }
 
 // 首頁要問的（只看不存）：傍晚的活動卡、今天的三件事

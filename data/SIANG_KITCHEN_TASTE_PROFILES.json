@@ -3209,6 +3209,161 @@
       ]
     },
     {
+      "no": "XS-009",
+      "name": "第七席・夏湘",
+      "like": "滑順",
+      "dislike": "怪味",
+      "secret_combo": [
+        "pudding",
+        "star",
+        "strawberry"
+      ]
+    },
+    {
+      "no": "XS-010",
+      "name": "第一席・杜今朝",
+      "like": "菇香",
+      "dislike": "怪味",
+      "secret_combo": [
+        "caramel",
+        "lightning",
+        "mushroom"
+      ]
+    },
+    {
+      "no": "XS-011",
+      "name": "第二席・程不言",
+      "like": "清涼",
+      "dislike": "濃甜",
+      "secret_combo": [
+        "matcha",
+        "pudding"
+      ]
+    },
+    {
+      "no": "XS-012",
+      "name": "第三席・徐汀云",
+      "like": "綿軟",
+      "dislike": "怪味",
+      "secret_combo": [
+        "cloud",
+        "redbean"
+      ]
+    },
+    {
+      "no": "XS-013",
+      "name": "第四席・游未遲",
+      "like": "果香",
+      "dislike": "綿軟",
+      "secret_combo": [
+        "strawberry",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "XS-014",
+      "name": "第五席・林晏洄",
+      "like": "奶香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "milk",
+        "moon"
+      ]
+    },
+    {
+      "no": "XS-015",
+      "name": "第六席・簡牧陽",
+      "like": "滑順",
+      "dislike": "刺激",
+      "secret_combo": [
+        "moon",
+        "pudding"
+      ]
+    },
+    {
+      "no": "XS-016",
+      "name": "聞氏家主・聞止水",
+      "like": "清涼",
+      "dislike": "濃甜",
+      "secret_combo": [
+        "matcha",
+        "star"
+      ]
+    },
+    {
+      "no": "XS-017",
+      "name": "芒果牛奶・小湘",
+      "like": "果凍",
+      "dislike": "怪味",
+      "secret_combo": [
+        "cloud",
+        "rainbow"
+      ]
+    },
+    {
+      "no": "XS-018",
+      "name": "搶椅子的人・杜今朝",
+      "like": "菇香",
+      "dislike": "怪味",
+      "secret_combo": [
+        "lightning",
+        "mushroom",
+        "star"
+      ]
+    },
+    {
+      "no": "XS-019",
+      "name": "一張餐紙・程不言",
+      "like": "清涼",
+      "dislike": "濃甜",
+      "secret_combo": [
+        "matcha",
+        "rainbow"
+      ]
+    },
+    {
+      "no": "XS-020",
+      "name": "七份平均・徐汀云",
+      "like": "濃甜",
+      "dislike": "清涼",
+      "secret_combo": [
+        "caramel",
+        "redbean",
+        "star"
+      ]
+    },
+    {
+      "no": "XS-021",
+      "name": "掉一顆釦子・游未遲",
+      "like": "濃甜",
+      "dislike": "綿軟",
+      "secret_combo": [
+        "caramel",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "XS-022",
+      "name": "記名字的人・林晏洄",
+      "like": "奶香",
+      "dislike": "刺激",
+      "secret_combo": [
+        "milk",
+        "star",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "XS-023",
+      "name": "先擦藥・簡牧陽",
+      "like": "滑順",
+      "dislike": "怪味",
+      "secret_combo": [
+        "pudding",
+        "rainbow"
+      ]
+    },
+    {
       "no": "152",
       "name": "永晝小湘",
       "like": "濃甜",

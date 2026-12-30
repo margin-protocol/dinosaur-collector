@@ -255,6 +255,18 @@ export const EGGS = {
     world: 'oc',
     pool: { 'OC-001': 2, 'OC-002': 2, 'OC-011': 2, 'OC-003': 3, 'OC-004': 3, 'OC-005': 3, 'OC-006': 3, 'OC-007': 3, 'OC-008': 3, 'OC-009': 3, 'OC-010': 3 },
   },
+  // 夏宅蛋（湘 12/30）：夏宅出現過的立繪。前導＋每章結局各送 1 顆（看過的補發），之後每週第一次全家到齊吃晚餐再送 1 顆（js/xia.js grantEggs）。
+  // 只出夏宅的卡：前導八席 XS-009～016（夏湘、聞止水 UR 1 份，哥哥 SSR 2 份）、第七章的七人 XS-017～023（SR 3 份）。小時候 XS-001～007 照舊從夏宅拿，不在這裡。XS-008 留給第二季、XS-024 以後留給第二季的造型。
+  xia: {
+    id: 'xia',
+    name: '夏宅蛋',
+    code: 'XS',
+    warmthNeeded: 150,
+    hatches: null,
+    stocked: true,
+    world: 'xs',
+    pool: { 'XS-009': 1, 'XS-016': 1, 'XS-010': 2, 'XS-011': 2, 'XS-012': 2, 'XS-013': 2, 'XS-014': 2, 'XS-015': 2, 'XS-017': 3, 'XS-018': 3, 'XS-019': 3, 'XS-020': 3, 'XS-021': 3, 'XS-022': 3, 'XS-023': 3 },
+  },
   // 權衡蛋（湘 12/1）：權衡之書七位顧問卡的蛋。每頁終局第一次翻到送 1 顆、之後每走完一趟 20%（js/qh.js）。
   // 七位合計 30%，另外 70% 照普通蛋池；連 9 顆沒出，第 10 顆一定出（跟骰命蛋一樣）。SSR 1 份、SR 2 份。
   qh: {
@@ -317,6 +329,7 @@ export function rollHatch(egg) {
 }
 
 export const DICE_OPEN = '2026-12-01T00:00:00+08:00'; // 跟 js/dice.js DICE_OPEN_AT 同一個時間
+export const XIA_EGG = true; // 夏宅蛋和 XS-009～023（湘 12/30 選「第一季全收 15 張」）：true＝只有測試服；湘說「上」改成 false（跟 js/xia.js eggOn 共用這一個開關）
 export const TIDE_OPEN = '2027-01-01T00:00:00+08:00'; // 跟 js/tide.js TIDE_OPEN_AT 同一個時間（湘 12/10）：潮汐之下系列 MW-016～023 這時候才在正式服出現
 const CHARACTER_TABLE = {
   '001': {
@@ -703,6 +716,22 @@ const CHARACTER_TABLE = {
   'XS-005': { no: 'XS-005', name: '拳館陪練・游未遲', rarity: 'SR', line: "「今天？今天沒輸啊。……好啦，膝蓋這個是跌倒。」", image: 'xs-005-you', series: 'xia', origin: { id: 'you-weichi', world: '棲川市', role: '法醫' }, worldRole: '四哥・老拳館陪練', he: true },
   'XS-006': { no: 'XS-006', name: '巷口消息通・林晏洄', rarity: 'SR', line: "「這一則收五塊。聽完會睡不著，我先跟你說。」", image: 'xs-006-lin', series: 'xia', origin: { id: 'lin-yanhui', world: '棲川市', role: '環境顧問' }, worldRole: '五哥・在巷口賣消息', he: true },
   'XS-007': { no: 'XS-007', name: '診所小幫手・簡牧陽', rarity: 'SR', line: "「坐好。哪裡痛，用手指給我看。」", image: 'xs-007-jian', series: 'xia', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '六哥・許醫師診所打雜', he: true },
+  // 前導八席 XS-009～016、第七章 XS-017～023（湘 12/30 選「第一季全收，15 張」）：從夏宅蛋抽。立繪跟劇場同一張（assets/xia/adult-*、grown-*），名字和文案德寶寫的
+  'XS-009': { no: 'XS-009', name: '第七席・夏湘', rarity: 'UR', line: "「我可以坐這裡嗎？……我問一下而已，不可以我也會坐。」", image: 'xs-009-xiang-seat', series: 'xia', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '第七席・夏家最小的妹妹', sidePreview: XIA_EGG },
+  'XS-010': { no: 'XS-010', name: '第一席・杜今朝', rarity: 'SSR', line: "「坐。你先吃點東西，我們再談。」", image: 'xs-010-du-seat', series: 'xia', origin: { id: 'du-jinzhao', world: '棲川市', role: '刑警' }, worldRole: '第一席・夏氏的大哥', he: true, sidePreview: XIA_EGG },
+  'XS-011': { no: 'XS-011', name: '第二席・程不言', rarity: 'SSR', line: "「請慢慢看。第六頁的字比較小，我可以替您念。」", image: 'xs-011-cheng-seat', series: 'xia', origin: { id: 'cheng-buyan', world: '棲川市', role: '刑事辯護律師' }, worldRole: '第二席・夏氏的法律顧問', he: true, sidePreview: XIA_EGG },
+  'XS-012': { no: 'XS-012', name: '第三席・徐汀云', rarity: 'SSR', line: "「這個不賣。你開多少，我都只會覺得你很有錢。」", image: 'xs-012-xu-seat', series: 'xia', origin: { id: 'xu-tingyun', world: '棲川市', role: '犯罪與人類行為學者' }, worldRole: '第三席・夏氏的財務長', he: true, sidePreview: XIA_EGG },
+  'XS-013': { no: 'XS-013', name: '第四席・游未遲', rarity: 'SSR', line: "「來都來了，坐啊。我替你拉椅子。」", image: 'xs-013-you-seat', series: 'xia', origin: { id: 'you-weichi', world: '棲川市', role: '法醫' }, worldRole: '第四席・地下拳場的老闆', he: true, sidePreview: XIA_EGG },
+  'XS-014': { no: 'XS-014', name: '第五席・林晏洄', rarity: 'SSR', line: "「你剛剛在門口站了四十秒。沒關係，下次可以直接進來。」", image: 'xs-014-lin-seat', series: 'xia', origin: { id: 'lin-yanhui', world: '棲川市', role: '環境顧問' }, worldRole: '第五席・夏氏的情報', he: true, sidePreview: XIA_EGG },
+  'XS-015': { no: 'XS-015', name: '第六席・簡牧陽', rarity: 'SSR', line: "「哪裡不舒服？坐下來講，我今天不趕時間。」", image: 'xs-015-jian-seat', series: 'xia', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '第六席・夏家醫院的醫生', he: true, sidePreview: XIA_EGG },
+  'XS-016': { no: 'XS-016', name: '聞氏家主・聞止水', rarity: 'UR', line: "「我在看相簿。你可以坐，不必出聲。」", image: 'xs-016-wen-seat', series: 'xia', origin: { id: 'wen-zhishui', world: '棲川市', role: '紀實攝影師' }, worldRole: '聞氏家主・夏家餐桌的第八張椅子', sidePreview: XIA_EGG },
+  'XS-017': { no: 'XS-017', name: '芒果牛奶・小湘', rarity: 'SR', line: "「哥哥，你好慢喔，這個都變成芒果牛奶了。」", image: 'xs-017-xiang-banquet', series: 'xia', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '宴會上年紀最小的客人', sidePreview: XIA_EGG },
+  'XS-018': { no: 'XS-018', name: '搶椅子的人・杜今朝', rarity: 'SR', line: "「喜歡這張椅子而已。一巴掌，不貴。」", image: 'xs-018-du-banquet', series: 'xia', origin: { id: 'du-jinzhao', world: '棲川市', role: '刑警' }, worldRole: '宴會上臉有點紅的大哥', he: true, sidePreview: XIA_EGG },
+  'XS-019': { no: 'XS-019', name: '一張餐紙・程不言', rarity: 'SR', line: "「招牌要掛什麼名字？決定好了，我現在就寫。」", image: 'xs-019-cheng-banquet', series: 'xia', origin: { id: 'cheng-buyan', world: '棲川市', role: '刑事辯護律師' }, worldRole: '宴會上寫字的二哥', he: true, sidePreview: XIA_EGG },
+  'XS-020': { no: 'XS-020', name: '七份平均・徐汀云', rarity: 'SR', line: "「七份就七份。我那份，我可不打算還你。」", image: 'xs-020-xu-banquet', series: 'xia', origin: { id: 'xu-tingyun', world: '棲川市', role: '犯罪與人類行為學者' }, worldRole: '宴會上算錢的三哥', he: true, sidePreview: XIA_EGG },
+  'XS-021': { no: 'XS-021', name: '掉一顆釦子・游未遲', rarity: 'SR', line: "「襯衫是乾淨的喔！外套……外套本來就這個顏色啦。」", image: 'xs-021-you-banquet', series: 'xia', origin: { id: 'you-weichi', world: '棲川市', role: '法醫' }, worldRole: '宴會上打完架的四哥', he: true, sidePreview: XIA_EGG },
+  'XS-022': { no: 'XS-022', name: '記名字的人・林晏洄', rarity: 'SR', line: "「第三桌那位先生，在找後門。我請四哥先過去了。」", image: 'xs-022-lin-banquet', series: 'xia', origin: { id: 'lin-yanhui', world: '棲川市', role: '環境顧問' }, worldRole: '宴會上聽人講話的五哥', he: true, sidePreview: XIA_EGG },
+  'XS-023': { no: 'XS-023', name: '先擦藥・簡牧陽', rarity: 'SR', line: "「大家先不要慶祝！臉過來，我擦完藥再慶祝。」", image: 'xs-023-jian-banquet', series: 'xia', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '宴會上揹藥箱的六哥', he: true, sidePreview: XIA_EGG },
   // 十二生肖（湘 12/7）：異世「十二生肖」SX。角色版 SX-001～012 照生肖順序（001／004／011 是 R，其他 SR），SX-013 是越南生肖的貓（特例）。worldRole＝「丑牛｜厚土承歲」。湘 12/7「直接上正式服」
   'SX-001': { no: 'SX-001', name: '銀鼠・小蝰', rarity: 'R', line: "「算計？親愛的，我只是恰好知道妳會喜歡什麼。」", image: 'sx-001-kuikui-rat', series: 'zodiac', origin: { id: 'kuikui', world: '創始系列', role: '小湘的蝰蝰' }, worldRole: '子鼠｜藏巧於心', he: true },
   'SX-002': { no: 'SX-002', name: '玄牛・杜今朝', rarity: 'SR', line: "「慢慢來，值得的事，從來不必急於一時。」", image: 'sx-002-du-jinzhao-ox', series: 'zodiac', origin: { id: 'du-jinzhao', world: '棲川市', role: '刑警' }, worldRole: '丑牛｜厚土承歲', he: true },
@@ -882,7 +911,7 @@ const localDay = (now = new Date()) => `${now.getFullYear()}-${String(now.getMon
 // 拿到之後才進蛋池（湘 11/21 選「普通蛋＋星光蛋」）：加班皮寶、崩潰德寶、非酋／歐皇三部曲
 // 湘 11/23：勇者小隊（062–064，徽章兌換）也照同樣規則
 // 只有自己圖鑑裡已經有的才會出現，權重跟該蛋同稀有度的小湘一樣
-export const JOIN_WHEN_OWNED = ['062', '063', '064', '086', '087', '101', '102', '103', '104', '105', '106', 'MO-009', 'MO-010', 'MO-011', ...Array.from({ length: 11 }, (_, i) => `OC-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 7 }, (_, i) => `XS-00${i + 1}`)]; // 頁邊江湖三寶（湘 11/26）也是拿到就進；深海綺譚 OC-001～011（湘 12/15：先只在深海蛋，拿到後才進普通蛋，不進星光蛋）；夏宅 XS-001～007（湘 12/19）也是，而且不在任何蛋池裡，只有夏宅送
+export const JOIN_WHEN_OWNED = ['062', '063', '064', '086', '087', '101', '102', '103', '104', '105', '106', 'MO-009', 'MO-010', 'MO-011', ...Array.from({ length: 11 }, (_, i) => `OC-${String(i + 1).padStart(3, '0')}`), ...Array.from({ length: 7 }, (_, i) => `XS-00${i + 1}`), ...Array.from({ length: 15 }, (_, i) => `XS-${String(i + 9).padStart(3, '0')}`)]; // 頁邊江湖三寶（湘 11/26）也是拿到就進；深海綺譚 OC-001～011（湘 12/15：先只在深海蛋，拿到後才進普通蛋，不進星光蛋）；夏宅 XS-001～007（湘 12/19）也是，而且不在任何蛋池裡，只有夏宅送；XS-009～023（湘 12/30）先只在夏宅蛋
 const ORDINARY_ONLY = (no) => /^(OC|XS)-/.test(no);
 export const OWNED_WEIGHT = { ordinary: { R: 3, SR: 2, SSR: 0.6, UR: 0.3 }, star: { SR: 3, SSR: 1, UR: 1 } };
 // 這位居民現在在不在卡池時間內（poolFrom 可寫日期或精確時間；poolUntil 限時卡池）。蛋池和化石交換所「指定居民」共用（12/3 湘抓到兩邊不同步）

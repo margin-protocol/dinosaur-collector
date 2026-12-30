@@ -234,6 +234,21 @@ export const TASTES = {
   'XS-005': { like: '果香', dislike: '綿軟', secret: ["caramel", "strawberry", "tangyuan"] }, // 他最愛的糖醋排骨：草莓是酸、焦糖是甜，湯圓假裝是肉。
   'XS-006': { like: '奶香', dislike: '刺激', secret: ["cloud", "milk", "mushroom"] }, // 奶油燉菜：牛奶、蘑菇，再加一朵煮化的棉花糖。
   'XS-007': { like: '滑順', dislike: '刺激', secret: ["cloud", "pudding", "tangyuan"] }, // 滑嫩的蒸蛋：布丁、湯圓、棉花糖，三樣都不用咬。
+  'XS-009': { like: '滑順', dislike: '怪味', secret: ["pudding", "star", "strawberry"] }, // 草莓布丁上面撒星星糖，她說這樣看起來比較貴。
+  'XS-010': { like: '菇香', dislike: '怪味', secret: ["caramel", "lightning", "mushroom"] }, // 還是那碗放很多薑的湯：蘑菇熬湯，雷電糖當薑，焦糖是小湘偷偷替他加的紅糖。
+  'XS-011': { like: '清涼', dislike: '濃甜', secret: ["matcha", "pudding"] }, // 一點點苦的抹茶布丁，不淋焦糖。二哥說甜度要寫進合約。
+  'XS-012': { like: '綿軟', dislike: '怪味', secret: ["cloud", "redbean"] }, // 鬆鬆軟軟的紅豆蛋糕：雲朵棉花糖當鮮奶油，紅豆一顆一顆數過。
+  'XS-013': { like: '果香', dislike: '綿軟', secret: ["strawberry", "tangyuan"] }, // 酸酸甜甜的糖醋排骨：草莓做醬汁，湯圓炸過當肉。不加焦糖，長大以後他比較愛酸。
+  'XS-014': { like: '奶香', dislike: '刺激', secret: ["milk", "moon"] }, // 半夜的熱牛奶，加一點月光露。他說睡不著的人都喝這個，他自己不喝，因為他沒有要睡。
+  'XS-015': { like: '滑順', dislike: '刺激', secret: ["moon", "pudding"] }, // 滑嫩的冷布丁蒸蛋：布丁粉蒸熟，淋上月光露，病人也能吃。
+  'XS-016': { like: '清涼', dislike: '濃甜', secret: ["matcha", "star"] }, // 抹茶和星星糖，苦的裡面有一點亮亮的。桌上那個布丁她沒有吃，她說是留給別人的。
+  'XS-017': { like: '果凍', dislike: '怪味', secret: ["cloud", "rainbow"] }, // 冰冰涼涼的雲朵配彩虹果凍，很像那天晚上那盒融掉的芒果冰淇淋。
+  'XS-018': { like: '菇香', dislike: '怪味', secret: ["lightning", "mushroom", "star"] }, // 熱熱辣辣的蘑菇湯，浮著一點星星糖，很像宴會廳天花板的水晶燈掉進碗裡。
+  'XS-019': { like: '清涼', dislike: '濃甜', secret: ["matcha", "rainbow"] }, // 不太甜的抹茶果凍，切成七塊一樣大的，他拿尺量過。
+  'XS-020': { like: '濃甜', dislike: '清涼', secret: ["caramel", "redbean", "star"] }, // 一顆金箔包的巧克力：焦糖在外面，紅豆當夾心，最外層一閃一閃的是星星糖。
+  'XS-021': { like: '濃甜', dislike: '綿軟', secret: ["caramel", "tangyuan"] }, // 焦糖煮到有點焦，裹著湯圓，外面黏黏脆脆的，他說這叫沒有骨頭的糖醋排骨。
+  'XS-022': { like: '奶香', dislike: '刺激', secret: ["milk", "star", "tangyuan"] }, // 牛奶湯圓，上面撒星星糖。他小時候在別人家窗外看過一次，記得那碗是什麼顏色。
+  'XS-023': { like: '滑順', dislike: '怪味', secret: ["pudding", "rainbow"] }, // 涼涼滑滑的彩虹果凍布丁，嘴角破皮的人也能吃。
   'SX-001': { like: '星光', dislike: '清涼', secret: ["glitch", "star", "strawberry"] }, // 錦囊裡藏的星星糖
   'SX-004': { like: '綿軟', dislike: '怪味', secret: ["cloud", "moon", "sakura"] }, // 月宮的味道
   'SX-011': { like: '濃甜', dislike: '清涼', secret: ["caramel", "star", "tangyuan"] }, // 過年吃的好運湯圓
