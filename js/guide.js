@@ -6,7 +6,7 @@ import { ordersOn } from './kitchen-orders.js';
 import { STORY_END_AT } from './dice.js';
 import { eggOn as xiaEggOn } from './xia.js';
 
-const xiaEgg = xiaEggOn() ? '前導和每一章看完送一顆夏宅蛋，之後每週第一次六個哥哥都回家吃晚餐再送一顆，到培育室的「選擇蛋」孵，會遇到長大以後的他們。' : ''; // 湘說「上」以前只有測試服寫
+const xiaEgg = xiaEggOn() ? '前導和每一章看完送一顆夏宅蛋，之後每週第一次六個哥哥都回家吃晚餐再送兩顆，到培育室的「選擇蛋」孵，會遇到長大以後的他們。' : ''; // 湘說「上」以前只有測試服寫
 const workdayOn = () => MAIN_CHAPTERS.some((c) => c.id === 5); // 第五章（測試服／開放後才有）
 // 玩家指引（11/18 玩家回饋：功能太多，需要指引）
 // 1. 每個功能第一次打開時，小恐龍用一兩句話解說（只出現一次）。first＝第一次看的短說明，tip＝玩法指南裡的完整說明；沒寫 first 就兩邊都用 tip

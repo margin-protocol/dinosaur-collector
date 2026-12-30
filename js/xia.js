@@ -105,8 +105,9 @@ export function grantCards(state, now = new Date()) {
   for (const id of due) (state.dex ||= {})[PEOPLE[id].no] = { at: now.toISOString(), from: 'xia', story: { from: 'xia', meals: x.people[id]?.meals || 0 } };
   return due;
 }
-// ── 夏宅蛋 ──（湘 12/30）前導＋每章結局各 1 顆，以前看過的一次補齊；每週第一次六個哥哥都回家吃晚餐再 1 顆。開不開看 eggs.js XIA_EGG
+// ── 夏宅蛋 ──（湘 12/30）前導＋每章結局各 1 顆，以前看過的一次補齊；每週第一次六個哥哥都回家吃晚餐再 WEEK_EGGS＝2 顆（湘 12/30「那就2」）。開不開看 eggs.js XIA_EGG
 export const eggOn = () => XIA_EGG !== true || Boolean(globalThis.__SIANG_TEST__);
+export const WEEK_EGGS = 2;
 export const weekOf = (now = new Date()) => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate()); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return dayOf(d); };
 const eggsOwed = (x) => (x.chapter ? x.chapter + 1 : 0); // 前導 1 顆＋翻開過的每一章 1 顆
 export const eggsDue = (x) => (eggOn() ? Math.max(0, eggsOwed(x) - (x.eggs?.n || 0)) : 0);
@@ -119,14 +120,14 @@ export function grantEggs(state, at = new Date(), full = false) {
   x.eggs ||= { n: 0, week: '' };
   for (let i = 0; i < n; i += 1) giveEgg(state, 'xia-chapter', now);
   x.eggs.n += n;
-  if (week) { x.eggs.week = weekOf(now); giveEgg(state, 'xia-week', now); }
-  return n + (week ? 1 : 0);
+  if (week) { x.eggs.week = weekOf(now); for (let i = 0; i < WEEK_EGGS; i += 1) giveEgg(state, 'xia-week', now); }
+  return n + (week ? WEEK_EGGS : 0);
 }
 export const eggCards = (state) => { const all = Object.keys(EGGS.xia.pool); return { got: all.filter((no) => state.dex?.[no]).length, all: all.length }; };
 const idOfCard = (no) => Object.keys(PEOPLE).find((id) => PEOPLE[id].no === no) || null;
 // 圖鑑裡「怎麼拿」「怎麼遇見的」兩行字
 export function cardHow(state, no) {
-  if (EGGS.xia.pool[no]) return '夏宅蛋可能孵出：夏宅的前導和每一章看完各送 1 顆，之後每週第一次全家到齊吃晚餐，再送 1 顆';
+  if (EGGS.xia.pool[no]) return '夏宅蛋可能孵出：夏宅的前導和每一章看完各送 1 顆，之後每週第一次全家到齊吃晚餐，再送 2 顆';
   const id = idOfCard(no); if (!id) return '';
   return id === 'xiang' ? '夏宅：看完前導，她就在家裡等哥哥們回來' : `夏宅：他回家以後，羈絆滿 ${BOND_CARD} 就會進圖鑑（目前 ${Math.min(state.xia?.people?.[id]?.bond || 0, BOND_CARD)} / ${BOND_CARD}）`;
 }

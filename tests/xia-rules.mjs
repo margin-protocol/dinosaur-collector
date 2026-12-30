@@ -154,7 +154,7 @@ assert.deepEqual([...noArt].sort(), ['爸爸', '院長'].sort());
 for (const f of Object.values(GROWN_ART)) assert.ok(has(f), `${f} 要在`);
 for (const id of BROTHERS) assert.ok(Object.values(JOBS).some((j) => j.best === id && j.kind === 'harsh'), `${id} 要有一個狠的工作`);
 for (const j of Object.values(JOBS)) for (const n of speakers(j.lines)) assert.ok(has(NPC_ART[n] || ''), `${j.name}的${n}要有立繪`);
-// 夏宅蛋（湘 12/30「第一季全收，15 張」）：前導＋每章各 1 顆、看過的補齊、每週第一次全家到齊再 1 顆；正式服先關著
+// 夏宅蛋（湘 12/30「第一季全收，15 張」）：前導＋每章各 1 顆、看過的補齊、每週第一次全家到齊再 2 顆；正式服先關著
 {
   const e = { xia: { chapter: 7 } }; for (const id of BROTHERS) (e.xia.people ||= {})[id] = { evil: 0, bond: 0, meals: 0, joined: 'x' };
   const eggs = (st) => (st.gifts?.eggs || []).filter((g) => g.egg === 'xia').length;
@@ -162,9 +162,9 @@ for (const j of Object.values(JOBS)) for (const n of speakers(j.lines)) assert.o
   globalThis.__SIANG_TEST__ = true;
   assert.equal(xia.grantEggs(e, T(12)), 8, '看完第一季的補 8 顆'); assert.equal(xia.grantEggs(e, T(12)), 0, '不會補第二次');
   // 12/21 是星期一
-  assert.equal(xia.grantEggs(e, T(18, 21), true), 1); assert.equal(xia.grantEggs(e, T(18, 27), true), 0, '同一週只送一顆'); assert.equal(xia.grantEggs(e, T(18, 28), true), 1, '星期一換週'); assert.equal(xia.grantEggs(e, T(18, 28)), 0); assert.equal(eggs(e), 10);
+  assert.equal(xia.grantEggs(e, T(18, 21), true), 2); assert.equal(xia.grantEggs(e, T(18, 27), true), 0, '同一週只送一次'); assert.equal(xia.grantEggs(e, T(18, 28), true), 2, '星期一換週'); assert.equal(xia.grantEggs(e, T(18, 28)), 0); assert.equal(eggs(e), 12);
   const back = xia.ensureXia(JSON.parse(JSON.stringify(e))); assert.deepEqual(back.eggs, { n: 8, week: '2026-12-28' }, '存檔記得住');
-  const d = { xia: { chapter: 1 } }; assert.equal(xia.grantEggs(d, T(12)), 2, '前導＋第一章'); assert.equal(eggs({ xia: {} }), 0); assert.equal(xia.grantEggs({ xia: {} }, T(12), true), 1, '還沒翻開不補章節的');
+  const d = { xia: { chapter: 1 } }; assert.equal(xia.grantEggs(d, T(12)), 2, '前導＋第一章'); assert.equal(eggs({ xia: {} }), 0); assert.equal(xia.grantEggs({ xia: {} }, T(12), true), 2, '還沒翻開不補章節的');
   for (const bad of [5, 'x', null, []]) assert.ok(xia.ensureXia({ xia: { chapter: 1, eggs: bad } }));
   delete globalThis.__SIANG_TEST__;
 }

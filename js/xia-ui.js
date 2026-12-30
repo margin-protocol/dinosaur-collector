@@ -156,7 +156,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     if (!xia.eggOn()) return '';
     const st = getState(); const have = (st.gifts?.eggs || []).filter((e) => e.egg === 'xia').length; const { got, all } = xia.eggCards(st);
     const more = s.chapter < CHAPTERS.length ? '每翻完一章送 1 顆。' : '每一章的都送完了。';
-    return `<section class="xia-panel"><h2>夏宅蛋 <span>${got}／${all}</span></h2><div class="xia-eggs"><img src="assets/xia/egg-v2.webp" alt="" loading="lazy"><p><b>手上有 ${have} 顆</b>${more}每週第一次六個哥哥都回家吃晚餐，再送 1 顆。<small>${xia.weekEggDone(s, now()) ? '這週的已經送了，下週一再來。' : '這週還沒送。'}到培育室的「選擇蛋」就能孵。</small></p></div>
+    return `<section class="xia-panel"><h2>夏宅蛋 <span>${got}／${all}</span></h2><div class="xia-eggs"><img src="assets/xia/egg-v2.webp" alt="" loading="lazy"><p><b>手上有 ${have} 顆</b>${more}每週第一次六個哥哥都回家吃晚餐，再送 2 顆。<small>${xia.weekEggDone(s, now()) ? '這週的已經送了，下週一再來。' : '這週還沒送。'}到培育室的「選擇蛋」就能孵。</small></p></div>
       ${globalThis.__SIANG_TEST__ ? '<button type="button" class="xia-text" data-act="test-eggs">拿 10 顆（測試服才有）</button>' : ''}</section>`;
   }
 
