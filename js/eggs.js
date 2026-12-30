@@ -322,7 +322,7 @@ const CHARACTER_TABLE = {
     name: '原味小湘',
     rarity: 'N',
     line: '「欸？你就是我的飼養員嗎？」',
-    image: 'siang-001-hd/idle-open',
+    image: 'siang-001-plain', // 圖鑑立繪（12/30 重畫）；主頁走路／坐／蹲還是 siang-001-hd 那組動作圖
     series: 'daily',
   },
   // 第一批正式名單（2026-11-16 湘定案）
