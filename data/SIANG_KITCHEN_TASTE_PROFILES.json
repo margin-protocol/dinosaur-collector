@@ -3410,6 +3410,17 @@
         "pudding",
         "redbean"
       ]
+    },
+    {
+      "no": "171",
+      "name": "夢醒小湘",
+      "like": "綿軟",
+      "dislike": "刺激",
+      "secret_combo": [
+        "cloud",
+        "pudding",
+        "redbean"
+      ]
     }
   ]
 }
