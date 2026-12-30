@@ -204,7 +204,7 @@ function renderDetail() {
     ${dateFields(e)}${e.line === '骰命' ? `<label>骰命規則<select name="rule"><option value="">（未定）</option>${opts(['DnD', 'CoC'], e.rule || '')}</select></label>` : ''}
     <p class="err" id="d-err"></p><div class="f-act"><button class="btn solid" type="submit">存</button></div></form></details>
   ${marksHtml(e)}
-  ${e.note ? `<p class="d-note">${esc(e.note)}</p>` : ''}
+  ${e.note ? `<p class="d-note">${shortNote(e.note)}</p>` : ''}
   ${progHtml(e)}
   ${groups.map((g) => { const todo = g.items.filter((i) => !i.done); const done = g.items.filter((i) => i.done);
     return `<section class="d-grp"><h3>${g.c}・${C.WHO_OF[g.c]} <span class="g-r"><button class="g-cp" data-copygrp="${g.c}" aria-label="複製這組全部">複製全部</button><small>${done.length} / ${g.items.length}</small></span></h3><ul>
@@ -405,6 +405,8 @@ function marksHtml(e) {
   const list = String(e.marks || '').split(';').map((p) => { const [s, ...r] = p.trim().split(/\s+/); return { s, name: r.join(' '), ms: C.parseTime(s) }; }).filter((x) => x.s && !Number.isNaN(x.ms));
   return list.length ? `<ul class="d-marks">${list.map((x) => `<li><em>${C.md(x.ms)}</em><b>${esc(x.name)}</b><span>${esc(C.fmt(x.s))}</span></li>`).join('')}</ul>` : '';
 }
+// 活動說明太長時畫面只放前 600 字；清單項的說明由 CSS 收成兩行，複製出去的是全文（湘 12/30）
+const shortNote = (t) => ([...t].length > 600 ? `${esc([...t].slice(0, 600).join(''))}…（後面還有，在 GitHub 打開看全文）` : esc(t));
 const itemHtml = (i) => `<li class="${i.done ? 'done' : ''}"><button class="box" data-tick="${i.n}" aria-label="${i.done ? '取消打勾' : '打勾'}">${i.done ? '✓' : ''}</button><a href="${esc(i.url)}" target="_blank" rel="noopener"><span class="tx">${esc(i.title)}${i.note ? `<small>${esc(i.note)}</small>` : ''}</span></a>${canCopy(i) ? `<button class="cp" data-copy="${i.n}">複製</button>` : ''}</li>`;
 // 美術、文案項目有說明就能單張複製（12/7 新清單沒寫 copy 註解也要能複製）
 const canCopy = (i) => Boolean(i.copy || (i.note && (i.cat === '美術' || i.cat === '文案')));
@@ -416,7 +418,7 @@ function groupText(e, cat) {
   return [`${e.title}・${cat}（${C.WHO_OF[cat]}）${done.length}/${items.length}`, commons.join('\n'), todo.map((x) => line(x, '■')).join('\n\n'), done.length ? `已完成\n${done.map((x) => `✓ ${x.title}`).join('\n')}` : '']
     .filter(Boolean).join('\n\n');
 }
-const copyText = (i) => `${i.title}\n${i.note || ''}\n${i.copy || ''}`.replace(/\n{2,}/g, '\n').trim();
+const copyText = (i) => `${i.title}\n${i.note || ''}\n${i.copy || ''}`.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 async function copyOut(btn, text, okWord) {
   const label = btn.textContent; let ok = true;
   try { await navigator.clipboard.writeText(text); }
