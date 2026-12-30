@@ -36,4 +36,7 @@ const st = { xia: { love: { at: '2b/duel', look: 7 } } }; xia.ensureXia(st); ass
 assert.equal(R.loveReady({ chapter: 7 }), false); globalThis.__SIANG_TEST__ = true; assert.ok(R.loveReady({ chapter: 7 })); 
 // 每一場劇場都做得出來
 for (const v of vols) { const acts = v.steps.filter((s) => s.lines); for (const prep of [[], ['lin', 'xu', 'cheng']]) T.loveStory(v, acts, prep); }
+// 小東西：舞台上每一條都真的對得到那一句、圖都在；做事的畫面用到的圖也都在
+for (const [at, line, item] of T.LOVE_SHOW) { const [vid, sid] = at.split(':'); const s = vols.find((v) => v.id === vid)?.steps.find((x) => x.id === sid); assert.ok(s?.lines?.some((l) => l.includes(line)), `${at} 找不到「${line}」`); assert.ok(existsSync(T.loveItem(item)), item); }
+for (const [, k] of JSON.stringify(DO).matchAll(/圖：([a-z0-9-]+)/g)) assert.ok(existsSync(T.loveItem(k)), k);
 console.log('xia-love ok', n, '句', seen.length, '步');

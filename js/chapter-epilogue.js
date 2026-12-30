@@ -6,7 +6,7 @@
 // 每一句（beat）沒寫的 bg / cam / cast / tone 會沿用上一句。
 // cam: [x%, y%, 放大倍數]，以該點為中心放大；pan: 這句播放時慢慢移到的位置。
 // cast: [[角色, 站位], …]；fx: { 角色: 動作 }；prop: 'cards'（黏成一串的邀請卡）／'sign'（蘑菇的木牌，sign: 牌子上的字）。
-// screen: 控制室大螢幕上的字 { lines, count（{n} 依序換數字）, stamp（紅章）, alert, fade }；prop 'notes'：飄音符。
+// screen: 控制室大螢幕上的字 { lines, count（{n} 依序換數字）, stamp（紅章）, alert, fade }；prop 'notes'：飄音符；show：舞台中間亮出一樣東西的圖（去背）。
 // card: 全黑轉場字卡（over: 疊在畫面上；boom: 白光大字；seat: 名片登場，pre 放名字上面那行）；plate／quote 見 render；flash: 'soft' | 'big' 打雷閃光。
 import { startTheaterMusic, stopTheaterMusic, musicOn, setMusicOn, nudgeTheaterMusic, pauseForHidden, playSfx } from './theater-music.js';
 import { characterSources, loadWithFallback, CHARACTERS, characterDef } from './eggs.js';
@@ -368,7 +368,7 @@ export function resolveBeats(ep) {
     if (b.note) return { ...cur, kind: 'note', note: b.note, who: null, text: [b.note.title, ...b.note.lines, b.note.by].filter(Boolean).join('\n'), fx: {}, hold: 0 }; // 紙條：整張攤開在舞台上（世界愛滋日故事牆，湘 12/1）
     pulled = b.prop === 'cards' && (pulled || b.fx?.kingCry === 'pulled');
     cur = { ...cur, ...Object.fromEntries(['bg', 'cam', 'cast', 'tone', 'act', 'plate'].filter((k) => k in b).map((k) => [k, b[k]])) };
-    return { ...cur, kind: b.stamp ? 'stamp' : 'line', who: b.who || null, as: b.as || null, text: b.text || '', fx: b.fx || {}, prop: b.prop || null, sign: b.sign || null, screen: b.screen || null, flash: b.flash || null, pulled, pan: b.pan || null, voice: Boolean(b.voice), shake: Boolean(b.shake), hold: b.hold || 0, stamp: b.stamp || null, sfx: b.sfx || null, quote: b.quote || null, sil: Boolean(b.sil), music: b.music || null, newAct: 'act' in b };
+    return { ...cur, kind: b.stamp ? 'stamp' : 'line', who: b.who || null, as: b.as || null, text: b.text || '', fx: b.fx || {}, prop: b.prop || null, show: b.show || '', sign: b.sign || null, screen: b.screen || null, flash: b.flash || null, pulled, pan: b.pan || null, voice: Boolean(b.voice), shake: Boolean(b.shake), hold: b.hold || 0, stamp: b.stamp || null, sfx: b.sfx || null, quote: b.quote || null, sil: Boolean(b.sil), music: b.music || null, newAct: 'act' in b };
   });
 }
 
@@ -380,6 +380,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     <div class="epi__cam"><img class="epi__bg" alt=""><div class="epi__sign" aria-hidden="true"></div><div class="epi__screen" aria-hidden="true"><div class="epi__screen-lines"></div><b class="epi__screen-stamp"></b></div></div>
     <div class="epi__notes" aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i><i>♬</i></div>
     <div class="epi__cast"></div>
+    <div class="epi__show" aria-hidden="true"><img alt=""></div>
     <div class="epi__cards" aria-hidden="true">${'<i></i>'.repeat(6)}</div>
     <div class="epi__spark" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></div>
     <div class="epi__bar"><span class="epi__chip"></span><button type="button" class="epi__btn epi__music" data-a="music" aria-pressed="true" aria-label="配樂" hidden>♪</button><button type="button" class="epi__btn" data-a="auto" aria-pressed="false">自動</button><button type="button" class="epi__btn" data-a="log">紀錄</button><button type="button" class="epi__btn" data-a="skip">跳過</button><button type="button" class="epi__btn epi__close" data-a="close" aria-label="關閉尾聲劇場">×</button></div>
@@ -459,6 +460,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     stage.classList.toggle('has-plate', Boolean(b.plate)); if (b.plate) q('.epi__plate').replaceChildren(el('small', '', b.plate[0]), el('b', '', b.plate[1]), el('em', '', b.plate[2] || '')); // plate：左上角名牌 [席位, 名字, 稱號]（夏宅前導，湘 12/19 選 A）
     stage.classList.toggle('is-sil', b.sil); // sil：立繪先是黑色剪影，下一句才亮燈（夏宅前導，湘 12/19 選 C）
     stage.classList.toggle('is-quote', Boolean(b.quote)); box.dataset.by = typeof b.quote === 'string' ? b.quote : ''; // quote：台詞置中放大、不要對話框（字串＝署名）
+    if (b.show) { const im = q('.epi__show img'); if (im.getAttribute('src') !== b.show) im.src = b.show; } stage.classList.toggle('has-show', Boolean(b.show)); // show：舞台中間亮出一樣東西（夏宅第二季的小東西）
     stage.classList.toggle('has-notes', b.prop === 'notes'); renderScreen(b.screen);
     stage.classList.toggle('has-sign', b.prop === 'sign'); q('.epi__sign').replaceChildren(...(b.sign || []).map((t) => el('span', '', t)));
     stage.dataset.flash = ''; if (b.flash && !reduced.matches) { void stage.offsetWidth; stage.dataset.flash = b.flash; }

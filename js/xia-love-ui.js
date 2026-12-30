@@ -3,7 +3,7 @@
 import * as R from './xia-love-rules.js';
 import { DO } from './xia-love-do.js';
 import { PEOPLE, BROTHERS } from './xia-data.js';
-import { parse, loveStory, lovePhoto, ADULT_ART } from './xia-theater.js';
+import { parse, loveStory, lovePhoto, loveItem, ADULT_ART } from './xia-theater.js';
 import { dayOf } from './xia.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -13,7 +13,8 @@ const NAMES = { ...Object.fromEntries(BROTHERS.map((b) => [b, PEOPLE[b].name])) 
 const TEST = () => Boolean(globalThis.__SIANG_TEST__);
 const HEAD = { 杜今朝: [53, 18], 程不言: [50, 18], 徐汀云: [51, 18], 游未遲: [48, 16], 林晏洄: [50, 19], 簡牧陽: [49, 17], 夏湘: [51, 28], 聞止水: [51, 19] }; // 臉在立繪的哪裡（%），圓頭像用
 const face = (name) => { const [x, y] = HEAD[name]; const z = 2.7; const at = (v) => Math.max(0, Math.min(100, (v * z - 50) / (z - 1))).toFixed(1); return `<i class="xl-face" style="background-image:url('${ADULT_ART[name]}');background-position:${at(x)}% ${at(y)}%"></i>`; };
-const lineHtml = (l) => { const p = parse(l); if (!p.name) return `<p class="xl-tell">${esc(p.text)}</p>`;
+const itemHtml = (k) => `<img class="xl-thing" src="${loveItem(k)}" alt="">`;
+const lineHtml = (l) => { if (l.startsWith('圖：')) return itemHtml(l.slice(2)); const p = parse(l); if (!p.name) return `<p class="xl-tell">${esc(p.text)}</p>`;
   const a = ADULT_ART[p.name]; return `<p class="xl-say">${a ? face(p.name) : ''}<span><b>${esc(p.name)}</b>${esc(p.text)}</span></p>`; };
 const btn = (t, attrs = '', cls = '') => `<button type="button" class="xl-btn${cls ? ` ${cls}` : ''}" ${attrs}>${t}</button>`;
 
@@ -191,13 +192,13 @@ export function createLove({ view, save, play, toast, render, goTable, now }) {
     // 夾娃娃：一天投五個十塊，投完看隔壁今天怎麼了；投滿十天夾到
     async claw(p, box, ctx) {
       for (;;) { const l = ctx.preview ? { claw: { n: ctx.n || 0, date: '' } } : L(); const n = l.claw.n;
-        const v = lay(box, '', `<div class="xl-claw"><div class="xl-claw__glass"><i>🪝</i><b>🦖</b></div><p>已經投了 <b>${n * R.CLAW_COINS * 10}</b> 元　第 ${Math.min(n + 1, R.CLAW_DAYS)}／${R.CLAW_DAYS} 天</p></div>`);
+        const v = lay(box, '', `<div class="xl-claw"><div class="xl-claw__glass"><i>🪝</i><b>${itemHtml('dino2')}</b></div><p>已經投了 <b>${n * R.CLAW_COINS * 10}</b> 元　第 ${Math.min(n + 1, R.CLAW_DAYS)}／${R.CLAW_DAYS} 天</p></div>`);
         if (n >= R.CLAW_DAYS) return true;
         if (!ctx.preview && !R.clawReady(l, today())) { tell(v, ['今天的十塊投完了。', `隔壁：${p.days[n - 1][1].split('\n')[0]}`]); const k = await new Promise((r) => { v.foot.innerHTML = btn('明天再來', 'data-a="0"') + (TEST() ? btn('變成明天（測試服）', 'data-a="1"', 'is-sub') : ''); v.all('[data-a]').forEach((b) => onTap(b, () => r(b.dataset.a === '1'))); }); if (!k) return false; await write((x) => { x.claw.date = ''; }); continue; }
         for (let c = 1; c <= R.CLAW_COINS && dlg.open; c++) { const win = n === R.CLAW_DAYS - 1 && c === R.CLAW_COINS; await next(v, `投十塊（${c}／${R.CLAW_COINS}）`); v.foot.innerHTML = ''; const g = v.q('.xl-claw__glass'); g.className = 'xl-claw__glass'; void g.offsetWidth; g.className = `xl-claw__glass ${win ? 'is-win' : 'is-drop'}`; await wait(1500); tell(v, [win ? '爪子抓住了牠的背，一路晃到洞口，沒有掉。' : ['碰到頭，滑下來了。', '抓起來了，又掉了。', '抓到旁邊的空氣。', '離洞口好近。', '牠翻了一個身，還是坐在那裡。'][(n + c) % 5]]); }
         if (!dlg.open) return false; if (ctx.preview) ctx.n = n + 1; else await write((x) => { R.clawDone(x, today()); });
-        await next(v, '轉頭看隔壁'); const [d, t] = p.days[n]; v.q('.xl-claw').remove(); const [a, b] = t.split('\n'); v.out.innerHTML = `<p class="xl-day">她們的${esc(d)}</p>${[a, ...(b ? [`陸景舟：${b}`] : [])].map(lineHtml).join('')}`; await next(v, '好');
-        if (n + 1 >= R.CLAW_DAYS) { tell(v, ['你夾到恐龍了。縫得比較正的那一隻。', '隔壁，是第四十四天。']); await next(v, '帶牠回家'); return true; } }
+        await next(v, '轉頭看隔壁'); const [d, t, thing] = p.days[n]; v.q('.xl-claw').remove(); const [a, b] = t.split('\n'); v.out.innerHTML = `<p class="xl-day">她們的${esc(d)}</p>${[...(thing ? [`圖：${thing}`] : []), a, ...(b ? [`陸景舟：${b}`] : [])].map(lineHtml).join('')}`; await next(v, '好');
+        if (n + 1 >= R.CLAW_DAYS) { tell(v, ['圖：dino2', '你夾到恐龍了。縫得比較正的那一隻。', '隔壁，是第四十四天。']); await next(v, '帶牠回家'); return true; } }
     },
     // 七次交手：一天兩場
     async duel(p, box, ctx) {

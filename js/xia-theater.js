@@ -202,6 +202,14 @@ const LOVE_WEAR = [
   [{ 夏湘: 's2-xiang-pajama', 聞止水: 's2-wen-hurt' }, '8a:a6 8a:a6-2 8b:a11-2 8b:a11-3'],
   [{ 夏湘: 's2-xiang-qipao' }, '8b:a7'],
 ];
+// 講到哪一樣東西，舞台中間就亮出來：[集:幕, 那一句裡的字, 圖, 亮幾句]
+export const LOVE_SHOW = [
+  ['2a:a4-2', '貼進一本黑色的相簿', 'album-black', 1], ['4a:a5', '摺得四四方方', 'coat', 2], ['5b:a8', '兩枚素素的銀戒指', 'rings', 2], ['5b:a8', '把戒指放在手心裡', 'rings', 2],
+  ['6a:a2', '罈子上有三個字', 'jar', 2], ['6b:a7', '兩枚素素的銀戒指', 'rings', 1], ['6b:a8', '罈子上那三個字', 'jar', 2], ['6b:a12', '多了三個新刻的', 'jar2', 2],
+  ['7b:a10', '七針', 'dino', 1], ['7b:a13', '有一隻紙鶴', 'crane', 1], ['7b:a13', '摸到兩顆小小的扣子', 'buttons', 2],
+  ['8a:a2', '黑色相簿的最後一頁', 'album-black', 2], ['9:a1', '黑色的相簿', 'album-black', 1], ['9:a1', '一排白色的相簿', 'album-white', 1], ['9:a3', '一隻新的紙鶴', 'crane', 1],
+];
+export const loveItem = (k) => loveSrc(`item-s2-${k}`);
 const wearOf = (vol, s) => { const hit = LOVE_WEAR.find(([, at]) => at.split(' ').includes(`${vol.id}:${s.id}`)); return hit && Object.fromEntries(Object.entries(hit[0]).filter(([, f]) => LOVE_READY.has(f))); };
 // 恐龍第七章下集才縫好，上集的臥室用肚子沒有縫線的那張
 const bgNow = (vol, s) => (vol.id === CLAW.vol && CLAW.after.includes(s.id) ? 'claw-broken' : vol.id === '7a' && s.bg === 'wen-bedroom' ? 'wen-bedroom-early' : s.bg);
@@ -219,6 +227,7 @@ export function loveStory(vol, steps, prep = []) {
     if (!s.cont) beats.push({ card: s.act, sub: s.title });
     const st = stage(s.lines.map((l) => parse(l)), `xiaL:${bgNow(vol, s)}`, s.chat ? '家族群組' : s.title, acts, null, s.past ? past : wearOf(vol, s) ? wear({ ...LOVE_NOW, ...wearOf(vol, s) }) : now);
     if (vol.id === CLAW.vol) { const hit = st.find((b) => b.text?.includes(CLAW.line)); if (hit) { hit.bg = 'xiaL:claw-broken'; hit.flash = 'big'; } }
+    for (const [at, line, item, n] of LOVE_SHOW) if (at === `${vol.id}:${s.id}`) { const i = st.findIndex((b) => b.text?.includes(line)); if (i >= 0) for (const b of st.slice(i, i + n)) b.show = loveItem(item); }
     st[0].tone = s.past ? 'hush' : ''; beats.push(...st);
   }
   return play('xia:love', { title: vol.title, subtitle: `第二季・${head}`, endTitle: `《${vol.title}》`, endNote: head, noEnd: true, beats }, acts);

@@ -76,10 +76,12 @@
 /* 夾娃娃 */
 .xl-claw { display: grid; gap: 8px; text-align: center; } .xl-claw p { font-size: 13.5px; color: #7a5c40; }
 .xl-claw__glass { position: relative; height: 210px; border-radius: 16px; border: 6px solid #e59ab2; background: linear-gradient(#ffe6ee, #ffd0de 70%, #f3a9c0); overflow: hidden; } .xl-claw__glass::after { content: ""; position: absolute; left: 14px; bottom: 0; width: 54px; height: 16px; border-radius: 8px 8px 0 0; background: #7a3d50; }
-.xl-claw__glass i, .xl-claw__glass b { position: absolute; font-style: normal; font-weight: 400; line-height: 1; } .xl-claw__glass i { left: calc(50% - 17px); top: 6px; font-size: 34px; } .xl-claw__glass b { left: calc(50% - 27px); bottom: 10px; font-size: 54px; }
+.xl-claw__glass i, .xl-claw__glass b { position: absolute; font-style: normal; font-weight: 400; line-height: 1; } .xl-claw__glass i { left: calc(50% - 17px); top: 6px; font-size: 34px; } .xl-claw__glass b { left: calc(50% - 39px); bottom: 4px; width: 78px; height: 78px; }
 .is-drop i { animation: xlClaw 1.4s both; } .is-drop b { animation: xlDrop 1.4s both; } .is-win i { animation: xlClawWin 1.5s both; } .is-win b { animation: xlWin 1.5s both; }
 @keyframes xlClaw { 40%, 50% { transform: translateY(96px); } 100% { transform: none; } } @keyframes xlDrop { 50% { transform: none; } 64% { transform: translateY(-34px) rotate(-8deg); } 82%, 100% { transform: none; } }
 @keyframes xlClawWin { 30%, 40% { transform: translateY(96px); } 60% { transform: none; } 100% { transform: translateX(-120px); } } @keyframes xlWin { 40% { transform: none; } 60% { transform: translateY(-92px); } 90% { transform: translate(-112px, -92px); } 100% { transform: translate(-112px, 0) scale(.7); } }
+/* 小東西（圖：…） */
+.xl-thing { display: block; width: min(190px, 52%); aspect-ratio: 1; margin: 0 auto; object-fit: contain; filter: drop-shadow(0 6px 7px rgba(80,50,20,.3)); } .xl-claw__glass .xl-thing { width: 100%; margin: 0; }
 /* 拍立得：正面照片、背面字 */
 .xl-photo { --w: 0; position: relative; justify-self: center; width: min(280px, 74vw); aspect-ratio: 5 / 6; border: 0; background: none; padding: 0; perspective: 900px; cursor: pointer; font-family: var(--font-display); }
 .xl-photo > span { position: absolute; inset: 0; box-sizing: border-box; border-radius: 4px; background: #fffdf7; box-shadow: 0 10px 24px rgba(60,30,10,.35); backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform .5s; }
