@@ -191,6 +191,18 @@ export const loveBgOf = (k) => (LOVE_READY.has(`bg-${k}`) ? loveSrc(`bg-${k}`) :
 export const LOVE_BG_KEYS = Object.keys(LOVE_BG);
 // 第七章下集：槍響以後，夾娃娃機換成壞掉的那張。那一句打在這裡，後面兩幕整幕都是
 const CLAW = { vol: '7b', line: '整條街嘩啦一聲', after: ['a8', 'a9'] };
+// 哪一幕穿哪一套（集:幕）；圖還沒到就穿平常那套
+const LOVE_WEAR = [
+  [{ 夏湘: 's2-xiang-red' }, '2b:a8 2b:a9'],
+  [{ 杜今朝: 's2-du-wine' }, '6a:a2 6a:a3 6a:a4 6a:a5'],
+  [{ 夏湘: 's2-xiang-bride', 聞止水: 's2-wen-bride' }, '6b:a7 6b:a8 6b:a9 6b:a10'],
+  [{ 夏湘: 's2-xiang-pajama' }, '6b:a11 8a:a3'],
+  [{ 夏湘: 's2-xiang-scarf' }, '7a:a6'],
+  [{ 夏湘: 's2-xiang-scarf', 聞止水: 's2-wen-coat' }, '7b:a7 7b:a8 7b:a9 7b:a10 7b:a11 7b:a12 7b:a13'],
+  [{ 夏湘: 's2-xiang-pajama', 聞止水: 's2-wen-hurt' }, '8a:a6 8a:a6-2 8b:a11-2 8b:a11-3'],
+  [{ 夏湘: 's2-xiang-qipao' }, '8b:a7'],
+];
+const wearOf = (vol, s) => { const hit = LOVE_WEAR.find(([, at]) => at.split(' ').includes(`${vol.id}:${s.id}`)); return hit && Object.fromEntries(Object.entries(hit[0]).filter(([, f]) => LOVE_READY.has(f))); };
 // 恐龍第七章下集才縫好，上集的臥室用肚子沒有縫線的那張
 const bgNow = (vol, s) => (vol.id === CLAW.vol && CLAW.after.includes(s.id) ? 'claw-broken' : vol.id === '7a' && s.bg === 'wen-bedroom' ? 'wen-bedroom-early' : s.bg);
 export function loveStory(vol, steps, prep = []) {
@@ -198,15 +210,14 @@ export function loveStory(vol, steps, prep = []) {
   for (const [name, f] of Object.entries(LOVE_ACTORS)) if (LOVE_READY.has(f)) acts[`xia_npc_${name}`] = { name, src: [loveSrc(f)] };
   const wear = (set) => { const out = { ...keys }; for (const [name, f] of Object.entries(set)) if (LOVE_READY.has(f)) { acts[`xiaL_${f}`] = { name, src: [loveSrc(f)] }; for (const n of Object.keys(keys)) if (keys[n] === keys[name]) out[n] = `xiaL_${f}`; } return out; };
   const now = wear(LOVE_NOW); const past = wear(LOVE_PAST);
-  let after = false;
   for (const k of LOVE_BG_KEYS) BG[`xiaL:${k}`] = loveBgOf(k);
   const beats = []; const head = `${vol.no}${vol.part ? `・${vol.part === '上' ? '上集' : '下集'}` : ''}`;
   if (steps[0].id === vol.steps.find((s) => s.lines)?.id) beats.push({ card: vol.no + (vol.part ? `（${vol.part}）` : ''), sub: vol.title });
   for (const s of steps) {
     if (s.if && !prep.includes(s.if)) continue;
-    if (s.later) { beats.push({ card: '三年以後' }); after = true; }
+    if (s.later) beats.push({ card: '三年以後' });
     if (!s.cont) beats.push({ card: s.act, sub: s.title });
-    const st = stage(s.lines.map((l) => parse(l)), `xiaL:${bgNow(vol, s)}`, s.chat ? '家族群組' : s.title, acts, null, after ? keys : s.past ? past : now);
+    const st = stage(s.lines.map((l) => parse(l)), `xiaL:${bgNow(vol, s)}`, s.chat ? '家族群組' : s.title, acts, null, s.past ? past : wearOf(vol, s) ? wear({ ...LOVE_NOW, ...wearOf(vol, s) }) : now);
     if (vol.id === CLAW.vol) { const hit = st.find((b) => b.text?.includes(CLAW.line)); if (hit) { hit.bg = 'xiaL:claw-broken'; hit.flash = 'big'; } }
     st[0].tone = s.past ? 'hush' : ''; beats.push(...st);
   }
