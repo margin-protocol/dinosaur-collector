@@ -178,17 +178,19 @@ export function bondStory(who, lv = 1) {
 
 // ── 第二季《想每天都跟她玩》（js/xia-love-rules.js）── 連著的幾幕接成一場；大人立繪用前導那一套（ADULT_ART）。
 // 湘的圖到了：放進 assets/xia/love/ 同檔名，把名字加進 LOVE_READY，就不再借用（右邊是還沒有圖時先借的場景／沒有圖就只出名字）
-const LOVE_READY = new Set(['s2-wen', 's2-wen27', 's2-xiang', 'bg-meeting', 'bg-wen-study', 'bg-mansion', 'bg-du-study', 's2-lu', 'npc-wen-chongyue', 'bg-wen-hall', 'bg-lin-office', 'bg-wen-dining', 'bg-hotel-stairs', 'bg-lounge', 'bg-cheng-office', 'bg-warehouse', 'bg-ward', 'bg-wen-gate', 'bg-jewelry', 'bg-tree-night', 'bg-cellar', 'bg-rooftop', 'bg-lawn', 'bg-wedding']);
+const LOVE_READY = new Set(['s2-wen', 's2-wen27', 's2-xiang', 'bg-meeting', 'bg-wen-study', 'bg-mansion', 'bg-du-study', 's2-lu', 'npc-wen-chongyue', 'bg-wen-hall', 'bg-lin-office', 'bg-wen-dining', 'bg-hotel-stairs', 'bg-lounge', 'bg-cheng-office', 'bg-warehouse', 'bg-ward', 'bg-wen-gate', 'bg-jewelry', 'bg-tree-night', 'bg-cellar', 'bg-rooftop', 'bg-lawn', 'bg-wedding', 'bg-tailor', 'bg-claw', 'bg-claw-broken']);
 // 第二季她們的立繪：現在（小湘 26、聞止水 30）、四十七天的回憶（past，聞止水 27）；三年以後（later）用前導那套
 const LOVE_NOW = { 夏湘: 's2-xiang', 聞止水: 's2-wen' }; const LOVE_PAST = { 聞止水: 's2-wen27' };
 const LOVE_BG = { mansion: 'living', 'du-study': 'pro-du', 'wen-study': 'pro-wen', 'wen-hall': 'pro-table', meeting: 'pro-table', 'wen-dining': 'pro-table', 'lin-office': 'pro-lin', ballroom: 'ballroom', 'hotel-stairs': 'ballroom', lounge: 'loan', 'cheng-office': 'pro-cheng',
-  warehouse: 'gym', ward: 'hospital', hospital: 'pro-jian', 'wen-gate': 'street', jewelry: 'shop', 'tree-night': 'alley', alley: 'alley', cellar: 'loan', rooftop: 'pro-city', lawn: 'yard', wedding: 'ballroom', tailor: 'shop', claw: 'street', crane: 'pro-city', car: 'pro-city',
+  warehouse: 'gym', ward: 'hospital', hospital: 'pro-jian', 'wen-gate': 'street', jewelry: 'shop', 'tree-night': 'alley', alley: 'alley', cellar: 'loan', rooftop: 'pro-city', lawn: 'yard', wedding: 'ballroom', tailor: 'shop', claw: 'street', 'claw-broken': 'street', crane: 'pro-city', car: 'pro-city',
   'wen-kitchen': 'living', 'wen-bedroom': 'living', 'wen-rest': 'home-du', club: 'ballroom', 'mansion-kitchen': 'table', sweets: 'shop' };
 const LOVE_ACTORS = { 陸景舟: 's2-lu', 聞崇岳: 'npc-wen-chongyue', 高世昌: 'npc-gao', 聞紹明: 'npc-wen-shaoming', 父親: 'npc-wen-father', 何明朝: 'npc-he', 殷師傅: 'npc-yin', 聞紹庭: 'npc-wen-shaoting', 二伯: 'npc-wen-erbo' };
 const loveSrc = (f) => `assets/xia/love/${f}.webp`;
 export const lovePhoto = (n) => (LOVE_READY.has(`photo-s2-${n}`) ? loveSrc(`photo-s2-${n}`) : '');
 export const loveBgOf = (k) => (LOVE_READY.has(`bg-${k}`) ? loveSrc(`bg-${k}`) : SCENES[LOVE_BG[k]]);
 export const LOVE_BG_KEYS = Object.keys(LOVE_BG);
+// 第七章下集：槍響以後，夾娃娃機換成壞掉的那張。那一句打在這裡，後面兩幕整幕都是
+const CLAW = { vol: '7b', line: '整條街嘩啦一聲', after: ['a8', 'a9'] };
 export function loveStory(vol, steps, prep = []) {
   const acts = adultActors(); const keys = Object.fromEntries(Object.entries(ADULT).map(([name, no]) => [name, `xiaA_${no}`]));
   for (const [name, f] of Object.entries(LOVE_ACTORS)) if (LOVE_READY.has(f)) acts[`xia_npc_${name}`] = { name, src: [loveSrc(f)] };
@@ -202,7 +204,8 @@ export function loveStory(vol, steps, prep = []) {
     if (s.if && !prep.includes(s.if)) continue;
     if (s.later) { beats.push({ card: '三年以後' }); after = true; }
     if (!s.cont) beats.push({ card: s.act, sub: s.title });
-    const st = stage(s.lines.map((l) => parse(l)), `xiaL:${s.bg}`, s.chat ? '家族群組' : s.title, acts, null, after ? keys : s.past ? past : now);
+    const st = stage(s.lines.map((l) => parse(l)), `xiaL:${vol.id === CLAW.vol && CLAW.after.includes(s.id) ? 'claw-broken' : s.bg}`, s.chat ? '家族群組' : s.title, acts, null, after ? keys : s.past ? past : now);
+    if (vol.id === CLAW.vol) { const hit = st.find((b) => b.text?.includes(CLAW.line)); if (hit) { hit.bg = 'xiaL:claw-broken'; hit.flash = 'big'; } }
     st[0].tone = s.past ? 'hush' : ''; beats.push(...st);
   }
   return play('xia:love', { title: vol.title, subtitle: `第二季・${head}`, endTitle: `《${vol.title}》`, endNote: head, noEnd: true, beats }, acts);
