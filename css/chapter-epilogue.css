@@ -96,11 +96,11 @@
 .epi__cards i:nth-child(odd) { --r:-8deg; } .epi__cards i:nth-child(even) { --r:7deg; translate:0 -12%; }
 .has-cards .epi__cards { opacity:1; transform:scaleX(.45); }
 .is-pulled .epi__cards { transform:scaleX(1); }
-/* 亮出一樣東西（夏宅第二季的小東西）：站在兩個人中間，後面的人和場景先暗一點 */
-.epi__show { position:absolute; z-index:3; left:50%; top:14%; width:58%; aspect-ratio:1; opacity:0; transform:translate(-50%,6%) scale(.94); transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.3,1); pointer-events:none; }
+/* 亮出一樣東西（夏宅第二季的小東西）：浮在兩個人中間，後面一圈柔光（湘 12/30 選 A） */
+.epi__show { position:absolute; z-index:3; left:50%; top:19%; width:47%; aspect-ratio:1; opacity:0; transform:translate(-50%,6%) scale(.94); transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.3,1); pointer-events:none; }
 .epi__show img { position:relative; display:block; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 8px 12px #0009); }
 .has-show .epi__show { opacity:1; transform:translate(-50%,0); }
-.has-show :is(.epi__cam,.epi__cast) { filter:brightness(.38) saturate(.7); transition:filter .45s; } .has-show .epi__act { visibility:hidden; }
+.epi__show::before { content:''; position:absolute; inset:-22%; background:radial-gradient(closest-side,#ffe9c0b0,#ffe0a850 45%,transparent); } .has-show .epi__act { visibility:hidden; }
 
 .epi__spark { position:absolute; z-index:3; left:10%; top:26%; width:34%; height:20%; pointer-events:none; opacity:0; }
 .epi__spark i { position:absolute; font-style:normal; color:#ffe9a8; font-size:22px; text-shadow:0 0 8px #fff6; }
