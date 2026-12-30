@@ -10,6 +10,7 @@ import * as daily from './xia-daily.js';
 import { EVENTS, EVENT_IDS, BOND_SCENES } from './xia-events.js';
 import { prologueStory, chapterStory, jobStory, dinnerStory, decorStory, personalStory, eventStory, bondStory, sceneAt } from './xia-theater.js';
 import { dishById } from './kitchen.js';
+import { createLove } from './xia-love-ui.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // 擺設視窗用的圖：湘 12/21 畫的單張圖；小湘的畫每一階段都不一樣，一階段一張；沒有單張圖的、搬家以後換了樣子的，用湘房間圖的那一角當照片（DECOR_PHOTO）
@@ -27,6 +28,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
   async function save(fn) { if (busy) return null; busy = true; try { return await update(fn); } finally { busy = false; } }
   const resultOf = (t, key) => t?.result?.[key]; // updateState 回 { state, result }
   const view = () => xia.ensureXia({ xia: structuredClone(getState().xia || {}) }); // 只拿來看，不會動到存檔
+  const love = createLove({ view, save: (fn) => save(fn), play, toast, render: () => render(), goTable: () => { tab = 'table'; render(); }, now }); // 第二季
   const level = () => xia.shownLevel(view()); // 展示的是哪一間家：點擺設播的那一段、劇場的背景都跟著它
 
   // 打開夏宅、或開著的時候換日：抽今天家裡的事；羈絆早就滿 100 的，卡片補進圖鑑
@@ -173,7 +175,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     return `<section class="xia-panel"><h2>童年篇 <span>${s.chapter}／${CHAPTERS.length}</span></h2>
       <ol class="xia-chapters"><li class="is-seen"><b>前導</b><span>八席</span><button type="button" class="xia-text" data-act="replay-prologue">重看</button></li>${CHAPTERS.map((c) => { const seen = s.chapter >= c.n; return `<li class="${seen ? 'is-seen' : c === ch ? 'is-next' : ''}"><b>第 ${c.n} 章</b><span>${seen ? esc(c.title) : '・・・'}</span>${seen ? `<button type="button" class="xia-text" data-chapter="${c.n}">重看</button>` : c.who ? `<small>${esc(PEOPLE[c.who].short)}回家</small>` : '<small>季終</small>'}</li>`; }).join('')}</ol>
       ${ch ? `<div class="xia-next"><p>下一章要存到 <b>${ch.cost}</b> 夏宅資金（現在 ${s.fund}）</p><span class="xia-bar is-gold"><i style="width:${Math.min(100, Math.round(s.fund / ch.cost * 100))}%"></i></span>
-        <button type="button" class="xia-primary" data-act="advance" ${info.ok ? '' : 'disabled'}>${info.ok ? `翻開第 ${ch.n} 章` : esc(info.why)}</button></div>` : '<p class="xia-note">童年篇看完了。第二季《第七席》之後開。</p>'}</section>
+        <button type="button" class="xia-primary" data-act="advance" ${info.ok ? '' : 'disabled'}>${info.ok ? `翻開第 ${ch.n} 章` : esc(info.why)}</button></div>` : '<p class="xia-note">童年篇看完了。第二季之後開。</p>'}</section>${love.panel(s)}
       <section class="xia-panel"><h2>他們的過去</h2><p class="xia-note">跟哥哥一起吃 ${STORY_MEALS} 次晚餐，他才會說起自己的事。</p>
         <div class="xia-stories">${BROTHERS.filter((b) => s.people[b]?.joined).map((b) => { const open = xia.storyOpen(s, b); return `<button type="button" class="xia-story${open ? ' is-on' : ''}" ${open ? `data-story="${b}"` : 'disabled'}><img src="${PEOPLE[b].face}" alt=""><span><b>${esc(PEOPLE[b].name)}</b><small>${open ? `《${esc(STORIES[b].title)}》` : `一起吃飯 ${s.people[b].meals}／${STORY_MEALS}`}</small></span></button>`; }).join('')}</div>
         <h3>羈絆滿 ${xia.BOND_CARD} 的那天</h3><p class="xia-note">一起吃飯、交給他家裡的事，羈絆都會增加。滿 ${xia.BOND_CARD}，他的卡片會進圖鑑。</p>
@@ -217,7 +219,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
 
   function albumTab(s) {
     return `<section class="xia-panel"><h2>家族相簿 <span>${Object.keys(s.album).length}／${Object.keys(ALBUM).length}</span></h2><div class="xia-album">${Object.entries(ALBUM).map(([k, a]) => { const on = s.album[k];
-      return `<div class="xia-photo${on ? ' is-on' : ''}"><b>${on ? esc(a.title) : '・・・'}</b><small>${on ? esc(a.text) : `解鎖：${esc(a.hint)}`}</small></div>`; }).join('')}</div></section>${memoryPanel(s)}${diaryPanel(s)}`;
+      return `<div class="xia-photo${on ? ' is-on' : ''}"><b>${on ? esc(a.title) : '・・・'}</b><small>${on ? esc(a.text) : `解鎖：${esc(a.hint)}`}</small></div>`; }).join('')}</div></section>${love.album(s)}${memoryPanel(s)}${diaryPanel(s)}`;
   }
   // 小湘的日記：今天家裡處理過的事都收在這裡，點一篇重看；沒看過的結局是問號
   const openDays = new Set();
@@ -305,6 +307,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.dataset.tab) { tab = b.dataset.tab; render(); return; }
     if (b.dataset.act === 'homes') { openHomes(); return; }
+    if (b.dataset.love) { await love.click(b); return; }
     if (b.dataset.who) { who = who === b.dataset.who ? null : b.dataset.who; render(); return; }
     if (b.dataset.cry) { const id = b.dataset.cry; if (Object.keys(seats).length >= xia.portions(view())) return toast('今天的份數滿了，先空一個位子給他。'); sulk[id] = 'back'; seats[id] = null; render(); return; }
     if (b.dataset.call) { const id = b.dataset.call; const s = view(); if (id in seats) delete seats[id]; else if (Object.keys(seats).length >= xia.portions(s)) toast(`今天只準備得出 ${xia.portions(s)} 份。`); else if (xia.backtalk(s, id) && !sulk[id]) sulk[id] = 'no'; else if (sulk[id] !== 'no') seats[id] = null; render(); return; }

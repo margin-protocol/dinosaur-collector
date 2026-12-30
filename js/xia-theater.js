@@ -16,7 +16,7 @@ function actors(npc = {}) {
 }
 const ADULT = { 杜今朝: 'MO-005', 程不言: 'MO-006', 徐汀云: 'MO-004', 游未遲: 'MO-003', 林晏洄: 'MO-007', 簡牧陽: 'MO-008', 夏湘: '001', 聞止水: 'MO-001' };
 // 湘 12/19 畫的夏氏成年版（夏湘、聞止水 12/19 晚重畫成 3 頭身）
-const ADULT_ART = { 杜今朝: 'assets/xia/adult-du.webp', 程不言: 'assets/xia/adult-cheng.webp', 徐汀云: 'assets/xia/adult-xu.webp', 游未遲: 'assets/xia/adult-you.webp', 林晏洄: 'assets/xia/adult-lin.webp', 簡牧陽: 'assets/xia/adult-jian.webp', 夏湘: 'assets/xia/adult-xiang.webp', 聞止水: 'assets/xia/adult-wen.webp' };
+export const ADULT_ART = { 杜今朝: 'assets/xia/adult-du.webp', 程不言: 'assets/xia/adult-cheng.webp', 徐汀云: 'assets/xia/adult-xu.webp', 游未遲: 'assets/xia/adult-you.webp', 林晏洄: 'assets/xia/adult-lin.webp', 簡牧陽: 'assets/xia/adult-jian.webp', 夏湘: 'assets/xia/adult-xiang.webp', 聞止水: 'assets/xia/adult-wen.webp' };
 // 前導每一席的場景背景
 const SEAT_BG = { 杜今朝: 'pro-du', 程不言: 'pro-cheng', 徐汀云: 'pro-xu', 游未遲: 'pro-you', 林晏洄: 'pro-lin', 簡牧陽: 'pro-jian', 夏湘: 'pro-xiang', 聞止水: 'pro-wen' };
 function adultActors() {
@@ -174,4 +174,31 @@ export function bondStory(who, lv = 1) {
   const st = stage(s.lines.map((l) => parse(l)), `xia:${sceneAt(s.scene, lv)}`, s.title, acts, `xia_${who}`, NAME_KEY, true);
   st[0].tone = s.tone || '';
   return play('xia:bond', { title: s.title, subtitle: `${name}・羈絆滿 100`, endTitle: `《${s.title}》`, endNote: `那天，${name}的卡片進了圖鑑。`, beats: [{ card: name, sub: s.title }, ...st] }, acts);
+}
+
+// ── 第二季《想每天都跟她玩》（js/xia-love-rules.js）── 連著的幾幕接成一場；大人立繪用前導那一套（ADULT_ART）。
+// 湘的圖到了：放進 assets/xia/love/ 同檔名，把名字加進 LOVE_READY，就不再借用（右邊是還沒有圖時先借的場景／沒有圖就只出名字）
+const LOVE_READY = new Set([]);
+const LOVE_BG = { mansion: 'living', 'du-study': 'pro-du', 'wen-study': 'pro-wen', 'wen-hall': 'pro-table', meeting: 'pro-table', 'wen-dining': 'pro-table', 'lin-office': 'pro-lin', ballroom: 'ballroom', 'hotel-stairs': 'ballroom', lounge: 'loan', 'cheng-office': 'pro-cheng',
+  warehouse: 'gym', ward: 'hospital', hospital: 'pro-jian', 'wen-gate': 'street', jewelry: 'shop', 'tree-night': 'alley', alley: 'alley', cellar: 'loan', rooftop: 'pro-city', lawn: 'yard', wedding: 'ballroom', tailor: 'shop', claw: 'street', crane: 'pro-city', car: 'pro-city',
+  'wen-kitchen': 'living', 'wen-bedroom': 'living', 'wen-rest': 'home-du', club: 'ballroom', 'mansion-kitchen': 'table', sweets: 'shop' };
+const LOVE_ACTORS = { 陸景舟: 's2-lu', 聞崇岳: 'npc-wen-chongyue', 高世昌: 'npc-gao', 聞紹明: 'npc-wen-shaoming', 父親: 'npc-wen-father', 何明朝: 'npc-he', 殷師傅: 'npc-yin', 聞紹庭: 'npc-wen-shaoting', 二伯: 'npc-wen-erbo' };
+const loveSrc = (f) => `assets/xia/love/${f}.webp`;
+export const lovePhoto = (n) => (LOVE_READY.has(`photo-s2-${n}`) ? loveSrc(`photo-s2-${n}`) : '');
+export const loveBgOf = (k) => (LOVE_READY.has(`bg-${k}`) ? loveSrc(`bg-${k}`) : SCENES[LOVE_BG[k]]);
+export const LOVE_BG_KEYS = Object.keys(LOVE_BG);
+export function loveStory(vol, steps, prep = []) {
+  const acts = adultActors(); const keys = Object.fromEntries(Object.entries(ADULT).map(([name, no]) => [name, `xiaA_${no}`]));
+  for (const [name, f] of Object.entries(LOVE_ACTORS)) if (LOVE_READY.has(f)) acts[`xia_npc_${name}`] = { name, src: [loveSrc(f)] };
+  for (const k of LOVE_BG_KEYS) BG[`xiaL:${k}`] = loveBgOf(k);
+  const beats = []; const head = `${vol.no}${vol.part ? `・${vol.part === '上' ? '上集' : '下集'}` : ''}`;
+  if (steps[0].id === vol.steps.find((s) => s.lines)?.id) beats.push({ card: vol.no + (vol.part ? `（${vol.part}）` : ''), sub: vol.title });
+  for (const s of steps) {
+    if (s.if && !prep.includes(s.if)) continue;
+    if (s.later) beats.push({ card: '三年以後' });
+    if (!s.cont) beats.push({ card: s.act, sub: s.title });
+    const st = stage(s.lines.map((l) => parse(l)), `xiaL:${s.bg}`, s.chat ? '家族群組' : s.title, acts, null, keys);
+    st[0].tone = s.past ? 'hush' : ''; beats.push(...st);
+  }
+  return play('xia:love', { title: vol.title, subtitle: `第二季・${head}`, endTitle: `《${vol.title}》`, endNote: head, noEnd: true, beats }, acts);
 }

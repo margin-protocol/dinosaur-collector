@@ -1,0 +1,95 @@
+/* 夏宅第二季「玩家做事」的視窗、拍立得（js/xia-love-ui.js）。米色紙卡跟買家具那個視窗同一套，手機 360～430 寬為主 */
+.xl { box-sizing: border-box; width: min(400px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 0; border-radius: 22px; background: #fbf3e8; color: #4a3222; font-family: var(--font-display); box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 0 0 1px #8d6f4e; overflow: hidden; }
+.xl::backdrop { background: rgba(14, 9, 6, .78); }
+.xl :is(h2, p) { margin: 0; line-height: 1.7; }
+.xl-card { display: grid; grid-template-rows: auto 1fr; max-height: calc(100dvh - 24px); }
+.xl-card > header { display: flex; justify-content: space-between; align-items: start; gap: 8px; padding: 14px 8px 10px 18px; border-bottom: 1px solid #e3cfb0; }
+.xl-card > header h2 { font-size: 20px; }
+.xl-card > header p { font-size: 13px; color: #7a5c40; }
+.xl-x { flex: none; width: 44px; height: 44px; margin-top: -6px; border: 0; background: none; color: #4a3222; font: 500 24px/1 var(--font-display); cursor: pointer; }
+.xl-body { display: grid; gap: 12px; align-content: start; padding: 14px 18px 18px; overflow-y: auto; overscroll-behavior: contain; }
+.xl-ask { font-size: 15px; } .xl-ask small { display: block; color: #9a6a32; font-size: 12.5px; }
+.xl-lines { display: grid; gap: 8px; } .xl-lines:empty, .xl-foot:empty { display: none; }
+.xl-tell { font-size: 14.5px; color: #6a4c34; white-space: pre-line; }
+.xl-say { display: flex; gap: 8px; align-items: end; }
+.xl-card { outline: none; }
+.xl-face { flex: none; width: 46px; height: 46px; border-radius: 50%; background: #f3e5cf no-repeat; background-size: 270%; box-shadow: inset 0 0 0 1px #d9c2a2; }
+.xl-say span { padding: 8px 12px; border-radius: 14px; background: #fff; box-shadow: 0 1px 0 #e3cfb0; font-size: 15px; line-height: 1.6; }
+.xl-say b { display: block; color: #a8452f; font-size: 12.5px; }
+.xl-foot { display: grid; gap: 8px; justify-items: stretch; }
+.xl-foot .xl-ask { text-align: center; color: #7a5c40; font-size: 13px; }
+.xl-btn { min-height: 48px; padding: 8px 14px; border: 1px solid #8d6f4e; border-radius: 14px; background: #6a4a32; color: #fff4dc; font: 600 15px/1.5 var(--font-display); cursor: pointer; touch-action: manipulation; }
+.xl-btn.is-sub { background: none; color: #7a5c40; border-style: dashed; font-weight: 500; font-size: 14px; }
+.xl-btn.is-hold { min-height: 72px; user-select: none; -webkit-user-select: none; touch-action: none; }
+.xl-btn.is-item, .xl-btn.is-card { display: flex; align-items: center; gap: 10px; background: #fff; color: #4a3222; border-color: #d9c2a2; text-align: left; font-weight: 500; }
+.xl-btn.is-item small { display: block; color: #9a6a32; font-size: 12.5px; }
+.xl-btn.is-item em { font-style: normal; color: #a8452f; font-size: 13px; margin-left: auto; text-align: right; }
+.xl-btn.is-seen { background: #f3e5cf; border-color: #b98f5c; }
+.xl-btn:disabled { opacity: .55; cursor: default; } .xl-btn.is-seen:disabled { opacity: .8; }
+.xl-btn.is-no { animation: xlNo .3s; }
+@keyframes xlNo { 30% { transform: translateX(-6px); } 70% { transform: translateX(6px); } }
+.xl-opts { display: grid; gap: 8px; }
+.xl-opts.is-small { grid-template-columns: repeat(3, 1fr); } .xl-opts.is-small .xl-btn { justify-content: center; text-align: center; padding: 8px 6px; }
+.xl-tap { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.xl-tap.is-strike { grid-template-columns: 1fr; } .xl-tap.is-strike .is-seen span { text-decoration: line-through 2px #a8452f; }
+.xl-tap.is-port { grid-template-columns: 1fr 1fr; gap: 26px 18px; padding: 26px 16px; border-radius: 14px; border: 1px solid #c9b48f; background: linear-gradient(175deg, #efe0c0 0 56%, #b7cfd1 57% 100%); }
+.xl-tap.is-port .xl-btn { justify-content: center; border-radius: 99px; box-shadow: 0 0 0 5px rgba(226,184,119,.35); }
+.xl-look { justify-self: center; padding: 4px 14px; border-radius: 99px; background: #4a3222; color: #fbe3b8; font-size: 13.5px; }
+.xl-hand { display: flex; flex-wrap: wrap; gap: 6px; } .xl-hand small { color: #7a5c40; }
+.xl-btn.is-card { min-height: 44px; font-size: 14px; background: #fffbe9; border-style: dashed; }
+.xl-btn.is-card[aria-pressed="true"] { border: 2px solid #a8452f; box-shadow: 0 3px 8px rgba(80,40,12,.2); }
+.xl-paper { padding: 14px 16px; border-radius: 6px; background: repeating-linear-gradient(#fffdf5 0 27px, #dbe4ea 27px 28px); box-shadow: 0 2px 8px rgba(80,50,20,.18); font-size: 15px; line-height: 28px; } .xl .xl-paper p { line-height: 28px; }
+.xl-paper.is-book { background: repeating-linear-gradient(#f4ecd9 0 27px, #d5c3a0 27px 28px); border-left: 8px solid #2c2320; }
+.xl-paper.is-exam button { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 56px; border: 0; background: none; font: 500 16px/28px var(--font-display); color: #4a3222; text-align: left; cursor: pointer; }
+.xl-paper.is-exam em { flex: none; width: 30px; height: 30px; border: 1.5px solid #c9b48f; border-radius: 6px; display: grid; place-items: center; color: #c8321f; font: 700 24px/1 var(--font-display); }
+.xl-score { text-align: center; color: #c8321f; font-size: 32px; min-height: 28px; } .xl-score s { font-size: 20px; opacity: .6; }
+.xl-count { display: grid; justify-items: center; padding: 18px 0; } .xl-count b { font: 700 64px/1.1 var(--font-mono); color: #a8452f; } .xl-count small { color: #7a5c40; font-size: 15px; }
+.xl-clock { text-align: center; font-size: 15px; } .xl-clock b { font: 700 34px var(--font-mono); color: #a8452f; }
+.xl-day { justify-self: start; padding: 3px 14px; border-radius: 99px; background: #a8452f; color: #fff4dc; font-size: 14px; }
+.xl-eat { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; } .xl-eat span { display: grid; justify-items: center; gap: 2px; opacity: .6; } .xl-eat .is-on { opacity: 1; }
+.xl-eat img { width: 72px; height: 72px; object-fit: contain; } .xl-eat small { font-size: 12.5px; }
+/* 封蠟 */
+.xl-env { position: relative; justify-self: center; width: 220px; height: 138px; border: 0; border-radius: 6px; cursor: pointer; background: linear-gradient(33deg, #f2e2c3 49.6%, #c9ab7a 50%, #fff6e2 50.6%) 0 0/50% 100% no-repeat, linear-gradient(-33deg, #f2e2c3 49.6%, #c9ab7a 50%, #fff6e2 50.6%) 100% 0/50% 100% no-repeat; box-shadow: 0 6px 16px rgba(80,40,12,.3); }
+.xl-env i { position: absolute; left: 50%; top: 54%; width: 0; height: 0; border-radius: 47% 53% 50% 50%; background: radial-gradient(circle at 38% 32%, #d9513f, #8f1f17); transform: translate(-50%, -50%); transition: width .3s, height .3s; display: grid; place-items: center; font: 700 26px var(--font-display); color: #5e0f0a; }
+.xl-env i[data-n="1"] { width: 24px; height: 24px; } .xl-env i[data-n="2"] { width: 38px; height: 38px; } .xl-env i[data-n="3"], .xl-env i[data-n="4"] { width: 56px; height: 56px; } .xl-env i[data-n="4"]::after { content: "林"; }
+/* 偷外套 */
+.xl-hall { display: grid; gap: 6px; padding: 10px; border-radius: 14px; background: #2b211c; } .xl-hall p { text-align: center; color: #cdbba6; font-size: 13px; }
+.xl-hall div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.xl-hall button { height: 46px; border: 1px solid #5a4535; border-radius: 8px; background: #3a2c22; font-size: 22px; cursor: pointer; touch-action: manipulation; } .xl-hall button.is-now { border-color: #e2b877; box-shadow: 0 0 8px rgba(226,184,119,.4); } .xl-hall button.is-on { background: #5b2a22; }
+/* 擋拳 */
+.xl-fist { height: 84px; display: grid; place-items: center; border-radius: 14px; background: #2b211c; color: #fbe3b8; font: 700 44px/1 var(--font-display); } .xl .xl-fist { line-height: 1; } .xl-fist.is-ok { background: #3b5a3a; } .xl-fist.is-bad { background: #6a2c22; }
+.xl-pad { display: grid; grid-template: ". u ." 60px "l . r" 60px ". d ." 60px / 1fr 1fr 1fr; gap: 8px; max-width: 260px; width: 100%; margin: 0 auto; }
+.xl-pad button { border: 1px solid #b98f5c; border-radius: 14px; background: #fff; color: #4a3222; font: 700 26px/1 var(--font-display); touch-action: manipulation; } .xl-pad .is-up { grid-area: u; } .xl-pad .is-left { grid-area: l; } .xl-pad .is-right { grid-area: r; } .xl-pad .is-down { grid-area: d; } .xl-pad .is-lit { background: #e2b877; }
+/* 倒酒 */
+.xl-jar { display: grid; justify-items: center; gap: 8px; } .xl-cup { position: relative; width: 84px; height: 120px; border: 3px solid #b98f5c; border-top: 0; border-radius: 0 0 20px 20px; overflow: hidden; background: #fff; }
+.xl-cup i { position: absolute; inset: auto 0 0; height: 0; background: linear-gradient(#e8b75c, #b9772c); } .xl-cup b { position: absolute; left: 0; right: 0; bottom: 62%; height: 24%; border-block: 2px dashed #a8452f; background: rgba(168,69,47,.12); }
+/* 零點五秒 */
+.xl-dish { text-align: center; font-size: 18px; font-weight: 700; } .xl-chop { height: 90px; display: grid; place-items: center; border-radius: 14px; background: #f3e5cf; } .xl-chop i { font-size: 44px; font-style: normal; }
+.xl-chop.is-eat i { animation: xlEat 2.4s linear both; } .xl-chop.is-stop i { animation-name: xlStop; }
+@keyframes xlEat { 0%, 100% { transform: translateY(22px); } 50% { transform: translateY(-22px); } }
+@keyframes xlStop { 0%, 100% { transform: translateY(22px); } 42%, 68% { transform: translateY(-12px); } 80% { transform: translateY(-22px); } }
+/* 起重機 */
+.xl-crane { position: relative; height: 170px; border-radius: 14px; overflow: hidden; background: linear-gradient(#141a30 0 74%, #0a1222 74%); } .xl-crane b { position: absolute; left: calc(50% - 40px); bottom: 14px; width: 80px; height: 44px; border-radius: 4px; background: repeating-linear-gradient(90deg, #c97a8d 0 8px, #b5667a 8px 12px); box-shadow: 0 0 22px rgba(255,150,180,.6); }
+.xl-crane i { position: absolute; left: calc(50% - 44px); top: 0; width: 88px; height: 62px; border: 4px solid #e2b877; border-top-width: 10px; border-bottom: 0; box-sizing: border-box; } .xl-crane i::before { content: ""; position: absolute; left: 50%; top: -30px; height: 26px; border-left: 3px solid #e2b877; }
+.xl-crane.is-run i { animation: xlSway 1.5s ease-in-out infinite alternate; } .xl-crane.is-slow i { animation-duration: 5s; } .xl-crane.is-hold i { animation-play-state: paused; } .xl-crane.is-ok i { animation: none; top: 62px; transition: top .5s; }
+@keyframes xlSway { from { transform: translateX(-96px); } to { transform: translateX(96px); } }
+/* 夾娃娃 */
+.xl-claw { display: grid; gap: 8px; text-align: center; } .xl-claw p { font-size: 13.5px; color: #7a5c40; }
+.xl-claw__glass { position: relative; height: 210px; border-radius: 16px; border: 6px solid #e59ab2; background: linear-gradient(#ffe6ee, #ffd0de 70%, #f3a9c0); overflow: hidden; } .xl-claw__glass::after { content: ""; position: absolute; left: 14px; bottom: 0; width: 54px; height: 16px; border-radius: 8px 8px 0 0; background: #7a3d50; }
+.xl-claw__glass i, .xl-claw__glass b { position: absolute; font-style: normal; font-weight: 400; line-height: 1; } .xl-claw__glass i { left: calc(50% - 17px); top: 6px; font-size: 34px; } .xl-claw__glass b { left: calc(50% - 27px); bottom: 10px; font-size: 54px; }
+.is-drop i { animation: xlClaw 1.4s both; } .is-drop b { animation: xlDrop 1.4s both; } .is-win i { animation: xlClawWin 1.5s both; } .is-win b { animation: xlWin 1.5s both; }
+@keyframes xlClaw { 40%, 50% { transform: translateY(96px); } 100% { transform: none; } } @keyframes xlDrop { 50% { transform: none; } 64% { transform: translateY(-34px) rotate(-8deg); } 82%, 100% { transform: none; } }
+@keyframes xlClawWin { 30%, 40% { transform: translateY(96px); } 60% { transform: none; } 100% { transform: translateX(-120px); } } @keyframes xlWin { 40% { transform: none; } 60% { transform: translateY(-92px); } 90% { transform: translate(-112px, -92px); } 100% { transform: translate(-112px, 0) scale(.7); } }
+/* 拍立得：正面照片、背面字 */
+.xl-photo { --w: 0; position: relative; justify-self: center; width: min(280px, 74vw); aspect-ratio: 5 / 6; border: 0; background: none; padding: 0; perspective: 900px; cursor: pointer; font-family: var(--font-display); }
+.xl-photo > span { position: absolute; inset: 0; box-sizing: border-box; border-radius: 4px; background: #fffdf7; box-shadow: 0 10px 24px rgba(60,30,10,.35); backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform .5s; }
+.xl-photo__f { display: grid; grid-template-rows: 1fr auto; padding: 14px 14px 12px; gap: 6px; } .xl-photo__f i { display: grid; place-items: center; min-height: 0; border-radius: 2px; background: linear-gradient(160deg, #e9d3b2, #c8a27c) center/cover; } .xl-photo__f em { padding: 16px; font: 500 14px/1.8 var(--font-display); color: #4a3222; text-align: left; } .xl-photo__f small { color: #7a5c40; font-size: 13px; min-height: 26px; }
+.xl-photo__f i { position: relative; } .xl-photo__f i::after { content: ""; position: absolute; inset: 0; background: #fdfaf2; opacity: 0; transition: opacity .5s; pointer-events: none; } .xl-photo.is-white .xl-photo__f i::after { opacity: calc(.25 + var(--w) * .75); } .xl-photo.is-white:not([style]) .xl-photo__f i::after { opacity: 1; }
+.xl-photo__b { display: grid; place-content: center; gap: 12px; padding: 22px; transform: rotateY(180deg); color: #4a3222; } .xl-photo__b em { font: 500 17px/1.8 var(--font-display); white-space: pre-line; } .xl-photo__b small { text-align: right; color: #9a6a32; font-size: 13px; }
+.xl-photo.is-back .xl-photo__f { transform: rotateY(-180deg); } .xl-photo.is-back .xl-photo__b { transform: none; } .xl-photo.is-shake { animation: xlShake .45s; }
+@keyframes xlShake { 25% { transform: rotate(-5deg); } 60% { transform: rotate(5deg); } }
+.xl-pols { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; } .xl-pols.is-pick { grid-template-columns: repeat(4, 1fr); }
+.xl-pol { display: grid; gap: 3px; padding: 5px 5px 3px; border: 0; border-radius: 3px; background: #fffdf7; color: #4a3222; box-shadow: 0 3px 8px rgba(0,0,0,.3); cursor: pointer; font-family: var(--font-display); } .xl-pol i { aspect-ratio: 1; background: linear-gradient(160deg, #e9d3b2, #c8a27c) center/cover; } .xl-pol small { font-size: 12px; text-align: center; white-space: nowrap; }
+.xl-pol.is-empty { background: rgba(255,253,247,.12); color: var(--x-muted, #cdbba6); box-shadow: none; cursor: default; } .xl-pol.is-empty i { background: rgba(0,0,0,.2); } .xl-pol.is-in { opacity: .5; transform: scale(.94); }
+.xl-peek summary { font-size: 13px; color: var(--x-muted); cursor: pointer; } .xl-peek div { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+@media (prefers-reduced-motion: reduce) { .xl-photo > span, .xl-photo.is-shake, .xl-btn.is-no { transition: none; animation: none; } }

@@ -1,0 +1,39 @@
+// 夏宅第二季的規則和劇本：每一步都接得起來、每件「玩家做事」都有內容、背景和人名都認得、存檔洗得乾淨、正式服不開
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import * as R from '../js/xia-love-rules.js';
+import { DO } from '../js/xia-love-do.js';
+import * as T from '../js/xia-theater.js';
+import * as xia from '../js/xia.js';
+const vols = []; for (const v of R.VOLS) { const m = (await import(`../js/xia-love/${v.id}.js`)).default; assert.equal(m.id, v.id); vols.push(m); }
+const used = new Set(), photos = []; const kinds = new Set(['say', 'tap', 'ask', 'prep', 'match', 'clock', 'look', 'wax', 'sneak', 'guard', 'pour', 'half', 'grade', 'crane', 'claw', 'duel', 'photos']);
+let at = '', n = 0; const seen = []; const l = R.ensureLove(null);
+for (const v of vols) { assert.equal(new Set(v.steps.map((s) => s.id)).size, v.steps.length, `${v.id} 的步驟名字不能重複`);
+  for (const s of v.steps) { const kind = ['lines', 'do', 'photo'].filter((k) => s[k] !== undefined); assert.equal(kind.length, 1, `${v.id}/${s.id}`);
+    if (s.lines) { n += s.lines.length; assert.ok(T.LOVE_BG_KEYS.includes(s.bg), `背景 ${s.bg}`); assert.ok(existsSync(T.loveBgOf(s.bg)), `借的圖 ${s.bg}`); for (const t of s.lines) assert.match(t, /^[^：]{1,12}：/, t); }
+    if (s.do) used.add(s.do); if (s.photo !== undefined) photos.push(s.photo); } }
+assert.ok(n > 1800, `句數 ${n}`); assert.deepEqual([...used].sort(), Object.keys(DO).sort()); assert.deepEqual(photos, Array.from({ length: R.PHOTOS }, (_, i) => i));
+// 台詞規矩
+const all = JSON.stringify(vols) + JSON.stringify(DO); assert.doesNotMatch(all, /熊貓|晒|undefined|德寶|測試服/);
+for (const [k, d] of Object.entries(DO)) { assert.ok(d.title && d.parts.length, k); for (const p of d.parts) { assert.ok(kinds.has(p.k), `${k} ${p.k}`);
+  if (p.k === 'ask') assert.ok(p.opts.length >= 2 && p.opts.every((o) => o.t && o.say.length));
+  if (p.k === 'match') for (const c of p.cards) assert.ok(p.spots.some((s) => s[0] === c[1]), `${k} ${c[0]}`);
+  if (p.k === 'clock') assert.ok(p.opts.reduce((t, o) => t + o[1], p.from) >= p.to, '全部逛完一定到五點'); } }
+assert.equal(DO.duel.parts[0].rounds.length, R.DUELS); assert.equal(DO.claw.parts[0].days.length, R.CLAW_DAYS); assert.equal(DO.white.parts[1].items.length, 8);
+// 一步一步走到底
+for (let g = 0; g < 400 && at !== 'end'; g++) { const v = vols.find((x) => x.id === (at.split('/')[0] || '0')); R.moveTo(l, at || `${v.id}/`, '2027-02-01'); const i = R.stepIndex(v, l); seen.push(`${v.id}/${v.steps[i].id}`); at = R.nextAt(v, i); }
+assert.equal(at, 'end'); assert.equal(seen.length, vols.reduce((t, v) => t + v.steps.length, 0)); assert.equal(new Set(seen).size, seen.length);
+// 一天兩場、一天投一輪
+const d = R.ensureLove(null); for (let k = 0; k < 2; k++) { assert.ok(R.duelLeft(d, 'a')); R.duelDone(d, 'a'); } assert.equal(R.duelLeft(d, 'a'), 0); assert.equal(R.duelLeft(d, 'b'), 2);
+assert.ok(R.clawDone(d, 'a')); assert.equal(R.clawDone(d, 'a'), false); for (let k = 0; k < 20; k++) R.clawDone(d, `x${k}`); assert.equal(d.claw.n, 10);
+assert.deepEqual(R.ensureLove(JSON.parse(JSON.stringify(d))), d);
+// 吃晚餐：那一步開始那天以後才算
+const x = { dinner: { date: '2027-02-02', ate: ['you'] }, love: { since: '2027-02-02' } }; assert.ok(R.ateWith(x, 'you')); assert.ok(!R.ateWith(x, 'du')); x.love.since = '2027-02-03'; assert.ok(!R.ateWith(x, 'you'));
+// 壞存檔
+assert.equal(R.ensureLove({ at: '哈', look: NaN, prep: ['du', 'xu'], photos: { 3: 'x', 99: 'y', 1: 5 } }).at, ''); assert.deepEqual(R.ensureLove({ photos: { 3: 'x', 99: 'y', 1: 5 } }).photos, { 3: 'x' });
+// 整理存檔時留著；沒翻開過就沒有這一欄。正式服不開
+const st = { xia: { love: { at: '2b/duel', look: 7 } } }; xia.ensureXia(st); assert.equal(st.xia.love.at, '2b/duel'); xia.ensureXia(st); assert.equal(st.xia.love.look, 7); const e = {}; xia.ensureXia(e); assert.equal('love' in e.xia, false);
+assert.equal(R.loveReady({ chapter: 7 }), false); globalThis.__SIANG_TEST__ = true; assert.ok(R.loveReady({ chapter: 7 })); 
+// 每一場劇場都做得出來
+for (const v of vols) { const acts = v.steps.filter((s) => s.lines); for (const prep of [[], ['lin', 'xu', 'cheng']]) T.loveStory(v, acts, prep); }
+console.log('xia-love ok', n, '句', seen.length, '步');
