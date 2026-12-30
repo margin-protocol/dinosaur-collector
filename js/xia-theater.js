@@ -202,3 +202,24 @@ export function loveStory(vol, steps, prep = []) {
   }
   return play('xia:love', { title: vol.title, subtitle: `第二季・${head}`, endTitle: `《${vol.title}》`, endNote: head, noEnd: true, beats }, acts);
 }
+
+// ── 大哥的記憶修復（js/xia-memory-rules.js）── 從第 from 幕接著演到這一段結束；acts 用 xia-memory-du.js 的格式。onAct(k)：演到第 k 幕（從 0 算，全部演完是 acts.length）
+const MEM = (f) => `assets/xia/memory-du/${f}.webp`;
+const MEM_BG = { house4: MEM('bg-house4'), 'room-du-empty': MEM('room'), 'room-du-four': MEM('room-four'), 'room-du-full': MEM('room-full'), 'keep-key-gate': MEM('bg-gate'), suite: MEM('bg-suite'), ...Object.fromEntries(['key', 'foil', 'promise', 'seat', 'pig'].map((k) => [`keep-${k}`, MEM(`keep-${k}`)])) };
+export const memoryBg = (k) => MEM_BG[k] || SCENES[k];
+export function memoryStory({ title, sub, acts, from = 0, noChair = () => false, onAct = null, resume = true }) {
+  const cast = { ...actors({ 爸爸: MEM('npc-du-dad') }), ...adultActors(), xiaG_du2: { name: PEOPLE.du.name, src: [MEM('du-no-chair')] } };
+  const adult = Object.fromEntries(Object.entries(ADULT).map(([name, no]) => [name, `xiaA_${no}`])); adult[PEOPLE.xiang.name] = `xiaA_${ADULT.夏湘}`;
+  const bgOf = (a, k) => { const key = a.at === '飯店樓上的包廂' && k === 'ballroom' ? 'suite' : k; BG[`xiaM:${key}`] = memoryBg(key); return `xiaM:${key}`; };
+  const beats = []; const starts = [];
+  acts.slice(from).forEach((a, i) => {
+    starts.push(beats.length); if (a.title) beats.push({ card: a.title, sub: a.place ?? a.at });
+    const keys = a.adult ? adult : a.grown ? (noChair(from + i) ? { ...GROWN_KEY, [PEOPLE.du.name]: 'xiaG_du2' } : GROWN_KEY) : NAME_KEY;
+    const st = stage(a.lines.map((l) => parse(l)), bgOf(a, a.scene), a.title || title, cast, null, keys);
+    for (const [k, scene] of Object.entries(a.then || {})) if (st[k]) st[k].bg = bgOf(a, scene);
+    st[0].tone = a.adult ? '' : 'hush'; beats.push(...st);
+  });
+  let far = -1; const total = acts.length;
+  return play('xia:memory', { title, subtitle: sub, endTitle: `《${title}》`, noEnd: true, ...(resume && total - from > 1 ? { skipLabel: '先看到這裡' } : {}), beats,
+    onBeat: (i) => { const k = i === beats.length - 1 ? total : from + starts.findLastIndex((s) => s <= i); if (k !== far) { far = k; onAct?.(k); } } }, cast);
+}

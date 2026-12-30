@@ -1,0 +1,41 @@
+/* 大哥的記憶修復（js/xia-memory-ui.js）：大哥的房間、九片拼圖。手機 360～430 寬為主 */
+.xm-door { position: absolute; z-index: 60; left: 51.5%; top: 32.5%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 0 12px 0 9px; border: 1px solid #e2b877; border-radius: 999px; background: rgba(43,29,20,.88); color: #fbe3b8; font: 600 12.5px var(--font-display); cursor: pointer; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,.4); }
+.xm-door i { font-style: normal; font-size: 13px; } .xm-door::after { content: ''; position: absolute; inset: -6px; }
+.xm { box-sizing: border-box; width: min(460px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 auto; padding: 0; border: 0; background: #1b120d; color: #f6e6cb; font-family: var(--font-display); overflow-y: auto; overscroll-behavior: contain; }
+.xm::backdrop, .xm-pz::backdrop { background: rgba(14, 9, 6, .85); }
+.xm :is(h2, h3, p), .xm-pz :is(h2, p) { margin: 0; line-height: 1.6; }
+.xm-page { display: grid; gap: 14px; padding: calc(10px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom)); }
+.xm-page > header, .xm-pz > header { display: flex; justify-content: space-between; align-items: start; }
+.xm-page h2 { font-size: 21px; } .xm-page header p { font-size: 13px; color: #cdb48e; }
+.xm-x { flex: none; width: 44px; height: 44px; margin: -4px -8px 0 0; border: 0; background: none; color: inherit; font: 500 24px/1 var(--font-display); cursor: pointer; }
+.xm-room { position: relative; aspect-ratio: 1086 / 1448; border-radius: 16px; overflow: hidden; border: 1px solid #7a5a34; background: #2a1a12; }
+.xm-room > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.xm-thing { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; } .xm-thing img { display: block; width: 100%; height: 100%; }
+.xm-thing:focus-visible { outline: 2px solid #fbe3b8; border-radius: 8px; }
+.xm-thing.is-new img { animation: xmNew 1.6s ease-out; } @keyframes xmNew { 0% { opacity: 0; filter: brightness(2.4); } 45% { opacity: 1; filter: brightness(1.7); } 100% { filter: none; } }
+.xm-now { display: grid; gap: 10px; padding: 16px; border-radius: 16px; background: #fbf3e8; color: #4a3222; }
+.xm-now h3 { font-size: 18px; } .xm-now h3 small { display: block; color: #a8452f; font-size: 13px; font-weight: 600; } .xm-now > p { font-size: 14.5px; }
+.xm-lines { display: grid; gap: 6px; font-size: 14.5px; } .xm-lines b { margin-right: 6px; color: #a8452f; font-size: 13px; } .xm-lines .is-tell { color: #6a4c34; }
+.xm-packs { display: flex; align-items: center; gap: 8px; } .xm-packs i { width: 26px; height: 26px; border: 1.5px dashed #c1a27a; border-radius: 4px; rotate: -5deg; } .xm-packs i:nth-child(2) { rotate: 4deg; }
+.xm-packs i.is-on { border: 2px solid #fffaf0; background: linear-gradient(135deg, #b9793a, #6a3f20); box-shadow: 0 2px 5px rgba(80,40,12,.4); } .xm-packs span { font-size: 13.5px; color: #7a5c40; }
+.xm-ways { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.xm-ways li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #fff; } .xm-ways b { display: block; font-size: 15px; } .xm-ways small { display: block; color: #7a5c40; font-size: 13px; line-height: 1.5; } .xm-ways em { padding: 0 14px; color: #5f7d4a; font: 700 18px var(--font-display); }
+.xm-btn { min-height: 48px; padding: 8px 16px; border: 1px solid #8d6f4e; border-radius: 14px; background: #6a4a32; color: #fff4dc; font: 600 15px/1.4 var(--font-display); cursor: pointer; touch-action: manipulation; }
+.xm-btn.is-sub { background: none; border-style: dashed; color: #7a5c40; font-weight: 500; font-size: 14px; } .xm-ways .xm-btn { flex: none; min-height: 44px; padding: 6px 12px; font-size: 14px; }
+.xm-cards { display: grid; gap: 10px; } .xm-cards article { display: grid; grid-template-columns: 104px 1fr; gap: 14px; align-items: center; padding: 10px; border-radius: 14px; background: #2b1d15; border: 1px solid #5a4028; }
+.xm-cards img { width: 104px; height: 104px; object-fit: cover; border: 4px solid #fffaf0; border-radius: 3px; rotate: -2deg; } .xm-cards article:nth-child(even) img { rotate: 2deg; }
+.xm-cards b { font-size: 16px; } .xm-cards small { display: block; color: #cdb48e; font-size: 13px; } .xm-cards p { margin: 4px 0; font-size: 14px; } .xm-cards .xia-text { min-height: 36px; padding: 0; color: #e8c48d; }
+.xm-peek { font-size: 13px; color: #cdb48e; } .xm-peek div { display: flex; flex-wrap: wrap; gap: 4px 14px; } .xm-peek button { color: #e8c48d; min-height: 40px; }
+/* 拼圖：米色桌面、撕破的紙片、透明膠帶（湘 12/30 選 A） */
+.xm-pz { box-sizing: border-box; width: min(430px, 100vw); max-width: none; height: min(860px, 100dvh); max-height: none; margin: auto; padding: calc(12px + env(safe-area-inset-top)) 0 calc(14px + env(safe-area-inset-bottom)); border: 0; background: radial-gradient(120% 80% at 50% 30%, #fbf3e8, #e9d6b8); color: #4a3222; font-family: var(--font-display); overflow: hidden; }
+.xm-pz[open] { display: grid; grid-template-rows: auto 1fr auto; } .xm-pz > header { padding: 0 14px 0 18px; } .xm-pz h2 { font-size: 21px; } .xm-pz header p { font-size: 13px; color: #7a5c40; }
+.xm-pz__area { position: relative; min-height: 0; } .xm-pz__board { position: absolute; background: rgba(120,80,40,.12); border-radius: 3px; }
+.xm-slot { position: absolute; padding: 0; border: 0; background: none; } .xm-slot::after { content: ''; position: absolute; inset: 5px; border: 1px dashed rgba(120,80,40,.45); } .xm-slot.is-open { cursor: pointer; } .xm-slot.is-open::after { border-color: #a8452f; background: rgba(255,250,240,.45); } .xm-slot:disabled::after { display: none; }
+.xm-piece { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; transition: transform .2s ease-out; z-index: 2; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } .xm-piece canvas { display: block; pointer-events: none; }
+.xm-piece.is-drag { transition: none; z-index: 9; cursor: grabbing; filter: drop-shadow(0 10px 8px rgba(60,30,8,.3)); } .xm-piece.is-hand canvas { filter: drop-shadow(0 0 3px #a8452f) drop-shadow(0 0 3px #a8452f); } .xm-piece.is-in { z-index: 1; cursor: default; }
+.xm-piece.is-no canvas { animation: xmNo .3s; } @keyframes xmNo { 30% { translate: -8px 0; } 70% { translate: 8px 0; } }
+.xm-tape { position: absolute; z-index: 3; width: 46px; height: 16px; margin: -8px 0 0 -23px; background: linear-gradient(rgba(255,255,255,.5) 0 25%, rgba(255,252,236,.5) 25%); box-shadow: 0 0 0 .5px rgba(255,255,255,.8), 0 1px 2px rgba(80,50,20,.25); pointer-events: none; animation: xmTape .25s ease-out; } @keyframes xmTape { from { opacity: 0; scale: 1.4; } }
+.xm-pz__foot { display: grid; gap: 10px; padding: 8px 14px 0; } .xm-pz__say { display: flex; align-items: center; gap: 10px; min-height: 62px; padding: 8px 14px; border-radius: 14px; background: #fff; box-shadow: 0 2px 0 #dcc6a2; font-size: 14.5px; }
+.xm-pz__say i { flex: none; width: 46px; height: 46px; border-radius: 50%; background: #f3e5cf no-repeat 52% 15%/270%; box-shadow: inset 0 0 0 1px #d9c2a2; }
+.xm-pz.is-done .xm-pz__board { animation: xmDone 1.2s ease-out; } @keyframes xmDone { 30% { box-shadow: 0 0 0 10px rgba(255,236,190,.7), 0 0 60px 20px rgba(255,214,140,.7); } }
+@media (prefers-reduced-motion: reduce) { .xm-thing.is-new img, .xm-tape, .xm-piece canvas, .xm-pz.is-done .xm-pz__board { animation: none !important; } .xm-piece { transition: none; } }

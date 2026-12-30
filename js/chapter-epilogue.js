@@ -420,7 +420,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     cam.style.transformOrigin = `${x}% ${y}%`; cam.style.transform = `scale(${z})`;
   }
   function render() {
-    stopTimers();
+    stopTimers(); ep.onBeat?.(index); // 夏宅記憶修復：記住看到第幾幕
     const b = beats[index]; const prev = beats[index - 1];
     stage.dataset.kind = b.kind; stage.dataset.step = String(index);
     q('.epi__count').textContent = `${String(index + 1).padStart(2, '0')} / ${String(beats.length).padStart(2, '0')}`;
@@ -522,7 +522,7 @@ export function createEpilogueTheater({ dialog, onActivity = () => {} }) {
     // 開演就先載這段劇情會上場的立繪：不然像斷刃使這種半路登場的，手機上會等圖載完才跳出來，看起來卡一下
     for (const k of new Set(beats.flatMap((x) => (x.cast || []).map(([key]) => key)))) loadActor(k);
     for (const k of new Set(beats.map((x) => x.bg))) if (BG[k]) new Image().src = BG[k]; // 背景也先載：手機 4G 換場時才不會黑一下（湘 12/19 夏宅前導）
-    auto = false; q('[data-a="auto"]').setAttribute('aria-pressed', 'false');
+    auto = false; q('[data-a="auto"]').setAttribute('aria-pressed', 'false'); q('[data-a="skip"]').textContent = ep.skipLabel || '跳過';
     q('.epi__end').hidden = true; q('.epi__log').hidden = true; stage.dataset.chapter = String(ep.chapter); stage.dataset.skin = ep.skin || '';
     if (!dialog.open) dialog.showModal();
     q('[data-a="music"]').hidden = !ep.music; q('[data-a="music"]').setAttribute('aria-pressed', String(musicOn()));

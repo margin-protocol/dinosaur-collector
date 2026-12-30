@@ -4,7 +4,7 @@
 // 只動 state.xia（加上副獎寫到 fossils／energy／battle.badges／wishEgg.stock／candy、送卡寫到 dex、今天的三件事 markToday），所有函式都在 updateState 的同一筆交易裡呼叫。
 // 存檔 state.xia：{ chapter 0＝還沒看前導, fund, people{id:{evil,bond,meals,joined}}, jobs[{who,job,start,end}], dinner{date,ate[],dish{}},
 //   decor{id:時間}＝買了, stowed{id:'new' 買了還沒擺過｜'away' 擺過又收起來}（沒列在這裡的就是擺著）, album{id:時間}, stories{id:時間}, seen{章:時間}, daily{date,first＝今天第一趟領過了,shelf＝布丁架今天給過了,今天拿了多少副獎 fossils…candy}, frag, log{date:{who:[job]}},
-//   love＝第二季的進度（js/xia-love-rules.js）,
+//   love＝第二季的進度（js/xia-love-rules.js）, memory＝大哥的記憶修復（js/xia-memory-rules.js）,
 //   event{date,id,pick＝誰去處理}, diary{事件id:{處理的人:時間}}, show＝展示以前住過的哪一間（1～3；0＝現在住的那間） }
 import { PEOPLE, BROTHERS, HOUSES, KINDS, JOBS, DAILY_CAP, EXTRA_NAME, CHAPTERS, DECOR, ALBUM, STORY_MEALS } from './xia-data.js';
 import { dishById } from './kitchen.js';
@@ -13,6 +13,7 @@ import { ensureWishEgg } from './wish-egg.js';
 import { candyOf } from './candy.js';
 import { markToday } from './today.js';
 import { ensureLove } from './xia-love-rules.js';
+import { ensureMemory } from './xia-memory-rules.js';
 
 export const xiaOn = () => true; // 湘 12/24 說「上」：正式服開放
 // 打工副獎放進哪裡（名字和每天上限在 xia-data.js）
@@ -58,6 +59,7 @@ export function ensureXia(state) {
     frag: Math.max(0, Math.floor(num(o.frag))),
     log: obj(o.log),
     ...(o.love ? { love: ensureLove(o.love) } : {}), // 第二季（js/xia-love-rules.js），還沒翻開就沒有這一欄
+    ...(o.memory ? { memory: ensureMemory(o.memory) } : {}), // 大哥的記憶修復（js/xia-memory-rules.js）
     event: o.event && typeof o.event.date === 'string' && typeof o.event.id === 'string' ? { date: o.event.date, id: o.event.id, pick: PEOPLE[o.event.pick] ? o.event.pick : null } : { date: '', id: '', pick: null },
     diary: Object.fromEntries(Object.entries(obj(o.diary)).map(([k, v]) => [k, Object.fromEntries(Object.entries(obj(v)).filter(([w, at]) => PEOPLE[w] && typeof at === 'string'))]).filter(([, v]) => Object.keys(v).length)),
   };
