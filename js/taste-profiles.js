@@ -234,6 +234,7 @@ export const TASTES = {
   'XS-005': { like: '果香', dislike: '綿軟', secret: ["caramel", "strawberry", "tangyuan"] }, // 他最愛的糖醋排骨：草莓是酸、焦糖是甜，湯圓假裝是肉。
   'XS-006': { like: '奶香', dislike: '刺激', secret: ["cloud", "milk", "mushroom"] }, // 奶油燉菜：牛奶、蘑菇，再加一朵煮化的棉花糖。
   'XS-007': { like: '滑順', dislike: '刺激', secret: ["cloud", "pudding", "tangyuan"] }, // 滑嫩的蒸蛋：布丁、湯圓、棉花糖，三樣都不用咬。
+  'XS-008': { like: '清涼', dislike: '濃甜', secret: ["moon", "sakura"] }, // 月光露加一點櫻花蜜，顏色像那天捧花的花瓣，喝起來涼涼的，不辣。
   'XS-009': { like: '滑順', dislike: '怪味', secret: ["pudding", "star", "strawberry"] }, // 草莓布丁上面撒星星糖，她說這樣看起來比較貴。
   'XS-010': { like: '菇香', dislike: '怪味', secret: ["caramel", "lightning", "mushroom"] }, // 還是那碗放很多薑的湯：蘑菇熬湯，雷電糖當薑，焦糖是小湘偷偷替他加的紅糖。
   'XS-011': { like: '清涼', dislike: '濃甜', secret: ["matcha", "pudding"] }, // 一點點苦的抹茶布丁，不淋焦糖。二哥說甜度要寫進合約。

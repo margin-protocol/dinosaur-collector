@@ -12,6 +12,7 @@ import { prologueStory, chapterStory, jobStory, dinnerStory, decorStory, persona
 import { dishById } from './kitchen.js';
 import { createLove } from './xia-love-ui.js';
 import { createMemory } from './xia-memory-ui.js';
+import { wed, atWen, wenRoom, wenPics, wenThumb, seatLine, WEN_FACE } from './xia-wen.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // 擺設視窗用的圖：湘 12/21 畫的單張圖；小湘的畫每一階段都不一樣，一階段一張；沒有單張圖的、搬家以後換了樣子的，用湘房間圖的那一角當照片（DECOR_PHOTO）
@@ -38,8 +39,8 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
   async function wake() {
     const s = view(); if (!s.chapter) return;
     const due = xia.cardsDue(getState(), s); const need = daily.today(s, now()) ? '' : xia.dayOf(now());
-    const eggs = xia.eggsDue(s); const key = `${need}|${due.join()}|${eggs || ''}`; if (key === '||' || key === woke) return;
-    const t = await save((st) => ({ r: { cards: xia.grantCards(st, now()), rolled: daily.roll(st, now()), eggs: xia.grantEggs(st, now()) } })); const r = resultOf(t, 'r');
+    const eggs = xia.eggsDue(s); const wen = xia.wenDue(getState(), s) ? 'wen' : ''; const key = `${need}|${due.join()}|${eggs || ''}${wen}`; if (key === '||' || key === woke) return;
+    const t = await save((st) => ({ r: { cards: xia.grantCards(st, now()), rolled: daily.roll(st, now()), eggs: xia.grantEggs(st, now()), wen: xia.grantWen(st, now()) } })); const r = resultOf(t, 'r');
     if (!r) return; // 正在存別的，下一秒再來
     woke = key; render();
     const names = r.cards.filter((id) => id !== 'xiang').map((id) => PEOPLE[id].name);
@@ -52,7 +53,15 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
 
   // 家宅＝整頁房間（湘 12/20 選 A＋C）：家宅階段的房間圖當背景，回家的人站在房間裡、出門的人縮在左下角，
   // 擺出來的擺設放在固定位置（點了重看那一段）；右上「擺設」進擺設模式：房間暗下來、空位亮出來，點了先跳視窗（openBox）看圖和效果再買；收著的、擺好的也從這裡換。
+  let wenSay = ''; // 在聞家點了哪一樣
+  function wenHero(s) {
+    const night = xia.isNight(now()); const r = wenRoom(s, { night, say: wenSay, esc }); const ate = xia.dinnerDone(s, now());
+    return `<header class="xia-hero"><div class="xia-room is-layered is-wen" style="--house:url('${new URL(r.bg, document.baseURI).href}')">${r.html}
+        <div class="xia-hero__top"><div><h1>聞家</h1>${chipBtn('聞家的客廳')}</div></div></div><div class="xia-wen-note" aria-live="polite">${r.note}</div>
+      <dl class="xia-stats"><div><dt>夏宅資金</dt><dd>${s.fund}</dd></div><div><dt>今晚</dt><dd>${ate ? '吃過了' : `${xia.portions(s)} 份`}</dd></div><div><dt>${night ? '🌙 晚上' : '☀ 白天'}</dt><dd>${night ? '叫回家' : '出門打工'}</dd></div></dl></header>`;
+  }
   function hero(s) {
+    if (atWen(s)) return wenHero(s);
     const night = xia.isNight(now()); const t = now().getTime();
     const out = xia.notHome(s, now()); const ate = xia.dinnerDone(s, now());
     const ev = daily.today(s, now()); const say = !s.chapter ? '……' : ev && !ev.pick ? ev.def.cry : ate ? '今天大家都吃飽了。' : out.length ? (night ? '哥哥們又沒回家吃飯了！幫我叫他回家～' : '哥哥們出門了，晚上要記得回來吃飯喔。') : '今天要煮什麼呢？';
@@ -93,17 +102,16 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
   }
 
   // 展示哪一間家（湘 12/27「可以讓他們自己選擇要展示 lv 幾的家嗎」）：搬過家以後，點房子的名字跳出每一間的照片，住過的都能選。擺設模式把名字移到房間下面，才不會蓋住空位
-  const homeCard = (s, lv) => { const on = xia.shownLevel(s) === lv; const real = xia.houseLevel(s);
+  const homeCard = (s, lv) => { const on = !atWen(s) && xia.shownLevel(s) === lv; const real = xia.houseLevel(s);
     return lv > real ? `<span class="xia-home is-lock"><span class="xia-home__pic"><i>翻開第 ${CHAPTERS.find((c) => c.house === lv).n} 章<br>就搬過去</i></span><b>・・・</b><small>Lv.${lv}・還沒搬</small></span>`
       : `<button type="button" class="xia-home${on ? ' is-on' : ''}" data-show="${lv}" aria-pressed="${on}"><span class="xia-home__pic"><img src="assets/xia/home-${lv}.webp" alt="">${on ? '<em>展示中</em>' : ''}</span><b>${esc(HOUSES[lv].name)}</b><small>Lv.${lv}${lv === real ? '・現在住' : ''}</small></button>`; };
-  const homeCards = (s) => Object.keys(HOUSES).map((k) => homeCard(s, Number(k))).join('');
-  function chip(s, lv) {
-    const real = xia.houseLevel(s); const name = `${esc(HOUSES[lv].name)}・Lv.${lv}`;
-    return real > 1 ? `<button type="button" class="xia-chip is-btn" data-act="homes" aria-label="${name}，換一間家展示">${name}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>` : `<span class="xia-chip">${name}</span>`;
-  }
+  const wenCard = (s) => `<button type="button" class="xia-home${atWen(s) ? ' is-on' : ''}" data-show="wen" aria-pressed="${atWen(s)}"><span class="xia-home__pic"><img src="${wenThumb(s)}" alt="">${atWen(s) ? '<em>展示中</em>' : ''}</span><b>聞家的客廳</b><small>聞止水和夏湘的家</small></button>`;
+  const homeCards = (s) => Object.keys(HOUSES).map((k) => homeCard(s, Number(k))).join('') + (wed(s) ? wenCard(s) : '');
+  const chipBtn = (name) => `<button type="button" class="xia-chip is-btn" data-act="homes" aria-label="${name}，換一間家展示">${name}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>`;
+  function chip(s, lv) { const name = `${esc(HOUSES[lv].name)}・Lv.${lv}`; return xia.houseLevel(s) > 1 || wed(s) ? chipBtn(name) : `<span class="xia-chip">${name}</span>`; }
   let homes = null;
   function openHomes() {
-    if (!homes) { homes = document.createElement('dialog'); homes.className = 'xia-box xia-homes'; homes.setAttribute('aria-label', '展示哪一間家'); homes.addEventListener('click', (e) => { const b = e.target.closest('[data-show]'); if (b) void showHome(Number(b.dataset.show)); if (b || e.target === homes || e.target.closest('[data-box]')) homes.close(); }); document.body.append(homes); }
+    if (!homes) { homes = document.createElement('dialog'); homes.className = 'xia-box xia-homes'; homes.setAttribute('aria-label', '展示哪一間家'); homes.addEventListener('click', (e) => { const b = e.target.closest('[data-show]'); if (b) void showHome(b.dataset.show === 'wen' ? 'wen' : Number(b.dataset.show)); if (b || e.target === homes || e.target.closest('[data-box]')) homes.close(); }); document.body.append(homes); }
     const s = view(); homes.innerHTML = `<div class="xia-homes__card"><button type="button" class="xia-box__x" data-box="close" aria-label="關掉">×</button><h2>展示哪一間家</h2><p class="xia-box__note">只換房間的樣子。晚餐份數和擺設效果，都照現在住的 Lv.${xia.houseLevel(s)}。</p><div class="xia-homes__grid">${homeCards(s)}</div></div>`;
     if (!homes.open) homes.showModal();
   }
@@ -112,12 +120,12 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
   const getPic = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(true); i.onerror = () => res(false); i.src = src; });
   let moving = 0;
   async function showHome(lv) {
-    const n = ++moving; const room = () => root.querySelector('.xia-room'); room()?.classList.toggle('is-moving', lv !== level());
-    if (lv === level()) return; // 還沒換過去就點回原來那間：留著
-    const ok = await Promise.race([Promise.all(roomPics(view(), lv).map(getPic)).then(([bg]) => bg), new Promise((res) => { setTimeout(res, 3000, true); })]);
+    const cur = atWen(view()) ? 'wen' : level(); const n = ++moving; const room = () => root.querySelector('.xia-room'); room()?.classList.toggle('is-moving', lv !== cur);
+    if (lv === cur) return; // 還沒換過去就點回原來那間：留著
+    const ok = await Promise.race([Promise.all((lv === 'wen' ? wenPics(view()) : roomPics(view(), lv)).map(getPic)).then(([bg]) => bg), new Promise((res) => { setTimeout(res, 3000, true); })]);
     if (n !== moving) return;
-    const r = ok ? resultOf(await save((st) => ({ r: xia.showHouse(st, lv) })), 'r') : '那一間的圖沒有載到，等有網路再換。';
-    render(); if (r?.lv) room()?.classList.add('is-moved'); else if (r) toast(r);
+    const r = ok ? resultOf(await save((st) => ({ r: lv === 'wen' ? xia.showWen(st) : xia.showHouse(st, lv) })), 'r') : '那一間的圖沒有載到，等有網路再換。';
+    if (r?.wen) { arrange = false; wenSay = ''; } render(); if (r?.lv || r?.wen) room()?.classList.add('is-moved'); else if (r) toast(r);
   }
 
   function cover() {
@@ -216,7 +224,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     return sulk[id] === 'back' && on ? `<div class="xia-sulk">${say('xiang', c.cry)}${say(id, c.back)}</div>` : ''; };
   function tableTab(s) {
     const today = xia.ateToday(s, now());
-    if (xia.dinnerDone(s, now())) return `<section class="xia-panel"><h2>今天的晚餐</h2><div class="xia-ate">${today.map((id) => `<span><img src="${PEOPLE[id].face}" alt="">${esc(PEOPLE[id].short)}${s.dinner.dish[id] ? `・${esc(dishById(s.dinner.dish[id])?.name || '')}` : ''}</span>`).join('')}</div><p class="xia-note">明天再一起吃飯。</p></section>`;
+    if (xia.dinnerDone(s, now())) return `<section class="xia-panel"><h2>今天的晚餐</h2><div class="xia-ate">${today.map((id) => `<span><img src="${PEOPLE[id].face}" alt="">${esc(PEOPLE[id].short)}${s.dinner.dish[id] ? `・${esc(dishById(s.dinner.dish[id])?.name || '')}` : ''}</span>`).join('')}${wed(s) ? `<span><img src="${WEN_FACE}" alt="">聞止水</span>` : ''}</div><p class="xia-note">${wed(s) ? `${seatLine(s, now())}<br>` : ''}明天再一起吃飯。</p></section>`;
     const bros = xia.brothersIn(s); const meals = Object.entries(getState().kitchen?.meals || {}).filter(([, c]) => c > 0);
     for (const k of Object.keys(seats)) if (!bros.includes(k) || xia.outOf(s, k, now())) delete seats[k];
     for (const k of Object.keys(sulk)) if (!xia.backtalk(s, k) || xia.outOf(s, k, now())) delete sulk[k];
@@ -225,7 +233,8 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
       <p class="xia-note">點名字＝叫他回家。每個人面前放一道廚房煮好的菜（沒有就是家常便飯，效果少一點）。吃到喜歡的菜，惡值和羈絆效果加倍。</p>
       <div class="xia-seats">${bros.map((id) => { const on = id in seats; const j = xia.outOf(s, id, now()); const dish = seats[id] ? dishById(seats[id]) : null; const liked = dish && dish.ings.some((i) => PEOPLE[id].likes.includes(i));
         return `<div class="xia-seat${on ? ' is-on' : ''}"><button type="button" class="xia-call" data-call="${id}" ${j ? 'disabled' : ''} aria-pressed="${on}"><img src="${PEOPLE[id].face}" alt=""><span><b>${esc(PEOPLE[id].short)}</b><small>${j ? `還在打工・<span data-end="${j.end}">${left(j.end - now().getTime())}</span>` : on ? '回家了' : sulk[id] === 'no' ? '他說不回來' : xia.jobOf(s, id) ? '打工回來了' : xia.backtalk(s, id) && !sulk[id] ? '惡值很高，可能叫不回來' : '在外面晃'}</small></span></button>${sulkBox(id, on)}
-          ${on ? `<label class="xia-dish"><span>放什麼菜</span><select data-dish="${id}"><option value="">家常便飯</option>${meals.map(([mid, c]) => `<option value="${mid}" ${seats[id] === mid ? 'selected' : ''} ${c - used(mid) + (seats[id] === mid ? 1 : 0) <= 0 ? 'disabled' : ''}>${esc(dishById(mid)?.name || mid)}（${c}）</option>`).join('')}</select></label>${liked ? '<small class="xia-like">♥ 他喜歡</small>' : `<small class="xia-hint">他喜歡：${esc(PEOPLE[id].dish)}</small>`}` : ''}</div>`; }).join('')}</div>
+          ${on ? `<label class="xia-dish"><span>放什麼菜</span><select data-dish="${id}"><option value="">家常便飯</option>${meals.map(([mid, c]) => `<option value="${mid}" ${seats[id] === mid ? 'selected' : ''} ${c - used(mid) + (seats[id] === mid ? 1 : 0) <= 0 ? 'disabled' : ''}>${esc(dishById(mid)?.name || mid)}（${c}）</option>`).join('')}</select></label>${liked ? '<small class="xia-like">♥ 他喜歡</small>' : `<small class="xia-hint">他喜歡：${esc(PEOPLE[id].dish)}</small>`}` : ''}</div>`; }).join('')}
+        ${wed(s) ? `<div class="xia-seat is-on is-wen"><div class="xia-call"><img src="${WEN_FACE}" alt=""><span><b>聞止水</b><small>第八張椅子。跟夏湘一起回來，不算份數</small></span></div></div>` : ''}</div>
       <button type="button" class="xia-primary" data-act="dinner" ${Object.keys(seats).length ? '' : 'disabled'}>一起吃飯</button></section>`;
   }
 
@@ -319,6 +328,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.dataset.tab) { tab = b.dataset.tab; render(); return; }
     if (b.dataset.act === 'homes') { openHomes(); return; }
+    if (b.dataset.wen) { wenSay = wenSay === b.dataset.wen ? '' : b.dataset.wen; render(); return; }
     if (b.dataset.love) { await love.click(b); return; }
     if (b.dataset.memory) { await memory.click(b); return; }
     if (b.dataset.who) { who = who === b.dataset.who ? null : b.dataset.who; render(); return; }
@@ -378,7 +388,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
       const picks = Object.entries(seats).map(([w, dish]) => ({ who: w, dish }));
       const t = await save((st) => ({ r: xia.dinner(st, picks, now()) })); const r = resultOf(t, 'r');
       if (typeof r === 'string') { toast(r); return; }
-      if (r) { seats = {}; sulk = {}; render(); await play(dinnerStory(r)); await celebrate(r.cards); const story = r.seats.find((x) => x.storyReady); if (story) toast(`${PEOPLE[story.who].name}好像有話想說：到「起源」看他的過去。`); if (r.unlocked.length) toast(`相簿多了一張：${r.unlocked.map((k) => ALBUM[k].title).join('、')}`); render(); }
+      if (r) { seats = {}; sulk = {}; render(); await play(dinnerStory(r, seatLine(view(), now()))); await celebrate(r.cards); const story = r.seats.find((x) => x.storyReady); if (story) toast(`${PEOPLE[story.who].name}好像有話想說：到「起源」看他的過去。`); if (r.unlocked.length) toast(`相簿多了一張：${r.unlocked.map((k) => ALBUM[k].title).join('、')}`); render(); }
     }
   });
 

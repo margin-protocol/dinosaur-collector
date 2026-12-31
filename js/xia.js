@@ -14,6 +14,7 @@ import { ensureWishEgg } from './wish-egg.js';
 import { candyOf } from './candy.js';
 import { markToday } from './today.js';
 import { ensureLove } from './xia-love-rules.js';
+import { wed } from './xia-wen.js';
 import { ensureMemory } from './xia-memory-rules.js';
 
 export const xiaOn = () => true; // 湘 12/24 說「上」：正式服開放
@@ -79,9 +80,10 @@ export function showHouse(state, lv) {
   const x = ensureXia(state); const real = houseLevel(x);
   if (!x.chapter || !HOUSES[lv]) return '沒有這一間家。';
   if (lv > real) return '還沒搬到這一間。';
-  x.show = lv === real ? 0 : lv;
+  x.show = lv === real ? 0 : lv; if (x.love) delete x.love.home;
   return { lv, house: HOUSES[lv] };
 }
+export function showWen(state) { const x = ensureXia(state); if (!wed(x)) return '第二季第六章看完，才去得了聞家。'; x.love.home = true; return { wen: true }; }
 export const jobOf = (x, who) => x.jobs.find((j) => j.who === who) || null;
 // 人還在外面的打工。時間到了、只是還沒收他帶回來的東西，算已經回家，可以坐下來吃飯
 export const outOf = (x, who, now = new Date()) => { const j = jobOf(x, who); return j && j.end > now.getTime() ? j : null; };
@@ -100,6 +102,10 @@ export function begin(state, now = new Date()) {
 export const bondFull = (x, id) => id !== 'xiang' && (x.people[id]?.bond || 0) >= BOND_CARD;
 const cardDue = (x, id) => (id === 'xiang' ? x.chapter > 0 : bondFull(x, id));
 export const cardsDue = (state, x = ensureXia(state)) => Object.keys(PEOPLE).filter((id) => CHARACTERS[PEOPLE[id].no] && !state.dex?.[PEOPLE[id].no] && cardDue(x, id));
+// 聞止水 XS-008（湘 12/30）：第二季第六章婚禮看完送，只有這裡拿得到
+export const WEN_CARD = 'XS-008';
+export const wenDue = (state, x = ensureXia(state)) => wed(x) && !state.dex?.[WEN_CARD];
+export function grantWen(state, now = new Date()) { if (!wenDue(state)) return false; (state.dex ||= {})[WEN_CARD] = { at: now.toISOString(), from: 'xia', story: { from: 'xia', meals: 0 } }; return true; }
 export function grantCards(state, now = new Date()) {
   const x = ensureXia(state); const due = cardsDue(state, x);
   for (const id of due) (state.dex ||= {})[PEOPLE[id].no] = { at: now.toISOString(), from: 'xia', story: { from: 'xia', meals: x.people[id]?.meals || 0 } };
@@ -127,11 +133,13 @@ export const eggCards = (state) => { const all = Object.keys(EGGS.xia.pool); ret
 const idOfCard = (no) => Object.keys(PEOPLE).find((id) => PEOPLE[id].no === no) || null;
 // 圖鑑裡「怎麼拿」「怎麼遇見的」兩行字
 export function cardHow(state, no) {
+  if (no === WEN_CARD) return '夏宅第二季：第六章的婚禮看完，她就會來坐第八張椅子';
   if (EGGS.xia.pool[no]) return '夏宅蛋可能孵出：夏宅的前導和每一章看完各送 1 顆，之後每週第一次全家到齊吃晚餐，再送 2 顆';
   const id = idOfCard(no); if (!id) return '';
   return id === 'xiang' ? '夏宅：看完前導，她就在家裡等哥哥們回來' : `夏宅：他回家以後，羈絆滿 ${BOND_CARD} 就會進圖鑑（目前 ${Math.min(state.xia?.people?.[id]?.bond || 0, BOND_CARD)} / ${BOND_CARD}）`;
 }
 export function cardMet(no, date, meals) {
+  if (no === WEN_CARD) return `${date}，她跟夏湘結婚了，你坐在第一排。`;
   return idOfCard(no) === 'xiang' ? `${date}，你翻開夏宅，她坐在餐桌旁邊等哥哥們回家。` : `${date}，他在夏宅的羈絆滿了 ${BOND_CARD}，那時候已經回家吃過 ${meals} 頓晚餐。`;
 }
 

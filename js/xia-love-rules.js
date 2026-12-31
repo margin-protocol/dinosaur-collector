@@ -3,6 +3,8 @@
 // 玩家做事：xia-love-do.js（內容）、xia-love-ui.js（畫面）。劇場：xia-theater.js 的 loveStory。
 // 存檔 state.xia.love：{ at:'集/步'＝下一步要演的（''＝還沒翻開、'end'＝看完）, since＝這一步從哪一天開始（要不要先吃晚餐看這個）,
 //   look＝她看了小湘幾次, prep[]＝談判前找過的哥哥, photos{章:時間}＝拿到的拍立得, duel{n,date}＝七次交手, claw{n,coins,date}＝夾娃娃 }
+import { XIA_LOVE } from './eggs.js';
+
 export const VOLS = [['0', 0, '序章', '她有女朋友嗎'], ['1a', 1, '第一章', '妳很麻煩', '上'], ['1b', 1, '第一章', '妳很麻煩', '下'], ['2a', 2, '第二章', '妳坐我旁邊', '上'], ['2b', 2, '第二章', '妳坐我旁邊', '下'], ['3a', 3, '第三章', '開個價', '上'], ['3b', 3, '第三章', '開個價', '下'],
   ['4a', 4, '第四章', '十九分鐘', '上'], ['4b', 4, '第四章', '十九分鐘', '下'], ['5a', 5, '第五章', '不可以說都可以', '上'], ['5b', 5, '第五章', '不可以說都可以', '下'], ['6a', 6, '第六章', '早安', '上'], ['6b', 6, '第六章', '早安', '下'],
   ['7a', 7, '第七章', '保證取物', '上'], ['7b', 7, '第七章', '保證取物', '下'], ['8a', 8, '第八章', '妳自己也算', '上'], ['8b', 8, '第八章', '妳自己也算', '下'], ['9', 9, '尾聲', '早點回家']].map(([id, ch, no, title, part = '']) => ({ id, ch, no, title, part }));
@@ -11,7 +13,7 @@ export const PHOTOS = 10; // 序章～第八章、尾聲各一張
 export const DUELS = 7, DUELS_A_DAY = 2;
 export const CLAW_DAYS = 10, CLAW_COINS = 5; // 湘 12/29：投滿十天才能看下集，跟她們一起等那四十五天
 
-export const loveOn = () => Boolean(globalThis.__SIANG_TEST__); // 湘給圖、說「上」才開正式服
+export const loveOn = () => XIA_LOVE !== true || Boolean(globalThis.__SIANG_TEST__); // 湘給圖、說「上」才開正式服
 export const loveReady = (x) => loveOn() && (x.chapter >= 7 || Boolean(globalThis.__SIANG_TEST__)); // 正式服要第一季看完；測試服直接給湘看
 
 const n0 = (v, max = 1e6) => Math.max(0, Math.min(max, Math.floor(Number.isFinite(v) ? v : 0)));
@@ -21,7 +23,8 @@ export function ensureLove(o) {
   const volOk = VOLS.some((v) => v.id === str(l.at).split('/')[0]);
   return { at: l.at === 'end' || volOk ? l.at : '', since: str(l.since), look: n0(l.look), prep: Array.isArray(l.prep) ? l.prep.filter((k) => ['cheng', 'xu', 'lin'].includes(k)) : [],
     photos: Object.fromEntries(Object.entries(l.photos && typeof l.photos === 'object' ? l.photos : {}).filter(([k, v]) => Number(k) >= 0 && Number(k) < PHOTOS && typeof v === 'string')),
-    duel: { n: n0(l.duel?.n, DUELS), date: str(l.duel?.date), today: n0(l.duel?.today) }, claw: { n: n0(l.claw?.n, CLAW_DAYS), date: str(l.claw?.date) } };
+    duel: { n: n0(l.duel?.n, DUELS), date: str(l.duel?.date), today: n0(l.duel?.today) }, claw: { n: n0(l.claw?.n, CLAW_DAYS), date: str(l.claw?.date) },
+    ...(l.home === true ? { home: true } : {}) }; // home＝家宅展示的是聞家（js/xia-wen.js）
 }
 export const volIndex = (l) => (l.at === 'end' ? VOLS.length : l.at ? VOLS.findIndex((v) => v.id === l.at.split('/')[0]) : 0);
 export const volOf = (l) => VOLS[volIndex(l)] || null;

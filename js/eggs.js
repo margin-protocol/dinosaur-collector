@@ -329,6 +329,7 @@ export function rollHatch(egg) {
 }
 
 export const DICE_OPEN = '2026-12-01T00:00:00+08:00'; // 跟 js/dice.js DICE_OPEN_AT 同一個時間
+export const XIA_LOVE = true; // 夏宅第二季和 XS-008 聞止水：true＝只有測試服；湘說「上」改成 false（js/xia-love-rules.js loveOn 看這裡）
 export const XIA_EGG = false; // 湘 12/31 說「上」，正式服開了。 夏宅蛋和 XS-009～023（湘 12/30 選「第一季全收 15 張」）：true＝只有測試服；湘說「上」改成 false（跟 js/xia.js eggOn 共用這一個開關）
 export const TIDE_OPEN = '2027-01-01T00:00:00+08:00'; // 跟 js/tide.js TIDE_OPEN_AT 同一個時間（湘 12/10）：潮汐之下系列 MW-016～023 這時候才在正式服出現
 const CHARACTER_TABLE = {
@@ -716,6 +717,7 @@ const CHARACTER_TABLE = {
   'XS-005': { no: 'XS-005', name: '拳館陪練・游未遲', rarity: 'SR', line: "「今天？今天沒輸啊。……好啦，膝蓋這個是跌倒。」", image: 'xs-005-you', series: 'xia', origin: { id: 'you-weichi', world: '棲川市', role: '法醫' }, worldRole: '四哥・老拳館陪練', he: true },
   'XS-006': { no: 'XS-006', name: '巷口消息通・林晏洄', rarity: 'SR', line: "「這一則收五塊。聽完會睡不著，我先跟你說。」", image: 'xs-006-lin', series: 'xia', origin: { id: 'lin-yanhui', world: '棲川市', role: '環境顧問' }, worldRole: '五哥・在巷口賣消息', he: true },
   'XS-007': { no: 'XS-007', name: '診所小幫手・簡牧陽', rarity: 'SR', line: "「坐好。哪裡痛，用手指給我看。」", image: 'xs-007-jian', series: 'xia', origin: { id: 'jian-muyang', world: '棲川市', role: '空間設計師' }, worldRole: '六哥・許醫師診所打雜', he: true },
+  'XS-008': { no: 'XS-008', name: '今天結婚・聞止水', rarity: 'SSR', line: "「戒指在左邊的口袋。我今天檢查過十一次。」", image: 'xs-008-wen-wedding', series: 'xia', origin: { id: 'wen-zhishui', world: '棲川市', role: '紀實攝影師' }, worldRole: '聞氏家主・夏湘的老婆', sidePreview: XIA_LOVE }, // 第二季第六章婚禮看完送，不進蛋池（湘 12/30）
   // 前導八席 XS-009～016、第七章 XS-017～023（湘 12/30 選「第一季全收，15 張」）：從夏宅蛋抽。立繪跟劇場同一張（assets/xia/adult-*、grown-*），名字和文案德寶寫的
   'XS-009': { no: 'XS-009', name: '第七席・夏湘', rarity: 'UR', line: "「我可以坐這裡嗎？……我問一下而已，不可以我也會坐。」", image: 'xs-009-xiang-seat', series: 'xia', origin: { id: 'xiang', world: '棲川市', role: '創造世界的人' }, worldRole: '第七席・夏家最小的妹妹', sidePreview: XIA_EGG },
   'XS-010': { no: 'XS-010', name: '第一席・杜今朝', rarity: 'SSR', line: "「坐。你先吃點東西，我們再談。」", image: 'xs-010-du-seat', series: 'xia', origin: { id: 'du-jinzhao', world: '棲川市', role: '刑警' }, worldRole: '第一席・夏氏的大哥', he: true, sidePreview: XIA_EGG },

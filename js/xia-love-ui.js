@@ -4,7 +4,8 @@ import * as R from './xia-love-rules.js';
 import { DO } from './xia-love-do.js';
 import { PEOPLE, BROTHERS } from './xia-data.js';
 import { parse, loveStory, lovePhoto, loveItem, ADULT_ART } from './xia-theater.js';
-import { dayOf } from './xia.js';
+import { dayOf, grantWen } from './xia.js';
+import { THINGS } from './xia-wen.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const vols = new Map();
@@ -32,7 +33,7 @@ export function createLove({ view, save, play, toast, render, goTable, now }) {
     return `<section class="xia-panel xl-panel"><h2>第二季 <span>${Math.min(at, R.VOLS.length)}／${R.VOLS.length}</span></h2><p class="xia-note">《${R.LOVE_TITLE}》　小湘二十六歲，看到了一張照片。</p>
       ${v ? `<button type="button" class="xia-primary" data-love="go">${l.at ? '接著看' : '翻開第二季'}</button>${wait ? `<p class="xia-note">${wait}</p>` : ''}` : '<p class="xia-note">第二季看完了。第三季《第七席》，就從那鍋湯開始。</p>'}
       <ol class="xia-chapters">${rows}</ol>${at < R.VOLS.length - 1 ? `<p class="xia-note">後面還有 ${R.VOLS.length - 1 - at} 集。</p>` : ''}
-      ${TEST() ? `<details class="xl-peek"><summary>直接看（測試服才有）</summary><div>${R.VOLS.map((x) => `<button type="button" class="xia-text" data-love="jump" data-vol="${x.id}">從${x.no}${x.part}開始</button>`).join('')}${Object.keys(DO).map((k) => `<button type="button" class="xia-text" data-love="try" data-do="${k}">${esc(DO[k].title)}</button>`).join('')}</div></details>` : ''}</section>`;
+      ${TEST() ? `<details class="xl-peek"><summary>直接看（測試服才有）</summary><div><button type="button" class="xia-text" data-love="wen">直接到全部看完：聞家、聞止水的卡、第八張椅子</button>${R.VOLS.map((x) => `<button type="button" class="xia-text" data-love="jump" data-vol="${x.id}">從${x.no}${x.part}開始</button>`).join('')}${Object.keys(DO).map((k) => `<button type="button" class="xia-text" data-love="try" data-do="${k}">${esc(DO[k].title)}</button>`).join('')}</div></details>` : ''}</section>`;
   }
   function waitText(l) {
     const k = l.at.split('/')[1]; if (k === 'duel' && !R.duelLeft(l, today())) return `今天談完兩場了，明天再談。（${l.duel.n}／${R.DUELS}）`;
@@ -225,6 +226,12 @@ export function createLove({ view, save, play, toast, render, goTable, now }) {
       onTap(card, () => { if (!shake) card.classList.toggle('is-back'); }); hint(); });
   }
 
+  // 看完一集多了什麼：婚禮＝聞止水的卡、第八張椅子、聞家；第七、八章＝她的東西搬進聞家
+  async function gift(id) {
+    if (id === '6b') { const t = await save((st) => ({ r: grantWen(st, now()) })); render(); return `${t?.result?.r ? '聞止水的卡片進了圖鑑。' : ''}餐桌多了第八張椅子，點房間左上房子的名字，可以去聞家。`; }
+    const got = Object.values(THINGS).filter((t) => t[1] === id).map((t) => t[0]); return got.length ? `聞家多了${got.join('、')}。` : '';
+  }
+
   // ── 一路走 ──
   async function go() {
     if (going) return; going = true;
@@ -236,7 +243,7 @@ export function createLove({ view, save, play, toast, render, goTable, now }) {
       else if (st.do) { if (!(await runDo(st.do))) return; }
       else { await write((x) => { x.photos[st.photo] ||= now().toISOString(); }); await showPhoto(st, true); }
       const at = R.nextAt(vol, j); if (!(await write((x) => { R.moveTo(x, at, today()); }))) return; render();
-      if (j === vol.steps.length - 1) { const n = R.volOf(L()); toast(n ? `${vol.no}${vol.part ? `（${vol.part}）` : ''}看完了。` : '第二季看完了。'); return; }
+      if (j === vol.steps.length - 1) { const n = R.volOf(L()); toast(await gift(vol.id) || (n ? `${vol.no}${vol.part ? `（${vol.part}）` : ''}看完了。` : '第二季看完了。')); return; }
     } } catch (e) { if (navigator.onLine === false || /import|fetch|load/i.test(String(e?.message))) toast('這一集沒有載到，等有網路再打開。'); else throw e; } finally { going = false; render(); }
   }
   async function click(b) {
@@ -245,6 +252,7 @@ export function createLove({ view, save, play, toast, render, goTable, now }) {
     else if (a === 'replay') { const vol = await load(b.dataset.vol); await play(loveStory(vol, vol.steps.filter((s) => s.lines), L().prep)); }
     else if (a === 'photo') { for (const v of R.VOLS) { const st = (await load(v.id)).steps.find((s) => s.photo === Number(b.dataset.n)); if (st) { await showPhoto(st, false); break; } } }
     else if (a === 'jump' && TEST()) { await write((x) => { x.at = `${b.dataset.vol}/`; x.since = today(); }); render(); await go(); }
+    else if (a === 'wen' && TEST()) { await save((st) => { const x = st.xia; x.love = R.ensureLove(x.love); x.love.at = 'end'; x.love.home = true; return { r: grantWen(st, now()) }; }); render(); document.querySelector('.xia-room')?.scrollIntoView({ block: 'center' }); }
     else if (a === 'try' && TEST()) await runDo(b.dataset.do, true);
     return true;
   }

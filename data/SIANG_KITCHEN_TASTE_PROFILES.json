@@ -3209,6 +3209,16 @@
       ]
     },
     {
+      "no": "XS-008",
+      "name": "今天結婚・聞止水",
+      "like": "清涼",
+      "dislike": "濃甜",
+      "secret_combo": [
+        "moon",
+        "sakura"
+      ]
+    },
+    {
       "no": "XS-009",
       "name": "第七席・夏湘",
       "like": "滑順",

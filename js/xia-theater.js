@@ -124,13 +124,14 @@ export function jobStory(list) {
     endNote: `夏宅資金 +${list.reduce((n, r) => n + r.fund, 0)}${extra ? `、${extra}` : ''}`, beats }, acts);
 }
 
-export function dinnerStory(res) {
+export function dinnerStory(res, wen = '') { // wen＝婚禮以後，第八個位子那一句
   const acts = actors(); const lines = [{ name: '小湘', text: '「開飯囉！」' }];
   for (const s of res.seats.filter((x) => x.who !== 'xiang')) {
     const c = CALL_LINES[s.who]; lines.push({ name: PEOPLE[s.who].name, text: s.talk ? c.sit : c.ok });
   }
   for (const s of res.seats.filter((x) => x.who !== 'xiang' && x.liked)) lines.push({ text: `${PEOPLE[s.who].name}吃到喜歡的${s.dish}，多添了一碗。` });
-  lines.push({ text: `今晚有 ${res.seats.length} 個人坐在桌邊。` });
+  if (wen) lines.push({ text: wen });
+  lines.push({ text: `今晚有 ${res.seats.length + (wen ? 1 : 0)} 個人坐在桌邊。` });
   return play('xia:dinner', { title: '晚餐', subtitle: '一起吃飯', endTitle: '《今天也回家吃飯了》', endNote: '吃完飯，大家的惡值都降了一點。', beats: stage(lines, 'xia:table', '晚餐', acts) }, acts);
 }
 
