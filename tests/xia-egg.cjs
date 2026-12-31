@@ -1,4 +1,4 @@
-// 夏宅蛋（湘 12/30）：以前看過的章節，開遊戲就補；選擇蛋放得進培育室、孵出來一定是夏宅的 15 位；正式服還沒開
+// 夏宅蛋（湘 12/30）：以前看過的章節，開遊戲就補；選擇蛋放得進培育室、孵出來一定是夏宅的 15 位；正式服 12/31 開了
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const key='siang-collector:v1';const errs=[];
@@ -9,7 +9,7 @@ const open=async(q,shot)=>{const c=await b.newContext({viewport:{width:360,heigh
  await p.reload();await p.waitForTimeout(1200);await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close()});return {c,p,save};};
 const mine=s=>s.gifts.eggs.filter(e=>e.egg==='xia').length;
 const live=await p0();async function p0(){const {EGGS,XIA_EGG}=await import('../js/eggs.js');return {closed:XIA_EGG,pool:Object.keys(EGGS.xia.pool)};}
-if(live.closed){const t=await open('');assert.equal(mine(await t.save()),0,'正式服先不送');await t.c.close();}
+{const t=await open('');assert.equal(mine(await t.save()),live.closed?0:4,'正式服');await t.c.close();}
 const {p,save}=await open('?test',process.env.SHOT);
 assert.equal(mine(await save()),4,'前導＋三章＝4 顆');await p.reload();await p.waitForTimeout(1200);assert.equal(mine(await save()),4,'重開不會再補');
 await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('enter-incubator').click()});await p.waitForTimeout(600);

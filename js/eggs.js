@@ -255,7 +255,7 @@ export const EGGS = {
     world: 'oc',
     pool: { 'OC-001': 2, 'OC-002': 2, 'OC-011': 2, 'OC-003': 3, 'OC-004': 3, 'OC-005': 3, 'OC-006': 3, 'OC-007': 3, 'OC-008': 3, 'OC-009': 3, 'OC-010': 3 },
   },
-  // 夏宅蛋（湘 12/30）：夏宅出現過的立繪。前導＋每章結局各送 1 顆（看過的補發），之後每週第一次全家到齊吃晚餐再送 1 顆（js/xia.js grantEggs）。
+  // 夏宅蛋（湘 12/30）：夏宅出現過的立繪。前導＋每章結局各送 1 顆（看過的補發），之後每週第一次全家到齊吃晚餐再送 2 顆（js/xia.js grantEggs）。
   // 只出夏宅的卡：前導八席 XS-009～016（夏湘、聞止水 UR 1 份，哥哥 SSR 2 份）、第七章的七人 XS-017～023（SR 3 份）。小時候 XS-001～007 照舊從夏宅拿，不在這裡。XS-008 留給第二季、XS-024 以後留給第二季的造型。
   xia: {
     id: 'xia',
@@ -329,7 +329,7 @@ export function rollHatch(egg) {
 }
 
 export const DICE_OPEN = '2026-12-01T00:00:00+08:00'; // 跟 js/dice.js DICE_OPEN_AT 同一個時間
-export const XIA_EGG = true; // 夏宅蛋和 XS-009～023（湘 12/30 選「第一季全收 15 張」）：true＝只有測試服；湘說「上」改成 false（跟 js/xia.js eggOn 共用這一個開關）
+export const XIA_EGG = false; // 湘 12/31 說「上」，正式服開了。 夏宅蛋和 XS-009～023（湘 12/30 選「第一季全收 15 張」）：true＝只有測試服；湘說「上」改成 false（跟 js/xia.js eggOn 共用這一個開關）
 export const TIDE_OPEN = '2027-01-01T00:00:00+08:00'; // 跟 js/tide.js TIDE_OPEN_AT 同一個時間（湘 12/10）：潮汐之下系列 MW-016～023 這時候才在正式服出現
 const CHARACTER_TABLE = {
   '001': {
