@@ -86,3 +86,17 @@ body { background:linear-gradient(180deg,#12172580,transparent 24%,#1b223344 55%
 body:not([data-view="home"]) { background-image:linear-gradient(#151722df,#151722f5),url('../assets/scene/home-bg.webp'); }
 /* Crop transparent canvas overflow, without cropping the artwork inside it. */
 .incubator { overflow:hidden; overflow:clip; }
+
+/* 首頁右側捷徑＋傍晚活動卡（湘 12/19 選 B1） */
+.home-event--xia .home-event__seal { background: #6a4a30; color: #fbe3b8; }
+/* 小湘的臉要露出來（原本只看得到肩膀以下）；箭頭移到最右邊，不要壓在臉上 */
+.home-event--xia.home-event--c.has-art { background: linear-gradient(90deg, #f6ece2 0%, #f6ece2 50%, #f6ece2cc 60%, #f6ece200 76%), var(--key-art) 96% 8%/auto 190% no-repeat, #f3e6d8; }
+.home-event--xia.home-event--c.has-art .home-event__text { flex: 1 1 auto; max-width: none; }
+/* 首頁入口（湘 12/15：房間左側，瓶子 emoji） */
+.room-left .room-ocean { touch-action:manipulation; } /* 湘 12/16：底色跟定位、布丁一樣，不另外上深青 */
+.room-ocean img.snack-icon { width:30px; height:30px; object-fit:contain; }
+.room-left .room-ocean.is-ready { animation:oc-room-glow 2.4s ease-in-out infinite; }
+@keyframes oc-room-glow { 50% { box-shadow:0 0 0 3px #9fe3d955, 0 0 14px #9fe3d988; } }
+@media (prefers-reduced-motion: reduce) { .room-ocean.is-ready { animation:none; } }
+/* 首頁瓶子：有新瓶子時除了發光，也跟布丁一樣掛一個小數字 */
+.room-ocean small[hidden] { display:none; }

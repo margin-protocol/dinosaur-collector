@@ -22,7 +22,7 @@ localStorage.setItem(k,JSON.stringify(s));},key);
 await p.reload();await p.waitForTimeout(500);
 const before=await p.evaluate(k=>localStorage.getItem(k),key);
 // EX-01 shows on the map after the boss
-await p.click('#home-errand');await p.click('#tab-battle');assert.equal(await p.locator('.battle-extra .battle-stage-card').count(),1);
+await p.click('#home-errand');await p.click('#tab-battle');await p.locator('#battle-pane:not([hidden])').waitFor();assert.equal(await p.locator('.battle-extra .battle-stage-card').count(),1);
 assert.match(await p.textContent('.battle-extra'),/書靈咕咕/);
 // archive: battle tab
 await p.click('#open-archive-battle');await p.locator('#archive[open]').waitFor();

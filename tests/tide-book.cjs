@@ -32,7 +32,7 @@ assert.equal(await p.evaluate(()=>document.getElementById('open-tide').hidden),t
 await p.goto('http://127.0.0.1:8000/?test');await p.evaluate(()=>localStorage.setItem('tide-ti-force','sailor,ghost'));await p.waitForTimeout(900);
 if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 assert.equal(await p.evaluate(()=>document.getElementById('open-tide').hidden),false,'測試服有入口');
-await p.evaluate(()=>document.getElementById('open-tide').click());await p.waitForTimeout(400);
+await p.evaluate(()=>document.getElementById('open-tide').click());await p.locator('#tide-root:not(:empty)').waitFor();
 assert.match(await p.textContent('#tide-root'),/潮汐之下/);await shot('cover',true);
 await p.click('#tide-root [data-act="new"]');await p.click('#tide-root [data-prof="航海員"]');await shot('prof',true);await p.click('#tide-root [data-act="team"]');await p.waitForTimeout(200);
 const picks=await p.locator('#tide-root [data-pick]').all();for(const x of picks.slice(0,4))await x.click();
@@ -54,7 +54,7 @@ for(const [id,title] of [['CH02',null],['CH03','二十三份病歷'],['CH04',nul
 await shot('ch10-end');assert.ok(await p.locator('#tide-root .tide-hatch').count(),'孵化卡');await p.locator('#tide-root .tide-hatch').scrollIntoViewIfNeeded();await shot('hatch');await shot('notes');
 // 12/10 卡點：CH10 休息完還沒存就重整 → 封面要能回到存檔畫面；存完要能從舊章重新翻開
 await p.click('#tide-root [data-act="rest"]');await p.waitForTimeout(300);await endfx();await compStage();
-await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(900);await p.evaluate(()=>document.getElementById('open-tide').click());await p.waitForTimeout(400);
+await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(900);await p.evaluate(()=>document.getElementById('open-tide').click());await p.locator('#tide-root:not(:empty)').waitFor();
 assert.match(await p.textContent('#tide-root [data-act="resume"]'),/還沒存檔/,'封面有繼續調查');
 await p.click('#tide-root [data-act="resume"]');await p.waitForTimeout(200);
 assert.ok(await p.locator('#tide-root [data-save="0"]').count(),'回到存檔畫面');

@@ -13,7 +13,7 @@ export function noteNewPlayer(returning, storage = localStorage) {
 
 async function signature() {
   const tags = await Promise.all(WATCH.map(async (path) => {
-    const res = await fetch(`${path}?v=${Date.now()}`, { method: 'HEAD', cache: 'no-store' });
+    const res = await fetch(`${path}?v=${Date.now()}`, { method: 'HEAD', cache: 'no-store', signal: globalThis.AbortSignal?.timeout?.(5000) });
     if (!res.ok) throw new Error(String(res.status));
     return res.headers.get('etag') || res.headers.get('last-modified') || res.headers.get('content-length') || '';
   }));
@@ -24,10 +24,22 @@ async function signature() {
 export let serverTime = null;
 export async function loadChangelog() {
   try {
-    const res = await fetch(`changelog.json?v=${Date.now()}`, { cache: 'no-store' });
+    // 公開的更新紀錄很長。只有伺服器親自回 304 才沿用舊內容，時鐘一律讀這次回應。
+    const key = 'changelog.json';
+    const cache = await globalThis.caches?.open('siang-public-updates').catch(() => null);
+    const previous = await cache?.match(key).catch(() => null);
+    const tag = previous?.headers.get('etag');
+    const res = await fetch(key, {
+      cache: 'no-store', signal: globalThis.AbortSignal?.timeout?.(8000),
+      headers: tag ? { 'If-None-Match': tag } : {},
+    });
+    if (!res.ok && !(previous && res.status === 304)) return [];
     const date = Date.parse(res.headers.get('date') || ''); // 異世活動的可信時間（events.js noteServerTime）
     if (Number.isFinite(date)) serverTime = { serverMs: date, deviceMs: Date.now() };
-    const list = await res.json();
+    const list = await (res.status === 304 ? previous : res.clone()).json();
+    if (cache && res.ok && res.headers.get('etag') && Array.isArray(list) && !/private|no-store/i.test(res.headers.get('cache-control') || '')) {
+      void cache.put(key, res).catch(() => {});
+    }
     return Array.isArray(list) ? list.filter((e) => e && typeof e.version === 'string' && Array.isArray(e.items)) : [];
   } catch { return []; }
 }

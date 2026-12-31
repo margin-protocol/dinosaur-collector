@@ -29,8 +29,7 @@ export const TI = {
     dex: ['灰鷗旅館的長期住客，經常在深夜提著一盞燈穿過走廊。', '據說他正在整理一份永遠無法完成的文件，偶爾會向其他住客詢問日期。', '旅館沒有他的入住紀錄，卻一直保留著他的住宿資料。', '「都已經死了，為什麼還有事情要處理……」'],
   },
 };
-export const TI_TITLE = { name: '生死皆須出勤', en: 'On Duty, Dead or Alive', text: '有些人即使跨越了生與死的界線，也沒有跨越下班的界線。' };
-export const tiTitleOwned = (state) => Boolean(state?.tide?.seen?.ti?.sailor && state?.tide?.seen?.ti?.ghost);
+export { TI_TITLE, tiTitleOwned } from './tide-schedule.js';
 
 // 0～1 的固定亂數（同一份調查＋章節＋彩蛋＝同一個值）
 function roll(key) { let h = 2166136261; for (const c of key) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 100000) / 100000; }

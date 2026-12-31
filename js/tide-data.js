@@ -127,7 +127,7 @@ export const npcGhost = (id, san = null) => !!(san != null && san <= 30 && NPCS[
 export const npcArt = (id, san = null) => ART + ((san != null && san <= 30 && NPCS[id].alt) || NPCS[id].art) + '.webp';
 export const profArt = (p) => ART + 'job-' + PROFS[p].key + '.webp';
 
-export const CHAPTERS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10']; // 十章全開（測試服）
+export { CHAPTERS } from './tide-schedule.js';
 export const loadChapter = (ch) => import(`./tide-ch${ch}.js`).then((m) => m.default);
 
 export const START = { san: 80, hp: 12, res: 0, fat: 0 };

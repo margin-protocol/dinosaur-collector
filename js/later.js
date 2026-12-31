@@ -12,8 +12,31 @@ export function later(file) {
 // 一整塊玩法一個檔（骰命之書、數獨、合照…）：第一次打開才載入、建好。
 // 用法：const book = laterPart('./dice-ui.js', (m) => m.createDiceBook({…}))　→ book.now（還沒打開過是 null）、await book.open()
 // load 只先把檔案抓下來，不會建
-export function laterPart(file, make) {
+// 在原本的順序插入樣式，保留後方主題的覆蓋規則。失敗可重試，不顯示沒排版的內容。
+function styleLoader(name) {
+  let pending;
+  return () => pending ||= new Promise((resolve, reject) => {
+    const slot = document.querySelector(`template[data-css="${name}"]`);
+    const link = document.createElement('link');
+    const timer = setTimeout(fail, 15000);
+    function fail() {
+      clearTimeout(timer);
+      link.remove();
+      pending = null;
+      reject(new Error(`載入失敗：${name}.css`));
+    }
+    link.rel = 'stylesheet';
+    link.href = `css/${name}.css`;
+    link.onload = () => { clearTimeout(timer); resolve(); };
+    link.onerror = fail;
+    slot.before(link);
+  });
+}
+
+export function laterPart(file, make, style) {
   const code = later(file); let now = null;
   // 先等檔案到再看建好了沒：檔案還在路上就連點兩次，也只會建一次
-  return { get now() { return now; }, load: code.load, open: async () => { const m = await code.load(); return (now ||= make(m)); } };
+  const css = style && styleLoader(style);
+  const load = css ? () => Promise.all([code.load(), css()]).then(([m]) => m) : code.load;
+  return { get now() { return now; }, load, open: async () => { const m = await load(); return (now ||= make(m)); } };
 }

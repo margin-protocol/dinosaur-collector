@@ -5,7 +5,7 @@ import { IS_TEST } from './test-server.js';
 import { CHARACTERS, thumbSources, loadWithFallback } from './eggs.js';
 import { BOOK, ABILITIES, CLASSES, COVER, ENCOUNTERS, LAYERS, HATCH, FINAL, PAGES, PAGE_ORDER, ITEMS, WITNESS_TITLE, MAP, BAG, BAG_SIZE, SKILLS, FOES, ROOMS, MYSTERY, SCENES, DAILY, DAILY_FOSSILS, SIDES } from './dice-data.js';
 import * as dice from './dice.js';
-import { tideOn } from './tide.js';
+import { tideOn } from './tide-schedule.js';
 import { bookTogether, walkHome } from './together.js';
 import { todayKey } from './wishes.js';
 import { openingStory, encounterStory, hatchStory, pageStory, libraryStory, noticeStory, interludeFor, interludeStory, sideStory } from './dice-theater.js';

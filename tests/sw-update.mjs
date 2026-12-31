@@ -18,6 +18,8 @@ function world(origin, files) {
   const reply = (body, status, headers) => basic(new Response(status === 304 ? null : body, { status, headers }));
   const fetch = async (url, o = {}) => {
     if (W.offline) throw new TypeError('offline');
+    if (W.headError && o.method === 'HEAD') return new Response(null, {status: 503});
+    if (W.transient && o.method !== 'HEAD') { W.transient--; return new Response(null, {status: 503}); }
     const u = new URL(url), base = new URL(origin).pathname, tag = o.headers?.['If-None-Match'];
     if (u.host === 'api.github.com') {
       W.log.push(`api ${u.pathname.split('/trees/')[1]}`); if (W.api !== 'ok') return new Response('{}', { status: 403 });
@@ -26,11 +28,16 @@ function world(origin, files) {
     }
     const path = u.pathname.slice(base.length) || 'index.html'; if (!(path in files)) return reply('', 404, {});
     const same = tag === etag(path); W.log.push(`${o.method || 'GET'} ${path} ${same ? 304 : 200}`);
+    if (W.hold === path) {
+      const previous = files[path]; W.hold = null;
+      await new Promise(done => { W.release = done; });
+      return reply(previous, 200, { 'content-type': 'text/javascript' });
+    }
     return reply(o.method === 'HEAD' ? null : files[path], same ? 304 : 200, { etag: etag(path), date: new Date().toUTCString(), 'content-type': path.endsWith('.html') ? 'text/html' : 'text/plain' });
   };
   // 開一個新的 Service Worker（系統隨時會關掉它，記憶體裡的東西都會不見，只剩快取）
   W.wake = () => { const on = {}, late = []; vm.runInNewContext(SW, { self: { location: new URL(origin), registration: { scope: origin }, addEventListener: (k, f) => { on[k] = f; }, skipWaiting() {}, clients: { claim: async () => {} } }, caches, fetch, Response, Headers, URL, TextEncoder, crypto: globalThis.crypto, AbortSignal, setTimeout: (f) => setTimeout(f, 0), Date, console });
-    W.get = async (path, mode = 'no-cors') => { let out = null; on.fetch({ request: { method: 'GET', url: new URL(path, origin).href, mode, headers: new Headers() }, respondWith: (p) => { out = p; }, waitUntil: (p) => late.push(p) }); const r = await out, text = r.status === 0 || r.type === 'error' ? null : await r.clone().text(); return text; };
+    W.get = async (path, mode = 'no-cors') => { let out = null; on.fetch({ request: { method: 'GET', url: new URL(path, origin).href, mode, headers: new Headers() }, respondWith: (p) => { out = p; }, waitUntil: (p) => late.push(p) }); if (out === null) return 'bypass'; const r = await out, text = r.status === 0 || r.type === 'error' ? null : await r.clone().text(); return text; };
     W.tell = async (data) => { on.message({ data, waitUntil: (p) => late.push(p) }); await Promise.all(late.splice(0)); };
     W.settle = async () => { while (late.length) await Promise.all(late.splice(0)); }; };
   W.open = async () => { W.log.length = 0; W.wake(); await W.get('./', 'navigate'); const got = {}; for (const f of Object.keys(files).filter((x) => /\.(js|css)$/.test(x))) got[f] = await W.get(f); await W.settle(); return got; };
@@ -73,5 +80,59 @@ for (const origin of ['https://betweenthepages.pages.dev/', 'https://margin-prot
   W.push({}); await W.open(); W.log.length = 0; assert.equal(await W.get('assets/x.webp'), 'img'); assert.equal(await W.get('assets/fonts/y.woff2'), 'font'); assert.deepEqual(W.log, [], '換版不清圖片和字型');
   const key = 'https://betweenthepages.pages.dev/assets/x.webp', old = W.cache.get(key); old.headers.set('date', new Date(Date.now() - 2 * 864e5).toUTCString()); assert.equal(await W.get('assets/x.webp'), 'img'); await W.settle(); assert.deepEqual(W.log, ['GET assets/x.webp 304']);
   W.log.length = 0; await W.get('assets/x.webp'); await W.settle(); assert.deepEqual(W.log, [], '問過就算今天的');
+}
+// 非公開路徑、帶認證參數的網址不接手，首訪交接清單也不能跳過這一關。
+{
+  const siteURL = 'https://betweenthepages.pages.dev/';
+  const W = world(siteURL, site());
+  const privatePaths = ['api/player.json', 'js/a.js?token=example', 'admin/index.html', 'account/save.js', 'changelog.json'];
+  W.wake();
+  for (const path of privatePaths) assert.equal(await W.get(path), 'bypass', path);
+  assert.equal(await W.get('os/', 'navigate'), 'bypass');
+  await W.tell({type:'keep-loaded', urls:privatePaths.map(p => siteURL + p)});
+  assert.equal(W.cache.size, 0);
+  await W.get('?invite=private', 'navigate');
+  assert.ok(![...W.cache.keys()].some(k => k.includes('invite')));
+  W.transient = 1;
+  assert.equal(await W.get('js/a.js'), 'a1');
+  assert.equal(W.transient, 0);
+  await W.settle();
+  W.push({'index.html': '<html>new', 'js/a.js': 'a2'});
+  W.headError = true;
+  assert.equal(await W.get('./','navigate'), '<html>');
+  assert.equal(await W.get('js/a.js'), 'a1');
+  W.headError = false;
+  live(W, await W.open());
+}
+// 舊分頁慢速載入中的模組，在另一分頁換版後才回來，不能覆蓋新程式。
+{
+  const W = world('https://betweenthepages.pages.dev/', site());
+  await W.open();
+  W.files['js/late.js'] = 'v1'; W.hold = 'js/late.js';
+  const late = W.get('js/late.js');
+  while (!W.release) await new Promise(done => setTimeout(done, 1));
+  W.push({ 'js/late.js': 'v2' });
+  await W.get('./', 'navigate');
+  assert.equal(await W.get('js/late.js'), 'v2');
+  W.release();
+  assert.equal(await late, null);
+  await W.settle();
+  assert.equal(await W.get('js/late.js'), 'v2');
+}
+// 表情設定跟著程式版本核對，表情圖跟著自己的內容指紋，換版不能把舊眼睛貼到新版立繪。
+{
+  const json = 'assets/rigs/001/rig.json', eye = 'assets/rigs/001/eyes_joy.webp';
+  const W = world('https://betweenthepages.pages.dev/', {...site(), [json]:'v1', [eye]:'smile'});
+  await W.open();
+  assert.equal(await W.get(json), 'v1');
+  assert.equal(await W.get(eye+'?2e666bf5'), 'smile');
+  await W.settle();
+  W.log.length = 0;
+  await W.get(json); await W.get(eye+'?2e666bf5');
+  assert.deepEqual(W.log, []);
+  W.push({[json]:'v2', [eye]:'laugh'});
+  await W.open();
+  assert.equal(await W.get(json),'v2');
+  assert.equal(await W.get(eye+'?abc45678'), 'laugh');
 }
 console.log('sw update: only changed files are fetched again, uncertain means refetch everything PASS');

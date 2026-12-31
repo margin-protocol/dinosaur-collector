@@ -263,11 +263,7 @@
 .xia-homes .xia-home:nth-child(odd) .xia-home__pic { transform: rotate(-1.4deg); } .xia-homes .xia-home:nth-child(even) .xia-home__pic { transform: rotate(1.2deg); }
 .xia-home.is-lock { cursor: default; color: #a58a6c; } .xia-home.is-lock .xia-home__pic { display: grid; place-items: center; padding: 6px; background: none; border: 2px dashed #cdae86; box-shadow: none; } .xia-home__pic i { font: 500 13px/1.7 var(--font-display); font-style: normal; color: #8a6a4c; }
 
-/* 首頁右側捷徑＋傍晚活動卡（湘 12/19 選 B1） */
-.home-event--xia .home-event__seal { background: #6a4a30; color: #fbe3b8; }
-/* 小湘的臉要露出來（原本只看得到肩膀以下）；箭頭移到最右邊，不要壓在臉上 */
-.home-event--xia.home-event--c.has-art { background: linear-gradient(90deg, #f6ece2 0%, #f6ece2 50%, #f6ece2cc 60%, #f6ece200 76%), var(--key-art) 96% 8%/auto 190% no-repeat, #f3e6d8; }
-.home-event--xia.home-event--c.has-art .home-event__text { flex: 1 1 auto; max-width: none; }
+
 .xia-cover p { text-wrap: balance; }
 .xia-egg { width: 132px; height: 132px; object-fit: contain; filter: drop-shadow(0 0 18px rgba(255,214,150,.45)) drop-shadow(0 8px 12px rgba(0,0,0,.4)) brightness(1.12); }
 /* 湘 12/19 交圖：地圖放棲川分頁最上面、打工按鈕左邊小圖 */

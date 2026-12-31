@@ -16,7 +16,7 @@ assert.deepEqual(live,{dragon:true,pool:11,ord:true,hidden:false}); // 封面八
 await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(900);
 if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 assert.equal(await p.evaluate(()=>document.getElementById('open-dice').hidden),false,'測試服有入口');
-await p.evaluate(()=>document.getElementById('open-dice').click());await p.waitForTimeout(300);
+await p.evaluate(()=>document.getElementById('open-dice').click());await p.locator('#dice-root:not(:empty)').waitFor();
 assert.match(await p.textContent('#dice-root'),/骰命之書《以龍之名》/);
 assert.equal(await p.locator('#dice-root .dice-page.is-seen').count(),0);
 if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}-cover.png`});
@@ -44,7 +44,7 @@ await p.click('[data-opt="2"]');await p.waitForTimeout(900);
 const pend=(await run()).pending;assert.ok(pend&&pend.enc==='E01');
 if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}-roll.png`});
 await p.reload();await p.waitForTimeout(900);if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
-await p.evaluate(()=>document.getElementById('open-dice').click());await p.waitForTimeout(200);
+await p.evaluate(()=>document.getElementById('open-dice').click());await p.locator('#dice-root:not(:empty)').waitFor();
 assert.equal(await p.locator('#dice-root .dice-roll').count(),1,'打開就回到結果畫面');
 assert.deepEqual((await run()).pending,pend,'重開遊戲不能重擲');
 // 一路往下翻：每格選第一個可以按的選項，劇場一開就關

@@ -18,6 +18,7 @@ export const BOND_ART = {
  islands:{alt:'馬祖小湘捧著發光的藍眼淚瓶，澎湖小湘舀一匙仙人掌冰餵朋友，金門小湘抱著風獅爺，三人坐在海邊石牆上看夕陽。',caption:'海會發光、潮汐查好了、風獅爺也在。這座島，我們一起守著。'},
  gallery:{alt:'日落底片小湘舉起相機，星夜書房和月光花園小湘抬頭對她微笑。',caption:'把今天的光留好，明天還有新的故事。'},
 };
+for (const [id, art] of Object.entries(BOND_ART)) art.thumb = `assets/bonds/thumbs/${id}.webp`;
 for(const b of [...SECOND_BONDS, ...THIRD_BONDS, ...FOURTH_BONDS]) BOND_ART[b.id]={alt:b.alt||`${b.name}：${b.caption}`,caption:b.caption,thumb:`assets/bonds/thumbs/${b.id}.webp`};
 // 修圖使用新URL，避免已收藏玩家沿用素材快取。
 for (const id of ['cat-dayoff', 'sun-rock']) {

@@ -6,10 +6,54 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-LsF4bwkgVzceeaZBB6l114bB1Re0fglrYDGyZuiW6Qw=' 'sha256-ylol5nZtlbiwrPF7uyKFnEbdws+WL7BQ4R6UbgTyKXY=' 'sha256-VRGtNK6KEQip9qg6Unj0RgAW0g3hvSX5eQu57VcH4eI=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://siang-collector-api.a2007014.workers.dev https://api.open-meteo.com https://api.github.com https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <!-- 先下載（12/23 效能）：有了上面那行，瀏覽器不會自己先往下找要載的檔案，只會讀到哪載到哪。所以先列出來，讓它們一起下載 -->
 <link rel="preload" as="image" href="assets/mascot/dinosaur-idle.webp" fetchpriority="high">
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});</script>
 <link rel="preload" as="script" href="js/test-boot.js">
 <link rel="preload" as="script" href="js/boot-guard.js">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151722">
+<!-- 先下載：樣式檔寫在載入畫面後面，不列在這裡就會一個一個排隊（慢速 4G 多等 6 秒）。新增樣式檔，這裡也加一行（tests/preload-list.mjs 會檢查） -->
+<link rel="modulepreload" href="js/app.js">
+<link rel="preload" as="image" href="assets/scene/home-bg.webp">
+<link rel="modulepreload" href="js/state.js">
+<link rel="modulepreload" href="js/eggs.js">
+<link rel="modulepreload" href="js/battle.js">
+<link rel="modulepreload" href="js/events.js">
+<link rel="modulepreload" href="js/wishes.js">
+<link rel="modulepreload" href="js/errands.js">
+<link rel="modulepreload" href="js/room.js">
+<link rel="modulepreload" href="js/kitchen.js">
+<link rel="modulepreload" href="js/progression.js">
+<link rel="modulepreload" href="js/errand-copy.js">
+<link rel="modulepreload" href="js/world-voice.js">
+<link rel="preload" as="style" href="css/fonts.css">
+<link rel="preload" as="style" href="css/tokens.css">
+<link rel="preload" as="style" href="css/app.css">
+<link rel="preload" as="style" href="css/hud.css">
+<link rel="preload" as="style" href="css/game.css">
+<link rel="preload" as="style" href="css/mobile.css">
+<link rel="preload" as="style" href="css/lobby.css">
+<link rel="preload" as="style" href="css/companion.css">
+<link rel="preload" as="style" href="css/chapter-epilogue.css">
+<link rel="preload" as="style" href="css/ti-bureau.css">
+<link rel="preload" as="style" href="css/wishes-game.css">
+<link rel="preload" as="style" href="css/incubation.css">
+<link rel="preload" as="style" href="css/hatching.css">
+<link rel="preload" as="style" href="css/mo-ssr-fx.css">
+<link rel="preload" as="style" href="css/hatch-fx.css">
+<link rel="preload" as="style" href="css/taiwan-fx.css">
+<link rel="preload" as="style" href="css/taiwan-story.css">
+<link rel="preload" as="style" href="css/lab-fx.css">
+<link rel="preload" as="style" href="css/tutorial.css">
+<link rel="preload" as="style" href="css/egg-arrive.css">
+<link rel="preload" as="style" href="css/done-fx.css">
+<link rel="preload" as="style" href="css/wild-chest-fx.css">
+<link rel="preload" as="style" href="css/themes.css">
+<link rel="preload" as="style" href="css/light-theme.css">
+<link rel="preload" as="style" href="css/first-run.css">
+<link rel="preload" as="style" href="css/together.css">
+<link rel="preload" as="style" href="css/side-book.css">
+<link rel="preload" as="style" href="css/wall-photo.css">
+<link rel="preload" as="style" href="css/today.css">
 <script src="js/test-boot.js"></script>
 <script src="js/boot-guard.js"></script>
 <script>try{var siangTheme=localStorage.getItem('siang-collector:theme:v1');document.documentElement.dataset.theme=['lilac','mint','blue','rose','cream','sakura','daylight'].includes(siangTheme)?siangTheme:'lilac';}catch{document.documentElement.dataset.theme='lilac';}</script>
@@ -65,45 +109,7 @@ html[data-theme=daylight]{--bg-deep:#eef6fc;--ivory:#293e52;--rose-metal:#2d5477
 @media (prefers-reduced-motion:reduce){#boot-loader .bl-dino,#boot-loader .bl-bar i{animation:none}}
 </style>
 <script src="js/analytics.js" defer></script>
-<!-- 先下載：樣式檔寫在載入畫面後面，不列在這裡就會一個一個排隊（慢速 4G 多等 6 秒）。新增樣式檔，這裡也加一行（tests/preload-list.mjs 會檢查） -->
-<link rel="modulepreload" href="js/app.js">
-<link rel="preload" as="style" href="css/fonts.css">
-<link rel="preload" as="style" href="css/tokens.css">
-<link rel="preload" as="style" href="css/app.css">
-<link rel="preload" as="style" href="css/hud.css">
-<link rel="preload" as="style" href="css/game.css">
-<link rel="preload" as="style" href="css/mobile.css">
-<link rel="preload" as="style" href="css/lobby.css">
-<link rel="preload" as="style" href="css/companion.css">
-<link rel="preload" as="style" href="css/sudoku.css">
-<link rel="preload" as="style" href="css/ocean.css">
-<link rel="preload" as="style" href="css/battle-theater.css">
-<link rel="preload" as="style" href="css/chapter-epilogue.css">
-<link rel="preload" as="style" href="css/ti-bureau.css">
-<link rel="preload" as="style" href="css/wishes-game.css">
-<link rel="preload" as="style" href="css/incubation.css">
-<link rel="preload" as="style" href="css/hatching.css">
-<link rel="preload" as="style" href="css/mo-ssr-fx.css">
-<link rel="preload" as="style" href="css/hatch-fx.css">
-<link rel="preload" as="style" href="css/taiwan-fx.css">
-<link rel="preload" as="style" href="css/taiwan-story.css">
-<link rel="preload" as="style" href="css/lab-fx.css">
-<link rel="preload" as="style" href="css/research.css">
-<link rel="preload" as="style" href="css/dice.css">
-<link rel="preload" as="style" href="css/qh.css">
-<link rel="preload" as="style" href="css/xia.css">
-<link rel="preload" as="style" href="css/tide.css">
-<link rel="preload" as="style" href="css/tutorial.css">
-<link rel="preload" as="style" href="css/egg-arrive.css">
-<link rel="preload" as="style" href="css/done-fx.css">
-<link rel="preload" as="style" href="css/wild-chest-fx.css">
-<link rel="preload" as="style" href="css/themes.css">
-<link rel="preload" as="style" href="css/light-theme.css">
-<link rel="preload" as="style" href="css/first-run.css">
-<link rel="preload" as="style" href="css/together.css">
-<link rel="preload" as="style" href="css/side-book.css">
-<link rel="preload" as="style" href="css/wall-photo.css">
-<link rel="preload" as="style" href="css/today.css">
+<script type="module" src="js/app.js"></script>
 </head>
 <body>
 <div id="boot-loader" aria-live="polite"><img class="bl-dino" src="assets/mascot/dinosaur-idle.webp" alt="" width="96" height="96"><p class="bl-title">頁間居民</p><p class="bl-en">BETWEEN THE PAGES</p><div class="bl-bar" aria-hidden="true"><i></i></div><p class="bl-tip">正在翻開書頁…</p><img class="bl-now" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'/%3E" alt=""></div>
@@ -116,9 +122,9 @@ html[data-theme=daylight]{--bg-deep:#eef6fc;--ivory:#293e52;--rose-metal:#2d5477
 <link rel="stylesheet" href="css/mobile.css">
 <link rel="stylesheet" href="css/lobby.css">
 <link rel="stylesheet" href="css/companion.css">
-<link rel="stylesheet" href="css/sudoku.css">
-<link rel="stylesheet" href="css/ocean.css">
-<link rel="stylesheet" href="css/battle-theater.css">
+<template data-css="sudoku"></template>
+<template data-css="ocean"></template>
+<template data-css="battle-theater"></template>
 <link rel="stylesheet" href="css/chapter-epilogue.css">
 <link rel="stylesheet" href="css/ti-bureau.css">
 <link rel="stylesheet" href="css/wishes-game.css">
@@ -129,11 +135,11 @@ html[data-theme=daylight]{--bg-deep:#eef6fc;--ivory:#293e52;--rose-metal:#2d5477
 <link rel="stylesheet" href="css/taiwan-fx.css">
 <link rel="stylesheet" href="css/taiwan-story.css">
 <link rel="stylesheet" href="css/lab-fx.css">
-<link rel="stylesheet" href="css/research.css">
-<link rel="stylesheet" href="css/dice.css">
-<link rel="stylesheet" href="css/qh.css">
-<link rel="stylesheet" href="css/xia.css">
-<link rel="stylesheet" href="css/tide.css">
+<template data-css="research"></template>
+<template data-css="dice"></template>
+<template data-css="qh"></template>
+<template data-css="xia"></template>
+<template data-css="tide"></template>
 <link rel="stylesheet" href="css/tutorial.css">
 <link rel="stylesheet" href="css/egg-arrive.css">
 <link rel="stylesheet" href="css/done-fx.css">
@@ -688,7 +694,5 @@ html[data-theme=daylight]{--bg-deep:#eef6fc;--ivory:#293e52;--rose-metal:#2d5477
   <p class="reveal-saved">相遇已記錄，收藏與獎勵已儲存。</p>
 </dialog>
 
-<script type="module" src="js/app.js"></script>
-<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});</script>
 </body>
 </html>

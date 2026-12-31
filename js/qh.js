@@ -6,11 +6,11 @@
 // E12 的方案直接走到終局、不改數值；E13 的延遲後果只當作歷史敘事，不改數值、不重新判定終局。
 // UR 執衡之人・小湘：抵達 E12（進場的延遲後果沒有讓你提早退場）就算拿到；END02、END04 不送。
 // 存檔 state.qh = { run, runs, letters:{ E02A: 時間 }, ends:{ END01: 時間 }, ur: 時間, urGift: 時間（UR 的蛋送過了）}（沒玩過就沒有這個欄位）
-import { BOOK, METERS, METER_ORDER, ADVISORS, TEAM_SIZE, EVENTS, ROUTE, ENDS, END_ORDER, QH_UR_END_LINES, QH_UR_ALL_LINE } from './qh-data.js';
+import { BOOK, METERS, METER_ORDER, ADVISORS, TEAM_SIZE, EVENTS, ROUTE, ENDS, END_ORDER } from './qh-data.js';
 
 export { TEAM_SIZE };
 
-export function qhOn() { return Boolean(globalThis.__SIANG_TEST__); } // 先只開測試服
+export { qhOn, urLine } from './qh-entry.js';
 
 const clamp = (v) => Math.max(0, Math.min(100, v));
 const stamps = (o, ok) => (o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).filter(([k, v]) => ok(k) && Number.isFinite(v))) : {});
@@ -160,11 +160,3 @@ export function finishRun(state, now = Date.now(), rng = Math.random) {
 
 export const advisorName = (k) => ADVISORS[k]?.name || k;
 export const allLetterIds = () => ROUTE.flatMap((at) => Object.keys(EVENTS[at].options).map((k) => `${at}${k}`));
-
-// 執衡之人・小湘入住時的一句（皮寶 12/1）：八頁收齊說收齊那句；不然從翻過、有寫台詞的終局隨機一句；都沒有就不換
-export function urLine(state, rng = Math.random) {
-  const ends = Object.keys(state?.qh?.ends || {});
-  if (END_ORDER.every((k) => ends.includes(k))) return `「${QH_UR_ALL_LINE}」`;
-  const pool = ends.map((k) => QH_UR_END_LINES[k]).filter(Boolean);
-  return pool.length ? `「${pool[Math.floor(rng() * pool.length)]}」` : null;
-}

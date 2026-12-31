@@ -62,8 +62,14 @@ function pow2(img) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); return c;
 }
 
+// 先讓立繪排版和出畫，再分幀建立 WebGL。三位同住時不要同一幀編譯三套著色器、上傳三張紋理。
+let nextRig = Promise.resolve();
+const frame = () => new Promise(done => requestAnimationFrame(done));
 async function createRig(canvas, def, base = '') {
   const imgs = await Promise.all(def.layers.map(l => l.img || new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = base + l.src; })));
+  await frame();
+  await (nextRig = nextRig.then(frame));
+  if (!canvas.isConnected) return null;
   const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); // 邊緣本來就是透明的，不用再抗鋸齒，省手機記憶體
   if (!gl) return null; // 不支援就繼續用原本的立繪
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); return s; };

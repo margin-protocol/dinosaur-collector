@@ -13,7 +13,7 @@ assert.equal(await p.evaluate(()=>document.getElementById('open-qh').hidden),tru
 await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(900);
 if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
 assert.equal(await p.evaluate(()=>document.getElementById('open-qh').hidden),false,'測試服有入口');
-await p.evaluate(()=>document.getElementById('open-qh').click());await p.waitForTimeout(300);
+await p.evaluate(()=>document.getElementById('open-qh').click());await p.locator('#qh-root:not(:empty)').waitFor();
 assert.match(await p.textContent('#qh-root'),/權衡之書《千金之重》/);await shot('cover');
 await p.click('[data-act="pick"]');await p.waitForTimeout(300);
 assert.ok(await p.evaluate(()=>document.getElementById('chapter-epilogue').open),'第一次先播開場');
@@ -40,7 +40,7 @@ assert.equal(await p.locator('.qh-opt').count(),3);
 assert.match(await p.textContent('[data-opt="A"]'),/已知後果：熟悉舊設備的技師離職/);
 await p.click('[data-opt="C"]');await shot('event');
 // 重開遊戲：調查進度還在
-await p.reload();await p.waitForTimeout(900);await p.evaluate(()=>document.getElementById('open-qh').click());await p.waitForTimeout(200);
+await p.reload();await p.waitForTimeout(900);await p.evaluate(()=>document.getElementById('open-qh').click());await p.locator('#qh-root:not(:empty)').waitFor();
 assert.equal(await p.locator('.qh-look.is-done').count(),3,'調查先存檔');await p.click('[data-act="tovote"]');
 await p.click('[data-opt="C"]');await p.click('[data-act="sign"]');await p.waitForTimeout(200);
 assert.match(await p.textContent('#qh-root'),/最低收入保障的減班試行方案/);await shot('result');

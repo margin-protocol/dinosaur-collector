@@ -21,24 +21,58 @@ const ASSET_LATER_MS = 15 * 1000; // 圖片的背景更新等遊戲開好再跑�
 // boot-guard.js 有一份一樣的規則，改這裡要一起改（CACHE 名稱也是）
 const isAsset = (url) => (url.pathname.includes('/assets/') && /\.(webp|png|jpe?g|svg|gif|mp3|mp4|woff2)$/i.test(url.pathname)) || url.pathname.includes('/vendor/');
 const isCode = (url) => /\.(m?js|css|json|webp|png|jpe?g|svg)$/i.test(url.pathname); // 換版時可以留下來比對的；頁面本身一律拿新的
-const passThrough = (url) => /\/(changelog\.json|sw\.js|art-refresh\.json)$/.test(url.pathname);
+// 僅限本遊戲的公開靜態路徑。API、管理頁、帶身分的網址和其他專案不進 Cache Storage。
+const scopePath = new URL(self.registration.scope).pathname;
+const relative = url => url.pathname.startsWith(scopePath) ? url.pathname.slice(scopePath.length) : null;
+function publicFile(url) {
+  const path = relative(url);
+  if (!path || url.origin !== self.location.origin) return false;
+  if (/^assets\/rigs\/[\w-]+\/eyes_(joy|shut)\.webp$/.test(path) && /^\?[a-f0-9]{8}$/.test(url.search)) return true;
+  if (url.search && !/^\?(v|again)=[\w.-]+$/.test(url.search)) return false;
+  if (/^assets\/(rigs\/[\w-]+\/rig|geo\/counties)\.json$/.test(path)) return true;
+  return /^(js|css)\/[\w./-]+\.(m?js|css)$/.test(path) || (/^(assets|vendor)\//.test(path) && isAsset(url));
+}
+const canStore = r => r?.ok && r.type === 'basic' && !r.redirected && !/private|no-store/i.test(r.headers.get('cache-control') || '');
+// 限時只用於公開靜態讀取，永遠不會重送存檔或領獎。
+async function read(url, options, ms = 10000, retry = false) {
+  const get = () => fetch(url, { ...options, signal: self.AbortSignal?.timeout?.(ms) });
+  try {
+    const res = await get();
+    if (!retry || ![502, 503, 504].includes(res.status)) return res;
+  } catch (e) {
+    if (!retry || self.navigator?.onLine === false) throw e;
+  }
+  await later(250);
+  return get();
+}
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => caches.open(CACHE)).then((cache) => dropRefreshed(cache, self.registration.scope)) // 新的 sw.js 第一次啟用也清一次（舊版 sw 不會清）
-      .then(() => self.clients.claim()),
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => /^siang-collector-v\d+$/.test(k) && k !== CACHE).map(k => caches.delete(k)));
+    const cache = await caches.open(CACHE);
+    // 全新安裝先確認版本再接手；之前已存在的快取仍由下一次導覽核對，不能直接蓋新版本章。
+    if (!(await cache.keys()).length) await checkVersion(cache, self.registration.scope);
+    else await dropRefreshed(cache, self.registration.scope);
+    await self.clients.claim();
+  })());
 });
 
-const store = (cache, key, response) => { if (response && response.ok && response.type === 'basic') cache.put(key, response.clone()).catch(() => {}); return response; };
+function store(cache, key, response, event) {
+  if (canStore(response)) {
+    const write = cache.put(key, response.clone()).catch(() => {});
+    if (event) event.waitUntil(write);
+  }
+  return response;
+}
 
 const later = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const pathOf = (url) => new URL(url).pathname;
 
 // 「還沒確認」的清單。系統隨時會把 Service Worker 關掉再叫起來，所以也存一份在快取裡
 let waiting = null, saving = null, checking = null;
+let generation = 0; // 其他分頁開始換版時，舊請求不能回填新版快取
 const unchecked = (cache) => (waiting ||= cache.match(UNCHECKED).then((r) => (r ? r.json() : [])).then((list) => new Set(list)).catch(() => new Set()));
 const saveUnchecked = async (cache) => cache.put(UNCHECKED, new Response(JSON.stringify([...await unchecked(cache)])));
 async function checked(cache, path) {
@@ -47,7 +81,7 @@ async function checked(cache, path) {
 }
 
 // 帶著手上那份的 ETag 去問：沒變就是 304，不用再下載內容
-const ask = (url, had) => { const tag = had?.headers.get('etag'); return fetch(url, { credentials: 'same-origin', ...(tag ? { cache: 'no-store', headers: { 'If-None-Match': tag } } : { cache: 'no-cache' }) }); };
+const ask = (url, had) => { const tag = had?.headers.get('etag'); return read(url, { credentials: 'same-origin', ...(tag ? { cache: 'no-store', headers: { 'If-None-Match': tag } } : { cache: 'no-cache' }) }, 10000, true); };
 
 // git 給檔案內容的指紋：SHA-1("blob 長度\0" + 內容)
 async function gitSha(body) {
@@ -69,104 +103,159 @@ async function sameOnGitHub(cache, scope, urls, sig) {
 // 版本標記：changelog.json 的 ETag／Last-Modified。變了就換掉程式檔（圖片不清）
 async function checkVersion(cache, scope) {
   try {
-    const res = await fetch(new URL('changelog.json', scope).href, { method: 'HEAD', cache: 'no-store' });
-    if (!res.ok) return;
+    const res = await read(new URL('changelog.json', scope).href, { method: 'HEAD', cache: 'no-store' }, 4500);
+    if (!res.ok) return false;
     const sig = res.headers.get('etag') || res.headers.get('last-modified') || res.headers.get('content-length') || '';
-    if (!sig) return;
+    if (!sig) return false;
     const old = await cache.match(META);
-    if (old && (await old.text()) === sig) return;
-    const urls = (await cache.keys()).map((req) => req.url).filter((u) => !isAsset(new URL(u)));
+    if (old && (await old.text()) === sig) return true;
+    generation++;
+    const keys = await cache.keys();
+    const urls = keys.map((req) => req.url).filter((u) => !isAsset(new URL(u)));
     const left = await unchecked(cache); // 上一次換版到現在都沒用到的，不用再留
-    const code = urls.filter((u) => isCode(new URL(u)) && !left.has(pathOf(u)));
+    const code = urls.filter((u) => publicFile(new URL(u)) && isCode(new URL(u)) && !left.has(pathOf(u)));
     const github = new URL(scope).hostname.endsWith('.github.io');
-    const [keep] = await Promise.all([github ? sameOnGitHub(cache, scope, code, sig).catch(() => new Set()) : new Set(code), dropRefreshed(cache, scope)]);
+    const [keep] = await Promise.all([github && code.length ? sameOnGitHub(cache, scope, code, sig).catch(() => new Set()) : new Set(code), keys.length && dropRefreshed(cache, scope, keys)]);
     await Promise.all(urls.filter((u) => !keep.has(u)).map((u) => cache.delete(u)));
     waiting = Promise.resolve(new Set(github ? [] : [...keep].map(pathOf)));
     await saveUnchecked(cache);
     await cache.put(META, new Response(sig));
-  } catch { /* 離線就沿用快取 */ }
+    return true;
+  } catch { return false; }
 }
 
 // 12/16：同檔名換圖（美術統一重畫）以前要等一天才換。換版時讀 art-refresh.json，把列在裡面的圖從快取刪掉，下次載入就抓新的
-async function dropRefreshed(cache, scope) {
+async function dropRefreshed(cache, scope, keys) {
   try {
-    const res = await fetch(new URL('art-refresh.json', scope).href, { cache: 'no-store' });
+    keys ||= await cache.keys();
+    if (!keys.some(k => isAsset(new URL(k.url)))) return;
+    const res = await read(new URL('art-refresh.json', scope).href, { cache: 'no-store' }, 4000);
     if (!res.ok) return;
     const { files = [] } = await res.json();
     const thumbs = files.map((f) => f.replace(/^assets\/(characters|enemies|events|scene)\/(?!thumb\/)/, '$&thumb/')); // 原圖換了，格子、地圖用的小圖也一起換
-    await Promise.all([...new Set([...files, ...thumbs])].map((f) => cache.delete(new URL(f, scope).href, { ignoreSearch: true })));
+    const changed = new Set([...files, ...thumbs]);
+    await Promise.all(keys.filter(k => changed.has(relative(new URL(k.url)))).map(k => cache.delete(k.url)));
   } catch { /* 沒有這個檔就算了 */ }
 }
 
-async function page(request) {
+async function page(event, request) {
   const cache = await caches.open(CACHE);
-  const [fresh] = await Promise.all([
-    fetch(request.url, { cache: 'no-cache', credentials: 'same-origin' }).catch(() => null),
+  const key = new URL(request.url); key.search = '';
+  const [fresh, verified] = await Promise.all([
+    read(key.href, { cache: 'no-cache', credentials: 'same-origin' }, 5500).catch(() => null),
     checking ||= checkVersion(cache, self.registration.scope).finally(() => { checking = null; }),
   ]);
-  if (fresh && fresh.ok) return store(cache, request.url, fresh);
-  return (await cache.match(request, { ignoreSearch: true })) || fresh || Response.error();
+  const saved = () => cache.match(key.href, { ignoreSearch: true });
+  if (!verified) {
+    // 版本服務異常時只沿用整套舊版，不能把新 HTML 搭配舊程式。
+    const old = await saved();
+    if (old) return old;
+    if (await cache.match(META)) return Response.error();
+  }
+  if (fresh?.ok) return store(cache, key.href, fresh, event);
+  return (await saved()) || fresh || Response.error();
 }
 
 async function asset(event, request) {
   const cache = await caches.open(CACHE);
-  const cached = await cache.match(request, { ignoreSearch: true });
+  // 眨眼圖層的 query 是內容版本，必須完整比對。
+  const cached = await cache.match(request);
   if (cached) {
     const age = Date.now() - Date.parse(cached.headers.get('date') || '');
-    if (!(age < ASSET_FRESH_MS)) event.waitUntil(later(ASSET_LATER_MS).then(() => refresh(cache, request)).catch(() => {}));
+    if (!(age < ASSET_FRESH_MS) && !/\/(vendor|assets\/fonts)\//.test(request.url)) refreshLater(event, cache, request);
     return cached;
   }
-  return fetch(request.url, { credentials: 'same-origin' }).then((r) => store(cache, request.url, r)).catch(() => Response.error());
+  return read(request.url, { credentials: 'same-origin' }, 20000, true).then((r) => store(cache, request.url, r, event)).catch(() => Response.error());
+}
+// 久沒開遊戲也不要讓數十個圖片請求同時搶頻寬。忙碌時留到下次。
+const refreshing = new Map();
+function refreshLater(event, cache, request) {
+  const key = request.url;
+  const existing = refreshing.get(key);
+  if (existing) { event.waitUntil(existing); return; }
+  const connection = self.navigator?.connection;
+  if (refreshing.size >= 4 || connection?.saveData || /2g|3g/.test(connection?.effectiveType)) return;
+  const work = later(ASSET_LATER_MS + refreshing.size * 1500)
+    .then(() => refresh(cache, request)).catch(() => {}).finally(() => refreshing.delete(key));
+  refreshing.set(key, work);
+  event.waitUntil(work);
 }
 async function refresh(cache, request) {
-  const had = await cache.match(request, { ignoreSearch: true }), res = await ask(request.url, had);
+  const had = await cache.match(request);
+  if (!had) return;
+  const res = await ask(request.url, had);
   if (res.status !== 304) { store(cache, request.url, res); return; }
   const headers = new Headers(had.headers); headers.set('date', res.headers.get('date') || new Date().toUTCString()); // 沒變：只把日期改成今天，明天再問
   await cache.put(request.url, new Response(await had.blob(), { status: had.status, headers }));
 }
 
 async function code(event, request) {
+  if (checking) await checking;
+  const started = generation;
   const cache = await caches.open(CACHE);
-  const cached = await cache.match(request, { ignoreSearch: true });
-  const path = pathOf(request.url), wait = (await unchecked(cache)).has(path);
+  const path = pathOf(request.url);
+  const key = new URL(path, self.location.origin).href;
+  const cached = await cache.match(key);
+  const wait = (await unchecked(cache)).has(path);
+  if (started !== generation) return Response.error();
   if (cached && !wait) return cached;
   // 換版後第一次抓：no-cache 跳過瀏覽器自己的 10 分鐘快取，免得新的 index.html 配到舊的 app.js
   // 12/1：GitHub Pages 的 CDN 剛推完那幾分鐘，有些檔案還會給舊版，新舊混在一起就會開不起來（湘的 iPhone 卡在空白首頁）。
   // 網址後面加上這一版的記號（?v=…），CDN 就一定去拿新的；快取還是用原本的網址存
   let url = request.url;
-  try {
+  if (new URL(self.registration.scope).hostname.endsWith('.github.io')) {
     const meta = await cache.match(META);
     const v = meta ? (await meta.text()).replace(/[^\w-]/g, '').slice(-40) : '';
     if (v) { const u = new URL(request.url); u.searchParams.set('v', v); url = u.href; }
-  } catch {}
+  }
   try {
     const res = await ask(url, cached), same = res.status === 304;
-    if (cached && res.ok) await cache.delete(request, { ignoreSearch: true });
-    if (same || res.ok) event.waitUntil(checked(cache, path));
-    return same ? cached : store(cache, request.url, res);
+    if (started !== generation) return Response.error();
+    if (same && cached) {
+      event.waitUntil(checked(cache, path));
+      return cached;
+    }
+    if (canStore(res)) {
+      // 先完成寫入，再把這一項標為已核對。寫入中斷不能讓舊內容變成已核對。
+      event.waitUntil(cache.put(key, res.clone()).then(() => started === generation && checked(cache, path)).catch(() => {}));
+    }
+    return res;
   } catch { return Response.error(); }
 }
 
-// 第一次來的時候，檔案都是在 Service Worker 啟用之前就抓完的，快取是空的，第二次開遊戲等於再下載一次。
-// 遊戲開好以後把清單送過來（js/after-boot.js），從瀏覽器自己的快取收進來。這裡不寫版本標記，所以下次開遊戲每個檔案都會照上面的方法確認過才用
+// 首訪時只收瀏覽器已快取的檔案。版本已建立時只補素材，未核對的程式留待下次導覽驗證。
 async function keepLoaded(urls) {
   const cache = await caches.open(CACHE);
-  if (await cache.match(META)) return;
-  for (const u of urls) {
-    const url = new URL(u);
-    if (url.origin !== self.location.origin || passThrough(url) || !(isAsset(url) || isCode(url)) || (await cache.match(u, { ignoreSearch: true }))) continue;
-    await fetch(u, { cache: 'force-cache', credentials: 'same-origin' }).then((r) => store(cache, u, r)).catch(() => {});
+  const versioned = await cache.match(META);
+  const started = generation;
+  const pending = [...new Set(urls)];
+  async function take() {
+    while (pending.length && generation === started) {
+      const u = pending.shift();
+      const url = new URL(u);
+      if (!publicFile(url) || (versioned && !isAsset(url))) continue;
+      if (await cache.match(u)) continue;
+      try {
+        const r = await fetch(u, { cache: 'only-if-cached', mode: 'same-origin', credentials: 'same-origin' });
+        if (generation === started && canStore(r) && (isAsset(url) || !await cache.match(META))) await cache.put(u, r);
+      } catch { /* 手機已回收 HTTP 快取，等真正使用時再拿 */ }
+    }
   }
+  await Promise.all(Array.from({ length: 4 }, take));
 }
 self.addEventListener('message', (event) => { if (event.data?.type === 'keep-loaded') event.waitUntil(keepLoaded(event.data.urls || [])); });
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin || passThrough(url)) return;
+  if (request.method !== 'GET' || url.origin !== self.location.origin || request.headers.has('authorization')) return;
   if (request.headers.has('range')) return; // 音樂、影片的分段請求交給瀏覽器
-  if (request.mode === 'navigate') event.respondWith(page(request));
-  else if (isAsset(url)) event.respondWith(asset(event, request));
+  if (request.mode === 'navigate') {
+    if (['', 'index.html'].includes(relative(url))) event.respondWith(page(event, request));
+    return;
+  }
+  if (!publicFile(url)) return;
+  if (isAsset(url)) event.respondWith(asset(event, request));
   else event.respondWith(code(event, request));
 });
 

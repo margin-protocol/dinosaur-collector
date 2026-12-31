@@ -12,8 +12,7 @@ import { diceOn, pagesSeen, UNLUCKY_TITLE } from './dice.js';
 import { WITNESS_TITLE, PAGE_ORDER } from './dice-data.js';
 import { bdayOn, hasTitle, TITLE_KEY as XU_TITLE, TITLE_NAME as XU_TITLE_NAME } from './xu-birthday.js';
 import * as tiB from './ti-birthday.js';
-import { tideOn } from './tide.js';
-import { TI_TITLE, tiTitleOwned } from './tide-ti.js';
+import { tideOn, TI_TITLE, tiTitleOwned } from './tide-schedule.js';
 
 // 潮汐之下系列收藏稱號（湘 12/10）：集齊 MW-016～023 八位旅人
 export const TIDE_SET_TITLE = { key: 'special:tide-passengers', name: '返程人數未定', en: 'Passengers Unaccounted For', text: '八位旅人抵達了霧汐鎮。返程車票已全數使用。感謝各位搭乘。', nos: ['MW-016', 'MW-017', 'MW-018', 'MW-019', 'MW-020', 'MW-021', 'MW-022', 'MW-023'] };

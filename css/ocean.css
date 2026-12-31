@@ -166,12 +166,6 @@ button.oc-bottle:not(.is-wait) .oc-bottle__svg { animation:oc-bob 3.2s ease-in-o
 .oc-dots i.is-on { width:18px; border-radius:3px; background:var(--oc-sea); }
 .oc-dialog.is-reading .oc-pop { bottom:calc(64px + env(safe-area-inset-bottom,0px)); }
 
-/* 首頁入口（湘 12/15：房間左側，瓶子 emoji） */
-.room-left .room-ocean { touch-action:manipulation; } /* 湘 12/16：底色跟定位、布丁一樣，不另外上深青 */
-.room-ocean img.snack-icon { width:30px; height:30px; object-fit:contain; }
-.room-left .room-ocean.is-ready { animation:oc-room-glow 2.4s ease-in-out infinite; }
-@keyframes oc-room-glow { 50% { box-shadow:0 0 0 3px #9fe3d955, 0 0 14px #9fe3d988; } }
-@media (prefers-reduced-motion: reduce) { .room-ocean.is-ready { animation:none; } }
 .oc-prologue h3 span { display:block; margin-top:2px; font:13px var(--font-display); letter-spacing:.08em; opacity:.75; }
 .oc-item__img { width:84px; height:84px; object-fit:contain; filter:drop-shadow(0 4px 8px #0006); }
 .oc-item__img.is-big { width:148px; height:148px; margin:6px 0 4px; }
@@ -204,5 +198,3 @@ button.oc-bottle:not(.is-wait) .oc-bottle__svg { animation:oc-bob 3.2s ease-in-o
 .oc-gain small { font-size:12px; opacity:.8; }
 @keyframes oc-gain-in { from { opacity:0; transform:translateY(6px) scale(.97); } }
 @media (prefers-reduced-motion: reduce) { .oc-gain { animation:none; } }
-/* 首頁瓶子：有新瓶子時除了發光，也跟布丁一樣掛一個小數字 */
-.room-ocean small[hidden] { display:none; }

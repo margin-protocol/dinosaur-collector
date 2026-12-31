@@ -65,7 +65,7 @@
     if (f && !/\/js\/|index\.html|\/$/.test(f) && f.indexOf(location.origin) !== 0) return; // 別的網站的程式不管
     failed((e.message || '程式錯誤') + (f ? ' @ ' + f.split('/').pop().split('?')[0] + ':' + (e.lineno || 0) : ''));
   }, true);
-  addEventListener('load', function () { setTimeout(function () { if (!booted()) banner(); }, WAIT_MS); });
+  setTimeout(function () { if (!booted() && document.body) banner(); }, WAIT_MS);
   // 這次開成功了：清掉「已經自動試過」的記號，下次出事還能再自動試一次
   function hideLoader() { var l = document.getElementById('boot-loader'); if (l) { l.classList.add('is-done'); setTimeout(function () { l.remove(); }, 600); } }
   globalThis.__siangBootDone = function () { globalThis.__siangBooted = true; hideLoader(); try { sessionStorage.removeItem(TRIED); } catch (e) {} };

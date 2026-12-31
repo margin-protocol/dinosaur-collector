@@ -10,7 +10,7 @@ import { weekKey } from './candy.js';
 import { BAG_SIZE } from './dice-data.js';
 import { IS_TEST } from './test-server.js';
 import { TI_BDAY_LIVE, START as TI_START } from './ti-birthday.js';
-import { TIDE_OPEN_AT } from './tide.js';
+import { TIDE_OPEN_AT } from './tide-schedule.js';
 
 export const shopOn = true; // 湘 11/29 晚上：小舖開正式服
 // 支線主題跟著那條線一起開（湘 11/29）：島嶼不歸檔 12/5 中午、以龍之名等骰命之書正式開；測試服全部看得到
