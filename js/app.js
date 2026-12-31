@@ -139,6 +139,7 @@ const $ = (id) => document.getElementById(id);
 // 正在演的（孵化、出貨、劇場、影片、開箱）：小提示不插進去，等演完再出來
 const SHOWS = '.hfx, .mo-fx, .lfx, .twx, .tws, .tide-endfx, #chapter-epilogue[open], .side-pv[open], .ks-reveal[open], .wcx[open]';
 const toast = createToast($('toast'), { playing: () => Boolean(document.documentElement.dataset.hatchShow || document.querySelector(SHOWS)) });
+const bondHold = { on: false }; // 按住「一鍵摸摸」連續摸（湘 12/31），見 startBondHold；開機時 popupBusy 就會讀，要放這麼前面
 const TAP_ENERGY = 10; // 每點一下蛋，注入多少能量
 const BPM = [48, 64, 82, 104, 120]; // 各階段的心跳，跟蛋的脈動同步
 const TITLES = { dex: '圖鑑' }; // 願望頁有自己的書名頁首
@@ -1708,7 +1709,7 @@ function storyText(c, entry, now = new Date()) {
 // 先排隊，等相遇畫面關掉才依序出來，不要蓋住出貨畫面（湘 11/29 回報）
 function setHatchShow(on) { if (on) document.documentElement.dataset.hatchShow = '1'; else delete document.documentElement.dataset.hatchShow; }
 // overlayOpen：畫面上真的有視窗或演出。popupBusy 多算一件事：新玩家的第一次還沒走完、或第一趟的伴手禮還沒交給他（js/first-run.js），別的視窗都先等
-function popupBusy() { return overlayOpen() || firstRun.holding(); }
+function popupBusy() { return overlayOpen() || firstRun.holding() || bondHold.on; } // 按住 ♡ 連續摸摸時，別的視窗等放手再出來
 function overlayOpen() { return Boolean(document.querySelector('dialog[open]') || document.querySelector('.hfx, .mo-fx, .lfx, .twx') || document.documentElement.dataset.hatchShow); }
 
 async function hatch(expected) {
@@ -5358,7 +5359,9 @@ function showNextBondUp(tries = 0, waited = false) {
   if (!bondCopy.now && !waited) { void bondCopy.load().catch(() => {}).then(() => showNextBondUp(tries, true)); return; } // 她自己的文案到了再講
   if (document.documentElement.dataset.hatchShow) return; // 孵化演出中：相遇畫面關掉時會再叫一次
   if (popupBusy()) { if (tries < 40) setTimeout(() => showNextBondUp(tries + 1), 1500); return; }
-  const { no, level, reward, unlock } = bondQueue.shift(), text = bondText(no)[level];
+  const next = bondQueue.shift();
+  if (next.many) { showManyBondUps(next.many); return; }
+  const { no, level, reward, unlock } = next, text = bondText(no)[level];
   const c = CHARACTERS[no];
   loadWithFallback($('bond-up-img'), characterSources(c.image)); $('bond-up-img').alt = c.name;
   $('bond-up').querySelector('.county-call__eyebrow').textContent = 'BOND LEVEL UP'; $('bond-up-ok').textContent = '好開心';
@@ -5374,6 +5377,23 @@ function showNextBondUp(tries = 0, waited = false) {
   $('bond-up-reward').textContent = r ? `${playerName() ? withName('給{你}的') : ''}禮物：${r}` : '';
   $('bond-up').classList.toggle('is-shiny', level >= MAX_LEVEL);
   $('bond-up').showModal(); $('bond-up').scrollTop = 0; syncRoomActivity(); buzz([20, 40, 20]); // 長故事從頭讀，不要被按鈕的焦點捲到底
+  renderResources();
+}
+// 按住連續摸，一次升級太多位：收成一張，不用一張一張按掉。台詞和小故事都在圖鑑
+function showManyBondUps(ups) {
+  const SHOW = 8, sum = { energy: 0, fossils: 0 };
+  for (const { up } of ups) for (const { reward } of up) { sum.energy += reward?.energy || 0; sum.fossils += reward?.fossils || 0; }
+  const c = CHARACTERS[ups[0].no];
+  loadWithFallback($('bond-up-img'), characterSources(c.image)); $('bond-up-img').alt = c.name;
+  $('bond-up').querySelector('.county-call__eyebrow').textContent = 'BOND LEVEL UP'; $('bond-up-ok').textContent = '好開心';
+  $('bond-up-title').textContent = `${ups.length} 位居民好感升級了！`;
+  $('bond-up-unlock').textContent = '新的台詞和小故事，到圖鑑點居民就看得到';
+  const lines = ups.slice(0, SHOW).map(({ no, up }) => `${CHARACTERS[no].name} Lv.${up.at(-1).level}`);
+  if (ups.length > SHOW) lines.push(`還有 ${ups.length - SHOW} 位`);
+  $('bond-up-text').replaceChildren(...lines.flatMap((t, i) => i ? [document.createElement('br'), t] : [t]));
+  const r = describeLevelReward(sum); $('bond-up-reward').textContent = r ? `禮物：${r}` : '';
+  $('bond-up').classList.remove('is-story', 'is-shiny');
+  $('bond-up').showModal(); $('bond-up').scrollTop = 0; syncRoomActivity(); buzz([20, 40, 20]);
   renderResources();
 }
 $('bond-up-ok').addEventListener('click', () => $('bond-up').close());
@@ -5407,23 +5427,29 @@ function swapCandidates(taken, today) {
     .filter(c => c.info.left > 0) // Lv.5 滿級的也會輪到（湘 12/6）
     .sort((a, b) => b.info.left - a.info.left || a.info.pts - b.info.pts);
 }
+function swapFullResidents(nos) {
+  if (!autoSwapOn()) return [];
+  const today = todayKey();
+  const ids = residentsFor(state.dex);
+  const swaps = [];
+  for (const no of nos) {
+    const i = ids.indexOf(no);
+    if (i < 0 || capLeft(state, no, today) > 0) continue;
+    const next = swapCandidates(ids, today)[0];
+    if (!next) break;
+    ids[i] = next.no; swaps.push([no, next.no]);
+  }
+  if (!swaps.length || !saveResidents(ids)) return [];
+  swaps.forEach(([no]) => bondCapTold.add(`${today}:${no}`));
+  renderAll();
+  return swaps;
+}
 function rotateFullResidents(nos, delay = 1400) {
   if (!autoSwapOn()) return;
   setTimeout(() => {
-    if (!autoSwapOn()) return;
-    const today = todayKey();
-    const ids = residentsFor(state.dex);
-    const swaps = [];
-    for (const no of nos) {
-      const i = ids.indexOf(no);
-      if (i < 0 || capLeft(state, no, today) > 0) continue;
-      const next = swapCandidates(ids, today)[0];
-      if (!next) break;
-      ids[i] = next.no; swaps.push([no, next.no]);
-    }
-    if (!swaps.length || !saveResidents(ids)) return;
-    swaps.forEach(([no]) => bondCapTold.add(`${today}:${no}`));
-    renderAll();
+    if (bondHold.on) return; // 正按著 ♡：換人交給連續摸摸
+    const swaps = swapFullResidents(nos);
+    if (!swaps.length) return;
     swaps.forEach(([, no], i) => setTimeout(() => { room.happy(no); room.hearts(no, 4); }, 300 + i * 180));
     toast(swaps.length === 1
       ? `${CHARACTERS[swaps[0][0]].name}今天好感滿了，換${CHARACTERS[swaps[0][1]].name}來陪你 ♡`
@@ -5433,13 +5459,12 @@ function rotateFullResidents(nos, delay = 1400) {
 // 一鍵摸摸（湘 11/25）：等於把首頁每位入住小湘點到今天的上限——打招呼、摸頭能量、好感都照原本規則，不會超過每天上限
 function syncBondAll(ids = room.residents()) {
   const left = capLeftAll(state, ids, todayKey());
-  $('bond-all').hidden = !ids.length || left <= 0;
+  $('bond-all').hidden = !bondHold.on && (!ids.length || left <= 0); // 按著的時候不能藏，藏了就收不到放手
   $('bond-all-left').textContent = left;
-  $('bond-all').setAttribute('aria-label', `一鍵摸摸：入住的小湘今天的好感一次加滿，還有 ${left} 點`);
+  $('bond-all').setAttribute('aria-label', `一鍵摸摸：入住的小湘今天的好感一次加滿，還有 ${left} 點。按住會一直換人摸`);
 }
-async function bondAll() {
-  const nos = room.residents();
-  if (!nos.length) return;
+// 把這幾位點到今天的上限（單點、按住共用）
+async function fillBonds(nos) {
   const today = todayKey();
   const t = await updateState(current => {
     let energy = 0; const per = [];
@@ -5457,20 +5482,91 @@ async function bondAll() {
     return { energy, per };
   });
   state = t.state;
-  const { energy, per } = t.result;
+  const task = state.dino.task;
+  if (task?.type === 'greet' && task.accepted !== false && t.result.per.some(p => p.no === task.target)) void finishTask();
+  return t.result;
+}
+const HOLD_HINT_KEY = 'siang-collector:bond-hold-hint:v1';
+// 還沒用過按住的人，單點時提醒最多 3 次
+function holdHint() {
+  try {
+    const n = Number(localStorage.getItem(HOLD_HINT_KEY)) || 0;
+    if (n >= 3 || !autoSwapOn()) return false;
+    localStorage.setItem(HOLD_HINT_KEY, String(n + 1)); return true;
+  } catch { return false; }
+}
+async function bondAll() {
+  const nos = room.residents();
+  if (!nos.length) return;
+  const { energy, per } = await fillBonds(nos);
   if (!per.length) { toast('今天大家都跟你很親了，明天再來摸摸吧！'); renderAll(); return; }
   per.forEach(({ no }, i) => setTimeout(() => { room.happy(no); room.hearts(no, 7); }, i * 180));
   const total = per.reduce((n, p) => n + p.added, 0);
-  toast(`${per.map(p => CHARACTERS[p.no].name).join('、')} ♡+${total}${energy ? ` · +${energy} 能量` : ''}`);
+  toast(`${per.map(p => CHARACTERS[p.no].name).join('、')} ♡+${total}${energy ? ` · +${energy} 能量` : ''}${holdHint() ? '\n按住 ♡ 不放，會一直換人摸' : ''}`);
   buzz([15, 30, 15]);
   renderAll();
   const ups = per.filter(p => p.up.length).map(({ no, up }) => ({ no, up }));
   if (ups.length) queueBondUps(ups);
   rotateFullResidents(per.map(p => p.no), 1800);
-  const task = state.dino.task;
-  if (task?.type === 'greet' && task.accepted !== false && per.some(p => p.no === task.target)) void finishTask();
 }
-$('bond-all').addEventListener('click', () => { void bondAll(); });
+// 按住 ♡ 連續摸（湘 12/31）：加滿 → 換下一批 → 再加滿，放手、沒人可換、離開首頁就停。每位每天的上限照舊；
+// 「滿了自動換人」關著就只摸首頁這三位。升級的視窗等放手再出來，超過 3 個收成一張。
+const HOLD_MS = 400;
+const waitMs = ms => new Promise(done => setTimeout(done, ms));
+async function startBondHold() {
+  if (bondHold.on || !room.residents().length || overlayOpen()) return;
+  bondHold.on = true; bondHold.stop = false;
+  $('bond-all').classList.add('is-holding');
+  const ups = [], touched = []; let total = 0, energy = 0, ranOut = false;
+  try {
+    for (let round = 0; !bondHold.stop; round++) {
+      const nos = room.residents();
+      const got = await fillBonds(nos);
+      if (!got.per.length) { ranOut = true; break; }
+      energy += got.energy;
+      for (const { no, added, up } of got.per) {
+        total += added; touched.push(no); if (up.length) ups.push({ no, up });
+        room.happy(no); room.hearts(no, 5);
+      }
+      toast(`摸了 ${touched.length} 位 ♡+${total}${energy ? ` · +${energy} 能量` : ''}`);
+      buzz(15); renderResources(); syncBondAll();
+      const beat = round < 3 ? 420 : 260; // 前幾批慢一點看得清楚是誰，之後加快
+      await waitMs(beat);
+      if (bondHold.stop || document.hidden || document.body.dataset.view !== 'home' || overlayOpen()) break;
+      if (!swapFullResidents(got.per.map(p => p.no)).length) { ranOut = true; break; }
+      await waitMs(beat);
+    }
+  } finally {
+    bondHold.on = false;
+    $('bond-all').classList.remove('is-holding');
+    renderAll(); syncBondAll();
+  }
+  if (touched.length) {
+    const end = !ranOut ? '' : autoSwapOn() ? '\n今天能摸的都摸過了' : '\n打開入住安排的「滿了自動換人」，就能一直摸下去';
+    toast(`摸了 ${touched.length} 位 ♡+${total}${energy ? ` · +${energy} 能量` : ''}${end}`);
+    try { localStorage.setItem(HOLD_HINT_KEY, '3'); } catch { /* 存不了就下次再提醒 */ }
+    // 放手時首頁那幾位剛好滿了：照平常的規則換下一批上來
+    if (!ranOut) rotateFullResidents(room.residents().filter(no => touched.includes(no)), 1800);
+  }
+  if (ups.reduce((n, u) => n + u.up.length, 0) > 3) bondQueue.push({ many: ups });
+  else for (const { no, up } of ups) for (const u of up) bondQueue.push({ no, ...u });
+  showNextBondUp(); // 按著的時候別處排進來的也一起出來
+}
+{
+  const btn = $('bond-all'); let timer = 0, held = false;
+  const release = () => { clearTimeout(timer); bondHold.stop = true; };
+  btn.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    held = false; clearTimeout(timer);
+    try { btn.setPointerCapture(e.pointerId); } catch { /* 手指滑開一點也不算放手；抓不到就算了 */ }
+    timer = setTimeout(() => { held = true; void startBondHold(); }, HOLD_MS);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) btn.addEventListener(type, release);
+  window.addEventListener('blur', release);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+  btn.addEventListener('click', e => { if (held && e.detail) { held = false; return; } held = false; if (!bondHold.on) void bondAll(); });
+}
 // 住在首頁的小湘每天 ♡+2
 function tickHomeBond() {
   const residents = room.residents();
