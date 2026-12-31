@@ -13,7 +13,7 @@ export const PHOTOS = 10; // 序章～第八章、尾聲各一張
 export const DUELS = 7, DUELS_A_DAY = 2;
 export const CLAW_DAYS = 10, CLAW_COINS = 5; // 湘 12/29：投滿十天才能看下集，跟她們一起等那四十五天
 
-export const loveOn = () => XIA_LOVE !== true || Boolean(globalThis.__SIANG_TEST__); // 湘給圖、說「上」才開正式服
+export const loveOn = () => XIA_LOVE !== true || Boolean(globalThis.__SIANG_TEST__); // 湘 1/1「第二季可以上ㄌ」
 export const loveReady = (x) => loveOn() && (x.chapter >= 7 || Boolean(globalThis.__SIANG_TEST__)); // 正式服要第一季看完；測試服直接給湘看
 
 const n0 = (v, max = 1e6) => Math.max(0, Math.min(max, Math.floor(Number.isFinite(v) ? v : 0)));

@@ -1,4 +1,4 @@
-// 夏宅第二季（測試服才有）：正式服看不到 → 測試服從序章一路玩到尾聲，每件「玩家做事」真的按一遍，拿滿十張拍立得，相簿收得到、重看得了
+// 夏宅第二季：正式服第一季看完才有、沒有測試按鈕、翻得開 → 測試服從序章一路玩到尾聲，每件「玩家做事」真的按一遍，拿滿十張拍立得，相簿收得到、重看得了
 // 分兩支同時跑，一支不要超過一分鐘：這支演序章～第五章，xia-love-2.cjs 演第六章～尾聲（連相簿、重看）
 // 只要截圖某幾件事：SHOT=/tmp/x ONLY=duel,claw,photo node tests/run.mjs xia-love.cjs（不寫 ONLY 就每件事都拍）
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
@@ -11,12 +11,14 @@ const ctx=await b.newContext({viewport:{width:W,height:780},deviceScaleFactor:Nu
 await ctx.addInitScript(()=>{globalThis.__testGuide=true;globalThis.__xlSpeed=globalThis.__xlSpeed||.3;localStorage.setItem('siang-collector:hello:v1','done');});
 const HOME='http://127.0.0.1:8000/';const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const only=process.env.ONLY?.split(',');const shots=new Set();const shot=async(n)=>{if(!process.env.SHOT||shots.has(n)||(only&&!only.some(o=>n.startsWith(o))))return;shots.add(n);await p.waitForTimeout(250);await p.screenshot({path:`${process.env.SHOT}-${n}.png`});};
-const boot=async(url)=>{await p.goto(HOME+url);await p.waitForTimeout(1000);
-  await p.evaluate(async()=>{const {updateState}=await import('/js/state.js');const x=await import('/js/xia.js');await updateState(s=>{s.seenIntro=true;s.tutorial=null;delete s.xia;x.begin(s);x.ensureXia(s);s.xia.chapter=7;for(const k of Object.keys(s.xia.people))s.xia.people[k]={...s.xia.people[k],joined:true};});});
+const boot=async(url,ch=7)=>{await p.goto(HOME+url);await p.waitForTimeout(1000);
+  await p.evaluate(async(ch)=>{const {updateState}=await import('/js/state.js');const x=await import('/js/xia.js');await updateState(s=>{s.seenIntro=true;s.tutorial=null;delete s.xia;x.begin(s);x.ensureXia(s);s.xia.chapter=ch;for(const k of Object.keys(s.xia.people))s.xia.people[k]={...s.xia.people[k],joined:true};});},ch);
   await p.goto(HOME+url+'#xia');await p.reload();await p.waitForSelector('.xia-tabs,[data-tab]');await p.waitForTimeout(500);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));};
 const tab=(t)=>p.evaluate(t=>[...document.querySelectorAll('#xia-root [data-tab]')].find(b=>b.textContent.includes(t)).click(),t);
-// 正式服：第一季看完也看不到第二季，樣式檔也不載
-await boot('');await tab('起源');await p.waitForTimeout(200);assert.match(await p.textContent('#xia-root'),/第二季之後開/);assert.equal(await p.locator('.xl-panel,[data-love],#xl-css').count(),0,'正式服還沒開');
+// 正式服：第一季還沒看完看不到；看完就有，沒有測試服的按鈕，按下去真的演序章
+await boot('',6);await tab('起源');await p.waitForTimeout(200);assert.equal(await p.locator('.xl-panel,[data-love]').count(),0,'第一季還沒看完');
+await boot('');await tab('起源');await p.waitForSelector('.xl-panel');assert.match(await p.textContent('#xia-root'),/第二季在下面/);assert.equal(await p.locator('[data-love="go"]').count(),1);assert.equal(await p.locator('[data-love="jump"],[data-love="wen"],[data-love="try"]').count(),0,'正式服不能有測試按鈕');assert.doesNotMatch(await p.textContent('.xl-panel'),/測試服/);
+await p.locator('.xl-panel').scrollIntoViewIfNeeded();await shot('panel-live');await p.click('[data-love="go"]');await p.waitForFunction(()=>document.getElementById('chapter-epilogue')?.open);await p.waitForTimeout(900);await shot('live-play');await p.evaluate(()=>document.getElementById('chapter-epilogue').close());await p.waitForTimeout(300);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
 // 測試服
 await boot('?test');await tab('起源');await p.waitForSelector('.xl-panel');await p.locator('.xl-panel').scrollIntoViewIfNeeded();await shot('panel');assert.match(await p.textContent('.xl-panel'),/翻開第二季/);
 const S=()=>p.evaluate(async()=>(await import('/js/state.js')).loadState().xia.love);

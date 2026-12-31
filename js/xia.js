@@ -13,7 +13,7 @@ import { CHARACTERS, EGGS, XIA_EGG } from './eggs.js';
 import { ensureWishEgg } from './wish-egg.js';
 import { candyOf } from './candy.js';
 import { markToday } from './today.js';
-import { ensureLove } from './xia-love-rules.js';
+import { ensureLove, loveReady } from './xia-love-rules.js';
 import { wed } from './xia-wen.js';
 import { ensureMemory } from './xia-memory-rules.js';
 
@@ -300,7 +300,8 @@ export function homeNow(state, now = new Date()) {
   return { started: x.chapter > 0, night, away, family: 1 + brothersIn(x).length, back: doneJobs(x, now).map((j) => j.who),
     eat: away.some((id) => !outOf(x, id, now)), // 有人在家可以叫來吃飯
     free: night && away.length ? [] : brothersIn(x).filter((id) => !jobOf(x, id)), // 可以派出門的哥哥；晚上還沒吃飯就先不催人出門
-    event: !(x.event.date === dayOf(now) && x.event.pick), next: advanceInfo(x).ok };
+    event: !(x.event.date === dayOf(now) && x.event.pick), next: advanceInfo(x).ok,
+    love: loveReady(x) && !x.love?.at }; // 第一季看完、第二季還沒翻開
 }
 
 // ── 個人故事 ──

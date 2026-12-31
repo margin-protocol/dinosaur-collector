@@ -7483,6 +7483,7 @@ function todayItems() {
     else if (xs.free.length) add('adventure', 'xia-job', '派哥哥出門打工', `夏宅，${xs.free.length} 個人在家`, toXia('city'));
     if (xs.next) add('story', 'xia-next', '夏宅可以翻下一章了', '夏宅資金存夠了', toXia('origin'));
     else if (xs.event) add('story', 'xia-event', '今天夏宅有一件小事', '挑一個人去處理', toXia('home'));
+    if (xs.love) add('story', 'xia-love', '翻開《夏宅》第二季', '小湘長大以後，在「起源」最下面', toXia('origin'));
   }
   // 故事
   if (on('ocean') && !$('home-ocean').hidden && $('home-ocean').classList.contains('is-ready')) add('story', 'ocean', '撿今天的瓶中信', '首頁左邊的漂流瓶', () => openOcean());

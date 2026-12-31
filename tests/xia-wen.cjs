@@ -21,6 +21,7 @@ await tab('table');assert.equal(await p.locator('.xia-seat.is-wen').count(),1);a
 await p.evaluate(()=>document.getElementById('chapter-epilogue').close());await p.waitForTimeout(300);assert.match(await p.textContent('.xia-ate'),/聞止水/);
 // 換回夏家
 await homes();await tap('[data-show="4"]');await p.waitForSelector('.xia-room:not(.is-wen)');assert.equal((await state()).home,undefined);await homes();await tap('[data-show="wen"]');await p.waitForSelector('.xia-room.is-wen');
-// 正式服還沒開：同一份存檔也看不到聞家、不會送卡
-if(await p.evaluate(async()=>(await import('/js/eggs.js')).XIA_LOVE)===true){await boot('','end');assert.equal(await p.locator('.xia-room.is-wen').count(),0);await homes();assert.equal(await p.locator('[data-show="wen"]').count(),0);await tab('table');assert.equal(await p.locator('.xia-seat.is-wen').count(),0);}
+// 正式服（1/1 開）：看完婚禮一樣送卡、切得到聞家、餐桌有第八個位子，沒有測試服的按鈕
+await p.evaluate(async()=>{const {updateState}=await import('/js/state.js');await updateState(s=>{delete s.dex['XS-008'];delete s.xia.love.home;});});
+await boot('','end');assert.equal((await state()).card,true,'正式服送 XS-008');await homes();await tap('[data-show="wen"]');await p.waitForSelector('.xia-room.is-wen');assert.equal(await things(),7);await tab('table');assert.equal(await p.locator('.xia-seat.is-wen').count(),1);await tab('origin');assert.equal(await p.locator('[data-love="wen"]').count(),0);
 assert.deepEqual(errs,[]);await b.close();console.log('xia-wen ok');})().catch(e=>{console.error(e);process.exit(1);});

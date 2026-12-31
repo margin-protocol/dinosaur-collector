@@ -59,7 +59,7 @@ for (const id of BROTHERS) for (const k of ['ok', 'no', 'cry', 'back', 'sit']) a
   const frags = [1, 2, 3].map(() => { xia.dispatch(a, 'cheng', 'letters', T(15, 22)); const [r] = xia.collect(a, T(17, 22), () => 0.99); return r.gains.find((g) => g.key === 'frag')?.n || 0; }); assert.deepEqual(frags, [2, 1, 0]);
   a.xia.daily = { date: '2026-12-22', fossils: 12, first: true, candy: true }; assert.deepEqual(xia.ensureXia(a).daily, { date: '2026-12-22', first: true, shelf: false, fossils: 12, energy: 0, badges: 0, frag: 0, candy: 0 }, '測試服以前的存檔'); }
 // 今天的三件事：派人出門算「冒險」、一起吃飯算「照顧」；首頁問得到現在能做什麼
-{ const a = { kitchen: { meals: {} } }; assert.deepEqual(xia.homeNow(a, T(10)), { started: false, night: false, away: [], family: 1, back: [], eat: false, free: [], event: true, next: false }); assert.equal(a.xia, undefined, '只看不存');
+{ const a = { kitchen: { meals: {} } }; assert.deepEqual(xia.homeNow(a, T(10)), { started: false, night: false, away: [], family: 1, back: [], eat: false, free: [], event: true, next: false, love: false }); assert.equal(a.xia, undefined, '只看不存');
   restartToday(a); xia.begin(a, T(10)); assert.deepEqual(xia.homeNow(a, T(10)).free, ['du']); assert.deepEqual(doneToday(a), { care: false, adventure: false, story: false });
   xia.dispatch(a, 'du', 'casino', T(10)); assert.deepEqual(doneToday(a), { care: false, adventure: true, story: false }); { const h = xia.homeNow(a, T(11)); assert.deepEqual([h.free, h.back, h.eat], [[], [], false], '大哥在外面：不催打工，也還不能叫他吃飯'); }
   { const h = xia.homeNow(a, T(18)); assert.deepEqual([h.back, h.eat, h.night, h.away.length, h.family], [['du'], true, true, 1, 2]); }

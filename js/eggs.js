@@ -331,7 +331,7 @@ export function rollHatch(egg) {
 }
 
 export const DICE_OPEN = '2026-12-01T00:00:00+08:00'; // 跟 js/dice.js DICE_OPEN_AT 同一個時間
-export const XIA_LOVE = true; // 夏宅第二季和 XS-008 聞止水：true＝只有測試服；湘說「上」改成 false（js/xia-love-rules.js loveOn 看這裡）
+export const XIA_LOVE = false; // 夏宅第二季：湘 1/1「第二季可以上ㄌ」→ 正式服開放（true＝只有測試服）
 export const XIA_EGG = false; // 湘 12/31 說「上」，正式服開了。 夏宅蛋和 XS-009～023（湘 12/30 選「第一季全收 15 張」）：true＝只有測試服；湘說「上」改成 false（跟 js/xia.js eggOn 共用這一個開關）
 export const TIDE_OPEN = '2027-01-01T00:00:00+08:00'; // 跟 js/tide.js TIDE_OPEN_AT 同一個時間（湘 12/10）：潮汐之下系列 MW-016～023 這時候才在正式服出現
 const CHARACTER_TABLE = {

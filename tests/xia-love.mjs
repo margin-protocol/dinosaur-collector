@@ -31,9 +31,9 @@ assert.deepEqual(R.ensureLove(JSON.parse(JSON.stringify(d))), d);
 const x = { dinner: { date: '2027-02-02', ate: ['you'] }, love: { since: '2027-02-02' } }; assert.ok(R.ateWith(x, 'you')); assert.ok(!R.ateWith(x, 'du')); x.love.since = '2027-02-03'; assert.ok(!R.ateWith(x, 'you'));
 // 壞存檔
 assert.equal(R.ensureLove({ at: '哈', look: NaN, prep: ['du', 'xu'], photos: { 3: 'x', 99: 'y', 1: 5 } }).at, ''); assert.deepEqual(R.ensureLove({ photos: { 3: 'x', 99: 'y', 1: 5 } }).photos, { 3: 'x' });
-// 整理存檔時留著；沒翻開過就沒有這一欄。正式服不開
+// 整理存檔時留著；沒翻開過就沒有這一欄。正式服要第一季看完
 const st = { xia: { love: { at: '2b/duel', look: 7 } } }; xia.ensureXia(st); assert.equal(st.xia.love.at, '2b/duel'); xia.ensureXia(st); assert.equal(st.xia.love.look, 7); const e = {}; xia.ensureXia(e); assert.equal('love' in e.xia, false);
-assert.equal(R.loveReady({ chapter: 7 }), false); globalThis.__SIANG_TEST__ = true; assert.ok(R.loveReady({ chapter: 7 })); 
+assert.equal(R.loveReady({ chapter: 6 }), false); assert.ok(R.loveReady({ chapter: 7 })); assert.equal(xia.homeNow({ xia: { chapter: 7 } }).love, true); assert.equal(xia.homeNow({ xia: { chapter: 6 } }).love, false); assert.equal(xia.homeNow({ xia: { chapter: 7, love: { at: '0/' } } }).love, false); globalThis.__SIANG_TEST__ = true; 
 // 每一場劇場都做得出來
 for (const v of vols) { const acts = v.steps.filter((s) => s.lines); for (const prep of [[], ['lin', 'xu', 'cheng']]) T.loveStory(v, acts, prep); }
 // 小東西：舞台上每一條都真的對得到那一句、圖都在；做事的畫面用到的圖也都在
