@@ -275,6 +275,14 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     if (getState().xia?.chapter && getState().xia.event?.date !== xia.dayOf(now())) void wake(); // 開著的時候過了半夜
   }
 
+  // 按「小湘哭哭」跳出大哭的圖（湘 1/1）：她先哭、哥哥馬上投降，點哪裡都能關；位子在底下已經排好了
+  const CRY_PIC = 'assets/xia/xiang-cry.webp'; let cry = null;
+  function cryPop(id) {
+    const c = CALL_LINES[id]; if (!cry) { cry = document.createElement('dialog'); cry.className = 'xia-crypop'; cry.setAttribute('aria-label', '小湘哭哭'); cry.addEventListener('click', () => cry.close()); document.body.append(cry); }
+    const say = (w, line) => `<p class="${w === 'xiang' ? 'is-me' : ''}"><img src="${PEOPLE[w].face}" alt="${esc(PEOPLE[w].name)}"><span>${esc(line)}</span></p>`;
+    cry.innerHTML = `<div><img class="xia-crypop__pic" src="${CRY_PIC}" width="726" height="900" alt="小湘抱著便當盒，坐在家門口大哭">${say('xiang', c.cry)}${say(id, c.back)}<button type="button">不哭了</button></div>`; if (!cry.open) cry.showModal();
+  }
+
   // 擺設的視窗（湘 12/25「買家具先跳出一個視窗，有家具的立繪，下面寫獲得了什麼、有什麼效果」「讓他們選要放還是不要放」）：
   // 空位 → 圖、效果、價錢，按了才扣化石 → 同一張變成「獲得」，擺上去或先收著。擺好的從這裡收起來。頁面常常整塊重畫，所以視窗放在 body 底下
   let box = null; let boxId = ''; let got = false;
@@ -332,8 +340,8 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     if (b.dataset.love) { await love.click(b); return; }
     if (b.dataset.memory) { await memory.click(b); return; }
     if (b.dataset.who) { who = who === b.dataset.who ? null : b.dataset.who; render(); return; }
-    if (b.dataset.cry) { const id = b.dataset.cry; if (Object.keys(seats).length >= xia.portions(view())) return toast('今天的份數滿了，先空一個位子給他。'); sulk[id] = 'back'; seats[id] = null; render(); return; }
-    if (b.dataset.call) { const id = b.dataset.call; const s = view(); if (id in seats) delete seats[id]; else if (Object.keys(seats).length >= xia.portions(s)) toast(`今天只準備得出 ${xia.portions(s)} 份。`); else if (xia.backtalk(s, id) && !sulk[id]) sulk[id] = 'no'; else if (sulk[id] !== 'no') seats[id] = null; render(); return; }
+    if (b.dataset.cry) { const id = b.dataset.cry; if (Object.keys(seats).length >= xia.portions(view())) return toast('今天的份數滿了，先空一個位子給他。'); sulk[id] = 'back'; seats[id] = null; render(); cryPop(id); return; }
+    if (b.dataset.call) { const id = b.dataset.call; const s = view(); if (id in seats) delete seats[id]; else if (Object.keys(seats).length >= xia.portions(s)) toast(`今天只準備得出 ${xia.portions(s)} 份。`); else if (xia.backtalk(s, id) && !sulk[id]) { sulk[id] = 'no'; new Image().src = CRY_PIC; } else if (sulk[id] !== 'no') seats[id] = null; render(); return; }
     if (b.dataset.chapter) { await play(chapterStory(Number(b.dataset.chapter))); return; }
     if (b.dataset.story) { await play(personalStory(b.dataset.story)); return; }
     if (b.dataset.bond) { await play(bondStory(b.dataset.bond, level())); return; }
