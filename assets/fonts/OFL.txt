@@ -286,3 +286,11 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+Xia Hand (xia-hand-*.woff2)
+===========================
+Subsets, renamed, of the following fonts, all under the SIL Open Font License, Version 1.1 (text above):
+- xiang, du, xu, you, lin, jian, lu: JasonHandwriting 6, 5, 2, 8, 7, 1, 9. Copyright 2022, created by Jason (Yu Ching Sung). https://github.com/jasonhandwriting/JasonHandwriting
+- wen: Copyright (c) 2022, Wang, Li-Yu & Liu, Wei-Chen. https://github.com/Chenyu-otf/chenyuluoyan_thin
+- cheng: Copyright 2025 The Iansui Project Authors. https://github.com/ButTaiwan/iansui

@@ -217,10 +217,16 @@ export function createLove({ view, save, play, toast, render, goTable, now }) {
     }); },
   };
 
+  // 背面的字：誰寫的就用誰的筆跡（字型 css/xia-love.css，改字要重跑 hand-fonts.py）；最後一張是八個人的簽名
+  const HANDS = { 夏湘: 'xiang', 聞止水: 'wen', 杜今朝: 'du', 程不言: 'cheng', 徐汀云: 'xu', 游未遲: 'you', 林晏洄: 'lin', 簡牧陽: 'jian', 陸景舟: 'lu' };
+  const SIGNED = ['杜今朝', '程不言', '徐汀云', '游未遲', '林晏洄', '簡牧陽', '聞止水', '夏湘'];
+  const backOf = (step) => step.by ? `<span class="xl-photo__b xl-hand-${HANDS[step.by]}"><em>${esc(step.back).replace(/去看(?=漂亮)|，這張|，(?=我也)/, '$&\n')}</em><small>${esc(step.by)}</small></span>`
+    : `<span class="xl-photo__b is-signed" role="img" aria-label="${esc(step.back)}">${SIGNED.map((n) => `<b class="xl-hand-${HANDS[n]}">${n}</b>`).join('')}<em class="xl-hand-xiang">這個是你！！</em><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M56 8C40 4 22 12 9 31M8 17l0 15 14-3"/></svg></span>`;
+
   // ── 拍立得 ── 一開始是白的，搖一搖才出來；點一下翻到背面
   async function showPhoto(step, fresh) {
     const n = step.photo; const name = n === 0 ? '序章' : n === 9 ? '尾聲' : `第${'一二三四五六七八'[n - 1]}章`; const box = open(`拍立得・${name}`);
-    const src = lovePhoto(n); const v = lay(box, '', `<button type="button" class="xl-photo${fresh ? ' is-white' : ''}" aria-label="拍立得，點一下翻面"><span class="xl-photo__f"><i style="${picStyle(n)}">${src ? '' : `<em>${esc(step.show)}</em>`}</i>${n === 1 ? `<small>她看了小湘 ${L().look + 12} 次</small>` : ''}</span><span class="xl-photo__b"><em>${esc(step.back)}</em>${step.by ? `<small>${esc(step.by)}</small>` : ''}</span></button>`);
+    const src = lovePhoto(n); const v = lay(box, '', `<button type="button" class="xl-photo${fresh ? ' is-white' : ''}" aria-label="拍立得，點一下翻面"><span class="xl-photo__f"><i style="${picStyle(n)}">${src ? '' : `<em>${esc(step.show)}</em>`}</i>${n === 1 ? `<small>她看了小湘 ${L().look + 12} 次</small>` : ''}</span>${backOf(step)}</button>`);
     const card = v.q('.xl-photo'); await new Promise((res) => { finish = res; let shake = fresh ? 3 : 0;
       const hint = () => { v.foot.innerHTML = shake ? btn(`搖一搖`, 'data-k') : `<p class="xl-ask">點照片可以翻面</p>${btn(fresh ? '收進相簿' : '好', 'data-ok')}`; const k = v.foot.querySelector('[data-k]'); if (k) onTap(k, () => { shake -= 1; card.style.setProperty('--w', shake / 3); card.classList.remove('is-shake'); void card.offsetWidth; card.classList.add('is-shake'); if (!shake) card.classList.remove('is-white'); hint(); }); const o = v.foot.querySelector('[data-ok]'); if (o) onTap(o, () => dlg.close()); };
       onTap(card, () => { if (!shake) card.classList.toggle('is-back'); }); hint(); });

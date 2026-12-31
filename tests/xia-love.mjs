@@ -39,4 +39,9 @@ for (const v of vols) { const acts = v.steps.filter((s) => s.lines); for (const 
 // 小東西：舞台上每一條都真的對得到那一句、圖都在；做事的畫面用到的圖也都在
 for (const [at, line, item] of T.LOVE_SHOW) { const [vid, sid] = at.split(':'); const s = vols.find((v) => v.id === vid)?.steps.find((x) => x.id === sid); assert.ok(s?.lines?.some((l) => l.includes(line)), `${at} 找不到「${line}」`); assert.ok(existsSync(T.loveItem(item)), item); }
 for (const [, k] of JSON.stringify(DO).matchAll(/圖：([a-z0-9-]+)/g)) assert.ok(existsSync(T.loveItem(k)), k);
+// 拍立得背面的手寫字：每個字那個人的字型裡都有（改了字要重跑 hand-fonts.py）、字型檔都在
+{ const css = readFileSync('css/xia-love.css', 'utf8'); const font = {}; for (const [, who, url, range] of css.matchAll(/"Xia Hand (\w+)"; src: url\("\.\.\/(.*?)"\).*?unicode-range: (.*?);/g)) { assert.ok(existsSync(url), url); font[who] = new Set(range.split(', ').map((u) => String.fromCodePoint(parseInt(u.slice(2), 16)))); }
+  const hand = { 夏湘: 'xiang', 聞止水: 'wen', 杜今朝: 'du', 程不言: 'cheng', 徐汀云: 'xu', 游未遲: 'you', 林晏洄: 'lin', 簡牧陽: 'jian', 陸景舟: 'lu' };
+  const has = (by, t) => { for (const c of t) assert.ok(font[hand[by]]?.has(c), `${by}的手寫字少了「${c}」`); };
+  for (const by in hand) has(by, by); has('夏湘', '這個是你！！'); for (const s of vols.flatMap((v) => v.steps)) if (s.back && s.by) has(s.by, s.back); }
 console.log('xia-love ok', n, '句', seen.length, '步');
