@@ -3586,6 +3586,28 @@
         "pudding",
         "redbean"
       ]
+    },
+    {
+      "no": "172",
+      "name": "榴槤小湘",
+      "like": "濃甜",
+      "dislike": "清涼",
+      "secret_combo": [
+        "caramel",
+        "cloud",
+        "tangyuan"
+      ]
+    },
+    {
+      "no": "173",
+      "name": "哈密瓜小湘",
+      "like": "清涼",
+      "dislike": "刺激",
+      "secret_combo": [
+        "milk",
+        "moon",
+        "rainbow"
+      ]
     }
   ]
 }
