@@ -159,9 +159,14 @@ export function createLiveDoll(no, def, holder, onFail = () => {}) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     paint(dt);
   }
-  function play() { cancelAnimationFrame(raf); if (!running || !rig) return; last = performance.now(); raf = requestAnimationFrame(frame); }
+  function play() {
+    cancelAnimationFrame(raf);
+    if (!running || !rig) return;
+    fit(); paint(0); holder.classList.add('is-live');
+    last = performance.now(); raf = requestAnimationFrame(frame);
+  }
   function fail() { if (dead) return; const taken = Boolean(rig); api.destroy(); onFail(taken); }
-  const resize = new ResizeObserver(() => { if (!rig) return; fit(); paint(0); });
+  const resize = new ResizeObserver(() => { if (!running || !rig) return; fit(); paint(0); });
   const api = {
     still: () => def !== AUTO && def.still !== false, // 帶場景的不走路
     smiles: () => def !== AUTO && def.layers.some((l) => l.name === 'eyes_joy'), // 原本就閉著眼的沒有笑臉可以換
@@ -183,7 +188,7 @@ export function createLiveDoll(no, def, holder, onFail = () => {}) {
   (def === AUTO ? autoRig(no, holder.querySelector('img')) : Promise.resolve(def)).then((ready) => { def = ready; return dead ? null : createRig(canvas, def, `assets/rigs/${no}/`); }).then((made) => {
     if (dead) { made?.free(); return; }
     if (!made) { fail(); return; }
-    rig = made; fit(); paint(0); holder.classList.add('is-live'); resize.observe(holder); play();
+    rig = made; resize.observe(holder); play();
   }).catch(fail);
   return api;
 }
