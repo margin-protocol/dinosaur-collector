@@ -67,6 +67,8 @@ let nextRig = Promise.resolve();
 const frame = () => new Promise(done => requestAnimationFrame(done));
 async function createRig(canvas, def, base = '') {
   const imgs = await Promise.all(def.layers.map(l => l.img || new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = base + l.src; })));
+  // WebKit 可能已回報載入完成，貼到第三張畫布時卻仍是透明。解碼完成前保留原圖。
+  await Promise.all(imgs.map(img => img.decode?.()));
   await frame();
   await (nextRig = nextRig.then(frame));
   if (!canvas.isConnected) return null;
