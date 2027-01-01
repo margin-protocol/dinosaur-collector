@@ -51,7 +51,7 @@ export function setupThemes({ onOpen = () => {}, owned = () => new Set(), visibl
   const $ = id => document.getElementById(id);
   const dialog = $('theme-dialog');
   const choices = $('theme-choices');
-  choices.replaceChildren(...THEMES.map(theme => {
+  function makeChoice(theme) {
     const button = document.createElement('button'); button.type = 'button'; button.className = 'theme-choice'; button.dataset.palette = theme.id;
     const art = document.createElement('span'); art.className = 'theme-choice__preview'; art.setAttribute('aria-hidden', 'true');
     art.innerHTML = '<i></i><i></i><i></i><span>SIANG</span>';
@@ -59,10 +59,12 @@ export function setupThemes({ onOpen = () => {}, owned = () => new Set(), visibl
     const caption = document.createElement('small'); caption.textContent = theme.caption;
     const status = document.createElement('span'); status.className = 'theme-choice__state';
     button.append(art, name, caption, status); return button;
-  }));
+  }
   let selected = readTheme();
   function render(message) {
     const theme = applyTheme(selected);
+    // 首頁只需要選到的配色，玩家打開選單才建立各色預覽。
+    if (!choices.firstElementChild) choices.replaceChildren(...THEMES.map(makeChoice));
     const have = owned();
     for (const button of choices.children) {
       button.hidden = !visible(THEMES.find(t => t.id === button.dataset.palette));
@@ -86,6 +88,6 @@ export function setupThemes({ onOpen = () => {}, owned = () => new Set(), visibl
   $('close-themes').addEventListener('click', () => dialog.close());
   $('theme-done').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => { if (!document.querySelector('dialog[open]')) $('open-center').focus({ preventScroll: true }); });
-  addEventListener('storage', event => { if (event.key === THEME_KEY || event.key === null) { selected = readTheme(); render(); } });
-  render();
+  addEventListener('storage', event => { if (event.key === THEME_KEY || event.key === null) { selected = readTheme(); if (dialog.open) render(); else applyTheme(selected); } });
+  applyTheme(selected);
 }

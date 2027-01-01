@@ -44,6 +44,15 @@ const { chromium, webkit } = require('playwright');
       });
     const before = await snapshot();
     assert.ok(before.ids.length > 200);
+    // 首頁不建立尚未打開的主題選單，選到的配色仍須先套好。
+    assert.equal(await page.locator('#theme-choices button').count(), 0);
+    const selected = await page.getAttribute('html', 'data-theme');
+    await page.tap('#open-center');
+    await page.tap('#open-themes');
+    const current = page.locator('#theme-choices [aria-pressed="true"]');
+    assert.equal(await current.count(), 1);
+    assert.equal(await current.getAttribute('data-palette'), selected);
+    await page.tap('#theme-done');
     await page.tap('#open-center');
     await page.locator('#function-center[open]').waitFor();
     let release;

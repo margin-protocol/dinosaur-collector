@@ -11,6 +11,12 @@
 // - GitHub Pages：每次推送所有檔案的 ETag 都會換，問不出來。改拿 GitHub 上這一版每個檔案的指紋來比，一樣的留著。
 // - 只要有一點不確定（連不到、版本對不上、沒有 ETag），就跟以前一樣重抓，不會拿舊檔案湊數。
 const CACHE = 'siang-collector-v3';
+// 每個 Worker 共用一次開啟。只保留 Cache 物件，不保留回應或玩家資料。
+// 版本與待檢清單仍在每次導覽核對，開啟失敗則讓下一次請求重試。
+let opening;
+function openStaticCache() {
+  return opening ||= caches.open(CACHE).catch(error => { opening = null; throw error; });
+}
 const META = '__siang-version__';
 const UNCHECKED = '__siang-unchecked__'; // 換版後還沒跟伺服器確認過的檔案（路徑清單）
 const ASSET_FRESH_MS = 24 * 60 * 60 * 1000;
@@ -51,7 +57,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys.filter(k => /^siang-collector-v\d+$/.test(k) && k !== CACHE).map(k => caches.delete(k)));
-    const cache = await caches.open(CACHE);
+    const cache = await openStaticCache();
     // 全新安裝先確認版本再接手；之前已存在的快取仍由下一次導覽核對，不能直接蓋新版本章。
     if (!(await cache.keys()).length) await checkVersion(cache, self.registration.scope);
     else await dropRefreshed(cache, self.registration.scope);
@@ -156,7 +162,7 @@ async function dropRefreshed(cache, scope, keys) {
 }
 
 async function page(event, request) {
-  const cache = await caches.open(CACHE);
+  const cache = await openStaticCache();
   const key = new URL(request.url); key.search = '';
   const [fresh, verified] = await Promise.all([
     read(key.href, { cache: 'no-cache', credentials: 'same-origin' }, 5500).catch(() => null),
@@ -179,7 +185,7 @@ async function page(event, request) {
 }
 
 async function asset(event, request) {
-  const cache = await caches.open(CACHE);
+  const cache = await openStaticCache();
   // 眨眼圖層的 query 是內容版本，必須完整比對。
   const cached = await cache.match(request);
   if (cached) {
@@ -215,7 +221,7 @@ async function code(event, request) {
   if (checking) await checking;
   if (pages.has(event.clientId) && pages.get(event.clientId) !== generation) return Response.error();
   const started = generation;
-  const cache = await caches.open(CACHE);
+  const cache = await openStaticCache();
   const path = pathOf(request.url);
   const key = new URL(path, self.location.origin).href;
   const cached = await cache.match(key);
@@ -250,7 +256,7 @@ async function code(event, request) {
 
 // 首訪時只收瀏覽器已快取的檔案。版本已建立時只補素材，未核對的程式留待下次導覽驗證。
 async function keepLoaded(urls) {
-  const cache = await caches.open(CACHE);
+  const cache = await openStaticCache();
   const versioned = await cache.match(META);
   const started = generation;
   const pending = [...new Set(urls)];

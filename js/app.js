@@ -1484,7 +1484,7 @@ function renderBadges() {
   if (document.getElementById('wheel-badge')) renderWheelBadge();
 }
 function renderPages() {
-  applyGates(); renderHomeXia(); renderToday();
+  applyGates(); renderToday();
   if (document.getElementById('snap-count')) renderSnap();
   if (document.getElementById('explore')) $('explore').hidden = !(state.hatched > 0 || Boolean(state.dex['001']));
   renderResources();
@@ -1497,6 +1497,7 @@ function renderPages() {
   tutorial.render();
   firstRun.render();
   renderMaxBondResidents();
+  renderHomeXia();
 }
 
 function showView(name, options = {}) {
@@ -1530,7 +1531,7 @@ function showView(name, options = {}) {
   if (name === 'tide') void tideBook?.update();
   if (name === 'incubate') setTimeout(showEggOffer, 60);
   if (name === 'home' && globalThis.__siangBooted) queueRecall(); // 居民記得你：回到首頁再看一次有沒有要說的
-  window.scrollTo(0, 0);
+  if (!options.initial || window.scrollX || window.scrollY) window.scrollTo(0, 0);
   syncRoomActivity();
   if (name === 'wish') {
     renderWishes();
@@ -4493,7 +4494,7 @@ void tickPassive().then(added => { if (added) toast(`你不在的時候，培養
 setInterval(() => { if (!document.hidden) void tickPassive(); }, 60 * 1000);
 // 已經允許過定位的話，打開遊戲時自動感應；只有第一次來到的縣市才會跳出來
 void geoPermission().then(p => { if (p === 'granted') setTimeout(() => { if (!firstRun.quiet()) void explore({ silent: true }); }, 1200); });
-showView(VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home', { replace: true });
+showView(VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home', { replace: true, initial: true });
 if (initialSave.state?.player?.chapterNotes?.length) {
   const notes = initialSave.state.player.chapterNotes;
   toast(notes.length > 1 ? `完成了 ${notes.length} 個章節，已補發章節獎勵並升級為 Lv.${playerLevel(state)}！` : `第 ${notes[0].level} 章完成！獲得${notes[0].reward}，升級為 Lv.${playerLevel(state)}`);

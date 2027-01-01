@@ -9,11 +9,15 @@ function world(origin, files) {
   const github = origin.includes('.github.io'), W = { files, deploy: 1, log: [], offline: false, api: 'ok', cache: new Map() };
   const etag = (path) => (github ? `W/"${(0x6b000000 + W.deploy).toString(16)}-${Buffer.byteLength(files[path]).toString(16)}"` : `"${sha(files[path])}"`);
   const strip = (url) => { const u = new URL(url); return u.origin + u.pathname; };
-  const caches = { open: async () => ({
+  W.opens = 0;
+  const caches = { open: async () => {
+    W.opens++;
+    if (W.failOpen) throw new Error('cache unavailable');
+    return {
     match: async (req, o = {}) => { const url = new URL(req.url || req, origin).href; const hit = W.cache.get(url) || (o.ignoreSearch ? [...W.cache].find(([k]) => strip(k) === strip(url))?.[1] : null); return hit?.clone(); },
     put: async (req, res) => { W.cache.set(new URL(req.url || req, origin).href, res); },
     delete: async (req, o = {}) => { const url = new URL(req.url || req, origin).href; for (const k of [...W.cache.keys()]) if (k === url || (o.ignoreSearch && strip(k) === strip(url))) W.cache.delete(k); },
-    keys: async () => [...W.cache.keys()].map((url) => ({ url })) }), keys: async () => [], delete: async () => {} };
+    keys: async () => [...W.cache.keys()].map((url) => ({ url })) }; }, keys: async () => [], delete: async () => {} };
   const basic = (r) => { Object.defineProperty(r, 'type', { value: 'basic', configurable: true }); r.clone = () => basic(Response.prototype.clone.call(r)); return r; }; // 同網站的回應，複製出來的也是
   const reply = (body, status, headers) => basic(new Response(status === 304 ? null : body, { status, headers }));
   const fetch = async (url, o = {}) => {
@@ -60,6 +64,19 @@ for (const origin of ['https://betweenthepages.pages.dev/', 'https://margin-prot
   await W.open(); W.offline = true; live(W, await W.open()); W.offline = false;
   // 換版後正要抓檔案時斷線：寧可載入失敗（開機守門員會處理），也不能拿舊的混進來
   W.push({ 'js/a.js': 'a3' }); W.wake(); await W.get('./', 'navigate'); W.offline = true; assert.notEqual(await W.get('js/a.js'), 'a2', `${name}：不能給舊的 a.js`); W.offline = false; live(W, await W.open());
+}
+
+// 一次啟動只開一次快取。暫時無法開啟不能把被拒絕的 Promise 留到下次。
+{
+  const W = world('https://betweenthepages.pages.dev/', site());
+  W.wake();
+  W.failOpen = true;
+  await assert.rejects(W.get('./', 'navigate'), /cache unavailable/);
+  W.failOpen = false;
+  assert.equal(await W.get('./', 'navigate'), '<html>');
+  await Promise.all(['js/a.js', 'js/b.js', 'css/c.css'].map(f => W.get(f)));
+  await W.settle();
+  assert.equal(W.opens, 2, '失敗一次，之後共用同一次成功開啟的 Cache');
 }
 
 // GitHub 問不到、或 GitHub 上已經比線上新：整包重抓
