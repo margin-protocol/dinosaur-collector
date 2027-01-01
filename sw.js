@@ -3,7 +3,7 @@
 // 以前每開一次遊戲，一百多個 js/css 都要跟伺服器確認一次、每張圖也在背景再抓一次，一次就四百多個請求。
 // 現在：
 // - 開遊戲（頁面本身）一律拿最新的；同時用一個 HEAD 看 changelog.json 有沒有變（每次推送都會加一筆），
-//   有變才換新的 js/css/資料，接下來載入的就是新版。沒變就全部用快取，一次開遊戲只要兩個請求。
+//   有變才換新的 js/css/資料，接下來載入的就是新版。沒變就沿用已快取的程式。頁面自己的更新監視器另有一個 HEAD。
 // - 圖片和字型（assets/ 底下）快取優先，超過一天才在背景重抓一次。
 // - changelog.json、sw.js 和其他網站（雲端存檔、天氣）不經過這裡。
 // 12/23 換版只重抓有變的檔案：一天會推好幾次，以前每次換版都把兩百個程式檔全部重抓（約 1.8 MB），慢速網路要等將近十秒。
@@ -100,15 +100,31 @@ async function sameOnGitHub(cache, scope, urls, sig) {
   return new Set(same.filter(Boolean));
 }
 
+// 未開過的功能可能在幾小時後才第一次下載。離線開的頁面及被回收後的 Worker
+// 在補檔前要確認線上還是同一版。只有導覽能換版，這裡不能直接呼叫 checkVersion。
+let checkedAt = 0, confirming = null;
+const pages = new Map();
+async function signature(scope) {
+  const res = await read(new URL('changelog.json', scope).href, { method: 'HEAD', cache: 'no-store' }, 4500);
+  return res.ok ? (res.headers.get('etag') || res.headers.get('last-modified') || res.headers.get('content-length')) : null;
+}
+async function canFill(cache, started) {
+  const marker = await cache.match(META);
+  if (!marker) return true; // 初訪尚未建立快取
+  const sig = await (confirming ||= signature(self.registration.scope).finally(() => { confirming = null; }));
+  if (!sig || (await marker.text()) !== sig || started !== generation) return false;
+  checkedAt = Date.now();
+  return true;
+}
+
 // 版本標記：changelog.json 的 ETag／Last-Modified。變了就換掉程式檔（圖片不清）
 async function checkVersion(cache, scope) {
+  checkedAt = 0;
   try {
-    const res = await read(new URL('changelog.json', scope).href, { method: 'HEAD', cache: 'no-store' }, 4500);
-    if (!res.ok) return false;
-    const sig = res.headers.get('etag') || res.headers.get('last-modified') || res.headers.get('content-length') || '';
+    const sig = await signature(scope);
     if (!sig) return false;
     const old = await cache.match(META);
-    if (old && (await old.text()) === sig) return true;
+    if (old && (await old.text()) === sig) { checkedAt = Date.now(); return true; }
     generation++;
     const keys = await cache.keys();
     const urls = keys.map((req) => req.url).filter((u) => !isAsset(new URL(u)));
@@ -120,6 +136,7 @@ async function checkVersion(cache, scope) {
     waiting = Promise.resolve(new Set(github ? [] : [...keep].map(pathOf)));
     await saveUnchecked(cache);
     await cache.put(META, new Response(sig));
+    checkedAt = Date.now();
     return true;
   } catch { return false; }
 }
@@ -145,6 +162,11 @@ async function page(event, request) {
     read(key.href, { cache: 'no-cache', credentials: 'same-origin' }, 5500).catch(() => null),
     checking ||= checkVersion(cache, self.registration.scope).finally(() => { checking = null; }),
   ]);
+  // 不讓另一分頁的導覽換版後，舊分頁再取用已替換的程式。只在記憶體保留近期文件。
+  if (event.resultingClientId) {
+    pages.set(event.resultingClientId, generation);
+    if (pages.size > 64) pages.delete(pages.keys().next().value);
+  }
   const saved = () => cache.match(key.href, { ignoreSearch: true });
   if (!verified) {
     // 版本服務異常時只沿用整套舊版，不能把新 HTML 搭配舊程式。
@@ -191,6 +213,7 @@ async function refresh(cache, request) {
 
 async function code(event, request) {
   if (checking) await checking;
+  if (pages.has(event.clientId) && pages.get(event.clientId) !== generation) return Response.error();
   const started = generation;
   const cache = await caches.open(CACHE);
   const path = pathOf(request.url);
@@ -199,6 +222,8 @@ async function code(event, request) {
   const wait = (await unchecked(cache)).has(path);
   if (started !== generation) return Response.error();
   if (cached && !wait) return cached;
+  const age = Date.now() - checkedAt;
+  if ((!checkedAt || age < 0 || age >= 60000) && !await canFill(cache, started).catch(() => false)) return Response.error();
   // 換版後第一次抓：no-cache 跳過瀏覽器自己的 10 分鐘快取，免得新的 index.html 配到舊的 app.js
   // 12/1：GitHub Pages 的 CDN 剛推完那幾分鐘，有些檔案還會給舊版，新舊混在一起就會開不起來（湘的 iPhone 卡在空白首頁）。
   // 網址後面加上這一版的記號（?v=…），CDN 就一定去拿新的；快取還是用原本的網址存

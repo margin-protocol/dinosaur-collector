@@ -37,7 +37,7 @@ function world(origin, files) {
   };
   // 開一個新的 Service Worker（系統隨時會關掉它，記憶體裡的東西都會不見，只剩快取）
   W.wake = () => { const on = {}, late = []; vm.runInNewContext(SW, { self: { location: new URL(origin), registration: { scope: origin }, addEventListener: (k, f) => { on[k] = f; }, skipWaiting() {}, clients: { claim: async () => {} } }, caches, fetch, Response, Headers, URL, TextEncoder, crypto: globalThis.crypto, AbortSignal, setTimeout: (f) => setTimeout(f, 0), Date, console });
-    W.get = async (path, mode = 'no-cors') => { let out = null; on.fetch({ request: { method: 'GET', url: new URL(path, origin).href, mode, headers: new Headers() }, respondWith: (p) => { out = p; }, waitUntil: (p) => late.push(p) }); if (out === null) return 'bypass'; const r = await out, text = r.status === 0 || r.type === 'error' ? null : await r.clone().text(); return text; };
+    W.get = async (path, mode = 'no-cors') => { let out = null; on.fetch({ resultingClientId: W.tab, clientId: W.tab, request: { method: 'GET', url: new URL(path, origin).href, mode, headers: new Headers() }, respondWith: (p) => { out = p; }, waitUntil: (p) => late.push(p) }); if (out === null) return 'bypass'; const r = await out, text = r.status === 0 || r.type === 'error' ? null : await r.clone().text(); return text; };
     W.tell = async (data) => { on.message({ data, waitUntil: (p) => late.push(p) }); await Promise.all(late.splice(0)); };
     W.settle = async () => { while (late.length) await Promise.all(late.splice(0)); }; };
   W.open = async () => { W.log.length = 0; W.wake(); await W.get('./', 'navigate'); const got = {}; for (const f of Object.keys(files).filter((x) => /\.(js|css)$/.test(x))) got[f] = await W.get(f); await W.settle(); return got; };
@@ -101,7 +101,12 @@ for (const origin of ['https://betweenthepages.pages.dev/', 'https://margin-prot
   W.headError = true;
   assert.equal(await W.get('./','navigate'), '<html>');
   assert.equal(await W.get('js/a.js'), 'a1');
+  W.files['js/lazy.js'] = 'later-v2';
+  assert.equal(await W.get('js/lazy.js'), null, '無法核對版本時，舊頁不能混入新版的延遲模組');
   W.headError = false;
+  W.wake();
+  assert.equal(await W.get('js/lazy.js'), null, 'Worker 被回收後也要先確認版本');
+  assert.equal(await W.get('js/a.js'), 'a1', '延遲載入不能擅自替仍開著的頁面換版');
   live(W, await W.open());
 }
 // 舊分頁慢速載入中的模組，在另一分頁換版後才回來，不能覆蓋新程式。
@@ -118,6 +123,21 @@ for (const origin of ['https://betweenthepages.pages.dev/', 'https://margin-prot
   assert.equal(await late, null);
   await W.settle();
   assert.equal(await W.get('js/late.js'), 'v2');
+}
+// 一個仍留在首頁的舊分頁不能在另一分頁換版後才開始讀取新的劇情。
+{
+  const W = world('https://betweenthepages.pages.dev/', site());
+  W.tab = 'earlier';
+  await W.open();
+  W.push({ 'js/a.js': 'a2', 'js/late.js': 'new' });
+  W.tab = 'later';
+  await W.get('./', 'navigate');
+  assert.equal(await W.get('js/late.js'), 'new');
+  await W.settle();
+  W.tab = 'earlier';
+  assert.equal(await W.get('js/late.js'), null);
+  await W.get('./', 'navigate');
+  assert.equal(await W.get('js/late.js'), 'new');
 }
 // 表情設定跟著程式版本核對，表情圖跟著自己的內容指紋，換版不能把舊眼睛貼到新版立繪。
 {
