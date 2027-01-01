@@ -1,0 +1,13 @@
+version,device,profile,trial,stage,boot,ready,lcp,ttfb,n,kb,allN,allKB,hit,js,task,heap,tbt,dex,reads,worker
+after,Pixel5,full,1,cold,4305,4785,5008,130,205,2585,213,2756,0,272,5083,7.3,2228,290,6,False
+after,Pixel5,full,1,second,7194,7502,7240,144,51,884,52,884,159,464,6710,6.9,2917,290,6,True
+after,Pixel5,full,1,warm,5463,5649,5436,158,3,30,3,30,207,338,5175,7.2,2346,290,6,True
+after,Pixel5,full,2,cold,4941,5442,5908,175,204,2575,212,2650,1,194,5450,8,2467,290,6,False
+after,Pixel5,full,2,second,3642,3818,3712,173,51,884,52,884,159,247,3704,8.1,812,290,6,True
+after,Pixel5,full,2,warm,3812,4069,3736,194,3,30,3,30,206,210,3761,9,787,290,6,True
+after,Pixel5,full,3,cold,6396,6648,6908,121,206,2618,214,2790,0,265,6291,7.9,3032,290,6,False
+after,Pixel5,full,3,second,4430,5048,4920,248,50,851,51,851,160,215,4317,8,1396,290,6,True
+after,Pixel5,full,3,warm,3404,3674,3456,217,3,30,3,30,207,224,3288,8.8,810,290,6,True
+after,iPhone13,full,1,cold,2964,4856,5724,136,220,3010,222,3133,0,,,,,290,6,False
+after,iPhone13,full,1,second,3516,5281,4052,106,165,1196,166,1196,44,,,,,290,6,True
+after,iPhone13,full,1,warm,2700,4356,5228,109,5,38,6,38,204,,,,,290,6,True

@@ -1,0 +1,5 @@
+path,method,start_ms,end_ms,status,body_bytes,before_ready
+index.html,GET,72,187,200,29698,1
+changelog.json,HEAD,76,166,200,0,1
+changelog.json,HEAD,3666,3757,200,0,1
+changelog.json,GET,5991,6164,200,105668,0
