@@ -1,4 +1,4 @@
-// 大哥的記憶修復（測試服才有）：正式服看不到 → 測試服從大廳那扇門進去，看開場（中途離開再接）、拿碎片、拼九片（拖過去和點格子兩種）、看回憶、擺進房間，一路到小豬
+// 大哥的記憶修復：正式服 1/17 前看不到、開著跨過零點就有、沒有測試按鈕 → 測試服從大廳那扇門進去，看開場（中途離開再接）、拿碎片、拼九片（拖過去和點格子兩種）、看回憶、擺進房間，一路到小豬
 // 截圖：SHOT=/tmp/x W=390 DPR=2 node tests/run.mjs xia-memory.cjs
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const ROOT=path.join(__dirname,'..');
@@ -21,7 +21,13 @@ const until=async(f,why)=>{let m;for(let i=0;i<60;i++){m=await M();if(m&&f(m))re
 const epi=()=>p.waitForFunction(()=>document.getElementById('chapter-epilogue').open);const shut=()=>p.waitForFunction(()=>!document.getElementById('chapter-epilogue').open);
 // 演到底：直接跳到最後一句再按一下
 const toEnd=async()=>{await epi();await p.evaluate(async()=>{const s=document.querySelector('.epi__stage');for(let i=0;i<3000&&document.getElementById('chapter-epilogue').open;i++){s.click();if(i%60===59)await new Promise(r=>setTimeout(r));}});await shut();await p.waitForTimeout(150);};
+// 正式服：撥到 1/16 23:59 還沒有，開著遊戲跨過零點換個分頁就有，樣式檔也載了；公告同一時間才出現
+await p.addInitScript(()=>{const D=Date,t=localStorage.getItem('__t');if(!t)return;const off=D.parse(t)-D.now();globalThis.__off=off;globalThis.Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+globalThis.__off);}static now(){return D.now()+globalThis.__off;}};});
+await p.goto(HOME);await p.evaluate(()=>localStorage.setItem('__t','2027-01-16T23:50:00+08:00'));
 await boot('');assert.equal(await p.locator('.xm-door,[data-memory],#xm-css').count(),0,'正式服還沒開');
+await p.evaluate(()=>{globalThis.__off+=15*60e3;});await tab('起源');await p.waitForSelector('.xm-panel');assert.equal(await p.locator('#xm-css').count(),1);await tab('家宅');await p.waitForSelector('.xm-door');
+await hit('.xm-door');await p.waitForSelector('dialog.xm[open]');assert.doesNotMatch(await T('dialog.xm'),/測試服/);assert.equal(await p.locator('dialog.xm [data-m="jump"],dialog.xm [data-m="free"]').count(),0);await shot('live');await hit('dialog.xm [data-m="close"]');
+await p.evaluate(()=>localStorage.removeItem('__t'));
 await boot('?test');await p.waitForSelector('.xm-door');await shot('door');await tab('起源');await p.locator('.xm-panel').scrollIntoViewIfNeeded();await shot('panel');
 await hit('.xm-panel [data-memory]');await p.waitForSelector('dialog.xm[open]');await shot('room0');
 // 開場看到一半先離開，回來從同一幕接

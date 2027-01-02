@@ -1,4 +1,4 @@
-// 大哥的記憶修復：碎片一天最多兩包、三包才能拼、一段一段往下走、小豬最後才擺、存檔洗得乾淨、台詞和圖都接得到、正式服不開
+// 大哥的記憶修復：碎片一天最多兩包、三包才能拼、一段一段往下走、小豬最後才擺、存檔洗得乾淨、台詞和圖都接得到、正式服 1/17 00:00 才開
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import * as R from '../js/xia-memory-rules.js';
@@ -24,7 +24,8 @@ for (const k of ['foil', 'promise', 'seat', 'pig']) { for (let i = 0; i < 3; i++
 assert.equal(m.at, 'ending'); assert.ok(!m.hung.pig, '小豬要等尾聲'); assert.equal(R.watched(m, 3, 3, 't'), 'pig'); assert.equal(m.at, 'end'); assert.deepEqual(Object.keys(m.hung), R.KEEPS); assert.equal(R.watched(m, 9, 9), '');
 assert.deepEqual(R.ensureMemory(JSON.parse(JSON.stringify(m))), m); assert.deepEqual(R.ensureMemory({ at: '哈', act: NaN, packs: 99, solved: 1, hung: { key: 1, foil: 'a', no: 'b' } }), { at: 'intro', act: 0, packs: 3, solved: true, job: '', meal: '', hung: { foil: 'a' } });
 const st = { xia: { memory: { at: 'seat', act: 5, packs: 3, solved: true } } }; xia.ensureXia(st); xia.ensureXia(st); assert.equal(st.xia.memory.act, 5); const e = {}; xia.ensureXia(e); assert.ok(!('memory' in e.xia));
-assert.equal(R.memoryReady({ chapter: 7 }), false); globalThis.__SIANG_TEST__ = true; assert.ok(R.memoryReady({ chapter: 7 }));
+const before = Date.parse('2027-01-16T23:59:59+08:00'), open = Date.parse('2027-01-17T00:00:00+08:00'); assert.equal(R.memoryReady({ chapter: 7 }, before), false); assert.ok(R.memoryReady({ chapter: 7 }, open)); assert.equal(R.memoryReady({ chapter: 6 }, open), false);
+assert.equal(xia.homeNow({ xia: { chapter: 7 } }, new Date(before)).memory, false); assert.equal(xia.homeNow({ xia: { chapter: 7 } }, new Date(open)).memory, true); assert.equal(xia.homeNow({ xia: { chapter: 7, memory: { at: 'key' } } }, new Date(open)).memory, false); globalThis.__SIANG_TEST__ = true; assert.ok(R.memoryReady({ chapter: 7 }));
 // 劇場：每一段都演得出來；onAct 照幕數走，演到最後一句才算看完；包廂和大哥的兩套立繪接對
 for (const [t, acts] of [['intro', D.intro.acts], ...D.items.map((i) => [i.id, i.acts]), ['ending', D.ending.acts]]) for (const from of [0, acts.length - 1]) {
   const got = []; const ep = epilogueFor(memoryStory({ title: t, sub: 's', acts, from, noChair: (k) => t === 'seat' && k < 7, onAct: (k) => got.push(k) })); const b = resolveBeats(ep); assert.equal(b.filter((v) => v.kind === 'card').length, acts.length - from); b.forEach((_, i) => ep.onBeat(i));

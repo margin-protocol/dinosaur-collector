@@ -22,16 +22,17 @@ export function createMemory({ view, save, play, toast, render, goTab, now }) {
   const today = () => dayOf(now()); const M = () => view().memory || R.ensureMemory(null);
   let data = null; const load = async () => (data ||= (await import('./xia-memory-du.js')).MEMORY_DU);
   let dlg = null; let busy = false;
-  if (R.memoryOn() && !document.getElementById('xm-css')) document.head.insertAdjacentHTML('beforeend', '<link id="xm-css" rel="stylesheet" href="css/xia-memory.css">');
+  const css = () => { if (!document.getElementById('xm-css')) document.head.insertAdjacentHTML('beforeend', '<link id="xm-css" rel="stylesheet" href="css/xia-memory.css">'); }; // 開著遊戲跨過 1/17 也載得到
+  if (R.memoryOn()) css();
   // 存檔忙的時候等一下再存一次，才不會漏掉看到哪一幕
   async function write(fn) { for (let i = 0; i < 100; i++) { const t = await save((st) => { const x = st.xia; x.memory = R.ensureMemory(x.memory); return { ok: true, r: fn(x.memory, x) }; }); if (t) return t.result?.r; await new Promise((r) => setTimeout(r, 60)); } return null; }
 
   // ── 起源分頁、Lv.4 大廳的門 ──
   function panel(s) {
-    if (!R.memoryReady(s)) return ''; const m = s.memory || R.ensureMemory(null); const n = Object.keys(m.hung).length;
+    if (!R.memoryReady(s)) return ''; css(); const m = s.memory || R.ensureMemory(null); const n = Object.keys(m.hung).length;
     return `<section class="xia-panel xm-panel"><h2>記憶修復 <span>${n}／5</span></h2><p class="xia-note">《大哥的抽屜》　大哥生日快到了。小湘在他抽屜裡找到幾樣舊東西，問他是什麼，他都說忘記丟的。</p><button type="button" class="xia-primary" data-memory="open">${m.at === 'end' ? '去大哥的房間坐坐' : m.at === 'intro' && !m.act ? '敲大哥的門' : '去大哥的房間'}</button></section>`;
   }
-  const door = (s) => (R.memoryReady(s) ? '<button type="button" class="xm-door" data-memory="open"><i aria-hidden="true">🚪</i>大哥的房間</button>' : '');
+  const door = (s) => (R.memoryReady(s) ? (css(), '<button type="button" class="xm-door" data-memory="open"><i aria-hidden="true">🚪</i>大哥的房間</button>') : '');
 
   // ── 大哥的房間 ──
   async function open() {

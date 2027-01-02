@@ -5,8 +5,9 @@ import { BROTHERS } from './xia-data.js';
 export const KEEPS = ['key', 'foil', 'promise', 'seat', 'pig'];
 export const PACKS = 3; // 一樣三包；每天大哥打工一包、全家吃晚餐一包
 export const OPENS = '2027-01-17';
-export const memoryOn = () => Boolean(globalThis.__SIANG_TEST__); // 湘說「上」才開正式服（到時候改成看日期 OPENS）
-export const memoryReady = (x) => memoryOn() && (x.chapter >= 7 || Boolean(globalThis.__SIANG_TEST__)); // 正式服要第一季看完
+const OPENS_MS = Date.parse(`${OPENS}T00:00:00+08:00`);
+export const memoryOn = (now = Date.now()) => Number(now) >= OPENS_MS || Boolean(globalThis.__SIANG_TEST__); // 湘 1/2「上」→ 大哥生日 1/17 00:00（台灣）正式服自己開
+export const memoryReady = (x, now = Date.now()) => memoryOn(now) && (x.chapter >= 7 || Boolean(globalThis.__SIANG_TEST__)); // 正式服要第一季看完
 const PLACES = ['intro', ...KEEPS, 'ending', 'end'];
 const n0 = (v, max) => Math.max(0, Math.min(max, Math.floor(Number.isFinite(v) ? v : 0)));
 const str = (v) => (typeof v === 'string' ? v : '');

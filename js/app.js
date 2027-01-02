@@ -7618,6 +7618,7 @@ function todayItems() {
     else if (xs.free.length) add('adventure', 'xia-job', '派哥哥出門打工', `夏宅，${xs.free.length} 個人在家`, toXia('city'));
     if (xs.next) add('story', 'xia-next', '夏宅可以翻下一章了', '夏宅資金存夠了', toXia('origin'));
     else if (xs.event) add('story', 'xia-event', '今天夏宅有一件小事', '挑一個人去處理', toXia('home'));
+    if (xs.memory) add('story', 'xia-memory', '敲敲大哥的門', '夏宅，在「起源」下面，他抽屜裡有幾樣舊東西', toXia('origin'));
     if (xs.love) add('story', 'xia-love', '翻開《夏宅》第二季', '小湘長大以後，在「起源」最下面', toXia('origin'));
   }
   // 故事

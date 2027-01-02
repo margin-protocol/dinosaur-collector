@@ -15,7 +15,7 @@ import { candyOf } from './candy.js';
 import { markToday } from './today.js';
 import { ensureLove, loveReady } from './xia-love-rules.js';
 import { wed } from './xia-wen.js';
-import { ensureMemory } from './xia-memory-rules.js';
+import { ensureMemory, memoryReady } from './xia-memory-rules.js';
 
 export const xiaOn = () => true; // 湘 12/24 說「上」：正式服開放
 // 打工副獎放進哪裡（名字和每天上限在 xia-data.js）
@@ -301,7 +301,8 @@ export function homeNow(state, now = new Date()) {
     eat: away.some((id) => !outOf(x, id, now)), // 有人在家可以叫來吃飯
     free: night && away.length ? [] : brothersIn(x).filter((id) => !jobOf(x, id)), // 可以派出門的哥哥；晚上還沒吃飯就先不催人出門
     event: !(x.event.date === dayOf(now) && x.event.pick), next: advanceInfo(x).ok,
-    love: loveReady(x) && !x.love?.at }; // 第一季看完、第二季還沒翻開
+    love: loveReady(x) && !x.love?.at, // 第一季看完、第二季還沒翻開
+    memory: memoryReady(x, now) && !x.memory }; // 大哥的記憶修復開了（1/17）、還沒進去過
 }
 
 // ── 個人故事 ──
