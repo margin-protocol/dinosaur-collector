@@ -19,7 +19,7 @@ const lineHtml = (l) => { if (l.startsWith('圖：')) return itemHtml(l.slice(2)
   const a = ADULT_ART[p.name]; return `<p class="xl-say">${a ? face(p.name) : ''}<span><b>${esc(p.name)}</b>${esc(p.text)}</span></p>`; };
 const btn = (t, attrs = '', cls = '') => `<button type="button" class="xl-btn${cls ? ` ${cls}` : ''}" ${attrs}>${t}</button>`;
 
-export function createLove({ view, save, play, toast, render, goTable, now }) {
+export function createLove({ view, save, play, toast, render, goTable, now, fold }) {
   const today = () => dayOf(now()); const L = () => view().love || R.ensureLove(null);
   const write = (fn) => save((st) => { const x = st.xia; x.love = R.ensureLove(x.love); fn(x.love, x); return { ok: true }; });
   let going = false;
@@ -30,10 +30,10 @@ export function createLove({ view, save, play, toast, render, goTable, now }) {
     if (!R.loveReady(s)) return ''; const l = s.love || R.ensureLove(null); const at = R.volIndex(l); const v = R.VOLS[at];
     const rows = R.VOLS.slice(0, at + 1).map((x, i) => { const seen = i < at; return `<li class="${seen ? 'is-seen' : i === at ? 'is-next' : ''}"><b>${x.no}${x.part ? `（${x.part}）` : ''}</b><span>${esc(x.title)}</span>${seen ? `<button type="button" class="xia-text" data-love="replay" data-vol="${x.id}">重看</button>` : ''}</li>`; }).join('');
     const wait = l.at && v ? waitText(l) : '';
-    return `<section class="xia-panel xl-panel"><h2>第二季 <span>${Math.min(at, R.VOLS.length)}／${R.VOLS.length}</span></h2><p class="xia-note">《${R.LOVE_TITLE}》　小湘二十六歲，看到了一張照片。</p>
+    return fold('love', '第二季', `${Math.min(at, R.VOLS.length)}／${R.VOLS.length}`, l.at !== 'end', `<p class="xia-note">《${R.LOVE_TITLE}》　小湘二十六歲，看到了一張照片。</p>
       ${v ? `<button type="button" class="xia-primary" data-love="go">${l.at ? '接著看' : '翻開第二季'}</button>${wait ? `<p class="xia-note">${wait}</p>` : ''}` : '<p class="xia-note">第二季看完了。第三季《第七席》，就從那鍋湯開始。</p>'}
       <ol class="xia-chapters">${rows}</ol>${at < R.VOLS.length - 1 ? `<p class="xia-note">後面還有 ${R.VOLS.length - 1 - at} 集。</p>` : ''}
-      ${TEST() ? `<details class="xl-peek"><summary>直接看（測試服才有）</summary><div><button type="button" class="xia-text" data-love="wen">直接到全部看完：聞家、聞止水的卡、第八張椅子</button>${R.VOLS.map((x) => `<button type="button" class="xia-text" data-love="jump" data-vol="${x.id}">從${x.no}${x.part}開始</button>`).join('')}${Object.keys(DO).map((k) => `<button type="button" class="xia-text" data-love="try" data-do="${k}">${esc(DO[k].title)}</button>`).join('')}</div></details>` : ''}</section>`;
+      ${TEST() ? `<details class="xl-peek"><summary>直接看（測試服才有）</summary><div><button type="button" class="xia-text" data-love="wen">直接到全部看完：聞家、聞止水的卡、第八張椅子</button>${R.VOLS.map((x) => `<button type="button" class="xia-text" data-love="jump" data-vol="${x.id}">從${x.no}${x.part}開始</button>`).join('')}${Object.keys(DO).map((k) => `<button type="button" class="xia-text" data-love="try" data-do="${k}">${esc(DO[k].title)}</button>`).join('')}</div></details>` : ''}`, 'xl-panel');
   }
   function waitText(l) {
     const k = l.at.split('/')[1]; if (k === 'duel' && !R.duelLeft(l, today())) return `今天談完兩場了，明天再談。（${l.duel.n}／${R.DUELS}）`;

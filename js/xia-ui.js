@@ -25,13 +25,20 @@ const decorPic = (id, lv) => (isPhoto(id, lv) ? `assets/xia/photo-${id}-${lv}.we
 const TABS = [['home', '家宅'], ['origin', '起源'], ['city', '棲川'], ['table', '餐桌'], ['album', '相簿']];
 const left = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60); return h ? `${h} 小時 ${m} 分` : m ? `${m} 分 ${s % 60} 秒` : `${s} 秒`; };
 
+// 「起源」的章節可以收合（湘 1/3 選 A 整季收合）：點標題收起／打開。沒動過的照 open（看完的收著、正在看的打開），動過的這台裝置記得
+const FOLD_KEY = 'siang-collector:xia-fold:v1';
+const folds = () => { try { return JSON.parse(localStorage.getItem(FOLD_KEY)) || {}; } catch { return {}; } };
+const fold = (key, title, count, open, body, cls = '') => { const mine = folds()[key]; const on = typeof mine === 'boolean' ? mine : open;
+  return `<section class="xia-panel xia-fold ${cls}"><h2><button type="button" data-fold="${key}" aria-expanded="${on}">${title}<span>${count}</span><i aria-hidden="true"></i></button></h2><div class="xia-fold__body"${on ? '' : ' hidden'}>${body}</div></section>`; };
+function toggleFold(b) { const on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); b.closest('.xia-fold').querySelector('.xia-fold__body').hidden = !on; try { localStorage.setItem(FOLD_KEY, JSON.stringify({ ...folds(), [b.dataset.fold]: on })); } catch { /* 存不了就這次有效 */ } }
+
 export function createXiaBook({ root, getState, update, playTheater = (id, done) => done(), toast = () => {}, onBegin = () => {}, speed = 1, now = () => new Date() }) {
   const play = (id) => new Promise((res) => (id ? playTheater(id, res) : res()));
   let tab = 'home'; let who = null; let arrange = false; let seats = {}; let sulk = {}; let busy = false; let timer = null;
   async function save(fn) { if (busy) return null; busy = true; try { return await update(fn); } finally { busy = false; } }
   const resultOf = (t, key) => t?.result?.[key]; // updateState 回 { state, result }
   const view = () => xia.ensureXia({ xia: structuredClone(getState().xia || {}) }); // 只拿來看，不會動到存檔
-  const love = createLove({ view, save: (fn) => save(fn), play, toast, render: () => render(), goTable: () => { tab = 'table'; render(); }, now }); // 第二季
+  const love = createLove({ view, save: (fn) => save(fn), play, toast, render: () => render(), goTable: () => { tab = 'table'; render(); }, now, fold }); // 第二季
   const memory = createMemory({ view, save: (fn) => save(fn), play, toast, render: () => render(), goTab: (k) => { tab = k; render(); root.querySelector('.xia-tabs')?.scrollIntoView({ block: 'start' }); }, now }); // 大哥的記憶修復
   const level = () => xia.shownLevel(view()); // 展示的是哪一間家：點擺設播的那一段、劇場的背景都跟著它
 
@@ -193,14 +200,14 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
 
   function originTab(s) {
     const info = xia.advanceInfo(s); const ch = info.ch;
-    return `<section class="xia-panel"><h2>童年篇 <span>${s.chapter}／${CHAPTERS.length}</span></h2>
-      <ol class="xia-chapters"><li class="is-seen"><b>前導</b><span>八席</span><button type="button" class="xia-text" data-act="replay-prologue">重看</button></li>${CHAPTERS.map((c) => { const seen = s.chapter >= c.n; return `<li class="${seen ? 'is-seen' : c === ch ? 'is-next' : ''}"><b>第 ${c.n} 章</b><span>${seen ? esc(c.title) : '・・・'}</span>${seen ? `<button type="button" class="xia-text" data-chapter="${c.n}">重看</button>` : c.who ? `<small>${esc(PEOPLE[c.who].short)}回家</small>` : '<small>季終</small>'}</li>`; }).join('')}</ol>
+    const told = BROTHERS.filter((b) => s.people[b]?.joined && xia.storyOpen(s, b)).length;
+    return `${fold('child', '童年篇', `${s.chapter}／${CHAPTERS.length}`, Boolean(ch), `<ol class="xia-chapters"><li class="is-seen"><b>前導</b><span>八席</span><button type="button" class="xia-text" data-act="replay-prologue">重看</button></li>${CHAPTERS.map((c) => { const seen = s.chapter >= c.n; return `<li class="${seen ? 'is-seen' : c === ch ? 'is-next' : ''}"><b>第 ${c.n} 章</b><span>${seen ? esc(c.title) : '・・・'}</span>${seen ? `<button type="button" class="xia-text" data-chapter="${c.n}">重看</button>` : c.who ? `<small>${esc(PEOPLE[c.who].short)}回家</small>` : '<small>季終</small>'}</li>`; }).join('')}</ol>
       ${ch ? `<div class="xia-next"><p>下一章要存到 <b>${ch.cost}</b> 夏宅資金（現在 ${s.fund}）</p><span class="xia-bar is-gold"><i style="width:${Math.min(100, Math.round(s.fund / ch.cost * 100))}%"></i></span>
-        <button type="button" class="xia-primary" data-act="advance" ${info.ok ? '' : 'disabled'}>${info.ok ? `翻開第 ${ch.n} 章` : esc(info.why)}</button></div>` : '<p class="xia-note">童年篇看完了。第二季在下面。</p>'}</section>${memory.panel(s)}${love.panel(s)}
-      <section class="xia-panel"><h2>他們的過去</h2><p class="xia-note">跟哥哥一起吃 ${STORY_MEALS} 次晚餐，他才會說起自己的事。</p>
+        <button type="button" class="xia-primary" data-act="advance" ${info.ok ? '' : 'disabled'}>${info.ok ? `翻開第 ${ch.n} 章` : esc(info.why)}</button></div>` : '<p class="xia-note">童年篇看完了。第二季在下面。</p>'}`)}${memory.panel(s)}${love.panel(s)}
+      ${fold('past', '他們的過去', `${told}／${BROTHERS.length}`, Boolean(ch), `<p class="xia-note">跟哥哥一起吃 ${STORY_MEALS} 次晚餐，他才會說起自己的事。</p>
         <div class="xia-stories">${BROTHERS.filter((b) => s.people[b]?.joined).map((b) => { const open = xia.storyOpen(s, b); return `<button type="button" class="xia-story${open ? ' is-on' : ''}" ${open ? `data-story="${b}"` : 'disabled'}><img src="${PEOPLE[b].face}" alt=""><span><b>${esc(PEOPLE[b].name)}</b><small>${open ? `《${esc(STORIES[b].title)}》` : `一起吃飯 ${s.people[b].meals}／${STORY_MEALS}`}</small></span></button>`; }).join('')}</div>
         <h3>羈絆滿 ${xia.BOND_CARD} 的那天</h3><p class="xia-note">一起吃飯、交給他家裡的事，羈絆都會增加。滿 ${xia.BOND_CARD}，他的卡片會進圖鑑。</p>
-        <div class="xia-stories">${xia.brothersIn(s).map((b) => { const open = xia.bondFull(s, b); return `<button type="button" class="xia-story${open ? ' is-on' : ''}" ${open ? `data-bond="${b}"` : 'disabled'}><img src="${PEOPLE[b].face}" alt=""><span><b>${esc(PEOPLE[b].name)}</b><small>${open ? `《${esc(BOND_SCENES[b].title)}》` : `羈絆 ${s.people[b].bond}／${xia.BOND_CARD}`}</small></span></button>`; }).join('')}</div></section>${peekPanel(s)}`;
+        <div class="xia-stories">${xia.brothersIn(s).map((b) => { const open = xia.bondFull(s, b); return `<button type="button" class="xia-story${open ? ' is-on' : ''}" ${open ? `data-bond="${b}"` : 'disabled'}><img src="${PEOPLE[b].face}" alt=""><span><b>${esc(PEOPLE[b].name)}</b><small>${open ? `《${esc(BOND_SCENES[b].title)}》` : `羈絆 ${s.people[b].bond}／${xia.BOND_CARD}`}</small></span></button>`; }).join('')}</div>`)}${peekPanel(s)}`;
   }
 
   // 這份工今天還帶得回什麼：拿滿的寫拿滿了；碎片寫手上有幾片
@@ -366,6 +373,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
     }
     if (b.dataset.peekJob) { const j = JOBS[b.dataset.peekJob]; await play(jobStory([{ job: b.dataset.peekJob, who: j.best, fund: KINDS[j.kind].fund[1], gains: [], full: [], accident: false }])); return; }
     if (b.dataset.decorSee && !arrange) { await play(decorStory(b.dataset.decorSee, level())); return; }
+    if (b.dataset.fold) { toggleFold(b); return; }
     if (b.dataset.decor || b.dataset.decorSee) { openBox(b.dataset.decor || labelNear(e) || b.dataset.decorSee); return; }
     if (b.dataset.job) {
       const t = await save((st) => ({ r: xia.dispatch(st, who, b.dataset.job, now(), speed) })); const r = resultOf(t, 'r');
