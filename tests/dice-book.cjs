@@ -15,7 +15,7 @@ assert.deepEqual(live,{dragon:true,pool:11,ord:true,hidden:false}); // 封面八
 // 測試服
 await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(900);
 if(await p.isVisible('#intro-ok'))await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
-assert.equal(await p.evaluate(()=>document.getElementById('open-dice').hidden),false,'測試服有入口');
+assert.equal(await p.evaluate(()=>document.getElementById('open-dice').hidden),true,'潮汐之下開了，手記就收起第一本');
 await p.evaluate(()=>document.getElementById('open-dice').click());await p.locator('#dice-root:not(:empty)').waitFor();
 assert.match(await p.textContent('#dice-root'),/骰命之書《以龍之名》/);
 assert.equal(await p.locator('#dice-root .dice-page.is-seen').count(),0);

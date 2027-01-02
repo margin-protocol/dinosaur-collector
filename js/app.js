@@ -1464,7 +1464,7 @@ const shownView = () => document.body.dataset.view;
 // 畫面分兩段畫：先入口和小紅點，再頁面內容。平常一次畫完；開機時兩段中間讓瀏覽器喘口氣（12/23）
 function renderAll() { renderBadges(); renderPages(); }
 function renderBadges() {
-  if ($('open-dice')) $('open-dice').hidden = !diceOn(state);
+  if ($('open-dice')) $('open-dice').hidden = !diceOn(state) || tideOn(); // 手記只放現在這一本（湘 12/31）：潮汐之下開了就收起《以龍之名》，要回顧從首頁骰命鍵 openDiceShelf 進
   if ($('home-dice')) $('home-dice').hidden = !diceOn(state) && !tideOn();
   if (typeof renderHomeSudoku === 'function') try { renderHomeSudoku(); } catch {}
   if ($('home-ribbon')) { $('home-ribbon').hidden = !(state.seenIntro && ribbon.ribbonOn()); $('ribbon-badge').hidden = ribbon.hasKeepsake(state); }
