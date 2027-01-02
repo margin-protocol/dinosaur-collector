@@ -634,7 +634,9 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .photo-dialog { width:min(100vw - 16px, 520px); max-height:96vh; overflow:auto; padding:16px 16px 20px; }
 .photo-hint,.photo-tip,.photo-status,.photo-result-note { margin:6px 0; font:12px/1.7 var(--font-display); color:var(--pearl); text-align:center; }
 .photo-status:empty,.photo-result-note:empty { display:none; }
-.photo-pick-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px; }
+.photo-pick-list { margin-top:10px; }
+.photo-pick-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:6px 0 12px; }
+.photo-pick-grid[hidden] { display:none; }
 .photo-pick-item { display:grid; gap:4px; justify-items:center; padding:8px 4px; border:1px solid #f0d6c833; border-radius:12px; background:#ffffff0a; color:inherit; font:11px/1.4 var(--font-display); }
 .photo-pick-item img { width:100%; aspect-ratio:1; object-fit:contain; }
 .photo-stage { position:relative; width:min(100%, 50vh * 3 / 4, 50dvh * 3 / 4); aspect-ratio:3/4; margin:0 auto; overflow:hidden; border-radius:16px; background:#14111a; touch-action:none; user-select:none; -webkit-user-select:none; }

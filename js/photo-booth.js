@@ -3,13 +3,14 @@
 // 照片只在手機上合成，不上傳；拍好後可以分享或存到手機。
 // 相機打不開（沒權限、沒有相機）時，可以改用拍照／相簿選一張照片當背景。
 // 臉部特效（美顏磨皮、小湘頭飾，face-fx.js）：預覽畫在影片上面的 .photo-face 畫布，拍照時用同一套畫進照片（11/21）。
-import { CHARACTERS, characterSources, thumbSources, loadWithFallback } from './eggs.js';
+import { CHARACTERS, SERIES, characterSources, thumbSources, loadWithFallback } from './eggs.js';
 import { PHOTO_FILTERS, filterById, cssFilter, overlayCss, applyPhotoFilter } from './photo-filters.js';
 import { HEADPIECES, normalizeFx, fxActive, coverMap, drawFaceFx, headpieceImage, faceFxSupport, rememberSlow, loadTracker } from './face-fx.js';
 
 const FILTER_KEY = 'siang-collector:photo-filter:v1';
 const FACE_FX_KEY = 'siang-collector:face-fx:v1';
 const TAB_KEY = 'siang-collector:photo-tab:v1';
+const FOLD_KEY = 'siang-collector:photo-fold:v1';
 
 const RATIO = 3 / 4; // 畫面寬：高
 const MAX_W = 1440;
@@ -167,14 +168,35 @@ export function createPhotoBooth({ dialog, getState, onTaken = () => {} }) {
     size.value = String(Math.round(pos.h * 100));
   }
 
+  let folded = [];
+  try { const saved = JSON.parse(localStorage.getItem(FOLD_KEY)); if (Array.isArray(saved)) folded = saved; } catch { /* 無痕模式 */ }
+  function foldGroup(head, grid, shut) {
+    grid.hidden = shut; head.setAttribute('aria-expanded', String(!shut)); head.querySelector('i').textContent = shut ? '展開 ▸' : '收起 ▾';
+  }
+  function toggleSeries(head) {
+    const id = head.dataset.photoSeries, shut = !folded.includes(id);
+    folded = shut ? [...folded, id] : folded.filter((x) => x !== id);
+    foldGroup(head, head.nextElementSibling, shut);
+    try { localStorage.setItem(FOLD_KEY, JSON.stringify(folded)); } catch { /* 存不了也沒關係 */ }
+  }
   function renderPick() {
     const s = getState();
     const owned = Object.values(CHARACTERS).filter((c) => s.dex?.[c.no]);
-    $('.photo-pick-list').replaceChildren(...owned.map((c) => {
+    const tile = (c) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'photo-pick-item'; b.dataset.pick = c.no;
-      const img = document.createElement('img'); img.alt = ''; loadWithFallback(img, thumbSources(c.image));
+      const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; loadWithFallback(img, thumbSources(c.image));
       const name = document.createElement('span'); name.textContent = c.name;
       b.append(img, name); return b;
+    };
+    // 依系列分組、系列可以收起來（湘 1/2：跟廚房餵食名單一樣）；只有一個系列時不放標題
+    const groups = Object.keys(SERIES).map((id) => [id, owned.filter((c) => c.series === id)]).filter(([, list]) => list.length);
+    $('.photo-pick-list').replaceChildren(...groups.flatMap(([id, list]) => {
+      const grid = document.createElement('div'); grid.className = 'photo-pick-grid'; grid.append(...list.map(tile));
+      if (groups.length === 1) return [grid];
+      const head = document.createElement('button'); head.type = 'button'; head.className = 'kitchen-feed__series'; head.dataset.photoSeries = id;
+      const label = document.createElement('span'); label.textContent = `${SERIES[id].name} · ${list.length}`;
+      head.append(label, document.createElement('i')); foldGroup(head, grid, folded.includes(id));
+      return [head, grid];
     }));
     $('.photo-pick-empty').hidden = owned.length > 0;
     step('pick');
@@ -296,6 +318,7 @@ export function createPhotoBooth({ dialog, getState, onTaken = () => {} }) {
   dialog.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.pick) choose(b.dataset.pick);
+    else if (b.dataset.photoSeries) toggleSeries(b);
     else if (b.dataset.filter) setFilter(filterById(b.dataset.filter));
     else if (b.dataset.tab) setTab(b.dataset.tab);
     else if (b.dataset.crown) setFx({ crown: b.dataset.crown });
