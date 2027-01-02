@@ -15,7 +15,7 @@ if(W===(process.env.W?Number(process.env.W):360)){
       has:[I.INTROS['109'],I.MYSTERY_INTROS['109'],B.BOND_STORIES['109'],B.BOND_LINES['109']?.[2],B.BOND_LINES['109']?.[4],B.BOND_LINES['109']?.[5],X.EXTRA_LINES['109']?.hatch,X.EXTRA_LINES['109']?.dispatch,X.EXTRA_LINES['109']?.victory,X.EXTRA_LINES['109']?.defeat,K.KITCHEN_LINES['109']?.[3],K.KITCHEN_LINES['109']?.[0],R.CHARACTER_REPORTS['109']?.conv?.[0],V.WISH_VOICE_LATE['109']?.color,V.WISH_VOICE_LATE['109']?.other].map(Boolean),
       taste:T.TASTES['109'],json:json.profiles.find(p=>p.no==='109'),heng:(copy.match(/哼/g)||[]).length,art:[img.naturalWidth,img.naturalHeight,top,bottom]};});
   assert.equal(u.c.rarity,'UR');assert.equal(u.c.series,'friends');assert.ok(!u.c.special);assert.ok(u.free100,'No.100 是一萬天小湘（11/29 上線），新居民不能佔用');
-  assert.deepEqual(u.pools.sort(),['cipher','ordinary','star']);
+  assert.deepEqual(u.pools.sort(),['founder','ordinary','star']);
   assert.ok(u.has.every(Boolean),'all copy slots filled');
   assert.deepEqual(u.taste.secret,u.json.secret_combo);assert.equal(u.taste.like,u.json.like);
   assert.ok(u.heng<=2,`哼 in game copy: ${u.heng}`);

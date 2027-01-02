@@ -22,10 +22,10 @@ await p.reload();await p.waitForTimeout(800);
 await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
 const skip=p.getByText('先自己逛逛');if(await skip.count()&&await skip.first().isVisible())await skip.first().click();
 const give=fn=>p.evaluate(`(async()=>{const {updateState}=await import('/js/state.js');await updateState(s=>{${fn}});})()`);
-// 收到一顆願望蛋 → 跳小卡
+// 收到一顆棲川之蛋 → 跳小卡
 await give('s.wishEgg.stock+=1;');
 await p.locator('#egg-arrive[open]').waitFor({timeout:4000});
-assert.match(await p.locator('#egg-arrive-title').textContent(),/收到一顆「願望蛋」/);
+assert.match(await p.locator('#egg-arrive-title').textContent(),/收到一顆「棲川之蛋」/);
 const card=await p.locator('#egg-arrive').boundingBox();assert(card.x>=0&&card.x+card.width<=W,'小卡不超出畫面');
 assert(await p.locator('#egg-arrive-chips').isHidden());
 // 晚點再說 → 首頁小蛋 +1，入口有角標

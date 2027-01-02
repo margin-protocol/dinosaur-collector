@@ -45,7 +45,7 @@ s=await save();assert.equal(s.energy,before+100);
 await g.click('#letter-read-ok');await g.waitForTimeout(200);await g.locator('.letter-item',{hasText:'送你能量'}).click();await g.waitForTimeout(400);await g.click('#letter-read-ok');
 await g.reload();await g.waitForTimeout(1500);s=await save();assert.equal(s.energy,before+100,'gift only once');
 // 12/7：指定居民的蛋（No.129）。舊版遊戲還不認得新居民時禮物被丟掉 → 新版重新看一次找回來；還不認得的居民先收著不拆
-await r.fill('#letter-title','埔里');await r.fill('#letter-body','謝謝帶我去埔里');await r.selectOption('#letter-char','129');await r.click('#letter-send');await r.waitForFunction(()=>/附上一顆暗號蛋/.test(document.querySelector('#letter-status').textContent));
+await r.fill('#letter-title','埔里');await r.fill('#letter-body','謝謝帶我去埔里');await r.selectOption('#letter-char','129');await r.click('#letter-send');await r.waitForFunction(()=>/附上一顆紀念蛋/.test(document.querySelector('#letter-status').textContent));
 await g.reload();await g.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).letters.mail.length===3,key,{timeout:10000});await g.waitForTimeout(400);
 s=await save();assert.deepEqual(s.letters.mail.find(m=>m.title==='埔里').gifts,[{type:'character',no:'129'}]);
 await g.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));const m=s.letters.mail.find(x=>x.title==='埔里');delete m.gifts;delete m.giftScan;delete m.rwScan;for(const x of s.letters.mail)if(x.title!=='埔里'){delete x.giftScan;delete x.rwScan;}localStorage.setItem(k,JSON.stringify(s));},key);

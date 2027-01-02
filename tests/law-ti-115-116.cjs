@@ -16,7 +16,7 @@ if(W===(process.env.W?Number(process.env.W):360)){
       const img=new Image();img.src=`/assets/characters/${E.CHARACTERS[no].image}.webp`;await img.decode();const cv=document.createElement('canvas');cv.width=cv.height=1024;const ctx=cv.getContext('2d');ctx.drawImage(img,0,0);const d=ctx.getImageData(0,0,1024,1024).data;let top=1024,bottom=0;for(let y=0;y<1024;y++)for(let x=0;x<1024;x+=2)if(d[(y*1024+x)*4+3]>20){if(y<top)top=y;if(y>bottom)bottom=y;}
       const copy=JSON.stringify([I.INTROS[no],I.MYSTERY_INTROS[no],B.BOND_STORIES[no],B.BOND_LINES[no],X.EXTRA_LINES[no],V.WISH_VOICE_LATE[no],K.KITCHEN_LINES[no],R.CHARACTER_REPORTS[no],E.CHARACTERS[no]]);
       const mine=secrets.find(([n])=>n===no)[1];
-      out.each[no]={c:E.CHARACTERS[no],pools:Object.values(E.EGGS).filter(e=>e.pool?.[no]).map(e=>e.id).sort(),w:[E.EGGS.ordinary.pool[no],E.EGGS.cipher.pool[no]],
+      out.each[no]={c:E.CHARACTERS[no],pools:Object.values(E.EGGS).filter(e=>e.pool?.[no]).map(e=>e.id).sort(),w:E.EGGS.ordinary.pool[no],
         has:[I.INTROS[no],I.MYSTERY_INTROS[no],B.BOND_STORIES[no],B.BOND_LINES[no]?.[2],B.BOND_LINES[no]?.[4],B.BOND_LINES[no]?.[5],X.EXTRA_LINES[no]?.hatch,X.EXTRA_LINES[no]?.dispatch,X.EXTRA_LINES[no]?.victory,X.EXTRA_LINES[no]?.defeat,K.KITCHEN_LINES[no]?.[3],K.KITCHEN_LINES[no]?.[2],K.KITCHEN_LINES[no]?.[1],K.KITCHEN_LINES[no]?.[0],R.CHARACTER_REPORTS[no]?.conv?.[0],R.CHARACTER_REPORTS[no]?.park?.[0],R.CHARACTER_REPORTS[no]?.mountain?.[0],R.CHARACTER_REPORTS[no]?.faraway?.[0],V.WISH_VOICE_LATE[no]?.color?.includes('{color}'),V.WISH_VOICE_LATE[no]?.other?.includes('{wish}')].map(Boolean),
         taste:T.TASTES[no],json:json.profiles.find(p=>p.no===no),panda:(copy.match(/熊貓/g)||[]).length,ti:(copy.match(/ㄊㄧ/g)||[]).length,
         secretShared:secrets.filter(([n,s])=>n!==no&&s===mine).map(([n])=>n),art:[img.naturalWidth,img.naturalHeight,top,bottom]};
@@ -30,10 +30,10 @@ if(W===(process.env.W?Number(process.env.W):360)){
     out.ach={title:ach?.title,one:ach?.value({dex:{'115':{}}}),two:ach?.value({dex:{'115':{},'116':{}}}),story:ach?.story,ok:ach?.storyOk};
     return out;},NOS);
   assert.ok(u.free100,'No.100 是一萬天小湘（11/29 上線），新居民不能佔用');
-  const rar={'115':'SR','116':'SSR'},w={'115':[2,4],'116':[0.6,1.5]};
+  const rar={'115':'SR','116':'SSR'},w={'115':2,'116':0.6};
   for(const no of NOS){const e=u.each[no];
     assert.equal(e.c.rarity,rar[no]);assert.equal(e.c.series,'friends');assert.ok(!e.c.special);
-    assert.deepEqual(e.pools,['cipher','ordinary','star'],`${no} pools`);assert.deepEqual(e.w,w[no],`${no} weights like 摯友 SR／柴郡貓 SSR`);
+    assert.deepEqual(e.pools,['founder','ordinary','star'],`${no} pools`);assert.deepEqual(e.w,w[no],`${no} weights like 摯友 SR／柴郡貓 SSR`);
     assert.ok(e.has.every(Boolean),`${no} all copy slots filled: ${e.has}`);
     assert.equal(e.panda,0,`${no} still says 熊貓`);assert.ok(e.ti>=20,`${no} ㄊㄧ count ${e.ti}`);
     assert.deepEqual(e.taste.secret,e.json.secret_combo);assert.equal(e.taste.like,e.json.like);assert.deepEqual(e.secretShared,[],`${no} secret combo unique`);

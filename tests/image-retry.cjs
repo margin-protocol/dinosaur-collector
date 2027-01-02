@@ -6,14 +6,14 @@ await p.goto('http://127.0.0.1:8000');await p.click('#intro-ok');await p.locator
 await p.evaluate(()=>{const k='siang-collector:v1';const s=JSON.parse(localStorage.getItem(k));s.dex={'001':{at:'x'}};s.hatched=1;s.tutorial=null;s.egg={id:'cipher',warmth:100,since:new Date().toISOString()};s.eggOffer=null;localStorage.setItem(k,JSON.stringify(s));});
 const shell=()=>p.evaluate(()=>{const i=document.querySelector('.egg__layer--shell');return [i.getAttribute('src'),i.naturalWidth];});
 // 1) a single blip on the shell: retried and loads the real art
-let blips=1;await p.route('**/assets/eggs/cipher/shell.webp*',r=>{if(blips-->0)return r.abort('internetdisconnected');return r.continue();});
+let blips=1;await p.route('**/assets/eggs/isekai/shell.webp*',r=>{if(blips-->0)return r.abort('internetdisconnected');return r.continue();});
 await p.reload();await p.evaluate(()=>location.hash='incubate');await p.waitForTimeout(2500);
-let s=await shell();assert.match(s[0],/cipher\/shell\.webp/);assert(s[1]>0,'retried after one failure');
-await p.unroute('**/assets/eggs/cipher/shell.webp*');
+let s=await shell();assert.match(s[0],/isekai\/shell\.webp/);assert(s[1]>0,'retried after one failure');
+await p.unroute('**/assets/eggs/isekai/shell.webp*');
 // 2) offline long enough to fall back to the placeholder, then the network comes back
-await p.route('**/assets/eggs/cipher/**',r=>r.abort('internetdisconnected'));
+await p.route('**/assets/eggs/isekai/**',r=>r.abort('internetdisconnected'));
 await p.reload();await p.evaluate(()=>location.hash='incubate');await p.waitForTimeout(2500);
 s=await shell();assert.match(s[0],/_placeholder/,'fell back while offline: '+s[0]);
-await p.unroute('**/assets/eggs/cipher/**');await p.evaluate(()=>window.dispatchEvent(new Event('online')));await p.waitForTimeout(1500);
-s=await shell();assert.match(s[0],/cipher\/shell\.webp/);assert(s[1]>0,'recovered when back online');
+await p.unroute('**/assets/eggs/isekai/**');await p.evaluate(()=>window.dispatchEvent(new Event('online')));await p.waitForTimeout(1500);
+s=await shell();assert.match(s[0],/isekai\/shell\.webp/);assert(s[1]>0,'recovered when back online');
 assert.equal(errs.length,0,errs.join('\n'));console.log('image retry: one blip retried, placeholder recovers when back online PASS');await b.close();})().catch(e=>{console.error(e);process.exit(1)});

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const { CHARACTERS, EGGS } = await import('../js/eggs.js');
 const c = CHARACTERS['120'];
 assert.equal(c.name, '法官ㄊㄧ'); assert.equal(c.rarity, 'UR'); assert.equal(c.series, 'friends');
-assert.equal(EGGS.ordinary.pool['120'], 0.3); assert.equal(EGGS.cipher.pool['120'], 0.75);
+assert.equal(EGGS.ordinary.pool['120'], 0.3); assert.ok(EGGS.founder.pool['120'] > 0); assert.equal(EGGS.cipher.pool['120'], undefined);
 const { talksFor } = await import('../js/luck-talk.js');
 assert.equal(talksFor('120', ['115', '116', '120']).length, 1);
 assert.equal(talksFor('115', ['115', '116', '120']).length, 5);

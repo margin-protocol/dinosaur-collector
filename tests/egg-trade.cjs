@@ -13,7 +13,7 @@ await p.reload();await p.waitForTimeout(1200);await p.evaluate(()=>{for(const d 
 const r=await p.evaluate(async(k)=>{const t=await import('/js/egg-trade.js');const s=JSON.parse(localStorage.getItem(k));
  return {dice:t.tradeable(s,'dice'),cipher:t.tradeable(s,'cipher'),keep:t.tradeable(s,'keepsake'),ord:t.tradeable(s,'ordinary'),
   wishTargets:t.tradeTargets(s,'wish').map(x=>x.to+':'+x.ok).join(','),same:t.tradeEgg(s,'wish','wish'),poor:t.tradeEgg(s,'cipher','wish')};},key);
-assert.deepEqual([r.dice,r.cipher,r.keep,r.ord],[6,0,0,0]);assert.equal(r.wishTargets,'cipher:true,weather:true,star:false');assert.equal(r.same,null);assert.equal(r.poor,null);
+assert.deepEqual([r.dice,r.cipher,r.keep,r.ord],[6,0,0,0]);assert.equal(r.wishTargets,'founder:true,cipher:true,weather:true,star:false');assert.equal(r.same,null);assert.equal(r.poor,null);
 // 縣市蛋（湘 12/11）：只換已經遇過的縣市
 const cty=await p.evaluate(async()=>{const t=await import('/js/egg-trade.js');const s={dex:{'016':{at:'x'}},travel:{eggs:['新北市','臺北市','臺北市']},wishEgg:{stock:0},gifts:{eggs:[]}};
  const n=t.tradeable(s,'county');const ok=t.tradeEgg(s,'county','wish');const again=t.tradeEgg(s,'county','wish');const third=t.tradeEgg(s,'county','wish');return [n,Boolean(ok),Boolean(again),third,s.travel.eggs.join(),s.wishEgg.stock];});
@@ -31,8 +31,8 @@ assert(await p.locator('[data-trade="star"]').isDisabled(),'剩 1 顆不能再�
 const wish=p.locator('[data-trade="wish"]');await wish.click();await wish.click();await p.waitForTimeout(300);s=await save();
 assert.equal(s.wishEgg.stock,2);assert.equal(s.gifts.eggs.filter(e=>e.egg==='dice').length,0);
 assert.equal(await p.locator('.egg-trade').count(),0,'沒有可換的蛋就不顯示');
-// 指定小湘的暗號蛋、紀念蛋都還在
-assert.equal(s.gifts.eggs.filter(e=>e.egg==='cipher'&&e.character==='043').length,1);assert.equal(s.gifts.eggs.filter(e=>e.egg==='keepsake').length,1);
+// 指定小湘的舊暗號蛋改裝成紀念蛋，兩顆都還在
+assert.deepEqual(s.gifts.eggs.filter(e=>e.egg==='keepsake').map(e=>e.character).sort(),['015','043']);
 // 天氣蛋 1 換 1
 await p.click('[data-back]');await p.click('[data-cat="wish"]');await p.waitForTimeout(200);
 const w=p.locator('[data-trade="weather"]');await w.click();await w.click();await p.waitForTimeout(300);s=await save();assert.equal(s.wishEgg.stock,1);assert.equal(s.weather.stock,1);

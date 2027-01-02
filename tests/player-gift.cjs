@@ -32,9 +32,9 @@ await r.locator('#pl-gift .gf__tile',{hasText:'化石'}).getByRole('button',{nam
 await r.locator('#pl-gift .gf__tile',{hasText:'討伐徽章'}).getByRole('button',{name:'+20'}).click();
 assert.equal(await r.inputValue('#pl-gift-fossils'),'60');
 assert.match(await r.textContent('#pl-gift-preview'),/朋朋會收到：150 能量、60 化石碎片、20 枚討伐徽章/);
-// 蛋：約會蛋 2 顆、暗號蛋 +1、指定居民 001
-await r.fill('#pl-gift-egg-date','2');await r.locator('#pl-gift .gf__tile',{hasText:'暗號蛋'}).getByRole('button',{name:'+1'}).click();await r.selectOption('#pl-gift-char','001');
-assert.match(await r.textContent('#pl-gift-preview'),/一顆暗號蛋、2 顆約會蛋、一顆暗號蛋（裡面是.+）/);
+// 蛋：約會蛋 2 顆、異世之蛋 +1、指定居民 001
+await r.fill('#pl-gift-egg-date','2');await r.locator('#pl-gift .gf__tile',{hasText:'異世之蛋'}).getByRole('button',{name:'+1'}).click();await r.selectOption('#pl-gift-char','001');
+assert.match(await r.textContent('#pl-gift-preview'),/一顆異世之蛋、2 顆約會蛋、一顆紀念蛋（裡面是.+）/);
 // 超過 8 樣不能寄
 for(const id of ['wish','weather','star'])await r.fill(`#pl-gift-egg-${id}`,'1');
 assert.match(await r.textContent('#pl-gift-preview'),/最多 8 樣/);assert.ok(await r.locator('#pl-gift-send').isDisabled());
@@ -44,7 +44,7 @@ if(process.env.SHOT)await r.screenshot({path:`${process.env.SHOT}-review.png`,fu
 assert.equal(await r.evaluate(()=>document.documentElement.scrollWidth),width,'no horizontal scroll');
 await r.click('#pl-gift-send');assert.match(await r.textContent('#pl-gift-send'),/再按一次寄給朋朋/);
 await r.click('#pl-gift-send');await r.waitForFunction(()=>/寄出了/.test(document.getElementById('pl-gift-status').textContent));
-await r.waitForFunction(()=>/湘寄來的小禮物（🎁 150 能量、60 化石碎片、20 枚討伐徽章、一顆暗號蛋、2 顆約會蛋/.test(document.querySelector('.pl-tl').textContent));
+await r.waitForFunction(()=>/湘寄來的小禮物（🎁 150 能量、60 化石碎片、20 枚討伐徽章、一顆異世之蛋、2 顆約會蛋/.test(document.querySelector('.pl-tl').textContent));
 if(process.env.SHOT)await r.screenshot({path:`${process.env.SHOT}-review-sent.png`,fullPage:true});
 // 遊戲：朋朋用邀請碼
 const gc=await b.newContext(opts);await gc.addInitScript(([a,tok])=>{globalThis.SIANG_API_OVERRIDE=a;if(!localStorage.getItem('siang-collector:cloud:v1'))localStorage.setItem('siang-collector:cloud:v1',JSON.stringify({kind:'siang',token:tok}));},[API,invite]);

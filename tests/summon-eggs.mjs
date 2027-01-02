@@ -1,23 +1,12 @@
-// 召喚蛋改版（湘 1/2）：node tests/summon-eggs.mjs。正式服開關關著時一切照舊；打開後四種蛋各出各的系列、機率照舊、庫存 1:1
+// 召喚蛋改版（湘 1/2）：node tests/summon-eggs.mjs。四種蛋各出各的系列、機率照舊、庫存 1:1
 // @day 2027-01-08
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-if (!process.argv[2]) {
-  const run = (m) => JSON.parse(execFileSync(process.execPath, [new URL(import.meta.url).pathname, m], { encoding: 'utf8' }).trim().split('\n').pop());
-  const on = run('on'), off = run('off');
-  assert.deepEqual(on.star.filter((no) => !no.startsWith('QH')), off.star.filter((no) => !no.startsWith('QH')), '星光蛋的居民不變');
-  for (const no of off.reach) assert.ok(on.reach.includes(no), `${no} 改版前孵得到，改版後也要孵得到`);
-  for (const no of off.reach) assert.ok(on.ordinary.includes(no) || on.weather.includes(no), `${no} 普通蛋（或天氣蛋）孵得到`);
-  console.log('summon-eggs ok'); process.exit(0);
-}
-const on = process.argv[2] === 'on';
-if (on) globalThis.__SIANG_TEST__ = true;
 const E = await import('../js/eggs.js'); const N = await import('../js/egg-names.js');
 const { EGGS, CHARACTERS, WORLDS, worldOf, activePool, rollFor, JOIN_WHEN_OWNED } = E;
-const live = N.EGG_REVAMP;
+assert.equal(N.EGG_REVAMP, true);
 const at = new Date('2027-01-02T12:00:00+08:00');
 const pool = (id, dex = {}) => activePool(EGGS[id], at, dex);
-if (live) {
+{
   const realm = (no) => WORLDS[worldOf(CHARACTERS[no])].realm || '創始';
   assert.deepEqual(['ordinary', 'founder', 'wish', 'cipher'].map((id) => EGGS[id].name), ['普通蛋', '創始之蛋', '棲川之蛋', '異世之蛋']);
   const want = { founder: '創始', wish: '原典', cipher: '異世' }, all = Object.fromEntries(Object.keys(CHARACTERS).map((no) => [no, { at: 'x' }]));
@@ -43,8 +32,8 @@ if (live) {
   assert.ok(F.exchange(s, 'pick', { eggs: EGGS, chars: CHARACTERS, no: 'CH-001' })); assert.equal(s.gifts.eggs.at(-1).egg, 'keepsake');
   assert.ok(T.tradeEgg(s, 'wish', 'founder')); assert.ok(T.tradeEgg(s, 'founder', 'cipher')); assert.deepEqual([s.wishEgg.stock, n('founder'), n('cipher')], [3, 1, 3]);
   assert.ok(G.validReward({ type: 'egg', egg: 'founder' }, CHARACTERS)); assert.match(G.describeReward({ type: 'character', no: '051' }, CHARACTERS, EGGS), /紀念蛋/);
-} else {
-  assert.equal(EGGS.founder, undefined); assert.equal(EGGS.wish.name, '願望蛋'); assert.equal(EGGS.cipher.name, '暗號蛋'); assert.equal(EGGS.wish.pool['043'], 3); assert.equal(EGGS.ordinary.pool['043'], undefined);
+  // 專屬蛋、天氣蛋以外的居民，普通蛋都孵得到
+  const keys = (id) => Object.keys(EGGS[id].pool);
+  for (const no of ['founder', 'wish', 'cipher'].flatMap(keys)) assert.ok(keys('ordinary').includes(no), `${no} 普通蛋孵得到`);
 }
-const keys = (id) => Object.keys(EGGS[id]?.pool || {}).sort();
-console.log(JSON.stringify({ star: keys('star'), ordinary: keys('ordinary'), weather: keys('weather'), reach: [...new Set(['ordinary', 'wish', 'cipher', 'weather'].flatMap(keys))] }));
+console.log('summon-eggs ok');

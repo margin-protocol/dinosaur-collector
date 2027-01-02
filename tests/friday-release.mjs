@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 
 const OPEN = '2026-12-25T00:00:00+08:00', THU = '2026-12-24T23:59:00+08:00', FRI = '2026-12-25T00:00:01+08:00';
 
-// ① 拿現在的程式，照 docs/NEW_RESIDENT.md 的寫法多放一位「週五小湘」（普通、暗號蛋＋一組配方）
+// ① 拿現在的程式，照 docs/NEW_RESIDENT.md 的寫法多放一位「週五小湘」（普通蛋＋一組配方）
 const dir = mkdtempSync(join(tmpdir(), 'friday-'));
 try {
   cpSync(new URL('../js/', import.meta.url), join(dir, 'js'), { recursive: true });
@@ -17,7 +17,6 @@ try {
   edit('eggs.js', [
     [/const CHARACTER_TABLE = \{/, `\n  '998': { no: '998', name: '週五小湘', rarity: 'SR', line: '「週五見。」', image: 'siang-998', series: 'daily', sidePreview: '${OPEN}' },`],
     [/\n  ordinary: \{[\s\S]*?\n    pool: \{/, " '998': 2,"],
-    [/\n  cipher: \{[\s\S]*?\n    pool: \{/, " '998': 4,"],
   ]);
   edit('recipes.js', [[/export const ALL_RECIPES = \[/, "\n  { id: 'friday', target: '998', members: ['001', '002'], days: 1, text: '', note: { title: '', poem: '', clues: [] } },"]]);
   writeFileSync(join(dir, 'package.json'), '{"type":"module"}');
@@ -32,8 +31,8 @@ try {
   const thu = look(THU), fri = look(FRI), test = look(THU, true);
   assert.deepEqual([thu.known, thu.hidden, thu.pools, thu.recipe, thu.brew], [false, true, [], false, 'no'], '週四：圖鑑、蛋池、配方都還沒有她');
   assert.notEqual(thu.trial, 'match', '週四：兩位材料放在一起，不會先說找到配方');
-  assert.deepEqual([fri.known, fri.pools, fri.recipe, fri.trial, fri.brew], [true, ['ordinary', 'cipher', 'star'], true, 'match', 'yes'], '週五 00:00：一起出現，SR 自動進星光蛋');
-  assert.deepEqual([test.known, test.pools, test.recipe], [true, ['ordinary', 'star', 'founder'], true], '測試服隨時看得到；改版後自動進普通蛋和創始之蛋，不進異世之蛋');
+  assert.deepEqual([fri.known, fri.pools, fri.recipe, fri.trial, fri.brew], [true, ['ordinary', 'star', 'founder'], true, 'match', 'yes'], '週五 00:00：一起出現，SR 自動進星光蛋，也進創始之蛋，不進異世之蛋');
+  assert.deepEqual([test.known, test.pools, test.recipe], [true, ['ordinary', 'star', 'founder'], true], '測試服隨時看得到');
   for (const [day, r] of [['週四', thu], ['週五', fri], ['測試服', test]]) { assert.deepEqual(r.stray, [], `${day}：蛋池裡有圖鑑不認識的居民，會孵出空的`); assert.deepEqual(r.lost, [], `${day}：配方指到還沒開放的居民`); assert(r.kept, `${day}：存檔裡的配方進度要留著`); }
 } finally { rmSync(dir, { recursive: true, force: true }); }
 

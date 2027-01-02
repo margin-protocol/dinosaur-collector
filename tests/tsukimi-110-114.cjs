@@ -27,7 +27,7 @@ if(W===(process.env.W?Number(process.env.W):360)){
   const rar={'110':'N','111':'R','112':'SR','113':'SSR','114':'UR'};
   for(const no of NOS){const e=u.each[no];
     assert.equal(e.c.rarity,rar[no]);assert.equal(e.c.series,'tsukimi');assert.ok(!e.c.special);
-    assert.deepEqual(e.pools,['SR','SSR','UR'].includes(rar[no])?['cipher','ordinary','star']:['cipher','ordinary'],`${no} pools`);
+    assert.deepEqual(e.pools,['SR','SSR','UR'].includes(rar[no])?['founder','ordinary','star']:['founder','ordinary'],`${no} pools`);
     assert.ok(e.has.every(Boolean),`${no} all copy slots filled: ${e.has}`);
     assert.deepEqual(e.taste.secret,e.json.secret_combo);assert.equal(e.taste.like,e.json.like);
     assert.deepEqual(e.art.slice(0,2),[1024,1024]);assert.ok(e.art[3]>=(no==='110'?933:936)&&e.art[3]<=941,`${no} feet at ${e.art[3]}`);assert.ok(e.art[2]>=30,`${no} head at ${e.art[2]}`);

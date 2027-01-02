@@ -16,7 +16,7 @@ if(W===(process.env.W?Number(process.env.W):360)){
       voice:Object.values(V).some(o=>o&&o['108']?.color&&o['108']?.other),taste:T.TASTES['108'],json:json.profiles.find(p=>p.no==='108'),
       hehe:(copy.match(/呵呵/g)||[]).length,art:[img.naturalWidth,img.naturalHeight,top,bottom]};});
   assert.equal(u.c.rarity,'SSR');assert.equal(u.c.series,'friends');assert.equal(u.series.name,'摯友系列');assert.ok(u.c.cheshire);assert.ok(u.free100,'No.100 是一萬天小湘（11/29 上線），新居民不能佔用');
-  assert.deepEqual(u.pools.sort(),['cipher','ordinary','star']);
+  assert.deepEqual(u.pools.sort(),['founder','ordinary','star']);
   assert.ok(u.has.every(Boolean),'all copy slots filled');assert.ok(u.voice,'wish voice');
   assert.deepEqual(u.taste.secret,u.json.secret_combo);assert.equal(u.taste.like,u.json.like);
   assert.ok(u.hehe<=2,`呵呵 in game copy: ${u.hehe}`);

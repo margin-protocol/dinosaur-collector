@@ -46,7 +46,7 @@ await g.click('#close-cloud');
 const redeem=async(text)=>{await openCenter('#open-code');await g.fill('#code-input',text);await g.click('#code-submit');await g.waitForFunction(()=>!/確認中/.test(document.querySelector('#code-status').textContent)&&document.querySelector('#code-status').textContent);const t=await g.textContent('#code-status');await g.click('#close-code');return t;};
 assert.match(await redeem('想不到的暗號'),/不對/);
 assert.match(await redeem(' 恐龍 偷吃，草莓！'),/兌換成功.*草莓蛋糕小湘/s);
-let s=await save();assert.deepEqual(s.gifts.eggs.filter(e=>e.from!=='civic-2026').map(e=>[e.egg,e.character]),[['cipher','011']]);
+let s=await save();assert.deepEqual(s.gifts.eggs.filter(e=>e.from!=='civic-2026').map(e=>[e.egg,e.character]),[['keepsake','011']]);
 assert.match(await redeem('恐龍偷吃草莓'),/已經兌換/);
 assert.match(await redeem('早就過期'),/過期/);
 assert.match(await redeem('天天都愛你'),/兌換成功/);s=await save();assert.equal(s.energy,57);
@@ -62,12 +62,12 @@ assert.match(await redeem('天天都愛你'),/印章不對/);
 // another device redeemed the one-time code already
 await g.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.gifts.redeemed=[];localStorage.setItem(k,JSON.stringify(s));},key);await g.reload();
 assert.match(await redeem('恐龍偷吃草莓'),/已經被兌換/);
-// cipher egg hatches the chosen character
+// fixed keepsake egg hatches the chosen character
 await g.evaluate(()=>location.hash='incubate');await g.waitForTimeout(300);
-await g.click('#open-eggs');await g.click('[data-cat=\"cipher\"]');await g.click('[data-egg=\"cipher\"]');await g.waitForTimeout(300);
-s=await save();assert.equal(s.egg.id,'cipher');assert.equal(s.egg.character,'011');
+await g.click('#open-eggs');await g.click('[data-cat=\"keepsake\"]');await g.click('[data-egg=\"keepsake\"][data-character=\"011\"]');await g.waitForTimeout(300);
+s=await save();assert.equal(s.egg.id,'keepsake');assert.equal(s.egg.character,'011');
 await g.click('#open-eggs');await g.click('[data-cat=\"ordinary\"]');await g.click('[data-egg=\"ordinary\"]');await g.waitForTimeout(300);s=await save();assert.equal(s.gifts.eggs[0].character,'011');
-await g.click('#open-eggs');await g.click('[data-cat=\"cipher\"]');await g.click('[data-egg=\"cipher\"]');await g.waitForTimeout(300);
+await g.click('#open-eggs');await g.click('[data-cat=\"keepsake\"]');await g.click('[data-egg=\"keepsake\"][data-character=\"011\"]');await g.waitForTimeout(300);
 await g.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.egg.warmth=100;localStorage.setItem(k,JSON.stringify(s));},key);await g.reload();await g.evaluate(()=>location.hash='incubate');await g.waitForTimeout(400);
 await g.click('#cultivate');await g.locator('#reveal').waitFor();await g.waitForTimeout(300);
 assert.equal(await g.textContent('#reveal-name'),'草莓蛋糕小湘');await g.click('#reveal-ok');

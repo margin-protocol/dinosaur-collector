@@ -51,5 +51,5 @@ test('chapter 30 pays two wish eggs, a weather egg, fossils and energy, then lev
   assert.equal(out.chapter.level, 30);
   assert.equal(s.wishEgg.stock - wish, 2); assert.equal(s.weather.stock - weather, 1);
   assert.equal(s.fossils, 60); assert.equal(playerLevel(s), 31);
-  assert.match(out.chapter.reward, /兩顆願望蛋/);
+  assert.match(out.chapter.reward, /兩顆棲川之蛋/);
 });

@@ -89,8 +89,8 @@ assert.equal(await p.locator('.xia-thing.is-empty').count(),0,'離開擺設模�
 for(const tab of ['home','origin','city','table','album']){await p.click(`[data-tab="${tab}"]`);await live(tab);}
 assert.equal(await p.locator('[data-act="reroll"],.xia-peek,[data-fill]').count(),0,'測試服的按鈕不會出現');
 await p.click('[data-tab="city"]');await p.click('[data-who="du"]');await shot('city');const jobs=await p.locator('.xia-job').allTextContents();assert.equal(jobs.length,12);
-for(const [i,want] of [[0,/180 分鐘.*副獎：化石 \+6/],[1,/180 分鐘.*願望蛋碎片 \+1/],[2,/60 分鐘.*願望蛋碎片 \+1（有 0 片，滿 3 片換一顆願望蛋）/],[3,/化石 \+6/],[4,/化石 \+3/],[5,/討伐徽章 \+2/],[6,/能量 \+15/],[7,/120 分鐘.*能量 \+10/],[8,/討伐徽章 \+2/],[9,/能量 \+15/],[10,/能量 \+5、R 星光糖 \+1/],[11,/能量 \+5/]])assert.match(jobs[i],want);
-assert.match(await p.textContent('.xia-panel:has(.xia-who)'),/今天的副獎：化石 0／30・能量 0／90・討伐徽章 0／10・願望蛋碎片 0／3・R 星光糖 0／1/);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'沒有左右捲動');
+for(const [i,want] of [[0,/180 分鐘.*副獎：化石 \+6/],[1,/180 分鐘.*棲川之蛋碎片 \+1/],[2,/60 分鐘.*棲川之蛋碎片 \+1（有 0 片，滿 3 片換一顆棲川之蛋）/],[3,/化石 \+6/],[4,/化石 \+3/],[5,/討伐徽章 \+2/],[6,/能量 \+15/],[7,/120 分鐘.*能量 \+10/],[8,/討伐徽章 \+2/],[9,/能量 \+15/],[10,/能量 \+5、R 星光糖 \+1/],[11,/能量 \+5/]])assert.match(jobs[i],want);
+assert.match(await p.textContent('.xia-panel:has(.xia-who)'),/今天的副獎：化石 0／30・能量 0／90・討伐徽章 0／10・棲川之蛋碎片 0／3・R 星光糖 0／1/);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'沒有左右捲動');
 await p.click('[data-job="casino"]');await p.waitForTimeout(250);assert.ok((await saved()).mark.includes('adventure'),'算今天的「冒險」');
 assert.equal(await p.locator('[data-who="du"]').count(),0,'大哥出門了');
 await p.click('[data-tab="home"]');assert.match(await p.textContent('.xia-people'),/賭場/,'家宅寫大哥在哪');
