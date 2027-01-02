@@ -25,9 +25,9 @@ await p.fill('#presenter-search','雨傘');assert.equal(await p.locator('.presen
 await p.fill('#presenter-search','107');assert.equal(await p.locator('.presenter-choice[data-presenter="107"]').count(),1);
 await p.fill('#presenter-search','找不到的名字');assert.match(await p.textContent('#presenter-list'),/找不到/);await shot('empty');
 await p.fill('#presenter-search','');
-// 系列篩選
+// 系列篩選（配方居民也算搭檔的系列）
 await p.click('.presenter-filter[data-filter="weather"]');
-const weather=await p.evaluate(async()=>{const {CHARACTERS}=await import('/js/eggs.js');return Object.values(CHARACTERS).filter(c=>c.series==='weather').length;});
+const weather=await p.evaluate(async()=>{const {CHARACTERS}=await import('/js/eggs.js'),{hasSeries}=await import('/js/recipes.js');return Object.keys(CHARACTERS).filter(no=>hasSeries(no,'weather')).length;});
 assert.equal(await p.locator('.presenter-choice').count(),weather);await shot('filter');
 // 選人 → 關閉、換人、存檔不變
 await p.click('.presenter-choice[data-presenter="003"]');await p.locator('#presenter').waitFor({state:'hidden'});
