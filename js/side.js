@@ -622,6 +622,8 @@ export const CANDY_CHANCE = 0.25, CANDY_CHANCE_BOSS = 0.4, CANDY_FULL_TEAM = 0.1
 export const WEEKLY_CANDY = 1; // 每關本週首勝必給（不算進下面的週上限）
 export const CANDY_WEEKLY_CAP = 15; // 重複打贏掉的糖，每條線每週最多（湘 12/6 從 6 放寬到 15：玩家一下就撞上限）
 export const seriesCandyCount = (state, series) => Math.max(0, state.side?.candy?.[series] | 0);
+// 這種系列糖現在拿得到嗎：每週輪替的線第一次開放過就算（之後會再輪到）；還沒開的先不露出，下檔的常駐線（島嶼）不算
+export const seriesCandyOpen = (series, nowMs = sideClock()) => WEEKLY_ORDER.some((id, i) => SIDE_LINES[id]?.series === series && lineReady(id) && (Boolean(globalThis.__SIANG_TEST__) || weekIndex(nowMs) >= i));
 export function seriesCandyCost(state, no) {
   const c = CHARACTERS[no]; const entry = state.dex?.[no]; if (!c || !entry) return 0;
   const stars = Math.min(MAX_CANDY_STARS, entry.dup || 0); const base = nextStarCost(stars);

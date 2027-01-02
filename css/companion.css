@@ -1517,6 +1517,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .series-badge.is-lit i { filter:none; border-color:#ffe3b5; background:radial-gradient(circle at 35% 30%,#fff6,#0000 60%),linear-gradient(135deg,#f3c58f,#d98a9a); box-shadow:0 0 10px #ffd9a855; }
 .series-badge.is-gold i { box-shadow:0 0 0 2px #ffd36b,0 0 12px #ffd36b88; }
 .dex-candy--series { margin-top:-8px; }
+.dex-candy[hidden] + .dex-candy--series { margin-top:-4px; }
 /* 有主視覺的支線：圖完整露出（字在圖裡），卡片文字放在圖下方 */
 .side-line__hero.has-key { justify-content:flex-start; min-height:0; padding:0 0 10px; background:none; color:inherit; text-shadow:none; overflow:hidden; border:1px solid #ffffff1f; background-color:#ffffff08; }
 .side-line__hero.has-key::before { content:''; display:block; aspect-ratio:16/9; margin-bottom:8px; background:var(--scene) center/cover; }

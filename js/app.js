@@ -2840,14 +2840,16 @@ function renderDexCandy(no, owned) {
   btn.disabled = have < cost;
   btn.textContent = have < cost ? `還差 ${cost - have} 顆` : `餵 ${cost} 顆 → ★${stars + 1}`;
 }
-// 系列星光糖（只限該系列居民）：有支線的系列、手上有糖才出現
+// 系列星光糖（只限該系列居民）：這種糖拿得到、或手上有糖就一直顯示；0 顆寫還差幾顆、★5 寫已滿星（湘 2027/1/2：藏起來會以為不能吃）
+const seriesCandyInShop = (series) => events.activeEvents(state, events.eventNow(structuredClone({ clock: state.clock }))).some(x => ['battle', 'shop'].includes(x.sch.state) && x.def.shop.some(i => i.reward?.type === 'series-candy' && i.reward.series === series));
 function renderSeriesCandy(no, owned) {
   const box = $('dex-series-candy'); const c = CHARACTERS[no];
-  const cost = owned && side.sideOn() ? side.seriesCandyCost(state, no) : 0; const have = cost ? side.seriesCandyCount(state, c.series) : 0;
-  box.hidden = !cost || !have; if (box.hidden) return;
+  const have = owned && side.sideOn() ? side.seriesCandyCount(state, c.series) : 0;
+  box.hidden = !owned || !side.sideOn() || !(have || side.seriesCandyOpen(c.series) || seriesCandyInShop(c.series)); if (box.hidden) return;
+  const cost = side.seriesCandyCost(state, no);
   $('dex-series-candy-have').textContent = `🍬 ${SERIES[c.series]?.short || ''}糖 ×${have}`;
-  const btn = $('dex-series-candy-feed'); btn.dataset.no = no; btn.disabled = have < cost;
-  btn.textContent = have < cost ? `還差 ${cost - have} 顆` : `餵 ${cost} 顆 → ★${Math.min(battle.MAX_STARS, state.dex[no]?.dup || 0) + 1}`;
+  const btn = $('dex-series-candy-feed'); btn.dataset.no = no; btn.disabled = !cost || have < cost;
+  btn.textContent = !cost ? '已滿星' : have < cost ? `還差 ${cost - have} 顆` : `餵 ${cost} 顆 → ★${Math.min(battle.MAX_STARS, state.dex[no]?.dup || 0) + 1}`;
 }
 $('dex-series-candy-feed').addEventListener('click', async () => {
   const no = $('dex-series-candy-feed').dataset.no; if (!no) return;
