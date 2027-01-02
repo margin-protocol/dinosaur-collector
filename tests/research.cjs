@@ -10,7 +10,7 @@ for(const width of [360,390,430]){
  await page.locator('#intro-ok').click();await page.locator('#intro').waitFor({state:'hidden'});
  await page.locator('#open-center').click();
  await page.locator('[data-view="research"].nav__item').click();
- assert(await page.locator('.research-locked').isVisible());
+ await page.locator('.research-locked').waitFor();
  await page.locator('[data-collect]').click();
  assert.equal(await page.locator('body').getAttribute('data-view'),'incubate');
  await page.evaluate(()=>{
