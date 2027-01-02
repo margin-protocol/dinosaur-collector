@@ -3,6 +3,7 @@ import { cloudConfig, saveCloudConfig, createCloud, claimReviewer, reviewerClaim
 import { generateKeys, exportJwk, importPrivate, publicFromPrivate, signPayload, normalizeCode, sha256Hex } from './sign.js';
 import { CHARACTERS, EGGS, noLabel } from './eggs.js';
 import { describeReward } from './gifts.js';
+import { renameEggs } from './egg-names.js';
 import { createGiftForm, letterRewardFields } from './gift-form.js';
 import { REVIEWER_PUBLIC_JWK } from './reviewer-key.js';
 import qrcode from './vendor/qrcode.mjs';
@@ -11,6 +12,7 @@ import { newDateCode } from './commissions.js';
 export const REVIEW_CLOUD_KEY = 'siang-collector:review-cloud:v1';
 const NOTES_KEY = 'siang-collector:review-notes:v1'; // 暗號原文與備註只存在湘的手機
 const $ = (id) => document.getElementById(id);
+renameEggs(document.body);
 
 /* ---------- 印章保存（IndexedDB） ---------- */
 function db() {

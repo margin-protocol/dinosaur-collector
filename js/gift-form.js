@@ -1,6 +1,7 @@
 // 共用禮物格子（湘 12/8 選「全部統一」）：出題寄紙條、全服信、兌換碼、玩家個人頁都用這一套。
 // 數字留空＝不送；一張紙條／一組碼最多 8 樣（gifts.js MAX_REWARDS）。
 // 欄位 id：<id>-energy／-fossils／-badges／-candy＋-candy-r／-egg-<蛋>／-char／-beta
+import { EGG_REVAMP, PICKED_EGG, CIPHER_EGG, WISH_EGG } from './egg-names.js';
 import { MAX_REWARDS } from './gifts.js';
 
 const KINDS = [
@@ -9,7 +10,7 @@ const KINDS = [
   { key: 'badges', label: '討伐徽章', icon: '🛡️', max: 999, quick: [5, 20], make: (n) => ({ type: 'badges', amount: n }) },
 ];
 // 冬日蛋活動還沒開先不放
-export const GIFT_FORM_EGGS = [['wish', '願望蛋'], ['weather', '天氣蛋'], ['cipher', '暗號蛋'], ['date', '約會蛋'], ['star', '星光蛋']]; // 墨痕蛋 12/18 隨活動撤下
+export const GIFT_FORM_EGGS = [...(EGG_REVAMP ? [['founder', '創始之蛋']] : []), ['wish', WISH_EGG], ['weather', '天氣蛋'], ['cipher', CIPHER_EGG], ['date', '約會蛋'], ['star', '星光蛋']]; // 墨痕蛋 12/18 隨活動撤下
 const RARITIES = ['N', 'R', 'SR', 'SSR', 'UR'];
 
 const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -43,11 +44,11 @@ export function createGiftForm({ id, characters = [], onChange = () => {} }) {
   const eggs = {};
   for (const [egg, name] of GIFT_FORM_EGGS) {
     const tile = mk('label', 'gf__tile is-egg');
-    const head = mk('span', 'gf__name'); const img = mk('img'); Object.assign(img, { src: `assets/eggs/${egg}/shell.webp`, alt: '', loading: 'lazy' }); head.append(img, name);
+    const head = mk('span', 'gf__name'); const img = mk('img'); Object.assign(img, { src: `assets/eggs/${(EGG_REVAMP && { wish: 'qichuan', cipher: 'isekai' }[egg]) || egg}/shell.webp`, alt: '', loading: 'lazy' }); head.append(img, name);
     const row = mk('span', 'gf__eggrow'); const inp = numInput(`egg-${egg}`, name, 20); row.append(inp, addBtn('+1', inp, 1, 20));
     tile.append(head, row); eggGrid.append(tile); eggs[egg] = inp;
   }
-  const charLbl = mk('label', 'gf__field'); charLbl.append(mk('span', null, '指定居民的暗號蛋'));
+  const charLbl = mk('label', 'gf__field'); charLbl.append(mk('span', null, `指定居民的${PICKED_EGG}`));
   const charSel = mk('select'); charSel.id = `${id}-char`; charSel.append(new Option('不送', ''), ...characters.map(([v, t]) => new Option(t, v)));
   charLbl.append(charSel);
   const betaLbl = mk('label', 'gf__check'); const beta = mk('input'); Object.assign(beta, { type: 'checkbox', id: `${id}-beta` }); betaLbl.append(beta, ' 骰命之書內測資格');

@@ -1,4 +1,5 @@
 // 數獨小遊戲：題目產生（固定種子＝同一天大家同一題）與檢查。純函式，不碰畫面。
+import { WISH_EGG } from './egg-names.js';
 import { CHARACTERS } from './eggs.js';
 import { gain as gainBond } from './affection.js';
 import { markToday } from './today.js';
@@ -322,7 +323,7 @@ export const BOOK_GIFTS = [
   { stars: 15, fossils: 10, label: '化石 10' },
   { stars: 30, fossils: 20, label: '化石 20' },
   { stars: 45, energy: 50, label: '50 能量' },
-  { stars: 60, wishEgg: 1, label: '願望蛋' },
+  { stars: 60, wishEgg: 1, label: WISH_EGG },
   { stars: 75, fossils: 30, label: '化石 30' },
   { stars: 90, title: true, label: '稱號' },
 ];

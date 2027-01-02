@@ -5,8 +5,8 @@ import { onSave, loadState } from './state.js';
 
 const SEEN_KEY = 'siang-collector:egg-seen:v1'; // 上次看到的各種蛋數量（這台裝置）
 const NEW_KEY = 'siang-collector:egg-new:v1'; // 還沒打開「選擇蛋」看過的新蛋：[{ id, county?, character? }]
-export const TRACKED = ['wish', 'weather', 'county', 'cipher', 'keepsake', 'date', 'star', 'mohen', 'nl', 'ocean', 'xia'];
-const GIFT_KINDS = ['cipher', 'keepsake', 'date', 'star', 'mohen', 'nl', 'ocean', 'xia']; // xia：夏宅蛋；ocean：深海綺譚讀信答對送的深海蛋（12/17 湘回報拿到沒提示）
+export const TRACKED = ['founder', 'wish', 'weather', 'county', 'cipher', 'keepsake', 'date', 'star', 'mohen', 'nl', 'ocean', 'xia'];
+const GIFT_KINDS = ['founder', 'cipher', 'keepsake', 'date', 'star', 'mohen', 'nl', 'ocean', 'xia']; // xia：夏宅蛋；ocean：深海綺譚讀信答對送的深海蛋（12/17 湘回報拿到沒提示）
 const RESYNC_OVER = 12; // 一次多出一大堆（雲端還原存檔、測試服送全滿存檔）當作換存檔，不跳提示
 
 export function holdings(s) {
@@ -63,7 +63,7 @@ export function eggName(e) {
   if (e.character && ctx?.characters?.[e.character] && e.id !== 'cipher') return `${base} · ${ctx.characters[e.character].name}`;
   return base;
 }
-const shell = (id) => `assets/eggs/${id}/shell.webp`;
+const shell = (id) => `assets/eggs/${ctx?.eggs?.[id]?.art || id}/shell.webp`;
 // 同一種蛋合在一起：[{ id, n, label }]
 function grouped(list) {
   const map = new Map();

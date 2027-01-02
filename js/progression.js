@@ -1,3 +1,4 @@
+import { WISH_EGG } from './egg-names.js';
 import { ensureTeamBonds } from './team-bonds.js';
 import { ensureKitchen, BASE_RECIPES as DISH_RECIPES } from './kitchen.js';
 import { ensureOrders } from './kitchen-orders.js';
@@ -188,7 +189,7 @@ export function describeChapterReward(r) {
   if (r.energy) parts.push(`${r.energy} 能量`);
   const wish = (r.egg === 'wish' ? 1 : 0) + (r.wish || 0), weather = (r.egg === 'weather' ? 1 : 0) + (r.weather || 0);
   const num = n => (n === 1 ? '一' : n === 2 ? '兩' : String(n));
-  if (wish) parts.push(`${num(wish)}顆願望蛋`);
+  if (wish) parts.push(`${num(wish)}顆${WISH_EGG}`);
   if (weather) parts.push(`${num(weather)}顆天氣蛋`);
   if (r.fossils) parts.push(`${r.fossils} 化石`);
   if (r.slot) parts.push('蛋架擴充一格（滿了改成 20 化石）');

@@ -33,7 +33,7 @@ try {
   assert.deepEqual([thu.known, thu.hidden, thu.pools, thu.recipe, thu.brew], [false, true, [], false, 'no'], '週四：圖鑑、蛋池、配方都還沒有她');
   assert.notEqual(thu.trial, 'match', '週四：兩位材料放在一起，不會先說找到配方');
   assert.deepEqual([fri.known, fri.pools, fri.recipe, fri.trial, fri.brew], [true, ['ordinary', 'cipher', 'star'], true, 'match', 'yes'], '週五 00:00：一起出現，SR 自動進星光蛋');
-  assert.deepEqual([test.known, test.pools, test.recipe], [true, ['ordinary', 'cipher', 'star'], true], '測試服隨時看得到');
+  assert.deepEqual([test.known, test.pools, test.recipe], [true, ['ordinary', 'star', 'founder'], true], '測試服隨時看得到；改版後自動進普通蛋和創始之蛋，不進異世之蛋');
   for (const [day, r] of [['週四', thu], ['週五', fri], ['測試服', test]]) { assert.deepEqual(r.stray, [], `${day}：蛋池裡有圖鑑不認識的居民，會孵出空的`); assert.deepEqual(r.lost, [], `${day}：配方指到還沒開放的居民`); assert(r.kept, `${day}：存檔裡的配方進度要留著`); }
 } finally { rmSync(dir, { recursive: true, force: true }); }
 

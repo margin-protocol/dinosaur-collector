@@ -2,6 +2,7 @@
 // B 書架層數：每贏一次往上爬一層，戰力和獎勵跟著變高；每 5 層第一次爬上去有里程碑獎勵
 // A 禁書書頁：贏咕咕有機會掉「禁書一頁」（咕咕偷記的居民八卦），收在檔案館的特殊書頁
 // 上線前只有測試服（?test）看得到：GUGU_LIVE 改成 true 才對所有玩家開放
+import { WISH_EGG } from './egg-names.js';
 import { GUGU_PAGES, GUGU_BOOK } from './gugu-pages.js';
 
 export const GUGU_LIVE = true; // 湘 11/28 下午說直接上
@@ -33,7 +34,7 @@ export const MAX_STARS = SHELF.max * 3;
 const BIG = { 15: { fossils: 10, badges: 5 }, 30: { wish: 1, badges: 5 }, 45: { fossils: 15, badges: 5 }, 60: { wish: 1, badges: 5 }, 75: { fossils: 20, badges: 5 }, 90: { wish: 1, badges: 10, title: true } };
 export const STAR_REWARDS = Array.from({ length: MAX_STARS / 3 }, (_, i) => { const at = (i + 1) * 3; return { at, ...(BIG[at] || { badges: 2, energy: 50 }), ...(BIG[at] ? { big: true } : {}) }; });
 export const STAR_TITLE = { name: '咕咕認證・滿星讀者', text: '三十層書架每一層都拿到三星。咕咕嘴上說「本咕才沒有被嚇到」，偷偷在借書證上蓋了金色印章。' };
-export const starRewardText = (r) => [r.wish && `願望蛋 +${r.wish}`, r.fossils && `化石 +${r.fossils}`, r.badges && `徽章 +${r.badges}`, r.energy && `能量 +${r.energy}`, r.title && `稱號「${STAR_TITLE.name}」`].filter(Boolean).join('、');
+export const starRewardText = (r) => [r.wish && `${WISH_EGG} +${r.wish}`, r.fossils && `化石 +${r.fossils}`, r.badges && `徽章 +${r.badges}`, r.energy && `能量 +${r.energy}`, r.title && `稱號「${STAR_TITLE.name}」`].filter(Boolean).join('、');
 export const starsGot = (state) => state.battle?.gugu?.got | 0; // 已經發到第幾顆的獎勵
 export const nextStarReward = (state) => STAR_REWARDS.find((r) => r.at > starsGot(state)) || null;
 // 星星數到了就自動發（不用按領取、不放紅點）

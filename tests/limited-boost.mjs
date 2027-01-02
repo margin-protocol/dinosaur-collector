@@ -9,7 +9,7 @@ assert.equal(limitedTimes(X, EGGS.ordinary, { [X]: { at: 'x' } }), 1, '已經有
 assert.equal(limitedTimes(X, EGGS.mohen, {}), 1, '墨痕蛋不加倍');
 assert.equal(limitedTimes('001', EGGS.ordinary, {}), 1, '一般居民不受影響');
 const during = new Date('2026-12-05T12:00:00+08:00'); const after = new Date('2026-12-08T00:00:00+08:00');
-for (const id of ['ordinary', 'cipher', 'star']) {
+for (const id of ['ordinary', 'wish', 'star']) /* 改版後（1/2）汀云是原典，專屬蛋是棲川之蛋 wish */ {
   assert(activePool(EGGS[id], during, {})[X], `${id} 期間有汀云`);
   assert(!activePool(EGGS[id], after, {})[X], `${id} 12/8 起沒有汀云`);
 }

@@ -1,5 +1,6 @@
 import { CAT_GECKO } from './cat-gecko.js';
 import { traitPool } from './egg-traits.js';
+import { EGG_REVAMP, WISH_EGG, CIPHER_EGG } from './egg-names.js';
 // 恐龍蛋與小湘的資料表。新增蛋或角色只要在這裡加一筆，不用改其他程式。
 // 圖片路徑規則見 docs/ASSET_SPEC.md：檔案放對位置就會自動取代佔位圖。
 
@@ -68,7 +69,7 @@ export const EGGS = {
   },
   wish: {
     id: 'wish',
-    name: '願望蛋',
+    name: WISH_EGG,
     code: 'WISH',
     warmthNeeded: 150,
     hatches: null,
@@ -124,7 +125,7 @@ export const EGGS = {
   },
   cipher: {
     id: 'cipher',
-    name: '暗號蛋',
+    name: CIPHER_EGG,
     code: 'CODE',
     warmthNeeded: 100,
     hatches: null,
@@ -877,6 +878,34 @@ export const WORLDS = {
 // 圖鑑第一層的順序（創始一定在最前面）
 export const REALMS = ['原典', '異世'];
 export const worldOf = (c) => (c && (c.world || SERIES[c.series]?.world)) || 'origin';
+
+// 召喚蛋改版（湘 1/2）：普通蛋全系列；創始／棲川／異世之蛋只出自己那一類的居民，不跨系列。
+// 新居民照舊只要寫普通蛋的權重（或由上面各系列自動加池），專屬蛋會照她的世界自動收進來，不用另外寫；poolFrom／poolUntil、sidePreview、special 照樣算。
+// rates：這種蛋每個稀有度合計多少（%），沿用改版前的機率：棲川之蛋＝原本的願望蛋、異世之蛋和創始之蛋＝原本的暗號蛋。同稀有度的居民平分，之後加多少人都不會把機率稀釋掉。
+// 系列裡沒有的稀有度（例如原典沒有 N、UR）併進最接近的那一級，見 rateWeights。
+export const REALM_EGGS = EGG_REVAMP ? { founder: '', wish: '原典', cipher: '異世' } : {};
+if (EGG_REVAMP) {
+  const CIPHER_RATES = { N: 11.4, R: 51.8, SR: 31.8, SSR: 4.7, UR: 0.3 };
+  const regular = new Set(['ordinary', 'wish', 'cipher'].flatMap((id) => Object.keys(EGGS[id].pool)));
+  const usual = { N: 8, R: 5, SR: 2, SSR: 0.6, UR: 0.3 };
+  for (const no of regular) EGGS.ordinary.pool[no] ??= usual[CHARACTER_TABLE[no].rarity]; // 原本只在願望蛋的 043、只在暗號蛋的 082：普通蛋是全系列，補進來
+  EGGS.founder = { id: 'founder', name: '創始之蛋', code: 'FOUNDER', warmthNeeded: 100, hatches: null, stocked: true, rates: CIPHER_RATES, pool: {} };
+  Object.assign(EGGS.wish, { code: 'QICHUAN', art: 'qichuan', rates: { N: 10.6, R: 58.4, SR: 27, SSR: 4 } });
+  Object.assign(EGGS.cipher, { code: 'ISEKAI', art: 'isekai', rates: CIPHER_RATES });
+  for (const [id, realm] of Object.entries(REALM_EGGS)) EGGS[id].pool = Object.fromEntries([...regular].filter((no) => realmOf(no) === realm).map((no) => [no, 1]));
+}
+function realmOf(no) { const c = CHARACTER_TABLE[no]; return WORLDS[worldOf(c)]?.realm || ''; }
+function rateWeights(pool, rates) {
+  const order = ['N', 'R', 'SR', 'SSR', 'UR'];
+  const by = Object.fromEntries(order.map((r) => [r, Object.keys(pool).filter((no) => CHARACTERS[no]?.rarity === r)]));
+  const sum = Object.fromEntries(order.map((r) => [r, 0]));
+  order.forEach((r, i) => { // 沒有這一級的人：先往下併（UR → SSR），下面也沒有才往上（N → R）
+    const to = by[r].length ? r : [...order.slice(0, i).reverse(), ...order.slice(i + 1)].find((x) => by[x].length);
+    if (to) sum[to] += rates[r] || 0;
+  });
+  return Object.fromEntries(order.flatMap((r) => by[r].map((no) => [no, sum[r] / by[r].length])));
+}
+
 // 圖鑑「異世」分大類（湘 12/8 選 A 方格＋細分頁）：一世界一顆膠囊會滑不完，改成「大類 → 這一本」兩層。
 // book 用 worlds（整個世界）或 nos（指定居民，例如創始編號的ㄊㄧ生日 130～133 也收進「本日壽星」）。存的 key 是 book id（舊的 'mo' 照樣有效），「全部」存 'all:<大類 id>'。
 // 新的異世世界沒寫進這裡也不會不見：dexGroups() 會自己幫它開一類。
@@ -941,6 +970,10 @@ export function activePool(egg, now = new Date(), dex = null) {
   const hidden = Object.keys(egg.pool).filter((no) => CHARACTERS[no] && !poolOpen(CHARACTERS[no], now));
   const base = hidden.length ? Object.fromEntries(Object.entries(egg.pool).filter(([no]) => !hidden.includes(no))) : egg.pool;
   const weights = OWNED_WEIGHT[egg.id];
+  if (egg.rates) { // 專屬蛋：拿到後才進池的居民（OC、夏宅、三寶、皮寶德寶…）也照自己的世界進來，跟普通蛋同一套資格
+    const mine = dex ? JOIN_WHEN_OWNED.filter((no) => dex[no] && CHARACTERS[no] && poolOpen(CHARACTERS[no], now) && realmOf(no) === REALM_EGGS[egg.id]) : [];
+    return rateWeights({ ...base, ...Object.fromEntries(mine.map((no) => [no, 1])) }, egg.rates);
+  }
   const joined = dex && weights ? JOIN_WHEN_OWNED.filter((no) => dex[no] && weights[CHARACTERS[no]?.rarity] && !base[no] && (egg.id === 'ordinary' || !ORDINARY_ONLY(no))) : [];
   const own = joined.length ? { ...base, ...Object.fromEntries(joined.map((no) => [no, weights[CHARACTERS[no].rarity]])) } : base;
   if (!egg.mix) return own;

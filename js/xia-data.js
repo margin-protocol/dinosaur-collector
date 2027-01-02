@@ -1,6 +1,7 @@
 // 夏宅（異世：棲川夏氏 XS，湘 12/19 企劃，12/24 正式服開放）的資料：人、打工、章節、家宅、擺設、相簿、前導劇情。
 // 規則在 xia.js，畫面在 xia-ui.js，劇場在 xia-theater.js。故事來源：湘的故事站《第七席》（起源篇、惡人線）。
 // 劇本、立繪、背景 12/22 湘都看過；背景是湘畫的，指令在專案檔 xia-mansion/SCENE-PROMPTS.md。
+import { WISH_EGG } from './egg-names.js';
 
 export const XIA = { code: 'XS', world: '棲川夏氏', name: '夏宅', theme: '棲川市的地下世界' }; // theme＝簡介（湘 12/19）
 
@@ -81,7 +82,7 @@ export const JOBS = {
 };
 // 副獎每一樣一天拿到上限為止。化石 30 是湘 12/19 定的；其他四樣德寶 12/24 開正式服時補，大約是七個人都出門三趟的量
 // （沒有上限的話，一小時一趟的溫和工作可以整天換能量和願望蛋）
-export const EXTRA_NAME = { fossils: '化石', energy: '能量', badges: '討伐徽章', frag: '願望蛋碎片', candy: 'R 星光糖' };
+export const EXTRA_NAME = { fossils: '化石', energy: '能量', badges: '討伐徽章', frag: WISH_EGG + '碎片', candy: 'R 星光糖' };
 export const DAILY_CAP = { fossils: 30, energy: 90, badges: 10, frag: 3, candy: 1 };
 export const JOB_ORDER = ['casino', 'debt', 'letters', 'pawn', 'flea', 'gym', 'tail', 'rumor', 'stitch', 'clinic', 'street', 'books'];
 

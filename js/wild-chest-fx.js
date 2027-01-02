@@ -2,6 +2,7 @@
 // 獎勵在 battle.openWildChest 已經發好，這裡只負責演出。
 // 湘選 A 點一下開箱：收下戰報後跳出寶箱，彈跳等你點，蓋子彈開、獎勵一件件跳出來（B 敲三下、C 戰報裡開沒選）
 // 不用紅點；動畫只動 transform/opacity（iPhone Safari 動 filter 會卡在洗白）。
+import { EGG_REVAMP, WISH_EGG } from './egg-names.js';
 
 const esc = (t = '') => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -41,7 +42,7 @@ export const CHEST_SVG = `<svg class="wcx-chest" viewBox="0 0 160 140" aria-hidd
 // 獎勵小格：願望蛋用蛋殼圖，其他用 emoji
 export function chestItems(chest, ING = {}) {
   const items = [];
-  if (chest.kind === 'wish') items.push({ img: 'assets/eggs/wish/shell.webp', icon: '🥚', label: '願望蛋', n: '×1' });
+  if (chest.kind === 'wish') items.push({ img: `assets/eggs/${EGG_REVAMP ? 'qichuan' : 'wish'}/shell.webp`, icon: '🥚', label: WISH_EGG, n: '×1' });
   else if (chest.kind === 'candy') items.push({ icon: '🍬', label: `${chest.rarity || 'R'} 星光糖`, n: '×1' });
   else items.push({ icon: '🦴', label: '化石', n: `×${chest.n || 15}` });
   for (const id of chest.ingredients || []) items.push({ icon: ING[id]?.icon || '🧺', label: ING[id]?.name || '食材', n: '×1' });

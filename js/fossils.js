@@ -1,12 +1,14 @@
 // 化石交換所：抽到重複的小湘會得到化石碎片，可以在這裡換東西
+import { EGG_REVAMP, FOUNDER_COST, PICKED_EGG_ID, CIPHER_EGG, WISH_EGG } from './egg-names.js';
 import { labSlots, LAB_SLOT_COST } from './lab.js';
 import { weekKey } from './candy.js';
 import { poolOpen, memorialEggHeld } from './eggs.js';
 export const FOSSIL_ENERGY = 15; // 3 化石換多少能量
 export const FOSSIL_OFFERS = [
   { id: 'energy', name: '15 能量', cost: 3, desc: '馬上可以拿去孵蛋' }, // 湘 11/20：從 30 調成 15，化石留著換蛋比較划算
-  { id: 'wish', name: '一顆願望蛋', cost: 15, desc: '比較容易遇到稀有的小湘' }, // 湘 12/13：10 → 15，跟暗號蛋一樣
-  { id: 'cipher', name: '一顆暗號蛋', cost: 15, desc: '隨機小湘，摯友和動物也在裡面' },
+  ...(EGG_REVAMP && FOUNDER_COST ? [{ id: 'founder', name: '一顆創始之蛋', cost: FOUNDER_COST, desc: '創始系列的小湘，摯友和動物也在裡面' }] : []),
+  { id: 'wish', name: '一顆' + WISH_EGG, cost: 15, desc: EGG_REVAMP ? '原典・棲川市的居民' : '比較容易遇到稀有的小湘' }, // 湘 12/13：10 → 15，跟暗號蛋一樣
+  { id: 'cipher', name: '一顆' + CIPHER_EGG, cost: 15, desc: EGG_REVAMP ? '異世的居民：骰命之書、潮汐之下、十二生肖…' : '隨機小湘，摯友和動物也在裡面' },
   { id: 'date', name: '一顆約會蛋', cost: 500, desc: '一定是 SSR 以上的約會小湘', weekly: 2 }, // 湘 11/30：999 → 500、每週限 2 顆（星期一換週）
   { id: 'pick', name: '指定一位小湘', cost: 30, desc: '從還沒遇見、蛋裡可以孵出的小湘中選一位；越稀有越貴', from: true },
 ];
@@ -58,7 +60,7 @@ export function exchange(state, offerId, { eggs, chars, no } = {}) {
   else if (offerId === 'lab') state.labSlots = labSlots(state) + 1;
   else if (offerId === 'slot') state.cradle = { slots: (state.cradle?.slots || 1) + 1 };
   else if (offerId === 'date') { state.dateBuy = { week: weekKey(), n: dateBoughtThisWeek(state) + 1 }; state.gifts.eggs.push({ egg: 'date', from: 'fossil', at: new Date().toISOString() }); }
-  else if (offerId === 'cipher') state.gifts.eggs.push({ egg: 'cipher', from: 'fossil', at: new Date().toISOString() });
-  else state.gifts.eggs.push({ egg: 'cipher', character: no, from: 'fossil', at: new Date().toISOString() });
+  else if (offerId === 'cipher' || offerId === 'founder') state.gifts.eggs.push({ egg: offerId, from: 'fossil', at: new Date().toISOString() });
+  else state.gifts.eggs.push({ egg: PICKED_EGG_ID, character: no, from: 'fossil', at: new Date().toISOString() });
   return { ...offer, cost };
 }

@@ -1,4 +1,5 @@
 // 每週賓果：每週一換一張 3×3 小任務，用這週累計的數字自動判定；連成一線可以領獎
+import { WISH_EGG } from './egg-names.js';
 const t = (s, k) => s.bonus?.total?.[k] || 0;
 // 每一格都用「累計數字」計算，週初記下起點，進度 = 現在 - 起點
 export const BINGO_POOL = [
@@ -16,7 +17,7 @@ export const BINGO_POOL = [
   { id: 'dex', text: '遇見 1 位新的小湘', goal: 1, metric: (s) => Object.keys(s.dex || {}).length },
 ];
 export const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
-export const REWARDS = { firstLine: '一顆願望蛋', line: 40, full: 150 };
+export const REWARDS = { firstLine: '一顆' + WISH_EGG, line: 40, full: 150 };
 
 export function weekKey(d = new Date()) {
   const day = (d.getDay() + 6) % 7; // 週一 = 0

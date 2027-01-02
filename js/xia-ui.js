@@ -1,6 +1,7 @@
 // 夏宅的畫面（湘 12/19 企劃，12/24 正式服開放）：像培育室一樣獨立一頁。上面是家宅（背景跟著家宅階段換、傍晚 5 點後夜景），
 // 下面五個分頁：家宅（家人狀態＋擺設）／起源（章節＋個人故事）／棲川（派人打工）／餐桌（叫回家吃飯）／相簿。
 // 規則在 xia.js，文字在 xia-data.js，劇場在 xia-theater.js。存檔一律走 update(fn)。
+import { WISH_EGG } from './egg-names.js';
 import { PEOPLE, BROTHERS, HOUSES, JOBS, JOB_ORDER, KINDS, CHAPTERS, DECOR, DECOR_ORDER, DECOR_SPOT, DECOR_ART, DECOR_PHOTO, PEOPLE_SPOT, ROOM_LAYERS, ROOM_PEOPLE, ON_TABLE, ALBUM, CALL_LINES, STORIES, STORY_MEALS, XIA, SCENES } from './xia-data.js';
 // 打工小圖：湘 12/19 畫的八個地點小圖示（沒有的就裁劇場背景）
 const JOB_ICON = { casino: 'icon-casino', letters: 'icon-letters', flea: 'icon-market', gym: 'icon-gym', rumor: 'icon-alley', clinic: 'icon-clinic', street: 'icon-street', books: 'icon-books' };
@@ -203,7 +204,7 @@ export function createXiaBook({ root, getState, update, playTheater = (id, done)
   }
 
   // 這份工今天還帶得回什麼：拿滿的寫拿滿了；碎片寫手上有幾片
-  const extraText = (s, jid) => xia.extrasOf(s, jid, now()).map((e) => (e.n ? `${e.name} +${e.n}` : `${e.name}（今天拿滿了）`) + (e.key === 'frag' ? `（有 ${s.frag} 片，滿 ${xia.FRAG_PER_EGG} 片換一顆願望蛋）` : '')).join('、');
+  const extraText = (s, jid) => xia.extrasOf(s, jid, now()).map((e) => (e.n ? `${e.name} +${e.n}` : `${e.name}（今天拿滿了）`) + (e.key === 'frag' ? `（有 ${s.frag} 片，滿 ${xia.FRAG_PER_EGG} 片換一顆${WISH_EGG}）` : '')).join('、');
   function cityTab(s) {
     const free = xia.joined(s).filter((id) => !xia.jobOf(s, id)); const back = xia.doneJobs(s, now());
     if (who && !free.includes(who)) who = null;

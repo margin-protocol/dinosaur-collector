@@ -1,3 +1,4 @@
+import { EGG_REVAMP, FOUNDER_START, FOUNDER_COST, PICKED_EGG, CIPHER_EGG, WISH_EGG, renameEggs } from './egg-names.js';
 import './hello.js'; // 新玩家計數：一定要第一個載入（見 hello.js）
 import { createEpilogueTheater, epilogueFor } from './chapter-epilogue.js';
 import { buildStories } from './event-theater.js';
@@ -657,7 +658,7 @@ function renderWishes(effects = {}) {
   $('book-progress').textContent = `今日 ${done} / 3`;
   const feedback = photoBusy ? { scanning: activePhotoId, ...effects } : effects;
   wishBook.update(wishes, wishEnergy(state), feedback, { date: state.wishes.date, canSwap: !state.wishes.swapped, back: firstRun.running() });
-  $('book-log-text').textContent = done === 3 ? `今天的願望都實現了，謝謝你陪我。願望印記 ${state.wishEgg?.stamps || 0} / ${WISH_STAMPS_PER_EGG}${state.wishEgg?.stock ? ` · 持有願望蛋 ${state.wishEgg.stock} 顆` : ''}` : done ? `已實現 ${done} 個願望，今天獲得 ${done * wishEnergy(state)} 能量。` : '';
+  $('book-log-text').textContent = done === 3 ? `今天的願望都實現了，謝謝你陪我。願望印記 ${state.wishEgg?.stamps || 0} / ${WISH_STAMPS_PER_EGG}${state.wishEgg?.stock ? ` · 持有${WISH_EGG} ${state.wishEgg.stock} 顆` : ''}` : done ? `已實現 ${done} 個願望，今天獲得 ${done * wishEnergy(state)} 能量。` : '';
   renderPlayer();
   renderGrowth();
 }
@@ -720,7 +721,8 @@ function renderGrowth() {
 }
 
 // 存在 gifts.eggs 裡的蛋（暗號、紀念、約會、星光、墨痕）
-const GIFT_EGGS = ['cipher', 'keepsake', 'date', 'star', 'mohen', 'dice', 'qh', 'nl', 'tide', 'ocean', 'xia']; // xia：夏宅蛋（湘 12/30）；ocean：深海蛋（瓶中信，湘 12/15） // tide：潮汐蛋（湘 12/10）；dice：骰命蛋（命運書頁送，湘 11/29）
+const GIFT_EGGS = ['founder', 'cipher', 'keepsake', 'date', 'star', 'mohen', 'dice', 'qh', 'nl', 'tide', 'ocean', 'xia']; // xia：夏宅蛋（湘 12/30）；ocean：深海蛋（瓶中信，湘 12/15） // tide：潮汐蛋（湘 12/10）；dice：骰命蛋（命運書頁送，湘 11/29）
+renameEggs(document.getElementById('bingo-dialog'));
 // 從蛋庫取出的蛋（願望蛋、縣市蛋）
 function eggStock(s, id) {
   if (id === 'wish') return s.wishEgg?.stock || 0;
@@ -779,7 +781,9 @@ function canChooseEgg(current, id) {
 }
 
 // 選擇蛋：先選六個分類（普通、願望、天氣、縣市、暗號、紀念），再選那一類裡的蛋
-const EGG_CATEGORIES = ['ordinary', 'wish', 'weather', 'county', 'cipher', 'keepsake', 'date', 'star'];
+// 改版後（湘 1/2）：四種召喚蛋放最上面大格，其他的蛋在下面
+const SUMMON_EGGS = EGG_REVAMP ? [['ordinary', '全系列'], ['founder', '創始系列'], ['wish', '原典・棲川市'], ['cipher', '異世']] : [];
+const EGG_CATEGORIES = EGG_REVAMP ? [...SUMMON_EGGS.map(([id]) => id), 'weather', 'county', 'keepsake', 'date', 'star'] : ['ordinary', 'wish', 'weather', 'county', 'cipher', 'keepsake', 'date', 'star'];
 // 異世活動的蛋：有排活動、或手上／架上有這種蛋才顯示分類
 const eggCategories = () => EGG_CATEGORIES.concat(['mohen', 'nl', 'dice', 'qh', 'tide', 'ocean', 'xia'].filter(id => eggStock(state, id) || state.egg.id === id || state.shelf.some(x => x.id === id) || events.activeEvents(state, Date.now()).some(x => x.def.world === EGGS[id].world)));
 let eggCategory = null;
@@ -938,7 +942,13 @@ function renderEggChoices() {
       if (info.stock || info.shelved) tile.classList.add('has-eggs');
       return tile;
     });
-    const grid = document.createElement('div'); grid.className = 'egg-cats'; grid.append(...tiles);
+    const grid = document.createElement('div'); grid.className = 'egg-cats';
+    const summon = document.createElement('div'); summon.className = 'egg-cats egg-cats--summon';
+    for (const tile of tiles) {
+      const range = SUMMON_EGGS.find(([id]) => id === tile.dataset.cat)?.[1];
+      if (range) { tile.querySelector('b').after(Object.assign(document.createElement('em'), { textContent: range })); summon.append(tile); } else grid.append(tile);
+    }
+    const grids = SUMMON_EGGS.length ? [heading('召喚蛋'), summon, heading('其他的蛋'), grid] : [grid];
     const extras = [];
     if (sideTarget !== null && side) { // 想要的話也可以直接跟主架互換
       const mainEgg = eggDef(state.egg.id); const pct = Math.min(100, Math.round(100 * side.warmth / EGGS[side.id].warmthNeeded));
@@ -950,7 +960,7 @@ function renderEggChoices() {
       content.append(title, detail, label); card.append(eggArt(EGGS[side.id], pct), content); extras.push(card);
     }
     if (sideTarget !== null && !sideRoom(state, sideTarget)) $('egg-picker-note').textContent += `（暫放架滿了，最多 ${SHELF_MAX} 顆，只能跟暫放中的蛋或主架互換）`;
-    $('egg-choices').replaceChildren(...(firstHatched ? [] : [eggCard(EGGS.origin)]), ...extras, grid);
+    $('egg-choices').replaceChildren(...(firstHatched ? [] : [eggCard(EGGS.origin)]), ...extras, ...grids);
     return;
   }
   const egg = EGGS[eggCategory];
@@ -963,8 +973,8 @@ function renderEggChoices() {
   else if (['keepsake', 'date'].includes(eggCategory) && state.gifts.eggs.some(g => g.egg === eggCategory)) fresh = [...(mainHere(eggCategory) ? [eggCard(egg)] : []), ...giftCards(eggCategory)];
   else fresh = [eggCard(egg)];
   if (!fresh.length) fresh = [eggCard(egg)];
-  const detailText = { ordinary: '隨時都能培育的蛋，隨機遇見各種小湘。', wish: '三個願望全部完成的日子各得一枚願望印記，集滿 3 枚換一顆。', weather: '每天第一次感應到天氣時取得（需允許定位），每天最多一顆、最多存 2 顆。孵化時，當天的天氣會讓對應的天氣小湘更容易出現：晴天、陰天、下雨、打雷、起霧、大風、下雪、冰雹；雨後放晴有彩虹、黃昏有夕陽；感應過 4 種天氣後，天氣觀測師也會來。', county: '每天第一次按「探索附近」都會收到一顆蛋，大多是當地的縣市蛋（固定孵出當地的小湘），偶爾是願望蛋或天氣蛋。第一次到新縣市一定是縣市蛋。', cipher: '輸入湘給的暗號、完成她的委託時取得；化石交換所用 15 化石也買得到，或拿別的蛋來換。', keepsake: '節日、小湘生日、走遍臺灣或徽章兌換時收到，固定孵出蛋裡指定的小湘。', mohen: '異世活動「墨痕江湖」的活動卡池：活動期間在墨玉閣用墨玉兌換，會遇見墨痕江湖的居民。活動已結束，手上的蛋照樣能孵，也能拿去換。', nl: '異世活動「冬日奇譚」的活動卡池：在冬日小舖用星火兌換，會遇見穿上冬裝的諾耶爾居民。', dice: `異世副本「骰命之書」：${diceStoryOpen() ? '每天第一趟走完必給一顆，第一次翻到新的命運書頁也有，之後每走完一趟還有機會。' : '《以龍之名》的故事已經闔上，手上的蛋照樣能孵，也能拿去換。'}會遇見穿上職業裝的封面八位。`, tide: '骰命之書 II《潮汐之下》：每天讀完第一章必給一顆，之後每讀完一章也有機會。會遇見穿 1926 年裝束的旅人和霧汐鎮的鎮民。', ocean: '頁外來信《深海綺譚》：讀到哪一位海洋居民的信，就收到那一位的蛋。', qh: '異世副本「權衡之書」：第一次翻到某個終局時收到。', date: '見面時掃描湘的約會 QR Code，或到化石交換所用 500 化石換（每週 2 顆），會遇見約會小湘或蝰蝰♡。', star: '月簽到同一個月累積 28 天就會收到，裡面一定是 SR 以上的小湘。' }[eggCategory];
-  $('egg-picker-note').textContent = detailText;
+  const detailText = { ordinary: '隨時都能培育的蛋，隨機遇見各種小湘。', wish: '三個願望全部完成的日子各得一枚願望印記，集滿 3 枚換一顆。', weather: '每天第一次感應到天氣時取得（需允許定位），每天最多一顆、最多存 2 顆。孵化時，當天的天氣會讓對應的天氣小湘更容易出現：晴天、陰天、下雨、打雷、起霧、大風、下雪、冰雹；雨後放晴有彩虹、黃昏有夕陽；感應過 4 種天氣後，天氣觀測師也會來。', county: '每天第一次按「探索附近」都會收到一顆蛋，大多是當地的縣市蛋（固定孵出當地的小湘），偶爾是' + WISH_EGG + '或天氣蛋。第一次到新縣市一定是縣市蛋。', cipher: '輸入湘給的暗號、完成她的委託時取得；化石交換所用 15 化石也買得到，或拿別的蛋來換。', keepsake: '節日、小湘生日、走遍臺灣或徽章兌換時收到，固定孵出蛋裡指定的小湘。', mohen: '異世活動「墨痕江湖」的活動卡池：活動期間在墨玉閣用墨玉兌換，會遇見墨痕江湖的居民。活動已結束，手上的蛋照樣能孵，也能拿去換。', nl: '異世活動「冬日奇譚」的活動卡池：在冬日小舖用星火兌換，會遇見穿上冬裝的諾耶爾居民。', dice: `異世副本「骰命之書」：${diceStoryOpen() ? '每天第一趟走完必給一顆，第一次翻到新的命運書頁也有，之後每走完一趟還有機會。' : '《以龍之名》的故事已經闔上，手上的蛋照樣能孵，也能拿去換。'}會遇見穿上職業裝的封面八位。`, tide: '骰命之書 II《潮汐之下》：每天讀完第一章必給一顆，之後每讀完一章也有機會。會遇見穿 1926 年裝束的旅人和霧汐鎮的鎮民。', ocean: '頁外來信《深海綺譚》：讀到哪一位海洋居民的信，就收到那一位的蛋。', qh: '異世副本「權衡之書」：第一次翻到某個終局時收到。', date: '見面時掃描湘的約會 QR Code，或到化石交換所用 500 化石換（每週 2 顆），會遇見約會小湘或蝰蝰♡。', star: '月簽到同一個月累積 28 天就會收到，裡面一定是 SR 以上的小湘。' }[eggCategory];
+  $('egg-picker-note').textContent = (EGG_REVAMP && { ordinary: '隨時都能培育的蛋，創始、原典、異世的居民都遇得到。', founder: `只會遇見創始系列的小湘。${FOUNDER_COST ? `化石交換所用 ${FOUNDER_COST} 化石換得到，或拿別的蛋來換。` : ''}`, wish: `只會遇見原典・棲川市的居民。三個願望全部完成的日子各得一枚願望印記，集滿 ${WISH_STAMPS_PER_EGG} 枚換一顆。`, cipher: '只會遇見異世的居民，像骰命之書、潮汐之下、十二生肖。輸入湘給的暗號、完成她的委託時取得；化石交換所用 15 化石也買得到，或拿別的蛋來換。' }[eggCategory]) || detailText;
   const odds = egg.pool ? Object.assign(document.createElement('button'), { type: 'button', className: 'egg-odds-link', textContent: '📊 看這種蛋的機率表' }) : null;
   if (odds) odds.dataset.odds = egg.id;
   const trade = sideTarget === null ? tradeBox(eggCategory) : null;
@@ -987,7 +997,7 @@ function tradeBox(from) {
     if (t.ok) b.classList.add('candy-jar__buy');
     btns.append(b);
   }
-  box.append(btns, el('small', 'candy-jar__left', `可以拿去換 ${have} 顆${from === 'cipher' && eggStock(state, 'cipher') > have ? ' · 湘指定小湘的暗號蛋不能換' : ''}${from === 'county' && eggStock(state, 'county') > have ? ' · 還沒遇過的縣市小湘，蛋會留著不換' : ''}`));
+  box.append(btns, el('small', 'candy-jar__left', `可以拿去換 ${have} 顆${!EGG_REVAMP && from === 'cipher' && eggStock(state, 'cipher') > have ? ' · 湘指定小湘的' + CIPHER_EGG + '不能換' : ''}${from === 'county' && eggStock(state, 'county') > have ? ' · 還沒遇過的縣市小湘，蛋會留著不換' : ''}`));
   return box;
 }
 $('egg-choices').addEventListener('click', async (e) => {
@@ -1052,7 +1062,7 @@ function eggCard(egg) {
     const preview = createEggView(egg); preview.setProgress(0); art.append(preview.el);
     const content = document.createElement('div');
     const title = document.createElement('h3'); title.textContent = current && CHARACTERS[state.egg.character]?.badge ? `${CHARACTERS[state.egg.character].name}專屬蛋` : current && state.egg.county ? `${egg.name} · ${state.egg.county}` : egg.name;
-    const detail = document.createElement('p'); detail.textContent = egg.id === 'origin' ? '固定遇見原味小湘' : egg.id === 'keepsake' ? '紀念特別日子的蛋，固定遇見那一天的小湘' : egg.id === 'cipher' ? '湘準備的驚喜，裡面也許是她指定的小湘' : egg.id === 'star' ? `月簽到的獎勵，一定是 SR 以上（${Object.keys(activePool(egg, new Date(), state.dex)).length} 種）` : egg.id === 'weather' ? `天氣的蛋，今天的天氣決定誰比較容易出現（${Object.keys(activePool(egg, new Date(), state.dex)).length} 種）` : egg.byCounty ? `固定遇見打卡縣市的小湘${current && state.egg.county ? `（${state.egg.county}）` : ''}` : `隨機遇見 ${Object.keys(activePool(egg, new Date(), state.dex)).length} 種小湘${egg.id === 'wish' ? '，R 與 SR 機率較高' : '，可能重複'}`;
+    const detail = document.createElement('p'); detail.textContent = egg.rates ? `隨機遇見 ${Object.keys(activePool(egg, new Date(), state.dex)).length} 位${{ founder: '創始系列的小湘', wish: '棲川市的居民', cipher: '異世的居民' }[egg.id]}` : egg.id === 'origin' ? '固定遇見原味小湘' : egg.id === 'keepsake' ? '紀念特別日子的蛋，固定遇見那一天的小湘' : egg.id === 'cipher' ? '湘準備的驚喜，裡面也許是她指定的小湘' : egg.id === 'star' ? `月簽到的獎勵，一定是 SR 以上（${Object.keys(activePool(egg, new Date(), state.dex)).length} 種）` : egg.id === 'weather' ? `天氣的蛋，今天的天氣決定誰比較容易出現（${Object.keys(activePool(egg, new Date(), state.dex)).length} 種）` : egg.byCounty ? `固定遇見打卡縣市的小湘${current && state.egg.county ? `（${state.egg.county}）` : ''}` : `隨機遇見 ${Object.keys(activePool(egg, new Date(), state.dex)).length} 種小湘${egg.id === 'wish' ? '，R 與 SR 機率較高' : '，可能重複'}`;
     const cost = document.createElement('p'); cost.textContent = `孵化需要 ${egg.warmthNeeded} 能量`;
     const stock = eggStock(state, egg.id);
     const label = document.createElement('span'); label.className = 'egg-choice__state'; label.textContent = current ? '✓ 正在培育' : egg.id === 'origin' && firstHatched ? '首次相遇限定 · 已完成' : !firstHatched && egg.id !== 'origin' ? '首次孵化後解鎖' : egg.stocked && !stock ? '尚未持有' : swapLabel();
@@ -1063,6 +1073,7 @@ function eggCard(egg) {
         ? `持有 ${stock} 顆 · 願望印記 ${state.wishEgg?.stamps || 0} / ${WISH_STAMPS_PER_EGG}（三個願望全部完成的日子各得一枚）`
         : egg.id === 'weather' ? `持有 ${stock} 顆（每天第一次感應到天氣時取得）`
         : egg.id === 'cipher' ? `持有 ${stock} 顆（湘的暗號、委託，或化石交換所 15 化石）`
+        : egg.id === 'founder' ? `持有 ${stock} 顆${FOUNDER_COST ? `（化石交換所 ${FOUNDER_COST} 化石，或拿別的蛋來換）` : ''}`
         : egg.id === 'star' ? `持有 ${stock} 顆（月簽到滿 28 天取得，一定是 SR 以上）`
         : egg.id === 'mohen' ? `持有 ${stock} 顆（墨痕江湖活動已結束，手上的蛋照樣能孵，也能拿去換）`
         : egg.id === 'nl' ? `持有 ${stock} 顆（冬日奇譚活動期間，在冬日小舖用星火兌換）`
@@ -1478,7 +1489,7 @@ function renderBadges() {
   if (document.getElementById('missions-badge')) renderMissionsBadge();
   if (document.getElementById('bingo-badge')) { renderBingoBadge(); checkRecipes(); checkDevteam(); checkUnlucky(); checkRibbonCard(); checkXuBirthday(); checkTiBirthday(); }
   if (document.getElementById('achievement-badge')) renderAchievementBadge();
-  if (document.getElementById('dex-detail')) grantKeepsakes();
+  if (document.getElementById('dex-detail')) { grantKeepsakes(); grantFounder(); }
   if (document.getElementById('dino-task')) renderDinoTask();
   if (document.getElementById('letter-badge')) renderLetterBadge();
   if (document.getElementById('errand-badge')) renderErrandBadge();
@@ -1947,7 +1958,7 @@ async function celebrateWish(wish, transaction, extra = '') {
   const stamp = transaction.result.stamp;
   if (stamp) {
     await sleep(900);
-    toast(stamp.egg ? '集滿願望印記！獲得一顆願望蛋，到「選擇蛋」把它拿出來吧。' : `獲得願望印記 ${stamp.stamps} / ${WISH_STAMPS_PER_EGG}，集滿就能換一顆願望蛋。`);
+    toast(stamp.egg ? '集滿願望印記！獲得一顆' + WISH_EGG + '，到「選擇蛋」把它拿出來吧。' : `獲得願望印記 ${stamp.stamps} / ${WISH_STAMPS_PER_EGG}，集滿就能換一顆${WISH_EGG}。`);
   }
 }
 
@@ -2226,7 +2237,7 @@ function showCountyCall({ county, result, error, weather }) {
   else if (!c) { title = `${county}的訊號`; text = `${county}的小湘還在路上，之後再來找她吧！`; }
   else if (result?.egg) { title = `${c.name}想出現！`; text = c.line; note = `獲得一顆「縣市蛋 · ${county}」，到培育室的「選擇蛋」把它拿出來吧。`; }
   else if (result?.daily === 'county') { title = owned ? `${c.name}：又見面了！` : `${c.name}的蛋又出現了`; text = owned ? `「你又來${county}啦，這顆蛋送你，說不定會孵出新朋友喔。」` : '「快點把我孵出來嘛……」'; note = `今天的探索禮物：一顆「縣市蛋 · ${county}」，到「選擇蛋」把它拿出來吧。${owned ? '（已經有她了的話，孵出來會變成化石）' : ''}`; }
-  else if (result?.daily === 'wish' || result?.daily === 'weather') { title = owned ? `${c.name}：又見面了！` : `${county}的訊號`; text = owned ? `「你又來${county}啦，我在路上撿到一顆蛋，給你！」` : '這附近好像有什麼東西在閃閃發光……'; note = `今天的探索禮物：一顆「${result.daily === 'wish' ? '願望蛋' : '天氣蛋'}」，到「選擇蛋」把它拿出來吧。`; }
+  else if (result?.daily === 'wish' || result?.daily === 'weather') { title = owned ? `${c.name}：又見面了！` : `${county}的訊號`; text = owned ? `「你又來${county}啦，我在路上撿到一顆蛋，給你！」` : '這附近好像有什麼東西在閃閃發光……'; note = `今天的探索禮物：一顆「${result.daily === 'wish' ? WISH_EGG : '天氣蛋'}」，到「選擇蛋」把它拿出來吧。`; }
   else if (owned) { title = `${c.name}：又見面了！`; text = `「你又來${county}啦，今天也一起走走吧。」${todayGift(state) ? '' : '明天再來探索，還會有一顆蛋喔。'}`; }
   else if (waiting) { title = `${c.name}還在蛋裡等你`; text = '「快點把我孵出來嘛……我已經準備好了！」'; }
   else { title = `${county}的訊號`; text = '這裡的小湘已經和你打過招呼了。'; }
@@ -2258,8 +2269,8 @@ async function checkWeather(pos) {
 // 每日探索禮物（travel.gift）：今天收過什麼、幾點收的
 let giftFlashUntil = 0; // 剛收到禮物時標籤亮 8 秒就收起，不擋畫面（湘 11/25 選 B）
 const todayGift = (s) => (s.travel?.gift?.date === todayKey() ? s.travel.gift : null);
-const giftLabel = (g) => (g.kind === 'county' ? `縣市蛋 · ${g.county}` : g.kind === 'wish' ? '願望蛋' : '天氣蛋');
-const giftShort = (g) => (g.kind === 'county' ? '縣市蛋' : g.kind === 'wish' ? '願望蛋' : '天氣蛋');
+const giftLabel = (g) => (g.kind === 'county' ? `縣市蛋 · ${g.county}` : g.kind === 'wish' ? WISH_EGG : '天氣蛋');
+const giftShort = (g) => (g.kind === 'county' ? '縣市蛋' : g.kind === 'wish' ? WISH_EGG : '天氣蛋');
 function giftTime(g) { const d = new Date(g.at); if (!g.at || Number.isNaN(+d)) return ''; const h = d.getHours(); return `${h < 12 ? '上午' : '下午'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} `.trim(); }
 const WEATHER_GIFT = { rain: '外面在下雨，雨裡撿到一顆「天氣蛋」！', thunder: '外面在打雷！雷聲裡滾來一顆「天氣蛋」！', hail: '外面下冰雹了！冰塊堆裡有一顆「天氣蛋」！', snow: '外面在下雪！雪地裡撿到一顆「天氣蛋」！', fog: '外面起霧了，霧裡撿到一顆「天氣蛋」！', windy: '外面風好大，一顆「天氣蛋」被吹到你腳邊！', clear: '今天是晴天，陽光下撿到一顆「天氣蛋」！', cloudy: '今天陰陰的，窗邊多了一顆「天氣蛋」。' };
 const weatherNote = (w) => (w?.egg ? `${w.rainbow ? '雨停了，天空出現彩虹！' : ''}${WEATHER_GIFT[w.kind] || '撿到一顆「天氣蛋」！'}到「選擇蛋」把它拿出來吧。` : '');
@@ -2616,7 +2627,7 @@ $('bingo-claim').addEventListener('click', async () => {
   $('bingo-claim').disabled = true;
   const t = await updateState(current => claimBingo(current));
   state = t.state; renderAll(); $('bingo-claim').disabled = false;
-  const got = [t.result.wishEgg && `${t.result.wishEgg} 顆願望蛋`, t.result.energy && `${t.result.energy} 能量`].filter(Boolean).join('、');
+  const got = [t.result.wishEgg && `${t.result.wishEgg} 顆${WISH_EGG}`, t.result.energy && `${t.result.energy} 能量`].filter(Boolean).join('、');
   if (got) { restart($('chip-energy'), 'is-bump'); toast(`賓果！獲得 ${got}`); }
   openBingo();
 });
@@ -2758,6 +2769,20 @@ function grantKeepsakes() {
   });
 }
 
+// 創始之蛋上線禮（湘 1/2 改版）：每份存檔送一次 FOUNDER_START 顆；新玩家孵出第一位之後才送
+let founderBusy = false;
+function grantFounder() {
+  if (navigator.webdriver && !window.__testHoliday) return; // 自動化測試不送（跟節日蛋一樣，新蛋視窗會擋住別的測試）；要測的自己打開
+  const due = (s) => EGG_REVAMP && FOUNDER_START > 0 && (s.hatched > 0 || Boolean(s.dex['001'])) && !s.gifts?.keepsakes?.includes('founder-start');
+  if (founderBusy || !state.seenIntro || firstRun.quiet() || firstRun.holding() || !due(state)) return;
+  founderBusy = true;
+  void updateState(current => {
+    if (!due(current)) return false;
+    for (let i = 0; i < FOUNDER_START; i += 1) current.gifts.eggs.push({ egg: 'founder', from: 'founder-start', at: new Date().toISOString() });
+    current.gifts.keepsakes.push('founder-start'); return true;
+  }).then(t => { state = t.state; founderBusy = false; if (t.result) renderAll(); });
+}
+
 /* ---------- 投票日提醒（湘 11/20）：當天第一次打開遊戲跳一次，公民小湘提醒 ---------- */
 function voteDayDue(s, now = new Date()) {
   const d = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -2826,7 +2851,7 @@ function howToGet(c) {
   const eggs = Object.values(EGGS).filter(e => (e.mix ? e.pool[c.no] : activePool(e)?.[c.no])).map(e => e.name);
   // 限時進蛋池的生日卡（徐汀云 CH-019）：日期過了就不在任何蛋裡，寫清楚是哪幾天
   const { poolFrom, poolUntil } = CHARACTERS[c.no];
-  if (!eggs.length && poolUntil) return `生日卡限定（${tpeDay(Date.parse(poolFrom))}～${tpeDay(Date.parse(poolUntil) - 1)}，今年的活動已結束）：當時普通蛋、暗號蛋都孵得到`;
+  if (!eggs.length && poolUntil) return `生日卡限定（${tpeDay(Date.parse(poolFrom))}～${tpeDay(Date.parse(poolUntil) - 1)}，今年的活動已結束）：當時普通蛋、${CIPHER_EGG}都孵得到`;
   return eggs.length ? `${eggs.join('、')}可能孵出` : '特殊方式取得';
 }
 // 星光糖膠囊（湘 11/26 選 A）：星星下面一行，顯示持有幾顆＋餵糖升一星
@@ -3162,8 +3187,8 @@ function giftChip(r) {
   if (r.type === 'energy' || r.type === 'fossils' || r.type === 'badges') { icon.innerHTML = GIFT_SVG[r.type]; name = { energy: '能量', fossils: '化石碎片', badges: '討伐徽章' }[r.type]; }
   else if (r.type === 'token') { const t = events.eventDef(r.event)?.token; if (t?.art) img(t.art); else icon.textContent = t?.icon || '🪙'; name = t?.name || '活動代幣'; }
   else if (r.type === 'candy') { icon.textContent = '🍬'; name = `${r.rarity} 星光糖`; }
-  else if (r.type === 'egg') { icon.classList.add('is-egg'); img(`assets/eggs/${r.egg}/shell.webp`); n = r.count || 1; name = EGGS[r.egg]?.name || '蛋'; }
-  else if (r.type === 'character') { icon.classList.add('is-egg'); img('assets/eggs/cipher/shell.webp'); n = 1; name = `暗號蛋・${CHARACTERS[r.no]?.name || '小湘'}`; }
+  else if (r.type === 'egg') { icon.classList.add('is-egg'); img(`assets/eggs/${EGGS[r.egg]?.art || r.egg}/shell.webp`); n = r.count || 1; name = EGGS[r.egg]?.name || '蛋'; }
+  else if (r.type === 'character') { icon.classList.add('is-egg'); img(`assets/eggs/${EGG_REVAMP ? 'keepsake' : 'cipher'}/shell.webp`); n = 1; name = `${PICKED_EGG}・${CHARACTERS[r.no]?.name || '小湘'}`; }
   else if (r.type === 'beta') { icon.classList.add('is-egg'); img('assets/eggs/dice/shell.webp'); n = 1; name = '骰命之書內測'; }
   chip.append(icon, Object.assign(document.createElement('b'), { textContent: `×${n}` }), Object.assign(document.createElement('small'), { textContent: name }));
   return chip;
@@ -3816,7 +3841,7 @@ async function doExchange(offerId, no) {
   state = t.state; renderAll();
   if (!t.result) { $('fossil-status').textContent = '化石不夠喔。'; return; }
   restart($('chip-fossil'), 'is-bump');
-  $('fossil-status').textContent = offerId === 'lab' ? '第二個研究欄位開好了！到「研究」就能同時調配兩組配方。' : offerId === 'slot' ? `蛋架擴充到 ${state.cradle.slots} 格！到培育室就能看到副架：換蛋時，正在孵的那顆會放上去繼續保溫。` : offerId === 'energy' ? `換到 ${FOSSIL_ENERGY} 能量了！` : offerId === 'pick' ? `用 ${t.result.cost} 化石換到一顆暗號蛋，裡面是${CHARACTERS[no].name}！到「選擇蛋」把它拿出來吧。` : `換到${t.result.name}了！到「選擇蛋」把它拿出來吧。`;
+  $('fossil-status').textContent = offerId === 'lab' ? '第二個研究欄位開好了！到「研究」就能同時調配兩組配方。' : offerId === 'slot' ? `蛋架擴充到 ${state.cradle.slots} 格！到培育室就能看到副架：換蛋時，正在孵的那顆會放上去繼續保溫。` : offerId === 'energy' ? `換到 ${FOSSIL_ENERGY} 能量了！` : offerId === 'pick' ? `用 ${t.result.cost} 化石換到一顆${PICKED_EGG}，裡面是${CHARACTERS[no].name}！到「選擇蛋」把它拿出來吧。` : `換到${t.result.name}了！到「選擇蛋」把它拿出來吧。`;
   openFossils();
 }
 // 夜戰券（湘 11/29 選 C）：每天中午補 1 張、最多存 3 張，也能用 500 化石買

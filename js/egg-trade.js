@@ -3,8 +3,10 @@
 // 能拿去換的：願望、天氣、暗號、墨痕、冬日、骰命、權衡、潮汐，縣市蛋（湘 12/11 加：只收已經遇過那位縣市小湘的蛋）。
 // 不收：普通蛋（隨時都有）、紀念蛋／約會蛋（固定角色）、星光蛋、蛋上記著指定小湘的蛋。
 import { COUNTY_CHARACTER } from './eggs.js';
-export const TRADE_FROM = ['wish', 'weather', 'cipher', 'mohen', 'nl', 'dice', 'qh', 'tide', 'county'];
-export const TRADE_TO = { wish: 1, cipher: 1, weather: 1, star: 5 };
+import { EGG_REVAMP, FOUNDER_TRADE } from './egg-names.js';
+const FOUNDER_ON = EGG_REVAMP && FOUNDER_TRADE;
+export const TRADE_FROM = [...(FOUNDER_ON ? ['founder'] : []), 'wish', 'weather', 'cipher', 'mohen', 'nl', 'dice', 'qh', 'tide', 'county'];
+export const TRADE_TO = { ...(FOUNDER_ON ? { founder: 1 } : {}), wish: 1, cipher: 1, weather: 1, star: 5 };
 
 const giftList = (s) => (Array.isArray(s.gifts?.eggs) ? s.gifts.eggs : []);
 const plainGift = (id) => (e) => e && e.egg === id && !e.character;

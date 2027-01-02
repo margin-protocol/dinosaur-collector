@@ -1,5 +1,6 @@
 // 派小湘出門：跑腿、系列加成、遠行帶回縣市蛋、在家幫忙、兩隻一起出門的隱藏故事
 // 出發時就決定好帶回什麼（存進存檔），重新整理不會重抽。
+import { WISH_EGG } from './egg-names.js';
 import { CHARACTERS, COUNTY_CHARACTER } from './eggs.js';
 import { addSnack } from './energy.js';
 import { todayKey } from './wishes.js';
@@ -221,7 +222,7 @@ export function collect(state, id, { eggs, now = new Date() } = {}) {
   if (loot.energy) { state.energy += loot.energy; gains.push(`+${loot.energy} 能量`); }
   if (loot.fossils) { state.fossils = (state.fossils || 0) + loot.fossils; gains.push(`+${loot.fossils} 化石`); }
   if (loot.snack) { addSnack(state, todayKey(now)); gains.push('布丁 +1（今天可以多餵一次）'); }
-  if (loot.egg === 'wish') { state.wishEgg.stock += 1; gains.push('一顆願望蛋'); }
+  if (loot.egg === 'wish') { state.wishEgg.stock += 1; gains.push('一顆' + WISH_EGG); }
   if (loot.county) { state.travel.eggs.push(loot.county); gains.push(`一顆${loot.county}的縣市蛋`); }
   if (loot.warmth) {
     const need = eggs?.[state.egg?.id]?.warmthNeeded || 0;

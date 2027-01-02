@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'), assert = require('node:assert/strict');
 (async () => {
   const b = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}), args: ['--no-sandbox'] });
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), p = await ctx.newPage();
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), p = await ctx.newPage(); await ctx.addInitScript(() => { window.__testHoliday = true; }); // 送蛋：首頁多一顆會晃的蛋
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.goto('http://127.0.0.1:8000/?test'); await p.waitForFunction(() => window.__siangBooted, null, { timeout: 30000 });
   const close = () => p.evaluate(() => { document.querySelectorAll('.dfx-card__later').forEach((x) => x.click()); document.querySelectorAll('dialog[open]').forEach((d) => d.close()); });
