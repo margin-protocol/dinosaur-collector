@@ -4746,7 +4746,7 @@ function albumNodes(album) {
   return nodes;
 }
 function openErrands() {
-  errandChoice = null; errandPicked = []; recallAsk = null; $('errand-status').textContent = '';
+  errandChoice = null; errandPicked = []; recallAsk = null; battleRecallAsk = null; $('errand-status').textContent = '';
   renderErrands();
   if (!$('errand-dialog').open) { $('errand-dialog').showModal(); syncRoomActivity(); }
   showTip('errand', $('errand-pane'));
@@ -5930,14 +5930,36 @@ async function feedKitchen(no, dishId) {
     renderAll();
   } finally { kitchenBusy = false; renderKitchen(); }
 }
+let battleRecallAsk = null; // 正在問「要叫回來嗎？」的那一隊 id
 function battleTripRow(a, now) { // 討伐中的一隊（上方清單、關卡頁共用）
   const row = document.createElement('div'); const back = battle.isBack(a, now); row.className = `errand-trip${back ? ' is-back' : ''}`;
   const who = document.createElement('div'); who.className = 'errand-trip__who'; who.append(enemyArt(a.enemy, 'is-mini'));
   const text = document.createElement('div'); const t = document.createElement('b'); const sm = document.createElement('small');
-  t.textContent = `${a.night ? '🌙 連戰' : '討伐'} ${(battle.enemyFor(state, a.enemy) || battle.ENEMIES[a.enemy]).name}`; sm.textContent = back ? '回來了！看戰報' : `還要 ${battle.fmtMinutes(Date.parse(a.until) - now)} · ${a.nos.map(no => CHARACTERS[no].name).join('、')}`;
+  t.textContent = `${a.night ? '🌙 連戰' : '討伐'} ${(battle.enemyFor(state, a.enemy) || battle.ENEMIES[a.enemy]).name}`; sm.textContent = back ? '回來了！看戰報' : `還要 ${battle.fmtMinutes(Date.parse(a.until) - now)} · ${a.nos.map(no => pickName(no)).join('、')}`;
   text.append(t, sm); row.append(who, text);
   if (back) { const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn'; btn.textContent = '戰報'; btn.addEventListener('click', () => void collectBattle(a.id)); row.append(btn); }
+  else if (battleRecallAsk === a.id) { // 二次確認，跟出門的「叫回來」同一個樣子
+    row.classList.add('is-asking');
+    const ask = el('div', 'errand-recall'); const acts = el('div', 'errand-recall__acts');
+    const no = el('button', 'btn btn--quiet errand-recall__no', '繼續打'); no.type = 'button'; no.addEventListener('click', () => { battleRecallAsk = null; renderBattle(); });
+    const yes = el('button', 'btn btn--danger errand-recall__yes', '叫回來'); yes.type = 'button'; yes.addEventListener('click', () => void recallBattle(a.id));
+    const back2 = [a.night && '夜戰券', a.meal && '料理加成'].filter(Boolean).join('和');
+    acts.append(no, yes);
+    ask.append(el('p', null, `要叫這一隊回來嗎？這場不算，沒有獎勵，回來不用休息。${back2 ? `${back2}會還你。` : ''}${battle.canRetry(state, a.id) ? '' : '這個對手已經離開了，叫回來就不能再打。'}`), acts);
+    row.append(ask);
+  } else {
+    const btn = el('button', 'btn btn--quiet errand-trip__recall', '叫回來'); btn.type = 'button'; btn.addEventListener('click', () => { battleRecallAsk = a.id; renderBattle(); }); row.append(btn);
+  }
   return row;
+}
+async function recallBattle(id) {
+  battleRecallAsk = null;
+  const t = await updateState(current => battle.recallBattle(current, id));
+  state = t.state; const r = t.result;
+  renderAll(); renderBattle(); syncRoomActivity();
+  if (!r) { toast('這一隊剛好打完了，看看戰報吧。'); return; }
+  const gave = [r.ticket && '夜戰券', r.meal && '料理加成'].filter(Boolean).join('和');
+  toast(`${r.battle.nos.map(no => pickName(no)).join('、')}回來了，現在就能再出發。${gave ? `${gave}還你了。` : ''}`);
 }
 let battleBackTimer = 0;
 function renderBattle() {

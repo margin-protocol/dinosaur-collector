@@ -613,6 +613,7 @@ export function startBattle(state, enemyId, nos, { now = new Date(), rand = Math
   if (f.sideBonus?.n) log.push(`🏠 主場加成｜${SERIES[enemy.weak?.[0]]?.short || ''}居民 ${f.sideBonus.n} 位，戰力 +${Math.round(f.sideBonus.power * 100)}%`);
   if (f.plain?.n) log.push(`🍚 平凡加成｜N、R 居民 ${f.plain.n} 位，每位戰力 +${Math.round(f.plain.per * 100)}%`);
   for (const s of f.skills?.list || []) log.push(`✧ ${CHARACTERS[s.no].name}｜${s.name}：${s.text}`);
+  const meal = f.food ? state.kitchen?.buffs?.[f.food.no] : null; // 這趟吃掉的料理加成：叫回來時要還
   if (f.food) { log.push(`🍳 ${CHARACTERS[f.food.no].name}吃過的料理發揮作用｜${buffText(f.food)}`); useFood(state, f.food); }
   if (f.heroParty) log.push(...PARTY_LINES.map((l) => `${l.speaker}：「${l.text}」`), `✦ ${PARTY_REPORT}`);
   log.push(win ? enemy.win : enemy.lose);
@@ -650,13 +651,32 @@ export function startBattle(state, enemyId, nos, { now = new Date(), rand = Math
   const report = { win, score, stars, ratio: Math.round(f.ratio * 100) / 100, power: f.total, enemyPower: enemy.power, weakHit: f.weakHit, sameSeries: f.sameSeries, heroParty: f.heroParty, bond: f.bond?.id || null, discovered: discovered?.id || null, log, advice, loot, prevBest: prev.best, prevLast: prev.last, tries: prev.tries, ...(enemy.floor ? { floor: enemy.floor } : {}), ...(f.sideSkill?.lootHalf ? { lootHalf: true } : {}), ...(nightInfo ? { night: nightInfo } : {}) };
   if (nightInfo) log.push(`🌙 連戰到天亮｜一路打了 ${nightInfo.runs} 場、贏了 ${nightInfo.wins} 場，獎勵合計打 5 折帶回來`);
   if (enemy.story && !enemy.wild && !ev && !b.story[`${enemyId}:before`]) b.story[`${enemyId}:before`] = iso(now); // 看過 Boss 開場故事
-  const battle = { id: `${now.getTime().toString(36)}-${enemyId}`, enemy: enemyId, nos, start: iso(now), until: iso(new Date(now.getTime() + (IS_TEST ? TEST_BATTLE_MS : (nightInfo ? NIGHT.hours * 60 : minutes) * 60e3))), report, ...(nightInfo ? { night: true } : {}), ...(wildEntry ? { snapshot: wildEntry } : ev || sd ? { snapshot: enemy } : {}) };
+  const battle = { id: `${now.getTime().toString(36)}-${enemyId}`, enemy: enemyId, nos, start: iso(now), until: iso(new Date(now.getTime() + (IS_TEST ? TEST_BATTLE_MS : (nightInfo ? NIGHT.hours * 60 : minutes) * 60e3))), report, ...(nightInfo ? { night: true } : {}), ...(meal ? { meal: { no: f.food.no, buff: { ...meal } } } : {}), ...(wildEntry ? { snapshot: wildEntry } : ev || sd ? { snapshot: enemy } : {}) };
   b.active.push(battle);
   return battle;
 }
 
 export const isBack = (battle, now = Date.now()) => Date.parse(battle.until) <= now;
 export const battleNos = (state) => new Set((state.battle?.active || []).flatMap((a) => a.nos));
+
+// 叫回來（湘 12/31：有人會派錯隊）：還沒打完的才能叫回。沒有獎勵、不算一場、不用休息；夜戰券和料理加成還給玩家
+// （出發後那位又吃了新料理就留新的，每位只記一份）。回傳 { battle, ticket, meal }；已經打完或找不到就回 null
+export function recallBattle(state, id, now = new Date()) {
+  const b = ensureBattle(state);
+  const i = b.active.findIndex((a) => a.id === id);
+  if (i < 0 || isBack(b.active[i], now.getTime())) return null;
+  const [battle] = b.active.splice(i, 1);
+  let ticket = false; let meal = false;
+  if (battle.night) { const have = nightTickets(state, now); if (have < NIGHT.maxTickets) { setNightTickets(state, have + 1, now); ticket = true; } }
+  const m = battle.meal;
+  if (m?.buff && CHARACTERS[m.no] && state.kitchen && !state.kitchen.buffs?.[m.no]) { (state.kitchen.buffs ||= {})[m.no] = { ...m.buff }; meal = true; }
+  return { battle, ticket, meal };
+}
+// 叫回來之後還能不能再派去打同一關（野生小怪過了午夜、活動或支線換檔就不行了）
+export function canRetry(state, id) {
+  const a = state.battle?.active?.find((x) => x.id === id); if (!a) return false;
+  return unlocked({ ...state, battle: { ...state.battle, active: state.battle.active.filter((x) => x !== a) } }, a.enemy);
+}
 
 // 收下戰報：發獎勵、記分數、讓小湘休息
 export function collectBattle(state, id, now = new Date(), rand = Math.random) {

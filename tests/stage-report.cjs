@@ -15,7 +15,7 @@ for(const no of ['001','002'])await p.click(`#battle-siangs [data-siang="${no}"]
 await p.click('#battle-go');await p.waitForTimeout(400);
 await p.evaluate(()=>{[...document.querySelectorAll('.battle-stage-card')].find(x=>x.textContent.startsWith('1-1'))?.click();});await p.waitForTimeout(200);
 assert.equal(await p.isVisible('#battle-stage-trips'),true,'討伐中也看得到');
-assert.equal(await p.locator('#battle-stage-trips .btn').count(),0,'還沒回來沒有戰報鈕');
+assert.equal(await p.locator('#battle-stage-trips .btn:has-text("戰報")').count(),0,'還沒回來沒有戰報鈕');
 await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.getItem(k));s.battle.active.forEach(a=>{a.until=new Date(Date.now()-1000).toISOString();});localStorage.setItem(k,JSON.stringify(s));});
 await openStage();
 assert.match(await p.textContent('#battle-stage-trips'),/回來了！看戰報/);
