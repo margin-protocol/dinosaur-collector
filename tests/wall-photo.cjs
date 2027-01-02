@@ -38,6 +38,7 @@ const SAVE = 'siang-collector:v1', ALBUM = 'siang-collector:daily-album:v1', WAL
   await p.waitForFunction(() => document.querySelector('#album-grid img')?.src.startsWith('data:image/jpeg')); await shot('album');
   await p.locator('.album-item__open').first().click(); await p.locator('#album-view[open]').waitFor(); assert.equal(await p.locator('#album-view-title').innerText(), '今天喝的東西'); assert.equal(await p.locator('#album-view-hang').innerText(), '掛到房間'); assert.equal(await p.locator('#album-view-down').isHidden(), true); await shot('view');
   const apart = (a, z) => p.evaluate(([a, z]) => { const [m, n] = [a, z].map((s) => document.querySelector(s).getBoundingClientRect()); return m.right <= n.left || n.right <= m.left || m.bottom <= n.top || n.bottom <= m.top; }, [a, z]);
+  await p.locator('#album-view-pic img').waitFor({ state: 'visible' });
   assert.ok(await apart('#close-album-view', '#album-view-pic img'), '關閉鈕不壓到照片');
   await click('#album-view-hang'); await p.locator('#wall-photo').waitFor({ state: 'visible' }); await toastSays('掛好了');
   assert.equal(await p.locator('dialog[open]').count(), 0); assert.equal(await p.evaluate(() => document.body.dataset.view), 'home');

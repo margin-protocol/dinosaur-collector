@@ -18,7 +18,7 @@ const u=await p.evaluate(async k=>{const m=await import('/js/siang-status.js');c
 assert.deepEqual(u.c,{ready:6,rest:2,busy:4});assert.equal(u.first,'戰報待收','uncollected report first');assert.deepEqual(u.rest,['005','004'],'soonest rest first');
 assert.deepEqual(u.kinds,[...Array(6).fill('ready'),'rest','rest','busy','busy','busy','busy']);
 await p.evaluate(()=>localStorage.removeItem('siang-collector:battle-roster:v1'));
-await p.click('#home-errand');await p.click('#tab-battle');
+await p.click('#home-errand');await p.click('#tab-battle');await p.locator('#battle-pane:not([hidden])').waitFor();
 const head=p.locator('.siang-roster__head');
 assert.match(await head.textContent(),/可出戰 6.*休息 2.*忙碌 4/);assert.equal(await head.getAttribute('aria-expanded'),'false');assert.equal(await p.locator('.siang-roster__tile').count(),0,'collapsed by default');
 if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}-closed.png`});
@@ -31,7 +31,7 @@ assert.match(await p.textContent('.siang-roster__tile[data-siang="008"]'),/戰�
 const overflow=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);assert(!overflow,'no horizontal scroll');
 if(process.env.SHOT){await p.locator('#siang-roster').scrollIntoViewIfNeeded();await p.evaluate(()=>document.querySelector('#siang-roster').scrollIntoView({block:'start'}));await p.waitForTimeout(300);await p.screenshot({path:`${process.env.SHOT}-open.png`});}
 // remembered after reload
-await p.reload();await p.waitForTimeout(500);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.click('#home-errand');await p.click('#tab-battle');
+await p.reload();await p.waitForTimeout(500);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});await p.click('#home-errand');await p.click('#tab-battle');await p.locator('#battle-pane:not([hidden])').waitFor();
 assert.equal(await p.locator('.siang-roster__tile').count(),12,'stays open');
 // in a stage, free siangs come first
 await p.locator('.battle-chapter:not(.battle-wild) .battle-stage-card').first().click();

@@ -24,6 +24,7 @@ await p.evaluate(async(k)=>{const {CHARACTERS}=await import('/js/eggs.js');const
 await p.reload();await p.waitForTimeout(700);s=await save();assert.deepEqual(s.gifts.keepsakes,['taiwan']);assert.equal(s.gifts.eggs[0].character,'061');
 await p.evaluate(()=>location.hash='dex');await p.waitForTimeout(500);
 await p.click('[data-dex-no="023"]');await p.locator('#dex-detail[open]').waitFor();
+await p.waitForFunction(()=>document.getElementById('dex-detail-intro').textContent.length>0);
 assert.match(await p.textContent('#dex-detail-intro'),/高美濕地/);assert.match(await p.textContent('#dex-detail-how'),/臺中市探索/);
 if(process.env.SHOT) await p.screenshot({path:process.env.SHOT});
 await p.click('#close-dex-detail');await p.click('[data-dex-no="051"]');assert.equal(await p.textContent('#dex-detail-name'),'???');assert.match(await p.textContent('#dex-detail-how'),/普通蛋、願望蛋/);
