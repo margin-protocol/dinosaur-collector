@@ -26,7 +26,7 @@ const SAVE = 'siang-collector:v1', ALBUM = 'siang-collector:daily-album:v1', WAL
   const red = await color('#b0332a'), blue = await color('#2f5fa8');
   const seed = (list) => p.evaluate(({ k, list }) => localStorage.setItem(k, JSON.stringify(list)), { k: ALBUM, list });
   await seed([{ id: 'theme:1', date: '2026-12-21', title: '拍今天喝的東西', img: red }, { id: 'theme:3', date: '2026-12-20', title: '拍今天的天空', text: '傍晚的雲像被誰揉過一遍' }, { id: 'theme:4', date: '2026-12-19', title: '拍一個藍色的角落', img: blue }]);
-  const boot = async () => { await p.reload(); await p.waitForFunction(() => globalThis.__siangBooted && document.body.dataset.view === 'home'); await p.waitForTimeout(500); };
+  const boot = async () => { await p.reload(); await p.waitForFunction(() => globalThis.__siangBooted && location.hash === '#' + document.body.dataset.view); await p.waitForTimeout(500); };
   await boot();
 
   // 沒掛的人：首頁跟以前一樣
