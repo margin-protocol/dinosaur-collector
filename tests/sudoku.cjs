@@ -25,8 +25,16 @@ const cell=i=>p.locator(`#sudoku-grid .sdk-cell[data-i="${i}"]`);const key=n=>p.
 let i0=empties[0];await cell(i0).click();await key(I.sol[i0]%9+1).click();await p.waitForTimeout(150);
 assert(await cell(i0).evaluate(e=>e.classList.contains('is-bad')),'填錯標紅');assert.match(await p.textContent('#sudoku-mis'),/填錯 1 次/);
 await shot('wrong');
+// 湘 1/3：填錯要明顯——整格紅底，點到別格也還在；撞到的同列／同行／同宮一樣的數字框起來；改掉就都消失
+await cell(empties[1]).click();await p.waitForTimeout(100);
+assert.equal(await cell(i0).evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(201, 54, 79)','點到別格，填錯那格還是紅底');
+{const n=I.sol[i0]%9+1,see=(a,b)=>(a/9|0)===(b/9|0)||a%9===b%9||((a/27|0)===(b/27|0)&&((a%9)/3|0)===((b%9)/3|0));
+const want=[...I.g].map((c,i)=>c===String(n)&&see(i,i0)?String(i):'').filter(Boolean);
+assert.deepEqual(await p.$$eval('#sudoku-grid .is-clash',a=>a.map(e=>e.dataset.i)),want,'撞到誰框起來');}
+assert(await p.$eval('#sudoku-mis',e=>e.classList.contains('is-warn')),'盤上有錯，填錯次數變紅');
 // 復原
 await p.click('#sudoku-undo');await p.waitForTimeout(150);assert.equal((await cell(i0).textContent()).trim(),'');
+assert.equal(await p.locator('#sudoku-grid .is-bad, #sudoku-grid .is-clash, #sudoku-mis.is-warn').count(),0,'改掉就沒有紅色了');await cell(i0).click();
 // 筆記
 await p.click('#sudoku-note');await key(3).click();await key(7).click();await p.waitForTimeout(150);
 assert.match(await cell(i0).textContent(),/3.*7/);await p.click('#sudoku-note');

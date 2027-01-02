@@ -84,17 +84,21 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
     const sv = quick && pen ? pen : sel >= 0 ? Number(p.g[sel]) : 0;
     const r0 = Math.floor(sel / 9), c0 = sel % 9;
     const peer = (i) => sel >= 0 && (Math.floor(i / 9) === r0 || i % 9 === c0 || (Math.floor(i / 27) === Math.floor(sel / 27) && Math.floor((i % 9) / 3) === Math.floor(c0 / 3)));
+    // 填錯的那格撞到誰：同列、同行、同宮裡一樣的數字（湘 1/3：填錯要看得出來）
+    const see = (a, b) => Math.floor(a / 9) === Math.floor(b / 9) || a % 9 === b % 9 || (Math.floor(a / 27) === Math.floor(b / 27) && Math.floor((a % 9) / 3) === Math.floor((b % 9) / 3));
+    const bad = [...p.g].flatMap((ch, i) => (ch !== '0' && Number(ch) !== solution[i] ? [i] : []));
     const cells = [...p.g].map((ch, i) => {
       const v = Number(ch); const b = document.createElement('button'); b.type = 'button'; b.className = 'sdk-cell'; b.dataset.i = i;
       if (isGiven(p, cur(), i)) b.classList.add('is-given');
-      if (v && v !== solution[i]) b.classList.add('is-bad');
+      if (bad.includes(i)) b.classList.add('is-bad'); else if (v && bad.some((k) => p.g[k] === ch && see(k, i))) b.classList.add('is-clash');
       if (i === sel) b.classList.add('is-sel'); else if (v && v === sv) b.classList.add('is-same'); else if (peer(i)) b.classList.add('is-peer');
       if (v) b.textContent = v; // 頭像模式（湘 12/10 選 C）：盤面跟鍵盤都是數字，填滿一宮才翻成居民
       else if (p.n[i]) { const n = document.createElement('span'); n.className = 'sdk-notes'; for (let k = 1; k <= 9; k++) { const x = document.createElement('span'); x.textContent = p.n[i] & (1 << k) ? k : ''; n.append(x); } b.append(n); }
       const r = Math.floor(i / 9) + 1, c = (i % 9) + 1;
-      b.setAttribute('aria-label', `第 ${r} 列第 ${c} 行${v ? `，${v}` : '，空格'}`);
+      b.setAttribute('aria-label', `第 ${r} 列第 ${c} 行${v ? `，${v}${bad.includes(i) ? '，填錯了' : ''}` : '，空格'}`);
       return b;
     });
+    $('sudoku-mis').classList.toggle('is-warn', bad.length > 0);
     const boxes = [];
     if (cast) for (let k = 0; k < 9; k++) {
       const br = Math.floor(k / 3) * 3, bc = (k % 3) * 3; let ok = true;
@@ -220,6 +224,7 @@ export function setupSudoku({ $, getState, commit, todayKey, onReward, showTip, 
       render(); showFinish(r); return;
     }
     render();
+    if (r.wrong) for (const el of [$('sudoku-grid').querySelector(`[data-i="${sel}"]`), $('sudoku-mis')]) { el.classList.add('is-oops'); el.addEventListener('animationend', () => el.classList.remove('is-oops'), { once: true }); }
   }
 
   // ── 解完的完成小卡（湘 12/8：要看到獎勵跟下一關）──
