@@ -38,8 +38,6 @@
 .album-view__pic .album-note.is-long { padding:22px; font-size:17px; line-height:1.7; }
 .album-view__acts { display:grid; gap:8px; margin-top:14px; }
 .album-view__acts .btn--quiet { width:100%; }
-.residents-wall { padding:0 0 14px; border-bottom:0; }
-.residents-wall b { font-size:14px; }
 .residents-wall__pick { flex:none; min-height:36px; padding:0 14px; border:1px solid var(--t-line); border-radius:999px; background:none; color:var(--t-text); font:13px var(--font-display); letter-spacing:.06em; }
 
 /* 右上角本來就有圖的主題：汀云站在那裡，照片改小、掛低一點，不要蓋到他的臉；幸福管理局的「核准」章先讓位 */

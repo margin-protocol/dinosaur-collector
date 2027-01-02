@@ -1402,10 +1402,10 @@ function renderResidents() {
   const away = awayReasons();
   const today = todayKey();
   const interacted = owned.filter(c => bondInfo(state, c.no, today).left < DAILY_CAP).length;
+  $('residents-bond-summary').hidden = !owned.length;
   $('residents-bond-summary').textContent = `今日已互動 ${interacted} / ${owned.length} 位 · 點她、摸頭、餵布丁每天共 ${DAILY_CAP} 點`;
   $('residents-auto').setAttribute('aria-checked', String(autoSwapOn()));
   album.renderRow();
-  $('residents-summary').textContent = `已收集 ${owned.length} 位 · 已入住 ${selected.length} / ${ROOM_LIMIT}`;
   // 上方三個入住位置：點一下讓她休息
   $('residents-current').hidden = !owned.length;
   $('residents-current').replaceChildren(...Array.from({ length: ROOM_LIMIT }, (_, i) => {
@@ -1415,7 +1415,7 @@ function renderResidents() {
       slot.dataset.current = no; slot.setAttribute('aria-label', `${CHARACTERS[no].name}，點一下讓${pronoun(no)}休息`);
       slot.classList.toggle('is-shiny', bondInfo(state, no, today).max);
       const img = document.createElement('img'); img.alt = ''; loadWithFallback(img, thumbSources(CHARACTERS[no].image));
-      slot.append(img, Object.assign(document.createElement('span'), { textContent: CHARACTERS[no].name }), Object.assign(document.createElement('i'), { textContent: away.has(no) ? away.get(no) : '×', className: 'residents-slot__x' }));
+      slot.append(img, Object.assign(document.createElement('span'), { textContent: CHARACTERS[no].name.replace(/小湘$/, '') || CHARACTERS[no].name }), Object.assign(document.createElement('i'), { textContent: away.has(no) ? away.get(no) : '×', className: `residents-slot__x${away.has(no) ? ' is-away' : ''}` }));
     } else { slot.disabled = true; slot.append(Object.assign(document.createElement('span'), { textContent: '空位' })); }
     return slot;
   }));

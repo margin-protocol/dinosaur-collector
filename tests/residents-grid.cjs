@@ -9,6 +9,12 @@ await p.evaluate(()=>{const k='siang-collector:v1',s=JSON.parse(localStorage.get
  localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:residents:v1',JSON.stringify(['001']));localStorage.setItem('siang-collector:theme:v1','sakura');});
 await p.reload();await p.waitForTimeout(500);
 await p.locator('#open-residents').click();await p.locator('#residents[open]').waitFor();
+// 湘 1/3 選 A：三個位置、兩個設定各收成一小排，三種手機寬度名單都看得到三排以上，字不互相壓到
+await p.evaluate(()=>{document.getElementById('residents-wall').hidden=false;});
+for(const [w,h] of [[360,740],[390,760],[430,820]]){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(450);
+ assert(await p.locator('#residents-list').evaluate(e=>e.clientHeight)>=400,`${w} 寬的名單太矮`);
+ assert(await p.evaluate(()=>[...document.querySelectorAll('.residents-opts .notify-row')].every(r=>{const t=document.createRange();t.selectNodeContents(r.querySelector('b'));return r.offsetHeight<=48&&t.getBoundingClientRect().right<=r.querySelector('button').getBoundingClientRect().left&&r.scrollWidth<=r.clientWidth;})),`${w} 寬的設定擠在一起`);}
+await p.setViewportSize({width:390,height:844});
 assert.equal(await p.locator('.residents-slot').count(),3);assert.equal(await p.locator('.residents-slot.is-empty').count(),2);
 assert(await p.locator('[data-no="004"]').isDisabled(),'出門中不能入住');assert.match(await p.locator('[data-no="004"]').textContent(),/出門中/);
 assert(await p.locator('[data-no="005"]').isDisabled(),'討伐中不能入住');assert.match(await p.locator('[data-no="005"]').textContent(),/討伐中/);

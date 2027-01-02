@@ -92,7 +92,7 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 .residents-dialog { font-family:var(--font-display); text-align:left; padding:24px; width:min(94vw,440px); }
 .residents-dialog .drawer-heading h2 { font-size:24px; margin-bottom:6px; }
 .residents-dialog .drawer-heading small { font-size:8px; }
-.residents-intro,#residents-summary { font-size:12px; color:var(--pearl); }
+.residents-intro { font-size:12px; color:var(--pearl); }
 .residents-list { display:grid; gap:10px; }
 .resident-choice { width:100%; display:grid; grid-template-columns:48px 1fr auto; align-items:center; gap:10px; padding:8px 12px; min-height:68px; border:1px solid #65576f; border-radius:6px; background:#292633; text-align:left; font:13px var(--font-display); }
 .resident-choice img { width:48px; height:48px; object-fit:contain; }
@@ -740,13 +740,23 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 }
 
 /* ---------- 入住安排：上面三個位置、下面依系列的小格子 ---------- */
-.residents-current { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:6px 0 12px; }
+/* 入住安排（湘 1/3 選 A）：三個位置一小排、兩個設定一小排，高度都留給下面的名單 */
+.residents-current { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:0 0 8px; }
 .residents-current[hidden] { display:none; }
-.residents-slot { position:relative; display:grid; justify-items:center; gap:2px; padding:8px 4px 6px; min-height:96px; border:1px solid #c3a2ce; border-radius:14px; background:#44354f; color:inherit; font:11px/1.4 var(--font-display); }
-.residents-slot img { width:58px; height:58px; object-fit:contain; }
-.residents-slot.is-empty { border-style:dashed; border-color:#65576f; background:none; align-content:center; color:var(--pearl); }
-.residents-slot__x { position:absolute; top:4px; right:6px; font-style:normal; font-size:11px; color:var(--pearl); }
-#residents-list { gap:0; max-height:52vh; overflow:auto; padding-right:2px; }
+.residents-slot { position:relative; display:flex; align-items:center; gap:4px; min-width:0; min-height:48px; padding:3px 18px 3px 5px; border:1px solid #c3a2ce; border-radius:12px; background:#44354f; color:inherit; font:11px/1.4 var(--font-display); text-align:left; }
+.residents-slot img { flex:none; width:38px; height:38px; object-fit:contain; }
+.residents-slot span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.residents-slot.is-empty { justify-content:center; padding:3px; border-style:dashed; border-color:#65576f; background:none; color:var(--pearl); }
+.residents-slot__x { position:absolute; top:50%; right:6px; transform:translateY(-50%); font:14px/1 var(--font-body); color:var(--pearl); }
+.residents-slot__x.is-away { top:auto; right:auto; bottom:2px; left:3px; transform:none; padding:0 3px; border-radius:5px; background:#4e3040e6; color:#fff; font-size:9px; line-height:14px; }
+.residents-opts { display:grid; grid-template-columns:repeat(auto-fit,minmax(0,1fr)); grid-auto-flow:column; gap:6px; }
+#residents .residents-opts .notify-row { min-height:46px; padding:0 10px; gap:6px; border:1px solid var(--t-line,#65576f); border-radius:12px; }
+#residents .residents-opts .notify-row:has(> button[hidden]) { display:none; } /* 還沒有照片可以掛：整格先不出現 */
+#residents .residents-opts:not(:has(> .notify-row > button[hidden])) small { display:none; } /* 兩格並排時收起說明（報讀器照樣唸，aria-describedby）；只剩一格就放得下 */
+#residents .residents-opts b { font-size:13px; white-space:nowrap; }
+#residents .residents-opts .notify-switch { scale:.84; transform-origin:right; }
+#residents .residents-opts .residents-wall__pick { min-height:44px; padding:0 2px; border:0; color:var(--t-accent,var(--rose-light)); font-size:13px; letter-spacing:0; white-space:nowrap; }
+#residents-list { gap:0; overflow:auto; overscroll-behavior:contain; padding-right:2px; }
 .residents-series { margin:10px 0 6px; font:12px var(--font-display); color:var(--pearl); letter-spacing:.04em; }
 .residents-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
 .residents-grid { content-visibility:auto; contain-intrinsic-height:auto calc(var(--rows,1) * 115px - 10px); } /* 捲到附近的系列才畫；--rows 由 renderResidents 寫 */
@@ -826,6 +836,15 @@ body[data-view="incubate"] { background-image:linear-gradient(#15172240,#1517227
 #residents[open] { display:flex; flex-direction:column; }
 #residents > :not(#residents-list) { flex-shrink:0; }
 #residents #residents-list { min-height:0; flex:1 1 auto; }
+#residents[open] { padding:18px 16px 14px; overflow:hidden; }
+#residents .drawer-heading { margin-bottom:6px; }
+#residents .drawer-heading h2 { margin:0; font-size:21px; line-height:1.4; }
+#residents .residents-bond-summary { margin:0 0 8px; }
+#residents .residents-feedback { min-height:0; margin:0; }
+#residents .residents-feedback:not(:empty) { margin-top:8px; }
+#residents #residents-done { min-height:46px; margin:10px 0 0; padding:8px; }
+@media (max-width:374px) { #residents .residents-opts .notify-row { padding:0 8px; gap:2px; } #residents .residents-opts b, #residents .residents-opts .residents-wall__pick { font-size:12px; letter-spacing:0; } }
+@media (max-height:520px) { #residents[open] { overflow:auto; } #residents #residents-list { flex:0 0 auto; max-height:230px; } } /* 手機橫放：整個視窗一起滑 */
 
 .whats-new__more { margin:4px 0 14px; padding-top:12px; border-top:1px solid var(--t-line, #f6ede61f); text-align:left; font-size:13px; }
 .whats-new__more p { margin:0 0 4px; font-family:var(--font-display); }
@@ -1870,8 +1889,6 @@ img.shop-card__ic { width:36px; height:36px; object-fit:contain; }
 :root[data-theme="sakura"] #errand-siangs .errand-siang.is-shiny::before { color:#c07a74; text-shadow:0 0 3px #fff3ee; }
 
 /* 入住安排：滿了自動換人開關（12/5） */
-.residents-auto { padding:8px 0 12px; border-bottom:0; }
-.residents-auto b { font-size:14px; }
 
 /* 第二輯相簿與可重看小故事；沿用各主題色票與原本安全區。 */
 .bond-album-select{display:grid;gap:8px;margin:18px 0;color:var(--t-text);font:14px/1.6 var(--font-display)}
