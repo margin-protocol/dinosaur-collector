@@ -12,7 +12,7 @@ s.battle=s.battle||{};s.battle.rest={'004':iso(35*60e3)};
 s.battle.active=[{id:'t1',enemy:'mochi',nos:['006','007'],start:iso(-60e3),until:iso(80*60e3),report:{win:true,score:1,stars:1,log:[]}}];
 localStorage.setItem(k,JSON.stringify(s));localStorage.setItem('siang-collector:battle-roster:v1','open');},key);
 await p.reload();await p.waitForTimeout(600);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
-await p.click('#home-errand');await p.click('#tab-battle');
+await p.click('#home-errand');await p.click('#tab-battle');await p.locator('#battle-pane:not([hidden])').waitFor();
 // 每個狀態底下的格子都在系列標題下面，系列照 SERIES 的順序、不重複
 const groups=await p.$$eval('#siang-roster .siang-roster__body > *',ns=>{const out=[];let cur;for(const n of ns){if(n.matches('.siang-roster__group'))out.push(cur={status:n.textContent,series:[]});else if(n.matches('.siang-roster__series'))cur.series.push(n.textContent.split(' · ')[0]);}return out;});
 assert(groups.length>=2,'status groups');

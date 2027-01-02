@@ -25,16 +25,24 @@ async function wild(){const {p,read,nextDay,done}=await game();await p.evaluate(
   await p.locator('#battle-siangs [data-siang="001"]').click();const a=await read();await nextDay();await p.locator('#battle-go').click();await p.locator('#battle-status',{hasText:'過了午夜，野生小怪換了一批。隊伍還沒出發'}).waitFor();
   const c=await read();assert.notEqual(c.battle.wild.date,a.battle.wild.date);assert.equal(c.battle.active.length,0,'隊伍沒有出發');assert.equal(c.energy,a.energy);
   await p.locator('#battle-back').click();assert(await p.locator('#battle-map').isVisible());assert.notEqual(await cards(),old);await done();}
+// 願望書第一次打開才畫。跨日要先換好存檔，打開時三個願望也都要跟上。
+async function checkNewWishes(p,read,before){
+  const today=(await read()).wishes.ids;
+  assert.notDeepEqual(today,before);
+  await p.click('#close-errands');
+  await p.click('#home-wishes');
+  await p.waitForFunction(ids=>[...document.querySelectorAll('.mission')].map(x=>x.dataset.wish).join()===ids.join(),today);
+}
 // 切回遊戲（隔天早上拿起手機）：廚房開著，點菜單馬上換成今天的；首頁的願望書也換
-async function morning(){const {p,read,nextDay,back,done}=await game();const ids=()=>p.evaluate(()=>[...document.querySelectorAll('.mission')].map(x=>x.dataset.wish).join());const wishes=await ids();
+async function morning(){const {p,read,nextDay,back,done}=await game();const wishes=(await read()).wishes.ids;
   await p.evaluate(()=>document.getElementById('open-kitchen').click());await p.locator('#kitchen-orders .order').first().waitFor();const one=(await read()).kitchen.orders,old=await p.locator('#kitchen-orders').innerText();
   await nextDay();await back();await p.waitForFunction(x=>document.querySelector('#kitchen-orders').innerText!==x,old);const two=(await read()).kitchen.orders;assert.notEqual(two.day,one.day);
-  assert(!two.list.some(o=>one.list.some(x=>x.no===o.no)));assert.notEqual(await ids(),wishes);await done();}
+  assert(!two.list.some(o=>one.list.some(x=>x.no===o.no)));await checkNewWishes(p,read,wishes);await done();}
 // 一直停在廚房沒動：過了午夜，點菜單和首頁的願望書自己換成今天的（每 30 秒看一次）
-async function stay(){const {p,read,done}=await game('2026-12-23T23:58:30+08:00');const ids=()=>p.evaluate(()=>[...document.querySelectorAll('.mission')].map(x=>x.dataset.wish).join());const wishes=await ids();
+async function stay(){const {p,read,done}=await game('2026-12-23T23:58:30+08:00');const wishes=(await read()).wishes.ids;
   await p.evaluate(()=>document.getElementById('open-kitchen').click());await p.locator('#kitchen-orders .order').first().waitFor();const one=(await read()).kitchen.orders,old=await p.locator('#kitchen-orders').innerText();assert.equal(one.day,'2026-12-23');
   await p.clock.runFor(30e3);await p.waitForTimeout(200);assert.equal(await p.locator('#kitchen-orders').innerText(),old,'還沒過午夜不會換');
   await p.clock.runFor(100e3);await p.waitForFunction(x=>document.querySelector('#kitchen-orders').innerText!==x,old);const two=(await read()).kitchen.orders;assert.equal(two.day,'2026-12-24');assert.equal(two.list.length,3);
-  assert.notEqual(await ids(),wishes);await done();}
+  await checkNewWishes(p,read,wishes);await done();}
 await Promise.all([wish(),wild(),morning(),stay()]);
 assert.deepEqual(errs,[]);console.log('midnight：換願望、野生小怪、切回遊戲和停在廚房都換成今天的 PASS');await b.close();})().catch(e=>{console.error(e);process.exit(1)});

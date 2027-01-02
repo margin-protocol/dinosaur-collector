@@ -15,7 +15,7 @@ const r=await p.evaluate(async([k,ids])=>{const m=await import('/js/battle.js');
   const a=m.startBattle(s,ids[0],['001']);const b={...a,id:a.id+'b',enemy:ids[1],nos:['005'],until:new Date(Date.now()+25*60e3).toISOString()};s.battle.active.push(b);localStorage.setItem(k,JSON.stringify(s));return [typeof a,typeof b,a,b];},[key,ids]);
 assert.deepEqual(r.slice(0,2),['object','object'],JSON.stringify(r));
 await p.reload();await p.waitForTimeout(400);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
-await p.click('#home-errand');await p.click('#tab-battle');
+await p.click('#home-errand');await p.click('#tab-battle');await p.locator('#battle-pane:not([hidden])').waitFor();
 const tags=p.locator('.battle-chapter:not(.battle-wild) .battle-stage-card.is-fighting');
 assert.equal(await tags.count(),2);
 assert.match(await tags.first().locator('.battle-stage-card__fight').textContent(),/⚔ 討伐中還要 \d+ (時 \d+ 分|分|小時)/);
@@ -24,7 +24,7 @@ if(process.env.SHOT){await ch2.scrollIntoViewIfNeeded();await ch2.screenshot({pa
 // 其中一隊打完 → 戰報待收
 await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.battle.active[0].until=new Date(Date.now()-1000).toISOString();localStorage.setItem(k,JSON.stringify(s));},key);
 await p.click('#close-errands');await p.reload();await p.waitForTimeout(400);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
-await p.click('#home-errand');await p.click('#tab-battle');
+await p.click('#home-errand');await p.click('#tab-battle');await p.locator('#battle-pane:not([hidden])').waitFor();
 assert.equal(await p.locator('.battle-stage-card__fight.is-back').count(),1);
 assert.match(await p.locator('.battle-stage-card__fight.is-back').textContent(),/戰報待收/);
 if(process.env.SHOT){const ch=p.locator('.battle-chapter:not(.battle-wild)').nth(1);await ch.scrollIntoViewIfNeeded();await ch.screenshot({path:process.env.SHOT+'-back.png'});}

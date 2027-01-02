@@ -56,10 +56,16 @@ export function createIncubator() {
   const flare = div('incubator__flare');
   el.append(halo, back, ringBack, slot, front, ring, flare);
 
+  // 裂痕在初期完全透明，瀏覽器可以一直略過 lazy 圖片。進入培育時才一併載入三層。
+  function loadLayers() {
+    for (const image of el.querySelectorAll('img[loading="lazy"]')) image.loading = 'eager';
+  }
   return {
     el,
+    loadLayers,
     setEgg(eggView) {
       slot.replaceChildren(...(eggView ? [eggView.el] : []));
+      if (document.body.dataset.view === 'incubate') loadLayers();
     },
     setProgress(ratio) {
       el.style.setProperty('--p', String(ratio));

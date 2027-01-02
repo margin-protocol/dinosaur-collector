@@ -16,7 +16,7 @@ return {same:JSON.stringify(a.battle.wild.list)===JSON.stringify(a2.battle.wild.
  scaled:strong.battle.wild.list[0].power>a.battle.wild.list[0].power,names,weakest:m.forecast(a,['001'],a.battle.wild.list[0].key).chance};});
 assert(u.same);assert(u.newDay);assert(u.scaled);assert(u.names.every(n=>/的/.test(n)),u.names.join());assert.equal(u.weakest,1,'the weakest wild is always beatable by your best');
 // UI: patrol section, fight the weakest with origin
-await p.click('#home-errand');await p.click('#tab-battle');
+await p.click('#home-errand');await p.click('#tab-battle');await p.locator('#battle-pane:not([hidden])').waitFor();
 assert.equal(await p.locator('.battle-wild .battle-stage-card').count(),4);
 if(process.env.SHOT){await p.waitForTimeout(200);await p.screenshot({path:process.env.SHOT});}
 await p.locator('.battle-wild .battle-stage-card').first().click();assert.match(await p.textContent('#battle-enemy-stage'),/野外/);
@@ -24,7 +24,7 @@ await p.click('.errand-siang:has(img[alt="原味小湘"])');await p.click('#batt
 // next day: list rolls over, but yesterday's battle still reports with its snapshot
 await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));for(const a of s.battle.active)a.until=new Date(Date.now()-1000).toISOString();s.battle.wild.date='2000-01-01';localStorage.setItem(k,JSON.stringify(s));},key);
 await p.reload();await p.waitForTimeout(500);
-await p.click('#home-errand');await p.click('#tab-battle');await p.click('#battle-active .btn');await p.locator('#battle-result[open]').waitFor();await p.locator('.battle-theater__skip').click();
+await p.click('#home-errand');await p.click('#tab-battle');await p.locator('#battle-pane:not([hidden])').waitFor();await p.click('#battle-active .btn');await p.locator('#battle-result[open]').waitFor();await p.locator('.battle-theater__skip').click();
 assert.match(await p.textContent('#battle-result-title'),/成功/);assert.match(await p.textContent('#battle-result-score'),/本週最高/);
 if(process.env.SHOT2){await p.waitForTimeout(200);await p.screenshot({path:process.env.SHOT2});}
 await p.click('#battle-result-ok');

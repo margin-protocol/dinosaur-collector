@@ -36,6 +36,7 @@ assert.equal(mp3.length,1,'第二次不重新下載');
 await p.evaluate(()=>document.getElementById('music-test').close());await p.waitForTimeout(100);m=await M();assert.equal(m.playing,false,'關劇場就停');assert.equal(m.want,null);
 // 島嶼不歸檔支線（12/5）：有 ♪、播宣傳片那首
 const isl=await p.request.get('http://127.0.0.1:8000/assets/music/island-mambo.mp3');assert.equal(isl.status(),200);assert.ok((await isl.body()).length<1500*1024,'島嶼配樂要小於 1.5MB');
+await p.evaluate(async()=>{await import('/js/battle-stories.js');});
 await open('side:island:isl-1:before');assert.ok(await btn.isVisible(),'島嶼支線劇情有 ♪');
 await p.waitForFunction(async()=>(await import('/js/theater-music.js')).musicDebug().playing,null,{timeout:8000});
 m=await M();assert.equal(m.want,'island');

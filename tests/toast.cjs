@@ -45,7 +45,7 @@ const trip=async k=>{const E=await import('/js/errands.js'),s=JSON.parse(localSt
   s.egg={id:'cipher',character:'007',warmth:200,since:'2026-12-20T00:00:00Z'};localStorage.setItem(k,JSON.stringify(s));};
 // 劇場演到一半有人回來：先收著，劇場關掉才說
 async function theater(){const {p,says,on,done}=await game({at:'2026-12-24T12:00:00+08:00',edit:trip});
-  await p.evaluate(()=>document.getElementById('open-battle').click());await p.evaluate(()=>[...document.querySelectorAll('.battle-stage-card')].find(x=>x.innerText.includes('偷吃鬼糰子')&&!x.closest('.battle-wild')).click());
+  await p.evaluate(()=>document.getElementById('open-battle').click());await p.locator('#battle-pane:not([hidden])').waitFor();await p.evaluate(()=>[...document.querySelectorAll('.battle-stage-card')].find(x=>x.innerText.includes('偷吃鬼糰子')&&!x.closest('.battle-wild')).click());
   await p.locator('#chapter-epilogue[open]').waitFor(); // 第一次點進關卡，開打前的故事自己播
   const was=await p.locator('#toast').textContent();await p.clock.runFor(150e3);assert(!await on(),'劇場演到一半不插進來');assert.equal(await p.locator('#toast').textContent(),was);
   await p.evaluate(()=>document.getElementById('chapter-epilogue').close());await p.clock.runFor(500);await says('從便利商店回來了！');await done();}

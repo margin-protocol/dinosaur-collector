@@ -1529,7 +1529,7 @@ function showView(name, options = {}) {
   if (name === 'xia') void xiaBook?.update(); else xiaBook?.stop();
   if (name === 'xia' && state.xia?.chapter) setTimeout(xiaTip, 50); else document.querySelector('.guide-tip[data-tip="xia"]')?.remove(); // 還在封面就先不解說，看完第一章再講
   if (name === 'tide') void tideBook?.update();
-  if (name === 'incubate') setTimeout(showEggOffer, 60);
+  if (name === 'incubate') { incubator.loadLayers(); setTimeout(showEggOffer, 60); }
   if (name === 'home' && globalThis.__siangBooted) queueRecall(); // 居民記得你：回到首頁再看一次有沒有要說的
   if (!options.initial || window.scrollX || window.scrollY) window.scrollTo(0, 0);
   syncRoomActivity();

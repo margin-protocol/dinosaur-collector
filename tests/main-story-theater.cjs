@@ -7,7 +7,11 @@ for(const w of (SHOT?[360,430]:[360])){
 const c=await b.newContext({viewport:{width:w,height:w===360?720:900},deviceScaleFactor:SHOT?2:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});const p=await c.newPage();const errs=[];
 p.on('pageerror',e=>errs.push(e.message));p.on('response',r=>{if(r.status()>=400&&r.url().includes('/assets/')&&!/chapter-05|chapter-five|ch5-|siang-142/.test(r.url()))errs.push('404 '+r.url());});
 await p.goto('http://127.0.0.1:8000/?test');await p.waitForTimeout(800);
-if(w===360){const unit=await p.evaluate(async()=>{const E=await import('/js/chapter-epilogue.js'),M=await import('/js/main-story-theater.js'),B=await import('/js/battle.js');
+if(w===360){
+ await p.evaluate(()=>document.getElementById('open-battle').click());
+ await p.locator('#battle-pane:not([hidden])').waitFor();
+ await p.click('#close-errands');
+ const unit=await p.evaluate(async()=>{const E=await import('/js/chapter-epilogue.js'),M=await import('/js/main-story-theater.js'),B=await import('/js/battle.js');
   const ids=B.CHAPTERS.flatMap(c=>c.stages),out={missing:[],bad:[],acts:[],imgs:new Set(),clues:[]};
   for(const id of ids){if(!E.EPILOGUES[`main:${id}:before`])out.missing.push(id+':before');const boss=B.ENEMIES[id].boss;if(!boss&&!E.EPILOGUES[`main:${id}:after`])out.missing.push(id+':after');if(boss&&E.EPILOGUES[`main:${id}:after`])out.bad.push(id+' boss has after');
    for(const part of ['before','after']){const ep=E.EPILOGUES[`main:${id}:${part}`];if(!ep)continue;const beats=E.resolveBeats(ep);

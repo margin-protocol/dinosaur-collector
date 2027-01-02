@@ -12,7 +12,7 @@ s.hatched=nos.length;s.tutorial=null;s.battle=s.battle||{};s.battle.badges=4;s.b
 s.teamBonds={unlocked:{dessert:'2026-11-20T00:00:00Z'},presets:[{name:'布丁三人組',nos:['001','002','005']},null,{name:'雨天隊',nos:['003','071','074']},null,null]};
 localStorage.setItem(k,JSON.stringify(s));localStorage.removeItem('siang-collector:train-group:v1');},key);
 await p.reload();await p.waitForTimeout(600);if(await p.locator('#intro-ok').isVisible())await p.click('#intro-ok');await p.locator('#intro').waitFor({state:'hidden'});
-await p.click('#home-errand');await p.click('#tab-battle');
+await p.click('#home-errand');await p.click('#tab-battle');await p.locator('#battle-pane:not([hidden])').waitFor();
 // 常用隊伍在隱藏羈絆圖鑑上面，預設展開
 const g=await p.evaluate(()=>{const host=document.querySelector('#team-presets-glance');return{before:host.nextElementSibling.id,open:host.querySelector('details').open,sum:host.querySelector('summary').textContent,rows:[...host.querySelectorAll('.team-glance__row')].map(r=>({name:r.querySelector('b').textContent,faces:r.querySelectorAll('.team-glance__face').length,away:r.querySelectorAll('.team-glance__face.is-away').length,max:r.querySelectorAll('.team-glance__face.is-max').length,bond:r.querySelector('.team-glance__bond').className+'|'+r.querySelector('.team-glance__bond').textContent}))};});
 assert.equal(g.before,'battle-map');assert(g.open);assert.match(g.sum,/2 \/ 5/);
