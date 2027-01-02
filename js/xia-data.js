@@ -89,7 +89,7 @@ export const JOB_ORDER = ['casino', 'debt', 'letters', 'pawn', 'flea', 'gym', 't
 // 劇場配角立繪（湘 12/22 畫，assets/xia/npc-*.webp）。NPC_ART＝名字固定的人；爸爸／媽媽每章不同人，寫在 NPC_BY_CHAPTER。
 // has＝這張圖裡已經畫了的主角（林媽那張有小小的林晏洄）：同一幕就不再站第二個他。
 export const NPC_ART = {
-  梁九爺: 'assets/xia/npc-liang.webp', 抽菸的男人: 'assets/xia/npc-loan.webp',
+  梁九爺: 'assets/xia/npc-liang.webp', 院長: 'assets/xia/npc-dean.webp', 抽菸的男人: 'assets/xia/npc-loan.webp',
   許醫師: 'assets/xia/npc-xu-doctor.webp', 教練: 'assets/xia/npc-coach.webp', 菜販阿姨: 'assets/xia/npc-veg-auntie.webp', 舊書攤阿伯: 'assets/xia/npc-book-uncle.webp',
 };
 const NPC_BY_CHAPTER = {
