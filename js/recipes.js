@@ -55,6 +55,18 @@ export const ALL_RECIPES = [
 // 配方跟著配方小湘一起出現：她還沒開放（eggs.js sidePreview，例如寫好等週五上新的）之前，筆記、研究、調配都看不到這一組。
 // 存檔照 ALL_RECIPES 留著，手機時間調來調去也不會弄丟進度。
 export const RECIPES = ALL_RECIPES.filter((r) => CHARACTERS[r.target]);
+// 系列標籤（湘 1/2）：隱藏配方居民除了自己的系列，也算兩位搭檔的系列（草莓蛋糕＝配方＋日常，貓咪咖啡館＝配方＋動物＋日常）。
+// 剋制、主場、同系列、支線技能、系列糖、搜尋都認；圖鑑分組、收集完成度、系列徽章只看自己的 series，不會讓已經集滿的突然少一位。
+// 新配方照 members 自動帶，不用另外填。
+const BY_TARGET = new Map(ALL_RECIPES.map((r) => [r.target, r]));
+export function seriesTags(no) {
+  const own = CHARACTERS[no]?.series; if (!own) return [];
+  const r = BY_TARGET.get(no);
+  return r ? [...new Set([own, ...r.members.map((m) => CHARACTERS[m]?.series)])].filter(Boolean) : [own];
+}
+export const hasSeries = (no, series) => seriesTags(no).includes(series);
+// 這幾位有沒有共同的系列標籤
+export const shareSeries = (nos) => nos.length > 0 && seriesTags(nos[0]).some((s) => nos.every((no) => hasSeries(no, s)));
 const str = (v) => typeof v === 'string';
 
 // 保留舊存檔的入住日期與完成旗標作歷史資料；不再用日期發放獎勵。

@@ -51,7 +51,7 @@ import { offersFor, pickable, exchange, pickCost, cheapestPick, PICK_COSTS, PICK
 import { CANDY_TIERS, CANDY_PRICES, CANDY_WEEKLY, MERGE_CANDY, UR_CANDY_FOSSILS, candyCount, candyNeed, spareCandy, grantDupCandy, nextStarCost, feedCandy, mergeCandy, canSwapCandy, swapCandy, buyCandy, buyLeft } from './candy.js';
 import { FLAVORS, makeOffer, eggLabel, naughtyRequest, NAUGHTY_BONUS } from './egg-traits.js';
 import { ACHIEVEMENTS, ACHIEVEMENT_GROUPS, achievementStatus, claimAchievement } from './achievements.js';
-import { RECIPES } from './recipes.js';
+import { RECIPES, seriesTags, hasSeries } from './recipes.js';
 import * as lab from './lab.js';
 import { ensureBingo, bingoStatus, bingoReady, claimBingo, REWARDS as BINGO_REWARDS } from './bingo.js';
 import { PASSIVE, SNAP, DAILY_GIFT, accruePassive, giftReady, claimGift, snapsToday, takeSnap, greet, pet, feedSnack, snacksLeft, PET, SNACK, photoSeen, rememberPhoto } from './energy.js';
@@ -1112,7 +1112,7 @@ function renderPresenterNow(selected, total) {
   text.append(
     Object.assign(document.createElement('small'), { textContent: '現在陪著你' }),
     Object.assign(document.createElement('b'), { textContent: c.name }),
-    Object.assign(document.createElement('span'), { textContent: `${noLabel(c.no)} · ${c.rarity} · ${SERIES[c.series]?.name || ''}` }),
+    Object.assign(document.createElement('span'), { textContent: `${noLabel(c.no)} · ${c.rarity} · ${seriesText(c)}` }),
   );
   const count = Object.assign(document.createElement('em'), { className: 'presenter-now__count', textContent: `共 ${total} 位` });
   box.replaceChildren(img, text, count);
@@ -1126,19 +1126,19 @@ function renderPresenterList() {
   const recent = recentPresenters(state).filter(no => no !== selected);
   const list = $('presenter-list');
   // 篩選鈕：全部、最近（有紀錄才出現）、各系列
-  const series = Object.keys(SERIES).filter(id => owned.some(c => c.series === id));
+  const series = Object.keys(SERIES).filter(id => owned.some(c => hasSeries(c.no, id)));
   if (presenterFilter === 'recent' && !recent.length) presenterFilter = 'all';
   if (presenterFilter !== 'all' && presenterFilter !== 'recent' && !series.includes(presenterFilter)) presenterFilter = 'all';
-  const chips = [['all', `全部 ${owned.length}`], ...(recent.length ? [['recent', '最近']] : []), ...series.map(id => [id, `${SERIES[id].short} ${owned.filter(c => c.series === id).length}`])];
+  const chips = [['all', `全部 ${owned.length}`], ...(recent.length ? [['recent', '最近']] : []), ...series.map(id => [id, `${SERIES[id].short} ${owned.filter(c => hasSeries(c.no, id)).length}`])];
   $('presenter-filters').replaceChildren(...chips.map(([id, label]) => {
     const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'presenter-filter'; chip.dataset.filter = id; chip.textContent = label;
     chip.setAttribute('aria-pressed', String(presenterFilter === id)); return chip;
   }));
   let pool = owned;
   if (exactNo) pool = owned.filter(c => c.no === exactNo);
-  else if (query) pool = owned.filter(c => c.name.toLowerCase().includes(query) || c.no.includes(query) || (SERIES[c.series]?.name || '').includes(query) || c.rarity.toLowerCase() === query);
+  else if (query) pool = owned.filter(c => c.name.toLowerCase().includes(query) || c.no.includes(query) || seriesText(c).includes(query) || c.rarity.toLowerCase() === query);
   else if (presenterFilter === 'recent') pool = recent.map(no => CHARACTERS[no]);
-  else if (presenterFilter !== 'all') pool = owned.filter(c => c.series === presenterFilter);
+  else if (presenterFilter !== 'all') pool = owned.filter(c => hasSeries(c.no, presenterFilter));
   const grid = items => { const g = document.createElement('div'); g.className = 'presenter-grid'; g.append(...items.map(c => presenterTile(c, selected, ' presenter-choice'))); return g; };
   const head = text => Object.assign(document.createElement('p'), { className: 'residents-series presenter-series', textContent: text });
   if (!pool.length) { list.replaceChildren(Object.assign(document.createElement('p'), { className: 'presenter-empty', textContent: query ? `找不到「${$('presenter-search').value.trim()}」，換個字試試看。` : '這裡還沒有小湘。' })); return; }
@@ -1200,6 +1200,8 @@ function dexMembers(key) {
   return key === 'origin' ? m : m.sort(byNo); // MO-002 海棠新娘小湘存檔 key 是 117
 }
 const bookName = (id) => dexGroups().flatMap((g) => g.books).find((b) => b.id === id)?.name || '';
+// 系列名稱：隱藏配方居民連搭檔的系列一起寫（隱藏配方・日常系列）
+const seriesText = (c) => seriesTags(c.no).map(s => SERIES[s]?.name).filter(Boolean).join('・');
 const sectionOf = (c) => { const id = dexKeyOf(c); return dexGroups().some((g) => g.books.some((b) => b.id === id && b.nos)) ? `book:${id}` : c.series; };
 function renderDexWorlds(current) {
   // 每一本收了幾位、共幾位：全部居民走一遍就數完，不用每個分頁各找一次（12/23 效能）
@@ -2317,7 +2319,7 @@ function showPressTip(btn) {
     else {
       const p = battle.siangPower(state, c.no);
       const b = bondInfo(state, c.no, todayKey());
-      tip.append(Object.assign(document.createElement('b'), { textContent: c.name }), Object.assign(document.createElement('span'), { textContent: `${c.rarity} · ${SERIES[c.series]?.name || ''} · 戰力 ${p.power} · ♥ Lv.${b.level}${p.stars ? ` · ★${p.stars}` : ''}` }));
+      tip.append(Object.assign(document.createElement('b'), { textContent: c.name }), Object.assign(document.createElement('span'), { textContent: `${c.rarity} · ${seriesText(c)} · 戰力 ${p.power} · ♥ Lv.${b.level}${p.stars ? ` · ★${p.stars}` : ''}` }));
       if (btn.classList.contains('train-tile')) tip.append(Object.assign(document.createElement('span'), { textContent: `特訓 Lv.${p.train}/${battle.MAX_TRAIN}` })); // 特訓格子多一行特訓等級
     }
   }
@@ -2843,11 +2845,12 @@ function renderDexCandy(no, owned) {
 // 系列星光糖（只限該系列居民）：這種糖拿得到、或手上有糖就一直顯示；0 顆寫還差幾顆、★5 寫已滿星（湘 2027/1/2：藏起來會以為不能吃）
 const seriesCandyInShop = (series) => events.activeEvents(state, events.eventNow(structuredClone({ clock: state.clock }))).some(x => ['battle', 'shop'].includes(x.sch.state) && x.def.shop.some(i => i.reward?.type === 'series-candy' && i.reward.series === series));
 function renderSeriesCandy(no, owned) {
-  const box = $('dex-series-candy'); const c = CHARACTERS[no];
-  const have = owned && side.sideOn() ? side.seriesCandyCount(state, c.series) : 0;
-  box.hidden = !owned || !side.sideOn() || !(have || side.seriesCandyOpen(c.series) || seriesCandyInShop(c.series)); if (box.hidden) return;
+  const box = $('dex-series-candy');
+  const sr = side.candySeries(state, no); // 配方居民也能吃搭檔系列的糖
+  const have = owned && side.sideOn() ? side.seriesCandyCount(state, sr) : 0;
+  box.hidden = !owned || !side.sideOn() || !(have || side.seriesCandyOpen(sr) || seriesCandyInShop(sr)); if (box.hidden) return;
   const cost = side.seriesCandyCost(state, no);
-  $('dex-series-candy-have').textContent = `🍬 ${SERIES[c.series]?.short || ''}糖 ×${have}`;
+  $('dex-series-candy-have').textContent = `🍬 ${SERIES[sr]?.short || ''}糖 ×${have}`;
   const btn = $('dex-series-candy-feed'); btn.dataset.no = no; btn.disabled = !cost || have < cost;
   btn.textContent = !cost ? '已滿星' : have < cost ? `還差 ${cost - have} 顆` : `餵 ${cost} 顆 → ★${Math.min(battle.MAX_STARS, state.dex[no]?.dup || 0) + 1}`;
 }
@@ -2888,7 +2891,7 @@ function openDexDetail(no) {
   const td = owned && no === '100'; $('dex-story-anim').dataset.no = no;
   if (td) { const lv5 = bondInfo(state, no, todayKey()).level >= 5; $('dex-story-anim').hidden = !lv5; $('dex-story-anim').textContent = '▶ 看 Lv.5 劇場《第 10000 天的蛋糕》'; }
   if (owned && no === 'CH-019') { const lv5 = bondInfo(state, no, todayKey()).level >= 5; $('dex-story-anim').hidden = !lv5; $('dex-story-anim').textContent = '▶ 看 Lv.5 生日劇場《兩人份的蛋糕》'; }
-  $('dex-detail-no').textContent = `${noLabel(c.no)} · ${owned ? c.rarity : '?'} · ${worldOf(c) === 'origin' ? (SERIES[c.series]?.name || '') : worldLabel(worldOf(c))}`;
+  $('dex-detail-no').textContent = `${noLabel(c.no)} · ${owned ? c.rarity : '?'} · ${worldOf(c) === 'origin' ? seriesText(c) : [worldLabel(worldOf(c)), ...seriesTags(no).slice(1).map(s => SERIES[s]?.name)].filter(Boolean).join('・')}`;
   const stars = owned ? state.dex[no]?.dup || 0 : 0;
   $('dex-detail-stars').hidden = !owned;
   $('dex-detail-stars').replaceChildren(Object.assign(document.createElement('b'), { textContent: starText(stars) }), Object.assign(document.createElement('span'), { textContent: stars >= battle.MAX_STARS ? `星級 ${stars} / ${battle.MAX_STARS} · 已滿星！討伐戰力 +${stars * 10}%，再遇見${pronoun(c.no)}會變成 2 顆 ${c.rarity} 星光糖` : `星級 ${stars} / ${battle.MAX_STARS} · 再孵到${pronoun(c.no)}一次或餵星光糖 +1 星${stars ? `（目前討伐戰力 +${stars * 10}%）` : '（每星討伐戰力 +10%）'}` }));
@@ -6198,7 +6201,7 @@ function sideNews(now) {
   return lines.some(l => l.stages.some(s => !side.stageWon(state, l.id, s.id) && !side.stageLock(state, l.id, s.id, now)));
 }
 function sideFaces(series) {
-  const nos = Object.keys(CHARACTERS).filter(no => CHARACTERS[no].series === series);
+  const nos = Object.keys(CHARACTERS).filter(no => CHARACTERS[no].series === series || (state.dex[no] && hasSeries(no, series))); // 配方居民也算搭檔的系列，遇見了才排進來
   const box = el('div', 'side-faces');
   for (const no of nos) { const w = el('span', state.dex[no] ? '' : 'is-off'); const img = document.createElement('img'); img.alt = state.dex[no] ? CHARACTERS[no].name : '還沒遇見'; img.loading = 'lazy'; loadWithFallback(img, thumbSources(CHARACTERS[no].image)); w.append(img); box.append(w); }
   return box;

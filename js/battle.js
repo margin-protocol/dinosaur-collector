@@ -15,6 +15,7 @@ import { SHELF, guguOn, starRewardText, shelfFloor, floorPower, floorBadges, rec
 import { HERO_SHOP, HERO_LINES, PARTY_LINES, PARTY_REPORT, heroOffer } from './badge-heroes.js';
 import { WEATHER_LINES } from './weather-lines.js';
 import { candyOf } from './candy.js';
+import { seriesTags, hasSeries } from './recipes.js';
 import { RECIPE_LINES } from './recipe-lines.js';
 import { FRIEND_LINES } from './friend-lines.js';
 import { NAP_LINES } from './nap-lines.js';
@@ -348,12 +349,12 @@ export function teamPower(state, nos, enemyId, ctx = teamCtx(state, enemyId)) {
   const members = nos.map(member).filter(Boolean);
   const raw = members.reduce((n, m) => n + m.power, 0);
   const counts = {};
-  for (const no of nos) { const s = CHARACTERS[no]?.series; if (s) counts[s] = (counts[s] || 0) + 1; }
+  for (const no of nos) for (const s of seriesTags(no)) counts[s] = (counts[s] || 0) + 1;
   const sameSeries = Object.values(counts).some((n) => n >= 2);
   const heroIds = Object.values(BADGE_HEROES);
   const heroParty = heroIds.every(Boolean) && heroIds.every((no) => nos.includes(no));
   const sideSkill = ruleFor(state, nos, ctx, heroParty);
-  const weakHit = Boolean(enemy) && nos.some((no) => enemy.weak.includes(CHARACTERS[no]?.series)) && !sideSkill?.noWeak;
+  const weakHit = Boolean(enemy) && nos.some((no) => seriesTags(no).some((s) => enemy.weak.includes(s))) && !sideSkill?.noWeak;
   // 系列支線：將軍技能（rumor＝最強、沒吃料理也不是 Lv.5 的那位不算戰力）與系列居民加成
   const sideBonus = enemy?.side ? lineSeriesBonus(enemy.side, nos) : { n: 0, power: 0 };
   const cut = cutBy(sideSkill);
@@ -391,10 +392,10 @@ export function stageBoosts(state, no, enemyId) {
   if (!c || !e) return out;
   // k 種類、s 短名（格子上）、t 完整說明、p 戰力加成百分比（0＝不是直接加戰力）
   const add = (k, s, t, p, w = p) => { out.tags.push({ k, s, t, p }); out.score += w; out.pct += p; };
-  if (e.weak?.includes(c.series)) add('weak', '剋制', `剋制 +${Math.round(WEAK_BONUS * 100)}%（一隊有一位就算）`, Math.round(WEAK_BONUS * 100));
+  if (seriesTags(no).some((s) => e.weak?.includes(s))) add('weak', '剋制', `剋制 +${Math.round(WEAK_BONUS * 100)}%（一隊有一位就算）`, Math.round(WEAK_BONUS * 100));
   if (e.side) {
     const line = SIDE_LINES[e.side]; const b = line?.countyBonus || line?.seriesBonus;
-    if (b && c.series === line.series) add('home', '主場', `主場 +${Math.round(b.per * 100)}%（每位，最多 +${Math.round(b.cap * 100)}%）`, Math.round(b.per * 100));
+    if (b && hasSeries(no, line.series)) add('home', '主場', `主場 +${Math.round(b.per * 100)}%（每位，最多 +${Math.round(b.cap * 100)}%）`, Math.round(b.per * 100));
     if (line?.plainBonus && ['N', 'R'].includes(c.rarity)) add('home', '平凡', `平凡加成 +${Math.round(line.plainBonus * 100)}%（N、R 居民）`, Math.round(line.plainBonus * 100));
     if (e.skill === 'shortcut' && state.side?.ran?.[e.side]?.includes(no)) add('counter', '破解', '在這條支線出戰過：同一條路再走一次', 0, 10);
     if (e.skill === 'reject' && no === '009') add('counter', '破解', '膠卷小湘：「地板也不可以刪！」', 0, 10);
@@ -480,12 +481,13 @@ function teamCeiling(state, ctx, candidates) {
   const plain = side ? SIDE_LINES[side]?.plainBonus || 0 : 0;
   const info = candidates.map((no) => {
     const c = CHARACTERS[no]; const buff = state.kitchen?.buffs?.[no]; const s = SKILLS[no] || {}; const l5 = s.lv5 && level(no) >= 5 ? s.lv5 : {};
-    return { no, power: member(no).power * (1 + (['N', 'R'].includes(c.rarity) ? plain : 0)), series: c.series, weak: enemy.weak.includes(c.series), home: isHome(no), maxed: level(no) >= 5,
+    return { no, power: member(no).power * (1 + (['N', 'R'].includes(c.rarity) ? plain : 0)), series: seriesTags(no), weak: seriesTags(no).some((s) => enemy.weak.includes(s)), home: isHome(no), maxed: level(no) >= 5,
       food: buff?.kind === 'power' ? Math.max(0, buff.value + (Number(tb?.food) || 0)) : 0, foodSpeed: buff?.kind === 'speed' ? buff.value : 0, skill: (s.power || 0) + (l5.power || 0), speed: (s.speed || 0) + (l5.speed || 0) };
   });
+  const meet = (x, y) => x.series.some((s) => y.series.includes(s));
   return (a, b, c, rule) => {
     const x = info[a], y = info[b], z = info[c]; const cut = cutBy(rule); const p = (m) => (cut ? m.power * (1 - (cut[m.no] || 0)) : m.power);
-    const same = x.series === y.series || y.series === z.series || x.series === z.series; const weak = x.weak || y.weak || z.weak; const bond = x.maxed && y.maxed && z.maxed ? .10 : 0;
+    const same = meet(x, y) || meet(y, z) || meet(x, z); const weak = x.weak || y.weak || z.weak; const bond = x.maxed && y.maxed && z.maxed ? .10 : 0;
     const total = (p(x) + p(y) + p(z)) * (rule ? rule.mult ?? 1 : enemy.skill ? SKILL_MULT_MAX : 1) * fixed * home[x.home + y.home + z.home] * (same ? 1 + SERIES_BONUS : 1) * (weak ? 1 + WEAK_BONUS : 1) * (1 + bond) * (1 + Math.max(x.food, y.food, z.food)) * (1 + up2(x.skill + y.skill + z.skill));
     return { total: Math.round(total * 10 + 1e-6) / 10, minutes: minutesOf(enemy, weak, 0, Math.max(x.foodSpeed, y.foodSpeed, z.foodSpeed) + up2(x.speed + y.speed + z.speed)) };
   };
@@ -495,7 +497,7 @@ function* findTeams(state, enemyId, pool) {
   const owned = [...inPool].filter((n) => state.dex?.[n] && CHARACTERS[n]).sort((a, b) => member(b).power - member(a).power);
   const buckets = new Map();
   for (const no of owned) {
-    const key = CHARACTERS[no].series + ':' + (member(no).bond === 5); const list = buckets.get(key) || [];
+    const key = seriesTags(no).join() + ':' + (member(no).bond === 5); const list = buckets.get(key) || [];
     if (list.length < 3) list.push(no); buckets.set(key, list);
   }
   const candidates = [...buckets.values()].flat();

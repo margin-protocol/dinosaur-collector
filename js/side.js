@@ -5,6 +5,7 @@
 // 開放時間（湘 11/28 定 12/5）：之前只有測試服（?test）看得到；時間用 app 設的可信時間（events.eventNow），不用重新推版。
 import { CHARACTERS, grantMemorialEgg } from './eggs.js';
 import { ISLAND_STORY, ISLAND_KEEPSAKE_TEXT, ANIMALS_STORY, ANIMALS_KEEPSAKE_TEXT, WEATHER_STORY, WEATHER_KEEPSAKE_TEXT, FRIENDS_STORY, FRIENDS_KEEPSAKE_TEXT, DAILY_STORY, DAILY_KEEPSAKE_TEXT } from './side-story.js';
+import { seriesTags, hasSeries, shareSeries } from './recipes.js';
 import { nextStarCost, MAX_CANDY_STARS } from './candy.js';
 
 export const SIDE_OPEN_AT = '2026-12-05T12:00:00+08:00';
@@ -435,22 +436,22 @@ export const HOME_FOSSIL_LIVE = true; // 湘 12/5 說「上」
 export const homeFossilOn = () => HOME_FOSSIL_LIVE || Boolean(globalThis.__SIANG_TEST__);
 export function homeFossils(lineId, nos) {
   const line = SIDE_LINES[lineId]; if (!line?.series || !homeFossilOn()) return 0;
-  return nos.filter((no) => CHARACTERS[no]?.series === line.series).length * HOME_FOSSIL;
+  return nos.filter((no) => hasSeries(no, line.series)).length * HOME_FOSSIL;
 }
 
 // 戰力加成：系列居民每位加一點（島嶼不歸檔＝縣市 +20%，上限 60%）
 export function lineSeriesBonus(lineId, nos) {
   const line = SIDE_LINES[lineId]; const b = line?.countyBonus || line?.seriesBonus; if (!b) return { n: 0, power: 0 };
-  const n = nos.filter((no) => CHARACTERS[no]?.series === line.series).length;
+  const n = nos.filter((no) => hasSeries(no, line.series)).length;
   return { n, power: Math.min(b.cap, Math.round(b.per * n * 100) / 100) };
 }
 
 // 將軍技能：回傳這一隊會被怎麼影響（teamPower 用）
 // opts.level(no)、opts.fed(no)：好感等級、有沒有吃過料理（rumor 免疫判斷）
 export function skillEffect(skill, nos, { level = () => 1, fed = () => false, power = () => 0, met = () => 0, ran = () => false, bonded = () => false } = {}) {
-  const county = nos.filter((no) => CHARACTERS[no]?.series === 'county').length;
+  const county = nos.filter((no) => hasSeries(no, 'county')).length;
   const all = nos.length > 0 && county === nos.length && nos.length >= 3;
-  const animals = nos.filter((no) => CHARACTERS[no]?.series === 'animals').length;
+  const animals = nos.filter((no) => hasSeries(no, 'animals')).length;
   const allAnimals = nos.length >= 3 && animals === nos.length;
   // cut：{居民: 扣掉幾成戰力}（1＝整位不算）
   const cutOf = (list, f) => (list.length ? { cut: Object.fromEntries(list.map((no) => [no, f])), mult: 1 } : { countered: true, mult: 1 });
@@ -493,7 +494,7 @@ export function skillEffect(skill, nos, { level = () => 1, fed = () => false, po
     const top = (list) => (list.length ? list.reduce((a, b) => (power(b) > power(a) ? b : a)) : null);
     const law = nos.some((no) => LAW_WITNESS.includes(no)) || hasWho(nos, '程不言');
     const old = nos.some((no) => met(no) >= 30);
-    const union = nos.length >= 3 && nos.every((no) => CHARACTERS[no]?.series && CHARACTERS[no].series === CHARACTERS[nos[0]]?.series);
+    const union = nos.length >= 3 && shareSeries(nos);
     if (!nos.length) return ok;
     if (skill === 'family') { if (nos.some((no) => level(no) >= 5)) return ok; const low = nos.filter((no) => level(no) < 3); return { mult: 0.9, slow: 0.25, ...(low.length ? { cut: Object.fromEntries(low.map((no) => [no, 0.3])) } : {}) }; }
     if (skill === 'flipflop') return law ? ok : { noWeak: true, mult: 0.9, cut: { [top(nos)]: 0.5 }, top: top(nos) };
@@ -516,7 +517,7 @@ export function skillEffect(skill, nos, { level = () => 1, fed = () => false, po
     const low = nos.reduce((a, b) => (power(b) < power(a) ? b : a)); return { cut: { [low]: 1 }, low, mult: 1 };
   }
   // 偷走天空的人
-  if (skill === 'stillnoon') return nos.filter((no) => CHARACTERS[no]?.series === 'weather').length >= 2 ? ok : { mult: 0.85 };
+  if (skill === 'stillnoon') return nos.filter((no) => hasSeries(no, 'weather')).length >= 2 ? ok : { mult: 0.85 };
   // 湘 12/12：沒有晴天小湘、但全隊好感都到 Lv.3 → 沒人迷路，戰報不能讓晴天小湘出來講話
   if (skill === 'lostway') { if (nos.includes('068')) return ok; const low = nos.filter((no) => level(no) < 3); return low.length ? cutOf(low, 0.5) : { ...ok, known: true }; }
   if (skill === 'replay') return nos.includes('071') ? ok : { noBond: true, mult: 1 };
@@ -525,7 +526,7 @@ export function skillEffect(skill, nos, { level = () => 1, fed = () => false, po
   // 無名親屬
   if (['kinbook', 'household', 'ranking', 'lastseat', 'trimming'].includes(skill)) {
     if (!nos.length) return ok;
-    const fr = nos.filter((no) => CHARACTERS[no]?.series === 'friends').length;
+    const fr = nos.filter((no) => hasSeries(no, 'friends')).length;
     if (skill === 'kinbook') return fr >= 2 ? ok : { noBond: true, mult: 1 };
     if (skill === 'household') return nos.length >= 3 && new Set(nos.map((no) => CHARACTERS[no]?.series || no)).size === nos.length ? ok : { noSeries: true, mult: 0.9 };
     if (skill === 'ranking') {
@@ -539,7 +540,7 @@ export function skillEffect(skill, nos, { level = () => 1, fed = () => false, po
   // 今天沒什麼
   if (['cutaway', 'shortcut', 'reject', 'noday', 'oneline'].includes(skill)) {
     if (!nos.length) return ok;
-    const day = nos.filter((no) => CHARACTERS[no]?.series === 'daily').length;
+    const day = nos.filter((no) => hasSeries(no, 'daily')).length;
     if (skill === 'cutaway') return day >= 2 ? ok : { mult: 0.9 };
     if (skill === 'shortcut') return nos.some((no) => ran(no)) ? ok : { noBond: true, mult: 1 };
     // 隊上沒有 N、R：沒人被退件，但不是膠卷小湘破解的（known＝戰報換一句）
@@ -629,11 +630,13 @@ export function seriesCandyCost(state, no) {
   const stars = Math.min(MAX_CANDY_STARS, entry.dup || 0); const base = nextStarCost(stars);
   return base ? base * (SERIES_CANDY_MULT[c.rarity] || 1) : 0;
 }
+// 有好幾個系列標籤的配方居民：吃手上最多的那一種系列糖；都沒有就先寫現在拿得到的那種
+export const candySeries = (state, no) => seriesTags(no).reduce((a, b) => (seriesCandyCount(state, b) > seriesCandyCount(state, a) ? b : a), seriesTags(no).find((s) => seriesCandyOpen(s)) || CHARACTERS[no]?.series);
 export function feedSeriesCandy(state, no) {
   const c = CHARACTERS[no]; const cost = seriesCandyCost(state, no); if (!cost) return null;
-  const side = ensureSide(state); if ((side.candy[c.series] | 0) < cost) return null;
-  side.candy[c.series] -= cost; const entry = state.dex[no]; entry.dup = Math.min(MAX_CANDY_STARS, entry.dup || 0) + 1;
-  return { no, cost, stars: entry.dup, left: side.candy[c.series], series: c.series };
+  const side = ensureSide(state); const series = candySeries(state, no); if ((side.candy[series] | 0) < cost) return null;
+  side.candy[series] -= cost; const entry = state.dex[no]; entry.dup = Math.min(MAX_CANDY_STARS, entry.dup || 0) + 1;
+  return { no, cost, stars: entry.dup, left: side.candy[series], series };
 }
 
 // 週的切法跟支線輪替一樣用台灣時間（週一 00:00），不看玩家裝置的時區
@@ -669,25 +672,25 @@ export function recordSideRun(state, lineId, stageId, report, nos, { now = new D
     if (first) candy = s.boss ? CANDY_FIRST_BOSS : CANDY_FIRST;
     else if (weekly) candy = WEEKLY_CANDY;
     else if ((sd.candyWeek.n[lineId] | 0) < CANDY_WEEKLY_CAP) {
-      const full = nos.length >= 3 && nos.every((no) => CHARACTERS[no]?.series === line.series);
+      const full = nos.length >= 3 && nos.every((no) => hasSeries(no, line.series));
       if (rand() < (s.boss ? CANDY_CHANCE_BOSS : CANDY_CHANCE) + (full ? CANDY_FULL_TEAM : 0)) { candy = 1; sd.candyWeek.n[lineId] = (sd.candyWeek.n[lineId] | 0) + 1; }
     }
     if (candy) sd.candy[line.series] = (sd.candy[line.series] | 0) + candy;
   }
   if (lineId === 'island') { const ran = new Set(ensureSide(state).countyRan); for (const no of nos) if (MAIN_COUNTY.includes(no)) ran.add(no); state.side.countyRan = [...ran]; }
-  else if (line.series) { const sd = ensureSide(state); const ran = new Set(sd.ran?.[lineId] || []); for (const no of nos) if (CHARACTERS[no]?.series === line.series) ran.add(no); (sd.ran ||= {})[lineId] = [...ran]; }
+  else if (line.series) { const sd = ensureSide(state); const ran = new Set(sd.ran?.[lineId] || []); for (const no of nos) if (hasSeries(no, line.series)) ran.add(no); (sd.ran ||= {})[lineId] = [...ran]; }
   // 特殊打法成就（萬物不標價）：打贏時隊上有誰
   if (report.win && lineId === 'animals') {
     const sd = ensureSide(state); const f = new Set(sd.feats || []);
     if (stageId === 'ani-2' && nos.some((no) => ANIMAL_REPTILES.includes(no))) f.add('ani-reptile');
     if (stageId === 'ani-5' && nos.some((no) => ANIMAL_CATS.includes(no))) f.add('ani-cat');
-    if (stageId === 'ani-5' && nos.some((no) => CHARACTERS[no]?.series === 'animals' && CHARACTERS[no]?.rarity === 'N')) f.add('ani-n');
+    if (stageId === 'ani-5' && nos.some((no) => hasSeries(no, 'animals') && CHARACTERS[no]?.rarity === 'N')) f.add('ani-n');
     if (f.size) sd.feats = [...f];
   }
   // 偷走天空的人隱藏成就（皮寶劇本 V2）：打贏時隊上有誰
   if (report.win && lineId === 'weather') {
     const sd = ensureSide(state); const f = new Set(sd.feats || []);
-    const wx = nos.filter((no) => CHARACTERS[no]?.series === 'weather');
+    const wx = nos.filter((no) => hasSeries(no, 'weather'));
     const relay = { 'wea-2': '068', 'wea-3': '071', 'wea-4': '067', 'wea-5': '072' }; // 天氣接力賽：上一章救回的那位打下一章
     if (relay[stageId] && nos.includes(relay[stageId])) f.add(`wea-relay-${stageId.slice(-1)}`);
     if (new Set(wx).size >= 3) f.add('wea-forecast');

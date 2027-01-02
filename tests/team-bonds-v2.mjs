@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync,statSync,existsSync} from 'node:fs';
-import {TEAM_BONDS,BOND_ALBUMS,albumProgress,ensureTeamBonds,discoverBond,teamBond} from '../js/team-bonds.js';
+import {TEAM_BONDS as EVERY,BOND_ALBUMS as ALBUMS,albumProgress,ensureTeamBonds,discoverBond,teamBond} from '../js/team-bonds.js';
 import {THIRD_BONDS} from '../js/team-bonds-v3.js';
 import {FOURTH_BONDS} from '../js/team-bonds-v4.js';
 import {SECOND_BONDS} from '../js/team-bonds-v2.js';
@@ -8,6 +8,8 @@ import {CHARACTERS} from '../js/eggs.js';
 import {buildBattleScenes} from '../js/battle-theater.js';
 import {LEVELS} from '../js/affection.js';
 import {ensureBattle,forecast,startBattle,collectBattle} from '../js/battle.js';
+// 第五輯配方羈絆另外測（recipe-bonds.mjs）：搭檔可以同時在別組
+const V5=/^v5-/,TEAM_BONDS=EVERY.filter(b=>!V5.test(b.album||'')),BOND_ALBUMS=ALBUMS.filter(a=>!V5.test(a.id));
 assert.equal(TEAM_BONDS.length,40);assert.equal(THIRD_BONDS.length,8);assert.equal(SECOND_BONDS.length,12);assert.equal(new Set(TEAM_BONDS.map(b=>b.id)).size,40);
 const nos=TEAM_BONDS.flatMap(b=>b.nos);assert.equal(nos.length,120);assert.equal(new Set(nos).size,120,'a collection version participates in one recipe');
 assert(nos.every(n=>CHARACTERS[n]));assert.deepEqual(BOND_ALBUMS.map(a=>TEAM_BONDS.filter(b=>(b.album||'v1')===a.id).length),[13,6,3,2,1,6,2,2,2,2,1]);

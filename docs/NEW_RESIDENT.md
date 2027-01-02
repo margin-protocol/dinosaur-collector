@@ -51,7 +51,7 @@ python3 tools/home-rig/make.py add 160 --eyes 左眼頭x,y,左眼尾x,y,右眼�
 
 | 檔案 | 填什麼 |
 |---|---|
-| js/eggs.js | CHARACTER_TABLE 一列（no、name、rarity、line、image、series，異世加 world／label；等週五開的加 `sidePreview: '2026-12-25T00:00:00+08:00'`）＋蛋池機率。蛋池和配方（recipes.js）照平常寫，時間到之前正式服自動當作沒有她 |
+| js/eggs.js | CHARACTER_TABLE 一列（no、name、rarity、line、image、series，異世加 world／label；等週五開的加 `sidePreview: '2026-12-25T00:00:00+08:00'`）＋蛋池機率。蛋池和配方（recipes.js）照平常寫，時間到之前正式服自動當作沒有她。**配方居民**：系列標籤會自動帶兩位搭檔的；另外要在 js/team-bonds-v5.js 補一組專屬羈絆（名字、兩條線索、4～6 句小故事、一句圖說、背景），再跑 `NODE_PATH=$(npm root -g) node tools/recipe-bond-art.cjs <id>` 出合照、`node tools/export-team-balance.mjs` 更新平衡表 |
 | js/intros.js | INTROS 圖鑑故事、MYSTERY_INTROS 神秘線索（還沒收集時顯示） |
 | js/bond-copy.js | BOND_STORIES（好感 Lv.3 故事）、BOND_LINES 2／4／5 |
 | js/extra-lines.js | hatch 初見、dispatch 出戰、victory 勝利、defeat 戰敗 |

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 globalThis.__SIANG_TEST__ = true;
 const B = await import('../js/battle.js');
 const { CHARACTERS } = await import('../js/eggs.js');
+const { seriesTags } = await import('../js/recipes.js');
 const { TEAM_BONDS } = await import('../js/team-bonds.js');
 const { EVENT_DEFS } = await import('../js/events.js');
 const { SIDE_LINES } = await import('../js/side.js');
@@ -25,7 +26,7 @@ function save(nos, { lv5 = .4 } = {}) {
 // 每一組都算一次（以前的做法）
 function everyTeam(s, id, pool) {
   const power = (n) => B.siangPower(s, n).power; const buckets = new Map(); const sorted = [...pool].sort((a, b) => power(b) - power(a));
-  for (const no of sorted) { const key = `${CHARACTERS[no].series}:${levelOf(s.affection[no].pts) === 5}`; const l = buckets.get(key) || []; if (l.length < 3) l.push(no); buckets.set(key, l); }
+  for (const no of sorted) { const key = `${seriesTags(no).join()}:${levelOf(s.affection[no].pts) === 5}`; const l = buckets.get(key) || []; if (l.length < 3) l.push(no); buckets.set(key, l); }
   const c = [...buckets.values()].flat(); const e = B.enemyFor(s, id);
   if (e.first) { const lv = (n) => levelOf(s.affection[n].pts); const who = sorted.find((n) => (e.skill === 'loudest' ? lv(n) >= 3 : e.skill === 'signedAway' ? B.metDays(s, n) >= 7 : false)); if (who && !c.includes(who)) c.push(who); }
   const teams = []; const add = (nos) => { if (!nos.length || !nos.every((n) => pool.includes(n))) return; const f = B.forecast(s, nos, id); if (f.bond && !['general', 'heroes'].includes(f.bond.id) && !s.teamBonds.unlocked[f.bond.id]) return; teams.push({ nos: [...nos], ...f }); };

@@ -13,13 +13,14 @@ const side = await import('../js/side.js');
 const { ACHIEVEMENTS } = await import('../js/achievements.js');
 const { CHARACTERS } = await import('../js/eggs.js');
 const battle = await import('../js/battle.js');
+const { hasSeries } = await import('../js/recipes.js');
 const line = side.SIDE_LINES.daily;
 assert.equal(side.weeklyNow(Date.parse('2027-01-05T12:00:00+08:00')).line.id, 'daily');
 assert.equal(line.stages.length, 5);
 for (const st of line.stages) { assert.ok(st.title && st.story.before && st.story.after, st.id); assert.ok(st.keepsake.text, st.id); assert.ok(side.SKILL_INFO[st.skill], st.skill); }
 assert.equal(line.finale.title, '今天也沒什麼');
 const nos = Object.keys(CHARACTERS); const day = nos.filter((n) => CHARACTERS[n].series === 'daily');
-const by = (r, not = 'daily') => nos.filter((n) => CHARACTERS[n].rarity === r && CHARACTERS[n].series !== not);
+const by = (r, not = 'daily') => nos.filter((n) => CHARACTERS[n].rarity === r && !hasSeries(n, not)); // 配方居民也算搭檔的系列
 const pw = (no) => Number(no); const ssr = by('SSR').slice(0, 3);
 const eff = (sk, t, o = {}) => side.skillEffect(sk, t, { power: pw, ...o });
 assert.ok(eff('cutaway', [day[0], day[1], ssr[0]]).countered); assert.equal(eff('cutaway', [day[0], ssr[0]]).mult, 0.9);

@@ -9,6 +9,7 @@ import { ENEMIES } from '../js/battle.js';
 import { PLACES, HOME_TASKS } from '../js/errands.js';
 import { RECIPES, ensureRecipes } from '../js/recipes.js';
 import { TEAM_BONDS } from '../js/team-bonds.js';
+import { ALL_RECIPE_BONDS } from '../js/team-bonds-v5.js';
 import { BOND_ART, bondArtSrc } from '../js/bond-art.js';
 import { INTROS, MYSTERY_INTROS } from '../js/intros.js';
 import { BOND_LINES, BOND_STORIES } from '../js/bond-copy.js';
@@ -37,12 +38,12 @@ for (const id of Object.keys(PLACES)) assert(image(`assets/places/${id}`), `plac
 for (const id of Object.keys(HOME_TASKS)) assert(image(`assets/places/home-${id}`), `home task: ${id}`);
 for (const file of ['assets/scene/home-bg.webp', 'assets/scene/ch3-toy-planet-battle.webp', 'assets/mascot/dinosaur-idle.webp', ...[180,192,512].map(size => `assets/icons/siang-icon-v2-${size}.png`)]) assert(exists(file), file);
 const balance = read('docs/review/team-bonds/balance.json');
-assert.deepEqual(balance.map(row => row.id).sort(), TEAM_BONDS.map(bond => bond.id).sort(), 'balance snapshot team coverage');
+assert.deepEqual(balance.map(row => row.id).sort(), [...new Set([...TEAM_BONDS, ...ALL_RECIPE_BONDS].map(bond => bond.id))].sort(), 'balance snapshot team coverage');
 for (const row of balance) assert.deepEqual(row.stages.map(stage => stage.id).sort(), Object.keys(ENEMIES).sort(), 'balance snapshot stage coverage');
 const members = new Set();
 for (const bond of TEAM_BONDS) {
   assert.equal(bond.nos.length, 3, `bond size: ${bond.id}`);
-  for (const no of bond.nos) { assert(CHARACTERS[no] && !members.has(no), `unique bond member: ${no}`); members.add(no); }
+  for (const no of bond.nos) { assert(CHARACTERS[no] && (/^v5-/.test(bond.album) || !members.has(no)), `unique bond member: ${no}`); members.add(no); }
   const art = BOND_ART[bond.id];
   assert(art && exists(bondArtSrc(bond.id)), `bond illustration: ${bond.id}`);
   if (art.thumb) assert(exists(art.thumb), `bond thumbnail: ${bond.id}`);

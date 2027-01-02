@@ -1,5 +1,5 @@
 import { CHARACTERS, SERIES, characterSources, thumbSources, loadWithFallback } from './eggs.js';
-import { RECIPES } from './recipes.js';
+import { RECIPES, seriesTags } from './recipes.js';
 import { labStatuses, labStatusFor, labSlots, freeSlot, fmtLeft, LAB_SLOT_COST, bondReady, recipeHidden, brewDays, labNos } from './lab.js';
 // 再調配（湘 12/7 選 A）：配方完成後同一組可以再放進研究室，孵出來算重複遇見（★+1）
 const againCopy = (state, recipe) => `想讓她升星的話，再把兩位放進研究室調配 ${brewDays(state, recipe)} 天，會再送一顆紀念蛋（重複遇見＝★+1，滿 ★5 給星光糖）。`;
@@ -284,7 +284,7 @@ export function createResearch({ root, getState, onCollect = () => {}, onStudy =
     const grid = list => { const g = el('div', 'research-partner-grid'); g.append(...list.map(tile)); return g; };
     const out = [];
     if (query) {
-      const hits = exactNo ? owned.filter(c => c.no === exactNo) : owned.filter(c => c.name.toLowerCase().includes(query) || c.no.toLowerCase().includes(query) || (SERIES[c.series]?.name || '').includes(query) || c.rarity.toLowerCase() === query);
+      const hits = exactNo ? owned.filter(c => c.no === exactNo) : owned.filter(c => c.name.toLowerCase().includes(query) || c.no.toLowerCase().includes(query) || seriesTags(c.no).some(s => (SERIES[s]?.name || '').includes(query)) || c.rarity.toLowerCase() === query);
       out.push(hits.length ? grid(hits) : el('p', 'presenter-empty', `找不到「${search.value.trim()}」，換個字試試看。`));
     } else if (groups.length === 1) {
       out.push(grid(owned));

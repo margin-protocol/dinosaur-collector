@@ -1,10 +1,11 @@
-// LV5 隱藏羈絆：每個收藏版本只參與一組；power 是取代通用 +10% 的隊伍倍率。
+// LV5 隱藏羈絆：每個收藏版本只參與一組（第五輯配方羈絆例外，搭檔可以同時在別組）；power 是取代通用 +10% 的隊伍倍率。
 import { CHARACTERS } from './eggs.js';
 import { LEVELS } from './affection.js';
 import { FIRST_STORIES } from './team-bonds-v1-stories.js';
 import { SECOND_BONDS } from './team-bonds-v2.js';
 import { THIRD_BONDS } from './team-bonds-v3.js';
 import { FOURTH_BONDS } from './team-bonds-v4.js';
+import { FIFTH_BONDS, ALL_RECIPE_BONDS } from './team-bonds-v5.js';
 export const TEAM_BONDS = [
   {id:'dessert',name:'布丁保衛戰',nos:['001','002','005'],clue:'一位把日常裝進口袋，一位摘草莓，一位總帶著甜點。',power:.16,speed:0},
   {id:'rainbow',name:'雨後的捷徑',nos:['003','071','074'],clue:'撐傘的人、踩水坑的人，和雨停後才出現的那道光。',power:0,speed:.20},
@@ -22,6 +23,7 @@ export const TEAM_BONDS = [
   ...SECOND_BONDS,
   ...THIRD_BONDS,
   ...FOURTH_BONDS,
+  ...FIFTH_BONDS,
 ];
 for (const b of TEAM_BONDS) if (FIRST_STORIES[b.id]) b.story = FIRST_STORIES[b.id];
 export const BOND_ALBUMS = [
@@ -36,6 +38,8 @@ export const BOND_ALBUMS = [
   {id:'v4-daily',name:'第四輯・小湘日常'},
   {id:'v4-weather',name:'第四輯・天氣'},
   {id:'v4-dice',name:'第四輯・骰命之書'},
+  {id:'v5-recipe',name:'第五輯・隱藏配方'},
+  {id:'v5-worlds',name:'第五輯・異世配方'},
 ];
 // 由原有發現日期推導集滿紀念，不另發獎、不新增或重置存檔欄位。
 export function albumProgress(state,id) {
@@ -45,7 +49,7 @@ export function albumProgress(state,id) {
 }
 export function ensureTeamBonds(state) {
   const old=state.teamBonds || {};
-  state.teamBonds={unlocked:Object.fromEntries(Object.entries(old.unlocked || {}).filter(([id,v])=>TEAM_BONDS.some(b=>b.id===id)&&typeof v==='string')),presets:Array.from({length:5},(_,i)=>{const p=old.presets?.[i];return p&&Array.isArray(p.nos)&&p.nos.length===3&&new Set(p.nos).size===3&&p.nos.every(n=>CHARACTERS[n])?{name:String(p.name||`隊伍 ${i+1}`).slice(0,20),nos:[...p.nos]}:null;})};
+  state.teamBonds={unlocked:Object.fromEntries(Object.entries(old.unlocked || {}).filter(([id,v])=>[...TEAM_BONDS,...ALL_RECIPE_BONDS].some(b=>b.id===id)&&typeof v==='string')),presets:Array.from({length:5},(_,i)=>{const p=old.presets?.[i];return p&&Array.isArray(p.nos)&&p.nos.length===3&&new Set(p.nos).size===3&&p.nos.every(n=>CHARACTERS[n])?{name:String(p.name||`隊伍 ${i+1}`).slice(0,20),nos:[...p.nos]}:null;})};
   state.teamBonds.runs=Object.fromEntries(Object.entries(old.runs||{}).filter(([,v])=>Number.isSafeInteger(v)&&v>0));
   return state.teamBonds;
 }

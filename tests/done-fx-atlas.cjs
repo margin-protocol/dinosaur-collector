@@ -23,7 +23,7 @@ await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.affection=Obj
 await p.reload();await p.waitForTimeout(2500);await clear();await p.click('#home-errand');await p.click('#tab-battle');
 await p.locator('.battle-chapter:not(.battle-wild) .battle-stage-card').filter({hasText:'偷吃鬼糰子'}).click();for(const no of ['001','002','005'])await p.locator(`#battle-siangs button[data-siang="${no}"]`).click();await p.click('#battle-go');
 const view=p.locator('#bond-photo-viewer[open]');await view.waitFor();assert.equal(await view.locator('h2').textContent(),'布丁保衛戰');
-assert.match(await view.locator('.bond-lightbox__new').textContent(),/新合照收進圖鑑了 · 1 \/ 40/);assert.match(await view.locator('.bond-photo-story__line').textContent(),/原味小湘「這顆布丁要留給飼養員/);
+assert.match(await view.locator('.bond-lightbox__new').textContent(),/新合照收進圖鑑了 · 1 \/ 55/);assert.match(await view.locator('.bond-photo-story__line').textContent(),/原味小湘「這顆布丁要留給飼養員/);
 assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));if(SHOT){await view.locator('.bond-story-art').evaluate(i=>i.decode());await p.waitForTimeout(300);await p.screenshot({path:`${SHOT}/bond-${W}.png`});}
 for(let i=0;i<4;i++)await view.locator('.bond-photo-story__actions .btn').first().click();assert.ok(await view.locator('.bond-photo-story').isHidden());await view.getByRole('button',{name:'關閉羈絆合照'}).click();
 // 之後從圖鑑翻出來看：可以重看劇情，不再寫「新」
