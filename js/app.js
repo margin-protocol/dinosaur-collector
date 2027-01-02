@@ -4718,12 +4718,14 @@ function renderErrands() {
       ? `${info.emoji} ${info.name}（${info.hours} 小時）：選 1～2 位。★ 是${fav}系列，特別喜歡這裡，帶回的東西更多。${place === 'faraway' ? '縣市小湘遠行會帶回家鄉明信片，偶爾撿到縣市蛋（先找還沒遇過的縣市，都收齊了就隨機帶一顆；每天最多一顆）。' : ''}${errandPicked.length === 2 ? (story ? (state.errands.stories[story.id] ? `（這組會發生「${story.title}」）` : '（這組好像會發生什麼事…）') : '' ) : ''}`
       : `${info.emoji} ${info.name}（${info.hours} 小時）：${info.desc}。選一位。`;
     const owned = Object.keys(CHARACTERS).filter(no => state.dex[no]);
-    owned.sort((a, b) => (place ? Number(hasAffinity(place, b)) - Number(hasAffinity(place, a)) : 0));
+    // 好感還沒滿的排前面（湘 1/3），同一段裡再讓 ★ 喜歡這裡的先
+    const maxed = new Set(owned.filter(no => bondInfo(state, no, todayKey()).max));
+    owned.sort((a, b) => (Number(maxed.has(a)) - Number(maxed.has(b))) || (place ? Number(hasAffinity(place, b)) - Number(hasAffinity(place, a)) : 0));
     $('errand-siangs').replaceChildren(...owned.map(no => {
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'errand-siang'; btn.dataset.siang = no;
       btn.setAttribute('aria-pressed', String(errandPicked.includes(no)));
       btn.disabled = busy.has(no);
-      const bondMax = bondInfo(state, no, todayKey()).max; btn.classList.toggle('is-shiny', bondMax); // 好感滿級標示（湘 12/3 選 A）
+      const bondMax = maxed.has(no); btn.classList.toggle('is-shiny', bondMax); // 好感滿級標示（湘 12/3 選 A）
       if (bondMax) btn.setAttribute('aria-label', `${CHARACTERS[no].name}，好感度滿級`);
       btn.append(siangImg(no, '', false, true), Object.assign(document.createElement('span'), { textContent: busy.has(no) ? '忙碌中' : CHARACTERS[no].name.replace(/小湘.*/, '') || CHARACTERS[no].name }));
       if (place && hasAffinity(place, no)) btn.append(Object.assign(document.createElement('i'), { className: 'star', textContent: '★' }));
